@@ -439,7 +439,7 @@ export function errorMatrix(serious, nGames) {
   }
   for (const ph of Object.keys(M)) for (const c of Object.values(M[ph])) {
     c.perGame = nGames ? +(c.lost / nGames).toFixed(1) : 0; c.lost = +c.lost.toFixed(1);
-    c.ex = c.ex.sort((a, b) => b.drop - a.drop).slice(0, 3).map((e) => ({ moveNo: e.moveNo, color: e.color, played: e.played, best: e.best, drop: e.drop, label: e.label, fen: e.fen, game: e.game, opening: e.opening, tags: e.tags }));
+    c.ex = c.ex.sort((a, b) => b.drop - a.drop).slice(0, 8).map((e) => ({ moveNo: e.moveNo, color: e.color, played: e.played, best: e.best, drop: e.drop, label: e.label, fen: e.fen, game: e.game, opening: e.opening, tags: e.tags }));
   }
   return M;
 }
@@ -502,12 +502,23 @@ export function materialSwings(g) {
     const after = B[Math.min(k + 2, B.length - 1)], before = B[k - 1];
     if (after - before <= -2 && mv[k] && mv[k].captured) {
       const lostPc = mv[k].captured, net = before - after;
+      // was that piece already under attack before this move? then the mistake is not saving it
+      const before0 = new Chess(fens[k - 1]); const already = before0.get(mv[k].to) && before0.isAttacked(mv[k].to, g.color === "w" ? "b" : "w") && mv[k].to !== m.to;
       out.push({ ply: k - 1, fen: fens[k - 1], played: m.san, label: net >= 3 ? "blunder" : "mistake", drop: net * 5, material: true,
-        plain: mv[k].san.endsWith("#") ? "" : `After ${m.san}, your opponent took your ${PIECE_NAME[lostPc]} with ${mv[k].san}${net !== VALS[lostPc] ? ` (you lost ${net} points of material in this exchange)` : ` (${net} points)`}. Before every move: what can my opponent take after it?` });
+        plain: mv[k].san.endsWith("#") ? "" : already && before0.inCheck() && mv[k - 2] ? `${mv[k - 2].san} was a fork: check, and an attack on your ${PIECE_NAME[lostPc]} at the same time. You had to answer the check, so your opponent took the ${PIECE_NAME[lostPc]} with ${mv[k].san}. Watch for checks that also attack something.` : already ? `Your ${PIECE_NAME[lostPc]} on ${mv[k].to} was already attacked. ${m.san} didn't save it, and your opponent took it with ${mv[k].san} (${net} points). Before every move: is one of my pieces attacked?` : `After ${m.san}, your opponent took your ${PIECE_NAME[lostPc]} with ${mv[k].san}${net !== VALS[lostPc] ? ` (you lost ${net} points of material in this exchange)` : ` (${net} points)`}. Before every move: what can my opponent take after it?` });
       skipTo = k + 2;
     }
   }
-  return out.filter((e) => e.plain);
+  // a piece left hanging that the opponent didn't take (a stronger player would have)
+  const have = new Set(out.map((e) => e.ply));
+  for (let k = 1; k <= mv.length; k++) {
+    const m = mv[k - 1]; if (m.color !== g.color || have.has(k - 1) || have.has(k - 3)) continue;
+    const t = new Chess(fens[k]); let bestCap = null;
+    for (const x of t.moves({ verbose: true })) { if (!x.captured || x.captured === "p") continue; const u = new Chess(fens[k]); u.move(x); const back = u.moves({ verbose: true }).some((y) => y.to === x.to); const gain = VALS[x.captured] - (back ? VALS[x.piece] : 0); if (gain >= 3 && (!bestCap || gain > bestCap.gain)) bestCap = { x, gain }; }
+    if (bestCap && mv[k] && mv[k].san !== bestCap.x.san && !(mv[k].captured && mv[k].to === bestCap.x.to))
+      out.push({ ply: k - 1, fen: fens[k - 1], played: m.san, label: "mistake", drop: bestCap.gain * 3, material: true, plain: `After ${m.san}, your ${PIECE_NAME[bestCap.x.captured]} on ${bestCap.x.to} was left unprotected: ${bestCap.x.san} would have won it. Your opponent missed it this time; a stronger player won't.` });
+  }
+  return out.filter((e) => e.plain).sort((a, b) => a.ply - b.ply);
 }
 export function materialWins(g) {
   if (!g.san) return [];

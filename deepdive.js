@@ -2,6 +2,7 @@
 // YOUR games (patterns with numbers), the costliest positions with a short explanation each, the principles and a
 // thinking routine to fix it, and where to learn more (books, YouTube, free Lichess material) for your level.
 import { errorCause } from "./analysis.js";
+import { Chess } from "./vendor/chess.js";
 import { miniBoard } from "./openingsview.js";
 
 const YT = (q) => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
@@ -37,7 +38,7 @@ export const THEMES = {
     free: [["Lichess puzzle themes", "https://lichess.org/training/themes", "train one motif at a time (fork, pin, overloading…)"], ["Lichess Practice: checkmates", "https://lichess.org/practice", "the mating patterns, with exercises"]],
   },
   positional: {
-    title: "Positional and planning errors",
+    title: "Positional and planning errors (after the opening)",
     what: "Quiet moves that weren't tactical mistakes but made your position worse: a wrong plan, a bad piece placement, a pawn move that left holes, a wrong exchange.",
     why: "These moves rarely lose on the spot, which is why they are hard to notice. They add up: 3 or 4 of them and the position is lost without a single blunder.",
     principles: [
@@ -67,7 +68,7 @@ export const THEMES = {
     free: [["Lichess Practice: pieces and strategy", "https://lichess.org/practice", "short interactive lessons"], ["Lichess studies: pawn structures", "https://lichess.org/study/search?q=pawn+structures", "free community studies"]],
   },
   opening: {
-    title: "Errors in the opening",
+    title: "Opening: plans and set-up",
     what: "Positional mistakes and blunders before the middlegame starts (tactical ones in the opening are under Tactics, and on the Report these count as positional/planning): often a known trap, a wrong move order, or leaving the king in the centre too long.",
     why: "At club level you don't need more theory, you need the ideas: why the moves are played. Most opening errors are breaking a basic principle, not forgetting move 14 of a line.",
     principles: [
@@ -180,8 +181,8 @@ export function patterns(key, D) {
   }
   if (key === "opening") {
     const fam = {}; for (const e of E) { const f = e.g.opening || "?"; fam[f] = (fam[f] || 0) + 1; }
-    const tf = Object.entries(fam).sort((a, b) => b[1] - a[1]).slice(0, 3);
-    out.push(`Where: ${tf.map(([f, c]) => `${f} (${c})`).join(", ")}.`);
+    const all3 = Object.entries(fam).sort((a, b) => b[1] - a[1]), tf = all3.slice(0, 3), rest = all3.slice(3).reduce((a, x) => a + x[1], 0);
+    out.push(`Where (${E.length} errors): ${tf.map(([f, c]) => `${f === "?" ? "no opening name" : f} (${c})`).join(", ")}${rest ? `, and ${rest} in ${all3.length - 3} other opening${all3.length - 3 === 1 ? "" : "s"}` : ""}.`);
     const early = E.filter((e) => e.moveNo <= 8).length; if (early) out.push(`${early} came in the first 8 moves, inside known theory: worth looking up the line.`);
     const castleBest = E.filter((e) => /^O-O/.test(e.best || "")).length; if (castleBest) out.push(`In ${castleBest} Stockfish wanted you to castle.`);
   }
@@ -205,11 +206,12 @@ export function explain(e) {
   const b = e.best || "", pl = e.played || "", t = e.tags || [], out = [];
   if (/#/.test(b)) out.push(`${b} was mate. Always check every check first: mates hide behind them.`);
   else if (/\+/.test(b) && /x/.test(b)) out.push(`${b} is a capture with check: the most forcing kind of move, and it was available.`);
+  else if (/x/.test(b) && (() => { try { const c = new Chess(e.fen); const me = c.turn(); const V = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 }; let x = 0; for (const q of c.board().flat()) if (q) x += (q.color === me ? 1 : -1) * V[q.type]; return x < 0; } catch { return false; } })()) out.push(`${b} simply takes back: you were behind in material at that moment, and ${pl} didn't recapture. When your opponent has just taken something, first check whether you can take back.`);
   else if (/x/.test(b)) out.push(`${b} captures: scan all captures (also the ones that look like they lose material) before deciding.`);
   else if (/\+/.test(b)) out.push(`${b} is a check: a forcing move you didn't use.`);
   else if (/^O-O/.test(b)) out.push(`Stockfish wanted ${b}: king safety first.`);
   else if (pieceOf(b) === "K" && t.includes("allowed mate")) out.push(`${b}: the king steps away from a mating net. After ${pl} your opponent had a mate: look at their checks before every move.`);
-  else if (pieceOf(b) === "K" && e.phase === "endgame" && !t.some((x) => /mate|hung|allowed/.test(x))) out.push(`${b}: activate the king, the strongest endgame piece.`);
+  else if (pieceOf(b) === "K" && e.phase === "endgame" && !t.some((x) => /mate|hung|allowed/.test(x)) && (() => { try { const c = new Chess(e.fen); const m = c.move(b); const cd = (sq) => Math.max(Math.abs(sq.charCodeAt(0) - 100.5), Math.abs(+sq[1] - 4.5)); return cd(m.to) < cd(m.from); } catch { return false; } })()) out.push(`${b}: activate the king, the strongest endgame piece.`);
   else if (pieceOf(b) === "K") out.push(`${b}: a king move for safety. After ${pl} your opponent's pieces get a target: check their threats first.`);
   if (t.some((x) => /hung/.test(x))) out.push(`After ${pl} your opponent could win material: blunder check (their checks, captures and threats) before moving.`);
   if (t.some((x) => /allowed mate/.test(x))) out.push(`${pl} allowed a mate: look at your king's escape squares and their checks.`);

@@ -27,7 +27,7 @@ async function gradeWith(eng, fen, uci, movetime = 700) {
 }
 // How far does the calculation hold up, even when the first move was wrong? After your first move, every reply you
 // expected is compared with the opponent's best defence and every follow-up of yours with the best continuation.
-async function calcCheck(eng, fen, moves, maxPlies = 16) {
+async function calcCheck(eng, fen, moves, maxPlies = 16, strict = false) {
   const c = new Chess(fen); let accurate = 0, stop = null;
   c.move(moves[0].san);
   for (let k = 1; k < Math.min(moves.length, maxPlies); k++) {
@@ -36,7 +36,8 @@ async function calcCheck(eng, fen, moves, maxPlies = 16) {
     const [b] = await eng.analyse(pos, { movetime: 300 });
     if (b?.pv[0] !== u.uci) {
       const g = await gradeWith(eng, pos, u.uci, 300);
-      if (g.drop >= (k % 2 === 1 ? 8 : 5)) { stop = { ply: k, mine: k % 2 === 0, san: u.san, better: g.bestLine.split(" ")[0] }; break; }
+      // after a wrong first move the opponent's reply must be the punishing one (or nearly as good)
+      if (g.drop >= (k % 2 === 1 ? (strict ? 3 : 8) : 5)) { stop = { ply: k, mine: k % 2 === 0, san: u.san, better: g.bestLine.split(" ")[0] }; break; }
     }
     accurate++; c.move(u.san);
   }
@@ -98,7 +99,7 @@ export async function testView(v, C) {
     const last = p.tests.filter((t) => t.done).slice(-1)[0];
     const newbie = p.level === "new" && !(p.learn && Object.keys(p.learn).filter((k) => k !== "games" && k !== "play").length >= 10);
     const fresh = !newbie && p.level === "new" && ((p.learn?.games || []).filter((g) => g.res === "win" && g.level >= 3).length < 2);
-    v.innerHTML = `${fresh ? `<div class="card"><div class="feedback info">You know the rules now. This test is made for players who already win regularly (from about 800): you type lines of moves and the positions get hard quickly. Best first: win a few games against the computer at level 3, and do the lessons "Winning pieces" and "Pins". The Short test is fine to try. <button class="btn small" id="toLearn">Play the computer</button></div></div>` : ""}${newbie ? `<div class="card"><div class="feedback warn">This test is for players who know the rules. New to chess? Do the lessons first (Train → Learn); come back here afterwards. <button class="btn small" id="toLearn">Learn the basics</button></div></div>` : ""}<div class="card"><h2>Position test</h2>
+    v.innerHTML = `${fresh ? `<div class="card"><div class="feedback info">You know the rules now. This test is made for players who already win regularly (from about 800): you type lines of moves and the positions get hard quickly. Best first: win a few games against the computer at level 3${(() => { const todo = [["tactics", "Winning pieces"], ["pins", "Pins"], ["backrank", "Back-rank mate"]].filter(([id]) => !(p.learn || {})[id]).map(([, n]) => `"${n}"`); return todo.length ? `, and do the lesson${todo.length > 1 ? "s" : ""} ${todo.join(" and ")}` : ""; })()}. The Short test is fine to try. <button class="btn small" id="toLearn">Play the computer</button></div></div>` : ""}${newbie ? `<div class="card"><div class="feedback warn">This test is for players who know the rules. New to chess? Do the lessons first (Train → Learn); come back here afterwards. <button class="btn small" id="toLearn">Learn the basics</button></div></div>` : ""}<div class="card"><h2>Position test</h2>
       <p>You get positions from real games. Find the best move, and write down <b>why</b>, and which line you calculated. The test adapts to your level, measures how far you calculate and how long you need, and compares that with your rating (${playerElo(p)}).</p>
       <ul class="small"><li><b>Tactical</b> (Lichess puzzles, rated 600-3000): attack & mate, defence, calculation, sacrifices, quiet moves, endgame. If your first move is right, you keep playing the line: that shows how deep you calculated.</li>
       <li><b>Positional</b> (puzzles selected by WGM/WIM players): initiative, prophylaxis, coordination, space, structure, technique, king safety. There is no tactic here; the question is which move fits the position.</li>
@@ -390,9 +391,9 @@ async function runItem(v0, cur, C, opts) {
 
   const runCalc = async (moves) => {
     v.querySelector("#tfb").innerHTML = `<div class="feedback info">Checking how far your calculation held up…</div>`;
-    try { calc = await calcCheck(ceng, fen, moves); } catch (e) { console.warn(e); return; }
+    try { calc = await calcCheck(ceng, fen, moves, 16, moves[0].uci !== sol[0]); } catch (e) { console.warn(e); return; }
     const mv = (ply) => Math.floor(ply / 2) + 1;
-    if (calc.accurate >= 2) allNotes.push(`Your calculation after your first move held up for ${calc.accurate} of ${calc.plies} half-moves: you predicted the opponent's best replies and found the best follow-ups.${calc.stop ? ` It breaks at move ${mv(calc.stop.ply)} of your line: ${calc.stop.mine ? `${calc.stop.san} isn't the best continuation (${calc.stop.better} is)` : `instead of ${calc.stop.san} your opponent has ${calc.stop.better}, which stops your plan`}.` : ""} That earns partial credit.`);
+    if (calc.accurate >= 2) allNotes.push(`Your calculation after your first move held up for ${calc.accurate} of ${calc.plies} half-moves: the replies you expected for your opponent are good ones, and your own follow-ups are sound.${calc.stop ? ` It breaks at move ${mv(calc.stop.ply)} of your line: ${calc.stop.mine ? `${calc.stop.san} isn't the best continuation (${calc.stop.better} is)` : `instead of ${calc.stop.san} your opponent has ${calc.stop.better}, which stops your plan`}.` : ""} That earns partial credit.`);
     else if (calc.stop) allNotes.push(calc.stop.mine ? `Already at move ${mv(calc.stop.ply)} of your line, ${calc.stop.san} isn't the best follow-up (${calc.stop.better}).` : `Right after your first move the opponent has ${calc.stop.better} (instead of ${calc.stop.san}), which stops your plan.`);
   };
 
@@ -475,7 +476,7 @@ async function runItem(v0, cur, C, opts) {
       depthTotal = Math.min(nMine, Math.ceil(pre / 2) + gotOwn); if (depthStart != null) depthStart = Math.min(depthStart, nMine);
       if (depthTotal >= nMine || (gl.notes.some((n) => n.includes("mate")) && gotOwn > 0)) { depthTotal = Math.max(depthTotal, nMine); if (first) depthStart = nMine; return finish(first ? `Excellent! You saw the whole line (${nMine} move${nMine === 1 ? "" : "s"}) straight away.` : `Solved, after help: ${depthStart} from the start, ${nMine} in total.`); }
       if (gotOwn === 0 && first) { if (parsed.moves.length > 2) await runCalc(parsed.moves); return finish(calc && calc.accurate >= 2 ? "Your first move isn't right, but part of your calculation was." : "Your first move isn't right."); }
-      if (!gl.onSol || gotOwn === 0 || gl.wrong) return finish(first ? `Partly: ${gotOwn} of ${nMine} moves sound.` : `With help you got to ${depthTotal} of ${nMine}.`);
+      if (!gl.onSol || gotOwn === 0 || gl.wrong) return finish(first ? `Partly: ${gotOwn} of your ${nMine} moves in the solution found.` : `With help you got to ${depthTotal} of your ${nMine} moves.`);
       // continue from the position after the correct moves + the opponent's reply
       keep(pre + gotOwn * 2);
       stage(pre + gotOwn * 2);
@@ -615,7 +616,8 @@ export function resultsView(v, C, arg) {
 export function profileTest(p) {
   const done = (p.tests || []).filter((t) => t.done);
   if (!done.length) return null;
-  const base = done.filter((t) => t.items.some((i) => i.kind === "tac" || i.kind === "pos")).slice(-1)[0];
+  // a player type needs a real test: at least 8 positions (a Short test alone is too little)
+  const base = done.filter((t) => t.items.filter((i) => i.kind === "tac" || i.kind === "pos").length >= 8).slice(-1)[0];
   const seen = new Set(); const items = [];
   const extra = done.flatMap((t) => t.items.filter((i) => i.kind === "style" || i.kind === "deep")).slice(-40);
   for (const i of (base ? base.items.filter((i) => i.kind === "tac" || i.kind === "pos") : []).concat(extra)) { const k = i.kind + i.id; if (!seen.has(k)) { seen.add(k); items.push(i); } }
@@ -641,7 +643,7 @@ export function profileView(v, C) {
     <div class="stats"><div class="stat"><div class="v">${R ? R.elo : playerElo(p)}</div><div class="l">rating used for training${ratingInfo(p).games && ratingInfo(p).games !== playerElo(p) ? ` (your games: ${ratingInfo(p).games})` : ""}</div></div>${R ? `<div class="stat"><div class="v">${R.overall}</div><div class="l">test rating</div></div>` : ""}
     <div class="stat"><div class="v">${C.esc(T.name)}</div><div class="l">dominant player type${R ? "" : " (from games only, take the test!)"}</div></div>
     ${aggr !== null ? `<div class="stat"><div class="v">${aggr}</div><div class="l">aggressive (100) ↔ defensive (0)</div></div>` : ""}</div></div>
-    ${R ? `<div class="card"><h2>Player type (Lars Bo Hansen model)</h2><p class="small muted">Everyone has something of all four types; one usually dominates. Based on your test categories, the questionnaire${S ? " and your games" : ""}.</p>
+    ${R ? `<div class="card"><h2>Player type (Lars Bo Hansen model)</h2><p class="small muted">Everyone has something of all four types; one usually dominates. Based on your test categories${(C.P().tests || []).some((t) => t.q && Object.keys(t.q).length) ? ", the questionnaire" : " (questionnaire not answered)"}${S ? " and your games" : ""}.</p>
       ${Object.entries(R.types).sort((a, b) => b[1] - a[1]).map(([k, x]) => `<div style="display:grid;grid-template-columns:105px 1fr 42px;gap:8px;align-items:center;margin:6px 0"><b>${PLAYER_TYPES[k].name}</b><div class="bar" style="height:10px"><div style="width:${x}%"></div></div><span>${x}%</span></div>`).join("")}</div>` : ""}
     <div class="card"><h2>You as ${C.esc(T.name.toLowerCase())}</h2><p>${C.esc(T.traits)} <span class="small muted">(Like ${C.esc(T.examples)}.)</span></p>
       <h3>Typical strengths of this type</h3><ul class="small">${T.strengths.map((x) => `<li>${C.esc(x)}</li>`).join("")}</ul>
@@ -663,8 +665,8 @@ export function profileView(v, C) {
       <p class="small">${styleComment(S)}</p></div>` : (A ? `<div class="card"><p class="small">Analyse new games (or re-analyse them) for style statistics.</p></div>` : "")}
     <div class="card"><h2>Openings</h2>
       ${rep ? `<h3>What you play now</h3><table class="small">${rep.map((r) => `<tr><td>${C.esc(r.label)}</td><td>${C.esc(r.name)}</td><td>${r.games} game${r.games === 1 ? "" : "s"}, ${r.scorePct}%</td></tr>`).join("")}</table>` : ""}
-      ${A && A.hardest.length ? `<h3>Hardest for you (lowest score)</h3><table class="small">${A.hardest.map((o) => `<tr><td>${o.color === "w" ? "as White" : "as Black"}</td><td>${C.esc(openingSide(o.name, o.color))}</td><td>${o.games} games, ${o.scorePct}%${o.wpAfter10 != null ? `, win chance after move 10 ${o.wpAfter10}%` : ""}</td></tr>`).join("")}</table>
-        <p class="small muted">Win chance after move 10 is low? Then study the opening itself. Is it fine? Then the problem is the middlegame plan: study model games in that structure.</p>` : ""}
+      ${A && A.hardest.length ? `<h3>Hardest for you (lowest score)</h3><table class="small">${A.hardest.map((o) => `<tr><td>${o.color === "w" ? "as White" : "as Black"}</td><td>${C.esc(openingSide(o.name, o.color))}</td><td>${o.games} games, ${o.scorePct}%${o.wpAfter10 != null ? `, win chance after the opening ${o.wpAfter10}%` : ""}</td></tr>`).join("")}</table>
+        <p class="small muted">Win chance after the opening is low? Then study the opening itself. Is it fine? Then the problem is the middlegame plan: study model games in that structure.</p>` : ""}
       <h3>What fits a ${C.esc(T.name.toLowerCase())}</h3>
       <div class="small"><b>White:</b><ul>${O.white.map(([l, w]) => `<li><b>${C.esc(l)}</b>: ${C.esc(w)}</li>`).join("")}</ul><b>Black:</b><ul>${O.black.map(([l, w]) => `<li><b>${C.esc(l)}</b>: ${C.esc(w)}</li>`).join("")}</ul>
       <p><b>Uncomfortable for your type:</b> ${C.esc(O.hard)}</p>
@@ -687,7 +689,7 @@ function styleComment(S) {
     // so accuracy is inflated there; whether you convert or defend shows in the Report's converted / saved numbers)
   }
   if (S.sacPer10 >= 5) out.push(`You sacrifice often (${S.sacPer10} per 10 games)${S.sacUnsound > S.sacSound ? ", but more often unsoundly than soundly: calculate first, or prepare it with one extra move" : ", and mostly soundly"}.`);
-  if (S.earlyQueenTradePct >= 30) out.push("You often trade queens early, which points to a technical, low-risk style.");
+  if (S.earlyQueenTradePct >= 30) out.push("You often trade queens early, which suits a technical style (in your games; your test may show a different preference).");
   if (S.oppCastlePct >= 25) out.push("You often end up with opposite-side castling: sharp races where tempo counts.");
   return out.join(" ") || "No extreme patterns: a fairly balanced style.";
 }

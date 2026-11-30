@@ -20,7 +20,7 @@ export function diagnose(A, player = {}) {
       weaknesses.push({ key: "phase-" + w, area: PH[w], title: `Weakest phase: ${w}`,
         evidence: `Over all ${F.games} games you lose ${Math.abs(c.avg)} points of win chance per game in the ${w} (${c.lo !== null ? `95% range ${c.lo} to ${c.hi}` : "too few games for a range"}${F.verdict === "likely" ? ", so not certain yet" : ""}).${vsOpp(w)}` });
     if (b && F.contrib[b].avg > 0) strengths.push({ title: `Strongest phase: ${b}`, evidence: `+${F.contrib[b].avg} points of win chance per game in the ${b}.${vsOpp(b)}` });
-    if (F.verdict === "relative") strengths.push({ title: "No phase where you lose on balance", evidence: `Your smallest edge is in the ${w} (${c.avg >= 0 ? "+" : ""}${c.avg} per game). That's where there is the least to gain from, not a weakness.` });
+    if (F.verdict === "relative") strengths.push({ title: "No phase where you lose on balance", evidence: `Your opponents make more mistakes than you in every phase, so on balance you gain win chance everywhere (least in the ${w}, ${c.avg >= 0 ? "+" : ""}${c.avg} per game). Your own errors listed under "Points to work on" are still worth fixing.` });
    } // fewer than 3 games per phase: no phase verdict yet (the Phases card says the same)
   } else if (C && C.games >= 5) {
     const ds = ["opening", "middlegame", "endgame"].filter((k) => C[k]?.me && C[k]?.opp && C[k].me.moves >= 20).map((k) => [k, C[k].me.acpl - C[k].opp.acpl]).sort((x, y) => y[1] - x[1]);
@@ -91,7 +91,7 @@ export function diagnose(A, player = {}) {
     const weak = bc.w.scorePct < bc.b.scorePct ? "Black" : "White";
     const other = weak === "White" ? "b" : "w";
     weaknesses.push({ key: "color", area: "Openings", title: `Results with ${weak === "White" ? "the white" : "the black"} pieces`,
-      evidence: `You score ${weak === "White" ? bc.w.scorePct : bc.b.scorePct}% as ${weak}, against ${bc[other].scorePct}% as ${weak === "White" ? "Black" : "White"}.${(() => { const wc = weak === "White" ? "w" : "b"; const o = (A.families || A.openings || []).filter((x) => x.color === wc && x.games >= 2 && !/no name/.test(x.name)).sort((a, b) => b.games - a.games)[0]; return o ? ` Your most played opening as ${weak}: ${o.name} (${o.games} games, ${o.scorePct}%). See Openings for where it goes wrong.` : ""; })()}` });
+      evidence: `You score ${weak === "White" ? bc.w.scorePct : bc.b.scorePct}% as ${weak}, against ${bc[other].scorePct}% as ${weak === "White" ? "Black" : "White"}.${(() => { const wc = weak === "White" ? "w" : "b"; const o = (A.families || A.openings || []).filter((x) => x.color === wc && x.games >= 2 && !/no name/.test(x.name)).sort((a, b) => b.games - a.games)[0]; return o ? ` Your most played opening as ${weak}: ${weak === "White" && /Defen[cs]e/.test(o.name) ? "against the " : ""}${o.name} (${o.games} games, ${o.scorePct}%). See Openings for where it goes wrong.` : ""; })()}` });
   }
   if (!strengths.length) strengths.push({ title: "Not enough data yet", evidence: "Analyse at least 15-20 games for a reliable picture." });
   return { strengths, weaknesses: weaknesses.slice(0, 6), plan: makePlan(weaknesses, player.hours || 4) };

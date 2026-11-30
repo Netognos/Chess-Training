@@ -85,7 +85,7 @@ export const TAG_ADVICE = {
     why: "The engine's best move was a check, capture or promotion that you didn't play, so you missed tactical chances.",
     drills: [
       "Every move, ask: what checks, captures and threats do I have? Do this before anything else.",
-      "15-20 min of puzzles a day: Lichess themes Fork, Pin, Discovered attack, Double check.",
+      "Puzzles on the Lichess themes Fork, Pin, Discovered attack, Double check.",
       "Woodpecker cycle: one set of ~100 puzzles, solved again and again, faster each round.",
     ],
     links: [["Lichess puzzle themes", "https://lichess.org/training/themes"], ["Fork", "https://lichess.org/training/fork"], ["Pin", "https://lichess.org/training/pin"]],

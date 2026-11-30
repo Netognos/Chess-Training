@@ -21,7 +21,7 @@ function hintWhy(fen, pv) {
   return "";
 }
 // does the piece move like that (ignoring checks)? Then the real reason is the king.
-function shapeOk(fen, from, to) {
+export function shapeOk(fen, from, to) {
   const c = new Chess(fen); const pc = c.get(from); if (!pc) return false;
   const fx = from.charCodeAt(0), fy = +from[1], tx = to.charCodeAt(0), ty = +to[1], dx = tx - fx, dy = ty - fy, adx = Math.abs(dx), ady = Math.abs(dy);
   const tgt = c.get(to); if (tgt && tgt.color === pc.color) return false;
@@ -36,6 +36,8 @@ function shapeOk(fen, from, to) {
   }
   return false;
 }
+// the same for any position (used by the test's line input)
+export function whyIllegalFen(fen, from, to) { const c = new Chess(fen); const pc = c.get(from); return pc && pc.color === c.turn() ? whyIllegal(c, from, to, pc) : null; }
 // why a move that looks fine is not allowed
 function whyIllegal(chess, from, to, pc) {
   if (!shapeOk(chess.fen(), from, to)) return null;
@@ -118,7 +120,7 @@ export const LESSONS = [
   { id: "check", title: "Check", text: `<p>When a piece attacks the king, that's <b>check</b>. The player in check must get out of it at once, in one of three ways:</p><ol><li><b>Move</b> the king to a safe square,</li><li><b>Capture</b> the piece that gives check,</li><li><b>Block</b>: put a piece in between.</li></ol>`,
     ex: [
       { type: "best", fen: "4r1k1/8/8/8/8/8/3P1P2/R3K3 w - - 0 1", ok: ["Kd1", "Kf1"], msg: "Your king is in check from the rook on e8. Move the king out of check.", hint: "Squares next to the king that the rook doesn't attack." },
-      { type: "best", fen: "6k1/8/8/8/1b6/8/4P3/2BQK3 w - - 0 1", ok: ["Bd2", "Qd2"], msg: "Check from the bishop on b4! Block it: put a piece in between.", hint: "The squares between the bishop and your king are c3 and d2. Which of your pieces can go there?" },
+      { type: "best", fen: "6k1/8/8/8/1b6/8/4P3/2BQK3 w - - 0 1", ok: ["Bd2"], bad: { Qd2: "Qd2 blocks the check, but the bishop takes your queen (Bxd2+): you'd give 9 points for 3. Block with a cheaper piece." }, msg: "Check from the bishop on b4! Block it with your cheapest piece.", hint: "The squares between the bishop and your king are c3 and d2. Which of your pieces can go there? Use the one worth least." },
       { type: "best", fen: "4k3/8/8/8/8/8/4q3/4K3 w - - 0 1", ok: ["Kxe2"], msg: "Check from the queen! Capture it with your king: nothing protects it.", hint: "The king can take a piece next to it, if that piece isn't protected." },
     ] },
   { id: "mate", title: "Checkmate", text: `<p><b>Checkmate</b> is check with no way out: the king can't move to safety, the checking piece can't be captured, and the check can't be blocked. Checkmate ends the game.</p><p>Find the checkmate in one move in each position.</p>`,
@@ -312,6 +314,7 @@ function lessonView(v, id, C) {
         const okList = E.ok.map((x) => sanOf(E.fen, x) || x);
         if (okList.includes(m.san)) { fb("ok", `Yes! ${C.esc(Cap(say(m)))}.`); brd.locked = true; advance(); return; }
         miss();
+        if (E.bad && E.bad[m.san]) { fb("bad", C.esc(E.bad[m.san]) + ` <button class="btn small secondary" id="lretry">Try again</button>`); const rb = v.querySelector("#lretry"); if (rb) rb.onclick = () => reset(); return; }
         // why it's wrong, when we can tell: the piece you took was protected, or your piece can now be taken
         const back = brd.chess.moves({ verbose: true }).find((x) => x.to === m.to && x.captured);
         const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 };
