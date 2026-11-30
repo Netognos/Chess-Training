@@ -3,6 +3,46 @@
 import { Chess } from "./vendor/chess.js";
 import { Board, IMG } from "./board.js";
 import { lineToCp } from "./engine.js";
+// one plain reason for a hint move
+function hintWhy(fen, pv) {
+  try {
+    const c = new Chess(fen); const m = c.move({ from: pv[0].slice(0, 2), to: pv[0].slice(2, 4), promotion: pv[0][4] });
+    if (c.isCheckmate()) return ": it's checkmate";
+    if (m.promotion) return `: the pawn becomes a ${PN[m.promotion]}`;
+    if (m.captured) { const back = c.moves({ verbose: true }).some((x) => x.to === m.to); return `: it takes the ${PN[m.captured]}${back ? "" : ", and nothing can take back"}`; }
+    if (pv[1] && pv[2]) { const d = new Chess(c.fen()); try { d.move({ from: pv[1].slice(0, 2), to: pv[1].slice(2, 4), promotion: pv[1][4] }); const m3 = d.move({ from: pv[2].slice(0, 2), to: pv[2].slice(2, 4), promotion: pv[2][4] }); if (d.isCheckmate()) return ": it leads to checkmate next move"; if (m3.captured && m3.captured !== "p") return `: it prepares to win the ${PN[m3.captured]} on the next move`; } catch {} }
+    if (m.san.includes("+")) return ": it gives check";
+    const b = new Chess(fen); const threatened = b.board().flat().filter((q) => q && q.color === m.color && q.type !== "k" && q.type !== "p" && b.isAttacked(q.square, m.color === "w" ? "b" : "w")).map((q) => q.square);
+    if (threatened.includes(m.from)) return `: your ${PN[m.piece]} was attacked, this brings it to safety`;
+    if (m.piece === "p" && (m.color === "w" ? +m.to[1] >= 6 : +m.to[1] <= 3)) return ": push the pawn towards promotion";
+    if (["n", "b"].includes(m.piece) && m.from[1] === (m.color === "w" ? "1" : "8")) return ": it brings a piece into the game";
+    if (m.san.startsWith("O-O")) return ": your king gets safe";
+  } catch {}
+  return "";
+}
+// does the piece move like that (ignoring checks)? Then the real reason is the king.
+function shapeOk(fen, from, to) {
+  const c = new Chess(fen); const pc = c.get(from); if (!pc) return false;
+  const fx = from.charCodeAt(0), fy = +from[1], tx = to.charCodeAt(0), ty = +to[1], dx = tx - fx, dy = ty - fy, adx = Math.abs(dx), ady = Math.abs(dy);
+  const tgt = c.get(to); if (tgt && tgt.color === pc.color) return false;
+  const clear = () => { const sx = Math.sign(dx), sy = Math.sign(dy); for (let x = fx + sx, y = fy + sy; x !== tx || y !== ty; x += sx, y += sy) if (c.get(String.fromCharCode(x) + y)) return false; return true; };
+  switch (pc.type) {
+    case "n": return (adx === 1 && ady === 2) || (adx === 2 && ady === 1);
+    case "b": return adx === ady && adx > 0 && clear();
+    case "r": return (dx === 0 || dy === 0) && adx + ady > 0 && clear();
+    case "q": return ((adx === ady && adx > 0) || ((dx === 0 || dy === 0) && adx + ady > 0)) && clear();
+    case "k": return adx <= 1 && ady <= 1 && adx + ady > 0;
+    case "p": { const dir = pc.color === "w" ? 1 : -1; if (dx === 0 && !tgt) return dy === dir || (dy === 2 * dir && fy === (pc.color === "w" ? 2 : 7) && clear()); return adx === 1 && dy === dir && !!tgt; }
+  }
+  return false;
+}
+// why a move that looks fine is not allowed
+function whyIllegal(chess, from, to, pc) {
+  if (!shapeOk(chess.fen(), from, to)) return null;
+  if (pc.type === "k") return `Your king can't go to ${to}: it would be in check there.`;
+  if (chess.inCheck()) return `You're in check: ${PN[pc.type] ? `that ${PN[pc.type]} move` : "that move"} doesn't stop the check. Move the king, take the checking piece, or block it.`;
+  return `The ${PN[pc.type]} moves like that, but it can't move now: it is <b>pinned</b>. If it moved, your king would be in check from the piece behind it. A pinned piece has to stay in the line.`;
+}
 
 const PN = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 const HOW = {
@@ -101,18 +141,35 @@ export const LESSONS = [
       { type: "best", fen: "q3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", ok: ["Nc7+"], msg: "Find a knight move that attacks the king and the queen at the same time.", hint: "The knight jumps to a square two steps from both: look at c7." },
       { type: "best", fen: "4k3/8/2n1n3/8/3P4/8/8/4K3 w - - 0 1", ok: ["d5"], msg: "A pawn can fork too. Attack both knights with one pawn move.", hint: "A pawn takes diagonally forward: which square touches c6 and e6?" },
     ] },
+  { id: "pins", title: "Pins", text: `<p>A <b>pin</b>: a piece can't move because a more valuable piece stands behind it on the same line. If the piece behind is the <b>king</b>, the pinned piece may not move at all (your king would be in check).</p><p>Bishops, rooks and queens pin. Pin a piece to the king, then attack it again: it can't run away.</p>`,
+    ex: [
+      { type: "best", fen: "4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", ok: ["Bb5"], msg: "Pin the knight to the king with your bishop.", hint: "Put the bishop on the diagonal that runs through c6 to e8." },
+      { type: "best", fen: "4k3/8/8/4n3/8/8/8/R5K1 w - - 0 1", ok: ["Re1"], msg: "Pin the knight with your rook.", hint: "The knight and the king are on the same file." },
+    ] },
+  { id: "backrank", title: "Back-rank mate", text: `<p>A king behind its own row of pawns has no square to run to. A rook or queen on that back row gives <b>checkmate</b>.</p><p>To protect yourself, give your king an escape square ("luft"): move one of the pawns in front of it one step, when you have a quiet moment.</p>`,
+    ex: [
+      { type: "mate", fen: "6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1", msg: "Checkmate on the back row.", hint: "The black king is boxed in by its own pawns." },
+      { type: "mate", fen: "6k1/5ppp/8/8/8/8/1Q6/6K1 w - - 0 1", msg: "Checkmate with the queen.", hint: "Which square on the 8th row can your queen reach?" },
+      { type: "best", fen: "3r2k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1", ok: ["Kf1", "h3", "g3", "f3", "h4", "g4", "f4"], msg: "Black threatens Rd1, checkmate. Stop it.", hint: "Give your king an escape square: move a pawn in front of it, or walk the king out." },
+    ] },
   { id: "opening", title: "How to start a game", text: `<p>Three habits that make your first moves good:</p><ol><li><b>Take the centre</b> (the four middle squares d4, e4, d5, e5) with a pawn: e4 or d4.</li><li><b>Develop</b>: bring knights and bishops out, towards the centre. Don't move the same piece twice without a reason.</li><li><b>Castle</b> early, so your king is safe.</li></ol><p>And on every move: <b>can my opponent take something of mine?</b> That one question saves most beginner games.</p>`,
     ex: [
       { type: "best", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", ok: ["e4", "d4"], msg: "Your first move: take the centre with a pawn.", hint: "The pawn in front of your king or queen, two squares." },
       { type: "best", fen: "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 1", ok: ["Nf3", "Nc3", "Bc4"], msg: "Now develop a piece towards the centre.", hint: "A knight or a bishop." },
       { type: "best", fen: "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1", ok: ["O-O"], msg: "Knight and bishop are out. Make your king safe.", hint: "Castle short." },
     ] },
-  { id: "kqmate", title: "Mate with king and queen", text: `<p>When only your king and queen are left against a lone king, you can always win. The plan:</p><ol><li><b>Box the king in</b> with your queen, a knight's jump away from it. Each move, make the box smaller.</li><li>When the king is on the edge, <b>bring your own king</b> close (two squares in front of it).</li><li>Then <b>mate</b> with the queen on the edge, protected by your king.</li></ol><p><b>Watch out for stalemate:</b> if the king has no move and is not in check, it's a draw. Before each queen move, check the king still has a square.</p>`,
+  { id: "kqmate", title: "Mate with king and queen", text: `<p>When only your king and queen are left against a lone king, you can always win. The plan:</p><ol><li><b>Box the king in</b> with your queen, a knight's jump away from it. Each move, make the box smaller.</li><li>When the king is on the edge, <b>bring your own king</b> close (two squares in front of it).</li><li>Then <b>mate</b> with the queen on the edge, protected by your king.</li></ol><p><b>Watch out for stalemate:</b> if the king has no move and is not in check, it's a draw. Before each queen move, check the king still has a square.</p><p>Practise the whole thing in Train → Endgames.</p>`,
     ex: [
       { type: "mate", fen: "6k1/8/6K1/8/8/8/8/1Q6 w - - 0 1", msg: "Your king is close. Checkmate on the back row.", hint: "Your king guards f7, g7 and h7. Check along the 8th row." },
       { type: "mate", fen: "k7/8/1K6/8/8/8/8/3Q4 w - - 0 1", msg: "Checkmate in one move.", hint: "Your king guards a7 and b7." },
       { type: "mate", fen: "7k/8/5K2/6Q1/8/8/8/8 w - - 0 1", msg: "Mate with the queen next to the king, protected by your king.", hint: "g7 is next to the black king, and your king on f6 protects it." },
       { type: "mate", fen: "3k4/8/3K4/8/8/8/8/7Q w - - 0 1", msg: "Checkmate in one move.", hint: "Your king takes c7, d7 and e7 away. Check along the back row." },
+    ] },
+  { id: "rookmate", title: "Mate with king and rook", text: `<p>A king and a rook can also mate a lone king, always on the edge of the board:</p><ol><li>Use the rook to <b>cut the king off</b>: it can't cross the rook's line.</li><li>Bring your king in front of the other king (one square between them).</li><li>Check with the rook along the edge: mate.</li></ol><p>Practise the whole thing in Train → Endgames.</p>`,
+    ex: [
+      { type: "mate", fen: "6k1/8/6K1/8/8/8/8/R7 w - - 0 1", msg: "Checkmate in one move.", hint: "Your king covers f7, g7 and h7. Check along the 8th row." },
+      { type: "mate", fen: "k7/8/1K6/8/8/8/8/7R w - - 0 1", msg: "Checkmate in one move.", hint: "Your king covers a7 and b7." },
+      { type: "mate", fen: "7k/8/7K/8/8/8/8/1R6 w - - 0 1", msg: "Checkmate in one move.", hint: "Your king covers g7 and h7." },
     ] },
 ];
 
@@ -171,7 +228,7 @@ function lessonView(v, id, C) {
   v.querySelector("#lback").onclick = () => C.go("learn");
   const bEl = v.querySelector("#lb");
   let brd = null;
-  const fb = (cls, html) => (v.querySelector("#lfb").innerHTML = html ? `<div class="feedback ${cls}" style="margin-top:8px">${html}</div>` : "");
+  const fb = (cls, html) => { const el = v.querySelector("#lfb"); el.innerHTML = html ? `<div class="feedback ${cls}" style="margin-top:8px">${html}</div>` : ""; if (html) setTimeout(() => { const r = el.getBoundingClientRect(); if (r.bottom > innerHeight - 80 || r.top < 0) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 30); };
   const btns = (html) => (v.querySelector("#lbtns").innerHTML = html);
   const top = () => { const el = v.querySelector(".tstrip"); if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" }); };
   const finish = () => {
@@ -220,6 +277,7 @@ function lessonView(v, id, C) {
     brd.onIllegal = (from, to, pc) => {
       if (pc.color === "w") miss();
       if (pc.color !== "w") return fb("info", "That's a black piece: you play White here.");
+      const why = whyIllegal(brd.chess, from, to, pc); if (why) return fb("info", why);
       if (brd.chess.inCheck()) return fb("info", "Your king is in check! First get out of check: move the king, capture the piece that gives check, or block it.");
       fb("info", `The ${PN[pc.type]} can't go there. ${HOW[pc.type]}`);
     };
@@ -270,6 +328,9 @@ function lessonView(v, id, C) {
 function playView(v, C) {
   const p = C.P(); p.learn ||= {};
   const st = (p.learn.play ||= { level: 1, color: "w" });
+  // two wins at a level: the next game is one level up
+  let upMsg = "";
+  if (!(st.moves && st.moves.length) && st.level < LEVELS.length && !st.stay) { const w = (p.learn.games || []).filter((x) => x.level === st.level && x.res === "win").length; if (w >= 2) { st.level++; C.save(); upMsg = `Two wins at level ${st.level - 1}: you're now playing level ${st.level}. (You can change it below.)`; } }
   v.innerHTML = `<div class="two"><div><div class="tstrip"><span class="tsl"><b id="pst">Your move</b></span><span class="tsr"><span class="pill" id="plv"></span></span></div><div id="gb"></div>
       <div class="row" style="gap:8px;margin-top:8px"><button class="btn secondary" id="gundo">↶ Take back</button><button class="btn secondary" id="ghint">Hint</button><button class="btn secondary" id="gnew">New game</button></div><div id="gfb" style="margin-top:8px"></div></div>
     <div><div class="card"><h2>Play the computer</h2>
@@ -308,7 +369,7 @@ function playView(v, C) {
     };
     (p.learn.games ||= []).push({ level: st.level, res, date: C.today(), moves: brd.chess.history().length }); C.save();
     C.logEvent && C.logEvent("training", `Game vs computer level ${st.level}: ${res}`);
-    const up = v.querySelector("#gup"); if (up) up.onclick = () => { st.level++; C.save(); C.go("learn", { play: true }); };
+    const up = v.querySelector("#gup"); if (up) up.onclick = () => { st.level++; st.stay = false; C.save(); C.go("learn", { play: true }); };
   };
   const pick = async () => {
     const my = ++gen; thinking = true; brd.locked = true; status();
@@ -332,20 +393,20 @@ function playView(v, C) {
     if (r && !over) fb("info", r.captured ? `The computer took your ${PN[r.captured]} with ${C.esc(r.san)}.` : `The computer played ${C.esc(say(r))}${r.san.endsWith("+") ? ": you're in check!" : "."}`);
   };
   brd.onMove = () => { fb("", ""); if (status()) return; pick(); };
-  brd.onIllegal = (from, to, pc) => { if (pc.color !== st.color) return; fb("info", `The ${PN[pc.type]} can't go there${brd.chess.inCheck() ? " (you're in check: first get out of check)" : ""}. ${HOW[pc.type]}`); };
+  brd.onIllegal = (from, to, pc) => { if (pc.color !== st.color) return; const why = whyIllegal(brd.chess, from, to, pc); if (why) return fb("info", why); fb("info", `The ${PN[pc.type]} can't go there${brd.chess.inCheck() ? " (you're in check: first get out of check)" : ""}. ${HOW[pc.type]}`); };
   const start = (resume) => { gen++; over = false; brd.setFen(new Chess().fen()); brd.setOrientation(st.color); brd.locked = false; fb("", "");
     if (resume && st.moves && st.moves.length) { for (const mv of st.moves) { try { brd.chess.move(mv); } catch { break; } } brd.render(); fb("info", "Your game continues where you left it."); }
     status(); if (!over && brd.chess.turn() !== st.color) pick(); };
   v.querySelector("#gnew").onclick = () => start(false);
-  v.querySelector("#glevel").onchange = (e) => { st.level = +e.target.value; C.save(); C.go("learn", { play: true }); };
+  v.querySelector("#glevel").onchange = (e) => { st.level = +e.target.value; st.stay = true; C.save(); C.go("learn", { play: true }); };
   v.querySelector("#gcol").onchange = (e) => { st.color = e.target.value; C.save(); C.go("learn", { play: true }); };
   v.querySelector("#gback").onclick = () => C.go("learn");
   v.querySelector("#gundo").onclick = () => { if (thinking) return; gen++; const c = brd.chess; if (!c.history().length) return; c.undo(); if (c.turn() !== st.color && c.history().length) c.undo();
     over = false; brd.sel = null; brd.last = null; brd.arrows = []; brd.render(); brd.locked = false; fb("", ""); status(); };
   v.querySelector("#ghint").onclick = async () => {
     if (over || thinking) return; fb("info", "Looking for a good move…");
-    try { const [l] = await eng.analyse(brd.chess.fen(), { depth: 10, tag: "hint" }); const san = sanOf(brd.chess.fen(), { from: l.pv[0].slice(0, 2), to: l.pv[0].slice(2, 4), promotion: l.pv[0][4] });
-      brd.setArrows([{ from: l.pv[0].slice(0, 2), to: l.pv[0].slice(2, 4) }]); fb("info", `Try <b>${C.esc(san)}</b> (the green arrow).`); } catch { fb("info", "No hint available right now."); }
+    try { const fen0 = brd.chess.fen(); const [l] = await eng.analyse(fen0, { depth: 14, movetime: 800, tag: "hint" }); const san = sanOf(fen0, { from: l.pv[0].slice(0, 2), to: l.pv[0].slice(2, 4), promotion: l.pv[0][4] });
+      brd.setArrows([{ from: l.pv[0].slice(0, 2), to: l.pv[0].slice(2, 4) }]); fb("info", `Try <b>${C.esc(san)}</b> (the green arrow)${hintWhy(fen0, l.pv)}.`); } catch { fb("info", "No hint available right now."); }
   };
-  start(true);
+  start(true); if (upMsg) fb("ok", upMsg);
 }

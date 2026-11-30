@@ -23,13 +23,13 @@ const CONCEPTS = {
   unpin: { label: "first remove the pin (defend the piece / move it off the line)", kw: ["eerst", "first", "dekken", "defend", "dekt", "uit de penning", "unpin", "weg van de", "off the"] },
   space: { label: "gaining space / tempo", kw: ["ruimte", "space", "tempo", "initiatief", "initiative", "opdringen", "push"] },
   development: { label: "developing a piece", kw: ["ontwikkel", "develop", "loper eruit", "activ"] },
-  check: { label: "check", kw: ["schaak", "check"] },
+  check: { label: "check", kw: ["schaak", "check", "mate", "mat"] },
   material: { label: "winning material", kw: ["win", "wint", "materiaal", "material", "stuk winnen", "piece up", "free", "take", "takes", "grab", "capture", "hanging", "undefended", "loose", "gratis", "pak", "slaan"] },
   mate: { label: "mating attack", kw: ["mat", "mate", "checkmate"] },
   trade: { label: "trading pieces", kw: ["ruil", "trade", "exchange", "afruilen"] },
 };
 
-export async function explainMove(eng, fen, bestUci, userText = "", userLine = "") {
+export async function explainMove(eng, fen, bestUci, userText = "", userLine = "", solPv = null) {
   const me = fen.split(" ")[1], opp = other(me);
   const root = new Chess(fen);
   const facts = [], concepts = new Set(), keyMoves = new Set();
@@ -51,33 +51,34 @@ export async function explainMove(eng, fen, bestUci, userText = "", userLine = "
   else if (m.san.includes("+")) { facts.push(`${m.san} gives check.`); concepts.add("check"); }
   const takesBack = newly.some((p) => p.type !== "k" && c1.moves({ verbose: true }).some((x) => x.from === p.square && x.to === m.to)) || (m.san.includes("+") && c1.moves({ verbose: true }).some((x) => x.to === m.to && x.captured));
   if (newly.length >= 2 && !m.san.includes("#") && !takesBack) { facts.push(`${m.san} attacks ${newly.length === 2 ? "two" : newly.length} pieces at once: the ${newly.map((p) => `${NAME[p.type]} on ${p.square}`).join(" and the ")} (a double attack).`); concepts.add("double"); if (newly.some((p) => p.type === "q")) concepts.add("queenAway"); }
-  else if (newly.length >= 1 && !(m.san.includes("#") && newly[0].type === "k")) { if (newly.length >= 2) { facts.push(`${m.san} attacks the ${newly.map((p) => `${NAME[p.type]} on ${p.square}`).join(" and the ")}, but it can be taken, so this is an offer to trade rather than a fork.`); } else { facts.push(`${m.san} attacks the ${NAME[newly[0].type]} on ${newly[0].square}.`); if (newly[0].type === "q") concepts.add("queenAway"); } }
+  else if (newly.length >= 1 && !m.san.includes("#")) { if (newly.length >= 2) { facts.push(`${m.san} attacks the ${newly.map((p) => `${NAME[p.type]} on ${p.square}`).join(" and the ")}, but it can be taken, so this is an offer to trade rather than a fork.`); } else { facts.push(`${m.san} attacks the ${NAME[newly[0].type]} on ${newly[0].square}.`); if (newly[0].type === "q") concepts.add("queenAway"); } }
   if (m.piece === "p" && !m.captured && newly.length) concepts.add("space");
   if (m.captured) {
     // does the line really win material? count it after the engine's main line (6 half-moves)
     const mat = (c, col) => pieces(c, col).reduce((a, x) => a + (x.type === "k" ? 0 : V[x.type]), 0);
     const bal = (c) => mat(c, me) - mat(c, opp);
-    const pvTop = (top.find((l) => l.pv[0] === best) || top[0])?.pv || [];
+    const pvTop = solPv && solPv[0] === best ? solPv : (top.find((l) => l.pv[0] === best) || top[0])?.pv || [];
     const cEnd = new Chess(fen); for (const u of pvTop.slice(0, 6)) if (!uciMove(cEnd, u)) break;
     const gain = bal(cEnd) - bal(root);
-    facts.push(`${m.san} captures a ${NAME[m.captured]}${gain >= 1 ? `, and after the main line you are ${gain} point${gain === 1 ? "" : "s"} of material up` : gain <= -1 ? " (material comes back later in the line: the point is the position, not the material)" : " (a trade: material stays level)"}.`);
+    if (cEnd.isCheckmate()) facts.push(`${m.san} captures a ${NAME[m.captured]}, and the line ends in checkmate.`);
+    else facts.push(`${m.san} captures a ${NAME[m.captured]}${gain >= 1 ? `, and after the main line you are ${gain} point${gain === 1 ? "" : "s"} of material up` : gain <= -1 ? " (material comes back later in the line: the point is the position, not the material)" : " (a trade: material stays level)"}.`);
     if (gain >= 1) concepts.add("material");
   }
   if (["n", "b"].includes(m.piece) && ((me === "w" && m.from[1] === "1") || (me === "b" && m.from[1] === "8"))) concepts.add("development");
   // 3. opponent's best answer
   let reply = null, c2 = null;
   if (!c1.isGameOver()) {
-    const [r] = await eng.analyse(c1.fen(), { movetime: 1000 });
+    const [r] = solPv && solPv[0] === best && solPv.length > 1 ? [{ pv: solPv.slice(1) }] : await eng.analyse(c1.fen(), { movetime: 1000 });
     if (r?.pv[0]) {
       c2 = new Chess(c1.fen()); reply = uciMove(c2, r.pv[0]);
       const line = pvToSan(c1.fen(), r.pv, 7);
       keyMoves.add(reply.san.replace(/[+#]/g, ""));
       const backward = opp === "w" ? +reply.to[1] < +reply.from[1] : +reply.to[1] > +reply.from[1];
       let desc = `The opponent's best answer is ${reply.san}`;
-      if (backward && reply.piece !== "p" && !reply.captured) {
+      if (backward && reply.piece !== "p" && reply.piece !== "k" && !reply.captured) {
         const t1 = withTurn(c1.fen(), opp), t2 = withTurn(c2.fen(), opp);
         const mob1 = t1 ? t1.moves({ square: reply.from }).length : null, mob2 = t2 ? t2.moves({ square: reply.to }).length : null;
-        desc += `: the ${NAME[reply.piece]} has to retreat${mob1 !== null && mob2 !== null && mob2 < mob1 ? ` (from ${mob1} to ${mob2} available moves, so it gets more passive)` : ""}`;
+        desc += `: the ${NAME[reply.piece]} has to retreat${mob1 !== null && mob2 !== null && mob2 <= mob1 - 3 ? " and becomes more passive" : ""}`;
         concepts.add("retreat");
       } else if (reply.captured) desc += ` (capturing a ${NAME[reply.captured]})`;
       facts.push(`${desc}. Likely continuation: ${m.san} ${line}.`);
@@ -122,9 +123,13 @@ export async function explainMove(eng, fen, bestUci, userText = "", userLine = "
       const [rr] = await eng.analyse(t.fen(), { movetime: 500 });
       const aft = -lineToCp(rr);
       if (bcp - aft < 100 || !rr?.pv[0]) continue;
+      // only about moves you wrote, or a capture after the reply you expected that turns the result (win → not a win, or holding → losing)
+      const said = `${userText} ${userLine}`.replace(/[+#?!]/g, "").includes(cap.san.replace(/[+#]/g, ""));
+      const turns = (bcp >= 150 && aft < 50) || (bcp > -50 && aft <= -150);
+      if (!said && !(rp.user && turns)) continue;
       seen.add(cap.san);
       const t2 = new Chess(t.fen()); const ref = uciMove(t2, rr.pv[0]);
-      let why = `Later in the line, after ${rp.san}${rp.user ? " (the reply you expected)" : ""}: ${cap.san}${bcp - aft >= 250 ? "? looks tempting but fails" : " is possible but weaker"}: ${ref.san}${ref.captured ? (V[cap.captured] >= V[ref.captured] && ref.to === cap.to ? ` takes back (a trade), and then the position is worse for you` : ` takes your ${NAME[ref.captured]}`) : ""} (${fmt(aft)} instead of ${fmt(bcp)}).`;
+      let why = `Later in the line, after ${rp.san}${rp.user ? " (the reply you expected)" : ""}: ${cap.san}${bcp - aft >= 250 ? "? looks tempting but fails" : " is possible but weaker"}: ${ref.san}${ref.captured ? (V[cap.captured] >= V[ref.captured] && ref.to === cap.to ? ` takes back (a trade), and then the position is worse for you` : ` takes your ${NAME[ref.captured]}`) : ""} (at that point ${fmt(aft)} instead of ${fmt(bcp)}).`;
       const v = cap.from;
       // only a real line: the square the piece left lies strictly between the attacker and what it now takes
       const between = (a, b, x) => { const fx = a.charCodeAt(0), fy = +a[1], tx = b.charCodeAt(0), ty = +b[1], xx = x.charCodeAt(0), xy = +x[1];

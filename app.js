@@ -1,7 +1,7 @@
 import { Chess } from "./vendor/chess.js";
 import { Engine, lineToCp, winPct, fmtScore } from "./engine.js";
 import { Board } from "./board.js";
-import { splitPgn, analyseGame, aggregate, pvToSan, parseGame, gameKey, parseTcList, tcMatches, TC_CATS, fmtTc, ERR_CAUSES, gameTime, punishText, plainMistake, plainConcrete } from "./analysis.js";
+import { splitPgn, analyseGame, aggregate, pvToSan, parseGame, gameKey, parseTcList, tcMatches, TC_CATS, fmtTc, ERR_CAUSES, gameTime, punishText, plainMistake, plainConcrete, materialSwings, materialWins } from "./analysis.js";
 import { diagnose, nextStepsFrom } from "./coach.js";
 import { ENDGAMES, REPERTOIRES, TAG_ADVICE } from "./data.js";
 import { readPosition } from "./reader.js";
@@ -85,7 +85,7 @@ function newPlayer(d) {
     createdAt: today(), games: {}, reports: [], puzzles: {}, endgames: {}, customEndgames: [], notebook: [], log: [], nextSteps: [], repertoire: { white: "", vsE4: "", vsD4: "", notes: "" }, settings: { movetime: 150 } };
   S.current = id; save(); return id;
 }
-function srs(item, ok) { item.attempts = (item.attempts || 0) + 1; if (ok) { item.successes = (item.successes || 0) + 1; item.box = Math.min((item.box || 0) + 1, 5); } else item.box = 1; item.due = addDays(INTERVALS[item.box]); item.last = today(); item.lastOk = ok; }
+function srs(item, ok) { setTimeout(() => { const el = document.getElementById("pzCount"); const p = P(); if (el && p && !/positions$/.test(el.textContent)) { const all = Object.values(p.puzzles || {}); el.textContent = `${all.filter((x) => !x.due || x.due <= today()).length} due · ${all.length} total · ${all.filter((x) => (x.box || 0) >= 4).length} known (solved 4 times in a row)`; } }, 0); item.attempts = (item.attempts || 0) + 1; if (ok) { item.successes = (item.successes || 0) + 1; item.box = Math.min((item.box || 0) + 1, 5); } else item.box = 1; item.due = addDays(INTERVALS[item.box]); item.last = today(); item.lastOk = ok; }
 
 // ------------------------------------------------------------------ routing
 const ICONS = {
@@ -206,11 +206,11 @@ function home(v) {
   const gsCard = nDone < stepsDef.length ? `<div class="card"><h2>Getting started</h2><p class="small muted">${nDone} of ${stepsDef.length} done</p><div class="progress">${stepsDef.map(([, d]) => `<span class="${d ? "done" : ""}"></span>`).join("")}</div>
       <div class="steps" style="margin-top:12px">${stepsDef.map(([l, d, t], i) => `<button class="step ${d ? "done" : ""}" data-go="${t}"><div class="n">${i + 1}</div>${l}</button>`).join("")}</div></div>` : "" || "";
   v.innerHTML = `<div class="hello"><div><div class="who">${new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 18 ? "Good afternoon" : "Good evening"},</div><h1 style="margin:0;font-size:34px;font-weight:780">${esc(p.name)}</h1></div>
-      <div class="rating">${p.level === "new" && !ratingInfo(p).games ? `<b>Beginner</b>` : (() => { const R = ratingInfo(p); return R.games || R.stated ? `<b>${R.used}</b>rating` : `<b>?</b>rating unknown`; })()}${st ? ` · ${esc(st.typeName)}` : ""}</div></div>
+      <div class="rating">${p.level === "new" && !ratingInfo(p).games ? `<b>Beginner</b>` : (() => { const R = ratingInfo(p); return R.games || R.stated ? `<b>${R.used}</b>rating ${R.used === R.games && !R.stated ? "(the average in your games)" : R.used === R.games ? "(from your games)" : "(as you entered it)"}` : `<b>?</b>rating unknown`; })()}${st ? ` · ${esc(st.typeName)}` : ""}</div></div>
     ${nDone < 3 ? gsCard : ""}
     <div class="card"><h2>Today <span class="muted small" style="font-weight:500">about ${Math.max(10, Math.round(((p.hours || 2) * 60) / 7 / 5) * 5)} minutes</span></h2>${(() => { if (!nG) return ""; if ((p.level === "new" || p.level === "rules") && nG < 20) return `<p class="small" style="margin:-4px 0 8px">Focus: <b>don't leave pieces unprotected, and take what is free</b>. Before every move: what can they take after it?</p>`; const pg = periodGames(p); const top = Object.keys(THEMES).map((k) => ({ k, ...themeData(p, k, pg) })).sort((a, b) => b.lost - a.lost)[0];
       return top && top.errs.length ? `<p class="small" style="margin:-4px 0 8px">Focus: <b>${esc(THEMES[top.k].title.toLowerCase())}</b>, your most costly kind of mistake. <a href="#" data-go="weak">Why?</a></p>` : ""; })()}<div class="today">
-      ${p.level === "new" || (p.learn && Object.keys(p.learn).length && LESSONS.some((l) => !(p.learn || {})[l.id])) ? (() => { const d = LESSONS.filter((l) => (p.learn || {})[l.id]).length; const nx = LESSONS.find((l) => !(p.learn || {})[l.id]); return todo("train", nx ? "Learn the basics" : "Play the computer", nx ? `Lesson ${d + 1} of ${LESSONS.length}: ${esc(nx.title)}` : "All lessons done. Play a game at your level", null, nx ? "learn:" + nx.id : "learn:play", nx ? (d ? "Continue" : "Start") : "Play"); })() : ""}
+      ${p.level === "new" || (p.learn && Object.keys(p.learn).length && LESSONS.some((l) => !(p.learn || {})[l.id])) ? (() => { const d = LESSONS.filter((l) => (p.learn || {})[l.id]).length; const nx = LESSONS.find((l) => !(p.learn || {})[l.id]); return todo("train", nx ? "Learn the basics" : "Play the computer", nx ? `Lesson ${d + 1} of ${LESSONS.length}: ${esc(nx.title)}` : (() => { const pl = p.learn?.play || { level: 1 }; const w = (p.learn?.games || []).filter((x) => x.level === pl.level && x.res === "win").length; return w >= 2 && pl.level < 6 ? `You won ${w} times at level ${pl.level}: play level ${pl.level + 1} today` : `Play at level ${pl.level}${w === 1 ? " (one more win, then go up)" : ""}`; })(), null, nx ? "learn:" + nx.id : "learn:play", nx ? (d ? "Continue" : "Start") : "Play"); })() : ""}
       ${todo("puzzle", "Puzzles from your games", duePz ? `${Math.min(duePz, 10)} today${duePz > 10 ? ` (${duePz} waiting; 10 a day is plenty)` : ""}: your own mistakes, repeated at spaced intervals` : nG ? "Nothing due. Come back tomorrow" : "Import games first: your mistakes become puzzles", Math.min(duePz, 10), nG ? "puzzles" : "games", duePz ? "Solve" : nG ? "Open" : "Import")}
       ${todo("king", "Endgames", dueEg ? `${Math.min(dueEg, 2)} today${dueEg > 2 ? ` (${dueEg} to learn in total)` : ""}: key positions you play out against the engine` : "Key positions you play out against the engine", Math.min(dueEg, 2), "endgames", "Train")}
       ${(p.tests || []).some((t) => !t.done) ? todo("test", "Thinking test", `In progress: ${(p.tests.find((t) => !t.done).items || []).length} position${(p.tests.find((t) => !t.done).items || []).length === 1 ? "" : "s"} done`, null, "test", "Continue") : ""}
@@ -642,6 +642,7 @@ function report(v) {
     if (g) go("mygames", { id: g.id, ply: e.ply ?? (e.moveNo - 1) * 2 + (g.color === "w" ? 0 : 1) }); else go("board", { fen }); }));
   v.querySelectorAll("[data-ddtheme]").forEach((b) => (b.onclick = () => go("weak", { theme: b.dataset.ddtheme })));
   $("#toWeak", v) && ($("#toWeak", v).onclick = (e) => { e.preventDefault(); go("weak"); });
+  v.querySelectorAll(".insh [data-go]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); go(a.dataset.go); }));
   v.querySelectorAll("[data-rtc]").forEach((b) => (b.onclick = () => { const c = b.dataset.rtc;
     p.settings.repTc = !c ? [] : sel.includes(c) ? sel.filter((x) => x !== c) : [...sel, c]; save(); go("report"); }));
   $("#copyRep").onclick = () => copy(claudeSummary(p, A, D));
@@ -720,11 +721,8 @@ function training(v) {
     <p class="small">${A || lastTest ? `Based on ${A ? `your ${A.games} analysed games (${esc(periodLabel(periodOf(p)).toLowerCase())})` : "your test"}${A && lastTest ? " and your last test" : ""}. Start with the modules at the top: they target your weak points.` : `No games or test yet, so these are the basics that decide most games. Load your games (Analyse → Load games) and this plan adapts to your own mistakes.`}</p>
     ${p.level === "new" ? (LESSONS.every((l) => (p.learn || {})[l.id]) ? `<div class="feedback info small" style="margin:8px 0">You know the rules now. Next: <b>play the computer</b> a few times a week (go up a level after a win) and do the <b>Attack &amp; mate</b> module below: it starts at your level. <a href="#" data-go="learn">Play the computer</a></div>` : `<div class="feedback info small" style="margin:8px 0">New to chess? Start with <a href="#" data-go="learn"><b>Learn the basics</b></a>: the rules, with exercises.</div>`) : ""}
     <div class="feedback info small" style="margin:8px 0">Want to know <b>what exactly</b> goes wrong, with your own positions, principles, books and videos? <a href="#" data-go="weak">Weak points in depth</a></div>
-    <h3>Daily routine (about ${Math.max(10, Math.round(((p.hours || 2) * 60) / 7 / 5) * 5)} min a day)</h3><ol class="small">
-      <li><b>Puzzles from your own games</b>: ${Math.min(duePz, 10)} today${duePz > 10 ? ` (${duePz} waiting)` : ""}. <a href="#" data-go="puzzles">Go</a></li>
-      <li><b>Module of the day</b>: 10 positions from the first recommended module, with the Think sheet for each position.</li>
-      <li><b>Endgames</b>: 2 theory positions to play out. <a href="#" data-go="endgames">Go</a></li>
-      ${p.level === "new" ? `<li><b>Play the computer</b>: one game a day (<a href="#" data-go="learn">Train → Learn</a>); after two wins go up a level, and after every game press "Look at my mistakes".</li>` : `<li><b>Play</b>: a few games at your usual speed${(p.tcs || []).some((t) => t === "bullet" || t === "blitz") ? " (with increment if you can, e.g. 3+2: you learn more when there's time to think)" : ""}. Afterwards, load them (Analyse → Load games) and look at your mistakes.</li>`}</ol>
+    <h3>Daily routine (about ${Math.max(10, Math.round(((p.hours || 2) * 60) / 7 / 5) * 5)} min a day)</h3><ol class="small">${dailyItems(p, topTheme(p)).map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
+    <p class="small muted">The same plan is on Home → Today (with buttons) and in the Report. More time? Do 10 positions a day from the first module below.</p>
     <h3>Recommended modules</h3>${rec.length ? rec.slice(0, 6).map((c, i) => `<div class="list-item ${i < 3 ? "weak" : ""}"><div class="row" style="justify-content:space-between"><span><b>${esc(MOD_LABEL(c))}</b> <span class="small muted">${prog(c)}${why[c] ? ` · why: ${esc(why[c])}` : p.level === "new" ? " · the basics for beginners" : ""}</span></span><button class="btn small" data-prac="${esc(c)}">Train</button></div></div>`).join("") : `<p class="muted small">Analyse games or take the test first.</p>`}
     ${D ? `<h3>Weekly schedule</h3>${D.plan.weekly.map((w) => `<div class="list-item ${w.weak ? "weak" : ""}"><b>${esc(w.what)} · ${w.mins} min/week</b><span class="small">${esc(w.how)}</span></div>`).join("")}` : ""}</div>
     <div class="card"><h2>All modules</h2><div class="scroll"><table>${all.map((c) => `<tr><td>${esc(MOD_LABEL(c))}</td><td class="small muted">${TAC_CATS.includes(c) || c === "Deep calculation" ? "tactical" : c === "style" ? "style" : "positional"}</td><td class="small">${prog(c)}</td><td><button class="btn secondary small" data-prac="${esc(c)}">Train</button></td></tr>`).join("")}</table></div></div>`;
@@ -755,8 +753,8 @@ function weak(v, arg) {
   const elo = playerElo(p);
   const begNote = (p.level === "new" || p.level === "rules") && Object.keys(p.games).length < 20 ? `<div class="feedback info" style="margin-bottom:12px"><b>Still learning the game?</b> ${Object.keys(p.games).length} game${Object.keys(p.games).length === 1 ? "" : "s"} is too few to draw conclusions, and much below is advice for club players. For now: don't leave pieces unprotected, take what is free, and look for checks. Practise in Train → Learn and by playing the computer.</div>` : "";
   v.innerHTML = `${begNote}<div class="card"><h2>What to train first</h2><p class="small muted" style="margin-top:-6px">Your mistakes and blunders, grouped by what went wrong, from most to least costly. Tap one to see the patterns in your games, your own positions, the principles to follow and where to learn more.</p>${periodBarHtml(p)}
-    <div class="ddrank">${ranked.map((r, i) => `<button class="ddr ${r.k === key ? "on" : ""}" data-theme="${r.k}"><span class="ddn">${i + 1}</span><span><b>${esc(THEMES[r.k].title)}</b><br><span class="small">${r.errs.length} error${r.errs.length === 1 ? "" : "s"} · −${r.lost}/game</span></span></button>`).join("")}</div>
-    <p class="small muted">"−x/game" = points of win chance these errors cost you per game. Start at the top: that's where the most points are.</p></div>
+    <div class="ddrank">${ranked.map((r, i) => `<button class="ddr ${r.k === key ? "on" : ""}" data-theme="${r.k}"><span class="ddn">${i + 1}</span><span><b>${esc(THEMES[r.k].title)}</b><br><span class="small">${r.n} error${r.n === 1 ? "" : "s"} · −${r.lost}/game</span></span></button>`).join("")}</div>
+    <p class="small muted">"−x/game" = points of win chance your own errors of that kind cost you per game (your opponents' errors not subtracted). Start at the top: that's where the most points are.</p></div>
     <div id="ddbody">${deepDiveHtml(p, key, esc, elo, pg)}</div>`;
   bindPeriodBar(v, p, "weak", arg);
   v.querySelectorAll("[data-theme]").forEach((b) => (b.onclick = () => { p.settings.weakTheme = b.dataset.theme; save(); go("weak", { theme: b.dataset.theme }); }));
@@ -779,7 +777,7 @@ function puzzles(v, arg) {
     <details class="pmore"><summary>More help: read the position, think sheet, explanation, board</summary><div class="row" style="margin-top:8px"><button class="btn secondary" id="pRead">Read the position</button><button class="btn secondary" id="pSheet">Think sheet</button><button class="btn secondary" id="pWhy">Explain the solution</button><button class="btn secondary" id="explore">Open on Board</button></div></details>
     <div id="pWhyOut"></div>
     <div class="card hidden" id="pReadOut" style="margin-top:12px"></div><div class="card hidden" id="pSheetOut" style="margin-top:12px"></div></div>
-    <div><div class="card"><h2>Your mistakes as puzzles</h2>${flt ? `<div class="feedback info small">Only ${arg.cause ? esc(THEMES[arg.cause]?.title.toLowerCase() || arg.cause) : esc(arg.phase) + " mistakes"}. <a href="#" id="pzAll">Show all puzzles</a></div>` : ""}<div class="small muted">${flt ? `${all.length} positions` : `${due.length} due · ${all.length} total · ${known} known`}</div></div>
+    <div><div class="card"><h2>Your mistakes as puzzles</h2>${flt ? `<div class="feedback info small">Only ${arg.cause ? esc(THEMES[arg.cause]?.title.toLowerCase() || arg.cause) : esc(arg.phase) + " mistakes"}. <a href="#" id="pzAll">Show all puzzles</a></div>` : ""}<div class="small muted" id="pzCount">${flt ? `${all.length} positions` : `${due.length} due · ${all.length} total · ${known} known (solved 4 times in a row)`}</div></div>
     <div class="card"><h2>How it works</h2><p class="small">Every position comes from your own game, at the moment you went wrong. Put your move <b>and the line you expect</b> on the board: the pieces stay where they are, every move is written down. A move for the other side starts an extra line (another defence or another idea). Press <b>Check my lines</b> and Stockfish judges your main line (★) and the extra lines. Find the best move. Get it right and you'll see it again after 1, 3, 7, 21 and 60 days. Get it wrong and it comes back tomorrow. Ask yourself first: <b>what does my opponent threaten, and what checks, captures and threats do I have?</b></p></div></div></div>`;
   const brd = new Board($("#pb"), { orientation: "w" });
   let cur = null, idx = 0, solved = false, tries = 0, lb = null;
@@ -787,14 +785,14 @@ function puzzles(v, arg) {
   const show = () => {
     cur = due[idx]; solved = false; tries = 0; $("#pfb").innerHTML = "";
     if (!cur) { $("#pinfo").innerHTML = `<div class="feedback ok">No more puzzles due today. Well done! Come back tomorrow, or practise endgames.</div>`; lock(); return; }
-    brd.locked = false; brd.setFen(cur.fen); brd.setOrientation(cur.fen.split(" ")[1]);
+    brd.locked = false; brd.setFen(cur.fen); brd.setOrientation(cur.fen.split(" ")[1]); if (idx > 0) { const pi = $("#pinfo"); if (pi && pi.getBoundingClientRect().top < 0) pi.scrollIntoView({ block: "start", behavior: "smooth" }); }
     if (lb) lb.destroy();
     lb = new LineBuilder({ board: brd, rootFen: cur.fen, el: $("#plb"), esc }); $("#pCheck").disabled = false;
     // think-time: let the engine already evaluate the position and the best move
     getEngine().cancel();
     analyseMemo(cur.fen, { movetime: 900 }).then(([b]) => { if (b?.pv[0]) { const c = new Chess(cur.fen); try { c.move({ from: b.pv[0].slice(0, 2), to: b.pv[0].slice(2, 4), promotion: b.pv[0][4] }); if (!c.isGameOver()) analyseMemo(c.fen(), { movetime: 900 }); } catch {} } });
     const side = cur.fen.split(" ")[1] === "w" ? "White" : "Black";
-    const ev = cur.evalBefore, evTxt = Math.abs(ev) >= 90 ? (ev > 0 ? "you have a forced mate" : "you are getting mated") : Math.abs(ev) < 0.7 ? `about equal (Stockfish ${ev > 0 ? "+" : ""}${ev})` : `you are ${ev > 0 ? "better" : "worse"} (Stockfish ${ev > 0 ? "+" : ""}${ev})`;
+    const ev = cur.evalBefore, evTxt = Math.abs(ev) >= 90 ? (ev > 0 ? "you have a forced mate" : "you are getting mated") : Math.abs(ev) < 0.7 ? `about equal (Stockfish ${ev > 0 ? "+" : ""}${ev})` : p.level === "new" ? (ev >= 3 ? "you are clearly winning" : ev > 0 ? "you are a bit better" : ev <= -3 ? "you are clearly losing" : "you are a bit worse") : `you are ${ev > 0 ? "better" : "worse"} (Stockfish ${ev > 0 ? "+" : ""}${ev})`;
     $("#pinfo").innerHTML = `<b>${side === "White" ? "White" : "Black"} to move: find a better move.</b> <span class="small muted">Move ${cur.moveNo} of your game, ${esc(cur.phase)}; ${evTxt}.</span><br><span class="small muted">${cur.played === "?" ? "Your own position." : `In the game you played <b>${esc(cur.played)}</b>${cur.game && cur.game.startsWith("http") ? ` · <a href="${esc(cur.game)}" target="_blank" rel="noopener">game</a>` : ""}.`}</span>`;
     $("#pReadOut").classList.add("hidden"); $("#pSheetOut").classList.add("hidden"); $("#pWhyOut").innerHTML = "";
   };
@@ -818,7 +816,7 @@ function puzzles(v, arg) {
     }
     if (ok) {
       solved = true; srs(cur, tries === 1);
-      $("#pfb").innerHTML = `<div class="feedback ok"><b>${esc(first.san)}: correct!</b> ${tries > 1 ? "(on attempt " + tries + ")" : ""}<br><span class="small">Engine line: ${esc(g.bestLine)}</span>${lineHtml}</div>${tagHelp(cur)}`;
+      $("#pfb").innerHTML = `<div class="feedback ok"><b>${esc(first.san)}: correct!</b> ${tries > 1 ? "(on attempt " + tries + ")" : ""}${p.level === "new" ? "" : `<br><span class="small">${g.bestLine.split(" ")[0] === first.san ? `Engine line: ${esc(g.bestLine)}` : `Just as good. Stockfish's own first choice: ${esc(g.bestLine)}`}</span>`}${lineHtml}</div>${p.level === "new" ? "" : tagHelp(cur)}`;
       logEvent("puzzle", `Puzzle (move ${cur.moveNo}) ${tries === 1 ? "solved" : "solved on attempt " + tries}`); lock();
     } else {
       $("#pfb").innerHTML = `<div class="feedback no"><b>${esc(first.san)}</b> isn't it (you lose ${g.drop.toFixed(0)}% win chance: ${esc(g.verdict)}). ${tries < 2 ? "Change your lines and check again." : "Look at the solution."}${lineHtml}</div>`;
@@ -842,7 +840,7 @@ function puzzles(v, arg) {
   $("#pSheet").onclick = () => { if (!cur) return; const o = $("#pSheetOut"); o.classList.toggle("hidden"); if (!o.classList.contains("hidden")) thinkSheet(o, () => cur.fen, { source: "puzzle", title: `Puzzle: move ${cur.moveNo}${cur.game ? " (" + cur.game.split("/").pop() + ")" : ""}` }); };
   show();
 }
-function tagHelp(pz) { const t = (pz.tags || []).filter((x) => TAG_ADVICE[x]); return t.length ? `<div class="small" style="margin-top:6px">Type of mistake: ${t.map((x) => `<span class="pill">${esc(x)}</span>`).join("")}<br><span class="muted">${esc(TAG_ADVICE[t[0]].why)}</span></div>` : ""; }
+function tagHelp(pz) { const t = (pz.tags || []).filter((x) => TAG_ADVICE[x]); return t.length ? `<div class="small" style="margin-top:6px">Type of mistake: ${t.map((x) => `<span class="pill">${esc(x)}</span>`).join(" ")}<br><span class="muted">${esc(TAG_ADVICE[t[0]].why)}</span></div>` : ""; }
 const pieceName = (p) => ({ p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" }[p]);
 
 // Remembers analyses (per engine generation, so cancelled work is never reused), so positions that were
@@ -856,19 +854,20 @@ function analyseMemo(fen, opts) {
 async function gradeMove(fen, uci, movetime = 900) {
   const eng = { analyse: analyseMemo };
   const [best] = await eng.analyse(fen, { movetime });
-  const c = new Chess(fen); c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  const c = new Chess(fen); const myMv = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
   let after, reply = null;
   if (c.isCheckmate()) after = 10000; else if (c.isDraw()) after = 0; else { const [l] = await eng.analyse(c.fen(), { movetime }); after = -lineToCp(l); reply = l?.pv || null; }
   const bcp = lineToCp(best);
   const drop = Math.max(0, winPct(bcp) - winPct(after));
   const verdict = drop < 2 ? "best" : drop < 5 ? "good" : drop < 10 ? "inaccuracy" : drop < 15 ? "mistake" : "blunder";
-  return { drop, verdict, bestCp: bcp, afterCp: after, bestUci: best?.pv[0], bestLine: pvToSan(fen, best?.pv || [], 8), punish: reply ? punishText(c.fen(), reply) : "" };
+  return { drop, verdict, bestCp: bcp, afterCp: after, bestUci: best?.pv[0], bestLine: pvToSan(fen, best?.pv || [], 8), punish: reply ? punishText(c.fen(), reply, myMv) : "" };
 }
 
 // ------------------------------------------------------------------ ENDGAMES
 const allEndgames = (p) => ENDGAMES.concat((p.customEndgames || []).map((c) => ({ r: 0, opp: "", hint: "", ...c })));
 // the endgames that fit the player: from about 400 below their rating (own positions always), unless "show easier" is on
-const endgamesFor = (p) => { const elo = playerElo(p); return allEndgames(p).filter((e) => p.settings.egEasy || !e.r || e.r >= elo - 400 || e.level === "Own position").sort((a, b) => (a.r || 9999) - (b.r || 9999)); };
+// ... and not far above it (a 500 player doesn't need the Lucena yet), unless "show all" is on
+const endgamesFor = (p) => { const elo = playerElo(p); return allEndgames(p).filter((e) => p.settings.egEasy || !e.r || e.level === "Own position" || (e.r >= elo - 400 && e.r <= Math.max(elo + 600, 1200))).sort((a, b) => (a.r || 9999) - (b.r || 9999)); };
 function endgames(v, arg) {
   const p = P();
   const list = endgamesFor(p);
@@ -876,7 +875,7 @@ function endgames(v, arg) {
   v.innerHTML = `<div class="two"><div><div id="eb"></div>
       <div class="row" style="margin-top:8px"><button class="btn secondary" id="reset">Restart</button><button class="btn secondary" id="hint">Hint</button><button class="btn" id="nextEg">Next endgame</button><button class="btn secondary" id="toBoard">Open on Board</button></div></div>
     <div><div class="card" id="epanel"></div>
-      <div class="card"><h2>Positions for your level</h2><p class="small muted">Chosen for a rating of about ${playerElo(p)}.${hidden ? ` ${hidden} easier position${hidden > 1 ? "s are" : " is"} hidden.` : ""} <label class="row small" style="display:inline-flex;margin-left:6px"><input type="checkbox" id="egEasy" ${p.settings.egEasy ? "checked" : ""}> show easier positions</label></p>
+      <div class="card"><h2>Positions for your level</h2><p class="small muted">Chosen for a rating of about ${playerElo(p)}.${hidden ? ` ${hidden} position${hidden > 1 ? "s" : ""} far below or above your level ${hidden > 1 ? "are" : "is"} hidden.` : ""} <label class="row small" style="display:inline-flex;margin-left:6px"><input type="checkbox" id="egEasy" ${p.settings.egEasy ? "checked" : ""}> show all positions</label></p>
       <div class="scroll"><table><tr><th>Position</th><th>Level</th><th>Status</th></tr>
       ${list.map((e) => { const s = p.endgames[e.id]; const st = !s ? "new" : (s.box || 0) >= 4 ? "known" : "learning"; const due = !s || s.due <= today();
         return `<tr><td><a href="#" data-eg="${e.id}">${esc(e.theme)}</a><div class="small muted">${esc(e.level || "")}</div></td><td class="small">${e.r ? "≈" + e.r : "own"}</td><td><span class="pill ${st === "known" ? "good" : st === "learning" ? "inaccuracy" : ""}">${st}</span>${due && s ? ' <span class="pill mistake">review</span>' : ""}</td></tr>`; }).join("")}</table></div>
@@ -899,7 +898,7 @@ function endgames(v, arg) {
       $("#q").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}">${ok ? "Correct" : "Not quite"}: ${esc(e.question.answer)}. ${esc(e.idea)}</div>`;
       begin();
     }));
-    probe(e.fen).then((t) => { if (cur === e) $("#src").textContent = t ? "Perfect play: Lichess tablebase." : (new Chess(e.fen).board().flat().filter(Boolean).length > 7 ? "Played by Stockfish (more than 7 pieces: too many for the tablebase)." : navigator.onLine ? "Played by Stockfish (the online endgame database wasn't reached; Stockfish plays this just as well)." : "Played by Stockfish (you're offline, so the Lichess tablebase can't be used)."); });
+    probe(e.fen).then((t) => { if (cur === e) $("#src").textContent = t ? "Perfect play: Lichess tablebase." : (new Chess(e.fen).board().flat().filter(Boolean).length > 7 ? "Played by Stockfish (more than 7 pieces: too many for the tablebase)." : navigator.onLine ? "" : "Played by Stockfish (you're offline, so the Lichess tablebase can't be used)."); });
     if (!e.question) begin();
   };
   const begin = async () => {
@@ -974,7 +973,7 @@ function endgames(v, arg) {
       if (cur.goal === "draw" && yourCp < -300 && g.bestCp > -150) { finish(false, `${mv.san} loses (${g.verdict}). Best was ${g.bestLine.split(" ")[0]}.`); return; }
       if (cur.goal === "win" && mv.promotion && yourCp > 500) { finish(true, `Promoted, and the position is winning (${(yourCp / 100).toFixed(1)}).`); return; }
       note = g.verdict === "best" || g.verdict === "good" ? "✓ good move" : g.verdict;
-      if (cur.goal === "win" && yourCp > 9000) { const n = 10000 - yourCp; note = prevMate != null && n >= prevMate ? `still winning, but not closer to mate (mate in ${n} with best play)` : `✓ closer: mate in ${n} with best play`; prevMate = n; }
+      if (cur.goal === "win" && yourCp > 9900) { const n = 10000 - yourCp; note = prevMate != null && n >= prevMate ? `still winning, but not closer to mate (mate in ${n} with best play)` : `✓ closer: mate in ${n} with best play`; prevMate = n; }
     }
     // warn before a draw by repetition
     { const key = brd.fen().split(" ").slice(0, 4).join(" "); const seen = (posSeen[key] = (posSeen[key] || 0) + 1);
@@ -1056,24 +1055,64 @@ const DAILY = {
   technique: ["10 min: one endgame from Train → Endgames", "Learn one key endgame position a week", "In every endgame: bring your king forward first"],
   time: ["Play a few games with increment (e.g. 3+2 or 10+5) instead of no increment", "10 min: easy puzzles fast (Lichess Puzzle Storm) to decide simple moves quicker", "In every game: check your clock at moves 10, 20 and 30"],
 };
+
+// one daily plan, the same on Home, the Report and the Plan
+function topTheme(p) { const pg = periodGames(p); const top = Object.keys(THEMES).map((k) => ({ k, ...themeData(p, k, pg) })).sort((a, b) => b.lost - a.lost)[0]; return top && top.errs.length ? top.k : null; }
+function dailyItems(p, theme) {
+  if (p?.level === "new" || p?.level === "rules") return ["Play one game against the computer (Train → Learn → Play); after two wins, go one level up", "After each game: Look at my mistakes", LESSONS.every((l) => (p.learn || {})[l.id]) ? "2 endgames from Train → Endgames (queen or rook against a lone king)" : "One lesson from Train → Learn that you haven't done yet"];
+  const due = Object.values(p?.puzzles || {}).filter((x) => !x.due || x.due <= today()).length;
+  const T = DAILY[theme] || DAILY.tactical;
+  return [`Home → Today: ${due ? `${Math.min(due, 10)} puzzles from your own games and ` : ""}2 endgames`, T[1], T[2]];
+}
+// "Did I improve?": the same answer on the Report and on Compare
+function earlierPeriods(perNow) {
+  const day = 86400000, iso = (t) => new Date(t).toISOString().slice(0, 10);
+  if (perNow.kind === "all") return { a: { kind: "180" }, b: { kind: "custom", from: iso(Date.now() - 360 * day), to: iso(Date.now() - 181 * day) }, label: "last 6 months vs the 6 months before" };
+  if (perNow.kind !== "custom") { const d = +perNow.kind; return { a: perNow, b: { kind: "custom", from: iso(Date.now() - 2 * d * day), to: iso(Date.now() - d * day - day) }, label: "this period vs the period before" }; }
+  if (!perNow.from) return null; const f = Date.parse(perNow.from), t = perNow.to ? Date.parse(perNow.to) : Date.now(), len = t - f + day;
+  return { a: perNow, b: { kind: "custom", from: iso(f - len), to: iso(f - day) }, label: "this period vs the period before" };
+}
+function selfVerdict(ga, gb, A, B, small) {
+  const moves = (X) => Object.values(X.phaseMoves || {}).reduce((x, y) => x + y, 0);
+  const per = (X, k) => { const n = moves(X); return n ? +((100 * ((X.errorCounts || {})[k] || 0)) / n).toFixed(1) : null; };
+  const avgElo = (gs) => { const x = gs.map((q) => +q.playerElo).filter((y) => y > 0); return x.length ? Math.round(x.reduce((a, b) => a + b, 0) / x.length) : null; };
+  const acc = (X) => X.cpl?.all?.me?.acc ?? null;
+  const d = (a, b, hi, thr) => (a == null || b == null || Math.abs(a - b) < thr ? 0 : (a > b) === hi ? 1 : -1);
+  // thresholds are set so that ordinary game-to-game noise doesn't count as a change
+  const items = [["rating", avgElo(ga), avgElo(gb), true, 30, ""], ["score", A.scorePct, B.scorePct, true, 10, "%"], ["accuracy", acc(A), acc(B), true, 2.5, ""], ["blunders per 100 moves", per(A, "blunder"), per(B, "blunder"), false, 1, ""]];
+  const up = items.filter((x) => d(x[1], x[2], x[3], x[4]) > 0), dn = items.filter((x) => d(x[1], x[2], x[3], x[4]) < 0);
+  const f = (x) => `${x[0]} ${x[2]}${x[5]} → ${x[1]}${x[5]}`;
+  const playUp = up.filter((x) => x[0] !== "rating"), playDn = dn.filter((x) => x[0] !== "rating");
+  let head = playUp.length && !playDn.length ? "Yes, you improved" : playDn.length && !playUp.length ? "Not yet: these games went less well" : playUp.length && playDn.length ? "Mixed" : "About the same";
+  if (head === "About the same" && up.length && !dn.length) head = "Your rating went up, your play about the same";
+  if (head === "About the same" && dn.length && !up.length) head = "Your rating went down, your play about the same";
+  if (small && (playUp.length || playDn.length)) head = `Not clear yet (${head.toLowerCase().replace(/^yes, /, "").replace(/^not yet: /, "")}, but few games)`;
+  const cls = small ? "info" : playUp.length && !playDn.length ? "ok" : playDn.length && !playUp.length ? "warn" : "info";
+  const body = `${up.length ? `Better: ${up.map(f).join(", ")}. ` : ""}${dn.length ? `Worse: ${dn.map(f).join(", ")}. ` : ""}${!up.length && !dn.length ? "Rating, score, accuracy and blunders hardly changed. " : ""}${small ? `With ${A.games} vs ${B.games} games, changes like these can still be chance; you need about 10 games in each period.` : ""}`;
+  return { head, cls, body, html: `<div class="feedback ${cls}"><b>${head}.</b> ${body}</div>` };
+}
 function summaryHtml(A, D, p, games) {
   const mins = Math.max(10, Math.round(((p?.hours || 2) * 60) / 7 / 5) * 5);
   const M = A.errMatrix; if (!M) return "";
   const tot = Object.values(M).flatMap((cs) => Object.values(cs)).reduce((a, x) => a + x.n, 0);
   const cells = Object.entries(M).flatMap(([ph, cs]) => Object.entries(cs).map(([c, x]) => ({ ph, c, ...x }))).filter((x) => x.n).sort((a, b) => b.perGame - a.perGame).slice(0, 2);
   const CN = { tactical: "Tactics you miss or allow", positional: "Positional mistakes (plans, piece placement, pawn moves)", technique: "Endgame technique", time: "Mistakes in time trouble" };
-  const theme = cells[0] ? (cells[0].c === "positional" && cells[0].ph === "opening" ? "opening" : cells[0].c) : null;
+  const theme = (p && topTheme(p)) || (cells[0] ? (cells[0].c === "positional" && cells[0].ph === "opening" ? "opening" : cells[0].c) : null);
   const bc = A.byColor || {};
   const col = bc.w && bc.b && bc.w.games >= 4 && bc.b.games >= 4 && Math.abs(bc.w.scorePct - bc.b.scorePct) >= 20 ? ` As White ${bc.w.scorePct}%, as Black ${bc.b.scorePct}%.` : "";
   const res = `You scored <b>${A.scorePct}%</b> in ${A.games} game${A.games === 1 ? "" : "s"}: ${A.wins} won, ${A.draws} drawn, ${A.losses} lost.${col}`;
   const F = A.phases;
   const bal = F && F.verdict === "relative" ? `<p class="small">Your opponents make even more mistakes than you, so you come out ahead in every phase. The points below are still the ones <b>you</b> give away, and the quickest to win back.</p>`
     : F && F.weakest && F.verdict !== "relative" ? `<p class="small">On balance you lose the most in the <b>${F.weakest}</b> (${F.contrib[F.weakest].avg} points of win chance per game).</p>` : "";
-  const TL = games && games.length >= 10 ? timelineData(games) : null;
-  const imp = TL && TL.rows.length >= 2 && TL.rows.reduce((a, r) => a + r.n, 0) >= 10 ? `<p><b>Am I improving?</b> ${improvingSentence(TL.rows).replace(/<\/?b>/g, "")}</p>` : "";
+  const imp = (() => { if (!p) return ""; const E = earlierPeriods(periodOf(p)); if (!E) return "";
+    const all = Object.values(p.games || {});
+    const ga = all.filter((g) => inPeriod(g, E.a)), gb = all.filter((g) => inPeriod(g, E.b));
+    if (ga.length < 3 || gb.length < 3) return "";
+    const V = selfVerdict(ga, gb, aggregate(ga), aggregate(gb), ga.length < 10 || gb.length < 10);
+    return `<p><b>Am I improving?</b> <span class="muted small">(${E.label})</span> ${V.head}. ${V.body} <a href="#" data-go="compare">Details in Compare</a></p>`; })();
   return `<div class="card insh"><h2>In short</h2><p>${res}</p>${imp}${bal}
     ${cells.length ? `<p><b>Where your points go</b> (${tot} mistakes and blunders in total):</p><ol>${cells.map((x) => `<li><b>${CN[x.c]} in the ${x.ph}</b>: ${x.n} of ${tot}${x.ex[0] ? `, for example <a href="#" data-errfen="${esc(x.ex[0].fen)}">move ${x.ex[0].moveNo} ${esc(x.ex[0].played)}</a> instead of ${esc(x.ex[0].best || "?")}` : ""}.</li>`).join("")}</ol>` : `<p>No mistakes or blunders in these games.</p>`}
-    ${theme ? `<p><b>Do this, about ${mins} minutes a day:</b></p><ul>${(p?.level === "new" || p?.level === "rules" ? ["Play one game against the computer (Train → Learn → Play); after two wins, go one level up", "After each game: Look at my mistakes", "One lesson from Train → Learn that you haven't done yet"] : DAILY[theme]).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+    ${theme ? `<p><b>Do this, about ${mins} minutes a day:</b></p><ul>${dailyItems(p, theme).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-sumgo="puzzles" data-sumarg='${JSON.stringify(theme === "opening" ? { phase: "opening" } : { cause: theme })}'>Train my mistakes</button><button class="btn secondary" data-sumgo="weak" data-sumarg='${JSON.stringify({ theme })}'>Explain it in depth</button></div>` : ""}</div>`;
 }
 function errMatrixHtml(A) {
@@ -1218,7 +1257,7 @@ function timelineHtml(games) {
   if (!D) return `<div class="card"><h2>Progress over time</h2><p class="muted small">Needs games from at least two different ${"periods"} with a date. Load games over a longer period to see your progress.</p></div>`;
   if (D.rows.length < 2) return `<div class="card"><h2>Progress over time</h2><p class="muted small">All these games are from the same ${D.weekly ? "week" : "month"}. Choose a longer period to see a trend.</p></div>`;
   const r = D.rows;
-  return `<div class="card"><h2>Progress over time</h2><p>${improvingSentence(r)}</p><p class="small muted">Per ${D.weekly ? "week" : "month"}, ${r.length} points. The numbers next to each title compare the first half of the period with the second half. Hover or tap a point for its value and number of games; points with few games jump around more.</p>
+  return `<div class="card"><h2>Progress over time</h2><p><span class="small muted">Inside the chosen period, first half against second half (for the period before it, see "Am I improving?" at the top):</span><br>${improvingSentence(r)}</p><p class="small muted">Per ${D.weekly ? "week" : "month"}, ${r.length} points. The numbers next to each title compare the first half of the period with the second half. Hover or tap a point for its value and number of games; points with few games jump around more.</p>
     <div class="sparks">${[
       sparkHtml(r, (x) => x.elo, { title: `Rating (${D.tcMain && TC_LABEL[D.tcMain] ? TC_LABEL[D.tcMain].toLowerCase() + " games" : "from your games"})`, key: "elo" }),
       sparkHtml(r, (x) => x.score, { title: "Score", unit: "%", key: "score" }),
@@ -1251,17 +1290,17 @@ function mygames(v, arg) {
       <label class="f">Colour<select id="gfCol"><option value="">Both</option><option value="w" ${F.color === "w" ? "selected" : ""}>White</option><option value="b" ${F.color === "b" ? "selected" : ""}>Black</option></select></label>
       <label class="f">Result<select id="gfRes"><option value="">All</option><option value="win" ${F.res === "win" ? "selected" : ""}>Won</option><option value="draw" ${F.res === "draw" ? "selected" : ""}>Draw</option><option value="loss" ${F.res === "loss" ? "selected" : ""}>Lost</option></select></label>
       <label class="f" style="flex:1;min-width:160px">Search<input id="gfQ" value="${esc(F.q)}" placeholder="opponent or opening"></label></div>
-    <p class="small"><b>${list.length}</b> game${list.length === 1 ? "" : "s"} shown. <span class="muted">Accuracy is the Lichess formula (0-100, higher is better). Tap a game to replay it.</span></p>
+    <p class="small"><b>${list.length}</b> game${list.length === 1 ? "" : "s"} shown. <span class="muted">${p.level === "new" ? "Tap a game to see what went wrong." : "Accuracy is the Lichess formula (0-100, higher is better). Tap a game to replay it."}</span></p>
     ${list.length ? `<div class="glist">${list.map((g) => { const opp = g.color === "w" ? g.black : g.white; const e = (l) => g.errors.filter((x) => x.label === l).length;
       return `<button class="grow ${sel && sel.id === g.id ? "on" : ""}" data-gid="${esc(g.id)}"><span class="gres ${resW(g).toLowerCase()}">${resW(g)}</span>
         <span class="gmain"><b>vs ${esc(opp || "?")}</b> <span class="muted small">${esc(g.opponentElo || "")}</span><br><span class="small muted">${dt(g)} · ${g.color === "w" ? "White" : "Black"} · ${esc(TC_LABEL[g.tc] || g.tc || "")}${g.timeControl && g.timeControl !== "-" ? ` ${esc(fmtTc(g.timeControl))}` : ""}<br>${esc(g.opening || "")}</span></span>
-        <span class="gnum"><b>${g.accuracy ?? "–"}</b><span class="small muted">accuracy</span><span class="small">${e("blunder")} blunder${e("blunder") === 1 ? "" : "s"} · ${e("mistake")} mistake${e("mistake") === 1 ? "" : "s"}</span></span></button>`; }).join("")}</div>` : `<p class="muted">No games match. Change the period or the filters, or load games on the Games tab.</p>`}</div>`;
+        ${p.level === "new" ? (() => { const n = begErrs(g).length; return `<span class="gnum"><b>${n}</b><span class="small muted">mistake${n === 1 ? "" : "s"} to learn from</span></span>`; })() : `<span class="gnum"><b>${g.accuracy ?? "–"}</b><span class="small muted">accuracy</span><span class="small">${e("blunder")} blunder${e("blunder") === 1 ? "" : "s"} · ${e("mistake")} mistake${e("mistake") === 1 ? "" : "s"}</span></span>`}</button>`; }).join("")}</div>` : `<p class="muted">No games match. Change the period or the filters, or load games on the Games tab.</p>`}</div>`;
   bindPeriodBar(v, p, "mygames");
   const setF = (k, val) => { F[k] = val; save(); go("mygames"); };
   $("#gfTc", v).onchange = (e) => setF("tc", e.target.value); $("#gfCol", v).onchange = (e) => setF("color", e.target.value); $("#gfRes", v).onchange = (e) => setF("res", e.target.value);
   let qt; $("#gfQ", v).oninput = (e) => { clearTimeout(qt); qt = setTimeout(() => { F.q = e.target.value; save(); go("mygames"); setTimeout(() => { const i = $("#gfQ"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); }, 400); };
   v.querySelectorAll("[data-gid]").forEach((b) => (b.onclick = () => { go("mygames", { id: b.dataset.gid }); window.scrollTo({ top: 0 }); }));
-  const firstErr = sel && p.level === "new" && arg?.ply == null ? sel.errors.filter((e) => e.label !== "inaccuracy" && plainConcrete(e)).sort((a, b) => (a.ply ?? 0) - (b.ply ?? 0))[0] : null;
+  const firstErr = sel && p.level === "new" && arg?.ply == null ? begErrs(sel).sort((a, b) => (a.ply ?? 0) - (b.ply ?? 0))[0] : null;
   if (sel) bindGameDetail(v, sel, arg?.ply ?? (firstErr ? firstErr.ply : undefined));
 }
 function gameDetailHtml(g, dt, resW) {
@@ -1269,8 +1308,8 @@ function gameDetailHtml(g, dt, resW) {
   const beg = P().level === "new";
   const ser0 = g.errors.filter((e) => e.label !== "inaccuracy");
   // beginners: only the mistakes with a reason they can see (a piece lost, a mate allowed or missed)
-  const ser = beg ? ser0.filter(plainConcrete) : ser0;
-  const good = beg && g.san ? (() => { const c = new Chess(); const got = []; let pend = null; g.san.forEach((s) => { try { const m = c.move(s); if (pend && m.to === pend.to && m.captured) pend = null; else if (pend) { got.push(pend.captured); pend = null; } if (m.color === g.color && m.captured && m.captured !== "p") pend = m; } catch {} }); if (pend) got.push(pend.captured); return got; })() : [];
+  const ser = beg ? begErrs(g) : ser0;
+  const good = beg ? materialWins(g) : [];
   const PN = { n: "knight", b: "bishop", r: "rook", q: "queen" };
   return `<div class="card gdetail"><div class="row" style="justify-content:space-between;align-items:flex-start"><h2 style="margin:0">${resW(g)} vs ${esc(opp || "?")}</h2><button class="btn secondary small" id="gdClose">Close</button></div>
     <p class="small muted">${dt(g)} · you played ${g.color === "w" ? "White" : "Black"} · ${esc(g.opening || "")}${g.termination && !/^normal$/i.test(g.termination) ? ` · ${esc(g.termination)}` : ""}${g.site && /^https?:/.test(g.site) ? ` · <a href="${esc(g.site)}" target="_blank" rel="noopener">open on the site</a>` : ""}</p>
@@ -1280,9 +1319,16 @@ function gameDetailHtml(g, dt, resW) {
     ${g.san ? `<div class="gd2"><div><div id="gdBoard"></div><div class="row" style="gap:6px;margin-top:6px"><button class="btn secondary small" id="gdStart">⏮</button><button class="btn secondary small" id="gdBack">◀</button><button class="btn secondary small" id="gdFwd">▶</button><button class="btn secondary small" id="gdEnd">⏭</button><button class="btn small" id="gdNextErr" title="Jump to your next mistake (key N)">Next mistake</button><button class="btn secondary small" id="gdBoardOpen">Open on Board</button></div><div id="gdNote" class="small" style="margin-top:8px"></div></div>
       <div><div class="small muted" style="display:flex;justify-content:space-between"><span>▲ better for you</span><span>▼ better for your opponent</span></div><div id="gdGraph" class="evgraph" title="Evaluation through the game; tap to jump"></div><div class="small muted">Tap a move (or the graph) to see the position; arrow keys work too. <span style="color:var(--bad);font-weight:700">Red</span> = blunder, <span style="color:#b5651d;font-weight:650">orange</span> = mistake, <span style="text-decoration:underline dotted">dotted</span> = inaccuracy.</div><div class="gdmoves" id="gdMoves"></div></div></div>`
       : `<p class="small muted">The full move list is kept for games analysed from v33 on. For this game, open the mistakes below.</p>`}
-    ${ser.length ? `<h3>Mistakes and blunders</h3>${ser.map((e) => `<div class="list-item weak errrow"><div><b>Move ${e.moveNo}: ${esc(e.played)}</b> <span class="muted">best was</span> <b>${esc(e.best || "?")}</b> ${P().level === "new" ? `<div class="small">${esc(plainMistake(e))}</div>` : `<span class="pill ${e.label}">${e.label} −${Math.round(e.drop)}%</span><div class="small muted">${esc(PH_NAME[e.phase] || e.phase || "")}${(e.tags || []).length ? ` · ${esc(e.tags.join(", "))}` : ""}</div>`}</div><button class="btn secondary small" data-errfen="${esc(e.fen)}">${g.san ? "Show" : "Open on board"}</button></div>`).join("")}` : `<p class="small">No mistakes or blunders in this game.</p>`}</div>`;
+    ${ser.length ? `<h3>Mistakes and blunders</h3>${ser.map((e) => `<div class="list-item weak errrow"><div><b>Move ${e.moveNo}: ${esc(e.played)}</b> ${e.best ? `<span class="muted">best was</span> <b>${esc(e.best)}</b>` : ""} ${P().level === "new" ? `<div class="small">${esc(plainMistake(e))}</div>` : `<span class="pill ${e.label}">${e.label} −${Math.round(e.drop)}%</span><div class="small muted">${esc(PH_NAME[e.phase] || e.phase || "")}${(e.tags || []).length ? ` · ${esc(e.tags.join(", "))}` : ""}</div>`}</div><button class="btn secondary small" data-errfen="${esc(e.fen)}">${g.san ? "Show" : "Open on board"}</button></div>`).join("")}` : `<p class="small">${beg ? "No pieces lost in this game." : "No mistakes or blunders in this game."}</p>`}</div>`;
 }
 // the evaluation through the game from the player's side (+ = good for you), with your mistakes as dots
+// beginners: the mistakes they can see (engine errors with a concrete reason + every piece really lost)
+function begErrs(g) {
+  const plyOf = (e) => e.ply ?? (e.moveNo - 1) * 2 + (g.color === "w" ? 0 : 1);
+  const a = (g.errors || []).filter((e) => e.label !== "inaccuracy" && plainConcrete(e));
+  const have = new Set(a.map(plyOf));
+  return a.concat(materialSwings(g).filter((e) => !have.has(e.ply)).map((e) => ({ ...e, moveNo: Math.floor(e.ply / 2) + 1 }))).sort((x, y) => plyOf(x) - plyOf(y));
+}
 function evalGraphSvg(ev, color, errAt) {
   const W = 300, H = 70, n = ev.length, s = color === "w" ? 1 : -1;
   const y = (cp) => { const w = 2 / (1 + Math.exp(-0.00368208 * s * cp)) - 1; return (H / 2) * (1 - w); };
@@ -1292,19 +1338,20 @@ function evalGraphSvg(ev, color, errAt) {
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Evaluation graph"><rect x="0" y="0" width="${W}" height="${H / 2}" class="up"/><line x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}" class="mid"/><polyline points="${pts}" class="evl"/>${dots}<g class="curline"><line x1="0" x2="0" y1="0" y2="${H}"/></g></svg>`;
 }
 function bindGameDetail(v, g, startPly) {
+  let errRef = [];
   $("#gdClose", v).onclick = () => go("mygames");
   if (!g.san) v.querySelectorAll("[data-errfen]").forEach((b) => (b.onclick = () => go("board", { fen: b.dataset.errfen })));
   if (!g.san) return;
   const brd = new Board($("#gdBoard", v), { interactive: false }); brd.setOrientation(g.color);
   const fens = [new Chess().fen()], lasts = [null]; const c = new Chess();
   for (const s of g.san) { try { const m = c.move(s); fens.push(c.fen()); lasts.push([m.from, m.to]); } catch { break; } }
-  const errAt = {}; for (const e of g.errors) { const ply = e.ply ?? (e.moveNo - 1) * 2 + (g.color === "w" ? 0 : 1); errAt[ply] = e; }
+  const errAt = {}; for (const e of P().level === "new" ? (g.errors || []).filter((x) => x.label === "inaccuracy").concat(begErrs(g)) : g.errors) { const ply = e.ply ?? (e.moveNo - 1) * 2 + (g.color === "w" ? 0 : 1); errAt[ply] = e; }
   let i = startPly != null ? Math.min(startPly, fens.length - 1) : 0;
   const box = $("#gdMoves", v);
   box.innerHTML = g.san.map((s, k) => `${k % 2 === 0 ? `<span class="mn">${k / 2 + 1}.</span>` : ""}<button class="mv ${errAt[k] ? errAt[k].label : ""}" data-ply="${k + 1}">${esc(s)}</button>`).join(" ");
   const graph = $("#gdGraph", v);
   if (graph && g.ev) graph.innerHTML = evalGraphSvg(g.ev, g.color, errAt);
-  const show = () => { brd.setFen(fens[i], { last: lasts[i] }); box.querySelectorAll(".mv").forEach((b) => b.classList.toggle("cur", +b.dataset.ply === i));
+  const show = () => { brd.setFen(fens[i], { last: lasts[i] }); { const nb = $("#gdNextErr", v); if (nb && errRef.length) { const k = errRef.indexOf(i); nb.textContent = k >= 0 ? `Next mistake (${k + 1} of ${errRef.length})` : `Next mistake (${errRef.length})`; } } box.querySelectorAll(".mv").forEach((b) => b.classList.toggle("cur", +b.dataset.ply === i));
     const nextErr = errAt[i]; // at the position before your mistake: show the better move as an arrow
     if (nextErr && nextErr.best) { try { const mm = new Chess(fens[i]).move(nextErr.best); brd.setArrows([{ from: mm.from, to: mm.to }]); } catch {} }
     graph?.querySelector(".curline")?.setAttribute("transform", `translate(${(i / Math.max(1, fens.length - 1)) * 300},0)`);
@@ -1316,8 +1363,9 @@ function bindGameDetail(v, g, startPly) {
   box.querySelectorAll(".mv").forEach((b) => (b.onclick = () => { i = +b.dataset.ply; show(); }));
   $("#gdStart", v).onclick = () => { i = 0; show(); }; $("#gdEnd", v).onclick = () => { i = fens.length - 1; show(); };
   const errPlies = Object.keys(errAt).map(Number).filter((k) => errAt[k].label !== "inaccuracy" && (P().level !== "new" || plainConcrete(errAt[k]))).sort((a, b) => a - b);
-  const nextErr = () => { const k = errPlies.find((x) => x > i) ?? errPlies.find((x) => x !== i); if (k != null) { i = k; show(); $("#gdBoard", v).scrollIntoView({ block: "nearest", behavior: "smooth" }); } };
-  const nb = $("#gdNextErr", v); if (nb) { if (!errPlies.length) nb.remove(); else nb.onclick = nextErr; }
+  const nextErr = () => { const k = errPlies.find((x) => x > i) ?? errPlies[0]; if (k != null) { if (k <= i) toast("Back to your first mistake"); i = k; show(); $("#gdBoard", v).scrollIntoView({ block: "nearest", behavior: "smooth" }); } };
+  errRef = errPlies;
+  const nb = $("#gdNextErr", v); if (nb) { if (!errPlies.length) nb.remove(); else { nb.onclick = nextErr; show(); } }
   $("#gdBack", v).onclick = () => { i = Math.max(0, i - 1); show(); }; $("#gdFwd", v).onclick = () => { i = Math.min(fens.length - 1, i + 1); show(); };
   $("#gdBoardOpen", v).onclick = () => go("board", { fen: fens[i], orient: g.color, note: `From your game vs ${(g.color === "w" ? g.black : g.white) || "?"}, after move ${Math.ceil(i / 2)}` });
   if (graph) graph.onclick = (ev) => { const r = graph.getBoundingClientRect(); i = Math.max(0, Math.min(fens.length - 1, Math.round(((ev.clientX - r.left) / r.width) * (fens.length - 1)))); show(); };
@@ -1407,16 +1455,8 @@ function compare(v) {
     const R = side === "a" ? r.ra : r.rb;
     return `<td class="${win ? (overlap(r) ? "cmp-tie" : "cmp-win") : ""}">${esc(String(r.fmt(x)))}${R && R.every((z) => z != null && isFinite(z)) ? ` <span class="rng">${r.fmt(R[0])} to ${r.fmt(R[1])}</span>` : ""}</td>`; };
   // yourself then vs now: one plain sentence first
-  let verdict = "";
-  if (pick.per && A && B) {
-    const d = (a, b, hi, thr) => (a == null || b == null || Math.abs(a - b) < thr ? 0 : (a > b) === hi ? 1 : -1);
-    const items = [["rating", avgElo(ga), avgElo(gb), true, 25, ""], ["score", A.scorePct, B.scorePct, true, 8, "%"], ["accuracy", accAll(A), accAll(B), true, 2, ""], ["blunders per 100 moves", per(A, "blunder"), per(B, "blunder"), false, 0.5, ""]];
-    const up = items.filter((x) => d(x[1], x[2], x[3], x[4]) > 0), dn = items.filter((x) => d(x[1], x[2], x[3], x[4]) < 0);
-    const f = (x) => `${x[0]} ${x[2]}${x[5]} → ${x[1]}${x[5]}`;
-    const head = up.length && !dn.length ? "Yes, you improved" : dn.length && !up.length ? "Not yet: these games went less well" : up.length && dn.length ? "Mixed" : "About the same";
-    verdict = `<div class="feedback ${up.length && !dn.length ? "ok" : dn.length && !up.length ? "warn" : "info"}"><b>${head}.</b> ${up.length ? `Better: ${up.map(f).join(", ")}. ` : ""}${dn.length ? `Worse: ${dn.map(f).join(", ")}. ` : ""}${!up.length && !dn.length ? "Rating, score, accuracy and blunders hardly changed. " : ""}${small ? `With ${A.games} vs ${B.games} games this can still be chance.` : ""}</div>`;
-  }
-  v.innerHTML = `<div class="card"><h2>Who to compare</h2>${pickHtml}</div>${verdict}
+  const verdict = pick.per && A && B ? selfVerdict(ga, gb, A, B, small).html : "";
+  v.innerHTML = `${verdict}<div class="card"><h2>Who to compare</h2>${pickHtml}</div>
     <div class="card"><div class="scroll"><table class="cmptable"><tr><th></th><th>${esc(colA)}</th><th>${esc(colB)}</th></tr>
       ${rows.map((r) => (r.sec ? `<tr class="sec"><td colspan="3">${esc(r.sec)}</td></tr>` : `<tr><td>${esc(r.label)}</td>${cell(r, "a")}${cell(r, "b")}</tr>`)).join("")}</table></div>
       <p class="small muted"><span class="cmp-win">Green</span> = clearly better. <span class="cmp-tie">Light green</span> = better, but the 95% ranges overlap (or one player has fewer than 10 games), so it may be chance. Phases and centipawn loss need games analysed with this version${!A || !B ? "; a player without analysed games shows dashes" : ""}. Ratings from different sites (Lichess vs Chess.com) aren't directly comparable.</p></div>`;

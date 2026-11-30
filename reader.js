@@ -45,11 +45,16 @@ export function readPosition(fen) {
     ...imb,
   ];
 
+  // a piece that can't legally move because it would expose its own king (absolute pin)
+  const pinnedSq = (sq) => { const q = ch.get(sq); if (!q || q.type === "k") return false; const t = new Chess(ch.fen()); t.remove(sq); const ks = t.board().flat().find((x) => x && x.type === "k" && x.color === q.color)?.square; return !!ks && t.isAttacked(ks, other(q.color)) && !ch.isAttacked(ks, other(q.color)); };
+  // can the piece on `from` really take on `to`? (not when the capture leaves its own king in check)
+  const canTake = (from, to) => { const q = ch.get(from); if (!q) return false; const t = new Chess(ch.fen()); t.remove(from); t.remove(to); t.put(q, to); const ks = q.type === "k" ? to : t.board().flat().find((x) => x && x.type === "k" && x.color === q.color)?.square; return !(ks && t.isAttacked(ks, other(q.color))); };
+  R.pinned = all.filter((p) => pinnedSq(p.square)).map((p) => ({ ...p }));
   // ---------------- loose & hanging pieces
   const loose = [];
   for (const p of all) {
     if (p.type === "k") continue;
-    const att = ch.attackers(p.square, other(p.color));
+    const att = ch.attackers(p.square, other(p.color)).filter((a) => canTake(a, p.square));
     const def = ch.attackers(p.square, p.color);
     const minAtt = att.length ? Math.min(...att.map((s) => V[ch.get(s).type] || 0)) : null;
     let status = null;
@@ -147,7 +152,7 @@ export function readPosition(fen) {
   for (const c of ["w", "b"]) {
     const b2 = c === turn ? ch : withTurn(fen, c);
     if (!b2) { act[c] = null; continue; }
-    const list = all.filter((p) => p.color === c && !"pk".includes(p.type) && !(atHome(p) && ch.moveNumber() <= 10)).map((p) => ({ ...p, mob: b2.moves({ square: p.square, verbose: true }).length }));
+    const list = all.filter((p) => p.color === c && !"pk".includes(p.type) && !(atHome(p) && ch.moveNumber() <= 10) && !pinnedSq(p.square)).map((p) => ({ ...p, mob: b2.moves({ square: p.square, verbose: true }).length }));
     list.sort((a, b) => a.mob / MAXMOB[a.type] - b.mob / MAXMOB[b.type]);
     act[c] = { total: b2.moves().length, worst: list[0] || null, list };
   }
@@ -182,6 +187,7 @@ export function readPosition(fen) {
   const myRooks = all.filter((p) => p.color === me && p.type === "r");
   const goodFiles = openFiles.concat(halfOpen[me]);
   if (myRooks.length && goodFiles.length && !myRooks.some((r) => goodFiles.includes(r.square[0]))) H.push(`Rooks belong on open files: ${goodFiles.join(", ")}.`);
+  for (const q of R.pinned) H.push(q.color === me ? `Your ${NAME[q.type]} on ${q.square} is pinned to your king: it can't move. Can you unpin it, or does your opponent attack it again?` : `The ${NAME[q.type]} on ${q.square} is pinned to its king: it can't move or take anything. Attack it again!`);
   if (act[me]?.worst && act[me].worst.mob <= 2) H.push(`Improve your worst piece: the ${NAME[act[me].worst.type]} on ${act[me].worst.square} has only ${act[me].worst.mob} move${act[me].worst.mob === 1 ? "" : "s"}. Where would it be better?`);
   if (mat[me].b >= 2 && mat[opp].b < 2) H.push("You have the bishop pair: open the position (pawn breaks).");
   if (!H.length) H.push("No direct tactics: find your worst piece and improve it, or a pawn break that frees your position.");

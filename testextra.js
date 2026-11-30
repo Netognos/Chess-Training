@@ -86,7 +86,7 @@ export async function runDeep(v, C, o) { const { it, title, onRecord, nextLabel,
     <div><div class="card"><h2 class="desk-only">${C.esc(title)}</h2>
       <p class="small"><b>Deep calculation.</b> In this line <b>every</b> move — yours and your opponent's — is the only good move: any other move throws away the win or loses. The line is ${Math.ceil(sol.length / 2)} of your moves long (${sol.length} half-moves). Put it on the board as far as you can see including your opponent's only replies, then submit.</p>
       <label class="small">Your line</label><input id="line" placeholder="or type it: e.g. Rxf7 Kxf7 Qh5+ …" style="width:100%">
-      <div class="row" style="margin-top:8px"><button class="btn" id="submit">Submit</button></div><div id="perr" class="small" style="color:var(--bad)"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="submit">Submit</button><button class="btn secondary" id="dskip">I don't know / skip</button></div><div id="perr" class="small" style="color:var(--bad)"></div>
       <div id="tfb"></div></div></div></div>`;
   const brd = new Board(v.querySelector("#tb")); brd.setFen(fen); brd.setOrientation(stm);
   bindStrip(v, brd, "deep", deepInfo);
@@ -98,10 +98,13 @@ export async function runDeep(v, C, o) { const { it, title, onRecord, nextLabel,
   const timer = setInterval(() => { const s = Math.floor(((pausedAt || Date.now()) - t0) / 1000); const el = v.querySelector("#timer"); if (!el) return clearInterval(timer); el.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; if (o.st && s % 5 === 0 && s !== o.st.elapsed) { o.st.elapsed = s; C.save(); } }, 500);
   // engine already looks at the start position while you think
   C.engine().analyse(fen, { movetime: 600 }).catch(() => {});
+  let skipping = false;
+  v.querySelector("#dskip").onclick = () => { skipping = true; inp.value = ""; v.querySelector("#submit").click(); };
   v.querySelector("#submit").onclick = async () => {
-    const moves = parse(fen, inp.value);
+    const moves = skipping ? { list: [] } : parse(fen, inp.value);
     if (moves.error) { v.querySelector("#perr").textContent = `"${moves.error}" is not a legal move at that point of your line.`; return; }
-    if (!moves.list.length) { v.querySelector("#perr").textContent = "Put at least your first move on the board."; return; }
+    if (!moves.list.length && !skipping) { v.querySelector("#perr").textContent = "Put at least your first move on the board."; return; }
+    { const sk = v.querySelector("#dskip"); if (sk) sk.disabled = true; }
     clearInterval(timer); lb.destroy(); v.querySelector("#lbox").innerHTML = ""; brd.locked = true;
     v.querySelector("#submit").disabled = true; v.querySelector("#perr").textContent = "";
     const timeMs = Date.now() - t0;
@@ -126,7 +129,7 @@ export async function runDeep(v, C, o) { const { it, title, onRecord, nextLabel,
       rows.push({ k, sol: solSan[k], you: u.san, res: "✗", note }); broke = k;
     }
     const score = ok / sol.length;
-    const rec = { id: it.id, kind: "deep", cat: "Deep calculation", rating: it.r, fen, score, depthPlies: ok, totalPlies: sol.length, userPlies: moves.list.length, move: moves.list[0].san, line: fmt(fen, moves.list), solution: solSan.join(" "), timeMs, nMine: Math.ceil(sol.length / 2) };
+    const rec = { id: it.id, kind: "deep", cat: "Deep calculation", rating: it.r, fen, score, depthPlies: ok, totalPlies: sol.length, userPlies: moves.list.length, move: moves.list[0]?.san ?? "(skipped)", line: moves.list.length ? fmt(fen, moves.list) : "", skipped: skipping, solution: solSan.join(" "), timeMs, nMine: Math.ceil(sol.length / 2) };
     onRecord(rec);
     const firstMiss = rows.find((r) => r.res === "✗" || (r.res === "–" && r.you === null));
     const num = (k) => { const [, side, , , , n] = fen.split(" "); const idx = k + (side === "b" ? 1 : 0); return `${(+n || 1) + Math.floor(idx / 2)}${idx % 2 ? "…" : "."}`; };

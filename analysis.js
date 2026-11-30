@@ -454,22 +454,26 @@ export function gameTime(g) {
 
 // In plain words: what the opponent does against your move ("Qxe5 takes your queen", "Qh7 is mate")
 const PIECE_NAME = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
-export function punishText(fen, pv) {
+const VALS = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+export function punishText(fen, pv, mine = null) {
   try {
     const c = new Chess(fen); const m = c.move({ from: pv[0].slice(0, 2), to: pv[0].slice(2, 4), promotion: pv[0][4] });
     if (c.isCheckmate()) return `your opponent plays ${m.san}, checkmate`;
-    if (m.captured && m.captured !== "p") return `your opponent plays ${m.san} and takes your ${PIECE_NAME[m.captured]}`;
+    // taking back what you just took is a trade, not a win
+    const back = mine && mine.captured && m.captured && m.to === mine.to;
+    const net = back ? VALS[m.captured] - VALS[mine.captured] : null;
+    if (back && net > 0) return `your opponent takes back with ${m.san}: you gave your ${PIECE_NAME[m.captured]} for a ${PIECE_NAME[mine.captured]}`;
+    if (m.captured && m.captured !== "p" && !back) return `your opponent plays ${m.san} and takes your ${PIECE_NAME[m.captured]}`;
     // a check or attack now that wins something on the next move
     if (pv[1] && pv[2]) { const m2 = c.move({ from: pv[1].slice(0, 2), to: pv[1].slice(2, 4), promotion: pv[1][4] }); const m3 = c.move({ from: pv[2].slice(0, 2), to: pv[2].slice(2, 4), promotion: pv[2][4] });
       if (c.isCheckmate()) return `your opponent plays ${m.san}; after your reply ${m2.san}, ${m3.san} is checkmate`;
       if (m3.captured && m3.captured !== "p") return `your opponent plays ${m.san}${m.san.includes("+") ? " (check)" : ""}; after your best reply ${m2.san}, ${m3.san} wins your ${PIECE_NAME[m3.captured]}`; }
-    if (m.captured) return `your opponent plays ${m.san} and wins a pawn`;
-    return `your opponent answers ${m.san}`;
+    if (m.captured && !back) return `your opponent plays ${m.san} and wins a pawn`;
+    return back ? `your opponent takes back with ${m.san}, and the trade leaves you worse off` : `your opponent answers ${m.san}`;
   } catch { return ""; }
 }
 
 // One plain sentence about a mistake, for beginners: what your move allowed, counted in piece values
-const VALS = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 // what you could have done instead, in plain words (a mate in one, or a piece you could take for free)
 function plainMissed(e) {
   try {
@@ -484,8 +488,40 @@ function plainMissed(e) {
   return "";
 }
 // is there a concrete reason a beginner can see (a piece lost, a mate allowed or missed)?
+// For beginners: material really lost or won in the game itself, counted in piece values
+// (an engine that still sees you winning doesn't hide a lost queen)
+export function materialSwings(g) {
+  if (!g.san) return [];
+  const c = new Chess(); const B = [], fens = [c.fen()], mv = [];
+  const bal = () => { let x = 0; for (const row of c.board()) for (const q of row) if (q) x += (q.color === g.color ? 1 : -1) * VALS[q.type]; return x; };
+  B.push(bal());
+  for (const s of g.san) { try { mv.push(c.move(s)); } catch { break; } B.push(bal()); fens.push(c.fen()); }
+  const out = []; let skipTo = -1;
+  for (let k = 1; k <= mv.length; k++) {
+    const m = mv[k - 1]; if (m.color !== g.color || k <= skipTo) continue;
+    const after = B[Math.min(k + 2, B.length - 1)], before = B[k - 1];
+    if (after - before <= -2 && mv[k] && mv[k].captured) {
+      const lostPc = mv[k].captured, net = before - after;
+      out.push({ ply: k - 1, fen: fens[k - 1], played: m.san, label: net >= 3 ? "blunder" : "mistake", drop: net * 5, material: true,
+        plain: mv[k].san.endsWith("#") ? "" : `After ${m.san}, your opponent took your ${PIECE_NAME[lostPc]} with ${mv[k].san}${net !== VALS[lostPc] ? ` (you lost ${net} points of material in this exchange)` : ` (${net} points)`}. Before every move: what can my opponent take after it?` });
+      skipTo = k + 2;
+    }
+  }
+  return out.filter((e) => e.plain);
+}
+export function materialWins(g) {
+  if (!g.san) return [];
+  const c = new Chess(); const B = []; const mv = [];
+  const bal = () => { let x = 0; for (const row of c.board()) for (const q of row) if (q) x += (q.color === g.color ? 1 : -1) * VALS[q.type]; return x; };
+  B.push(bal()); for (const s of g.san) { try { mv.push(c.move(s)); } catch { break; } B.push(bal()); }
+  const got = [];
+  for (let k = 1; k <= mv.length; k++) { const m = mv[k - 1]; if (m.color !== g.color || !m.captured) continue;
+    if (B[Math.min(k + 1, B.length - 1)] - B[Math.max(0, k - 2)] >= 2) got.push(m.captured); }
+  return got;
+}
 export function plainConcrete(e) { const t = plainMistake(e); return !!t && !/wasn't the best move/.test(t); }
 export function plainMistake(e) {
+  if (e.plain) return e.plain;
   try {
     const c = new Chess(e.fen); const m = c.move(e.played); const me = m.color;
     if (c.isCheckmate()) return "";

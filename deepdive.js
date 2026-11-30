@@ -153,14 +153,15 @@ export function themeData(p, key, games = Object.values(p.games || {})) {
   for (const g of games) for (const e of g.errors || []) if ((e.label === "mistake" || e.label === "blunder") && themeOf(e) === key) errs.push({ ...e, g });
   const all = games.reduce((a, g) => a + (g.errors || []).filter((e) => e.label === "mistake" || e.label === "blunder").length, 0);
   const seen = new Set(); const uniq = errs.sort((a, b) => b.drop - a.drop).filter((e) => { const k = e.fen + e.played; if (seen.has(k)) return false; seen.add(k); return true; });
-  return { errs: uniq, all, games: games.length, lost: +(errs.reduce((a, e) => a + (e.drop || 0), 0) / Math.max(1, games.length)).toFixed(1) };
+  return { errs: uniq, n: errs.length, all, games: games.length, lost: +(errs.reduce((a, e) => a + (e.drop || 0), 0) / Math.max(1, games.length)).toFixed(1) };
 }
 
 // patterns in your own errors of this theme, as short sentences with numbers
 export function patterns(key, D) {
-  const E = D.errs, n = E.length, out = [];
+  const E = D.errs, n = D.n ?? E.length, out = [];
   if (!n) return out;
-  out.push(`${n} of your ${D.all} mistakes and blunders (${pct(n, D.all)}%) are of this kind, costing ${D.lost} points of win chance per game on average.`);
+  const byPh = ["opening", "middlegame", "endgame"].map((ph) => [ph, E.filter((e) => e.phase === ph).length]).filter((x) => x[1]);
+  out.push(`${n} of your ${D.all} mistakes and blunders (${pct(n, D.all)}%) are of this kind${byPh.length > 1 ? ` (${byPh.map(([ph, k]) => `${ph} ${k}`).join(", ")})` : ""}. Together they cost you ${D.lost} points of win chance per game. That is your own errors only: the phase balance on the Report also counts your opponents' errors, so it is much smaller.`);
   const bl = E.filter((e) => e.label === "blunder").length; if (bl) out.push(`${bl} of them (${pct(bl, n)}%) were blunders (−15% or more).`);
   const ahead = E.filter((e) => e.evalBefore >= 1.5).length, behind = E.filter((e) => e.evalBefore <= -1.5).length;
   if (ahead >= 2 && pct(ahead, n) >= 30) out.push(`${ahead} (${pct(ahead, n)}%) came when you were already better by 1.5 pawns or more: the danger is relaxing when ahead.`);
@@ -207,7 +208,9 @@ export function explain(e) {
   else if (/x/.test(b)) out.push(`${b} captures: scan all captures (also the ones that look like they lose material) before deciding.`);
   else if (/\+/.test(b)) out.push(`${b} is a check: a forcing move you didn't use.`);
   else if (/^O-O/.test(b)) out.push(`Stockfish wanted ${b}: king safety first.`);
-  else if (pieceOf(b) === "K" && e.phase === "endgame") out.push(`${b}: activate the king, the strongest endgame piece.`);
+  else if (pieceOf(b) === "K" && t.includes("allowed mate")) out.push(`${b}: the king steps away from a mating net. After ${pl} your opponent had a mate: look at their checks before every move.`);
+  else if (pieceOf(b) === "K" && e.phase === "endgame" && !t.some((x) => /mate|hung|allowed/.test(x))) out.push(`${b}: activate the king, the strongest endgame piece.`);
+  else if (pieceOf(b) === "K") out.push(`${b}: a king move for safety. After ${pl} your opponent's pieces get a target: check their threats first.`);
   if (t.some((x) => /hung/.test(x))) out.push(`After ${pl} your opponent could win material: blunder check (their checks, captures and threats) before moving.`);
   if (t.some((x) => /allowed mate/.test(x))) out.push(`${pl} allowed a mate: look at your king's escape squares and their checks.`);
   if (t.includes("time trouble")) out.push(`You had ${e.clock != null ? `${e.clock}s` : "little time"} left: in time trouble, keep it simple and safe.`);
@@ -225,7 +228,7 @@ export function deepDiveHtml(p, key, esc, elo, games) {
   const bookList = (books.length ? books : T.books).map(([t, a, lo, hi, w]) => `<li><b>${esc(t)}</b> (${esc(a)}) <span class="muted small">${lo}–${hi}</span><br><span class="small">${esc(w)}</span></li>`).join("");
   const pos = D.errs.slice(0, 6);
   return `<div class="card"><h2>${esc(T.title)}</h2><p>${esc(T.what)}</p><p class="small muted">${esc(T.why)}</p>
-    ${pats.length ? `<h3>In your games</h3><ul>${pats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted">No mistakes or blunders of this kind in your analysed games.</p>`}</div>
+    ${pats.length ? `<h3>In your games</h3><ul>${pats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : (key === "time" && !(games || Object.values(p.games || {})).some((g) => (g.errors || []).some((e) => e.clock != null)) ? `<p class="muted">Your games have no clock times (the PGN files contain no %clk), so time trouble can't be measured here.${(games || Object.values(p.games || {})).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length ? ` You did lose ${(games || Object.values(p.games || {})).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length} game(s) on time.` : ""} Import from Lichess or Chess.com to include clock times.</p>` : `<p class="muted">No mistakes or blunders of this kind in your analysed games.</p>`)}</div>
     ${pos.length ? `<div class="card"><h2>Your positions</h2><p class="small muted">Your ${pos.length} costliest moves of this kind. Look at the position, find the better move yourself, then open the explanation.</p>
       <div class="ddpos">${pos.map((e, i) => `<div class="ddp">${miniBoard(e.fen, e.fen.split(" ")[1] === "b")}
         <div><b>Move ${e.moveNo}, ${e.fen.split(" ")[1] === "w" ? "White" : "Black"} to move</b> <span class="pill ${e.label}">−${Math.round(e.drop)}%</span>

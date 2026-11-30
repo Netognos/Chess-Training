@@ -18,12 +18,12 @@ function cachedEngine(eng) {
 }
 async function gradeWith(eng, fen, uci, movetime = 700) {
   const [best] = await eng.analyse(fen, { movetime });
-  const c = new Chess(fen); c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  const c = new Chess(fen); const myMv = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
   let after;
   let reply = null;
   if (c.isCheckmate()) after = 10000; else if (c.isDraw()) after = 0; else { const [l] = await eng.analyse(c.fen(), { movetime }); after = -lineToCp(l); reply = l?.pv || null; }
   const bcp = lineToCp(best); const drop = Math.max(0, winPct(bcp) - winPct(after));
-  return { drop, bestCp: bcp, afterCp: after, bestUci: best?.pv[0], bestLine: pvToSan(fen, best?.pv || [], 8), punish: reply && drop >= 5 ? punishText(c.fen(), reply) : "" };
+  return { drop, bestCp: bcp, afterCp: after, bestUci: best?.pv[0], bestLine: pvToSan(fen, best?.pv || [], 8), punish: reply && drop >= 5 ? punishText(c.fen(), reply, myMv) : "" };
 }
 // How far does the calculation hold up, even when the first move was wrong? After your first move, every reply you
 // expected is compared with the opponent's best defence and every follow-up of yours with the best continuation.
@@ -50,7 +50,8 @@ export const TAC_CATS = ["Attack & mate", "Defence", "Calculation", "Sacrifice",
 const TAC_KEY = { "Attack & mate": "mate", Defence: "defence", Calculation: "calculation", Sacrifice: "sacrifice", "Quiet moves": "quiet", Endgame: "endgame" };
 export const POS_GROUPS = { initiative: "Initiative", prophylaxis: "Prophylaxis & restriction", coordination: "Coordination & development", space: "Space & centre", structure: "Weaknesses & structure", technique: "Trading & technique", kingsafety: "King safety" };
 const MODES = {
-  quick: { name: "Quick test", tac: { "Attack & mate": 2, Defence: 2, Calculation: 2, Sacrifice: 1, "Quiet moves": 2, Endgame: 1 }, pos: { initiative: 1, prophylaxis: 1, coordination: 1, space: 1, technique: 1 }, style: 2, deep: 1 },
+  short: { name: "Short test", tac: { "Attack & mate": 1, Defence: 1, Calculation: 1, "Quiet moves": 1 }, pos: { initiative: 1, space: 1 }, style: 0, deep: 0, noQ: true },
+  quick: { name: "Standard test", tac: { "Attack & mate": 2, Defence: 2, Calculation: 2, Sacrifice: 1, "Quiet moves": 2, Endgame: 1 }, pos: { initiative: 1, prophylaxis: 1, coordination: 1, space: 1, technique: 1 }, style: 2, deep: 1 },
   full: { name: "Full test", tac: Object.fromEntries(TAC_CATS.map((c) => [c, 4])), pos: Object.fromEntries(Object.keys(POS_GROUPS).map((g) => [g, 2])), style: 5, deep: 2 },
   style: { name: "Style test", tac: {}, pos: {}, style: 10, deep: 0, noQ: true },
   deep: { name: "Deep calculation test", tac: {}, pos: {}, style: 0, deep: 5, noQ: true },
@@ -96,7 +97,8 @@ export async function testView(v, C) {
   if (!cur) {
     const last = p.tests.filter((t) => t.done).slice(-1)[0];
     const newbie = p.level === "new" && !(p.learn && Object.keys(p.learn).filter((k) => k !== "games" && k !== "play").length >= 10);
-    v.innerHTML = `${newbie ? `<div class="card"><div class="feedback warn">This test is for players who know the rules. New to chess? Do the lessons first (Train → Learn); come back here afterwards. <button class="btn small" id="toLearn">Learn the basics</button></div></div>` : ""}<div class="card"><h2>Position test</h2>
+    const fresh = !newbie && p.level === "new" && ((p.learn?.games || []).filter((g) => g.res === "win" && g.level >= 3).length < 2);
+    v.innerHTML = `${fresh ? `<div class="card"><div class="feedback info">You know the rules now. This test is made for players who already win regularly (from about 800): you type lines of moves and the positions get hard quickly. Best first: win a few games against the computer at level 3, and do the lessons "Winning pieces" and "Pins". The Short test is fine to try. <button class="btn small" id="toLearn">Play the computer</button></div></div>` : ""}${newbie ? `<div class="card"><div class="feedback warn">This test is for players who know the rules. New to chess? Do the lessons first (Train → Learn); come back here afterwards. <button class="btn small" id="toLearn">Learn the basics</button></div></div>` : ""}<div class="card"><h2>Position test</h2>
       <p>You get positions from real games. Find the best move, and write down <b>why</b>, and which line you calculated. The test adapts to your level, measures how far you calculate and how long you need, and compares that with your rating (${playerElo(p)}).</p>
       <ul class="small"><li><b>Tactical</b> (Lichess puzzles, rated 600-3000): attack & mate, defence, calculation, sacrifices, quiet moves, endgame. If your first move is right, you keep playing the line: that shows how deep you calculated.</li>
       <li><b>Positional</b> (puzzles selected by WGM/WIM players): initiative, prophylaxis, coordination, space, structure, technique, king safety. There is no tactic here; the question is which move fits the position.</li>
@@ -104,7 +106,7 @@ export async function testView(v, C) {
       <li><b>Deep calculation</b>: long lines where every move, yours and your opponent's, is the only good move. How far can you see?</li>
       <li>At the end, 8 short questions about how you like to play. Together with your games, they give your <b>player type</b>.</li></ul>
       <p class="small muted">Tip: play it like a game. Think, write down your reasoning and the line you calculated, then move. The category stays hidden until you've answered.</p>
-      <div class="row"><button class="btn" data-mode="quick">Quick test (${modeSize("quick")} positions, ~${Math.round(modeSize("quick") * 1.7 / 5) * 5} min)</button><button class="btn secondary" data-mode="full">Full test (${modeSize("full")} positions, ~${Math.round(modeSize("full") * 1.7 / 5) * 5} min)</button></div>
+      <div class="row"><button class="btn" data-mode="short">Short test (${modeSize("short")} positions, ~10 min)</button><button class="btn secondary" data-mode="quick">Standard test (${modeSize("quick")} positions, ~${Math.round(modeSize("quick") * 1.7 / 5) * 5} min)</button><button class="btn secondary" data-mode="full">Full test (${modeSize("full")} positions, ~${Math.round(modeSize("full") * 1.7 / 5) * 5} min)</button></div>
       <div class="row" style="margin-top:8px"><button class="btn secondary" data-mode="style">Style test (10 positions, ~10 min)</button><button class="btn secondary" data-mode="deep">Deep calculation (5 long lines, ~25 min)</button></div>
       </div>
       ${p.tests.some((t) => t.done) ? `<div class="card"><h2>Your tests</h2><div class="scroll"><table><tr><th>Date</th><th>Test</th><th>Positions</th><th>Test rating</th><th></th></tr>
@@ -112,7 +114,7 @@ export async function testView(v, C) {
       ${aiKey() ? `<div class="card" id="aiCard"></div>` : `<details class="card"><summary><b>Optional: an AI coach that reads your reasoning</b> <span class="small muted">(needs a free Google key; the test works fine without it)</span></summary><div id="aiCard" style="margin-top:8px"></div></details>`}
       <div class="card"><h2>Training modules</h2><p class="small">Practise one category at a time around your level, without a test score. Your results appear in the Log.</p>
       <div class="row">${TAC_CATS.concat(Object.keys(POS_GROUPS)).concat(Object.keys(EXTRA_CATS)).map((c) => `<button class="btn secondary small" data-prac="${C.esc(c)}">${C.esc(catLabel(c))}</button>`).join("")}</div></div>`;
-    const tl = v.querySelector("#toLearn"); if (tl) tl.onclick = () => C.go("learn");
+    const tl = v.querySelector("#toLearn"); if (tl) tl.onclick = () => C.go("learn", fresh ? { play: true } : undefined);
     v.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = async () => { await startTest(p, b.dataset.mode, C); C.go("test"); }));
     aiSettings(v.querySelector("#aiCard"));
     v.querySelectorAll("[data-prac]").forEach((b) => (b.onclick = () => C.go("practice", { cat: b.dataset.prac })));
@@ -120,7 +122,7 @@ export async function testView(v, C) {
     return;
   }
   if (cur.items.length < cur.plan.length) {
-    v.innerHTML = `<div class="row testbar" style="justify-content:space-between;margin-bottom:12px"><span class="small muted">${C.esc(MODES[cur.mode]?.name || "Test")} · started ${C.esc(cur.date)}</span><button class="btn secondary small" id="stopT">Stop this test</button></div><div id="tItem"></div>`;
+    v.innerHTML = `<div class="row testbar" style="justify-content:space-between;margin-bottom:12px"><span class="small muted">${C.esc(MODES[cur.mode]?.name || "Test")} · started ${C.esc(cur.date)}</span><button class="btn secondary small" id="stopT">Stop and see results so far</button></div><div id="tItem"></div>`;
     v.querySelector("#stopT").onclick = () => {
       if (!confirm(cur.items.length ? `Stop the test now? The ${cur.items.length} position${cur.items.length > 1 ? "s" : ""} you answered are scored.` : "Stop the test? Nothing has been answered yet, so it will be removed.")) return;
       if (!cur.items.length) { p.tests = p.tests.filter((x) => x !== cur); C.save(); return C.go("test"); }
@@ -210,7 +212,7 @@ export function parseLine(fen, text) {
 // Check a written line against the solution and, where it deviates, with the engine.
 // Returns how many of YOUR moves are sound (consecutively from the start), plus notes.
 async function gradeLine(C, fen, user, sol, deadline) {
-  const pos = new Chess(fen); let own = 0, onSol = true, matchPlies = 0; const notes = [];
+  const pos = new Chess(fen); let own = 0, onSol = true, matchPlies = 0, wrong = false; const notes = [];
   for (let k = 0; k < user.length; k++) {
     const mine = k % 2 === 0, u = user[k];
     if (onSol && k < sol.length && u.uci === sol[k]) {
@@ -227,14 +229,14 @@ async function gradeLine(C, fen, user, sol, deadline) {
       const keepsWin = g.afterCp >= 300 && g.drop < 15;
       if (g.bestUci === u.uci || g.drop < 5 || keepsWin) { own++; onSol = false; notes.push(g.bestUci === u.uci || g.drop < 5 ? `${u.san}: ${matchPlies === k ? "different from the solution, but" : ""} the engine finds it just as good.`.replace(":  the", ": the") : `${u.san}: not the most precise (Stockfish prefers ${g.bestLine.split(" ")[0]}), but you stay clearly winning.`); pos.move(u.san); continue; }
       { const b1 = g.bestLine.split(" ")[0];
-        notes.push(/#$/.test(b1) ? `${u.san} misses a checkmate: ${b1} mates at once. Always look at every check first.` : `${u.san} goes wrong here${g.punish ? `: after it, ${g.punish}` : ""}. Better was ${b1} (your move costs ${g.drop.toFixed(0)}% chance to win).`); } break;
+        notes.push(/#$/.test(b1) ? `${u.san} misses a checkmate: ${b1} mates at once. Always look at every check first.` : `${u.san} goes wrong here${g.punish ? `: after it, ${g.punish}` : ""}. Better was ${b1} (your move costs ${g.drop.toFixed(0)}% chance to win).`); } wrong = true; break;
     } else {
       const g = await C.gradeMove(before, u.uci, 500);
-      if (g.drop >= 10) { notes.push(`You assumed ${u.san} for your opponent, but they have a stronger defence: ${g.bestLine.split(" ")[0]}. Your line stops being reliable here.`); break; }
+      if (g.drop >= 10) { notes.push(`You assumed ${u.san} for your opponent, but they have a stronger defence: ${g.bestLine.split(" ")[0]}. Your line stops being reliable here.`); wrong = true; break; }
       onSol = false; notes.push(`${u.san}: a reasonable reply you considered (not the main line, but no blunder).`); pos.move(u.san);
     }
   }
-  return { own, matchPlies, notes, onSol };
+  return { own, matchPlies, notes, onSol, wrong };
 }
 
 const KW = {
@@ -306,7 +308,7 @@ async function runItem(v0, cur, C, opts) {
   // background: while you think, Stockfish already works out the solution and evaluates the position
   const ceng = cachedEngine(C.engine());
   const rootMs = slot.kind === "pos" ? 1200 : 700;
-  const preX = explainMove(ceng, fen, sol[0], "", "").catch(() => null);
+  const preX = explainMove(ceng, fen, sol[0], "", "", sol).catch(() => null);
   preX.then(() => ceng.analyse(fen, { movetime: rootMs })).catch(() => {});
   let aiPromise = null, calc = null;
   const Cg = { ...C, gradeMove: (f, u, ms) => gradeWith(ceng, f, u, ms) }; window.__ccEng = ceng;
@@ -352,7 +354,7 @@ async function runItem(v0, cur, C, opts) {
     if (sideHold && base > 0) base = Math.min(1, base + Math.min(0.15, 0.05 * sideHold));
     let x = null, ai = null, aiErr = null;
     if (aiPromise) { const r = await aiPromise; x = r.x; ai = r.ai; aiErr = r.aiErr; }
-    else { try { x = await explainMove(ceng, fen, sol[0], ideaTxt, lineTxt); } catch (e) { console.warn(e); } }
+    else { try { x = await explainMove(ceng, fen, sol[0], ideaTxt, lineTxt, sol); } catch (e) { console.warn(e); } }
     let score = base;
     if (ai) { score = 0.5 * base + 0.5 * ai.understanding; if (base < 0.5 && ai.rejected) score = Math.max(score, 0.45); }
     const rec = { id: it.id, kind: slot.kind, cat: slot.cat, rating: it.r, fen, score, moveScore: base, depth: depthStart ?? 0, depthTotal, stages, nMine,
@@ -379,7 +381,7 @@ async function runItem(v0, cur, C, opts) {
         : aiErr ? `<div class="feedback no small">AI coach unavailable: ${C.esc(aiErr)}</div>` : !aiKey() && (ideaTxt || lineTxt) ? `<p class="small muted">Tip: add a free Gemini key on the Test start page, and the AI coach will judge your reasoning (idea, danger, follow-up).</p>` : ""}
       ${sideHtml}
       ${explainHtml(x, C.esc)}
-      <details class="small muted"><summary>How the score works</summary>Your move/line counts for ${ai ? "half, and the depth of your understanding (idea 35%, danger 35%, follow-up 30%) for the other half" : "100% if you saw the whole line from the start; moves found only after help count for half; finding the key first move is worth at least 50%"}. Positional positions: the best move = 100%, an equally good alternative 70%, playable 40%. Each extra line where your idea holds against another defence, or that you correctly marked ✗ (rejected), adds 5% (max 15%); a wrong first move with accurate calculation after it can still earn up to 40%.</details>
+      <details class="small muted"><summary>How the score works</summary>Your move/line counts for ${ai ? "half, and the depth of your understanding (idea 35%, danger 35%, follow-up 30%) for the other half" : "100% if you saw the whole line from the start; moves found only after help count for half; finding the key first move is worth at least 50%"}. Positional positions: the best move = 100%, an equally good alternative (less than 4% win chance worse) 70%, playable (less than 10% worse, or less than 15% while you stay clearly better) 40%, otherwise 0. Each extra line where your idea holds against another defence, or that you correctly marked ✗ (rejected), adds 5% (max 15%); a wrong first move with accurate calculation after it can still earn up to 40%.</details>
       <div class="row"><button class="btn" id="nextIt">${opts.test ? (cur.items.length >= cur.plan.length ? "To the questionnaire" : "Next position") : "Next"}</button></div>`;
     stepper(solSan, fen);
     v.querySelector("#nextIt").onclick = () => (opts.test ? C.go("test") : runItem(v0, cur, C, opts));
@@ -443,7 +445,7 @@ async function runItem(v0, cur, C, opts) {
   const startAi = () => {
         aiPromise = (async () => {
           let x = null, ai = null, aiErr = null;
-          try { x = await explainMove(ceng, fen, sol[0], ideaTxt, lineTxt); } catch (e) { console.warn(e); }
+          try { x = await explainMove(ceng, fen, sol[0], ideaTxt, lineTxt, sol); } catch (e) { console.warn(e); }
           if (aiKey() && (ideaTxt || lineTxt) && x) {
             try {
               ai = await judgeReasoning({ fen, side: stm === "w" ? "White" : "Black", category: catLabel(slot.cat), rating: it.r, solution: solSan.join(" "),
@@ -461,7 +463,7 @@ async function runItem(v0, cur, C, opts) {
       if (slot.kind === "pos") {
         const u = parsed.moves[0];
         if (u.uci === sol[0]) { moveScore = 1; allNotes.push(`${u.san}: exactly the move chosen by the panel of titled players.`); }
-        else { const g = await Cg.gradeMove(fen, u.uci, 1200); moveScore = g.drop < 4 ? 0.7 : g.drop < 10 ? 0.4 : 0; allNotes.push(g.drop < 4 ? `${u.san}: a good alternative; the engine barely sees a difference (70%).` : g.drop < 10 ? `${u.san}: playable, but not the best plan (−${g.drop.toFixed(0)}% win chance, 40%)${g.punish ? `: after it, ${g.punish}` : ""}.` : `${u.san}: not the right idea${g.punish ? `: after it, ${g.punish}` : ""} (−${g.drop.toFixed(0)}% win chance). The engine prefers ${g.bestLine.split(" ")[0]}.`); }
+        else { const g = await Cg.gradeMove(fen, u.uci, 1200); const stillBetter = g.afterCp >= 100; moveScore = g.drop < 4 ? 0.7 : g.drop < 10 || (stillBetter && g.drop < 15) ? 0.4 : 0; allNotes.push(g.drop < 4 ? `${u.san}: a good alternative; the engine barely sees a difference (70%).` : moveScore === 0.4 ? `${u.san}: playable, but not the best plan (−${g.drop.toFixed(0)}% win chance, 40%)${g.punish ? `: after it, ${g.punish}` : ""}.` : `${u.san}: not the right idea${g.punish ? `: after it, ${g.punish}` : ""} (−${g.drop.toFixed(0)}% win chance). The engine prefers ${g.bestLine.split(" ")[0]}.`); }
         if (parsed.moves.length > 2) { const gl = await gradeLine(Cg, fen, parsed.moves, sol); if (gl.own > 1) allNotes.push(`Your follow-up holds up for ${gl.own} of your moves.`); }
         if (moveScore < 0.4 && parsed.moves.length > 2) await runCalc(parsed.moves);
         return finish(moveScore >= 1 ? "Correct!" : moveScore > 0 ? "Partly right." : "Not the right move.");
@@ -470,10 +472,10 @@ async function runItem(v0, cur, C, opts) {
       allNotes.push(...gl.notes.map((n) => (first ? "" : "(continued) ") + n));
       const gotOwn = gl.own;
       if (first) depthStart = gotOwn;
-      depthTotal = Math.ceil(pre / 2) + gotOwn;
+      depthTotal = Math.min(nMine, Math.ceil(pre / 2) + gotOwn); if (depthStart != null) depthStart = Math.min(depthStart, nMine);
       if (depthTotal >= nMine || (gl.notes.some((n) => n.includes("mate")) && gotOwn > 0)) { depthTotal = Math.max(depthTotal, nMine); if (first) depthStart = nMine; return finish(first ? `Excellent! You saw the whole line (${nMine} move${nMine === 1 ? "" : "s"}) straight away.` : `Solved, after help: ${depthStart} from the start, ${nMine} in total.`); }
       if (gotOwn === 0 && first) { if (parsed.moves.length > 2) await runCalc(parsed.moves); return finish(calc && calc.accurate >= 2 ? "Your first move isn't right, but part of your calculation was." : "Your first move isn't right."); }
-      if (!gl.onSol || gotOwn === 0) return finish(first ? `Partly: ${gotOwn} of ${nMine} moves sound.` : `With help you got to ${depthTotal} of ${nMine}.`);
+      if (!gl.onSol || gotOwn === 0 || gl.wrong) return finish(first ? `Partly: ${gotOwn} of ${nMine} moves sound.` : `With help you got to ${depthTotal} of ${nMine}.`);
       // continue from the position after the correct moves + the opponent's reply
       keep(pre + gotOwn * 2);
       stage(pre + gotOwn * 2);
@@ -577,7 +579,7 @@ export function resultsView(v, C, arg) {
   const bar = (val, lo = 600, hi = 2800) => `<div class="bar" style="height:10px"><div style="width:${Math.max(2, Math.min(100, (val - lo) / (hi - lo) * 100))}%"></div></div>`;
   v.innerHTML = `${done.length > 1 ? `<div class="chips">${done.slice().reverse().slice(0, 8).map((x) => `<button class="chip ${x === t ? "on" : ""}" data-tid="${x.id}">${C.esc(x.date)} · ${C.esc(MODES[x.mode]?.name || x.mode)}</button>`).join("")}</div>` : ""}
     <div class="card"><h2>${C.esc(MODES[t.mode]?.name || "Test")}, ${C.esc(t.date)}${t.stopped ? " (stopped early)" : ""}</h2>
-    <div class="stats">${rated ? `<div class="stat"><div class="v">${R.overall}</div><div class="l">test rating (your games: ${R.elo})</div></div>
+    <div class="stats">${rated ? `<div class="stat"><div class="v">${R.overall}</div><div class="l">test rating (rating used for training: ${R.elo})</div></div>
     ${t.items.some((i) => (i.kind === "tac" || i.kind === "deep") && i.rating) ? `<div class="stat"><div class="v">${R.tactical}</div><div class="l">tactical</div></div>` : ""}${t.items.some((i) => i.kind === "pos") ? `<div class="stat"><div class="v">${R.positional}</div><div class="l">positional</div></div>` : ""}` : `<div class="stat"><div class="v">${t.items.length}</div><div class="l">style positions answered</div></div>`}
     ${R.depth ? `<div class="stat"><div class="v">${R.depth.avg}/${R.depth.avgNeeded}</div><div class="l">calculation depth (moves found / needed)</div></div>` : ""}
     ${R.deep ? `<div class="stat"><div class="v">${R.deep.avg}/${R.deep.avgTotal}</div><div class="l">deep lines: half-moves seen / length</div></div>` : ""}
@@ -660,7 +662,7 @@ export function profileView(v, C) {
       <tr><td><b>Move accuracy when you're ahead / equal / behind</b><div class="muted">average per move, so higher than the game accuracy (${A?.cpl?.all?.me?.acc ?? "–"}) on the Report</div></td><td><b>${S.acc.ahead ?? "–"} / ${S.acc.equal ?? "–"} / ${S.acc.behind ?? "–"}</b></td></tr></table>
       <p class="small">${styleComment(S)}</p></div>` : (A ? `<div class="card"><p class="small">Analyse new games (or re-analyse them) for style statistics.</p></div>` : "")}
     <div class="card"><h2>Openings</h2>
-      ${rep ? `<h3>What you play now</h3><table class="small">${rep.map((r) => `<tr><td>${C.esc(r.label)}</td><td>${C.esc(r.name)}</td><td>${r.games} games, ${r.scorePct}%</td></tr>`).join("")}</table>` : ""}
+      ${rep ? `<h3>What you play now</h3><table class="small">${rep.map((r) => `<tr><td>${C.esc(r.label)}</td><td>${C.esc(r.name)}</td><td>${r.games} game${r.games === 1 ? "" : "s"}, ${r.scorePct}%</td></tr>`).join("")}</table>` : ""}
       ${A && A.hardest.length ? `<h3>Hardest for you (lowest score)</h3><table class="small">${A.hardest.map((o) => `<tr><td>${o.color === "w" ? "as White" : "as Black"}</td><td>${C.esc(openingSide(o.name, o.color))}</td><td>${o.games} games, ${o.scorePct}%${o.wpAfter10 != null ? `, win chance after move 10 ${o.wpAfter10}%` : ""}</td></tr>`).join("")}</table>
         <p class="small muted">Win chance after move 10 is low? Then study the opening itself. Is it fine? Then the problem is the middlegame plan: study model games in that structure.</p>` : ""}
       <h3>What fits a ${C.esc(T.name.toLowerCase())}</h3>
@@ -702,7 +704,7 @@ export function openingSide(name, color) {
   return (color === "w" && def) || (color === "b" && wsys) ? `against the ${name}` : name;
 }
 function repertoireFromGames(A) {
-  const pick = (c, re) => A.openings.filter((o) => o.color === c && (!re || re.test(o.name))).sort((a, b) => b.games - a.games)[0];
+  const pick = (c, re) => (A.families || A.openings).filter((o) => o.color === c && !/no name|^\?$/i.test(o.name) && (!re || re.test(o.name))).sort((a, b) => b.games - a.games)[0];
   const out = [];
   const w = pick("w"); if (w) out.push({ label: "Most played as White", name: openingSide(w.name, "w"), games: w.games, scorePct: w.scorePct });
   const be4 = pick("b", /Sicilian|French|Caro|Scandinavian|Pirc|Modern|Alekhine|Italian|Ruy|Spanish|Scotch|Petrov|Petroff|King'?s Pawn|Vienna|Philidor|Four Knights|Owen|Nimzowitsch|^e4/i); if (be4) out.push({ label: "As Black vs 1.e4", name: openingSide(be4.name, "b"), games: be4.games, scorePct: be4.scorePct });
