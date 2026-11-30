@@ -42,6 +42,13 @@ export async function testingMove(fen) {
   const best = Math.max(...t.moves.map(moveScore));
   const cands = t.moves.filter((m) => moveScore(m) === best);
   if (best >= 3 || cands.length === 1) return { move: cands[0], best, tb: t }; // winning: fastest win (listed first)
+  // lost anyway: resist as long as possible (longest distance to mate / to the next capture), and don't hand over
+  // material for nothing — a defender that drops its rook spoils the lesson (you never get to show the technique)
+  if (best <= 0) {
+    const len = (m) => Math.abs(m.dtm ?? m.dtz ?? 0) - (m.zeroing ? 1000 : 0) - (m.checkmate ? 1e6 : 0);
+    const pick = cands.slice().sort((a, b) => len(b) - len(a))[0];
+    return { move: pick, best, tb: t };
+  }
   let pick = cands[0], fewest = Infinity;
   for (const m of cands.slice(0, 5)) {
     const a = await probe(after(fen, m.uci)); if (!a || !a.moves?.length) continue;

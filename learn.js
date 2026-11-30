@@ -74,23 +74,24 @@ export const LESSONS = [
   { id: "rook", title: "The rook", piece: "r", text: `<p>${HOW.r}</p><p>Tap the rook (or drag it) and the dots show where it can go. Move it to the ★.</p>`,
     ex: [
       { type: "reach", fen: "8/8/7k/8/8/8/8/R5K1 w - - 0 1", targets: ["a8"], msg: "Move the rook to the star." },
-      { type: "reach", fen: "k7/8/8/8/3R4/8/8/6K1 w - - 0 1", targets: ["d7", "h4"], msg: "Collect both stars, one move at a time." },
-      { type: "reach", fen: "6k1/8/8/p3p3/8/8/8/R3K3 w - - 0 1", targets: ["a5", "e5"], msg: "Capture the two black pawns: move onto their square." },
+      { type: "reach", fen: "k7/8/8/8/3R4/8/8/6K1 w - - 0 1", targets: ["d7", "h4"], par: 3, msg: "Collect both stars, one move at a time." },
+      { type: "reach", fen: "6k1/8/8/p3p3/8/8/8/R3K3 w - - 0 1", targets: ["a5", "e5"], par: 2, msg: "Capture the two black pawns: move onto their square." },
     ] },
   { id: "bishop", title: "The bishop", piece: "b", text: `<p>${HOW.b}</p>`,
     ex: [
       { type: "reach", fen: "7k/8/8/8/8/8/8/2B3K1 w - - 0 1", targets: ["h6"], msg: "Move the bishop to the star." },
-      { type: "reach", fen: "k7/8/8/8/3B4/8/8/6K1 w - - 0 1", targets: ["a7", "h8"], msg: "Collect both stars." },
+      { type: "reach", fen: "k7/8/8/8/3B4/8/8/6K1 w - - 0 1", targets: ["a7", "h8"], par: 3, msg: "Collect both stars." },
       { type: "quiz", q: "A bishop stands on a dark square. Can it ever reach a light square?", options: ["Yes", "No"], answer: 1, explain: "A bishop moves only diagonally, so it stays on squares of one colour all game." },
     ] },
   { id: "queen", title: "The queen", piece: "q", text: `<p>${HOW.q} She is the strongest piece.</p>`,
     ex: [
-      { type: "reach", fen: "1k6/8/8/8/8/8/8/3QK3 w - - 0 1", targets: ["d7", "a4", "h4"], msg: "Collect all three stars." },
-      { type: "reach", fen: "6k1/1p6/8/8/8/5p2/8/Q5K1 w - - 0 1", targets: ["b7", "f3"], msg: "Capture both pawns." },
+      { type: "reach", fen: "1k6/8/8/8/8/8/8/3QK3 w - - 0 1", targets: ["d7", "a4", "h4"], par: 3, msg: "Collect all three stars." },
+      { type: "reach", fen: "6k1/1p6/8/8/8/5p2/8/Q5K1 w - - 0 1", targets: ["b7", "f3"], par: 3, msg: "Capture both pawns." },
     ] },
   { id: "king", title: "The king", piece: "k", text: `<p>${HOW.k} If your king is attacked, you must deal with it right away. The king is never actually taken: when it is attacked and can't escape, that's checkmate, and the game is over.</p>`,
     ex: [
       { type: "reach", fen: "7k/8/8/8/8/8/8/K7 w - - 0 1", targets: ["c3"], msg: "Walk the king to the star (one square at a time)." },
+      { type: "reach", fen: "7k/8/8/8/8/8/8/4K3 w - - 0 1", targets: ["c3", "c6", "f5"], par: 8, msg: "Three stars for the king. Diagonal steps save moves!" },
       { type: "quiz", q: "May your king move to a square that an enemy piece attacks?", options: ["Yes, if it wants to", "No, never"], answer: 1, explain: "A king may never move into an attack. The game won't let you." },
     ] },
   { id: "knight", title: "The knight", piece: "n", text: `<p>${HOW.n} A knight always lands on a square of the other colour.</p>`,
@@ -105,6 +106,14 @@ export const LESSONS = [
       { type: "reach", fen: "7k/8/8/8/3p4/4P3/8/6K1 w - - 0 1", targets: ["d4"], msg: "Capture the black pawn: pawns capture diagonally forward." },
       { type: "reach", fen: "8/3P4/7k/8/8/8/8/6K1 w - - 0 1", targets: ["d8"], msg: "Promote the pawn: move it to the last row and choose a queen." },
     ] },
+  { id: "stars", title: "Star hunt: plan your route", text: `<p>Now several stars and sometimes several pieces. Every move counts, so <b>plan before you move</b>: which piece gets which star, and in which order?</p><p>The black king just watches, but you may not give it check. Your own king stays home.</p>`,
+    ex: [
+      { type: "reach", fen: "7k/8/8/8/8/8/8/R3K3 w - - 0 1", targets: ["a5", "e5", "e7"], par: 3, msg: "Collect the three stars with the rook." },
+      { type: "reach", fen: "7k/8/8/8/8/8/8/1N2K3 w - - 0 1", targets: ["d5", "e7"], par: 3, msg: "Two stars for the knight.", hint: "From b1 the knight reaches c3, then d5. From d5, which square leads to e7?" },
+      { type: "reach", fen: "7k/8/8/8/8/8/8/R1B1K3 w - - 0 1", targets: ["a6", "f4", "c7", "h6"], par: 4, msg: "Rook and bishop: every piece takes the stars it can reach fastest.", hint: "The bishop goes for f4 and h6, the rook for a6 and c7." },
+      { type: "reach", fen: "7k/8/8/8/8/8/8/1N1QK3 w - - 0 1", targets: ["f6", "d7", "a4", "g3"], par: 6, msg: "Queen and knight. One star can only be taken by the knight: the queen would give check there.", hint: "A queen on f6 would attack the black king on h8. Send the knight to f6 (b1, d2, e4, f6) and the queen to the others." },
+      { type: "reach", fen: "7k/8/8/8/8/8/8/1NB1K3 w - - 0 1", targets: ["d5", "g2", "b7", "e4"], par: 10, msg: "Expert: knight and bishop, four stars. Hard to do in 10!", hint: "The bishop can only reach stars on its own colour. Which stars are for the knight?" },
+    ] },
   { id: "notation", title: "Reading moves", text: `<p>Moves are written with the piece letter and the square it goes to: <b>K</b> king, <b>Q</b> queen, <b>R</b> rook, <b>B</b> bishop, <b>N</b> knight (K is taken by the king). Pawns have no letter: <b>e4</b> is a pawn to e4. A pawn that captures is written with the file it came from: <b>exd5</b> = the pawn from the e-file takes on d5.</p><p><b>x</b> means a capture, <b>+</b> check, <b>#</b> checkmate. <b>O-O</b> and <b>O-O-O</b> are castling (short and long), a special king move you'll learn in "Special moves". A <b>?</b> marks a mistake, <b>!</b> a good move.</p>`,
     ex: [
       { type: "quiz", q: "What does Nf3 mean?", options: ["A knight moves to f3", "A pawn moves to f3", "The king moves to f3"], answer: 0, explain: "N is the knight." },
@@ -115,7 +124,13 @@ export const LESSONS = [
     ex: [
       { type: "quiz", q: "Which is worth more?", options: ["A rook (5)", "A knight and a pawn (3 + 1)"], answer: 0, explain: "5 against 4: the rook is worth a bit more." },
       { type: "best", fen: "6k1/5ppp/8/3q4/8/2N5/5PPP/6K1 w - - 0 1", ok: ["Nxd5"], msg: "Black's queen is not protected. Take it!", hint: "The knight on c3 can reach d5." },
-      { type: "best", fen: "6k1/5ppp/4p3/3r3n/8/8/5PPP/3Q2K1 w - - 0 1", ok: ["Qxh5"], msg: "One black piece is free, the other is protected. Take the free one.", hint: "If you take the rook on d5, the pawn on e6 takes your queen back. What about the knight?" },
+      { type: "best", fen: "6k1/5ppp/4p3/3r4/6n1/8/5PPP/3Q2K1 w - - 0 1", ok: ["Qxg4"], msg: "One black piece is free, the other is protected. Take the free one.", hint: "If you take the rook on d5, the pawn on e6 takes your queen back. What about the knight on g4: can anything take back there?" },
+    ] },
+  { id: "safe", title: "Star hunt: safe squares", text: `<p>Black pieces are on the board now. They don't move, but they guard squares: <b>never land where a black piece can take you</b>. You may take a black piece that nobody protects.</p>`,
+    ex: [
+      { type: "reach", fen: "7k/8/8/3n4/8/8/8/R3K3 w - - 0 1", targets: ["c5", "e5", "f3"], par: 6, safe: true, msg: "The knight guards eight squares. Collect the stars with the rook without landing on one of them." },
+      { type: "reach", fen: "7k/8/2p3p1/8/8/8/8/3QK3 w - - 0 1", targets: ["b6", "e5", "h4", "c6"], par: 7, safe: true, msg: "The pawns guard the squares diagonally in front of them. One star is a pawn you can take." },
+      { type: "reach", fen: "r6k/8/8/8/8/8/8/1NB1K3 w - - 0 1", targets: ["b6", "d4", "g5", "a8"], par: 7, safe: true, msg: "The rook guards its whole row and column. In the end, take the rook itself." },
     ] },
   { id: "check", title: "Check", text: `<p>When a piece attacks the king, that's <b>check</b>. The player in check must get out of it at once, in one of three ways:</p><ol><li><b>Move</b> the king to a safe square,</li><li><b>Capture</b> the piece that gives check,</li><li><b>Block</b>: put a piece in between.</li></ol>`,
     ex: [
@@ -184,12 +199,27 @@ export const LEVELS = [
   { n: 6, label: "Level 6 · club player (≈1600)", depth: 12, rand: 0, margin: 15 },
 ];
 
+// ---------------------------------------------------------------- mini-games: little material, one clear goal
+// goal "queen": first to make a new queen wins (a pawn that promotes ends the game).
+// goal "stop": you win when the other side has no pawns left; you lose if one of its pawns promotes.
+// Each start position is checked with Stockfish by tools/validate.mjs (expect = the result with best play).
+export const MINIGAMES = [
+  { id: "run", title: "Run, pawn, run", fen: "7k/8/8/8/P7/8/8/7K w - - 0 1", goal: "queen", expect: "win", solve: 9, text: "Your pawn against a king that's far away. Push it to the end and make a queen before the king catches it." },
+  { id: "catch", title: "Catch the pawn", fen: "7k/8/8/p7/8/3K4/8/8 w - - 0 1", goal: "stop", expect: "win", solve: 9, text: "Now you're the king. Stop the black pawn before it becomes a queen: walk your king in front of it, then take it." },
+  { id: "escort", title: "King helps the pawn", fen: "3k4/8/3K4/3P4/8/8/8/8 w - - 0 1", goal: "queen", expect: "win", solve: 13, text: "One pawn and your king against the black king. The pawn can't do it alone: use your king to push the black king out of the way." },
+  { id: "majority", title: "3 pawns against 2", fen: "6k1/5pp1/8/8/8/8/5PPP/6K1 w - - 0 1", goal: "queen", expect: "win", text: "You have one pawn more. Make a passed pawn (one that no black pawn can stop) and queen it. Bring your king!" },
+  { id: "rookpawns", title: "Rook against 3 pawns", fen: "4k3/5ppp/8/8/8/8/8/R3K3 w - - 0 1", goal: "stop", expect: "win", text: "Your rook against three pawns. Win all the pawns without letting one of them queen. Attack them from behind or the side." },
+  { id: "knightpawns", title: "Knight against a pawn", fen: "8/8/8/4k3/8/p7/8/2N1K3 w - - 0 1", goal: "stop", expect: "win", solve: 9, text: "A knight is slow over long distances, but it can still stop a pawn: get in front of it in time, then win it." },
+  { id: "pawnwar", title: "Pawn war", fen: "4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1", goal: "queen", expect: "any", text: "All the pawns and the kings. First to make a queen wins. Make a passed pawn, and don't let the computer get one." },
+];
+
 const sanOf = (fen, mv) => { try { return new Chess(fen).move(mv).san; } catch { return null; } };
 
 export function learnView(v, arg, C) {
   const p = C.P(); p.learn ||= {};
   if (arg && arg.lesson) return lessonView(v, arg.lesson, C);
   if (arg && arg.play) return playView(v, C);
+  if (arg && arg.mini) return miniView(v, arg.mini, C);
   const done = LESSONS.filter((l) => p.learn[l.id]).length;
   const next = LESSONS.find((l) => !p.learn[l.id]);
   const games = p.learn.games || [];
@@ -200,6 +230,9 @@ export function learnView(v, arg, C) {
     <div class="card"><h2>Play the computer</h2><p class="small">A full game against the computer at an easy level, with a hint button and take-backs. Start at level 1 and go up when you win.</p>
       ${games.length ? `<p class="small muted">Your games: ${games.length} · won ${games.filter((g) => g.res === "win").length} · best level won: ${Math.max(0, ...games.filter((g) => g.res === "win").map((g) => g.level))}</p>` : ""}
       <button class="btn ${next && done < 6 ? "secondary" : ""}" id="playBtn">Play a game</button></div>`;
+  const mini = p.learn.mini || {};
+  v.insertAdjacentHTML("beforeend", `<div class="card"><h2>Mini-games</h2><p class="small">Little on the board, one clear goal. Learn to plan with a few pieces before the whole army: first to make a queen, or stop the pawns.</p><div class="lessons">${MINIGAMES.map((g, i) => `<button class="lesson ${mini[g.id]?.won ? "done" : ""}" data-mini="${g.id}"><span class="n">${mini[g.id]?.won ? "✓" : i + 1}</span><span>${C.esc(g.title)}<br><span class="small muted">${mini[g.id]?.won ? `won ${mini[g.id].won}×, best level ${mini[g.id].best}` : g.goal === "queen" ? "make a queen first" : "stop the pawns"}</span></span></button>`).join("")}</div></div>`);
+  v.querySelectorAll("[data-mini]").forEach((b) => (b.onclick = () => C.go("learn", { mini: b.dataset.mini })));
   v.querySelectorAll("[data-lesson]").forEach((b) => (b.onclick = () => C.go("learn", { lesson: b.dataset.lesson })));
   v.querySelector("#playBtn").onclick = () => C.go("learn", { play: true });
 }
@@ -269,7 +302,7 @@ function lessonView(v, id, C) {
     let left = (E.targets || []).slice(), nMv = 0;
     const reset = () => { left = (E.targets || []).slice(); nMv = 0; brd.setFen(E.fen); brd.setMarks(Object.fromEntries(left.map((s) => [s, "star"]))); brd.locked = false; fb("", ""); };
     reset();
-    v.querySelector("#lmsg").innerHTML = `${intro}<b>${C.esc(E.msg)}</b>`;
+    v.querySelector("#lmsg").innerHTML = `${intro}<b>${C.esc(E.msg)}</b>${E.par && E.targets.length > 1 ? `<br><span class="small muted">Target: all stars in ${E.par} moves. Plan your route first.</span>` : ""}`;
     if (idx <= 1 || L.piece) v.querySelector("#lmsg").insertAdjacentHTML("beforeend", LEGEND);
     if (E.type === "show") { brd.locked = true; btns(`<button class="btn" id="lgot">Got it</button>`); v.querySelector("#lgot").onclick = () => { k++; show(); }; return; }
     const helpBtns = () => btns(`${E.hint ? `<button class="btn secondary small" id="lhint">Hint</button>` : ""}<button class="btn secondary small" id="lreset">Start this exercise again</button>`);
@@ -284,13 +317,23 @@ function lessonView(v, id, C) {
       fb("info", `The ${PN[pc.type]} can't go there. ${HOW[pc.type]}`);
     };
     brd.onMove = (m, before) => {
+      if (E.type === "reach" && E.par && E.targets.length > 1 && m.piece === "k" && L.id !== "king") { brd.setFen(before); brd.setMarks(Object.fromEntries(left.map((x) => [x, "star"]))); return fb("info", "Your king stays home in this exercise: use the other pieces."); }
+      if (E.type === "reach" && E.safe) {
+        const t = new Chess(before); t.move(m); const parts = t.fen().split(" "); parts[1] = "w"; let att = false;
+        try { att = new Chess(parts.join(" ")).isAttacked(m.to, "b"); } catch {}
+        if (att) { miss(); brd.setFen(before); brd.setMarks(Object.fromEntries(left.map((x) => [x, "star"]))); return fb("bad", `Careful: on ${m.to} a black piece could take your ${PN[m.piece]}. Only land on safe squares. (The move doesn't count; try another one.)`); }
+      }
       if (E.type === "reach") {
         if (!left.includes(m.to)) nMv++;
         if (!left.includes(m.to)) fb("info", E.targets.length > 1 || /two|jumps|walk/i.test(E.msg) || m.piece === "k" ? `You moved ${say(m)}. Keep going.` : `You moved ${say(m)}: a legal move, but not to the star. Keep going from here, or start again.`);
-        else { left = left.filter((s) => s !== m.to); nMv++; const over = E.par && !left.length && nMv > E.par; if (over) miss(); fb("ok", left.length ? "★ Got it! Next star." : over ? `★ You got there in ${nMv} moves. It can be done in ${E.par}: try it again later.` : "★ Well done!"); }
+        else { left = left.filter((s) => s !== m.to); nMv++; const over = E.par && !left.length && nMv > E.par; if (over) miss();
+          const rate = !E.par ? "★ Well done!" : nMv <= E.par ? `★★★ Perfect: all stars in ${nMv} moves, the shortest way!` : nMv <= E.par + 2 ? `★★ All stars in ${nMv} moves. The shortest way takes ${E.par}: can you find it? (Start this exercise again.)` : `★ All stars in ${nMv} moves. It can be done in ${E.par}: plan the route before you move.`;
+          fb("ok", left.length ? `★ Got it! ${left.length} to go${E.par ? ` · move ${nMv}, target ${E.par}` : ""}.` : rate); }
         // you keep the move: White to move again (the black pieces stand still in these exercises)
         const parts = brd.fen().split(" "); parts[1] = "w"; parts[3] = "-";
-        try { brd.setFen(parts.join(" "), { last: [m.from, m.to] }); } catch { brd.setFen(before); }
+        let okFen = true; try { new Chess(parts.join(" ")); } catch { okFen = false; }
+        if (!okFen) { brd.setFen(before); brd.setMarks(Object.fromEntries(left.map((x) => [x, "star"]))); nMv--; if (m.to && E.targets.includes(m.to) && !left.includes(m.to)) left.push(m.to); return fb("info", `That would give check to the black king. In these exercises you may not: find another route. (The move doesn't count.)`); }
+        brd.setFen(parts.join(" "), { last: [m.from, m.to] });
         brd.setMarks(Object.fromEntries(left.map((s) => [s, "star"])));
         // stuck: a pawn that went past its target can't come back
         // stuck: pawns never go back, so a star behind (or too far to the side of) every pawn can't be reached anymore
@@ -328,6 +371,74 @@ function lessonView(v, id, C) {
 }
 
 // ------------------------------------------------------------------ play the computer
+function miniView(v, id, C) {
+  const p = C.P(); const G = MINIGAMES.find((g) => g.id === id); if (!G) return C.go("learn");
+  const rec = ((p.learn.mini ||= {})[G.id] ||= { won: 0, played: 0, best: 0, level: 1 });
+  const idx = MINIGAMES.indexOf(G), nextG = MINIGAMES[idx + 1];
+  v.innerHTML = `<div class="learnone">
+    <div class="tstrip"><span class="tsl"><b>Mini-game: ${C.esc(G.title)}</b></span><span class="tsr"><span class="pill" id="mst"></span></span></div>
+    <p class="ltask"><b>${C.esc(G.text)}</b><br><span class="small muted">${G.goal === "queen" ? "Goal: make a queen first. If the computer queens first, you lose." : "Goal: win every black pawn. If one of them becomes a queen, you lose."}</span></p>
+    <div id="mb"></div><div id="mfb"></div>
+    <div class="row" style="gap:8px;margin-top:8px"><label class="small">Computer <select id="mlv">${LEVELS.map((l) => `<option value="${l.n}" ${l.n === rec.level ? "selected" : ""}>${C.esc(l.label)}</option>`).join("")}</select></label>
+      <button class="btn secondary small" id="mre">Start again</button><button class="btn secondary small" id="mhint">Hint</button><button class="btn secondary small" id="mback">All mini-games</button></div></div>`;
+  const brd = new Board(v.querySelector("#mb"), { orientation: "w" });
+  const eng = C.engine();
+  let over = false, gen = 0;
+  const fb = (cls, h) => (v.querySelector("#mfb").innerHTML = h ? `<div class="feedback ${cls}" style="margin-top:8px">${h}</div>` : "");
+  const st = (t) => (v.querySelector("#mst").textContent = t);
+  const pawns = (c, col) => c.board().flat().filter((q) => q && q.color === col && q.type === "p").length;
+  const pieces = (c, col) => c.board().flat().filter((q) => q && q.color === col && q.type !== "k").length;
+  const end = (res, msg) => {
+    over = true; brd.locked = true; rec.played++; if (res === "win") { rec.won++; rec.best = Math.max(rec.best, rec.level); } C.save();
+    C.logEvent && C.logEvent("training", `Mini-game ${G.title} (level ${rec.level}): ${res}`);
+    fb(res === "win" ? "ok" : res === "loss" ? "bad" : "info", `${msg}<div class="row" style="gap:8px;margin-top:8px"><button class="btn small" id="magain">Play again</button>${res === "win" && rec.level < LEVELS.length ? `<button class="btn small secondary" id="mup">Play again, computer one level stronger</button>` : ""}${nextG ? `<button class="btn small secondary" id="mnext">Next: ${C.esc(nextG.title)}</button>` : ""}</div>`);
+    v.querySelector("#magain").onclick = start;
+    const u = v.querySelector("#mup"); if (u) u.onclick = () => { rec.level++; C.save(); v.querySelector("#mlv").value = rec.level; start(); };
+    const n = v.querySelector("#mnext"); if (n) n.onclick = () => C.go("learn", { mini: nextG.id });
+  };
+  // the rules of the mini-game, checked after every move
+  const check = (m) => {
+    const c = brd.chess;
+    if (m && m.promotion) { const mine = m.color === "w"; if (G.goal === "queen" || !mine) { end(mine ? "win" : "loss", mine ? "A new queen: you win! 🎉" : `The computer made a queen with ${C.esc(m.san)}. ${G.goal === "queen" ? "It got there first." : "A pawn got through."}`); return true; } }
+    if (G.goal === "stop" && pawns(c, "b") === 0 && pieces(c, "b") === 0) { end("win", "All the black pawns are gone: you win! 🎉"); return true; }
+    if (G.goal === "queen" && pieces(c, "w") === 0 && pieces(c, "b") > 0) { end("loss", "You have no pawns left, the computer still has some: you lose this one."); return true; }
+    if (G.goal === "queen" && pieces(c, "w") === 0 && pieces(c, "b") === 0) { end("draw", "No pawns left on either side: a draw."); return true; }
+    if (c.isCheckmate()) { const youWon = c.turn() === "b"; end(youWon ? "win" : "loss", youWon ? "Checkmate: you win!" : "Checkmate: the computer wins."); return true; }
+    if (c.isDraw() || c.isStalemate()) { end("draw", c.isStalemate() ? "Stalemate: the side to move has no move but isn't in check. A draw." : "A draw."); return true; }
+    return false;
+  };
+  const pick = async () => {
+    const my = ++gen; brd.locked = true; st("The computer is thinking…");
+    const c = brd.chess, fen = c.fen(), lv = LEVELS.find((x) => x.n === rec.level) || LEVELS[0];
+    const legal = c.moves({ verbose: true }); let mv = null;
+    await new Promise((r) => setTimeout(r, 300));
+    // a promotion that is on the board is always taken (that's the point of the game)
+    const prom = legal.find((x) => x.promotion === "q");
+    if (prom) mv = prom;
+    else if (Math.random() < lv.rand) mv = legal[Math.floor(Math.random() * legal.length)];
+    else {
+      try { const lines = await eng.analyse(fen, { depth: lv.depth + 2, multipv: 3, tag: "mini" }); const best = lineToCp(lines[0]);
+        const okl = lines.filter((l) => l && l.pv && l.pv[0] && best - lineToCp(l) <= lv.margin); const ch = okl[Math.floor(Math.random() * okl.length)] || lines[0];
+        mv = { from: ch.pv[0].slice(0, 2), to: ch.pv[0].slice(2, 4), promotion: ch.pv[0][4] }; } catch { mv = legal[Math.floor(Math.random() * legal.length)]; }
+    }
+    if (my !== gen || over) return;
+    const r = brd.play({ from: mv.from, to: mv.to, promotion: mv.promotion || "q" });
+    if (r && !check(r)) { brd.locked = false; st("Your move"); fb("info", r.captured ? `The computer took your ${PN[r.captured]} with ${C.esc(r.san)}.` : `The computer played ${C.esc(say(r))}.`); }
+  };
+  brd.onMove = (m) => { fb("", ""); brd.setArrows([]); if (!check(m)) pick(); };
+  brd.onIllegal = (from, to, pc) => { if (pc.color !== "w") return; const why = whyIllegal(brd.chess, from, to, pc); fb("info", why || `The ${PN[pc.type]} can't go there. ${HOW[pc.type]}`); };
+  const start = () => { gen++; over = false; brd.setFen(G.fen); brd.setArrows([]); brd.locked = false; fb("", ""); st("Your move"); };
+  v.querySelector("#mlv").onchange = (e) => { rec.level = +e.target.value; C.save(); start(); };
+  v.querySelector("#mre").onclick = start;
+  v.querySelector("#mback").onclick = () => C.go("learn");
+  v.querySelector("#mhint").onclick = async () => {
+    if (over) return; fb("info", "Thinking…");
+    try { const fen0 = brd.chess.fen(); const [l] = await eng.analyse(fen0, { depth: 14, movetime: 800, tag: "hint" }); const san = sanOf(fen0, { from: l.pv[0].slice(0, 2), to: l.pv[0].slice(2, 4), promotion: l.pv[0][4] });
+      brd.setArrows([{ from: l.pv[0].slice(0, 2), to: l.pv[0].slice(2, 4) }]); fb("info", `Try <b>${C.esc(san)}</b> (the green arrow)${hintWhy(fen0, l.pv)}.`); } catch { fb("info", "No hint available right now."); }
+  };
+  start();
+}
+
 function playView(v, C) {
   const p = C.P(); p.learn ||= {};
   const st = (p.learn.play ||= { level: 1, color: "w" });
