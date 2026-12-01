@@ -276,6 +276,7 @@ function lessonView(v, id, C) {
     else v.querySelector("#lplay").onclick = () => C.go("learn", { play: true });
     top();
   };
+  const counted = new Set(); // exercises already scored: a retry never counts twice
   const show = () => {
     if (k >= L.ex.length) return finish();
     at[L.id] = k; at[okKey] = ok; C.save();
@@ -285,7 +286,13 @@ function lessonView(v, id, C) {
     v.querySelector("#lxn").textContent = `Exercise ${k + 1} of ${L.ex.length}`;
     fb("", ""); btns(""); top();
     const intro = E.intro ? `<div class="small" style="margin-bottom:6px">${E.intro}</div>` : "";
-    const advance = () => { if (first && E.type !== "show") ok++; k++; btns(`<button class="btn" id="lgo">${k >= L.ex.length ? "Finish" : "Next exercise"}</button>`); v.querySelector("#lgo").onclick = show; };
+    const advance = () => {
+      if (first && E.type !== "show" && !counted.has(k)) ok++;
+      counted.add(k); const me = k; k++;
+      btns(`<button class="btn" id="lgo">${k >= L.ex.length ? "Finish" : "Next exercise"}</button><button class="btn secondary" id="lretry">Try this exercise again</button>`);
+      v.querySelector("#lgo").onclick = show;
+      v.querySelector("#lretry").onclick = () => { k = me; show(); };
+    };
     const miss = () => { first = false; };
     if (E.type === "quiz") {
       bEl.innerHTML = ""; brd = null;
