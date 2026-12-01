@@ -235,6 +235,16 @@ export function learnView(v, arg, C) {
   v.querySelectorAll("[data-mini]").forEach((b) => (b.onclick = () => C.go("learn", { mini: b.dataset.mini })));
   v.querySelectorAll("[data-lesson]").forEach((b) => (b.onclick = () => C.go("learn", { lesson: b.dataset.lesson })));
   v.querySelector("#playBtn").onclick = () => C.go("learn", { play: true });
+  const any = done || Object.keys(p.learn.at || {}).length || Object.keys(mini).length;
+  if (any) {
+    v.insertAdjacentHTML("beforeend", `<div class="card"><h2>Start over</h2><p class="small muted">Removes the ticks of all lessons, where you stopped in a lesson, and your mini-game results, so you can do everything again from the start. Your games against the computer and their level are kept.</p><button class="btn danger" id="lreset">Reset lesson progress</button></div>`);
+    v.querySelector("#lreset").onclick = () => {
+      if (!confirm("Reset all lesson progress and mini-game results? This can't be undone.")) return;
+      const keep = { play: p.learn.play, games: p.learn.games };
+      p.learn = {}; if (keep.play) p.learn.play = keep.play; if (keep.games) p.learn.games = keep.games;
+      C.save(); C.logEvent && C.logEvent("training", "Lesson progress reset"); C.toast && C.toast("Lesson progress reset"); C.go("learn");
+    };
+  }
 }
 
 // what a move is in words, for beginners: "the knight to e4 (Ne4)"
