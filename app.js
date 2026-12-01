@@ -105,11 +105,11 @@ const SECTIONS = {
   test: { label: "Test", tabs: [["test", "Test"], ["results", "Results"], ["profile", "Player profile"]] },
   openings: { label: "Openings", tabs: [["openings", "Library"], ["repertoire", "My repertoire"]] },
 };
-const TITLES = { home: "", account: "Profile", log: "Log & backup", games: "Load games", mygames: "My games", report: "Report", compare: "Compare players", weak: "Weak points in depth", learn: "Learn chess", training: "Training plan", puzzles: "Puzzles from your games", endgames: "Endgames",
+const TITLES = { home: "", account: "Profile", log: "Log & backup", games: "Load games", mygames: "My games", report: "Report", compare: "Compare players", players: "Players", weak: "Weak points in depth", learn: "Learn chess", training: "Training plan", puzzles: "Puzzles from your games", endgames: "Endgames",
   board: "Analysis board", notebook: "Notebook", test: "Thinking test", results: "Test results", profile: "Player profile", practice: "Training modules", openings: "Opening library", repertoire: "My repertoire" };
 const OC = () => ({ ...C, style: () => currentStyle(P(), C), Board, icon });
 const C = { gen: () => viewGen, P: () => P(), save: () => save(), go: (t, a) => go(t, a), esc, toast, today, logEvent, copy: (t) => copy(t), gradeMove: (...a) => gradeMove(...a), aggregate, engine: () => getEngine(), analysePgn: (pgn, name) => analysePgnNow(pgn, name) };
-const views = { home, account, games, mygames, report, compare, weak, training, puzzles, endgames, board, notebook, log,
+const views = { home, account, players: playersView, games, mygames, report, compare, weak, training, puzzles, endgames, board, notebook, log,
   openings: (v, arg) => openingsView(v, arg, OC()), repertoire: (v) => repertoireView(v, OC()),
   learn: (v, arg) => learnView(v, arg, C), test: (v) => testView(v, C), results: (v, a) => resultsView(v, C, a), profile: (v) => profileView(v, C), practice: (v, arg) => practiceView(v, arg, C) };
 let tab = "home";
@@ -140,7 +140,7 @@ if (window.ResizeObserver) { const ro = new ResizeObserver(measureBars); ro.obse
 window.addEventListener("resize", measureBars);
 let prevNav = null, curNav = null;
 function go(t, arg) {
-  window.__ccFollowDefault = ["new", "rules"].includes(P()?.level);
+  window.__ccFollowDefault = true; // pieces move on the board by default; "pieces stay put" (calculate in your head) is an option
   if (!curNav || curNav.t !== t) prevNav = curNav; curNav = { t, arg };
   document.querySelectorAll("img.ghost").forEach((x) => x.remove());
   tab = t;
@@ -169,8 +169,8 @@ function go(t, arg) {
 function renderPicker() {
   const sel = $("#playerSelect");
   const ps = Object.values(S.players);
-  sel.innerHTML = ps.map((p) => `<option value="${p.id}" ${p.id === S.current ? "selected" : ""}>${esc(p.name)}</option>`).join("") + `<option value="__new">+ New player</option>`;
-  sel.onchange = () => { if (sel.value === "__new") { S.current = null; save(); go("home"); } else { S.current = sel.value; save(); go(tab); } };
+  sel.innerHTML = ps.map((p) => `<option value="${p.id}" ${p.id === S.current ? "selected" : ""}>${esc(p.name)}</option>`).join("") + `<option value="__new">+ New player</option>` + (ps.length ? `<option value="__manage">Manage / delete players…</option>` : "");
+  sel.onchange = () => { if (sel.value === "__manage") { go("players"); } else if (sel.value === "__new") { S.current = null; save(); go("home"); } else { S.current = sel.value; save(); go(tab); } };
 }
 
 // ------------------------------------------------------------------ HOME
@@ -208,8 +208,8 @@ function home(v) {
   const todo = (ic, title, sub, count, go_, label) => `<div class="todo"><div class="ic">${icon(ic)}</div><div><b>${title}</b><span class="small">${sub}</span></div><div class="row" style="gap:12px">${count ? `<span class="count">${count}</span>` : ""}<button class="btn ${count ? "" : "secondary"} small" data-go="${go_}">${label}</button></div></div>`;
   const gsCard = nDone < stepsDef.length ? `<div class="card"><h2>Getting started</h2><p class="small muted">${nDone} of ${stepsDef.length} done</p><div class="progress">${stepsDef.map(([, d]) => `<span class="${d ? "done" : ""}"></span>`).join("")}</div>
       <div class="steps" style="margin-top:12px">${stepsDef.map(([l, d, t], i) => `<button class="step ${d ? "done" : ""}" data-go="${t}"><div class="n">${i + 1}</div>${l}</button>`).join("")}</div></div>` : "" || "";
-  v.innerHTML = `<div class="hello"><div><div class="who">${new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 18 ? "Good afternoon" : "Good evening"},</div><h1 style="margin:0;font-size:34px;font-weight:780">${esc(p.name)}</h1></div>
-      <div class="rating">${p.level === "new" && !ratingInfo(p).games ? `<b>Beginner</b>` : (() => { const R = ratingInfo(p); return R.games || R.stated ? `<b>${R.used}</b>rating ${R.used === R.games && !R.stated ? "(average of your last 10 games)" : R.used === R.games ? "(from your games)" : "(as you entered it)"}` : `<b>?</b>rating unknown`; })()}${st ? ` · ${esc(st.typeName)}` : ""}</div></div>
+  v.innerHTML = `<div class="hello"><div><div class="who">${new Date().getHours() < 5 ? "Good evening" : new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 18 ? "Good afternoon" : "Good evening"},</div><h1 style="margin:0;font-size:34px;font-weight:780">${esc(p.name)}</h1></div>
+      <div class="rating">${p.level === "new" && p.ratingPref !== "games" ? `<b>Beginner</b>` : (() => { const R = ratingInfo(p); return R.games || R.stated ? `<b>${R.used}</b>rating ${R.used === R.games && !R.stated ? "(average of your last 10 games)" : R.used === R.games ? "(from your games)" : "(as you entered it)"}` : `<b>?</b>rating unknown`; })()}${st ? ` · ${esc(st.typeName)}` : ""}</div></div>
     ${nDone < 3 ? gsCard : ""}
     <div class="card"><h2>Today <span class="muted small" style="font-weight:500">about ${Math.max(10, Math.round(((p.hours || 2) * 60) / 7 / 5) * 5)} minutes</span></h2>${(() => { if (!nG) return ""; if ((p.level === "new" || p.level === "rules") && nG < 20) {
         // a recent loss to a back-rank mate gets its own focus
@@ -246,9 +246,27 @@ function account(v) {
   $("#litSave").onclick = () => { const t = $("#lit").value.trim(); if (!t) { $("#litMsg").textContent = "Paste your Lichess token in the field first."; return; } setLichessToken(t); toast("Lichess token saved"); go("account"); };
   if ($("#litDel")) $("#litDel").onclick = () => { setLichessToken(""); toast("Lichess token removed"); go("account"); };
   $("#saveP").onclick = () => { const d = readProfile(v); if (!d.name) return toast("Fill in a name"); Object.assign(p, d); save(); renderPicker(); v.querySelector("h2").textContent = p.name; toast("Profile saved"); };
-  $("#delP").onclick = () => { if (confirm(`Delete ${p.name} and all their data?`)) {
-      const q = loadQueue(); if (q?.player === p.id) { if (running) running.stop = true; saveQueue(null); $("#jobBar").classList.add("hidden"); }
-      delete S.players[p.id]; S.current = Object.keys(S.players)[0] || null; save(); go("home"); } };
+  $("#delP").onclick = () => { if (deletePlayer(p.id)) go("home"); };
+}
+function deletePlayer(id) {
+  const p = S.players[id]; if (!p) return false;
+  if (!confirm(`Delete ${p.name} and all their games, puzzles, tests and notes? This can't be undone.`)) return false;
+  const q = loadQueue(); if (q?.player === id) { if (running) running.stop = true; saveQueue(null); $("#jobBar").classList.add("hidden"); }
+  delete S.players[id]; if (S.current === id) S.current = Object.keys(S.players)[0] || null; save();
+  toast(`${p.name} deleted`); return true;
+}
+function playersView(v) {
+  const ps = Object.values(S.players);
+  if (!ps.length) { go("home"); return; }
+  v.innerHTML = `<div class="card"><p class="small muted" style="margin-top:0">Everyone saved in this browser. Deleting a player removes their games, puzzles, tests and notes. Want to keep a copy? Make a backup first (Home → Log &amp; backup).</p>
+    <div class="plist">${ps.map((x) => `<div class="prow" style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line, #ddd)">
+      <div style="flex:1;min-width:0"><b>${esc(x.name)}</b>${x.id === S.current ? ` <span class="small muted">(active)</span>` : ""}<div class="small muted">${Object.keys(x.games || {}).length} game${Object.keys(x.games || {}).length === 1 ? "" : "s"}${x.lichess ? " · Lichess " + esc(x.lichess) : ""}${x.chesscom ? " · Chess.com " + esc(x.chesscom) : ""}</div></div>
+      ${x.id === S.current ? "" : `<button class="btn secondary small" data-sw="${x.id}">Switch to</button>`}
+      <button class="btn danger small" data-del="${x.id}">Delete</button></div>`).join("")}</div>
+    <p style="margin-top:12px"><button class="btn secondary" id="plNew">+ New player</button></p></div>`;
+  v.querySelectorAll("[data-sw]").forEach((b) => b.onclick = () => { S.current = b.dataset.sw; save(); go("home"); });
+  v.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { if (deletePlayer(b.dataset.del)) go(Object.keys(S.players).length ? "players" : "home"); });
+  $("#plNew").onclick = () => { S.current = null; save(); go("home"); };
 }
 const LEVELS = [["new", "I'm new to chess (I want to learn the rules)"], ["rules", "I know the rules, but have no rating"], ["rated", "I have a rating (online or club)"]];
 function profileForm(p) {
@@ -602,7 +620,7 @@ function report(v) {
   const beginner = p.level === "new" || p.level === "rules";
   const tcBar = tcs.length > 1 ? `<div class="chips" id="repTc"><button class="chip ${sel.length ? "" : "on"}" data-rtc="">All (${gs.length})</button>${tcs.map((c) => `<button class="chip ${sel.includes(c) ? "on" : ""}" data-rtc="${c}">${TC_LABEL[c] || "Unknown"} (${gs.filter((g) => (TC_CATS.includes(g.tc) ? g.tc : "unknown") === c).length})</button>`).join("")}</div>` : "";
   v.innerHTML = `<div class="card" style="padding-bottom:10px">${periodBarHtml(p)}${tcBar}</div>
-  ${summaryHtml(A, D, p, use)}
+  ${summaryHtml(A, D, p, use, sel)}
   ${beginner && A.games < 20 ? `<div class="card"><h2>Points to work on</h2><p>While you are learning, the same three things decide almost every game:</p><ol>
     <li><b>Don't leave pieces where they can be taken for free.</b> Before every move: after this, can my opponent take something?</li>
     <li><b>Take what is free.</b> Before every move: can I take something, and is it protected?</li>
@@ -936,6 +954,7 @@ function endgames(v, arg) {
     over = true; brd.locked = true;
     const clean = ok && hints < 2;
     const s = (p.endgames[cur.id] ||= {}); srs(s, clean); save();
+    { const a = document.querySelector(`[data-eg="${cur.id}"]`); const pill = a && a.closest("tr")?.querySelector(".pill"); if (pill) { const known = (s.box || 0) >= 4; pill.textContent = known ? "known" : "learning"; pill.className = `pill ${known ? "good" : "inaccuracy"}`; } }
     logEvent("endgame", `${cur.theme}: ${ok ? "succeeded" : "failed"}${ok && hints ? ` (with ${hints} hint${hints > 1 ? "s" : ""})` : ""} (${moves} move${moves === 1 ? "" : "s"})`);
     $("#efb").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}"><b>${ok ? "Well done!" : "Not this time."}</b> ${esc(msg)}${ok && hints >= 2 ? " (You used hints, so it comes back sooner.)" : ""}${ok ? "" : "<br>" + esc(cur.idea)}</div>`;
     $("#hintBox").innerHTML = "";
@@ -944,7 +963,7 @@ function endgames(v, arg) {
     const c = brd.chess;
     if (c.isCheckmate()) { const youWon = c.turn() !== cur.side; finish(youWon && cur.goal === "win", youWon ? "Checkmate!" : "You were mated."); return true; }
     if (c.isDraw()) { const why = c.isStalemate() ? "stalemate: the king has no legal move but isn't in check" : c.isThreefoldRepetition() ? "the same position came up three times" : c.isInsufficientMaterial() ? "there isn't enough material left to mate" : "50 moves without a capture or a pawn move";
-      finish(cur.goal === "draw", cur.goal === "draw" ? `Draw: held (${why}).` : `It's a draw: ${why}. The position was winning.${c.isStalemate() ? " Before each queen move, check that the king still has a square to go to." : c.isThreefoldRepetition() ? " Make progress each move: take squares away from the king, step by step." : ""}`); return true; }
+      finish(cur.goal === "draw", cur.goal === "draw" ? `Draw: held (${why}).` : `It's a draw: ${why}. The position was winning.${c.isStalemate() ? (() => { const last = c.history({ verbose: true }).at(-1); return ` Your last move${last ? ` (${last.san})` : ""} took the king's last free square. Before each move, check that the other king still has a square to go to.`; })() : c.isThreefoldRepetition() ? " Make progress each move: take squares away from the king, step by step." : ""}`); return true; }
     return false;
   };
   // hint 1: the idea · hint 2: which piece · hint 3: the move itself
@@ -991,7 +1010,8 @@ function endgames(v, arg) {
       const g = await gradeMove(before, uci, 500);
       if (my !== attempt) return;
       const yourCp = g.afterCp;
-      if (cur.goal === "win" && g.bestCp > 300 && yourCp < 150) { finish(false, `${mv.san} lets the win slip (${g.verdict}). Best was ${g.bestLine.split(" ")[0]}.`); brd.setArrows([{ from: g.bestUci.slice(0, 2), to: g.bestUci.slice(2, 4) }]); return; }
+      if (cur.goal === "win" && g.bestCp > 300 && yourCp < 150) { const why = (() => { const t = new Chess(brd.fen()); const cap = t.moves({ verbose: true }).find((x) => x.to === mv.to && x.captured); if (cap) return ` The ${({ k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" })[cap.piece]} can simply take it: ${cap.san}.`; if (t.isStalemate()) return " That's stalemate."; return ""; })();
+        finish(false, `${mv.san} lets the win slip.${why} Best was ${g.bestLine.split(" ")[0]}.`); brd.setArrows([{ from: g.bestUci.slice(0, 2), to: g.bestUci.slice(2, 4) }]); return; }
       if (cur.goal === "draw" && yourCp < -300 && g.bestCp > -150) { finish(false, `${mv.san} loses (${g.verdict}). Best was ${g.bestLine.split(" ")[0]}.`); return; }
       if (cur.goal === "win" && mv.promotion && yourCp > 500) { finish(true, `Promoted, and the position is winning (Stockfish: +${(yourCp / 100).toFixed(1)} pawns for you).`); return; }
       note = g.verdict === "best" || g.verdict === "good" ? "✓ good move" : g.verdict;
@@ -1116,7 +1136,7 @@ function selfVerdict(ga, gb, A, B, small) {
   const body = `${up.length ? `Better: ${up.map(f).join(", ")}. ` : ""}${dn.length ? `Worse: ${dn.map(f).join(", ")}. ` : ""}${!up.length && !dn.length ? "Rating, score, accuracy and blunders hardly changed. " : ""}${accNote}${small ? ` With ${A.games} vs ${B.games} games, changes like these can still be chance; you need about 10 games in each period.` : ""}`;
   return { head, cls, body, html: `<div class="feedback ${cls}"><b>${head}.</b> ${body}</div>` };
 }
-function summaryHtml(A, D, p, games) {
+function summaryHtml(A, D, p, games, tcSel = []) {
   const mins = Math.max(10, Math.round(((p?.hours || 2) * 60) / 7 / 5) * 5);
   const M = A.errMatrix; if (!M) return "";
   const tot = Object.values(M).flatMap((cs) => Object.values(cs)).reduce((a, x) => a + x.n, 0);
@@ -1130,7 +1150,8 @@ function summaryHtml(A, D, p, games) {
   const bal = F && F.verdict === "relative" ? `<p class="small">Your opponents make even more mistakes than you, so you come out ahead in every phase. The points below are still the ones <b>you</b> give away, and the quickest to win back.</p>`
     : F && F.weakest && F.verdict !== "relative" ? `<p class="small">On balance you lose the most in the <b>${F.weakest}</b> (${F.contrib[F.weakest].avg} points of win chance per game).</p>` : "";
   const imp = (() => { if (!p) return ""; const E = earlierPeriods(periodOf(p)); if (!E) return "";
-    const all = Object.values(p.games || {});
+    // the same time controls as the chips above the Report
+    const all = Object.values(p.games || {}).filter((g) => !tcSel.length || tcSel.includes(TC_CATS.includes(g.tc) ? g.tc : "unknown"));
     const ga = all.filter((g) => inPeriod(g, E.a)), gb = all.filter((g) => inPeriod(g, E.b));
     if (ga.length < 3 || gb.length < 3) return "";
     const V = selfVerdict(ga, gb, aggregate(ga), aggregate(gb), ga.length < 10 || gb.length < 10);
@@ -1350,7 +1371,8 @@ function gameDetailHtml(g, dt, resW) {
 // beginners: the mistakes they can see (engine errors with a concrete reason + every piece really lost)
 function begErrs(g) {
   const plyOf = (e) => e.ply ?? (e.moveNo - 1) * 2 + (g.color === "w" ? 0 : 1);
-  const a = (g.errors || []).filter((e) => e.label !== "inaccuracy" && plainConcrete(e));
+  // concrete reason, or a really big blunder (−30% or more) even when the reason is deeper than piece counting
+  const a = (g.errors || []).filter((e) => e.label !== "inaccuracy" && (plainConcrete(e) || (e.label === "blunder" && (e.drop || 0) >= 30)));
   const have = new Set(a.map(plyOf));
   return a.concat(materialSwings(g).filter((e) => !have.has(e.ply)).map((e) => ({ ...e, moveNo: Math.floor(e.ply / 2) + 1 }))).sort((x, y) => plyOf(x) - plyOf(y));
 }

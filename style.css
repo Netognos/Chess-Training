@@ -420,3 +420,5 @@ html { scroll-padding-top: calc(var(--hdr, 52px) + 7px + var(--sub, 46px) + 6px)
 /* phones: sub-pages wrap onto two short rows instead of hiding off-screen */
 @media (max-width: 600px) { .subnav { flex-wrap: wrap; overflow-x: visible; padding: 0 4px; } .subnav button { padding: 8px 8px 6px; font-size: 14px; } }
 .board .coord { font-size: clamp(11px, 2.6vw, 13px) !important; }
+/* short laptop screens: the board fits under the header with room for the buttons below it */
+@media (min-width: 980px) and (max-height: 900px) { .board { max-width: min(480px, calc(100vh - 230px)); } }

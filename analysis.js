@@ -463,12 +463,14 @@ export function punishText(fen, pv, mine = null) {
     const back = mine && mine.captured && m.captured && m.to === mine.to;
     const net = back ? VALS[m.captured] - VALS[mine.captured] : null;
     if (back && net > 0) return `your opponent takes back with ${m.san}: you gave your ${PIECE_NAME[m.captured]} for a ${PIECE_NAME[mine.captured]}`;
-    if (m.captured && m.captured !== "p" && !back) return `your opponent plays ${m.san} and takes your ${PIECE_NAME[m.captured]}`;
+    // a capture you can answer by taking back an equal or better piece is a trade, not a win
+    const canBack = c.moves({ verbose: true }).some((y) => y.to === m.to && y.captured);
+    if (m.captured && m.captured !== "p" && !back && !(canBack && VALS[m.piece] >= VALS[m.captured])) return `your opponent plays ${m.san} and takes your ${PIECE_NAME[m.captured]}${canBack ? ` (you can take back, but only win a ${PIECE_NAME[m.piece]} for it)` : ""}`;
     // a check or attack now that wins something on the next move
     if (pv[1] && pv[2]) { const m2 = c.move({ from: pv[1].slice(0, 2), to: pv[1].slice(2, 4), promotion: pv[1][4] }); const m3 = c.move({ from: pv[2].slice(0, 2), to: pv[2].slice(2, 4), promotion: pv[2][4] });
       if (c.isCheckmate()) return `your opponent plays ${m.san}; after your reply ${m2.san}, ${m3.san} is checkmate`;
       if (m3.captured && m3.captured !== "p") return `your opponent plays ${m.san}${m.san.includes("+") ? " (check)" : ""}; after your best reply ${m2.san}, ${m3.san} wins your ${PIECE_NAME[m3.captured]}`; }
-    if (m.captured && !back) return `your opponent plays ${m.san} and wins a pawn`;
+    if (m.captured && !back && !canBack) return `your opponent plays ${m.san} and wins a pawn`;
     return back ? `your opponent takes back with ${m.san}, and the trade leaves you worse off` : `your opponent answers ${m.san}`;
   } catch { return ""; }
 }
@@ -500,7 +502,8 @@ export function materialSwings(g) {
   for (let k = 1; k <= mv.length; k++) {
     const m = mv[k - 1]; if (m.color !== g.color || k <= skipTo) continue;
     const after = B[Math.min(k + 2, B.length - 1)], before = B[k - 1];
-    if (after - before <= -2 && mv[k] && mv[k].captured) {
+    const tradeBack = m.captured && mv[k - 2] && mv[k - 2].captured && mv[k - 2].to === m.to; // you took back: the loss came earlier
+    if (after - before <= -2 && mv[k] && mv[k].captured && !tradeBack) {
       const lostPc = mv[k].captured, net = before - after;
       // was that piece already under attack before this move? then the mistake is not saving it
       const before0 = new Chess(fens[k - 1]); const already = before0.get(mv[k].to) && before0.isAttacked(mv[k].to, g.color === "w" ? "b" : "w") && mv[k].to !== m.to;
@@ -515,7 +518,11 @@ export function materialSwings(g) {
     const m = mv[k - 1]; if (m.color !== g.color || have.has(k - 1) || have.has(k - 3)) continue;
     const t = new Chess(fens[k]); let bestCap = null;
     for (const x of t.moves({ verbose: true })) { if (!x.captured || x.captured === "p") continue; const u = new Chess(fens[k]); u.move(x); const back = u.moves({ verbose: true }).some((y) => y.to === x.to); const gain = VALS[x.captured] - (back ? VALS[x.piece] : 0); if (gain >= 3 && (!bestCap || gain > bestCap.gain)) bestCap = { x, gain }; }
-    if (bestCap && mv[k] && mv[k].san !== bestCap.x.san && !(mv[k].captured && mv[k].to === bestCap.x.to))
+    // the move as a whole: what it took, minus what it leaves for the taking (a bishop that took a rook may hang: still +2)
+    const moveGain = m.captured ? VALS[m.captured] : 0;
+    // a recapture of something just taken from you is never the mistake
+    const recapture = m.captured && mv[k - 2] && mv[k - 2].captured && mv[k - 2].to === m.to;
+    if (bestCap && mv[k] && moveGain - bestCap.gain <= -2 && !recapture && mv[k].san !== bestCap.x.san && !(mv[k].captured && mv[k].to === bestCap.x.to))
       out.push({ ply: k - 1, fen: fens[k - 1], played: m.san, label: "mistake", drop: bestCap.gain * 3, material: true, plain: `After ${m.san}, your ${PIECE_NAME[bestCap.x.captured]} on ${bestCap.x.to} was left unprotected: ${bestCap.x.san} would have won it. Your opponent missed it this time; a stronger player won't.` });
   }
   return out.filter((e) => e.plain).sort((a, b) => a.ply - b.ply);

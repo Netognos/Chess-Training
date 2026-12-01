@@ -28,7 +28,7 @@ async function gradeWith(eng, fen, uci, movetime = 700) {
 // How far does the calculation hold up, even when the first move was wrong? After your first move, every reply you
 // expected is compared with the opponent's best defence and every follow-up of yours with the best continuation.
 async function calcCheck(eng, fen, moves, maxPlies = 16, strict = false) {
-  const c = new Chess(fen); let accurate = 0, stop = null;
+  const c = new Chess(fen); let accurate = 0, stop = null; const notBest = [];
   c.move(moves[0].san);
   for (let k = 1; k < Math.min(moves.length, maxPlies); k++) {
     if (c.isGameOver()) break;
@@ -37,11 +37,12 @@ async function calcCheck(eng, fen, moves, maxPlies = 16, strict = false) {
     if (b?.pv[0] !== u.uci) {
       const g = await gradeWith(eng, pos, u.uci, 300);
       // after a wrong first move the opponent's reply must be the punishing one (or nearly as good)
-      if (g.drop >= (k % 2 === 1 ? (strict ? 3 : 8) : 5)) { stop = { ply: k, mine: k % 2 === 0, san: u.san, better: g.bestLine.split(" ")[0] }; break; }
+      if (g.drop >= (k % 2 === 1 ? (strict ? 3 : 5) : 5)) { stop = { ply: k, mine: k % 2 === 0, san: u.san, better: g.bestLine.split(" ")[0] }; break; }
+      if (k % 2 === 1) notBest.push({ san: u.san, best: g.bestLine.split(" ")[0] }); // a reply you expected that isn't the opponent's best
     }
     accurate++; c.move(u.san);
   }
-  return { accurate, plies: moves.length - 1, stop };
+  return { accurate, plies: moves.length - 1, stop, notBest };
 }
 
 let BANK = null;
@@ -77,7 +78,9 @@ export function ratingInfo(p) {
   const games = gs.length >= 5 ? Math.round(gs.slice(0, 10).reduce((a, g) => a + +g.playerElo, 0) / Math.min(10, gs.length)) : null;
   const stated = +p.rating || (p.level === "new" ? 500 : p.level === "rules" ? 800 : null);
   // a rating the player typed wins until they choose the games' rating (never replaced silently)
-  const used = +p.rating && p.ratingPref !== "games" ? +p.rating : p.ratingPref === "mine" && stated ? stated : games ?? stated ?? 1000;
+  // a beginner stays a beginner when games are imported (they may not even be theirs) until they choose the games' rating
+  const beginner = (p.level === "new" || p.level === "rules") && p.ratingPref !== "games";
+  const used = beginner ? stated : +p.rating && p.ratingPref !== "games" ? +p.rating : p.ratingPref === "mine" && stated ? stated : games ?? stated ?? 1000;
   return { games, stated, used, differ: games && +p.rating && Math.abs(games - +p.rating) > 200 };
 }
 export function playerElo(p) { return ratingInfo(p).used; }
@@ -393,7 +396,7 @@ async function runItem(v0, cur, C, opts) {
     v.querySelector("#tfb").innerHTML = `<div class="feedback info">Checking how far your calculation held up…</div>`;
     try { calc = await calcCheck(ceng, fen, moves, 16, moves[0].uci !== sol[0]); } catch (e) { console.warn(e); return; }
     const mv = (ply) => Math.floor(ply / 2) + 1;
-    if (calc.accurate >= 2) allNotes.push(`Your calculation after your first move held up for ${calc.accurate} of ${calc.plies} half-moves: the replies you expected for your opponent are good ones, and your own follow-ups are sound.${calc.stop ? ` It breaks at move ${mv(calc.stop.ply)} of your line: ${calc.stop.mine ? `${calc.stop.san} isn't the best continuation (${calc.stop.better} is)` : `instead of ${calc.stop.san} your opponent has ${calc.stop.better}, which stops your plan`}.` : ""} That earns partial credit.`);
+    if (calc.accurate >= 2) allNotes.push(`Your calculation after your first move held up for ${calc.accurate} of ${calc.plies} half-moves: ${calc.notBest?.length ? `your own follow-ups are sound, but your opponent had better than you expected: ${calc.notBest.map((x) => `instead of ${x.san}, ${x.best}`).join("; ")}.` : "the replies you expected are your opponent's best ones, and your own follow-ups are sound."}${calc.stop ? ` It breaks at move ${mv(calc.stop.ply)} of your line: ${calc.stop.mine ? `${calc.stop.san} isn't the best continuation (${calc.stop.better} is)` : `instead of ${calc.stop.san} your opponent has ${calc.stop.better}, which stops your plan`}.` : ""} That earns partial credit.`);
     else if (calc.stop) allNotes.push(calc.stop.mine ? `Already at move ${mv(calc.stop.ply)} of your line, ${calc.stop.san} isn't the best follow-up (${calc.stop.better}).` : `Right after your first move the opponent has ${calc.stop.better} (instead of ${calc.stop.san}), which stops your plan.`);
   };
 

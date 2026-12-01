@@ -51,8 +51,9 @@ export async function explainMove(eng, fen, bestUci, userText = "", userLine = "
   else if (m.san.includes("+")) { facts.push(`${m.san} gives check.`); concepts.add("check"); }
   // a sacrifice that ends in mate: say so instead of "fork" or "offer to trade"
   const mateLine = (() => { if (!solPv || solPv[0] !== best || m.san.includes("#")) return null; const t = new Chess(fen); const sans = []; for (const u of solPv.slice(0, 9)) { const x = uciMove(t, u); if (!x) return null; sans.push(x.san); if (t.isCheckmate()) return sans; } return null; })();
-  if (mateLine) { facts.push(`${m.san} leads by force to checkmate: ${mateLine.join(" ")}.${m.piece === "q" || (newly.length && c1.moves({ verbose: true }).some((x) => x.to === m.to && x.captured)) ? " Your piece may be taken: that doesn't matter, the mate comes anyway (a sacrifice)." : ""}${/R|Q/.test(mateLine[mateLine.length - 1][0]) && /[18]#?$/.test(mateLine[mateLine.length - 1]) ? " A back-rank mate: the king is shut in by its own pawns." : ""}`); concepts.add("check"); }
-  const lineGain = (() => { if (!solPv || solPv[0] !== best || mateLine) return null; const t = new Chess(fen); const mat0 = (c, col) => c.board().flat().filter((q) => q && q.color === col).reduce((a, q) => a + ({ p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 })[q.type], 0); const b0 = mat0(t, me) - mat0(t, opp); const sans = []; for (const u of solPv.slice(0, 6)) { const x = uciMove(t, u); if (!x) break; sans.push(x.san); } return { gain: mat0(t, me) - mat0(t, opp) - b0, sans }; })();
+  if (mateLine) { facts.push(`${m.san} leads by force to checkmate: ${mateLine.join(" ")}.${c1.moves({ verbose: true }).some((x) => x.to === m.to && x.captured) ? " Your piece may be taken: that doesn't matter, the mate comes anyway (a sacrifice)." : ""}${(() => { const t = new Chess(fen); for (const u of solPv.slice(0, mateLine.length)) uciMove(t, u); const ks = t.board().flat().find((q) => q && q.type === "k" && q.color === t.turn()); if (!ks || !/^[18]$/.test(ks.square[1])) return ""; const r = ks.square[1] === "8" ? 7 : 2; const f = ks.square.charCodeAt(0); const own = [-1, 0, 1].map((d) => t.get(String.fromCharCode(f + d) + r)).filter((q) => q && q.type === "p" && q.color === ks.color).length; return own >= 2 && /^[RQ]/.test(mateLine[mateLine.length - 1]) ? " A back-rank mate: the king is shut in by its own pawns." : ""; })()}`); concepts.add("check"); }
+  const settle = (t) => { const h = t.history({ verbose: true }); const last = h.at(-1); if (!last || !last.captured) return t; const back = t.moves({ verbose: true }).filter((x) => x.to === last.to && x.captured).sort((a, b) => ({ p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 })[a.piece] - ({ p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 })[b.piece])[0]; if (back) t.move(back); return t; };
+  const lineGain = (() => { if (!solPv || solPv[0] !== best || mateLine) return null; const t = new Chess(fen); const mat0 = (c, col) => c.board().flat().filter((q) => q && q.color === col).reduce((a, q) => a + ({ p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 })[q.type], 0); const b0 = mat0(t, me) - mat0(t, opp); const sans = []; for (const u of solPv.slice(0, 6)) { const x = uciMove(t, u); if (!x) break; sans.push(x.san); } settle(t); return { gain: mat0(t, me) - mat0(t, opp) - b0, sans }; })();
   const canBeTaken = c1.moves({ verbose: true }).some((x) => x.to === m.to && x.captured);
   const lure = canBeTaken && lineGain && lineGain.gain >= 2 && !m.captured;
   if (lure) facts.push(`${m.san} can be taken, and that is the point: the piece that takes is lured away (a deflection). After ${lineGain.sans.join(" ")} you win ${lineGain.gain} points of material.`);
@@ -67,6 +68,7 @@ export async function explainMove(eng, fen, bestUci, userText = "", userLine = "
     const bal = (c) => mat(c, me) - mat(c, opp);
     const pvTop = solPv && solPv[0] === best ? solPv : (top.find((l) => l.pv[0] === best) || top[0])?.pv || [];
     const cEnd = new Chess(fen); for (const u of pvTop.slice(0, 6)) if (!uciMove(cEnd, u)) break;
+    settle(cEnd); // a line that stops in the middle of an exchange: count the recapture
     const gain = bal(cEnd) - bal(root);
     if (cEnd.isCheckmate()) facts.push(`${m.san} captures a ${NAME[m.captured]}, and the line ends in checkmate.`);
     else facts.push(`${m.san} captures a ${NAME[m.captured]}${gain >= 1 ? `, and the main line wins ${gain} point${gain === 1 ? "" : "s"} of material${(() => { const b = bal(cEnd); return b >= 1 ? ` (you end up ${b} up)` : b <= -1 ? ` (that wins material back: you are still ${-b} down)` : " (material is level again)"; })()}` : gain <= -1 ? " (material comes back later in the line: the point is the position, not the material)" : " (a trade: material stays level)"}.`);
@@ -84,7 +86,7 @@ export async function explainMove(eng, fen, bestUci, userText = "", userLine = "
       const backward = opp === "w" ? +reply.to[1] < +reply.from[1] : +reply.to[1] > +reply.from[1];
       let desc = `The opponent's best answer is ${reply.san}`;
       if (c1.inCheck() && reply.piece !== "k" && !reply.captured) desc += `: it blocks the check with the ${NAME[reply.piece]}`;
-      else if (backward && reply.piece !== "p" && reply.piece !== "k" && !reply.captured) {
+      else if (backward && reply.piece !== "p" && reply.piece !== "k" && !reply.captured && c1.isAttacked(reply.from, me)) {
         const t1 = withTurn(c1.fen(), opp), t2 = withTurn(c2.fen(), opp);
         const mob1 = t1 ? t1.moves({ square: reply.from }).length : null, mob2 = t2 ? t2.moves({ square: reply.to }).length : null;
         desc += `: the ${NAME[reply.piece]} has to retreat${mob1 !== null && mob2 !== null && mob2 <= mob1 - 3 ? " and becomes more passive" : ""}`;

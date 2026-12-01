@@ -57,7 +57,7 @@ export function openingsView(v, arg, C) {
     v.querySelector("#oplist").innerHTML = items.length ? items.map(({ o, fit, g }) => `<button class="op" data-id="${o.id}">${MINI.get(o.id) || (MINI.set(o.id, miniBoard(positions(o).slice(-1)[0].fen, o.side !== "w")), MINI.get(o.id))}
         <div><h3>${C.esc(o.name)}</h3><div class="eco">${SIDE_LABEL[o.side]} · ${C.esc(o.eco)}</div><p>${C.esc(o.idea)}</p>
         <div class="tagline">${meter(o.sharp)}</div>
-        <div class="tagline"><span class="pill">${THEORY[o.theory]}</span>${fit?.good ? `<span class="pill fit">Fits your style</span>` : ""}${g ? `<span class="pill">You: ${g.n} games, ${g.score}%</span>` : ""}</div></div></button>`).join("")
+        <div class="tagline"><span class="pill">${THEORY[o.theory]}</span>${fit?.good ? `<span class="pill fit">Fits your style</span>` : ""}${g ? `<span class="pill">You: ${g.n} game${g.n === 1 ? "" : "s"}, ${g.score}%</span>` : ""}</div></div></button>`).join("")
       : `<p class="muted">No openings match. <a href="#" id="clrF">Clear the search and filters</a></p>`;
     const cl = v.querySelector("#clrF"); if (cl) cl.onclick = (e) => { e.preventDefault(); filt.side = "all"; filt.fit = false; filt.q = ""; v.querySelector("#opq").value = ""; draw(); };
     v.querySelectorAll(".op").forEach((b) => (b.onclick = () => C.go("openings", { id: b.dataset.id })));
@@ -93,7 +93,7 @@ function detail(v, o, C) {
         <div class="card"><h2>Who it suits</h2><p>${C.esc(o.fits)}</p>
           <div class="tagline">${Object.keys(TYPE_NAME).map((k) => `<span class="pill ${o.types.includes(k) ? (st?.type === k ? "fit" : "good") : ""}" style="${o.types.includes(k) ? "" : "opacity:.45"}">${TYPE_NAME[k]}</span>`).join("")}</div>
           ${st ? `<p class="small" style="margin-top:10px">${fit.typeFit ? `It suits your type (<b>${C.esc(st.typeName)}</b>).` : `It isn't a typical choice for a <b>${C.esc(st.typeName.toLowerCase())}</b>, which can be a good reason to play it in training games.`}${fit.gap != null ? ` On the calm–sharp scale it sits at ${o.sharp}, you at ${st.aggression}: ${fit.gap <= 20 ? "a close match" : fit.gap <= 35 ? "a reasonable match" : "quite far from your usual style"}.` : ""}</p>` : ""}
-          ${g ? `<p class="small">In your analysed games: <b>${g.n} games, ${g.score}%</b> score.</p>` : ""}
+          ${g ? `<p class="small">In your analysed games: <b>${g.n} game${g.n === 1 ? "" : "s"}, ${g.score}%</b> score.</p>` : ""}
           ${p ? `<div class="row" style="margin-top:8px"><button class="btn ${mine ? "secondary" : ""}" id="addRep">${mine ? "In your repertoire ✓" : `Use as my ${o.side === "w" ? "White opening" : o.side === "e4" ? "answer to 1.e4" : "answer to 1.d4"}`}</button></div>` : ""}</div>
       </div></div>`;
   const brd = new C.Board(v.querySelector("#ob"), { interactive: false }); brd.setOrientation(o.side === "w" ? "w" : "b");

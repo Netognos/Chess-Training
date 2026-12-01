@@ -269,7 +269,7 @@ function lessonView(v, id, C) {
   const finish = () => {
     p.learn[L.id] = true; delete at[L.id]; delete at[okKey]; C.save(); C.logEvent && C.logEvent("training", `Lesson done: ${L.title}`);
     bEl.innerHTML = ""; v.querySelector("#lxn").textContent = "Done";
-    v.querySelector("#lmsg").innerHTML = `<b>Lesson done!</b> ${ok} of ${L.ex.filter((x) => x.type !== "show").length} exercises right first time.`;
+    v.querySelector("#lmsg").innerHTML = `<b>Lesson done!</b> ${ok} of ${L.ex.filter((x) => x.type !== "show").length} exercises right first time${L.ex.some((x) => x.type === "show") ? " (the demonstration doesn't count)" : ""}.`;
     fb("ok", nextL ? `Next: <b>${C.esc(nextL.title)}</b>.` : "That was the last lesson. Time to play a game!");
     btns(nextL ? `<button class="btn" id="lnext">Next lesson</button><button class="btn secondary" id="lagain">Do it again</button>` : `<button class="btn" id="lplay">Play the computer</button>`);
     if (nextL) { v.querySelector("#lnext").onclick = () => C.go("learn", { lesson: nextL.id }); v.querySelector("#lagain").onclick = () => { at[L.id] = 0; C.go("learn", { lesson: L.id }); }; }
@@ -307,7 +307,7 @@ function lessonView(v, id, C) {
     if (E.type === "show") { brd.locked = true; btns(`<button class="btn" id="lgot">Got it</button>`); v.querySelector("#lgot").onclick = () => { k++; show(); }; return; }
     const helpBtns = () => btns(`${E.hint ? `<button class="btn secondary small" id="lhint">Hint</button>` : ""}<button class="btn secondary small" id="lreset">Start this exercise again</button>`);
     helpBtns();
-    const bindHelp = () => { const h = v.querySelector("#lhint"); if (h) h.onclick = () => { miss(); fb("info", C.esc(E.hint)); }; const r = v.querySelector("#lreset"); if (r) r.onclick = reset; };
+    const bindHelp = () => { const h = v.querySelector("#lhint"); if (h) h.onclick = () => { miss(); fb("info", C.esc(E.hint)); }; const r = v.querySelector("#lreset"); if (r) r.onclick = () => { miss(); reset(); }; };
     bindHelp();
     brd.onIllegal = (from, to, pc) => {
       if (pc.color === "w") miss();
@@ -350,14 +350,14 @@ function lessonView(v, id, C) {
         const esc2 = chk ? brd.chess.moves({ verbose: true }) : [];
         const kEsc = esc2.filter((x) => x.piece === "k").map((x) => x.to), capChk = esc2.find((x) => x.captured && x.to === m.to), blk = esc2.find((x) => x.piece !== "k" && !x.captured);
         if (!chk && brd.chess.isStalemate()) fb("bad", `Careful: that's <b>stalemate</b>. The king isn't in check but has no legal move, so the game is a draw. Try again: give check.`);
-        else fb("bad", chk ? `${C.esc(Cap(say(m)))} is check, but not mate: ${kEsc.length ? (() => { const kc = esc2.filter((x) => x.piece === "k" && x.captured && x.to === m.to); const run = kEsc.filter((t) => t !== m.to); return kc.length ? `the king can take your ${PN[m.piece]} on ${m.to} (nothing protects it)${run.length ? `, or escape to ${run.join(" or ")}` : ""}` : `the king can escape to ${kEsc.join(" or ")}`; })() : capChk ? `your piece can be taken (${capChk.san})` : blk ? `the check can be blocked (${blk.san})` : "there's a way out"}. Try again.` : `${C.esc(Cap(say(m)))} is not check. Checkmate always starts with a check. Try again.`);
+        else fb("bad", chk ? `${C.esc(m.san)} is check, but not mate: ${kEsc.length ? (() => { const kc = esc2.filter((x) => x.piece === "k" && x.captured && x.to === m.to); const run = kEsc.filter((t) => t !== m.to); return kc.length ? `the king can take your ${PN[m.piece]} on ${m.to} (nothing protects it)${run.length ? `, or escape to ${run.join(" or ")}` : ""}` : `the king can escape to ${kEsc.join(" or ")}`; })() : capChk ? `your piece can be taken (${capChk.san})` : blk ? `the check can be blocked (${blk.san})` : "there's a way out"}. Try again.` : `${C.esc(Cap(say(m)))} is not check. Checkmate always starts with a check. Try again.`);
         setTimeout(() => brd.setFen(E.fen), 1200); return;
       }
       if (E.type === "best") {
         const okList = E.ok.map((x) => sanOf(E.fen, x) || x);
         if (okList.includes(m.san)) { fb("ok", `Yes! ${C.esc(Cap(say(m)))}.`); brd.locked = true; advance(); return; }
         miss();
-        if (E.bad && E.bad[m.san]) { fb("bad", C.esc(E.bad[m.san]) + ` <button class="btn small secondary" id="lretry">Try again</button>`); const rb = v.querySelector("#lretry"); if (rb) rb.onclick = () => reset(); return; }
+        if (E.bad && E.bad[m.san]) { brd.setFen(E.fen); fb("bad", C.esc(E.bad[m.san]) + " Try again."); return; }
         // why it's wrong, when we can tell: the piece you took was protected, or your piece can now be taken
         const back = brd.chess.moves({ verbose: true }).find((x) => x.to === m.to && x.captured);
         const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 };
@@ -444,7 +444,7 @@ function playView(v, C) {
   const st = (p.learn.play ||= { level: 1, color: "w" });
   // two wins at a level: the next game is one level up
   let upMsg = "";
-  if (!(st.moves && st.moves.length) && st.level < LEVELS.length && !st.stay) { const w = (p.learn.games || []).filter((x) => x.level === st.level && x.res === "win").length; if (w >= 2) { st.level++; C.save(); upMsg = `Two wins at level ${st.level - 1}: you're now playing level ${st.level}. (You can change it below.)`; } }
+  if (!(st.moves && st.moves.length) && st.level < LEVELS.length) { const w = (p.learn.games || []).filter((x) => x.level === st.level && x.res === "win").length; if (w >= 2) { st.level++; C.save(); upMsg = `Two wins at level ${st.level - 1}: you're now playing level ${st.level}. (You can change it below.)`; } }
   v.innerHTML = `<div class="two"><div><div class="tstrip"><span class="tsl"><b id="pst">Your move</b></span><span class="tsr"><span class="pill" id="plv"></span></span></div><div id="gb"></div>
       <div class="row" style="gap:8px;margin-top:8px"><button class="btn secondary" id="gundo">↶ Take back</button><button class="btn secondary" id="ghint">Hint</button><button class="btn secondary" id="gnew">New game</button></div><div id="gfb" style="margin-top:8px"></div></div>
     <div><div class="card"><h2>Play the computer</h2>
