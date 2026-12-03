@@ -6,6 +6,7 @@ import { diagnose, nextStepsFrom } from "./coach.js";
 import { ENDGAMES, REPERTOIRES, TAG_ADVICE } from "./data.js";
 import { readPosition } from "./reader.js";
 import { probe, testingMove, gradeTB, moveScore } from "./tb.js";
+import { instructivePick } from "./defend.js";
 import { mountExplorer, lichessToken, setLichessToken } from "./explorer.js";
 import { familyTableHtml, bindFamilyTable } from "./openingtable.js";
 import { THEMES, themeData, deepDiveHtml, themeOf } from "./deepdive.js";
@@ -915,7 +916,7 @@ function endgames(v, arg) {
         return `<tr><td><a href="#" data-eg="${e.id}">${esc(e.theme)}</a><div class="small muted">${esc(e.level || "")}</div></td><td class="small">${e.r ? "≈" + e.r : "own"}</td><td><span class="pill ${st === "known" ? "good" : st === "learning" ? "inaccuracy" : ""}">${st}</span>${due && s ? ' <span class="pill mistake">review</span>' : ""}</td></tr>`; }).join("")}</table></div>
       <p class="small muted">Positions with up to 7 pieces are played with the Lichess tablebases: perfect play, and the computer picks the move that is hardest for you. Add your own positions from the Board ("Add as endgame drill").</p></div></div></div>`;
   $("#egEasy").onchange = (e) => { p.settings.egEasy = e.target.checked; save(); go("endgames", { id: cur?.id }); };
-  const brd = new Board($("#eb"));
+  const brd = new Board($("#eb")); window.__ccEgFen = () => brd.fen(); // test hook
   let cur = null, moves = 0, over = false, attempt = 0, hints = 0, prevMate = null, posSeen = {};
   const panel = $("#epanel");
   const start = async (e) => {
@@ -947,8 +948,15 @@ function endgames(v, arg) {
     const t = await testingMove(fen);
     if (my !== attempt || brd.fen() !== fen) return;
     if (t) brd.play(t.move.uci);
-    else { const [l] = await getEngine().analyse(fen, { movetime: 700 }); if (my !== attempt || brd.fen() !== fen) return; if (l && l.pv[0]) brd.play(l.pv[0]); }
-    checkEnd();
+    else {
+      const ls = await getEngine().analyse(fen, { movetime: 900, multipv: 6 }); if (my !== attempt || brd.fen() !== fen) return;
+      const sc = (l) => l.mate != null ? (l.mate > 0 ? 100000 - l.mate : -100000 - l.mate) : l.cp;
+      const lost = ls.length && sc(ls[0]) <= -250;
+      // lost anyway: the principled defence that lets you show the technique (defend.js), not the engine's sidestep
+      const u = lost ? instructivePick(fen, ls.filter((l) => l.pv[0] && sc(l) <= -250).map((l, i) => ({ uci: l.pv[0], len: -i }))) : ls[0]?.pv[0];
+      if (u) brd.play(u);
+    }
+    if (!checkEnd()) coreReached(false);
   };
   const finish = (ok, msg) => {
     over = true; brd.locked = true;
@@ -964,6 +972,25 @@ function endgames(v, arg) {
     if (c.isCheckmate()) { const youWon = c.turn() !== cur.side; finish(youWon && cur.goal === "win", youWon ? "Checkmate!" : "You were mated."); return true; }
     if (c.isDraw()) { const why = c.isStalemate() ? "stalemate: the king has no legal move but isn't in check" : c.isThreefoldRepetition() ? "the same position came up three times" : c.isInsufficientMaterial() ? "there isn't enough material left to mate" : "50 moves without a capture or a pawn move";
       finish(cur.goal === "draw", cur.goal === "draw" ? `Draw: held (${why}).` : `It's a draw: ${why}. The position was winning.${c.isStalemate() ? (() => { const last = c.history({ verbose: true }).at(-1); return ` Your last move${last ? ` (${last.san})` : ""} took the king's last free square. Before each move, check that the other king still has a square to go to.`; })() : c.isThreefoldRepetition() ? " Make progress each move: take squares away from the king, step by step." : ""}`); return true; }
+    return false;
+  };
+  // the point of the exercise is reached: stop there instead of playing on to mate
+  // (a pawn exercise ends when the pawn is won/queened; a "win the material" one when the defender has only the king left)
+  const countPieces = (fen, col) => fen.split(" ")[0].split("").filter((x) => /[nbrq]/i.test(x) && (col === "w" ? x === x.toUpperCase() : x === x.toLowerCase())).length;
+  const coreReached = (mine) => {
+    if (over) return false;
+    const c = brd.chess, me = cur.side, them = me === "w" ? "b" : "w";
+    if (cur.goal === "draw") {
+      // holding a pawn ending / fortress: once the attacker's last pawn is gone (and nothing else wins), the draw is in
+      const pawns = (fen, col) => fen.split(" ")[0].split("").filter((x) => x === (col === "w" ? "P" : "p")).length;
+      if (mine && pawns(cur.fen, them) > 0 && pawns(c.fen(), them) === 0 && countPieces(c.fen(), them) <= countPieces(c.fen(), me) + 1) { finish(true, "Their last pawn is gone: nothing left to win with. Draw held."); return true; }
+      return false;
+    }
+    if (cur.goal !== "win") return false;
+    const count = (fen, col) => fen.split(" ")[0].split("").filter((x) => /[a-z]/i.test(x) && (col === "w" ? x === x.toUpperCase() : x === x.toLowerCase()) && !/k/i.test(x)).length;
+    const startThem = count(cur.fen, them), nowThem = count(c.fen(), them);
+    if (startThem > 0 && nowThem === 0 && count(c.fen(), me) > 0 && !c.isDraw() && !c.isInsufficientMaterial()) {
+      finish(true, "Your opponent has only the king left: the position is won. That was the hard part; the mate itself is in the basic endgames."); return true; }
     return false;
   };
   // hint 1: the idea · hint 2: which piece · hint 3: the move itself
@@ -1005,7 +1032,7 @@ function endgames(v, arg) {
       const pieceCount = brd.fen().split(" ")[0].replace(/[^a-zA-Z]/g, "").length;
       // won and simplified to a basic mate (K+Q/K+R vs K) for a player above that level: done
       if (cur.goal === "win" && tg.before === "win" && pieceCount <= 3 && (cur.r || 0) >= 1200 && !brd.chess.isCheckmate()) { finish(true, "You reached a basic won ending (king and major piece against the king)."); return; }
-      if (cur.goal === "win" && mv.promotion && pieceCount <= 4) { finish(true, "Promoted, and the tablebase says it's winning."); return; }
+      if (cur.goal === "win" && mv.promotion) { finish(true, "Promoted, and the tablebase says it's winning. That's the technique of this endgame: the rest is routine."); return; }
     } else if (cur.grade !== "theory") {
       const g = await gradeMove(before, uci, 500);
       if (my !== attempt) return;
@@ -1013,10 +1040,11 @@ function endgames(v, arg) {
       if (cur.goal === "win" && g.bestCp > 300 && yourCp < 150) { const why = (() => { const t = new Chess(brd.fen()); const cap = t.moves({ verbose: true }).find((x) => x.to === mv.to && x.captured); if (cap) return ` The ${({ k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" })[cap.piece]} can simply take it: ${cap.san}.`; if (t.isStalemate()) return " That's stalemate."; return ""; })();
         finish(false, `${mv.san} lets the win slip.${why} Best was ${g.bestLine.split(" ")[0]}.`); brd.setArrows([{ from: g.bestUci.slice(0, 2), to: g.bestUci.slice(2, 4) }]); return; }
       if (cur.goal === "draw" && yourCp < -300 && g.bestCp > -150) { finish(false, `${mv.san} loses (${g.verdict}). Best was ${g.bestLine.split(" ")[0]}.`); return; }
-      if (cur.goal === "win" && mv.promotion && yourCp > 500) { finish(true, `Promoted, and the position is winning (Stockfish: +${(yourCp / 100).toFixed(1)} pawns for you).`); return; }
+      if (cur.goal === "win" && mv.promotion && yourCp > 300) { finish(true, `Promoted, and the position is winning (Stockfish: +${(yourCp / 100).toFixed(1)} pawns for you). That's the technique of this endgame: the rest is routine.`); return; }
       note = g.verdict === "best" || g.verdict === "good" ? "✓ good move" : g.verdict;
       if (cur.goal === "win" && yourCp > 9900) { const n = 10000 - yourCp; note = prevMate != null && n >= prevMate ? `still winning, but not closer to mate (mate in ${n} with best play)` : `✓ closer: mate in ${n} with best play`; prevMate = n; }
     }
+    if (coreReached(true)) return;
     // warn before a draw by repetition
     { const key = brd.fen().split(" ").slice(0, 4).join(" "); const seen = (posSeen[key] = (posSeen[key] || 0) + 1);
       if (cur.goal === "win" && seen === 2) note += " · careful: this position has now appeared twice; a third time is a draw"; }

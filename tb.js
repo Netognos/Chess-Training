@@ -1,6 +1,7 @@
 // Lichess Syzygy tablebases (positions with up to 7 pieces): perfect knowledge of win / draw / loss.
 // Used in the endgame trainer so the computer side plays the most testing move instead of "any move that wins / holds".
 import { Chess } from "./vendor/chess.js";
+import { instructivePick } from "./defend.js";
 
 const URL = "https://tablebase.lichess.ovh/standard?fen=";
 const cache = new Map();
@@ -46,7 +47,9 @@ export async function testingMove(fen) {
   // material for nothing — a defender that drops its rook spoils the lesson (you never get to show the technique)
   if (best <= 0) {
     const len = (m) => Math.abs(m.dtm ?? m.dtz ?? 0) - (m.zeroing ? 1000 : 0) - (m.checkmate ? 1e6 : 0);
-    const pick = cands.slice().sort((a, b) => len(b) - len(a))[0];
+    // the principled defence: take the bait, keep checking, never drop material (see defend.js)
+    const u = instructivePick(fen, cands.map((m) => ({ uci: m.uci, len: len(m) })));
+    const pick = cands.find((m) => m.uci === u) || cands.slice().sort((a, b) => len(b) - len(a))[0];
     return { move: pick, best, tb: t };
   }
   let pick = cands[0], fewest = Infinity;

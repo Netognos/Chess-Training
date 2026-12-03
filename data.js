@@ -64,7 +64,7 @@ export const ENDGAMES = [
   { id: "r-vs-b", r: 2000, level: "Minor pieces", theme: "Rook vs bishop: the safe corner", fen: "k7/8/1K6/8/8/8/7b/3R4 b - - 0 1", side: "b", goal: "draw",
     idea: "Rook vs bishop is a draw if your king sits in the corner of the OPPOSITE colour to your bishop (a8 is light, your bishop is dark). Keep the bishop on the b8–h2 diagonal so it can always block a check on the back rank.",
     opp: "White threatens Rd8+ and mates on the back rank.", hint: "Which square must your bishop always control?" },
-  { id: "r-vs-n", r: 2000, level: "Minor pieces", theme: "Rook vs knight: stay together", fen: "8/8/8/8/8/2k5/2n5/K3R3 w - - 0 1", side: "b", goal: "draw",
+  { id: "r-vs-n", r: 2000, level: "Minor pieces", theme: "Rook vs knight: stay together", fen: "8/8/8/3k4/4n3/8/8/K3R3 w - - 0 1", side: "b", goal: "draw",
     idea: "Keep the knight close to your king and away from the edge and corners. A knight that gets separated from its king is trapped by the rook.",
     opp: "White tries to cut the knight off from your king and win it.", hint: "Don't let the rook get between knight and king." },
   { id: "kbn", r: 2000, level: "Minor pieces", theme: "Mate with K+B+N vs K", fen: "8/8/8/4k3/8/8/8/1NB1K3 w - - 0 1", side: "w", goal: "win", limit: 50,
