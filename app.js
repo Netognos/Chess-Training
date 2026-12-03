@@ -6,7 +6,7 @@ import { diagnose, nextStepsFrom } from "./coach.js";
 import { ENDGAMES, REPERTOIRES, TAG_ADVICE } from "./data.js";
 import { readPosition } from "./reader.js";
 import { probe, testingMove, gradeTB, moveScore } from "./tb.js";
-import { instructivePick } from "./defend.js";
+import { instructivePick, pickVaried } from "./defend.js";
 import { mountExplorer, lichessToken, setLichessToken } from "./explorer.js";
 import { familyTableHtml, bindFamilyTable } from "./openingtable.js";
 import { THEMES, themeData, deepDiveHtml, themeOf } from "./deepdive.js";
@@ -933,7 +933,7 @@ function endgames(v, arg) {
       $("#q").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}">${ok ? "Correct" : "Not quite"}: ${esc(e.question.answer)}. ${esc(e.idea)}</div>`;
       begin();
     }));
-    probe(e.fen).then((t) => { if (cur === e) $("#src").textContent = t ? "Perfect play: Lichess tablebase." : (new Chess(e.fen).board().flat().filter(Boolean).length > 7 ? "Played by Stockfish (the endgame database covers up to 7 pieces; this position starts with more)." : navigator.onLine ? "" : "Played by Stockfish (you're offline, so the Lichess tablebase can't be used)."); });
+    probe(e.fen).then((t) => { if (cur === e) $("#src").textContent = t ? (t.local ? "Perfect play: built-in endgame database (king and pawn against king), also offline." : t.saved ? "Perfect play: Lichess tablebase (saved on this device, so it also works offline)." : "Perfect play: Lichess tablebase. Positions you play are saved, so later they also work offline.") : (new Chess(e.fen).board().flat().filter(Boolean).length > 7 ? "Played by Stockfish (the endgame database covers up to 7 pieces; this position starts with more)." : navigator.onLine ? "" : "Played by Stockfish (you're offline and this position hasn't been saved yet: play it once online for perfect play)."); });
     if (!e.question) begin();
   };
   const begin = async () => {
@@ -953,7 +953,10 @@ function endgames(v, arg) {
       const sc = (l) => l.mate != null ? (l.mate > 0 ? 100000 - l.mate : -100000 - l.mate) : l.cp;
       const lost = ls.length && sc(ls[0]) <= -250;
       // lost anyway: the principled defence that lets you show the technique (defend.js), not the engine's sidestep
-      const u = lost ? instructivePick(fen, ls.filter((l) => l.pv[0] && sc(l) <= -250).map((l, i) => ({ uci: l.pv[0], len: -i }))) : ls[0]?.pv[0];
+      // tolerance: about as strong as the best (mate 2 moves later, or 0.3 pawns), so repeating the exercise varies the defence
+      const near = (l) => l.pv[0] && (ls[0].mate != null ? (l.mate != null && Math.sign(l.mate) === Math.sign(ls[0].mate) && Math.abs(l.mate - ls[0].mate) <= 2) : l.mate == null && sc(ls[0]) - sc(l) <= 30);
+      const u = lost ? instructivePick(fen, ls.filter((l) => l.pv[0] && sc(l) <= -250).map((l) => ({ uci: l.pv[0], len: l.mate != null ? -1000 + Math.abs(l.mate) : l.cp / 15 })) /* longer resistance = bigger; mate lines below any cp line */, { tol: 2 })
+        : pickVaried(ls.filter(near).map((l) => l.pv[0]));
       if (u) brd.play(u);
     }
     if (!checkEnd()) coreReached(false);
@@ -1030,9 +1033,9 @@ function endgames(v, arg) {
       if (!tg.ok) { finish(false, `${mv.san} throws away the ${tg.before} (after it the position is a ${tg.after === "loss" ? "loss" : tg.after} for you). Moves that kept it: ${tg.good.slice(0, 5).join(", ")}.`); brd.setArrows([{ from: tg.bestUci.slice(0, 2), to: tg.bestUci.slice(2, 4) }]); return; }
       note = "✓ keeps the " + tg.before;
       const pieceCount = brd.fen().split(" ")[0].replace(/[^a-zA-Z]/g, "").length;
-      // won and simplified to a basic mate (K+Q/K+R vs K) for a player above that level: done
-      if (cur.goal === "win" && tg.before === "win" && pieceCount <= 3 && (cur.r || 0) >= 1200 && !brd.chess.isCheckmate()) { finish(true, "You reached a basic won ending (king and major piece against the king)."); return; }
       if (cur.goal === "win" && mv.promotion) { finish(true, "Promoted, and the tablebase says it's winning. That's the technique of this endgame: the rest is routine."); return; }
+      // won and simplified to a basic mate (K+Q/K+R vs K) for a player above that level: done
+      if (cur.goal === "win" && tg.before === "win" && pieceCount <= 3 && !/p/i.test(brd.fen().split(" ")[0]) && (cur.r || 0) >= 1200 && !brd.chess.isCheckmate()) { finish(true, "You reached a basic won ending (king and major piece against the king)."); return; }
     } else if (cur.grade !== "theory") {
       const g = await gradeMove(before, uci, 500);
       if (my !== attempt) return;

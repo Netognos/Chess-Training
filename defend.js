@@ -20,15 +20,17 @@ function hangs(c, m) {
   return !t.moves({ verbose: true }).some((x) => x.to === m.to && x.captured);
 }
 
-// cands: [{ uci, len }] — all losing moves; len = how long it resists (bigger is longer). Returns the uci to play.
-export function instructivePick(fen, cands) {
+// cands: [{ uci, len }] — all losing moves; len = how long it resists (bigger is longer, same unit as tol).
+// Among the moves of the most principled kind (take the bait > keep checking > quiet) that resist about as long as the
+// best one (within tol), it picks one at random: repeat an exercise and the defence varies, the theme stays.
+export function instructivePick(fen, cands, { tol = 0, rnd = Math.random } = {}) {
   if (!cands.length) return null;
-  let best = null, bestS = -Infinity;
+  const scored = [];
   for (const cand of cands) {
     const c = new Chess(fen);
     let m; try { m = c.move({ from: cand.uci.slice(0, 2), to: cand.uci.slice(2, 4), promotion: cand.uci[4] || "q" }); } catch { continue; }
     if (!m) continue;
-    let s = (cand.len || 0) / 1000;
+    let s = 0;
     if (c.isCheckmate()) s += 1000;
     if (c.moves({ verbose: true }).some((x) => { const t = new Chess(c.fen()); t.move(x); return t.isCheckmate(); })) s -= 30; // walks into mate in one
     const drop = hangs(c, m);
@@ -36,7 +38,15 @@ export function instructivePick(fen, cands) {
     if (m.captured) s += m.captured === "p" ? 6 : 8;  // take the bait: the trick only works if the offer is accepted
     if (m.promotion) s += 8;
     if (c.inCheck() && !drop) s += 4;                 // keep checking (Lucena, Philidor…)
-    if (s > bestS) { bestS = s; best = cand.uci; }
+    scored.push({ uci: cand.uci, s, len: cand.len || 0 });
   }
-  return best || cands[0].uci;
+  if (!scored.length) return cands[0].uci;
+  const top = Math.max(...scored.map((x) => x.s));
+  const group = scored.filter((x) => x.s === top);
+  const longest = Math.max(...group.map((x) => x.len));
+  const pool = group.filter((x) => x.len >= longest - tol);
+  return pool[Math.floor(rnd() * pool.length)].uci;
 }
+
+// among equally good moves (same result, about as strong), pick one at random so a repeated exercise varies
+export const pickVaried = (arr, rnd = Math.random) => arr[Math.floor(rnd() * arr.length)];

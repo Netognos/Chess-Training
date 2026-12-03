@@ -53,7 +53,7 @@ for (const e of ENDGAMES.filter((x) => x.goal === "win" && !x.limit && (!only ||
     } else {
       const ls = await E.analyse(fen, { depth: 12, multipv: 6 });
       const lost = ls[0].cp <= -250;
-      const u = lost ? instructivePick(fen, ls.filter((l) => l.cp <= -250).map((l, i) => ({ uci: l.uci, len: -i }))) : ls[0].uci;
+      const u = lost ? instructivePick(fen, ls.filter((l) => l.cp <= -250).map((l) => ({ uci: l.uci, len: l.cp <= -99000 ? -1000 + (100000 + l.cp) : l.cp / 15 })), { tol: 2 }) : ls[0].uci;
       const m = c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); san.push(m.san + (lost && u !== ls[0].uci ? "*" : "")); n++;
     }
   }

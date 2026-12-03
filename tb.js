@@ -1,25 +1,42 @@
 // Lichess Syzygy tablebases (positions with up to 7 pieces): perfect knowledge of win / draw / loss.
 // Used in the endgame trainer so the computer side plays the most testing move instead of "any move that wins / holds".
 import { Chess } from "./vendor/chess.js";
-import { instructivePick } from "./defend.js";
+import { instructivePick, pickVaried } from "./defend.js";
+import { isKPK, probeKPK } from "./kpk.js";
 
 const URL = "https://tablebase.lichess.ovh/standard?fen=";
 const cache = new Map();
 const pieces = (fen) => fen.split(" ")[0].replace(/[^a-zA-Z]/g, "").length;
 
-// result for the side to move → TB JSON, or null (more than 7 pieces, offline, rate-limited…)
+// Answers are kept on this device (IndexedDB), so an endgame you played once online also works offline afterwards.
+let dbP = null;
+const db = () => dbP ||= new Promise((res) => {
+  try { const r = indexedDB.open("chesscoach-tb", 1); r.onupgradeneeded = () => r.result.createObjectStore("pos"); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }
+  catch { res(null); }
+});
+const dbGet = async (k) => { const d = await db(); if (!d) return null; return new Promise((res) => { try { const q = d.transaction("pos").objectStore("pos").get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch { res(null); } }); };
+const dbPut = async (k, v) => { const d = await db(); if (!d) return; try { d.transaction("pos", "readwrite").objectStore("pos").put(v, k); } catch { /* full or private mode */ } };
+// only what the trainer uses (a full API answer carries much more)
+const slim = (r) => ({ category: r.category, dtz: r.dtz ?? null, dtm: r.dtm ?? null, checkmate: !!r.checkmate, stalemate: !!r.stalemate,
+  moves: (r.moves || []).map((m) => ({ uci: m.uci, san: m.san, category: m.category, dtz: m.dtz ?? null, dtm: m.dtm ?? null, zeroing: !!m.zeroing, checkmate: !!m.checkmate, stalemate: !!m.stalemate })) });
+export async function tbCacheSize() { const d = await db(); if (!d) return 0; return new Promise((res) => { try { const q = d.transaction("pos").objectStore("pos").count(); q.onsuccess = () => res(q.result); q.onerror = () => res(0); } catch { res(0); } }); }
+
+// result for the side to move → TB JSON, or null (more than 7 pieces, offline and never seen, rate-limited…)
 export async function probe(fen) {
   if (pieces(fen) > 7) return null;
+  if (isKPK(fen)) { try { return probeKPK(fen); } catch { /* fall through to the online tablebase */ } }
   const key = fen.split(" ").slice(0, 4).join(" ");
   if (cache.has(key)) return cache.get(key);
   const p = (async () => {
+    const saved = await dbGet(key); if (saved) return { ...saved, saved: true };
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
     for (let tries = 0; tries < 2; tries++) {
       try {
         const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
         const r = await fetch(URL + encodeURIComponent(fen), { signal: ctl.signal }); clearTimeout(t);
         if (r.status === 429) { await new Promise((res) => setTimeout(res, 1200)); continue; }
         if (!r.ok) return null;
-        return await r.json();
+        const j = slim(await r.json()); dbPut(key, j); return j;
       } catch { /* network */ }
     }
     return null;
@@ -48,18 +65,18 @@ export async function testingMove(fen) {
   if (best <= 0) {
     const len = (m) => Math.abs(m.dtm ?? m.dtz ?? 0) - (m.zeroing ? 1000 : 0) - (m.checkmate ? 1e6 : 0);
     // the principled defence: take the bait, keep checking, never drop material (see defend.js)
-    const u = instructivePick(fen, cands.map((m) => ({ uci: m.uci, len: len(m) })));
+    const u = instructivePick(fen, cands.map((m) => ({ uci: m.uci, len: len(m) })), { tol: 4 }); // resists within 2 moves of the longest
     const pick = cands.find((m) => m.uci === u) || cands.slice().sort((a, b) => len(b) - len(a))[0];
     return { move: pick, best, tb: t };
   }
-  let pick = cands[0], fewest = Infinity;
-  for (const m of cands.slice(0, 5)) {
+  let fewest = Infinity, ties = [];
+  for (const m of cands.slice(0, 6)) {
     const a = await probe(after(fen, m.uci)); if (!a || !a.moves?.length) continue;
     const top = Math.max(...a.moves.map(moveScore));
     const nGood = a.moves.filter((x) => moveScore(x) === top).length;
-    if (nGood < fewest) { fewest = nGood; pick = m; }
+    if (nGood < fewest) { fewest = nGood; ties = [m]; } else if (nGood === fewest) ties.push(m);
   }
-  return { move: pick, best, tb: t };
+  return { move: ties.length ? pickVaried(ties) : cands[0], best, tb: t };
 }
 
 // Grade a move that was played in `fen`: did it keep the best possible result?
