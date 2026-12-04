@@ -1,7 +1,7 @@
 // Lichess Syzygy tablebases (positions with up to 7 pieces): perfect knowledge of win / draw / loss.
 // Used in the endgame trainer so the computer side plays the most testing move instead of "any move that wins / holds".
 import { Chess } from "./vendor/chess.js";
-import { instructivePick, pickVaried } from "./defend.js";
+import { instructivePick, pickVaried, givesMaterial } from "./defend.js";
 import { isKPK, probeKPK } from "./kpk.js";
 
 const URL = "https://tablebase.lichess.ovh/standard?fen=";
@@ -54,7 +54,7 @@ const after = (fen, uci) => { const c = new Chess(fen); c.move({ from: uci.slice
 
 // The computer's move: keep the best result, and among equally good moves choose the one that leaves you the fewest
 // good answers (the most testing move). When losing it also prefers long resistance (Lichess lists those first).
-export async function testingMove(fen) {
+export async function testingMove(fen, { rank } = {}) {
   const t = await probe(fen);
   if (!t || !t.moves?.length) return null;
   const best = Math.max(...t.moves.map(moveScore));
@@ -69,14 +69,20 @@ export async function testingMove(fen) {
     const pick = cands.find((m) => m.uci === u) || cands.slice().sort((a, b) => len(b) - len(a))[0];
     return { move: pick, best, tb: t };
   }
+  // can't win (a drawing exercise): make real winning tries. Never hand over material ("still a draw" for the
+  // tablebase, but the lesson would be over); look at the moves the engine likes best, and of those prefer the one
+  // that leaves you the fewest good answers (ties at random, so repeats vary)
+  let pool = cands.filter((m) => !givesMaterial(fen, m.uci));
+  if (!pool.length) pool = cands;
+  if (rank) { try { const order = await rank(); const pos = (u) => { const i = order.indexOf(u); return i < 0 ? 99 : i; }; pool = pool.slice().sort((a, b) => pos(a.uci) - pos(b.uci)); } catch { /* engine busy */ } }
   let fewest = Infinity, ties = [];
-  for (const m of cands.slice(0, 6)) {
+  for (const m of pool.slice(0, 6)) {
     const a = await probe(after(fen, m.uci)); if (!a || !a.moves?.length) continue;
     const top = Math.max(...a.moves.map(moveScore));
     const nGood = a.moves.filter((x) => moveScore(x) === top).length;
     if (nGood < fewest) { fewest = nGood; ties = [m]; } else if (nGood === fewest) ties.push(m);
   }
-  return { move: ties.length ? pickVaried(ties) : cands[0], best, tb: t };
+  return { move: ties.length ? pickVaried(ties) : pool[0], best, tb: t };
 }
 
 // Grade a move that was played in `fen`: did it keep the best possible result?

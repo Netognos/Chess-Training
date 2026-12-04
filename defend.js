@@ -50,3 +50,22 @@ export function instructivePick(fen, cands, { tol = 0, rnd = Math.random } = {})
 
 // among equally good moves (same result, about as strong), pick one at random so a repeated exercise varies
 export const pickVaried = (arr, rnd = Math.random) => arr[Math.floor(rnd() * arr.length)];
+
+// Would this move hand material to the opponent? Used for the computer's winning TRIES in drawn positions: the
+// tablebase says every move draws, so without this it might drop its rook or pawn ("still a draw") and the
+// exercise is over before it started. Flags: anything the opponent can then win, and trading pieces off.
+export function givesMaterial(fen, uci) {
+  const c = new Chess(fen);
+  let m; try { m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" }); } catch { return false; }
+  if (!m) return false;
+  for (const x of c.moves({ verbose: true })) {
+    if (!x.captured) continue;
+    const t = new Chess(c.fen()); t.move(x);
+    const back = t.moves({ verbose: true }).some((y) => y.to === x.to && y.captured);
+    const gain = V[x.captured] - (back ? V[x.piece] : 0) + (m.captured ? -V[m.captured] : 0);
+    if (gain > 0) return true;
+    if (x.captured !== "p" && back && V[x.captured] <= V[x.piece] && !m.captured) continue; // they'd lose on the trade
+    if (x.captured !== "p" && gain >= 0 && m.captured) return true;                        // we started a piece trade
+  }
+  return false;
+}

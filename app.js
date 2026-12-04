@@ -6,7 +6,7 @@ import { diagnose, nextStepsFrom } from "./coach.js";
 import { ENDGAMES, REPERTOIRES, TAG_ADVICE } from "./data.js";
 import { readPosition } from "./reader.js";
 import { probe, testingMove, gradeTB, moveScore } from "./tb.js";
-import { instructivePick, pickVaried } from "./defend.js";
+import { instructivePick, pickVaried, givesMaterial } from "./defend.js";
 import { mountExplorer, lichessToken, setLichessToken } from "./explorer.js";
 import { familyTableHtml, bindFamilyTable } from "./openingtable.js";
 import { THEMES, themeData, deepDiveHtml, themeOf } from "./deepdive.js";
@@ -902,7 +902,7 @@ async function gradeMove(fen, uci, movetime = 900) {
 const allEndgames = (p) => ENDGAMES.concat((p.customEndgames || []).map((c) => ({ r: 0, opp: "", hint: "", ...c })));
 // the endgames that fit the player: from about 400 below their rating (own positions always), unless "show easier" is on
 // ... and not far above it (a 500 player doesn't need the Lucena yet), unless "show all" is on
-const endgamesFor = (p) => { const elo = playerElo(p); return allEndgames(p).filter((e) => p.settings.egEasy || !e.r || e.level === "Own position" || (e.r >= elo - 400 && e.r <= Math.max(elo + 600, 1200))).sort((a, b) => (a.r || 9999) - (b.r || 9999)); };
+const endgamesFor = (p) => { const elo = playerElo(p); return allEndgames(p).filter((e) => p.settings.egEasy || !e.r || e.level === "Own position" || (e.r <= Math.max(elo + 600, 1200) && (e.r >= elo - 400 || ((p.endgames || {})[e.id]?.box || 0) < 4))).sort((a, b) => (a.r || 9999) - (b.r || 9999)); };
 function endgames(v, arg) {
   const p = P();
   const list = endgamesFor(p);
@@ -910,7 +910,7 @@ function endgames(v, arg) {
   v.innerHTML = `<div class="two"><div><div id="eb"></div>
       <div class="row" style="margin-top:8px"><button class="btn secondary" id="reset">Restart</button><button class="btn secondary" id="hint">Hint</button><button class="btn" id="nextEg">Next endgame</button><button class="btn secondary" id="toBoard">Open on Board</button></div></div>
     <div><div class="card" id="epanel"></div>
-      <div class="card"><h2>Positions for your level</h2><p class="small muted">Chosen for a rating of about ${playerElo(p)}.${hidden ? ` ${hidden} position${hidden > 1 ? "s" : ""} far below or above your level ${hidden > 1 ? "are" : "is"} hidden.` : ""} <label class="row small" style="display:inline-flex;margin-left:6px"><input type="checkbox" id="egEasy" ${p.settings.egEasy ? "checked" : ""}> show all positions</label></p>
+      <div class="card"><h2>Positions for your level</h2><p class="small muted">Chosen for a rating of about ${playerElo(p)}.${hidden ? ` ${hidden} position${hidden > 1 ? "s" : ""} far above your level, or easier ones you already know, ${hidden > 1 ? "are" : "is"} hidden.` : ""} <label class="row small" style="display:inline-flex;margin-left:6px"><input type="checkbox" id="egEasy" ${p.settings.egEasy ? "checked" : ""}> show all positions</label></p>
       <div class="scroll"><table><tr><th>Position</th><th>Level</th><th>Status</th></tr>
       ${list.map((e) => { const s = p.endgames[e.id]; const st = !s ? "new" : (s.box || 0) >= 4 ? "known" : "learning"; const due = !s || s.due <= today();
         return `<tr><td><a href="#" data-eg="${e.id}">${esc(e.theme)}</a><div class="small muted">${esc(e.level || "")}</div></td><td class="small">${e.r ? "≈" + e.r : "own"}</td><td><span class="pill ${st === "known" ? "good" : st === "learning" ? "inaccuracy" : ""}">${st}</span>${due && s ? ' <span class="pill mistake">review</span>' : ""}</td></tr>`; }).join("")}</table></div>
@@ -945,7 +945,7 @@ function endgames(v, arg) {
   // the computer's move: tablebase (most testing move) when possible, otherwise Stockfish
   const engineReply = async () => {
     const my = attempt; const fen = brd.fen();
-    const t = await testingMove(fen);
+    const t = await testingMove(fen, { rank: async () => (await getEngine().analyse(fen, { movetime: 600, multipv: 8 })).map((l) => l.pv[0]) });
     if (my !== attempt || brd.fen() !== fen) return;
     if (t) brd.play(t.move.uci);
     else {
@@ -956,7 +956,7 @@ function endgames(v, arg) {
       // tolerance: about as strong as the best (mate 2 moves later, or 0.3 pawns), so repeating the exercise varies the defence
       const near = (l) => l.pv[0] && (ls[0].mate != null ? (l.mate != null && Math.sign(l.mate) === Math.sign(ls[0].mate) && Math.abs(l.mate - ls[0].mate) <= 2) : l.mate == null && sc(ls[0]) - sc(l) <= 30);
       const u = lost ? instructivePick(fen, ls.filter((l) => l.pv[0] && sc(l) <= -250).map((l) => ({ uci: l.pv[0], len: l.mate != null ? -1000 + Math.abs(l.mate) : l.cp / 15 })) /* longer resistance = bigger; mate lines below any cp line */, { tol: 2 })
-        : pickVaried(ls.filter(near).map((l) => l.pv[0]));
+        : (() => { const ok = ls.filter(near).map((l) => l.pv[0]); const safe = ok.filter((u) => !givesMaterial(fen, u)); return pickVaried(safe.length ? safe : ok); })(); // winning tries never drop material
       if (u) brd.play(u);
     }
     if (!checkEnd()) coreReached(false);
