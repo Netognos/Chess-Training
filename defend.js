@@ -33,7 +33,7 @@ export function instructivePick(fen, cands, { tol = 0, rnd = Math.random } = {})
     let s = 0;
     if (c.isCheckmate()) s += 1000;
     if (c.moves({ verbose: true }).some((x) => { const t = new Chess(c.fen()); t.move(x); return t.isCheckmate(); })) s -= 30; // walks into mate in one
-    const drop = hangs(c, m);
+    const drop = hangs(c, m) || givesMaterial(fen, cand.uci); // never leave something hanging (…Ke2?? Qxb2)
     if (drop) s -= 20;
     if (m.captured) s += m.captured === "p" ? 6 : 8;  // take the bait: the trick only works if the offer is accepted
     if (m.promotion) s += 8;
@@ -68,4 +68,41 @@ export function givesMaterial(fen, uci) {
     if (x.captured !== "p" && gain >= 0 && m.captured) return true;                        // we started a piece trade
   }
   return false;
+}
+
+// Winning TRIES in a position that is a draw with best play (every move scores 0.00, so the engine alone plays aimlessly).
+// Picks, among moves that don't drop material, the one that makes the most practical progress:
+// check, push a passed pawn safely, bring the king to the pawn's path / the enemy king, attack the defender's pawns.
+const dist = (a, b) => Math.max(Math.abs(a.charCodeAt(0) - b.charCodeAt(0)), Math.abs(+a[1] - +b[1]));
+function pressure(fen, uci) {
+  const c = new Chess(fen), me = c.turn(), them = me === "w" ? "b" : "w";
+  const find = (col, type) => { const out = []; for (const r of c.board()) for (const x of r) if (x && x.color === col && x.type === type) out.push(x.square); return out; };
+  const myPawns = find(me, "p"), theirK = find(them, "k")[0];
+  // the square in front of my most advanced pawn: where my king should go
+  const front = (sqs) => { if (!sqs.length) return null; const adv = sqs.sort((a, b) => me === "w" ? +b[1] - +a[1] : +a[1] - +b[1])[0]; const r = me === "w" ? Math.min(8, +adv[1] + 1) : Math.max(1, +adv[1] - 1); return adv[0] + r; };
+  const target = front(myPawns.slice()) || theirK;
+  const kBefore = find(me, "k")[0];
+  const m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" });
+  let s = 0;
+  if (c.isStalemate() || c.isInsufficientMaterial()) return -100;
+  if (c.inCheck()) s += 1.5;
+  if (m.piece === "p") { const safe = !c.moves({ verbose: true }).some((x) => x.to === m.to && x.captured); s += safe ? 1 + (me === "w" ? +m.to[1] : 9 - +m.to[1]) / 8 : -5; }
+  if (m.piece === "k" && target) s += 1.5 * (dist(kBefore, target) - dist(m.to, target));
+  if (m.piece === "k" && theirK) s += 0.5 * (dist(kBefore, theirK) - dist(m.to, theirK));
+  // the defender's options shrink: fewer legal replies is more pressure
+  s -= c.moves().length / 15;
+  // attack an enemy pawn or piece (not the king)
+  const t = new Chess(c.fen().replace(` ${them} `, ` ${me} `));
+  try { if (t.moves({ verbose: true }).some((x) => x.captured && x.captured !== "k")) s += 1; } catch { /* side to move in check */ }
+  return s;
+}
+// seen: positions (first 4 FEN fields) that already occurred — repeating them only hands the defender a draw by repetition
+export function pressurePick(fen, ucis, rnd = Math.random, seen = null) {
+  const safe = ucis.filter((u) => !givesMaterial(fen, u)); const pool = safe.length ? safe : ucis;
+  if (!pool.length) return null;
+  const key = (u) => { const c = new Chess(fen); c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || "q" }); return c.fen().split(" ").slice(0, 4).join(" "); };
+  const sc = pool.map((u) => ({ u, s: pressure(fen, u) - (seen && seen.has(key(u)) ? 4 : 0) }));
+  const top = Math.max(...sc.map((x) => x.s));
+  const best = sc.filter((x) => x.s >= top - 0.75);
+  return best[Math.floor(rnd() * best.length)].u;
 }

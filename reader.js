@@ -120,7 +120,9 @@ export function readPosition(fen) {
     ks[c] = { square: k, shield, openNear, zoneAtt, verdict: score >= 4 ? "safe" : score >= 1.5 ? "somewhat exposed" : "weak" };
   }
   R.kings = ks;
-  R.sections.kings = ["w", "b"].map((c) => `${side(c)} king ${ks[c].square}: ${ks[c].verdict}. Pawn shield ${ks[c].shield}/3${ks[c].openNear.length ? `, no own pawn on file(s) ${ks[c].openNear.join(", ")}` : ""}, ${ks[c].zoneAtt} enemy attack(s) on the squares around it.`);
+  const noQueens = mat.w.q + mat.b.q === 0, minorOnly = ["w", "b"].every((c) => mat[c].q + mat[c].r === 0);
+  if (noQueens && minorOnly) R.sections.kings = ["Endgame with no queens or rooks: king safety hardly matters any more. Each king belongs in the centre or near the pawns, where it fights.", ...["w", "b"].map((c) => `${side(c)} king ${ks[c].square}.`)];
+  else R.sections.kings = ["w", "b"].map((c) => `${side(c)} king ${ks[c].square}: ${ks[c].verdict}. Pawn shield ${ks[c].shield}/3${ks[c].openNear.length ? `, no own pawn on file(s) ${ks[c].openNear.join(", ")}` : ""}, ${ks[c].zoneAtt} enemy attack(s) on the squares around it.`);
 
   // ---------------- pawn structure
   const pawns = (c) => all.filter((p) => p.type === "p" && p.color === c).map((p) => p.square);
@@ -154,10 +156,11 @@ export function readPosition(fen) {
     if (!b2) { act[c] = null; continue; }
     const list = all.filter((p) => p.color === c && !"pk".includes(p.type) && !(atHome(p) && ch.moveNumber() <= 10) && !pinnedSq(p.square)).map((p) => ({ ...p, mob: b2.moves({ square: p.square, verbose: true }).length }));
     list.sort((a, b) => a.mob / MAXMOB[a.type] - b.mob / MAXMOB[b.type]);
-    act[c] = { total: b2.moves().length, worst: list[0] || null, list };
+    const home = ch.moveNumber() <= 10 ? all.filter((p) => p.color === c && "nbrq".includes(p.type) && atHome(p)) : [];
+    act[c] = { total: b2.moves().length, worst: list[0] || null, list, home };
   }
   R.activity = act;
-  R.sections.activity = ["w", "b"].filter((c) => act[c]).map((c) => `${side(c)}: ${act[c].total} legal moves${act[c].worst ? `. Worst piece: ${NAME[act[c].worst.type]} on ${act[c].worst.square} (${act[c].worst.mob} move${act[c].worst.mob === 1 ? "" : "s"})` : ""}.`);
+  R.sections.activity = ["w", "b"].filter((c) => act[c]).map((c) => `${side(c)}: ${act[c].total} legal moves${act[c].home.filter((p) => p.type !== "q").length ? `. Not developed yet: ${act[c].home.filter((p) => p.type !== "q").map((p) => `${NAME[p.type]} ${p.square}`).join(", ")}` : ""}${act[c].worst ? `. Least active developed piece: ${NAME[act[c].worst.type]} on ${act[c].worst.square} (${act[c].worst.mob} move${act[c].worst.mob === 1 ? "" : "s"})` : ""}.`);
 
   // ---------------- plan hints (for the side to move)
   const me = turn, opp = other(turn), H = R.hints;
@@ -179,11 +182,14 @@ export function readPosition(fen) {
   if (myDiff >= 2) H.push("You're ahead in material. Remove counterplay first, then trade PIECES (not pawns). The fewer pieces on the board, the more your extra material counts." + (safeCaps.length && !oppMate.length ? " But grab the free material first." : ""));
   if (twoMinors && ks[opp].verdict !== "safe") H.push("Two minor pieces vs a rook, and the enemy king is weak: keep the queens on for now. Your pieces + queen attack better than the rook can defend.");
   else if (myDiff <= -2) H.push("You're behind in material. Avoid trades, look for activity, pressure on the king, complications, or a fortress.");
-  if (ks[opp].verdict === "weak") H.push(`The ${side(opp).toLowerCase()} king is weak: bring pieces toward it (queen + one piece is often enough) and open lines toward it.`);
-  if (ks[me].verdict === "weak") H.push("Your own king is weak: be careful with pawn moves around it, and trading queens takes away the danger.");
-  if (ps[me].passed.length) H.push(`You have a passed pawn (${ps[me].passed.join(", ")}). Support it (a rook behind it) and push it when it's safe.`);
-  if (ps[opp].passed.length) H.push(`The opponent has a passed pawn (${ps[opp].passed.join(", ")}). Block it with a piece directly in front of it (a knight is ideal).`);
-  if (ps[opp].isolated.length) H.push(`Target the weak pawn(s) ${ps[opp].isolated.join(", ")}: attack them with pieces and occupy the square in front of them.`);
+  const queensOn = (mat.w?.q || 0) + (mat.b?.q || 0) > 0;
+  const piecesOn = ["w", "b"].some((c) => (mat[c]?.q || 0) + (mat[c]?.r || 0) + (mat[c]?.b || 0) + (mat[c]?.n || 0) > 0);
+  if (!queensOn && !piecesOn) H.push("A pure pawn ending: the king is your strongest piece now. Bring it forward to the pawns (opposition, key squares, the square of a passed pawn).");
+  if (queensOn && ks[opp].verdict === "weak") H.push(`The ${side(opp).toLowerCase()} king is weak: bring pieces toward it (queen + one piece is often enough) and open lines toward it.`);
+  if (queensOn && ks[me].verdict === "weak") H.push("Your own king is weak: be careful with pawn moves around it, and trading queens takes away the danger.");
+  if (ps[me].passed.length) H.push(`You have a passed pawn (${ps[me].passed.join(", ")}). ${piecesOn ? "Support it (a rook behind it) and push it when it's safe." : "Escort it with your king and push it when it's safe."}`);
+  if (ps[opp].passed.length) H.push(`The opponent has a passed pawn (${ps[opp].passed.join(", ")}). ${piecesOn ? "Block it with a piece directly in front of it (a knight is ideal)." : "Stop it with your king: can it still reach the square in front of the pawn (rule of the square)?"}`);
+  if (ps[opp].isolated.length) H.push(`Target the weak pawn(s) ${ps[opp].isolated.join(", ")}: ${piecesOn ? "attack them with pieces and occupy the square in front of them." : "go after them with your king."}`);
   const myRooks = all.filter((p) => p.color === me && p.type === "r");
   const goodFiles = openFiles.concat(halfOpen[me]);
   if (myRooks.length && goodFiles.length && !myRooks.some((r) => goodFiles.includes(r.square[0]))) H.push(`Rooks belong on open files: ${goodFiles.join(", ")}.`);

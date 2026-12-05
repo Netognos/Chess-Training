@@ -57,7 +57,7 @@ function starPar(fen, targets, safe, kingMoves) {
     for (const st of frontier) for (const m of new Chess(st.fen).moves({ verbose: true })) {
       if (m.piece === "k" && !kingMoves) continue;
       const t = new Chess(st.fen); t.move(m); const nf = norm(t.fen());
-      try { new Chess(nf); } catch { continue; }
+      if (t.inCheck()) continue; // giving check is not allowed in the star hunts (chess.js accepts such a FEN, so test it directly)
       if (safe && new Chess(nf).isAttacked(m.to, "b")) continue;
       const left = st.left.filter((x) => x !== m.to); if (!left.length) return d;
       const k = nf.split(" ")[0] + left.join(); if (!seen.has(k)) { seen.add(k); next.push({ fen: nf, left }); }

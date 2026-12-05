@@ -149,7 +149,7 @@ const pieceOf = (san) => (/^[KQRBN]/.test(san || "") ? san[0] : /^O-O/.test(san 
 const pct = (n, t) => (t ? Math.round((100 * n) / t) : 0);
 
 // everything you need for one theme, from the stored games
-export function themeData(p, key, games = Object.values(p.games || {})) {
+export function themeData(p, key, games = Object.values(p.games || {}).filter((g) => !g.vsComputer)) {
   const errs = [];
   for (const g of games) for (const e of g.errors || []) if ((e.label === "mistake" || e.label === "blunder") && themeOf(e) === key) errs.push({ ...e, g });
   const all = games.reduce((a, g) => a + (g.errors || []).filter((e) => e.label === "mistake" || e.label === "blunder").length, 0);
@@ -230,7 +230,7 @@ export function deepDiveHtml(p, key, esc, elo, games) {
   const bookList = (books.length ? books : T.books).map(([t, a, lo, hi, w]) => `<li><b>${esc(t)}</b> (${esc(a)}) <span class="muted small">${lo}–${hi}</span><br><span class="small">${esc(w)}</span></li>`).join("");
   const pos = D.errs.slice(0, 6);
   return `<div class="card"><h2>${esc(T.title)}</h2><p>${esc(T.what)}</p><p class="small muted">${esc(T.why)}</p>
-    ${pats.length ? `<h3>In your games</h3><ul>${pats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : (key === "time" && !(games || Object.values(p.games || {})).some((g) => (g.errors || []).some((e) => e.clock != null)) ? `<p class="muted">Your games have no clock times (the PGN files contain no %clk), so time trouble can't be measured here.${(games || Object.values(p.games || {})).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length ? ` You did lose ${(games || Object.values(p.games || {})).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length} game(s) on time.` : ""} Import from Lichess or Chess.com to include clock times.</p>` : `<p class="muted">No mistakes or blunders of this kind in your analysed games.</p>`)}</div>
+    ${pats.length ? `<h3>In your games</h3><ul>${pats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : (key === "time" && !(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).some((g) => (g.errors || []).some((e) => e.clock != null)) ? `<p class="muted">Your games have no clock times (the PGN files contain no %clk), so time trouble can't be measured here.${(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length ? ` You did lose ${(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length} game(s) on time.` : ""} Import from Lichess or Chess.com to include clock times.</p>` : `<p class="muted">No mistakes or blunders of this kind in your analysed games.</p>`)}</div>
     ${pos.length ? `<div class="card"><h2>Your positions</h2><p class="small muted">Your ${pos.length} costliest moves of this kind. Look at the position, find the better move yourself, then open the explanation.</p>
       <div class="ddpos">${pos.map((e, i) => `<div class="ddp">${miniBoard(e.fen, e.fen.split(" ")[1] === "b")}
         <div><b>Move ${e.moveNo}, ${e.fen.split(" ")[1] === "w" ? "White" : "Black"} to move</b> <span class="pill ${e.label}">−${Math.round(e.drop)}%</span>

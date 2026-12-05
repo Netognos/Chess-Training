@@ -74,7 +74,7 @@ export function perfRating(items, prior = 1500) {
 // The rating training is pitched at. From the games (last 10 non-bullet games with a rating, at least 5), unless the
 // player chose their own number; with no games: the stated rating, or a beginner level from the profile.
 export function ratingInfo(p) {
-  const gs = Object.values(p.games || {}).filter((g) => +g.playerElo > 0 && g.tc !== "bullet").sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const gs = Object.values(p.games || {}).filter((g) => !g.vsComputer).filter((g) => +g.playerElo > 0 && g.tc !== "bullet").sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const games = gs.length >= 5 ? Math.round(gs.slice(0, 10).reduce((a, g) => a + +g.playerElo, 0) / Math.min(10, gs.length)) : null;
   const stated = +p.rating || (p.level === "new" ? 500 : p.level === "rules" ? 800 : null);
   // a rating the player typed wins until they choose the games' rating (never replaced silently)
@@ -108,10 +108,10 @@ export async function testView(v, C) {
       <li><b>Positional</b> (puzzles selected by WGM/WIM players): initiative, prophylaxis, coordination, space, structure, technique, king safety. There is no tactic here; the question is which move fits the position.</li>
       <li><b>Style positions</b>: several good moves of a different kind (attacking, solid, positional, simplifying, book move). No wrong answer: it shows which kind of move you go for.</li>
       <li><b>Deep calculation</b>: long lines where every move, yours and your opponent's, is the only good move. How far can you see?</li>
-      <li>At the end, 8 short questions about how you like to play. Together with your games, they give your <b>player type</b>.</li></ul>
+      <li>Standard and Full tests end with 8 short questions about how you like to play. Together with your games, they give your <b>player type</b>.</li></ul>
       <p class="small muted">Tip: play it like a game. Think, write down your reasoning and the line you calculated, then move. The category stays hidden until you've answered.</p>
       <div class="row"><button class="btn" data-mode="short">Short test (${modeSize("short")} positions, ~10 min)</button><button class="btn secondary" data-mode="quick">Standard test (${modeSize("quick")} positions, ~${Math.round(modeSize("quick") * 1.7 / 5) * 5} min)</button><button class="btn secondary" data-mode="full">Full test (${modeSize("full")} positions, ~${Math.round(modeSize("full") * 1.7 / 5) * 5} min)</button></div>
-      <div class="row" style="margin-top:8px"><button class="btn secondary" data-mode="style">Style test (10 positions, ~10 min)</button><button class="btn secondary" data-mode="deep">Deep calculation (5 long lines, ~25 min)</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn secondary" data-mode="style">Style test (10 positions, ~10 min)</button><button class="btn secondary" data-mode="deep">Deep calculation (5 long lines, ~25 min)</button></div>${playerElo(p) < 1500 ? `<p class="small muted">The deep-calculation lines start at about 1500 level, so below that they are hard on purpose: a stretch, not a measure of your level.</p>` : ""}
       </div>
       ${p.tests.some((t) => t.done) ? `<div class="card"><h2>Your tests</h2><div class="scroll"><table><tr><th>Date</th><th>Test</th><th>Positions</th><th>Test rating</th><th></th></tr>
         ${p.tests.filter((t) => t.done).slice().reverse().map((t) => `<tr><td>${C.esc(t.date)}</td><td>${C.esc(MODES[t.mode]?.name || t.mode)}${t.stopped ? ' <span class="pill">stopped</span>' : ""}</td><td>${t.items.length}</td><td>${t.result && hasRated(t) ? t.result.overall : "–"}</td><td><button class="btn secondary small" data-res="${t.id}">Results</button></td></tr>`).join("")}</table></div></div>` : ""}
@@ -231,7 +231,9 @@ async function gradeLine(C, fen, user, sol, deadline) {
       const g = await C.gradeMove(before, u.uci, 700);
       // the engine's own choice, as good as it, or still clearly winning: sound
       const keepsWin = g.afterCp >= 300 && g.drop < 15;
-      if (g.bestUci === u.uci || g.drop < 5 || keepsWin) { own++; onSol = false; notes.push(g.bestUci === u.uci || g.drop < 5 ? `${u.san}: ${matchPlies === k ? "different from the solution, but" : ""} the engine finds it just as good.`.replace(":  the", ": the") : `${u.san}: not the most precise (Stockfish prefers ${g.bestLine.split(" ")[0]}), but you stay clearly winning.`); pos.move(u.san); continue; }
+      // a mate on the board is the answer: a slower win doesn't count (the win% scale can't tell mate from +8)
+      const missMate = g.bestCp >= 9000 && g.bestUci !== u.uci && (10000 - g.bestCp <= 1 || g.afterCp < g.bestCp - 2);
+      if (!missMate && (g.bestUci === u.uci || g.drop < 5 || keepsWin)) { own++; onSol = false; notes.push(g.bestUci === u.uci || g.drop < 5 ? `${u.san}: ${matchPlies === k ? "different from the solution, but" : ""} the engine finds it just as good.`.replace(":  the", ": the") : `${u.san}: not the most precise (Stockfish prefers ${g.bestLine.split(" ")[0]}), but you stay clearly winning.`); pos.move(u.san); continue; }
       { const b1 = g.bestLine.split(" ")[0];
         notes.push(/#$/.test(b1) ? `${u.san} misses a checkmate: ${b1} mates at once. Always look at every check first.` : `${u.san} goes wrong here${g.punish ? `: after it, ${g.punish}` : ""}. Better was ${b1} (your move costs ${g.drop.toFixed(0)}% chance to win).`); } wrong = true; break;
     } else {
@@ -378,7 +380,7 @@ async function runItem(v0, cur, C, opts) {
       <div class="small" style="margin-top:6px">${slot.kind === "tac" ? `<b>Calculated from the start:</b> ${depthStart ?? 0} of ${nMine} of your moves${depthTotal > (depthStart ?? 0) ? ` · <b>with help</b> (after moves had been played): ${depthTotal} of ${nMine}` : ""}<br>` : ""}
       Score for this position: <b>${Math.round(score * 100)}%</b>${ai ? ` (move/line ${Math.round(base * 100)}% + understanding ${Math.round(ai.understanding * 100)}%)` : ""} · time to your answer: ${Math.round(rec.timeMs / 1000)} s · ${C.esc(catLabel(slot.cat))} · rating ≈ ${it.r}</div>
       ${allNotes.length ? `<ul class="small">${allNotes.map((n) => `<li>${C.esc(n)}</li>`).join("")}</ul>` : ""}</div>
-      <div class="row" style="margin-top:8px"><button class="btn" id="nextIt0">${opts.test ? (cur.items.length >= cur.plan.length ? "To the questionnaire" : "Next position") : "Next"}</button><span class="small muted">or read the explanation below first</span></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="nextIt0">${opts.test ? (cur.items.length >= cur.plan.length ? (cur.noQ ? "See the results" : "To the questionnaire") : "Next position") : "Next"}</button><span class="small muted">or read the explanation below first</span></div>
       ${ai ? `<div class="card" style="margin-top:10px"><h3 style="margin-top:0">AI coach: how far did you see?</h3><ul class="small">${lvl("idea", "Idea (what the move does)")}${lvl("danger", "Danger (why the obvious follow-up fails / the opponent's defence)")}${lvl("followup", "Follow-up & plan")}</ul>
         ${ai.rejected ? `<p class="small"><b>Half right:</b> you didn't play the move, but you rejected it for the real danger.</p>` : ""}
         <p class="small">${C.esc(ai.feedback)}</p>${ai.missed ? `<p class="small"><b>Most important thing you missed:</b> ${C.esc(ai.missed)}</p>` : ""}</div>`
@@ -386,7 +388,7 @@ async function runItem(v0, cur, C, opts) {
       ${sideHtml}
       ${explainHtml(x, C.esc)}
       <details class="small muted"><summary>How the score works</summary>Your move/line counts for ${ai ? "half, and the depth of your understanding (idea 35%, danger 35%, follow-up 30%) for the other half" : "100% if you saw the whole line from the start; moves found only after help count for half; finding the key first move is worth at least 50%"}. Positional positions: the best move = 100%, an equally good alternative (less than 4% win chance worse) 70%, playable (less than 10% worse, or less than 15% while you stay clearly better) 40%, otherwise 0. Each extra line where your idea holds against another defence, or that you correctly marked ✗ (rejected), adds 5% (max 15%); a wrong first move with accurate calculation after it can still earn up to 40%.</details>
-      <div class="row"><button class="btn" id="nextIt">${opts.test ? (cur.items.length >= cur.plan.length ? "To the questionnaire" : "Next position") : "Next"}</button></div>`;
+      <div class="row"><button class="btn" id="nextIt">${opts.test ? (cur.items.length >= cur.plan.length ? (cur.noQ ? "See the results" : "To the questionnaire") : "Next position") : "Next"}</button></div>`;
     stepper(solSan, fen);
     v.querySelector("#nextIt").onclick = () => (opts.test ? C.go("test") : runItem(v0, cur, C, opts));
     v.querySelector("#nextIt0").onclick = () => v.querySelector("#nextIt").click();
@@ -494,7 +496,17 @@ async function runItem(v0, cur, C, opts) {
 
 // ------------------------------------------------------------------ PRACTICE (training modules)
 export async function practiceView(v, arg, C) {
-  const p = C.P(); const cat = arg?.cat || "Calculation";
+  const p = C.P();
+  if (!arg?.cat) { // the module list: pick what to train (the Plan shows which ones target your weak points)
+    const all = TAC_CATS.concat(Object.keys(POS_GROUPS)).concat(Object.keys(EXTRA_CATS));
+    const prog = (c) => { const x = (p.practice || {})[c]; return x ? `${x.solved}/${x.n} solved · level ≈ ${Math.round(x.est)}` : "not started yet"; };
+    v.innerHTML = `<div class="card"><h2>Training modules</h2><p class="small muted">Positions at your level, one theme per module; the level adapts as you go. Which ones fit your weak points: <a href="#" id="toPlan">see the Plan</a>.</p>
+      ${all.map((c) => `<div class="list-item"><div class="row" style="justify-content:space-between"><span><b>${C.esc(catLabel(c))}</b> <span class="small muted">${prog(c)}</span></span><button class="btn small" data-cat="${C.esc(c)}">Train</button></div></div>`).join("")}</div>`;
+    v.querySelectorAll("[data-cat]").forEach((b) => (b.onclick = () => C.go("practice", { cat: b.dataset.cat })));
+    v.querySelector("#toPlan").onclick = (e) => { e.preventDefault(); C.go("training"); };
+    return;
+  }
+  const cat = arg.cat;
   const st = (p.practice ||= {})[cat] ||= { est: playerElo(p) - 150, n: 0, solved: 0, used: [] };
   const opts = { cat, est: { overall: st.est }, used: st.used.map((id) => ({ id })),
     onDone: (rec) => { st.n++; if (rec.score >= 0.99) st.solved++; st.used.push(rec.id); st.used = st.used.slice(-300); if (rec.rating) st.est += 120 * (rec.score - expected(rec.rating, st.est)); opts.est.overall = st.est; opts.used = st.used.map((id) => ({ id }));
@@ -576,7 +588,7 @@ export function resultsView(v, C, arg) {
   const p = C.P(); const done = (p.tests || []).filter((t) => t.done);
   if (!done.length) { v.innerHTML = `<div class="card"><h2>Results</h2><p>You haven't finished a test yet.</p><button class="btn" id="toT">Take the test</button></div>`; v.querySelector("#toT").onclick = () => C.go("test"); return; }
   const t = done.find((x) => x.id === arg?.id) || done[done.length - 1];
-  const A = Object.keys(p.games || {}).length ? C.aggregate(Object.values(p.games)) : null;
+  const A = Object.values(p.games || {}).some((g) => !g.vsComputer) ? C.aggregate(Object.values(p.games).filter((g) => !g.vsComputer)) : null;
   const R = t.result = computeResult(p, t, A); C.save();
   const rated = hasRated(t);
   const rows = Object.entries(R.cats).sort((a, b) => a[1].rating - b[1].rating);
@@ -602,7 +614,7 @@ export function resultsView(v, C, arg) {
       ${R.ai ? `<li><b>Depth of understanding</b> (AI coach, ${R.ai.n} positions): you saw the <b>idea</b> in ${R.ai.idea}%, the <b>danger</b> in ${R.ai.danger}% and the <b>follow-up & plan</b> in ${R.ai.followup}% of positions. ${R.ai.danger < R.ai.idea - 15 ? "You often see the idea but not the danger behind it: before you play, ask what goes wrong after the most obvious follow-up." : R.ai.followup < R.ai.danger - 15 ? "You see the ideas and dangers, but the follow-up plan is the next step: what do you play AFTER the first moves?" : ""}${R.ai.rejected ? ` ${R.ai.rejected}× you rejected the right move for the right reason (half right).` : ""}</li>` : ""}
       <li><b>Character of your moves:</b> ${R.character.aggressive}% aggressive (check, capture, toward the king), ${R.character.solid}% solid. ${R.character.nWrong ? `Of your wrong answers, ${R.character.wrongAggressive}% were aggressive and ${R.character.wrongSolid}% solid.` : ""}</li></ul></div>` : ""}
 
-    <div class="card"><h2>Your answers</h2><div class="scroll"><table><tr><th>#</th><th>Category</th><th>Rating</th><th>Your line</th><th>Solution</th><th>Depth</th><th>Score</th><th>Time</th><th>Your reasoning</th></tr>
+    <div class="card"><h2>Your answers</h2><p class="small muted" style="margin:0 0 4px">Swipe the table sideways to see score, time and reasoning.</p><div class="scroll"><table style="white-space:nowrap"><tr><th>#</th><th>Category</th><th>Rating</th><th>Your line</th><th>Solution</th><th>Depth</th><th>Score</th><th>Time</th><th>Your reasoning</th></tr>
       ${t.items.map((i, k) => `<tr><td>${k + 1}</td><td class="small">${C.esc(catLabel(i.cat))}</td><td>${i.rating ?? "–"}</td><td class="small">${C.esc(i.line || i.move || "–")}${i.kind === "style" ? ` <span class="muted">(${C.esc(STYLES[i.style]?.label || "")}${i.theory ? ", book" : ""})</span>` : ""}</td><td class="small">${C.esc(i.solution || (i.kind === "style" ? "several good moves" : ""))}</td><td class="small">${i.kind === "tac" ? `${i.depth}${(i.depthTotal ?? i.depth) > i.depth ? `→${i.depthTotal}` : ""}/${i.nMine}` : "–"}</td><td>${Math.round(i.score * 100)}%</td><td>${Math.round(i.timeMs / 1000)}s</td><td class="small">${C.esc(i.why || "")}</td></tr>`).join("")}</table></div>
       <div class="row" style="margin-top:8px"><button class="btn secondary" id="copyT">Copy for Claude (feedback on my reasoning)</button><button class="btn" id="toProf">See my player profile</button></div></div>`;
   v.querySelectorAll("[data-tid]").forEach((b) => (b.onclick = () => C.go("results", { id: b.dataset.tid })));
@@ -632,7 +644,7 @@ export function profileTest(p) {
 export function profileView(v, C) {
   const p = C.P();
   const t = profileTest(p);
-  const gs = Object.values(p.games || {});
+  const gs = Object.values(p.games || {}).filter((g) => !g.vsComputer);
   const A = gs.length ? C.aggregate(gs) : null;
   if (!t && !A) { v.innerHTML = `<div class="card"><h2>Player profile</h2><p>Analyse your games (Analyse → Games) and/or take the test first.</p></div><div class="card" id="aiCardP"></div>`; aiSettings(v.querySelector("#aiCardP")); return; }
   const R = t ? computeResult(p, t, A) : null;
@@ -644,7 +656,7 @@ export function profileView(v, C) {
   const weakCats = R ? Object.entries(R.cats).sort((a, b) => a[1].rating - b[1].rating).slice(0, 3).map(([c]) => c) : [];
   v.innerHTML = `<div class="card"><h2>${C.esc(p.name)}: player profile</h2>
     <div class="stats"><div class="stat"><div class="v">${R ? R.elo : playerElo(p)}</div><div class="l">rating used for training${ratingInfo(p).games && ratingInfo(p).games !== playerElo(p) ? ` (your games: ${ratingInfo(p).games})` : ""}</div></div>${R ? `<div class="stat"><div class="v">${R.overall}</div><div class="l">test rating</div></div>` : ""}
-    <div class="stat"><div class="v">${C.esc(T.name)}</div><div class="l">dominant player type${R ? "" : " (from games only, take the test!)"}</div></div>
+    <div class="stat"><div class="v">${C.esc(T.name)}</div><div class="l">dominant player type${R ? "" : " (from games only: the Standard or Full test adds the questionnaire)"}</div></div>
     ${aggr !== null ? `<div class="stat"><div class="v">${aggr}</div><div class="l">aggressive (100) ↔ defensive (0)</div></div>` : ""}</div></div>
     ${R ? `<div class="card"><h2>Player type (Lars Bo Hansen model)</h2><p class="small muted">Everyone has something of all four types; one usually dominates. Based on your test categories${(C.P().tests || []).some((t) => t.q && Object.keys(t.q).length) ? ", the questionnaire" : " (questionnaire not answered)"}${S ? " and your games" : ""}.</p>
       ${Object.entries(R.types).sort((a, b) => b[1] - a[1]).map(([k, x]) => `<div style="display:grid;grid-template-columns:105px 1fr 42px;gap:8px;align-items:center;margin:6px 0"><b>${PLAYER_TYPES[k].name}</b><div class="bar" style="height:10px"><div style="width:${x}%"></div></div><span>${x}%</span></div>`).join("")}</div>` : ""}
@@ -721,7 +733,7 @@ function repertoireFromGames(A) {
 export function currentStyle(p, C) {
   if (!p) return null;
   const t = profileTest(p);
-  const gs = Object.values(p.games || {});
+  const gs = Object.values(p.games || {}).filter((g) => !g.vsComputer);
   const A = gs.length ? C.aggregate(gs) : null;
   if (!t && !A) return null;
   if (!t && gs.length < 50) return null; // a type from games alone needs many games; the test is the better source

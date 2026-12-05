@@ -56,13 +56,13 @@ export const ENDGAMES = [
     idea: "Keep the king next to your c-pawn. When you're forced away, go to the corner (…Ka1): if White takes on c2 it's stalemate, so White never wins the tempo to bring the king.",
     opp: "White checks to drive your king in front of the pawn and win time for its king.", hint: "Remember where stalemate saves you." },
   { id: "ocb-fortress", r: 1900, level: "Minor pieces", theme: "Opposite-coloured bishops: blockade", fen: "8/8/4k3/8/3PP3/2K5/1B6/5b2 b - - 0 1", side: "b", goal: "draw",
-    idea: "Opposite-coloured bishops: your king blocks on the dark squares in front of the pawns, your light-squared bishop controls the light squares (d5, e4 side) from a distance. White can't break through two pawns down a blockade.",
+    idea: "Opposite-coloured bishops: your king blocks on the dark squares in front of the pawns, your light-squared bishop controls the light squares in front of the pawns (d5, and e4 once the e-pawn advances) from a distance, along the a6–f1 or h1–a8 diagonal. White can't break through two pawns down a blockade.",
     opp: "White brings the king to support e5 or d5 and tries to deflect your bishop.", hint: "Put your bishop on the diagonal that covers the light squares in front of the pawns." },
   { id: "vancura", r: 2000, level: "Rook endgames", theme: "Vančura defence (rook + a-pawn)", fen: "R7/6k1/P4r2/8/3K4/8/8/8 w - - 0 1", side: "b", goal: "draw",
     idea: "Attack the a6 pawn from the side (6th rank) and keep your king on g7/h7, so Rh8 skewers fail. If the white king approaches the pawn, check it; if a7, put the rook behind the pawn (…Ra6) and the white rook stays stuck in front of it.",
     opp: "White brings the king towards the pawn to free the rook, and tries Rh8 tricks if your king leaves g7/h7.", hint: "Your rook belongs on the 6th rank, your king near g7/h7." },
   { id: "r-vs-b", r: 2000, level: "Minor pieces", theme: "Rook vs bishop: the safe corner", fen: "k7/8/1K6/8/8/8/7b/3R4 b - - 0 1", side: "b", goal: "draw",
-    idea: "Rook vs bishop is a draw if your king sits in the corner of the OPPOSITE colour to your bishop (a8 is light, your bishop is dark). Keep the bishop on the b8–h2 diagonal so it can always block a check on the back rank.",
+    idea: "Rook vs bishop is a draw if your king sits in the corner of the OPPOSITE colour to your bishop (a8 is light, your bishop is dark). Keep the bishop on the b8–h2 diagonal so it can always block a check on the back rank, but out of reach of the white king and rook (not on b8 itself, not on c7 or d6 where it can be taken).",
     opp: "White threatens Rd8+ and mates on the back rank.", hint: "Which square must your bishop always control?" },
   { id: "r-vs-n", r: 2000, level: "Minor pieces", theme: "Rook vs knight: stay together", fen: "8/8/8/3k4/4n3/8/8/K3R3 w - - 0 1", side: "b", goal: "draw",
     idea: "Keep the knight close to your king and away from the edge and corners. A knight that gets separated from its king is trapped by the rook.",
@@ -72,7 +72,7 @@ export const ENDGAMES = [
     opp: "The king runs to the wrong (light) corner.", hint: "Which corner can your bishop help in?" },
   { id: "q-vs-r", r: 2200, level: "Queen endgames", theme: "Queen vs rook", fen: "k7/1r6/6K1/8/8/8/3Q4/8 w - - 0 1", side: "w", goal: "win",
     idea: "Q vs R: use checks and zugzwang to separate the rook from the king. A loose rook is lost to a fork; a rook next to its king gets pushed away with waiting moves.",
-    opp: "Black keeps the rook next to the king and looks for checks and stalemate tricks.", hint: "Look for a queen check that also attacks the rook." },
+    opp: "Black keeps the rook next to the king and looks for checks and stalemate tricks.", hint: "No quick trick here: bring your king closer first (Kf5–e5–d6), then use queen checks and waiting moves to force the rook away from its king." },
 ];
 
 // Study split (GM Davorin Kuljasevic, "How to Study Chess on Your Own")

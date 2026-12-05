@@ -52,15 +52,29 @@ export async function explainMove(eng, fen, bestUci, userText = "", userLine = "
   // a sacrifice that ends in mate: say so instead of "fork" or "offer to trade"
   const mateLine = (() => { if (!solPv || solPv[0] !== best || m.san.includes("#")) return null; const t = new Chess(fen); const sans = []; for (const u of solPv.slice(0, 9)) { const x = uciMove(t, u); if (!x) return null; sans.push(x.san); if (t.isCheckmate()) return sans; } return null; })();
   if (mateLine) { facts.push(`${m.san} leads by force to checkmate: ${mateLine.join(" ")}.${c1.moves({ verbose: true }).some((x) => x.to === m.to && x.captured) ? " Your piece may be taken: that doesn't matter, the mate comes anyway (a sacrifice)." : ""}${(() => { const t = new Chess(fen); for (const u of solPv.slice(0, mateLine.length)) uciMove(t, u); const ks = t.board().flat().find((q) => q && q.type === "k" && q.color === t.turn()); if (!ks || !/^[18]$/.test(ks.square[1])) return ""; const r = ks.square[1] === "8" ? 7 : 2; const f = ks.square.charCodeAt(0); const own = [-1, 0, 1].map((d) => t.get(String.fromCharCode(f + d) + r)).filter((q) => q && q.type === "p" && q.color === ks.color).length; return own >= 2 && /^[RQ]/.test(mateLine[mateLine.length - 1]) ? " A back-rank mate: the king is shut in by its own pawns." : ""; })()}`); concepts.add("check"); }
-  const settle = (t) => { const h = t.history({ verbose: true }); const last = h.at(-1); if (!last || !last.captured) return t; const back = t.moves({ verbose: true }).filter((x) => x.to === last.to && x.captured).sort((a, b) => ({ p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 })[a.piece] - ({ p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 })[b.piece])[0]; if (back) t.move(back); return t; };
+  const settle = (t) => { const h = t.history({ verbose: true }); const last = h.at(-1); if (!last || !last.captured) return t; const back = t.moves({ verbose: true }).filter((x) => x.to === last.to && x.captured).sort((a, b) => ({ p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 })[a.piece] - ({ p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 })[b.piece])[0]; if (back) { const V2 = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 }; const u = new Chess(t.fen()); u.move(back); const again = u.moves({ verbose: true }).filter((x) => x.to === last.to && x.captured);
+    // only a recapture that holds: if the piece that takes back can itself be taken for profit, it isn't a real trade (…Rxd6?? Qxd6)
+    const loses = again.some((x) => V2[x.piece] < V2[back.piece]) || (again.length && !u.moves({ verbose: true }).length);
+    const defended = (() => { if (!again.length) return true; const w = new Chess(u.fen()); w.move(again[0]); return w.moves({ verbose: true }).some((x) => x.to === last.to && x.captured); })();
+    if (!loses && (defended || !again.length)) t.move(back); }
+  return t; };
   const lineGain = (() => { if (!solPv || solPv[0] !== best || mateLine) return null; const t = new Chess(fen); const mat0 = (c, col) => c.board().flat().filter((q) => q && q.color === col).reduce((a, q) => a + ({ p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 })[q.type], 0); const b0 = mat0(t, me) - mat0(t, opp); const sans = []; for (const u of solPv.slice(0, 6)) { const x = uciMove(t, u); if (!x) break; sans.push(x.san); } settle(t); return { gain: mat0(t, me) - mat0(t, opp) - b0, sans }; })();
   const canBeTaken = c1.moves({ verbose: true }).some((x) => x.to === m.to && x.captured);
-  const lure = canBeTaken && lineGain && lineGain.gain >= 2 && !m.captured;
+  const takenInLine = !!(solPv && solPv[0] === best && solPv[1] && solPv[1].slice(2, 4) === m.to); // the offer is really accepted in the line
+  const lure = canBeTaken && takenInLine && lineGain && lineGain.gain >= 2 && !m.captured;
   if (lure) facts.push(`${m.san} can be taken, and that is the point: the piece that takes is lured away (a deflection). After ${lineGain.sans.join(" ")} you win ${lineGain.gain} points of material.`);
-  const takesBack = newly.some((p) => p.type !== "k" && c1.moves({ verbose: true }).some((x) => x.from === p.square && x.to === m.to)) || (m.san.includes("+") && c1.moves({ verbose: true }).some((x) => x.to === m.to && x.captured));
+  const capsOnTo = c1.moves({ verbose: true }).filter((x) => x.to === m.to && x.captured);
+  const reTake = (x) => { const t = new Chess(c1.fen()); t.move(x); return t.moves({ verbose: true }).some((y) => y.to === m.to && y.captured); };
+  // the attacker can just be taken (by an attacked piece, or by the king when nothing takes back): no real double attack
+  const takesBack = newly.some((p) => p.type !== "k" && capsOnTo.some((x) => x.from === p.square)) || capsOnTo.some((x) => x.piece === "k" && !reTake(x)) || (m.san.includes("+") && capsOnTo.length);
+  // only targets that really hang: undefended, or worth more than the attacker (a defended bishop is not a target for a queen)
+  const VV = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+  const real = newly.filter((p) => p.type === "k" || VV[p.type] > VV[m.piece] || !c1.isAttacked(p.square, opp));
   if (mateLine || lure) {}
-  else if (newly.length >= 2 && !m.san.includes("#") && !takesBack) { facts.push(`${m.san} attacks ${newly.length === 2 ? "two" : newly.length} pieces at once: the ${newly.map((p) => `${NAME[p.type]} on ${p.square}`).join(" and the ")} (a double attack).`); concepts.add("double"); if (newly.some((p) => p.type === "q")) concepts.add("queenAway"); }
-  else if (newly.length >= 1 && !m.san.includes("#") && !(newly.length === 1 && newly[0].type === "k")) { if (newly.length >= 2) { facts.push(`${m.san} attacks the ${newly.map((p) => `${NAME[p.type]} on ${p.square}`).join(" and the ")}, but it can be taken, so this is an offer to trade rather than a fork.`); } else { facts.push(`${m.san} attacks the ${NAME[newly[0].type]} on ${newly[0].square}.`); if (newly[0].type === "q") concepts.add("queenAway"); } }
+  else if (real.length >= 2 && !m.san.includes("#") && !takesBack) { facts.push(`${m.san} attacks ${real.length === 2 ? "two" : real.length} pieces at once: the ${real.map((p) => `${NAME[p.type]} on ${p.square}`).join(" and the ")} (a double attack).`); concepts.add("double"); if (real.some((p) => p.type === "q")) concepts.add("queenAway"); }
+  else if (newly.length >= 1 && !m.san.includes("#") && !(newly.length === 1 && newly[0].type === "k")) { if (newly.length >= 2) { if (real.length < 2) { /* the other "target" is defended: no fork to talk about */ } else { const tg = real; const wins = lineGain && lineGain.gain >= 2;
+      facts.push(wins ? `${m.san} attacks the ${tg.map((p) => `${NAME[p.type]} on ${p.square}`).join(" and the ")} at once. It can be taken, but that doesn't help: the line still wins material (a fork that works even as a sacrifice).`
+        : `${m.san} attacks the ${tg.map((p) => `${NAME[p.type]} on ${p.square}`).join(" and the ")}, but it can be taken, so this is an offer to trade rather than a fork.`); } } else { facts.push(`${m.san} attacks the ${NAME[newly[0].type]} on ${newly[0].square}.`); if (newly[0].type === "q") concepts.add("queenAway"); } }
   if (m.piece === "p" && !m.captured && newly.length) concepts.add("space");
   if (m.captured) {
     // does the line really win material? count it after the engine's main line (6 half-moves)
@@ -135,7 +149,11 @@ export async function explainMove(eng, fen, bestUci, userText = "", userLine = "
       const aft = -lineToCp(rr);
       if (bcp - aft < 100 || !rr?.pv[0]) continue;
       // only about moves you wrote, or a capture after the reply you expected that turns the result (win → not a win, or holding → losing)
-      const said = `${userText} ${userLine}`.replace(/[+#?!]/g, "").includes(cap.san.replace(/[+#]/g, ""));
+      // "you wrote it": only when it is the move you wrote right at this point (after this reply), not later in your line
+      const clean = (x) => x.replace(/[+#?!]/g, "");
+      const toks = `${userLine}`.split(/\s+/).map((x) => clean(x.replace(/^\d+\.+/, ""))).filter(Boolean);
+      const at = toks.indexOf(clean(rp.san));
+      const said = at >= 0 ? toks[at + 1] === clean(cap.san) : !userLine && `${userText}`.replace(/[+#?!]/g, "").includes(clean(cap.san));
       const turns = (bcp >= 150 && aft < 50) || (bcp > -50 && aft <= -150);
       if (!said && !(rp.user && turns)) continue;
       if (aft >= 250) continue; // still clearly winning: not a move that "fails"

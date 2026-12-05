@@ -109,6 +109,12 @@ export class Board {
     if (this.sel && this.sel !== sq) {
       const ok = this.chess.moves({ square: this.sel, verbose: true }).some((m) => m.to === sq);
       if (ok) { this._attempt(this.sel, sq); return; }
+      // king, then its own rook: castle on that side (as on lichess / chess.com)
+      const kp = this.chess.get(this.sel);
+      if (kp && kp.type === "k" && p && p.type === "r" && p.color === kp.color && sq[1] === this.sel[1]) {
+        const c = this.chess.moves({ square: this.sel, verbose: true }).find((m) => (m.flags.includes("k") && sq[0] > this.sel[0]) || (m.flags.includes("q") && sq[0] < this.sel[0]));
+        if (c) { this._attempt(this.sel, c.to); return; }
+      }
     }
     if (p && p.color === this.chess.turn()) { this.sel = sq; this.render(); this._startDrag(e, sq, t); }
     else { const from = this.sel, fp = from && this.chess.get(from); this.sel = null; this.render(); if (from && fp && this.onIllegal) this.onIllegal(from, sq, fp); else if (p && this.onIllegal && !from) this.onIllegal(sq, sq, p); }

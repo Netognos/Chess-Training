@@ -81,7 +81,7 @@ export function mountExplorer(el, { getFen, onMove, p, esc, go }) {
     if (tab === "book") {
       const b = await bookInfo(fen); if (my !== token) return;
       body.innerHTML = `${b.name ? `<p class="exname"><b>${esc(b.eco)}</b> ${esc(b.name)}</p>` : ""}
-        ${b.moves.length ? rows(`<tr><th>Move</th><th>Leads to</th><th title="number of named lines that continue with this move">Lines</th></tr>` + b.moves.map((m) => `<tr data-uci="${m.uci}"><td><b>${esc(m.san)}</b></td><td>${m.name ? `${esc(m.eco)} ${esc(m.name)}` : '<span class="muted">…</span>'}</td><td>${m.lines}</td></tr>`).join(""))
+        ${b.moves.length ? rows(`<tr><th>Move</th><th>Leads to</th><th title="number of named opening lines (not games) that continue with this move">Named lines</th></tr>` + b.moves.map((m) => `<tr data-uci="${m.uci}"><td><b>${esc(m.san)}</b></td><td>${m.name ? `${esc(m.eco)} ${esc(m.name)}` : '<span class="muted">…</span>'}</td><td>${m.lines}</td></tr>`).join(""))
         : `<p class="muted">${b.name ? "End of the book: no named continuations." : "Out of book: this position isn't in the opening list."}</p>`}`;
     } else if (tab === "masters" || tab === "lichess") {
       const r = await lichessStats(fen, tab); if (my !== token) return;
