@@ -334,9 +334,9 @@ def book_moves(path: str, b: chess.Board) -> list[tuple[str, int]]:
 
 def explain_move(pool: EnginePool, kb: KnowledgeBase, game_moves: list[chess.Move], ply: int, p: dict,
                  nodes: int = 300_000, opening_book: dict | None = None, polyglot: str | None = None,
-                 deep: bool = False) -> dict:
-    """p = one ply record of cu.gameanalysis.analyse_game."""
-    b = chess.Board()
+                 deep: bool = False, start_fen: str | None = None) -> dict:
+    """p = one ply record of cu.gameanalysis.analyse_game. start_fen: the game starts from this position."""
+    b = chess.Board(start_fen) if start_fen else chess.Board()
     for m in game_moves[:ply]:
         b.push(m)
     mv = game_moves[ply]
