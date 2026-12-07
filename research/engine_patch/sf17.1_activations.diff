@@ -1,0 +1,163 @@
+diff --git a/src/engine.cpp b/src/engine.cpp
+index a4c0bb1..be45114 100644
+--- a/src/engine.cpp
++++ b/src/engine.cpp
+@@ -298,6 +298,14 @@ void Engine::trace_eval() const {
+     sync_cout << "\n" << Eval::trace(p, *networks) << sync_endl;
+ }
+ 
++void Engine::dump_activations() const {
++    StateListPtr st(new std::deque<StateInfo>(1));
++    Position     p;
++    p.set(pos.fen(), options["UCI_Chess960"], &st->back());
++    verify_networks();
++    sync_cout << Eval::activations(p, *networks) << sync_endl;
++}
++
+ const OptionsMap& Engine::get_options() const { return options; }
+ OptionsMap&       Engine::get_options() { return options; }
+ 
+diff --git a/src/engine.h b/src/engine.h
+index d26844f..9550980 100644
+--- a/src/engine.h
++++ b/src/engine.h
+@@ -92,6 +92,7 @@ class Engine {
+     // utility functions
+ 
+     void trace_eval() const;
++    void dump_activations() const;
+ 
+     const OptionsMap& get_options() const;
+     OptionsMap&       get_options();
+diff --git a/src/evaluate.cpp b/src/evaluate.cpp
+index ccb089d..a29867b 100644
+--- a/src/evaluate.cpp
++++ b/src/evaluate.cpp
+@@ -125,4 +125,35 @@ std::string Eval::trace(Position& pos, const Eval::NNUE::Networks& networks) {
+     return ss.str();
+ }
+ 
++// Interpretability patch: dump big-network activations as one JSON line.
++std::string Eval::activations(Position& pos, const Eval::NNUE::Networks& networks) {
++    Eval::NNUE::AccumulatorStack accumulators;
++    auto caches = std::make_unique<Eval::NNUE::AccumulatorCaches>(networks);
++    accumulators.reset(pos, networks, *caches);
++
++    auto& c   = Eval::NNUE::g_actCapture;
++    c.enabled = true;
++    auto [psqt, positional] = networks.big.evaluate(pos, accumulators, &caches->big);
++    c.enabled = false;
++
++    auto vec = [](const std::vector<int>& v) {
++        std::stringstream o;
++        o << '[';
++        for (size_t i = 0; i < v.size(); ++i)
++            o << (i ? "," : "") << v[i];
++        o << ']';
++        return o.str();
++    };
++    std::stringstream ss;
++    ss << "{\"fen\":\"" << pos.fen() << "\",\"stm\":\"" << (pos.side_to_move() == WHITE ? "w" : "b")
++       << "\",\"in_check\":" << (pos.checkers() ? "true" : "false")
++       << ",\"bucket\":" << c.bucket << ",\"psqt\":" << int(psqt)
++       << ",\"positional\":" << int(positional)
++       << ",\"nnue_cp_stm\":" << UCIEngine::to_cp(psqt + positional, pos)
++       << ",\"fc2\":" << c.fc2 << ",\"fwd\":" << c.fwd << ",\"l1\":" << vec(c.l1)
++       << ",\"fc0\":" << vec(c.fc0) << ",\"l2\":" << vec(c.l2) << ",\"fc1\":" << vec(c.fc1)
++       << ",\"ac1\":" << vec(c.ac1) << "}";
++    return ss.str();
++}
++
+ }  // namespace Stockfish
+diff --git a/src/evaluate.h b/src/evaluate.h
+index 07b9140..5d7106e 100644
+--- a/src/evaluate.h
++++ b/src/evaluate.h
+@@ -43,6 +43,7 @@ class AccumulatorStack;
+ }
+ 
+ std::string trace(Position& pos, const Eval::NNUE::Networks& networks);
++std::string activations(Position& pos, const Eval::NNUE::Networks& networks);
+ 
+ int   simple_eval(const Position& pos, Color c);
+ bool  use_smallnet(const Position& pos);
+diff --git a/src/nnue/network.cpp b/src/nnue/network.cpp
+index cba3abc..76cf580 100644
+--- a/src/nnue/network.cpp
++++ b/src/nnue/network.cpp
+@@ -234,6 +234,12 @@ Network<Arch, Transformer>::evaluate(const Position&                         pos
+     const auto psqt =
+       featureTransformer->transform(pos, accumulatorStack, cache, transformedFeatures, bucket);
+     const auto positional = network[bucket].propagate(transformedFeatures);
++    if (g_actCapture.enabled)
++    {
++        g_actCapture.bucket     = bucket;
++        g_actCapture.psqt       = psqt / OutputScale;
++        g_actCapture.positional = positional / OutputScale;
++    }
+     return {static_cast<Value>(psqt / OutputScale), static_cast<Value>(positional / OutputScale)};
+ }
+ 
+diff --git a/src/nnue/nnue_architecture.h b/src/nnue/nnue_architecture.h
+index 0c9f097..149885d 100644
+--- a/src/nnue/nnue_architecture.h
++++ b/src/nnue/nnue_architecture.h
+@@ -23,6 +23,7 @@
+ 
+ #include <cstdint>
+ #include <cstring>
++#include <vector>
+ #include <iosfwd>
+ 
+ #include "features/half_ka_v2_hm.h"
+@@ -49,6 +50,18 @@ constexpr int       L3Small                           = 32;
+ constexpr IndexType PSQTBuckets = 8;
+ constexpr IndexType LayerStacks = 8;
+ 
++// --- Interpretability patch: optional capture of intermediate activations ---
++struct ActCapture {
++    bool             enabled = false;
++    std::vector<int> l1;    // transformed features (stm half, then nstm half), uint8 0..127/255
++    std::vector<int> fc0;   // fc_0 outputs (L2+1) int32, last one = direct forward output
++    std::vector<int> l2;    // concatenated SqrClippedReLU + ClippedReLU (2*L2) uint8
++    std::vector<int> fc1;   // fc_1 outputs (L3) int32
++    std::vector<int> ac1;   // ClippedReLU(fc_1) (L3) uint8
++    int              fc2 = 0, fwd = 0, bucket = -1, psqt = 0, positional = 0;
++};
++inline thread_local ActCapture g_actCapture;
++
+ template<IndexType L1, int L2, int L3>
+ struct NetworkArchitecture {
+     static constexpr IndexType TransformedFeatureDimensions = L1;
+@@ -128,6 +141,18 @@ struct NetworkArchitecture {
+           (buffer.fc_0_out[FC_0_OUTPUTS]) * (600 * OutputScale) / (127 * (1 << WeightScaleBits));
+         std::int32_t outputValue = buffer.fc_2_out[0] + fwdOut;
+ 
++        if (g_actCapture.enabled)
++        {
++            auto& c = g_actCapture;
++            c.l1.assign(transformedFeatures, transformedFeatures + TransformedFeatureDimensions);
++            c.fc0.assign(buffer.fc_0_out, buffer.fc_0_out + FC_0_OUTPUTS + 1);
++            c.l2.assign(buffer.ac_sqr_0_out, buffer.ac_sqr_0_out + FC_0_OUTPUTS * 2);
++            c.fc1.assign(buffer.fc_1_out, buffer.fc_1_out + FC_1_OUTPUTS);
++            c.ac1.assign(buffer.ac_1_out, buffer.ac_1_out + FC_1_OUTPUTS);
++            c.fc2 = buffer.fc_2_out[0];
++            c.fwd = fwdOut;
++        }
++
+         return outputValue;
+     }
+ };
+diff --git a/src/uci.cpp b/src/uci.cpp
+index 500e881..c99b0fe 100644
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -148,6 +148,8 @@ void UCIEngine::loop() {
+             sync_cout << engine.visualize() << sync_endl;
+         else if (token == "eval")
+             engine.trace_eval();
++        else if (token == "acts")
++            engine.dump_activations();
+         else if (token == "compiler")
+             sync_cout << compiler_info() << sync_endl;
+         else if (token == "export_net")
