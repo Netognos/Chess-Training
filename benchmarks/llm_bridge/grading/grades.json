@@ -1,0 +1,178 @@
+{
+ "P1": {
+  "A": {
+   "points_covered": [
+    1,
+    1,
+    1
+   ],
+   "wrong_claims": [
+    "'keeping White only slightly worse': Bd4 is about -1.5, White is clearly worse, not slightly"
+   ],
+   "extra_insight": "Explains why the other retreats (d6, b8) are unsafe; Bxb5 shown as bishop for two pawns",
+   "readability": 5,
+   "overall": 4
+  },
+  "B": {
+   "points_covered": [
+    1,
+    1,
+    0.5
+   ],
+   "wrong_claims": [],
+   "extra_insight": "Bxf6 line (bishop for two pawns) checks out; Bc7 line legal, 44.Rd1 isn't the engine's move but the eval is the same (~-4.3)",
+   "readability": 3,
+   "overall": 4
+  },
+  "prefer": "A",
+  "why": "Both are accurate, but A clearly says Bd4 is the only good square and reads like prose, not engine lines; its one slip is calling -1.5 'slightly worse'."
+ },
+ "P2": {
+  "A": {
+   "points_covered": [
+    1,
+    1,
+    1
+   ],
+   "wrong_claims": [
+    "Qf3 'aiming for Ng6 and Ne5' is unsupported: after Qf3, ...Qh7 and ...Qxh8 is the engine line and the knight is lost (still about +5.4)"
+   ],
+   "extra_insight": "Explains why Nf7 right away fails (Kxf7) and why Qa4 first makes Nf7 possible after Kd7",
+   "readability": 5,
+   "overall": 4
+  },
+  "B": {
+   "points_covered": [
+    1,
+    1,
+    1
+   ],
+   "wrong_claims": [],
+   "extra_insight": "Gives the concrete Qxc6+ threat line (checks out, about +8.8)",
+   "readability": 2,
+   "overall": 3
+  },
+  "prefer": "A",
+  "why": "A explains why the knight can't come out at once and how Qa4 fixes that; B is accurate but reads like a list of engine output."
+ },
+ "P3": {
+  "A": {
+   "points_covered": [
+    1,
+    0,
+    0.5
+   ],
+   "wrong_claims": [
+    "Never names the recommended move (O-O-O), so its 'threat' paragraph has no subject",
+    "Threat line 19.Bg5 ... 21.Rxd8+: Black loses about a knight (Nxd8, then Bxd8), not clearly 'a knight and a pawn'; and Bf4 is the bigger threat (+4.9)"
+   ],
+   "extra_insight": "The a5 and Rf1 lines are correct, including the pin of the e3 bishop by the e8 rook",
+   "readability": 2,
+   "overall": 2
+  },
+  "B": {
+   "points_covered": [
+    1,
+    0.5,
+    1
+   ],
+   "wrong_claims": [
+    "'usually leading to a queen trade after Qe4' is a stretch: the engine's main reply is ...Bc5 with no trade (...Qe4 is second, about equal)",
+    "'Be3 runs into Bc5' is imprecise: the engine answers ...Qe4 first, then ...Bc5"
+   ],
+   "extra_insight": "Covers c3 (...Qg4 queen trade) and Bc3 (...Bb4); the evaluations match the engine",
+   "readability": 4,
+   "overall": 4
+  },
+  "prefer": "B",
+  "why": "B names O-O-O and why castling comes first; A never names the move and misses king safety."
+ },
+ "P4": {
+  "A": {
+   "points_covered": [
+    1,
+    1,
+    1
+   ],
+   "wrong_claims": [
+    "'None of the queen's squares is safe' is misleading: Qf8 is defended by the king and is the engine's choice (it is only safe in the sense of being protected)"
+   ],
+   "extra_insight": "Notes that Qxg1+ just gives up the queen, and that even after the queen trade White is still winning (about +7.4)",
+   "readability": 5,
+   "overall": 4
+  },
+  "B": {
+   "points_covered": [
+    1,
+    0.5,
+    0
+   ],
+   "wrong_claims": [],
+   "extra_insight": "Exact mates after Qg6 and Qxe6, both checked (mate in 3); the 'threat' line (Qxf6, Rg8+, White loses a rook) is correct but of little use",
+   "readability": 3,
+   "overall": 3
+  },
+  "prefer": "A",
+  "why": "A covers all three points, including that Black is lost anyway; B has good concrete mates but never says the position is lost."
+ },
+ "P5": {
+  "A": {
+   "points_covered": [
+    1,
+    1,
+    1
+   ],
+   "wrong_claims": [
+    "'in its line [Ba6+] Black loses a bishop and a pawn' is unsupported: in the engine line (Ba6+ d3 hxg4 ...) no bishop is lost and Ba6+ is still about -2.2"
+   ],
+   "extra_insight": "Explains that doing nothing lets Nf3 take over (null move gives about 0.0)",
+   "readability": 5,
+   "overall": 4
+  },
+  "B": {
+   "points_covered": [
+    0,
+    0,
+    1
+   ],
+   "wrong_claims": [
+    "'This move is about defending, not improving' is wrong: hxg4 is an attacking move worth about -2.7 (Black clearly better)",
+    "Never names the recommended move hxg4"
+   ],
+   "extra_insight": "The Qe7 alternative is clearly worse (about -0.75), correct",
+   "readability": 3,
+   "overall": 2
+  },
+  "prefer": "A",
+  "why": "A explains hxg4, the h-file and the Qxh1 trick; B never names the move and calls it a defensive move."
+ },
+ "P6": {
+  "A": {
+   "points_covered": [
+    1,
+    1,
+    0
+   ],
+   "wrong_claims": [],
+   "extra_insight": "none; it says 'look at the idea they share' but never says what that idea is",
+   "readability": 2,
+   "overall": 2
+  },
+  "B": {
+   "points_covered": [
+    1,
+    0.5,
+    1
+   ],
+   "wrong_claims": [
+    "'without the c5 pawn the best move would change to h3' is false: with c5 removed, Kf6 is still the best move (mate in 28; h3 is mate in 24)",
+    "'Ke7, the pawn goes c7 and promotes with check' is imprecise: c8=Q only gives check if the king has gone to e6"
+   ],
+   "extra_insight": "Rxh1 against the new h-queen, and the king being too slow to catch the c-pawn, are both right",
+   "readability": 4,
+   "overall": 3
+  },
+  "prefer": "B",
+  "why": "B explains the pawn race and why Black's king and h-pawn are too slow; A only lists moves."
+ }
+}

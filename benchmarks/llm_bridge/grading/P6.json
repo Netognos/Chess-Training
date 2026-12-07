@@ -1,0 +1,11 @@
+{
+ "position": "P6",
+ "fen": "3R4/8/8/2P3k1/3p3p/pP1P4/P2K4/8 b - - 0 46",
+ "expected_points": [
+  "Black is lost; every move loses, so the task is to resist as long as possible",
+  "Several king moves are about equally good (no single best move)",
+  "The c-pawn and the h-pawn race: White's rook/king deals with the h-pawn while the c-pawn promotes"
+ ],
+ "note_A": "The engine sees a forced mate against it, so the task is to resist as long as possible: Kf6, h3, Kf4, Kg6, Kf5 are about equally good, so look at the idea they share. Moves that come back in several engine lines: h2, Kg7.",
+ "note_B": "Black is lost whatever happens, and the candidate moves are about equally good, so the plan matters more than the exact move. The engine's first choice Kf6 brings the king toward the white c-pawn while the h-pawn keeps running with h2 and h1=Q. The race does not work, because the new queen on h1 is simply taken by the rook with Rxh1. The king is also too slow to catch the c-pawn: after Kf6 c6 Ke7 the pawn goes c7 and promotes with check. The pawn on c5 is part of the reason Kf6 is chosen, since without it the best move would change to h3."
+}

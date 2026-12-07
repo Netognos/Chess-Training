@@ -1,0 +1,233 @@
+{
+ "fen": "3R4/8/8/2P3k1/3p3p/pP1P4/P2K4/8 b - - 0 46",
+ "facts": [
+  {
+   "id": "F1",
+   "tool": "overview",
+   "args": {},
+   "text": "Black to move gets mated by force. Engine candidates in order: Kf6, h3, Kg6, Kg4, Kf5.",
+   "lines": [],
+   "squares": [
+    "f5",
+    "f6",
+    "g4",
+    "g5",
+    "g6",
+    "h3",
+    "h4"
+   ],
+   "moves": [
+    "Kf5",
+    "Kf6",
+    "Kg4",
+    "Kg6",
+    "h3"
+   ],
+   "tags": [
+    "standing",
+    "candidates"
+   ]
+  },
+  {
+   "id": "F2",
+   "tool": "overview",
+   "args": {},
+   "text": "Kf6, h3, Kg6, Kg4, Kf5 are about equally good, so the plan matters more than the exact move.",
+   "lines": [],
+   "squares": [],
+   "moves": [
+    "Kf5",
+    "Kf6",
+    "Kg4",
+    "Kg6",
+    "h3"
+   ],
+   "tags": [
+    "equal-moves"
+   ]
+  },
+  {
+   "id": "F3",
+   "tool": "overview",
+   "args": {},
+   "text": "Moves that come back in several engine lines: h2, h1=Q.",
+   "lines": [],
+   "squares": [],
+   "moves": [
+    "h1=Q",
+    "h2"
+   ],
+   "tags": [
+    "recurring"
+   ]
+  },
+  {
+   "id": "F4",
+   "tool": "overview",
+   "args": {},
+   "text": "Engine main line: 46... Kf6 47. c6 h3 48. c7 h2 49. Rh8 h1=Q 50. Rxh1.",
+   "lines": [
+    "46... Kf6 47. c6 h3 48. c7 h2 49. Rh8 h1=Q 50. Rxh1"
+   ],
+   "squares": [
+    "c5",
+    "c6",
+    "c7",
+    "d8",
+    "f6",
+    "g5",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h8"
+   ],
+   "moves": [
+    "Kf6",
+    "Rh8",
+    "Rxh1",
+    "c6",
+    "c7",
+    "h1=Q",
+    "h2",
+    "h3"
+   ],
+   "tags": [
+    "line"
+   ]
+  },
+  {
+   "id": "F5",
+   "tool": "pass_turn",
+   "args": {},
+   "text": "If Black passed, nothing serious would happen (the opponent's best: 47. c6 h3 48. Rh8 h2 49. Rxh2 Kf6). There is no threat to meet.",
+   "lines": [
+    "47. c6 h3 48. Rh8 h2 49. Rxh2 Kf6"
+   ],
+   "squares": [
+    "c5",
+    "c6",
+    "d8",
+    "f6",
+    "g5",
+    "h2",
+    "h3",
+    "h4",
+    "h8"
+   ],
+   "moves": [
+    "Kf6",
+    "Rh8",
+    "Rxh2",
+    "c6",
+    "h2",
+    "h3"
+   ],
+   "tags": [
+    "no-threat"
+   ]
+  },
+  {
+   "id": "F6",
+   "tool": "try_move",
+   "args": {
+    "move": "h3"
+   },
+   "text": "After h3, Black gets mated by force. Engine line: 46... h3 47. c6 Kf6 48. Rh8 h2 49. c7 h1=Q 50. Rxh1 Ke7. That is about as good as Kf5. By the end of the line Black loses a pawn. Motif for Black: promotion tactic (the pawn promotes on h1).",
+   "lines": [
+    "46... h3 47. c6 Kf6 48. Rh8 h2 49. c7 h1=Q 50. Rxh1 Ke7"
+   ],
+   "squares": [
+    "c5",
+    "c6",
+    "c7",
+    "d8",
+    "e7",
+    "f6",
+    "g5",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h8"
+   ],
+   "moves": [
+    "Ke7",
+    "Kf5",
+    "Kf6",
+    "Rh8",
+    "Rxh1",
+    "c6",
+    "c7",
+    "h1=Q",
+    "h2",
+    "h3"
+   ],
+   "tags": [
+    "equal",
+    "promotion-tactic"
+   ]
+  },
+  {
+   "id": "F7",
+   "tool": "remove_piece",
+   "args": {
+    "square": "c5"
+   },
+   "text": "The pawn on c5 matters a little. Without it the best move would change from Kf6 to h3.",
+   "lines": [],
+   "squares": [
+    "c5"
+   ],
+   "moves": [
+    "Kf6",
+    "h3"
+   ],
+   "tags": [
+    "importance"
+   ]
+  },
+  {
+   "id": "F8",
+   "tool": "after_moves",
+   "args": {
+    "moves": [
+     "Kf6",
+     "c6",
+     "Ke7"
+    ]
+   },
+   "text": "After 46... Kf6 47. c6 Ke7, White to move has a forced mate; engine line: 48. c7 Ke6 49. c8=Q+ Ke7 50. Re8+ Kf6.",
+   "lines": [
+    "46... Kf6 47. c6 Ke7",
+    "48. c7 Ke6 49. c8=Q+ Ke7 50. Re8+ Kf6"
+   ],
+   "squares": [
+    "c5",
+    "c6",
+    "c7",
+    "c8",
+    "d8",
+    "e6",
+    "e7",
+    "e8",
+    "f6",
+    "g5"
+   ],
+   "moves": [
+    "Ke6",
+    "Ke7",
+    "Kf6",
+    "Re8+",
+    "c6",
+    "c7",
+    "c8=Q+"
+   ],
+   "tags": [
+    "hypothesis"
+   ]
+  }
+ ],
+ "asked": 5,
+ "budget": 8
+}

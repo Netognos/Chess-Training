@@ -1,0 +1,11 @@
+{
+ "position": "P1",
+ "fen": "6r1/4bk2/r3ppp1/1p2B2p/1P3P1P/p1PB2P1/P4K2/4R3 w - - 2 42",
+ "expected_points": [
+  "The bishop on e5 is attacked by the pawn on f6 and must be dealt with",
+  "The natural alternative Bc7 fails to ...Rc6, a double attack on the c3 pawn and the c7 bishop",
+  "Bd4 is effectively the only good move"
+ ],
+ "note_A": "The bishop on e5 is attacked by the pawn on f6, and if White ignores it Black plays fxe5 and White gives a bishop for a pawn. Of the bishop's retreats only c7 and d4 are safe squares. Bd4 is clearly the best move, keeping White only slightly worse. The other safe square fails because the reply Rc6 attacks the pawn on c3 and the bishop on c7 at once, and White loses a pawn. Grabbing with Bxb5 is also clearly worse, since White ends up giving a bishop for two pawns.",
+ "note_B": "The first thing to see: the bishop on e5 is attacked by the pawn on f6. If White did nothing, 42... fxe5 43. fxe5 would follow, and White would give a bishop for a pawn. Bd4 deals with that. Why not Bc7? The answer ...Rc6 attacks the pawn on c3 and the bishop on c7 at once, and after the line White loses a pawn (42. Bc7 Rc6 43. Ba5 Rxc3 44. Rd1 Rgc8). Why not Bxf6? After 42. Bxf6 Bxf6 43. Bxb5 Rd6 44. c4 Rb8, White gives a bishop for 2 pawns."
+}

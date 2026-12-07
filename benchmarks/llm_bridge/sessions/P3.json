@@ -1,0 +1,318 @@
+{
+ "fen": "2kr1b1r/1p3pp1/p1n5/5p1p/P1Nq4/6P1/1PPBQ2P/R3K2R w KQ - 0 18",
+ "facts": [
+  {
+   "id": "F1",
+   "tool": "overview",
+   "args": {},
+   "text": "White to move is about equal. Engine candidates in order: O-O-O, c3, a5, Rf1, Be3.",
+   "lines": [],
+   "squares": [
+    "a4",
+    "a5",
+    "c1",
+    "c2",
+    "c3",
+    "d2",
+    "e1",
+    "e3",
+    "f1",
+    "h1"
+   ],
+   "moves": [
+    "Be3",
+    "O-O-O",
+    "Rf1",
+    "a5",
+    "c3"
+   ],
+   "tags": [
+    "standing",
+    "candidates"
+   ]
+  },
+  {
+   "id": "F2",
+   "tool": "overview",
+   "args": {},
+   "text": "Engine main line: 18. O-O-O Qe4 19. Qxe4 fxe4 20. Be3 Be7 21. Nb6+ Kc7.",
+   "lines": [
+    "18. O-O-O Qe4 19. Qxe4 fxe4 20. Be3 Be7 21. Nb6+ Kc7"
+   ],
+   "squares": [
+    "b6",
+    "c1",
+    "c4",
+    "c7",
+    "c8",
+    "d2",
+    "d4",
+    "e1",
+    "e2",
+    "e3",
+    "e4",
+    "e7",
+    "f5",
+    "f8"
+   ],
+   "moves": [
+    "Be3",
+    "Be7",
+    "Kc7",
+    "Nb6+",
+    "O-O-O",
+    "Qe4",
+    "Qxe4",
+    "fxe4"
+   ],
+   "tags": [
+    "line"
+   ]
+  },
+  {
+   "id": "F3",
+   "tool": "pass_turn",
+   "args": {},
+   "text": "No direct threat, but if White passed, 18... Bc5 19. O-O-O Rhe8 20. Qf1 Qe4 21. Re1 would follow and White's position would get clearly worse: the opponent has the initiative.",
+   "lines": [
+    "18... Bc5 19. O-O-O Rhe8 20. Qf1 Qe4 21. Re1"
+   ],
+   "squares": [
+    "c1",
+    "c5",
+    "d1",
+    "d4",
+    "e1",
+    "e2",
+    "e4",
+    "e8",
+    "f1",
+    "f8",
+    "h8"
+   ],
+   "moves": [
+    "Bc5",
+    "O-O-O",
+    "Qe4",
+    "Qf1",
+    "Re1",
+    "Rhe8"
+   ],
+   "tags": [
+    "pressure"
+   ]
+  },
+  {
+   "id": "F4",
+   "tool": "try_move",
+   "args": {
+    "move": "O-O-O"
+   },
+   "text": "After O-O-O, White is about equal. Engine line: 18. O-O-O Qe4 19. Qxe4 fxe4 20. Nb6+ Kc7. O-O-O is the engine's first choice.",
+   "lines": [
+    "18. O-O-O Qe4 19. Qxe4 fxe4 20. Nb6+ Kc7"
+   ],
+   "squares": [
+    "b6",
+    "c1",
+    "c4",
+    "c7",
+    "c8",
+    "d4",
+    "e1",
+    "e2",
+    "e4",
+    "f5"
+   ],
+   "moves": [
+    "Kc7",
+    "Nb6+",
+    "O-O-O",
+    "Qe4",
+    "Qxe4",
+    "fxe4"
+   ],
+   "tags": [
+    "best"
+   ]
+  },
+  {
+   "id": "F5",
+   "tool": "try_move",
+   "args": {
+    "move": "O-O-O"
+   },
+   "text": "After O-O-O, White is about equal. Engine line: 18. O-O-O Qe4 19. Qxe4 fxe4 20. Nb6+ Kc7. O-O-O is the engine's first choice.",
+   "lines": [
+    "18. O-O-O Qe4 19. Qxe4 fxe4 20. Nb6+ Kc7"
+   ],
+   "squares": [
+    "b6",
+    "c1",
+    "c4",
+    "c7",
+    "c8",
+    "d4",
+    "e1",
+    "e2",
+    "e4",
+    "f5"
+   ],
+   "moves": [
+    "Kc7",
+    "Nb6+",
+    "O-O-O",
+    "Qe4",
+    "Qxe4",
+    "fxe4"
+   ],
+   "tags": [
+    "best"
+   ]
+  },
+  {
+   "id": "F6",
+   "tool": "try_move",
+   "args": {
+    "move": "c3"
+   },
+   "text": "After c3, White is slightly worse. Engine line: 18. c3 Qg4 19. Qxg4 hxg4 20. Bf4. That is a bit worse than O-O-O.",
+   "lines": [
+    "18. c3 Qg4 19. Qxg4 hxg4 20. Bf4"
+   ],
+   "squares": [
+    "c2",
+    "c3",
+    "d2",
+    "d4",
+    "e2",
+    "f4",
+    "g4",
+    "h5"
+   ],
+   "moves": [
+    "Bf4",
+    "O-O-O",
+    "Qg4",
+    "Qxg4",
+    "c3",
+    "hxg4"
+   ],
+   "tags": [
+    "slightly-worse"
+   ]
+  },
+  {
+   "id": "F7",
+   "tool": "try_move",
+   "args": {
+    "move": "Be3"
+   },
+   "text": "After Be3, White is clearly worse. Engine line: 18. Be3 Qe4 19. O-O Bc5 20. Qf3 Bxe3+ 21. Nxe3 Qxf3 22. Rxf3 g6. That is clearly worse than O-O-O.",
+   "lines": [
+    "18. Be3 Qe4 19. O-O Bc5 20. Qf3 Bxe3+ 21. Nxe3 Qxf3 22. Rxf3 g6"
+   ],
+   "squares": [
+    "c4",
+    "c5",
+    "d2",
+    "d4",
+    "e1",
+    "e2",
+    "e3",
+    "e4",
+    "f1",
+    "f3",
+    "f8",
+    "g1",
+    "g6",
+    "g7"
+   ],
+   "moves": [
+    "Bc5",
+    "Be3",
+    "Bxe3+",
+    "Nxe3",
+    "O-O",
+    "O-O-O",
+    "Qe4",
+    "Qf3",
+    "Qxf3",
+    "Rxf3",
+    "g6"
+   ],
+   "tags": [
+    "worse"
+   ]
+  },
+  {
+   "id": "F8",
+   "tool": "try_move",
+   "args": {
+    "move": "Bc3"
+   },
+   "text": "After Bc3, White is clearly worse. Engine line: 18. Bc3 Bb4 19. Bxb4 Nxb4 20. Rd1 Qc5 21. Rxd8+ Rxd8 22. Kf1. That is clearly worse than O-O-O. Motif for White: skewer (the queen on d4 must move and the rook on d8 behind it falls).",
+   "lines": [
+    "18. Bc3 Bb4 19. Bxb4 Nxb4 20. Rd1 Qc5 21. Rxd8+ Rxd8 22. Kf1"
+   ],
+   "squares": [
+    "a1",
+    "b4",
+    "c3",
+    "c5",
+    "c6",
+    "d1",
+    "d2",
+    "d4",
+    "d8",
+    "e1",
+    "f1",
+    "f8",
+    "h8"
+   ],
+   "moves": [
+    "Bb4",
+    "Bc3",
+    "Bxb4",
+    "Kf1",
+    "Nxb4",
+    "O-O-O",
+    "Qc5",
+    "Rd1",
+    "Rxd8",
+    "Rxd8+"
+   ],
+   "tags": [
+    "worse",
+    "skewer"
+   ]
+  },
+  {
+   "id": "F9",
+   "tool": "try_move",
+   "args": {
+    "move": "Rf1"
+   },
+   "text": "After Rf1, White is clearly worse. Engine line: 18. Rf1 Bc5. That is clearly worse than O-O-O.",
+   "lines": [
+    "18. Rf1 Bc5"
+   ],
+   "squares": [
+    "c5",
+    "f1",
+    "f8",
+    "h1"
+   ],
+   "moves": [
+    "Bc5",
+    "O-O-O",
+    "Rf1"
+   ],
+   "tags": [
+    "worse"
+   ]
+  }
+ ],
+ "asked": 7,
+ "budget": 8
+}

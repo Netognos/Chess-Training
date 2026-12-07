@@ -1,0 +1,271 @@
+{
+ "P1": {
+  "best_move": "Bd4",
+  "questions": [
+   {
+    "tool": "overview",
+    "args": []
+   },
+   {
+    "tool": "pass_turn",
+    "args": []
+   },
+   {
+    "tool": "piece_squares",
+    "args": [
+     "e5"
+    ]
+   },
+   {
+    "tool": "compare",
+    "args": [
+     "Bd4",
+     "Bxb5"
+    ]
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "Bc7"
+    ]
+   }
+  ],
+  "checker_pass_first": true,
+  "checker_pass_after_rewrite": null,
+  "final_note": "The bishop on e5 is attacked by the pawn on f6, and if White ignores it Black plays fxe5 and White gives a bishop for a pawn [F4]. Of the bishop's retreats only c7 and d4 are safe squares [F5]. Bd4 is clearly the best move, keeping White only slightly worse [F2, F6]. The other safe square fails because the reply Rc6 attacks the pawn on c3 and the bishop on c7 at once, and White loses a pawn [F8]. Grabbing with Bxb5 is also clearly worse, since White ends up giving a bishop for two pawns [F7]."
+ },
+ "P2": {
+  "best_move": "Qa4",
+  "questions": [
+   {
+    "tool": "overview",
+    "args": []
+   },
+   {
+    "tool": "pass_turn",
+    "args": []
+   },
+   {
+    "tool": "piece_squares",
+    "args": [
+     "h8"
+    ]
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "Nf7"
+    ]
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "Qf3"
+    ]
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "Qa4"
+    ]
+   },
+   {
+    "tool": "after_moves",
+    "args": [
+     "Qa4",
+     "Kd7",
+     "Nf7"
+    ]
+   }
+  ],
+  "checker_pass_first": true,
+  "checker_pass_after_rewrite": null,
+  "final_note": "White is winning and Black has no threat to meet, so the question is how to improve [F1, F6]. Several moves are about equally good, so the plan matters more than the exact move, and the key unit is the knight on h8, which is boxed in and comes out with Nf7 in the engine lines [F2, F3]. It has no safe square right now, so the natural rescue Nf7 at once lets Black take it with Kxf7 and White loses a knight [F7, F8]. Qa4 first pins the knight on c6 to the king on e8, and after Kd7 the knight can come out with Nf7 and Black is losing [F10, F11]. The quieter Qf3, aiming for Ng6 and Ne5, is about as good and follows the same idea of freeing the knight [F9]."
+ },
+ "P3": {
+  "best_move": "O-O-O",
+  "questions": [
+   {
+    "tool": "overview",
+    "args": []
+   },
+   {
+    "tool": "pass_turn",
+    "args": []
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "O-O-O"
+    ]
+   },
+   {
+    "tool": "compare",
+    "args": [
+     "O-O-O",
+     "c3"
+    ]
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "Be3"
+    ]
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "O-O (illegal, not counted)"
+    ]
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "Bc3"
+    ]
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "Rf1"
+    ]
+   }
+  ],
+  "checker_pass_first": true,
+  "checker_pass_after_rewrite": null,
+  "final_note": "There is no direct threat, but if White does nothing Black follows up with Bc5 and the rooks, taking the initiative and leaving White clearly worse [F3]. O-O-O is the engine's first choice and keeps the game about equal, usually leading to a queen trade after Qe4 [F1, F4]. Chasing the queen with c3 is a bit worse, as Black simply trades queens with Qg4 [F6]. Hitting the queen with the bishop is no better: Be3 runs into Bc5 and Black takes over, and Bc3 is met by Bb4 and White ends up clearly worse [F7, F8]. Even the quiet Rf1 allows Bc5 and is clearly worse, so getting the king castled comes first [F9]."
+ },
+ "P4": {
+  "best_move": "Qf8",
+  "questions": [
+   {
+    "tool": "overview",
+    "args": []
+   },
+   {
+    "tool": "pass_turn",
+    "args": []
+   },
+   {
+    "tool": "piece_squares",
+    "args": [
+     "g8"
+    ]
+   },
+   {
+    "tool": "compare",
+    "args": [
+     "Qf8",
+     "Qxg1+"
+    ]
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "Qxe6"
+    ]
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "Qg6"
+    ]
+   },
+   {
+    "tool": "after_moves",
+    "args": [
+     "Qf8",
+     "Qxf8+",
+     "Kxf8"
+    ]
+   }
+  ],
+  "checker_pass_first": true,
+  "checker_pass_after_rewrite": null,
+  "final_note": "The queen on g8 is attacked by the rook on g1, and if Black ignores it White plays Rxg8 with mate [F3]. None of the queen's squares is safe, and Black is losing whatever happens [F1, F4]. The engine's first choice Qf8 meets the threat by offering a queen trade, though after Qxf8+ Kxf8 White is still winning [F5, F9]. Taking with Qxg1+ simply gives a queen for a rook [F6]. The tempting Qxe6 and Qg6 are worse in practice, because both get Black mated by force [F7, F8]."
+ },
+ "P5": {
+  "best_move": "hxg4",
+  "questions": [
+   {
+    "tool": "overview",
+    "args": []
+   },
+   {
+    "tool": "pass_turn",
+    "args": []
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "hxg4"
+    ]
+   },
+   {
+    "tool": "compare",
+    "args": [
+     "hxg4",
+     "Ba6+"
+    ]
+   },
+   {
+    "tool": "piece_squares",
+    "args": [
+     "h4"
+    ]
+   },
+   {
+    "tool": "after_moves",
+    "args": [
+     "hxg4",
+     "hxg4"
+    ]
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "d5"
+    ]
+   }
+  ],
+  "checker_pass_first": true,
+  "checker_pass_after_rewrite": null,
+  "final_note": "Black must act now, because if Black does nothing White plays Nf3 and takes over the initiative [F3]. The engine's first choice is hxg4, which keeps Black clearly better and opens the h-file [F1, F4]. White cannot recapture, since after hxg4 the queen takes on h1 with Qxh1 and Black is winning [F8]. The natural central break d5 is clearly worse, because the reply Nf3 attacks the queen on h4 and the pawn on e5 at once [F9]. The check Ba6+ is a bit worse than hxg4, and in its line Black loses a bishop and a pawn [F6]."
+ },
+ "P6": {
+  "best_move": "Kf6",
+  "questions": [
+   {
+    "tool": "overview",
+    "args": []
+   },
+   {
+    "tool": "pass_turn",
+    "args": []
+   },
+   {
+    "tool": "try_move",
+    "args": [
+     "h3"
+    ]
+   },
+   {
+    "tool": "remove_piece",
+    "args": [
+     "c5"
+    ]
+   },
+   {
+    "tool": "after_moves",
+    "args": [
+     "Kf6",
+     "c6",
+     "Ke7"
+    ]
+   }
+  ],
+  "checker_pass_first": true,
+  "checker_pass_after_rewrite": null,
+  "final_note": "Black is lost whatever happens, and the candidate moves are about equally good, so the plan matters more than the exact move [F1, F2]. The engine's first choice Kf6 brings the king toward the white c-pawn while the h-pawn keeps running with h2 and h1=Q [F3, F4]. The race does not work, because the new queen on h1 is simply taken by the rook with Rxh1 [F4, F6]. The king is also too slow to catch the c-pawn: after Kf6 c6 Ke7 the pawn goes c7 and promotes with check [F8]. The pawn on c5 is part of the reason Kf6 is chosen, since without it the best move would change to h3 [F7]."
+ }
+}

@@ -1,0 +1,218 @@
+{
+ "test2": {
+  "overall": {
+   "n": 300,
+   "random_piece": 0.174,
+   "cues_piece_top1": 0.597,
+   "cues_piece_top3": 0.913,
+   "cues_exact_move": 0.397,
+   "learned_piece_top1": 0.537,
+   "learned_piece_top3": 0.897,
+   "both_piece_top1": 0.59,
+   "both_piece_top3": 0.933,
+   "understood_known_line": 0.727,
+   "n_with_motif": 216
+  },
+  "non_mate": {
+   "n": 210,
+   "random_piece": 0.18,
+   "cues_piece_top1": 0.51,
+   "cues_piece_top3": 0.876,
+   "cues_exact_move": 0.286,
+   "learned_piece_top1": 0.476,
+   "learned_piece_top3": 0.867,
+   "both_piece_top1": 0.5,
+   "both_piece_top3": 0.914,
+   "understood_known_line": 0.532,
+   "n_with_motif": 126
+  },
+  "by_band": {
+   "400-800": {
+    "n": 50,
+    "random_piece": 0.167,
+    "cues_piece_top1": 0.9,
+    "cues_piece_top3": 0.98,
+    "cues_exact_move": 0.78,
+    "learned_piece_top1": 0.74,
+    "learned_piece_top3": 1.0,
+    "both_piece_top1": 0.94,
+    "both_piece_top3": 1.0,
+    "understood_known_line": 0.979,
+    "n_with_motif": 48
+   },
+   "800-1200": {
+    "n": 50,
+    "random_piece": 0.15,
+    "cues_piece_top1": 0.68,
+    "cues_piece_top3": 1.0,
+    "cues_exact_move": 0.54,
+    "learned_piece_top1": 0.56,
+    "learned_piece_top3": 0.92,
+    "both_piece_top1": 0.64,
+    "both_piece_top3": 0.98,
+    "understood_known_line": 0.952,
+    "n_with_motif": 42
+   },
+   "1200-1600": {
+    "n": 50,
+    "random_piece": 0.166,
+    "cues_piece_top1": 0.52,
+    "cues_piece_top3": 0.94,
+    "cues_exact_move": 0.36,
+    "learned_piece_top1": 0.5,
+    "learned_piece_top3": 0.86,
+    "both_piece_top1": 0.5,
+    "both_piece_top3": 0.9,
+    "understood_known_line": 0.886,
+    "n_with_motif": 35
+   },
+   "1600-2000": {
+    "n": 50,
+    "random_piece": 0.174,
+    "cues_piece_top1": 0.56,
+    "cues_piece_top3": 0.88,
+    "cues_exact_move": 0.26,
+    "learned_piece_top1": 0.52,
+    "learned_piece_top3": 0.88,
+    "both_piece_top1": 0.56,
+    "both_piece_top3": 0.96,
+    "understood_known_line": 0.531,
+    "n_with_motif": 32
+   },
+   "2000-2400": {
+    "n": 50,
+    "random_piece": 0.185,
+    "cues_piece_top1": 0.5,
+    "cues_piece_top3": 0.86,
+    "cues_exact_move": 0.24,
+    "learned_piece_top1": 0.44,
+    "learned_piece_top3": 0.88,
+    "both_piece_top1": 0.5,
+    "both_piece_top3": 0.88,
+    "understood_known_line": 0.56,
+    "n_with_motif": 25
+   },
+   "2400-3200": {
+    "n": 50,
+    "random_piece": 0.202,
+    "cues_piece_top1": 0.42,
+    "cues_piece_top3": 0.82,
+    "cues_exact_move": 0.2,
+    "learned_piece_top1": 0.46,
+    "learned_piece_top3": 0.84,
+    "both_piece_top1": 0.4,
+    "both_piece_top3": 0.88,
+    "understood_known_line": 0.235,
+    "n_with_motif": 34
+   }
+  }
+ },
+ "test": {
+  "overall": {
+   "n": 300,
+   "random_piece": 0.186,
+   "cues_piece_top1": 0.673,
+   "cues_piece_top3": 0.927,
+   "cues_exact_move": 0.477,
+   "learned_piece_top1": 0.503,
+   "learned_piece_top3": 0.86,
+   "both_piece_top1": 0.597,
+   "both_piece_top3": 0.93,
+   "understood_known_line": 0.756,
+   "n_with_motif": 213
+  },
+  "non_mate": {
+   "n": 225,
+   "random_piece": 0.191,
+   "cues_piece_top1": 0.6,
+   "cues_piece_top3": 0.902,
+   "cues_exact_move": 0.373,
+   "learned_piece_top1": 0.462,
+   "learned_piece_top3": 0.822,
+   "both_piece_top1": 0.52,
+   "both_piece_top3": 0.907,
+   "understood_known_line": 0.623,
+   "n_with_motif": 138
+  },
+  "by_band": {
+   "400-800": {
+    "n": 50,
+    "random_piece": 0.178,
+    "cues_piece_top1": 0.92,
+    "cues_piece_top3": 1.0,
+    "cues_exact_move": 0.88,
+    "learned_piece_top1": 0.68,
+    "learned_piece_top3": 0.98,
+    "both_piece_top1": 0.84,
+    "both_piece_top3": 1.0,
+    "understood_known_line": 0.957,
+    "n_with_motif": 47
+   },
+   "800-1200": {
+    "n": 50,
+    "random_piece": 0.168,
+    "cues_piece_top1": 0.82,
+    "cues_piece_top3": 1.0,
+    "cues_exact_move": 0.6,
+    "learned_piece_top1": 0.62,
+    "learned_piece_top3": 1.0,
+    "both_piece_top1": 0.76,
+    "both_piece_top3": 1.0,
+    "understood_known_line": 0.951,
+    "n_with_motif": 41
+   },
+   "1200-1600": {
+    "n": 50,
+    "random_piece": 0.179,
+    "cues_piece_top1": 0.74,
+    "cues_piece_top3": 0.98,
+    "cues_exact_move": 0.58,
+    "learned_piece_top1": 0.46,
+    "learned_piece_top3": 0.86,
+    "both_piece_top1": 0.62,
+    "both_piece_top3": 0.94,
+    "understood_known_line": 0.865,
+    "n_with_motif": 37
+   },
+   "1600-2000": {
+    "n": 50,
+    "random_piece": 0.189,
+    "cues_piece_top1": 0.56,
+    "cues_piece_top3": 0.84,
+    "cues_exact_move": 0.3,
+    "learned_piece_top1": 0.46,
+    "learned_piece_top3": 0.78,
+    "both_piece_top1": 0.5,
+    "both_piece_top3": 0.88,
+    "understood_known_line": 0.6,
+    "n_with_motif": 20
+   },
+   "2000-2400": {
+    "n": 50,
+    "random_piece": 0.199,
+    "cues_piece_top1": 0.5,
+    "cues_piece_top3": 0.9,
+    "cues_exact_move": 0.24,
+    "learned_piece_top1": 0.32,
+    "learned_piece_top3": 0.76,
+    "both_piece_top1": 0.38,
+    "both_piece_top3": 0.92,
+    "understood_known_line": 0.594,
+    "n_with_motif": 32
+   },
+   "2400-3200": {
+    "n": 50,
+    "random_piece": 0.202,
+    "cues_piece_top1": 0.5,
+    "cues_piece_top3": 0.84,
+    "cues_exact_move": 0.26,
+    "learned_piece_top1": 0.48,
+    "learned_piece_top3": 0.78,
+    "both_piece_top1": 0.48,
+    "both_piece_top3": 0.84,
+    "understood_known_line": 0.389,
+    "n_with_motif": 36
+   }
+  }
+ }
+}

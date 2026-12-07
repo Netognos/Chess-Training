@@ -1,0 +1,318 @@
+{
+ "fen": "rnb1kb1r/p2p1pp1/1pp5/4pP1p/4P1Pq/7P/PPPP2Q1/RNB2KNR b kq - 0 10",
+ "facts": [
+  {
+   "id": "F1",
+   "tool": "overview",
+   "args": {},
+   "text": "Black to move is clearly better. Engine candidates in order: hxg4, Ba6+, d5, Bb7, Qe7.",
+   "lines": [],
+   "squares": [
+    "a6",
+    "b7",
+    "c8",
+    "d5",
+    "d7",
+    "e7",
+    "g4",
+    "h4",
+    "h5"
+   ],
+   "moves": [
+    "Ba6+",
+    "Bb7",
+    "Qe7",
+    "d5",
+    "hxg4"
+   ],
+   "tags": [
+    "standing",
+    "candidates"
+   ]
+  },
+  {
+   "id": "F2",
+   "tool": "overview",
+   "args": {},
+   "text": "Engine main line: 10... hxg4 11. d3 d5 12. Nc3 dxe4 13. Qxe4 f6 14. Nge2.",
+   "lines": [
+    "10... hxg4 11. d3 d5 12. Nc3 dxe4 13. Qxe4 f6 14. Nge2"
+   ],
+   "squares": [
+    "b1",
+    "c3",
+    "d2",
+    "d3",
+    "d5",
+    "d7",
+    "e2",
+    "e4",
+    "f6",
+    "f7",
+    "g1",
+    "g2",
+    "g4",
+    "h5"
+   ],
+   "moves": [
+    "Nc3",
+    "Nge2",
+    "Qxe4",
+    "d3",
+    "d5",
+    "dxe4",
+    "f6",
+    "hxg4"
+   ],
+   "tags": [
+    "line"
+   ]
+  },
+  {
+   "id": "F3",
+   "tool": "pass_turn",
+   "args": {},
+   "text": "No direct threat, but if Black passed, 11. Nf3 Qe7 would follow and Black's position would get clearly worse: the opponent has the initiative.",
+   "lines": [
+    "11. Nf3 Qe7"
+   ],
+   "squares": [
+    "e7",
+    "f3",
+    "g1",
+    "h4"
+   ],
+   "moves": [
+    "Nf3",
+    "Qe7"
+   ],
+   "tags": [
+    "pressure"
+   ]
+  },
+  {
+   "id": "F4",
+   "tool": "try_move",
+   "args": {
+    "move": "hxg4"
+   },
+   "text": "After hxg4, Black is clearly better. Engine line: 10... hxg4 11. Nc3 d5 12. Nce2 dxe4 13. Ng3 Ba6+ 14. Ke1. hxg4 is the engine's first choice. By the end of the line White loses 2 pawns.",
+   "lines": [
+    "10... hxg4 11. Nc3 d5 12. Nce2 dxe4 13. Ng3 Ba6+ 14. Ke1"
+   ],
+   "squares": [
+    "a6",
+    "b1",
+    "c3",
+    "c8",
+    "d5",
+    "d7",
+    "e1",
+    "e2",
+    "e4",
+    "f1",
+    "g3",
+    "g4",
+    "h5"
+   ],
+   "moves": [
+    "Ba6+",
+    "Ke1",
+    "Nc3",
+    "Nce2",
+    "Ng3",
+    "d5",
+    "dxe4",
+    "hxg4"
+   ],
+   "tags": [
+    "best"
+   ]
+  },
+  {
+   "id": "F5",
+   "tool": "try_move",
+   "args": {
+    "move": "hxg4"
+   },
+   "text": "After hxg4, Black is clearly better. Engine line: 10... hxg4 11. Nc3 d5 12. Nce2 dxe4 13. Ng3 Ba6+ 14. Ke1. hxg4 is the engine's first choice. By the end of the line White loses 2 pawns.",
+   "lines": [
+    "10... hxg4 11. Nc3 d5 12. Nce2 dxe4 13. Ng3 Ba6+ 14. Ke1"
+   ],
+   "squares": [
+    "a6",
+    "b1",
+    "c3",
+    "c8",
+    "d5",
+    "d7",
+    "e1",
+    "e2",
+    "e4",
+    "f1",
+    "g3",
+    "g4",
+    "h5"
+   ],
+   "moves": [
+    "Ba6+",
+    "Ke1",
+    "Nc3",
+    "Nce2",
+    "Ng3",
+    "d5",
+    "dxe4",
+    "hxg4"
+   ],
+   "tags": [
+    "best"
+   ]
+  },
+  {
+   "id": "F6",
+   "tool": "try_move",
+   "args": {
+    "move": "Ba6+"
+   },
+   "text": "After Ba6+, Black is clearly better. Engine line: 10... Ba6+ 11. d3 hxg4 12. Nc3 d5 13. Be3 Nd7 14. exd5 cxd5 15. Qxd5 O-O-O 16. Qxf7 Bc5 17. Bxc5. That is a bit worse than hxg4. By the end of the line Black loses a bishop and a pawn.",
+   "lines": [
+    "10... Ba6+ 11. d3 hxg4 12. Nc3 d5 13. Be3 Nd7 14. exd5 cxd5 15. Qxd5 O-O-O 16. Qxf7 Bc5 17. Bxc5"
+   ],
+   "squares": [
+    "a6",
+    "b1",
+    "b8",
+    "c1",
+    "c3",
+    "c5",
+    "c6",
+    "c8",
+    "d2",
+    "d3",
+    "d5",
+    "d7",
+    "e3",
+    "e4",
+    "e8",
+    "f7",
+    "f8",
+    "g2",
+    "g4",
+    "h5"
+   ],
+   "moves": [
+    "Ba6+",
+    "Bc5",
+    "Be3",
+    "Bxc5",
+    "Nc3",
+    "Nd7",
+    "O-O-O",
+    "Qxd5",
+    "Qxf7",
+    "cxd5",
+    "d3",
+    "d5",
+    "exd5",
+    "hxg4"
+   ],
+   "tags": [
+    "slightly-worse"
+   ]
+  },
+  {
+   "id": "F7",
+   "tool": "piece_squares",
+   "args": {
+    "square": "h4"
+   },
+   "text": "The queen on h4 can go to d8, e1, e7, f2, f6, g3, g4, g5, h3; safe among them: d8, e7, f6, g5.",
+   "lines": [],
+   "squares": [
+    "d8",
+    "e1",
+    "e7",
+    "f2",
+    "f6",
+    "g3",
+    "g4",
+    "g5",
+    "h3",
+    "h4"
+   ],
+   "moves": [],
+   "tags": []
+  },
+  {
+   "id": "F8",
+   "tool": "after_moves",
+   "args": {
+    "moves": [
+     "hxg4",
+     "hxg4"
+    ]
+   },
+   "text": "After 10... hxg4 11. hxg4, Black to move is winning; engine line: 11... Qxh1 12. Nc3 Qxg2+ 13. Kxg2 d5 14. exd5.",
+   "lines": [
+    "10... hxg4 11. hxg4",
+    "11... Qxh1 12. Nc3 Qxg2+ 13. Kxg2 d5 14. exd5"
+   ],
+   "squares": [
+    "b1",
+    "c3",
+    "d5",
+    "d7",
+    "e4",
+    "f1",
+    "g2",
+    "g4",
+    "h1",
+    "h3",
+    "h4",
+    "h5"
+   ],
+   "moves": [
+    "Kxg2",
+    "Nc3",
+    "Qxg2+",
+    "Qxh1",
+    "d5",
+    "exd5",
+    "hxg4"
+   ],
+   "tags": [
+    "hypothesis"
+   ]
+  },
+  {
+   "id": "F9",
+   "tool": "try_move",
+   "args": {
+    "move": "d5"
+   },
+   "text": "After d5, Black is about equal. Engine line: 10... d5 11. Nf3. That is clearly worse than hxg4. The reply Nf3 attacks the queen on h4 and the pawn on e5 at once.",
+   "lines": [
+    "10... d5 11. Nf3"
+   ],
+   "squares": [
+    "d5",
+    "d7",
+    "e5",
+    "f3",
+    "g1",
+    "h4"
+   ],
+   "moves": [
+    "Nf3",
+    "d5",
+    "hxg4"
+   ],
+   "tags": [
+    "worse",
+    "double-attack"
+   ]
+  }
+ ],
+ "asked": 7,
+ "budget": 8
+}

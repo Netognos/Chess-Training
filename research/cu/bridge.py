@@ -1,0 +1,346 @@
+"""LLM <-> engine bridge: the LLM asks questions, the engine answers with verifiable facts.
+
+Design (docs/llm/bridge.md):
+  * The LLM never sees a free-form evaluation. Every answer is a FACT with an id (F1, F2, ...), a short canonical
+    sentence, the SAN lines it rests on and the squares it mentions.
+  * Questions are budgeted (default 8 per position).
+  * The LLM writes its note with [F#] citations; cu.checker verifies the note against the facts it cites.
+
+Tools (also exported as JSON function specs for Gemini / any function-calling LLM in TOOL_SPECS):
+  overview()                 position summary: who is better, the engine's candidate moves, equal moves, boxed-in units
+  pass_turn()                what would the opponent do if the side to move passed?
+  try_move(move)             play a move: engine line, what the reply attacks, motifs, material outcome, vs. the best
+  compare(a, b)              two moves side by side
+  remove_piece(square)       how much does this unit matter? (engine with the unit removed)
+  piece_squares(square)      where can this unit go, and which of those squares are safe?
+  after_moves(moves)         play a given sequence, then: who is better and the engine line from there
+"""
+from __future__ import annotations
+
+import json
+import os
+
+import chess
+
+from . import concepts as C
+from .engine import EnginePool
+from .scoring import win_pct
+from .solver import settle
+from .understand import (attacked_by_reply, after, material_text, plan_step, problem_before, san_line, side)
+
+BUDGET = 8
+
+TOOL_SPECS = [
+    dict(name="overview", description="Summary of the position: who is better, the engine's candidate moves, which "
+         "moves are about equally good, units with almost no safe squares.", parameters=dict(type="object", properties={})),
+    dict(name="pass_turn", description="What would the opponent do if the side to move did nothing? Reveals threats.",
+         parameters=dict(type="object", properties={})),
+    dict(name="try_move", description="Play one move (SAN) for the side to move and see how it turns out.",
+         parameters=dict(type="object", properties=dict(move=dict(type="string")), required=["move"])),
+    dict(name="compare", description="Compare two candidate moves (SAN).",
+         parameters=dict(type="object", properties=dict(a=dict(type="string"), b=dict(type="string")), required=["a", "b"])),
+    dict(name="remove_piece", description="How much does the unit on this square matter? (square like h8)",
+         parameters=dict(type="object", properties=dict(square=dict(type="string")), required=["square"])),
+    dict(name="piece_squares", description="Where can the unit on this square go, and which squares are safe?",
+         parameters=dict(type="object", properties=dict(square=dict(type="string")), required=["square"])),
+    dict(name="after_moves", description="Play a sequence of SAN moves from the current position, then evaluate.",
+         parameters=dict(type="object", properties=dict(moves=dict(type="array", items=dict(type="string"))),
+                         required=["moves"])),
+]
+
+
+def standing(cp: int | None, mate: int | None) -> str:
+    """Human words for an evaluation from the side to move (no numbers)."""
+    if mate is not None:
+        return "has a forced mate" if mate > 0 else "gets mated by force"
+    w = win_pct(cp)
+    for lo, word in ((85, "is winning"), (62, "is clearly better"), (54, "is slightly better"), (46, "is about equal"),
+                     (38, "is slightly worse"), (15, "is clearly worse")):
+        if w >= lo:
+            return word
+    return "is losing"
+
+
+def _score(line) -> tuple[int | None, int | None]:
+    return (line.cp, line.mate)
+
+
+class Session:
+    def __init__(self, fen: str, facts: list | None = None, asked: int = 0, budget: int = BUDGET):
+        self.fen, self.facts, self.asked, self.budget = fen, facts or [], asked, budget
+        self.board = chess.Board(fen)
+
+    # -------------------------------------------------------------- persistence (one JSON per position)
+    def save(self, path: str):
+        json.dump(dict(fen=self.fen, facts=self.facts, asked=self.asked, budget=self.budget), open(path, "w"), indent=1)
+
+    @classmethod
+    def load(cls, path: str) -> "Session":
+        d = json.load(open(path))
+        return cls(d["fen"], d["facts"], d["asked"], d.get("budget", BUDGET))
+
+    # -------------------------------------------------------------- facts
+    def _add(self, tool: str, args: dict, text: str, lines: list[str] = (), squares: list[str] = (),
+             moves: list[str] = (), tags: list[str] = ()) -> dict:
+        f = dict(id=f"F{len(self.facts) + 1}", tool=tool, args=args, text=text, lines=list(lines),
+                 squares=sorted(set(squares)), moves=sorted(set(moves)), tags=list(tags))
+        self.facts.append(f)
+        return f
+
+    def _parse(self, san: str) -> chess.Move:
+        return self.board.parse_san(san)
+
+    def _line_facts(self, b: chess.Board, ucis: list[str]) -> tuple[str, list[str], list[str]]:
+        """SAN text, the SAN moves and the squares of a line."""
+        moves, sq, x = [], [], b.copy()
+        for u in ucis:
+            m = chess.Move.from_uci(u)
+            if m not in x.legal_moves:
+                break
+            moves.append(x.san(m))
+            sq += [chess.square_name(m.from_square), chess.square_name(m.to_square)]
+            x.push(m)
+        return san_line(b, ucis), moves, sq
+
+    # -------------------------------------------------------------- tools
+    def call(self, pool: EnginePool, tool: str, args: dict, nodes: int = 600_000) -> list[dict]:
+        if self.asked >= self.budget:
+            return [dict(id=None, text=f"Question budget used up ({self.budget}). Write the note now.")]
+        self.asked += 1
+        try:
+            return getattr(self, "t_" + tool)(pool, nodes, **args)
+        except (ValueError, AssertionError) as e:
+            self.asked -= 1
+            return [dict(id=None, text=f"Not possible: {e}")]
+
+    def t_overview(self, pool, nodes):
+        b = self.board
+        top = pool.analyse([b.fen()], nodes=nodes, multipv=5)[0].lines
+        me = side(b.turn)
+        out = []
+        sq = []
+        cands = []
+        for ln in top:
+            m = chess.Move.from_uci(ln.pv[0])
+            cands.append(b.san(m))
+            sq += [chess.square_name(m.from_square), chess.square_name(m.to_square)]
+        text = f"{me} to move {standing(*_score(top[0]))}. Engine candidates in order: {', '.join(cands)}."
+        out.append(self._add("overview", {}, text, moves=cands, squares=sq, tags=["standing", "candidates"]))
+        if len(top) >= 2:
+            best = top[0]
+            gap = (win_pct(best.cp) - win_pct(top[1].cp)) if best.mate is None and top[1].mate is None else None
+            if gap is not None and gap >= 10:
+                out.append(self._add("overview", {}, f"{cands[0]} is clearly the best move; the next one, {cands[1]}, is "
+                                     "clearly worse.", moves=cands[:2], tags=["only-move"]))
+        pl = plan_step(b, top)
+        if pl:
+            out.append(self._add("overview", {}, f"{', '.join(pl['equal_moves'])} are about equally good, so the plan "
+                                 "matters more than the exact move.", moves=pl["equal_moves"], tags=["equal-moves"]))
+            for bx in pl["boxed"]:
+                t = f"The {bx['unit']} has almost no safe squares (boxed in)"
+                t += f"; in the engine lines it comes out with {bx['exit']}." if bx["exit"] else "."
+                out.append(self._add("overview", {}, t, squares=[bx["unit"].split()[-1]],
+                                     moves=[bx["exit"]] if bx["exit"] else [], tags=["boxed-in"]))
+            if pl["shared"]:
+                ks = [k for k, _ in pl["shared"]]
+                out.append(self._add("overview", {}, "Moves that come back in several engine lines: " + ", ".join(ks) + ".",
+                                     moves=ks, tags=["recurring"]))
+        t, mv, s2 = self._line_facts(b, top[0].pv[:8])
+        out.append(self._add("overview", {}, f"Engine main line: {t}.", lines=[t], moves=mv, squares=s2, tags=["line"]))
+        return out
+
+    def t_pass_turn(self, pool, nodes):
+        b = self.board
+        if b.is_check():
+            return [self._add("pass_turn", {}, f"{side(b.turn)} is in check, so passing is impossible.", tags=["check"])]
+        p = problem_before(pool, b, nodes)
+        nb = b.copy()
+        nb.push(chess.Move.null())
+        r = pool.analyse([nb.fen()], nodes=nodes)[0]
+        t, mv, sq = self._line_facts(nb, r.best.pv[:6])
+        me = side(b.turn)
+        if p and p.get("kind") == "threat":
+            text = f"If {me} passed, the opponent would play {t}"
+            text += ", ending in mate." if p.get("mate") else (f", and {p['material']}." if p.get("material") else ".")
+            if p.get("target"):
+                text += f" The {p['target']} is attacked by the {p['by']}."
+            squares = sq + ([p["target_sq"]] if p.get("target_sq") else []) + [p["by"].split()[-1]]
+            return [self._add("pass_turn", {}, text, lines=[t], moves=mv, squares=squares,
+                              tags=["threat"] + (["mate"] if p.get("mate") else []))]
+        if p and p.get("kind") == "pressure":
+            return [self._add("pass_turn", {}, f"No direct threat, but if {me} passed, {t} would follow and {me}'s "
+                              "position would get clearly worse: the opponent has the initiative.", lines=[t], moves=mv,
+                              squares=sq, tags=["pressure"])]
+        return [self._add("pass_turn", {}, f"If {me} passed, nothing serious would happen (the opponent's best: {t}). "
+                          "There is no threat to meet.", lines=[t], moves=mv, squares=sq, tags=["no-threat"])]
+
+    def _settled(self, pool, b, uci, nodes):
+        a = after(b, uci)
+        if a.is_game_over():
+            return a, [uci], None
+        r = pool.analyse([a.fen()], nodes=nodes)[0]
+        line = [uci] + settle(pool, a, r.best.pv[:7], nodes // 2)
+        return C.boards_along(b, line)[-1], line, r.best
+
+    def t_try_move(self, pool, nodes, move: str):
+        b = self.board
+        m = self._parse(move)
+        san = b.san(m)
+        top = pool.analyse([b.fen()], nodes=nodes, multipv=3)[0].lines
+        best_san = b.san(chess.Move.from_uci(top[0].pv[0]))
+        end, line, rb = self._settled(pool, b, m.uci(), nodes)
+        a = after(b, m.uci())
+        t, mv, sq = self._line_facts(b, line)
+        me = side(b.turn)
+        if a.is_checkmate():
+            return [self._add("try_move", dict(move=move), f"{san} is mate.", lines=[t], moves=mv, squares=sq,
+                              tags=["mate"])]
+        st = standing(-rb.cp if rb.cp is not None else None, -rb.mate if rb.mate is not None else None)
+        parts = [f"After {san}, {me} {st}. Engine line: {t}."]
+        tags = []
+        if san == best_san:
+            parts.append(f"{san} is the engine's first choice.")
+            tags.append("best")
+        else:
+            wb = win_pct(top[0].cp) if top[0].mate is None else (100 if top[0].mate > 0 else 0)
+            wa = 100 - (win_pct(rb.cp) if rb.mate is None else (100 if rb.mate > 0 else 0))
+            mated = rb.mate is not None and rb.mate > 0          # the opponent mates after this move
+            if mated and not (top[0].mate is not None and top[0].mate < 0):
+                parts.append(f"That runs into a forced mate, which {best_san} avoids.")
+                tags += ["worse", "mate"]
+            elif mated and top[0].mate is not None and top[0].mate < 0 and abs(rb.mate) + 1 < abs(top[0].mate):
+                parts.append(f"Both lose by force, but this one gets mated sooner than {best_san}.")
+                tags += ["worse", "mate"]
+            elif wb - wa >= 10:
+                parts.append(f"That is clearly worse than {best_san}.")
+                tags.append("worse")
+            elif wb - wa >= 4:
+                parts.append(f"That is a bit worse than {best_san}.")
+                tags.append("slightly-worse")
+            else:
+                parts.append(f"That is about as good as {best_san}.")
+                tags.append("equal")
+            mv.append(best_san)
+        reply = chess.Move.from_uci(line[1]) if len(line) > 1 else None
+        if reply and reply in a.legal_moves and not a.is_capture(reply):
+            hits = attacked_by_reply(a, reply)
+            if len(hits) >= 2:
+                parts.append(f"The reply {a.san(reply)} attacks {' and '.join(hits[:2])} at once.")
+                sq += [h.split()[-1] for h in hits[:2]]
+                tags.append("double-attack")
+        last = chess.Move.from_uci(line[-1])
+        prev = C.boards_along(b, line)[-2]
+        unsettled = prev.is_capture(last) or end.is_check()   # line stops mid-exchange: no material claim
+        mt = "" if unsettled else material_text(b, end, b.turn)
+        theirs = "" if unsettled else material_text(b, end, not b.turn)
+        if mt:
+            parts.append(f"By the end of the line {mt}.")
+        elif theirs:
+            parts.append(f"By the end of the line {theirs}.")
+        for e in C.detect_tactics(b, line)[:2]:
+            if e.concept == "quiet-move":
+                continue
+            who = me if e.ply % 2 == 0 else side(not b.turn)
+            detail = "material is given first and won back at the end of the line" if e.concept == "sacrifice" else e.detail
+            parts.append(f"Motif for {who}: {e.concept.replace('-', ' ')} ({detail}).")
+            sq += list(e.squares or [])
+            tags.append(e.concept)
+        return [self._add("try_move", dict(move=move), " ".join(parts), lines=[t], moves=mv, squares=sq, tags=tags)]
+
+    def t_compare(self, pool, nodes, a: str, b: str):
+        fa = self.t_try_move(pool, nodes, a)[0]
+        fb = self.t_try_move(pool, nodes, b)[0]
+        return [fa, fb]
+
+    def t_remove_piece(self, pool, nodes, square: str):
+        b = self.board
+        s = chess.parse_square(square)
+        pc = b.piece_at(s)
+        assert pc and pc.piece_type != chess.KING, f"no removable unit on {square}"
+        x = b.copy()
+        x.remove_piece_at(s)
+        assert x.is_valid() or not x.is_check(), "removing it leaves an illegal position"
+        r0 = pool.analyse([b.fen()], nodes=nodes)[0].best
+        r1 = pool.analyse([x.fen()], nodes=nodes)[0].best
+        w0 = win_pct(r0.cp) if r0.mate is None else (100 if r0.mate > 0 else 0)
+        w1 = win_pct(r1.cp) if r1.mate is None else (100 if r1.mate > 0 else 0)
+        mine = pc.color == b.turn
+        d = (w0 - w1) if mine else (w1 - w0)   # how much the owner loses by not having it
+        unit = f"{C.NAME[pc.piece_type]} on {square}"
+        if d >= 25:
+            imp = "is essential to its side: without it the game changes completely"
+        elif d >= 10:
+            imp = "matters a lot to its side"
+        elif d >= 3:
+            imp = "matters a little"
+        elif d <= -3:
+            imp = "is in its own side's way: its side would be better off without it"
+        else:
+            imp = "does not matter much right now"
+        bm0 = b.san(chess.Move.from_uci(r0.pv[0]))
+        bm1 = x.san(chess.Move.from_uci(r1.pv[0])) if r1.pv else None
+        t = f"The {unit} {imp}."
+        mv = [bm0]
+        changed = False
+        if bm1 and bm1 != bm0 and abs(d) >= 3 and chess.Move.from_uci(r0.pv[0]) in x.legal_moves:
+            # confirm: in the position without the unit, the old best move must be clearly worse than the new one
+            from .understand import value_of
+            v_old = value_of(pool, x, r0.pv[0], nodes)
+            v_new = value_of(pool, x, r1.pv[0], nodes)
+            changed = win_pct(v_new) - win_pct(v_old) >= 5
+        if changed:
+            t += f" Without it the best move would change from {bm0} to {bm1}."
+            mv.append(bm1)
+        return [self._add("remove_piece", dict(square=square), t, squares=[square], moves=mv, tags=["importance"])]
+
+    def t_piece_squares(self, pool, nodes, square: str):
+        b = self.board
+        s = chess.parse_square(square)
+        pc = b.piece_at(s)
+        assert pc, f"no unit on {square}"
+        x = b.copy()
+        x.turn = pc.color
+        dests = sorted({chess.square_name(m.to_square) for m in x.pseudo_legal_moves if m.from_square == s})
+        def ok(d):
+            q = chess.parse_square(d)
+            if not x.is_attacked_by(not pc.color, q):
+                return True
+            cap = x.piece_at(q)
+            if cap and C.VAL[cap.piece_type] >= C.VAL[pc.piece_type]:
+                return True
+            y = x.copy()
+            y.remove_piece_at(s)
+            y.set_piece_at(q, pc)
+            lowest = min(C.VAL[y.piece_type_at(t)] for t in y.attackers(not pc.color, q))
+            return y.is_attacked_by(pc.color, q) and lowest >= C.VAL[pc.piece_type]   # defended, only an even trade
+        safe = [d for d in dests if ok(d)]
+        unit = f"{C.NAME[pc.piece_type]} on {square}"
+        t = (f"The {unit} can go to {', '.join(dests) if dests else 'no square'}; safe among them: "
+             f"{', '.join(safe) if safe else 'none'}.")
+        return [self._add("piece_squares", dict(square=square), t, squares=[square] + dests,
+                          tags=["boxed-in"] if len(safe) <= 1 else [])]
+
+    def t_after_moves(self, pool, nodes, moves: list[str]):
+        b = self.board.copy()
+        ucis = []
+        for s in moves:
+            m = b.parse_san(s)
+            ucis.append(m.uci())
+            b.push(m)
+        t0, mv0, sq0 = self._line_facts(self.board, ucis)
+        if b.is_game_over():
+            return [self._add("after_moves", dict(moves=moves), f"After {t0} the game is over ({b.result()}).",
+                              lines=[t0], moves=mv0, squares=sq0, tags=["game-over"])]
+        r = pool.analyse([b.fen()], nodes=nodes)[0].best
+        t1, mv1, sq1 = self._line_facts(b, r.pv[:6])
+        st = standing(r.cp, r.mate)
+        return [self._add("after_moves", dict(moves=moves), f"After {t0}, {side(b.turn)} to move {st}; engine line: {t1}.",
+                          lines=[t0, t1], moves=mv0 + mv1, squares=sq0 + sq1, tags=["hypothesis"])]
+
+
+def open_session(path: str, fen: str, budget: int = BUDGET) -> Session:
+    s = Session(fen, budget=budget)
+    if os.path.dirname(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+    s.save(path)
+    return s

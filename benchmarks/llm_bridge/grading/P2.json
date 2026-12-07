@@ -1,0 +1,11 @@
+{
+ "position": "P2",
+ "fen": "4k2N/4b1p1/1pn1pn1p/2pp1q2/2P2P2/P2PB2P/1P4P1/R2Q1RK1 w - - 3 20",
+ "expected_points": [
+  "White is winning; several moves are about equally good, so the plan matters more than one exact move",
+  "The knight on h8 is boxed in / out of play and needs to be rescued (Nf7 route)",
+  "Qa4 gains time by attacking/pinning the knight on c6 (threat Qxc6+)"
+ ],
+ "note_A": "White is winning and Black has no threat to meet, so the question is how to improve. Several moves are about equally good, so the plan matters more than the exact move, and the key unit is the knight on h8, which is boxed in and comes out with Nf7 in the engine lines. It has no safe square right now, so the natural rescue Nf7 at once lets Black take it with Kxf7 and White loses a knight. Qa4 first pins the knight on c6 to the king on e8, and after Kd7 the knight can come out with Nf7 and Black is losing. The quieter Qf3, aiming for Ng6 and Ne5, is about as good and follows the same idea of freeing the knight.",
+ "note_B": "The position is won, so the question is how to convert: Qa4, Rf3, Re1, Qe2, Qf3 are about equally good, so the plan matters more than the exact move. The knight on h8 is boxed in; in the engine lines it gets out with Nf7. Moves that come back in several engine lines: cxd5, Bf2. The threat: if the opponent ignored it, 21. Qxc6+ Kf8 22. Qc8+ Ne8 23. cxd5 would follow and Black would lose a knight. Pin: queen on a4 pins the knight on c6 to the king on e8."
+}

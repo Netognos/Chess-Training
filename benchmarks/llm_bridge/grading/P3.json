@@ -1,0 +1,11 @@
+{
+ "position": "P3",
+ "fen": "2kr1b1r/1p3pp1/p1n5/5p1p/P1Nq4/6P1/1PPBQ2P/R3K2R w KQ - 0 18",
+ "expected_points": [
+  "White is defending: Black has the initiative (passing allows ...Bc5, ...Rhe8 with pressure)",
+  "White's king is still in the centre; O-O-O gets it to safety and connects/brings the rook to the d-file",
+  "Alternatives that leave the king in the centre or lose time are clearly worse"
+ ],
+ "note_A": "There is no direct threat, but the opponent has the initiative: if White did nothing, 18... Bc5 would follow and the position would get clearly worse. This move is about defending, not improving. Why not a5? After 18. a5 Bc5 19. O-O-O Rhe8 20. Qf1 Qe4, the position gets clearly worse. Why not Rf1? After 18. Rf1 Bc5 19. Be3 Rhe8 20. Rxf5 Rxe3, the opponent answers with a pin: rook on e8 pins the bishop on e3 to the queen on e2; White gives a bishop and a knight for a rook and a pawn. The threat: if the opponent ignored it, 19. Bg5 Qe4 20. Nb6+ Kb8 21. Rxd8+ would follow and Black would lose a knight and a pawn.",
+ "note_B": "There is no direct threat, but if White does nothing Black follows up with Bc5 and the rooks, taking the initiative and leaving White clearly worse. O-O-O is the engine's first choice and keeps the game about equal, usually leading to a queen trade after Qe4. Chasing the queen with c3 is a bit worse, as Black simply trades queens with Qg4. Hitting the queen with the bishop is no better: Be3 runs into Bc5 and Black takes over, and Bc3 is met by Bb4 and White ends up clearly worse. Even the quiet Rf1 allows Bc5 and is clearly worse, so getting the king castled comes first."
+}

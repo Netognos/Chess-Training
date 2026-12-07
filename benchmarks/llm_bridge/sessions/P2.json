@@ -1,0 +1,350 @@
+{
+ "fen": "4k2N/4b1p1/1pn1pn1p/2pp1q2/2P2P2/P2PB2P/1P4P1/R2Q1RK1 w - - 3 20",
+ "facts": [
+  {
+   "id": "F1",
+   "tool": "overview",
+   "args": {},
+   "text": "White to move is winning. Engine candidates in order: Qa4, Rf3, Qf3, Qe2, Re1.",
+   "lines": [],
+   "squares": [
+    "a4",
+    "d1",
+    "e1",
+    "e2",
+    "f1",
+    "f3"
+   ],
+   "moves": [
+    "Qa4",
+    "Qe2",
+    "Qf3",
+    "Re1",
+    "Rf3"
+   ],
+   "tags": [
+    "standing",
+    "candidates"
+   ]
+  },
+  {
+   "id": "F2",
+   "tool": "overview",
+   "args": {},
+   "text": "Qa4, Rf3, Qf3, Qe2, Re1 are about equally good, so the plan matters more than the exact move.",
+   "lines": [],
+   "squares": [],
+   "moves": [
+    "Qa4",
+    "Qe2",
+    "Qf3",
+    "Re1",
+    "Rf3"
+   ],
+   "tags": [
+    "equal-moves"
+   ]
+  },
+  {
+   "id": "F3",
+   "tool": "overview",
+   "args": {},
+   "text": "The knight on h8 has almost no safe squares (boxed in); in the engine lines it comes out with Nf7.",
+   "lines": [],
+   "squares": [
+    "h8"
+   ],
+   "moves": [
+    "Nf7"
+   ],
+   "tags": [
+    "boxed-in"
+   ]
+  },
+  {
+   "id": "F4",
+   "tool": "overview",
+   "args": {},
+   "text": "Moves that come back in several engine lines: Bf2, cxd5.",
+   "lines": [],
+   "squares": [],
+   "moves": [
+    "Bf2",
+    "cxd5"
+   ],
+   "tags": [
+    "recurring"
+   ]
+  },
+  {
+   "id": "F5",
+   "tool": "overview",
+   "args": {},
+   "text": "Engine main line: 20. Qa4 Kd7 21. Nf7 Kc7 22. Ne5 Nxe5 23. fxe5 Qxd3.",
+   "lines": [
+    "20. Qa4 Kd7 21. Nf7 Kc7 22. Ne5 Nxe5 23. fxe5 Qxd3"
+   ],
+   "squares": [
+    "a4",
+    "c6",
+    "c7",
+    "d1",
+    "d3",
+    "d7",
+    "e5",
+    "e8",
+    "f4",
+    "f5",
+    "f7",
+    "h8"
+   ],
+   "moves": [
+    "Kc7",
+    "Kd7",
+    "Ne5",
+    "Nf7",
+    "Nxe5",
+    "Qa4",
+    "Qxd3",
+    "fxe5"
+   ],
+   "tags": [
+    "line"
+   ]
+  },
+  {
+   "id": "F6",
+   "tool": "pass_turn",
+   "args": {},
+   "text": "If White passed, nothing serious would happen (the opponent's best: 20... Kf8 21. Qa4 Nd8 22. Rae1 d4 23. Bc1). There is no threat to meet.",
+   "lines": [
+    "20... Kf8 21. Qa4 Nd8 22. Rae1 d4 23. Bc1"
+   ],
+   "squares": [
+    "a1",
+    "a4",
+    "c1",
+    "c6",
+    "d1",
+    "d4",
+    "d5",
+    "d8",
+    "e1",
+    "e3",
+    "e8",
+    "f8"
+   ],
+   "moves": [
+    "Bc1",
+    "Kf8",
+    "Nd8",
+    "Qa4",
+    "Rae1",
+    "d4"
+   ],
+   "tags": [
+    "no-threat"
+   ]
+  },
+  {
+   "id": "F7",
+   "tool": "piece_squares",
+   "args": {
+    "square": "h8"
+   },
+   "text": "The knight on h8 can go to f7, g6; safe among them: none.",
+   "lines": [],
+   "squares": [
+    "f7",
+    "g6",
+    "h8"
+   ],
+   "moves": [],
+   "tags": [
+    "boxed-in"
+   ]
+  },
+  {
+   "id": "F8",
+   "tool": "try_move",
+   "args": {
+    "move": "Nf7"
+   },
+   "text": "After Nf7, White is clearly better. Engine line: 20. Nf7 Kxf7 21. g4 Qh7 22. Qe2 Bd6 23. Rf2 Kg8. That is a bit worse than Qa4. By the end of the line White loses a knight.",
+   "lines": [
+    "20. Nf7 Kxf7 21. g4 Qh7 22. Qe2 Bd6 23. Rf2 Kg8"
+   ],
+   "squares": [
+    "d1",
+    "d6",
+    "e2",
+    "e7",
+    "e8",
+    "f1",
+    "f2",
+    "f5",
+    "f7",
+    "g2",
+    "g4",
+    "g8",
+    "h7",
+    "h8"
+   ],
+   "moves": [
+    "Bd6",
+    "Kg8",
+    "Kxf7",
+    "Nf7",
+    "Qa4",
+    "Qe2",
+    "Qh7",
+    "Rf2",
+    "g4"
+   ],
+   "tags": [
+    "slightly-worse"
+   ]
+  },
+  {
+   "id": "F9",
+   "tool": "try_move",
+   "args": {
+    "move": "Qf3"
+   },
+   "text": "After Qf3, White is winning. Engine line: 20. Qf3 Kf8 21. Qg3 Kg8 22. Ng6 Bd6 23. Ne5 Nh5 24. Qg4 Nxe5 25. Qxf5 exf5 26. fxe5 Bxe5. That is about as good as Qa4. By the end of the line White loses a pawn.",
+   "lines": [
+    "20. Qf3 Kf8 21. Qg3 Kg8 22. Ng6 Bd6 23. Ne5 Nh5 24. Qg4 Nxe5 25. Qxf5 exf5 26. fxe5 Bxe5"
+   ],
+   "squares": [
+    "c6",
+    "d1",
+    "d6",
+    "e5",
+    "e6",
+    "e7",
+    "e8",
+    "f3",
+    "f4",
+    "f5",
+    "f6",
+    "f8",
+    "g3",
+    "g4",
+    "g6",
+    "g8",
+    "h5",
+    "h8"
+   ],
+   "moves": [
+    "Bd6",
+    "Bxe5",
+    "Kf8",
+    "Kg8",
+    "Ne5",
+    "Ng6",
+    "Nh5",
+    "Nxe5",
+    "Qa4",
+    "Qf3",
+    "Qg3",
+    "Qg4",
+    "Qxf5",
+    "exf5",
+    "fxe5"
+   ],
+   "tags": [
+    "equal"
+   ]
+  },
+  {
+   "id": "F10",
+   "tool": "try_move",
+   "args": {
+    "move": "Qa4"
+   },
+   "text": "After Qa4, White is winning. Engine line: 20. Qa4 Kd7 21. Nf7 Ng4 22. Ne5+ Nxe5 23. cxd5 Nf3+ 24. Rxf3 Qxd5 25. Raf1. Qa4 is the engine's first choice. Motif for White: pin (queen on a4 pins the knight on c6 to the king on e8). Motif for White: sacrifice (gives up 3 points of material first, and ends +0).",
+   "lines": [
+    "20. Qa4 Kd7 21. Nf7 Ng4 22. Ne5+ Nxe5 23. cxd5 Nf3+ 24. Rxf3 Qxd5 25. Raf1"
+   ],
+   "squares": [
+    "a1",
+    "a4",
+    "c4",
+    "c6",
+    "d1",
+    "d5",
+    "d7",
+    "e5",
+    "e8",
+    "f1",
+    "f3",
+    "f5",
+    "f6",
+    "f7",
+    "g4",
+    "h8"
+   ],
+   "moves": [
+    "Kd7",
+    "Ne5+",
+    "Nf3+",
+    "Nf7",
+    "Ng4",
+    "Nxe5",
+    "Qa4",
+    "Qxd5",
+    "Raf1",
+    "Rxf3",
+    "cxd5"
+   ],
+   "tags": [
+    "best",
+    "pin",
+    "sacrifice"
+   ]
+  },
+  {
+   "id": "F11",
+   "tool": "after_moves",
+   "args": {
+    "moves": [
+     "Qa4",
+     "Kd7",
+     "Nf7"
+    ]
+   },
+   "text": "After 20. Qa4 Kd7 21. Nf7, Black to move is losing; engine line: 21... Bd6 22. Nxd6 Kxd6 23. Qd1 Ke7 24. Qe2.",
+   "lines": [
+    "20. Qa4 Kd7 21. Nf7",
+    "21... Bd6 22. Nxd6 Kxd6 23. Qd1 Ke7 24. Qe2"
+   ],
+   "squares": [
+    "a4",
+    "d1",
+    "d6",
+    "d7",
+    "e2",
+    "e7",
+    "e8",
+    "f7",
+    "h8"
+   ],
+   "moves": [
+    "Bd6",
+    "Kd7",
+    "Ke7",
+    "Kxd6",
+    "Nf7",
+    "Nxd6",
+    "Qa4",
+    "Qd1",
+    "Qe2"
+   ],
+   "tags": [
+    "hypothesis"
+   ]
+  }
+ ],
+ "asked": 7,
+ "budget": 8
+}

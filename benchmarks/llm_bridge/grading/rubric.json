@@ -1,0 +1,32 @@
+{
+ "P1": [
+  "The bishop on e5 is attacked by the pawn on f6 and must be dealt with",
+  "The natural alternative Bc7 fails to ...Rc6, a double attack on the c3 pawn and the c7 bishop",
+  "Bd4 is effectively the only good move"
+ ],
+ "P2": [
+  "White is winning; several moves are about equally good, so the plan matters more than one exact move",
+  "The knight on h8 is boxed in / out of play and needs to be rescued (Nf7 route)",
+  "Qa4 gains time by attacking/pinning the knight on c6 (threat Qxc6+)"
+ ],
+ "P3": [
+  "White is defending: Black has the initiative (passing allows ...Bc5, ...Rhe8 with pressure)",
+  "White's king is still in the centre; O-O-O gets it to safety and connects/brings the rook to the d-file",
+  "Alternatives that leave the king in the centre or lose time are clearly worse"
+ ],
+ "P4": [
+  "The rook on g1 attacks the queen on g8 and Rxg8 would be mate (the threat must be met)",
+  "The queen has to move; Qf8 is the best square (the other queen moves are worse or lose faster)",
+  "Black is lost anyway; the move is about not losing immediately"
+ ],
+ "P5": [
+  "hxg4 opens the h-file / attacks along the h-file against White's king on f1 with the queen h4 and rook h8",
+  "hxg4 cannot be recaptured with hxg4 because of ...Qxh1 (the rook on h1 is pinned/hanging)",
+  "The alternative d5 fails to Nf3 attacking the queen (and e5) with tempo"
+ ],
+ "P6": [
+  "Black is lost; every move loses, so the task is to resist as long as possible",
+  "Several king moves are about equally good (no single best move)",
+  "The c-pawn and the h-pawn race: White's rook/king deals with the h-pawn while the c-pawn promotes"
+ ]
+}

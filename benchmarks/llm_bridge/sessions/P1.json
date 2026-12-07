@@ -1,0 +1,245 @@
+{
+ "fen": "6r1/4bk2/r3ppp1/1p2B2p/1P3P1P/p1PB2P1/P4K2/4R3 w - - 2 42",
+ "facts": [
+  {
+   "id": "F1",
+   "tool": "overview",
+   "args": {},
+   "text": "White to move is slightly worse. Engine candidates in order: Bd4, Bc7, Ke2, Bxb5, f5.",
+   "lines": [],
+   "squares": [
+    "b5",
+    "c7",
+    "d3",
+    "d4",
+    "e2",
+    "e5",
+    "f2",
+    "f4",
+    "f5"
+   ],
+   "moves": [
+    "Bc7",
+    "Bd4",
+    "Bxb5",
+    "Ke2",
+    "f5"
+   ],
+   "tags": [
+    "standing",
+    "candidates"
+   ]
+  },
+  {
+   "id": "F2",
+   "tool": "overview",
+   "args": {},
+   "text": "Bd4 is clearly the best move; the next one, Bc7, is clearly worse.",
+   "lines": [],
+   "squares": [],
+   "moves": [
+    "Bc7",
+    "Bd4"
+   ],
+   "tags": [
+    "only-move"
+   ]
+  },
+  {
+   "id": "F3",
+   "tool": "overview",
+   "args": {},
+   "text": "Engine main line: 42. Bd4 Rb8 43. Ke2 Bd6 44. Kd2 Rc6 45. Re2 Be7.",
+   "lines": [
+    "42. Bd4 Rb8 43. Ke2 Bd6 44. Kd2 Rc6 45. Re2 Be7"
+   ],
+   "squares": [
+    "a6",
+    "b8",
+    "c6",
+    "d2",
+    "d4",
+    "d6",
+    "e1",
+    "e2",
+    "e5",
+    "e7",
+    "f2",
+    "g8"
+   ],
+   "moves": [
+    "Bd4",
+    "Bd6",
+    "Be7",
+    "Kd2",
+    "Ke2",
+    "Rb8",
+    "Rc6",
+    "Re2"
+   ],
+   "tags": [
+    "line"
+   ]
+  },
+  {
+   "id": "F4",
+   "tool": "pass_turn",
+   "args": {},
+   "text": "If White passed, the opponent would play 42... fxe5 43. fxe5 Ra7 44. Bxb5 Rc7 45. Ke2, and White would give a bishop for a pawn. The bishop on e5 is attacked by the pawn on f6.",
+   "lines": [
+    "42... fxe5 43. fxe5 Ra7 44. Bxb5 Rc7 45. Ke2"
+   ],
+   "squares": [
+    "a6",
+    "a7",
+    "b5",
+    "c7",
+    "d3",
+    "e2",
+    "e5",
+    "f2",
+    "f4",
+    "f6"
+   ],
+   "moves": [
+    "Bxb5",
+    "Ke2",
+    "Ra7",
+    "Rc7",
+    "fxe5"
+   ],
+   "tags": [
+    "threat"
+   ]
+  },
+  {
+   "id": "F5",
+   "tool": "piece_squares",
+   "args": {
+    "square": "e5"
+   },
+   "text": "The bishop on e5 can go to b8, c7, d4, d6, f6; safe among them: c7, d4.",
+   "lines": [],
+   "squares": [
+    "b8",
+    "c7",
+    "d4",
+    "d6",
+    "e5",
+    "f6"
+   ],
+   "moves": [],
+   "tags": []
+  },
+  {
+   "id": "F6",
+   "tool": "try_move",
+   "args": {
+    "move": "Bd4"
+   },
+   "text": "After Bd4, White is slightly worse. Engine line: 42. Bd4 Rb8 43. Ke2. Bd4 is the engine's first choice.",
+   "lines": [
+    "42. Bd4 Rb8 43. Ke2"
+   ],
+   "squares": [
+    "b8",
+    "d4",
+    "e2",
+    "e5",
+    "f2",
+    "g8"
+   ],
+   "moves": [
+    "Bd4",
+    "Ke2",
+    "Rb8"
+   ],
+   "tags": [
+    "best"
+   ]
+  },
+  {
+   "id": "F7",
+   "tool": "try_move",
+   "args": {
+    "move": "Bxb5"
+   },
+   "text": "After Bxb5, White is clearly worse. Engine line: 42. Bxb5 Rb6 43. Ba4 fxe5 44. fxe5 Kg7 45. Re4 Rc8. That is clearly worse than Bd4. By the end of the line White gives a bishop for 2 pawns.",
+   "lines": [
+    "42. Bxb5 Rb6 43. Ba4 fxe5 44. fxe5 Kg7 45. Re4 Rc8"
+   ],
+   "squares": [
+    "a4",
+    "a6",
+    "b5",
+    "b6",
+    "c8",
+    "d3",
+    "e1",
+    "e4",
+    "e5",
+    "f4",
+    "f6",
+    "f7",
+    "g7",
+    "g8"
+   ],
+   "moves": [
+    "Ba4",
+    "Bd4",
+    "Bxb5",
+    "Kg7",
+    "Rb6",
+    "Rc8",
+    "Re4",
+    "fxe5"
+   ],
+   "tags": [
+    "worse"
+   ]
+  },
+  {
+   "id": "F8",
+   "tool": "try_move",
+   "args": {
+    "move": "Bc7"
+   },
+   "text": "After Bc7, White is clearly worse. Engine line: 42. Bc7 Rc6 43. Ba5 Rxc3 44. Rd1 Rgc8 45. Rd2 f5. That is clearly worse than Bd4. The reply Rc6 attacks the pawn on c3 and the bishop on c7 at once. By the end of the line White loses a pawn.",
+   "lines": [
+    "42. Bc7 Rc6 43. Ba5 Rxc3 44. Rd1 Rgc8 45. Rd2 f5"
+   ],
+   "squares": [
+    "a5",
+    "a6",
+    "c3",
+    "c6",
+    "c7",
+    "c8",
+    "d1",
+    "d2",
+    "e1",
+    "e5",
+    "f5",
+    "f6",
+    "g8"
+   ],
+   "moves": [
+    "Ba5",
+    "Bc7",
+    "Bd4",
+    "Rc6",
+    "Rd1",
+    "Rd2",
+    "Rgc8",
+    "Rxc3",
+    "f5"
+   ],
+   "tags": [
+    "worse",
+    "double-attack"
+   ]
+  }
+ ],
+ "asked": 5,
+ "budget": 8
+}

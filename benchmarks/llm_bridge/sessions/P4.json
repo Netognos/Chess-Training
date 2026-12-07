@@ -1,0 +1,306 @@
+{
+ "fen": "2r1k1q1/pp5p/4PQ1p/2pp4/7P/2P2N2/PP1NPK2/6R1 b - - 1 22",
+ "facts": [
+  {
+   "id": "F1",
+   "tool": "overview",
+   "args": {},
+   "text": "Black to move is losing. Engine candidates in order: Qf8, Qxg1+, Qxe6, Qg6, Qg2+.",
+   "lines": [],
+   "squares": [
+    "e6",
+    "f8",
+    "g1",
+    "g2",
+    "g6",
+    "g8"
+   ],
+   "moves": [
+    "Qf8",
+    "Qg2+",
+    "Qg6",
+    "Qxe6",
+    "Qxg1+"
+   ],
+   "tags": [
+    "standing",
+    "candidates"
+   ]
+  },
+  {
+   "id": "F2",
+   "tool": "overview",
+   "args": {},
+   "text": "Engine main line: 22... Qf8 23. Qe5 Rd8 24. Rg7 Rd6 25. e7 Qxg7 26. Qxg7.",
+   "lines": [
+    "22... Qf8 23. Qe5 Rd8 24. Rg7 Rd6 25. e7 Qxg7 26. Qxg7"
+   ],
+   "squares": [
+    "c8",
+    "d6",
+    "d8",
+    "e5",
+    "e6",
+    "e7",
+    "f6",
+    "f8",
+    "g1",
+    "g7",
+    "g8"
+   ],
+   "moves": [
+    "Qe5",
+    "Qf8",
+    "Qxg7",
+    "Rd6",
+    "Rd8",
+    "Rg7",
+    "e7"
+   ],
+   "tags": [
+    "line"
+   ]
+  },
+  {
+   "id": "F3",
+   "tool": "pass_turn",
+   "args": {},
+   "text": "If Black passed, the opponent would play 23. Rxg8#, ending in mate. The queen on g8 is attacked by the rook on g1.",
+   "lines": [
+    "23. Rxg8#"
+   ],
+   "squares": [
+    "g1",
+    "g8"
+   ],
+   "moves": [
+    "Rxg8#"
+   ],
+   "tags": [
+    "threat",
+    "mate"
+   ]
+  },
+  {
+   "id": "F4",
+   "tool": "piece_squares",
+   "args": {
+    "square": "g8"
+   },
+   "text": "The queen on g8 can go to e6, f7, f8, g1, g2, g3, g4, g5, g6, g7, h8; safe among them: none.",
+   "lines": [],
+   "squares": [
+    "e6",
+    "f7",
+    "f8",
+    "g1",
+    "g2",
+    "g3",
+    "g4",
+    "g5",
+    "g6",
+    "g7",
+    "g8",
+    "h8"
+   ],
+   "moves": [],
+   "tags": [
+    "boxed-in"
+   ]
+  },
+  {
+   "id": "F5",
+   "tool": "try_move",
+   "args": {
+    "move": "Qf8"
+   },
+   "text": "After Qf8, Black is losing. Engine line: 22... Qf8 23. Qe5 Rc6 24. Qb8+ Ke7 25. Qxb7+ Kxe6 26. Qxc6+ Qd6. Qf8 is the engine's first choice. By the end of the line Black loses a rook. Motif for Black: discovered attack (discovered attack: moving off e8 unmasks the queen on f8 against the queen on b8).",
+   "lines": [
+    "22... Qf8 23. Qe5 Rc6 24. Qb8+ Ke7 25. Qxb7+ Kxe6 26. Qxc6+ Qd6"
+   ],
+   "squares": [
+    "b7",
+    "b8",
+    "c6",
+    "c8",
+    "d6",
+    "e5",
+    "e6",
+    "e7",
+    "e8",
+    "f6",
+    "f8",
+    "g8"
+   ],
+   "moves": [
+    "Ke7",
+    "Kxe6",
+    "Qb8+",
+    "Qd6",
+    "Qe5",
+    "Qf8",
+    "Qxb7+",
+    "Qxc6+",
+    "Rc6"
+   ],
+   "tags": [
+    "best",
+    "discovered-attack"
+   ]
+  },
+  {
+   "id": "F6",
+   "tool": "try_move",
+   "args": {
+    "move": "Qxg1+"
+   },
+   "text": "After Qxg1+, Black is losing. Engine line: 22... Qxg1+ 23. Kxg1 Rc7 24. Kh2 b6 25. Qh8+ Ke7 26. Qg7+ Kd6. That is about as good as Qf8. By the end of the line Black gives a queen for a rook.",
+   "lines": [
+    "22... Qxg1+ 23. Kxg1 Rc7 24. Kh2 b6 25. Qh8+ Ke7 26. Qg7+ Kd6"
+   ],
+   "squares": [
+    "b6",
+    "b7",
+    "c7",
+    "c8",
+    "d6",
+    "e7",
+    "e8",
+    "f2",
+    "f6",
+    "g1",
+    "g7",
+    "g8",
+    "h2",
+    "h8"
+   ],
+   "moves": [
+    "Kd6",
+    "Ke7",
+    "Kh2",
+    "Kxg1",
+    "Qf8",
+    "Qg7+",
+    "Qh8+",
+    "Qxg1+",
+    "Rc7",
+    "b6"
+   ],
+   "tags": [
+    "equal"
+   ]
+  },
+  {
+   "id": "F7",
+   "tool": "try_move",
+   "args": {
+    "move": "Qxe6"
+   },
+   "text": "After Qxe6, Black gets mated by force. Engine line: 22... Qxe6 23. Qxe6+ Kd8 24. Rg8+ Kc7 25. Rxc8#. That is about as good as Qf8. By the end of the line Black gives a queen and a rook for a pawn.",
+   "lines": [
+    "22... Qxe6 23. Qxe6+ Kd8 24. Rg8+ Kc7 25. Rxc8#"
+   ],
+   "squares": [
+    "c7",
+    "c8",
+    "d8",
+    "e6",
+    "e8",
+    "f6",
+    "g1",
+    "g8"
+   ],
+   "moves": [
+    "Kc7",
+    "Kd8",
+    "Qf8",
+    "Qxe6",
+    "Qxe6+",
+    "Rg8+",
+    "Rxc8#"
+   ],
+   "tags": [
+    "equal"
+   ]
+  },
+  {
+   "id": "F8",
+   "tool": "try_move",
+   "args": {
+    "move": "Qg6"
+   },
+   "text": "After Qg6, Black gets mated by force. Engine line: 22... Qg6 23. Rxg6 hxg6 24. Qf7+ Kd8 25. Qd7#. That is about as good as Qf8. By the end of the line Black gives a queen for a rook.",
+   "lines": [
+    "22... Qg6 23. Rxg6 hxg6 24. Qf7+ Kd8 25. Qd7#"
+   ],
+   "squares": [
+    "d7",
+    "d8",
+    "e8",
+    "f6",
+    "f7",
+    "g1",
+    "g6",
+    "g8",
+    "h7"
+   ],
+   "moves": [
+    "Kd8",
+    "Qd7#",
+    "Qf7+",
+    "Qf8",
+    "Qg6",
+    "Rxg6",
+    "hxg6"
+   ],
+   "tags": [
+    "equal"
+   ]
+  },
+  {
+   "id": "F9",
+   "tool": "after_moves",
+   "args": {
+    "moves": [
+     "Qf8",
+     "Qxf8+",
+     "Kxf8"
+    ]
+   },
+   "text": "After 22... Qf8 23. Qxf8+ Kxf8, White to move is winning; engine line: 24. e7+ Kxe7 25. Rg7+ Kf8 26. Rxb7 Rc6.",
+   "lines": [
+    "22... Qf8 23. Qxf8+ Kxf8",
+    "24. e7+ Kxe7 25. Rg7+ Kf8 26. Rxb7 Rc6"
+   ],
+   "squares": [
+    "b7",
+    "c6",
+    "c8",
+    "e6",
+    "e7",
+    "e8",
+    "f6",
+    "f8",
+    "g1",
+    "g7",
+    "g8"
+   ],
+   "moves": [
+    "Kf8",
+    "Kxe7",
+    "Kxf8",
+    "Qf8",
+    "Qxf8+",
+    "Rc6",
+    "Rg7+",
+    "Rxb7",
+    "e7+"
+   ],
+   "tags": [
+    "hypothesis"
+   ]
+  }
+ ],
+ "asked": 7,
+ "budget": 8
+}

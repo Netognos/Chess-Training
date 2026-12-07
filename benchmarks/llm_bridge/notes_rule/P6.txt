@@ -1,0 +1,1 @@
+The engine sees a forced mate against it, so the task is to resist as long as possible: Kf6, h3, Kf4, Kg6, Kf5 are about equally good, so look at the idea they share. Moves that come back in several engine lines: h2, Kg7.
