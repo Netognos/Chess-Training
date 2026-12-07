@@ -1,0 +1,299 @@
+[
+ {
+  "concept": "isolated-pawn",
+  "fen": "rnbqk2r/pp2bppp/4p3/3n4/3P4/2N2N2/PP3PPP/R1BQKB1R w KQkq - 0 8",
+  "claim": null,
+  "method": null,
+  "ok": null
+ },
+ {
+  "concept": "doubled-pawns",
+  "fen": "r1bqkbnr/1pp2ppp/p1p5/4p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+  "claim": null,
+  "method": null,
+  "ok": null
+ },
+ {
+  "concept": "minority-attack",
+  "fen": "r1bqrnk1/pp2bppp/2p2n2/3p2B1/3P4/2NBPN2/PPQ2PPP/1R3RK1 b - - 10 11",
+  "claim": null,
+  "method": null,
+  "ok": null
+ },
+ {
+  "concept": "pawn-chain",
+  "fen": "rnbqkbnr/pp3ppp/4p3/2ppP3/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+  "claim": null,
+  "method": null,
+  "ok": null
+ },
+ {
+  "concept": "king-activity",
+  "fen": "8/5k2/8/p4p2/5P2/1P2K3/8/8 w - - 0 1",
+  "claim": "win",
+  "method": "unchecked",
+  "ok": null
+ },
+ {
+  "concept": "square-rule",
+  "fen": "7k/8/8/8/p7/8/8/4K3 w - - 0 1",
+  "claim": "draw",
+  "method": "syzygy",
+  "ok": true,
+  "result": "draw"
+ },
+ {
+  "concept": "square-rule",
+  "fen": "7k/8/8/8/p7/8/8/5K2 w - - 0 1",
+  "claim": "loss",
+  "method": "syzygy",
+  "ok": true,
+  "result": "loss"
+ },
+ {
+  "concept": "opposition",
+  "fen": "8/8/4k3/8/4K3/4P3/8/8 w - - 0 1",
+  "claim": "draw",
+  "method": "syzygy",
+  "ok": true,
+  "result": "draw"
+ },
+ {
+  "concept": "opposition",
+  "fen": "8/8/4k3/8/4K3/4P3/8/8 b - - 0 1",
+  "claim": "loss",
+  "method": "syzygy",
+  "ok": true,
+  "result": "loss"
+ },
+ {
+  "concept": "opposition",
+  "fen": "8/8/3k4/8/8/3K4/3P4/8 w - - 0 1",
+  "claim": "win",
+  "method": "syzygy",
+  "ok": true,
+  "result": "win"
+ },
+ {
+  "concept": "opposition",
+  "fen": "8/8/3k4/8/8/3K4/3P4/8 b - - 0 1",
+  "claim": "draw",
+  "method": "syzygy",
+  "ok": true,
+  "result": "draw"
+ },
+ {
+  "concept": "distant-opposition",
+  "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+  "claim": "win",
+  "method": "syzygy",
+  "ok": true,
+  "result": "win"
+ },
+ {
+  "concept": "distant-opposition",
+  "fen": "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1",
+  "claim": "draw",
+  "method": "syzygy",
+  "ok": true,
+  "result": "draw"
+ },
+ {
+  "concept": "breakthrough",
+  "fen": "7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1",
+  "claim": "win",
+  "method": "unchecked",
+  "ok": null
+ },
+ {
+  "concept": "reti-manoeuvre",
+  "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+  "claim": "draw",
+  "method": "syzygy",
+  "ok": true,
+  "result": "draw"
+ },
+ {
+  "concept": "lucena",
+  "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+  "claim": "win",
+  "method": "unchecked",
+  "ok": null
+ },
+ {
+  "concept": "philidor",
+  "fen": "4k3/8/1r6/4PK2/8/8/8/R7 b - - 0 1",
+  "claim": "draw",
+  "method": "unchecked",
+  "ok": null
+ },
+ {
+  "concept": "philidor",
+  "fen": "4k3/R7/4PK2/8/8/8/8/7r b - - 0 1",
+  "claim": "draw",
+  "method": "unchecked",
+  "ok": null
+ },
+ {
+  "concept": "vancura",
+  "fen": "R7/6k1/P4r2/8/3K4/8/8/8 w - - 0 1",
+  "claim": "draw",
+  "method": "unchecked",
+  "ok": null
+ },
+ {
+  "concept": "opposite-coloured-bishops",
+  "fen": "8/8/4k3/8/3PP3/2K5/1B6/5b2 b - - 0 1",
+  "claim": "draw",
+  "method": "unchecked",
+  "ok": null
+ },
+ {
+  "concept": "wrong-bishop",
+  "fen": "7k/8/6KP/8/8/8/8/5B2 b - - 0 1",
+  "claim": "draw",
+  "method": "syzygy",
+  "ok": true,
+  "result": "draw"
+ },
+ {
+  "concept": "queen-vs-pawn",
+  "fen": "7K/8/8/8/8/8/1pk5/6Q1 w - - 0 1",
+  "claim": "win",
+  "method": "syzygy",
+  "ok": true,
+  "result": "win"
+ },
+ {
+  "concept": "queen-vs-pawn",
+  "fen": "7K/8/8/8/8/8/2pk4/6Q1 w - - 0 1",
+  "claim": "draw",
+  "method": "syzygy",
+  "ok": true,
+  "result": "draw"
+ },
+ {
+  "concept": "queen-endings",
+  "fen": "k7/1r6/6K1/8/8/8/3Q4/8 w - - 0 1",
+  "claim": "win",
+  "method": "syzygy",
+  "ok": true,
+  "result": "win"
+ },
+ {
+  "concept": "minor-piece-vs-rook",
+  "fen": "k7/8/1K6/8/8/8/7b/3R4 b - - 0 1",
+  "claim": "draw",
+  "method": "syzygy",
+  "ok": true,
+  "result": "draw"
+ },
+ {
+  "concept": "minor-piece-vs-rook",
+  "fen": "8/8/8/3k4/4n3/8/8/K3R3 w - - 0 1",
+  "claim": "draw",
+  "method": "syzygy",
+  "ok": true,
+  "result": "draw"
+ },
+ {
+  "concept": "basic-mates",
+  "fen": "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
+  "claim": "win",
+  "method": "syzygy",
+  "ok": true,
+  "result": "win"
+ },
+ {
+  "concept": "basic-mates",
+  "fen": "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
+  "claim": "win",
+  "method": "syzygy",
+  "ok": true,
+  "result": "win"
+ },
+ {
+  "concept": "basic-mates",
+  "fen": "8/8/8/4k3/8/8/8/1NB1K3 w - - 0 1",
+  "claim": "win",
+  "method": "syzygy",
+  "ok": true,
+  "result": "win"
+ },
+ {
+  "concept": "carlsbad",
+  "fen": "rnbqkb1r/ppp2ppp/5n2/3p4/3P4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 5",
+  "claim": null,
+  "method": "+structure",
+  "ok": true,
+  "structure": [
+   "carlsbad"
+  ]
+ },
+ {
+  "concept": "iqp-structure",
+  "fen": "rnbqk2r/pp2bppp/4p3/3n4/3P4/2N2N2/PP3PPP/R1BQKB1R w KQkq - 0 8",
+  "claim": null,
+  "method": "+structure",
+  "ok": true,
+  "structure": [
+   "iqp-white"
+  ]
+ },
+ {
+  "concept": "london-pyramid",
+  "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/5N2/PPP1PPPP/RN1QKB1R w KQkq - 0 4",
+  "claim": null,
+  "method": null,
+  "ok": null
+ },
+ {
+  "concept": "french-advance-chain",
+  "fen": "r1b1kbnr/pp3ppp/1qn1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R w KQkq - 3 6",
+  "claim": null,
+  "method": null,
+  "ok": null
+ },
+ {
+  "concept": "sicilian-open",
+  "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+  "claim": null,
+  "method": null,
+  "ok": null
+ },
+ {
+  "concept": "kings-indian-structure",
+  "fen": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 1 9",
+  "claim": null,
+  "method": null,
+  "ok": null
+ },
+ {
+  "concept": "maroczy-bind",
+  "fen": "r1bqkbnr/pp1ppp1p/2n3p1/8/2PNP3/8/PP3PPP/RNBQKB1R b KQkq - 0 5",
+  "claim": null,
+  "method": null,
+  "ok": null
+ },
+ {
+  "concept": "stonewall",
+  "fen": "rnbqkb1r/pp4pp/2p1pn2/3p1p2/2PP4/5NP1/PP2PPBP/RNBQK2R w KQkq - 0 6",
+  "claim": null,
+  "method": null,
+  "ok": null
+ },
+ {
+  "concept": "caro-slav-structure",
+  "fen": "rn1qkbnr/pp2pppp/2p5/5b2/3PN3/8/PPP2PPP/R1BQKBNR w KQkq - 1 5",
+  "claim": null,
+  "method": null,
+  "ok": null
+ },
+ {
+  "concept": "hedgehog",
+  "fen": "rn1qk2r/1b2bppp/pp1ppn2/8/2PQP3/2N2NP1/PP3PBP/R1B2RK1 w kq - 0 10",
+  "claim": null,
+  "method": null,
+  "ok": null
+ }
+]

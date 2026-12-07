@@ -1,0 +1,43 @@
+{
+ "top |surprise|": [
+  0.5,
+  0.39,
+  0.61
+ ],
+ "top positive surprise": [
+  0.5,
+  0.4,
+  0.61
+ ],
+ "top negative surprise": [
+  0.39,
+  0.3,
+  0.5
+ ],
+ "highest static value": [
+  0.7,
+  0.61,
+  0.8
+ ],
+ "highest engine value": [
+  0.67,
+  0.56,
+  0.76
+ ],
+ "worst static (non-pawn)": [
+  0.56,
+  0.45,
+  0.65
+ ],
+ "random piece": [
+  0.37,
+  0.27,
+  0.48
+ ],
+ "base rate (any piece)": [
+  0.36,
+  0.32,
+  0.41
+ ],
+ "n_positions": 84
+}

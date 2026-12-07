@@ -1,0 +1,76 @@
+{
+ "machine": {
+  "cpus": 2,
+  "ram_gb": 7.8
+ },
+ "configs": [
+  {
+   "nodes": 50000,
+   "workers": 2,
+   "games": 8,
+   "plies": 711,
+   "positions": 719,
+   "total_s": 76.9,
+   "pass1_s": 30.7,
+   "pass2_s": 46.2,
+   "s_per_game": 9.6,
+   "ms_per_position_pass1": 42.7,
+   "positions_per_s_pass1": 23.44,
+   "searched_first_run": 1084,
+   "cpu_util_pct": 91.6,
+   "peak_rss_mb": 729,
+   "rerun_s": 0.47,
+   "cache_hits_total": 1165,
+   "accuracy_vs_reference": {
+    "mean_abs_eval_err_cp": 33.1,
+    "best_move_agreement": 0.698,
+    "classification_agreement": 0.261,
+    "flagged_plies": 23,
+    "plies": 215
+   }
+  },
+  {
+   "nodes": 150000,
+   "workers": 2,
+   "games": 8,
+   "plies": 711,
+   "positions": 719,
+   "total_s": 160.9,
+   "pass1_s": 85.3,
+   "pass2_s": 75.5,
+   "s_per_game": 20.1,
+   "ms_per_position_pass1": 118.7,
+   "positions_per_s_pass1": 8.43,
+   "searched_first_run": 1098,
+   "cpu_util_pct": 95.0,
+   "peak_rss_mb": 737,
+   "rerun_s": 0.5,
+   "cache_hits_total": 1184,
+   "accuracy_vs_reference": {
+    "mean_abs_eval_err_cp": 24.6,
+    "best_move_agreement": 0.735,
+    "classification_agreement": 0.304,
+    "flagged_plies": 23,
+    "plies": 215
+   }
+  }
+ ],
+ "reference": {
+  "nodes": 3000000,
+  "workers": 2,
+  "games": 3,
+  "plies": 215,
+  "positions": 218,
+  "total_s": 534.9,
+  "pass1_s": 534.8,
+  "pass2_s": 0.1,
+  "s_per_game": 178.3,
+  "ms_per_position_pass1": 2453.1,
+  "positions_per_s_pass1": 0.41,
+  "searched_first_run": 215,
+  "cpu_util_pct": 97.4,
+  "peak_rss_mb": 725,
+  "rerun_s": 0.07,
+  "cache_hits_total": 221
+ }
+}

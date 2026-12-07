@@ -1,0 +1,3470 @@
+[
+ {
+  "id": "pin",
+  "name": "Pin",
+  "category": "tactic",
+  "definition": "A line piece attacks an enemy unit that cannot (absolute pin) or should not (relative pin) move, because a more valuable unit stands behind it on the same line.",
+  "explanation": "The pinned unit still exists but has lost part of its function. It often cannot defend, block or recapture, so everything it guards becomes weaker. Pins are exploited by attacking the pinned unit again (especially with pawns) or by using the squares it no longer controls.",
+  "preconditions": [
+   "a bishop",
+   "rook or queen on a line with two enemy units",
+   "the rear unit worth more than the front one (or the king)"
+  ],
+  "characteristics": [
+   "the front unit is attacked",
+   "moving it exposes the rear unit",
+   "the pinned unit's defensive duties are only on paper"
+  ],
+  "related": [
+   "skewer",
+   "x-ray",
+   "overloading",
+   "removing-the-defender"
+  ],
+  "leads_to": [
+   "winning-material",
+   "mating-attack"
+  ],
+  "misconceptions": [
+   "A relatively pinned piece can still move if the resulting loss is smaller than what it wins.",
+   "A pinned piece still gives check and still attacks squares for the purpose of king moves (it can stop the enemy king)."
+  ],
+  "identify": "After the move, a slider attacks an enemy unit and the first unit behind it on the same ray is the king or a unit of higher value.",
+  "decision": "Count a pinned defender as half a defender at most; attack it again; do not rely on your own pinned pieces to recapture.",
+  "detector": "pin",
+  "lichess_themes": [
+   "pin"
+  ],
+  "sources": [
+   {
+    "title": "The Modern Chess Instructor",
+    "author": "W. Steinitz",
+    "year": 1889,
+    "status": "public domain (idea origin)"
+   }
+  ]
+ },
+ {
+  "id": "skewer",
+  "name": "Skewer",
+  "category": "tactic",
+  "definition": "A line piece attacks a valuable unit which has to move, exposing a less valuable unit behind it on the same line.",
+  "explanation": "The reverse of a pin. Typical with checks along a rank or diagonal; in endgames with a rook or queen against an exposed king and a loose piece.",
+  "preconditions": [
+   "two enemy units on one line",
+   "the front one worth more or being the king"
+  ],
+  "characteristics": [
+   "check or attack on the front unit",
+   "an undefended unit behind it"
+  ],
+  "related": [
+   "pin",
+   "x-ray",
+   "fork"
+  ],
+  "leads_to": [
+   "winning-material"
+  ],
+  "misconceptions": [
+   "A skewer only wins material if the rear unit is not defended or is worth more than the attacker."
+  ],
+  "identify": "After the move a slider attacks an enemy unit and the next unit behind it on the ray is enemy and lower in value; the front unit must move (king) or is worth more.",
+  "decision": "Keep the king and loose pieces off the same lines in open positions.",
+  "detector": "skewer",
+  "lichess_themes": [
+   "skewer"
+  ],
+  "sources": []
+ },
+ {
+  "id": "fork",
+  "name": "Fork (double attack by one unit)",
+  "category": "tactic",
+  "definition": "One unit attacks two or more enemy targets at once, so that the opponent cannot save them all.",
+  "explanation": "A target counts only if it is undefended, worth more than the attacker, or the king. Knights and pawns fork most often because their attacks cannot be blocked; queen forks often combine a check with an attack on a loose piece.",
+  "preconditions": [
+   "two or more real targets reachable by one unit",
+   "the forking unit not simply captured"
+  ],
+  "characteristics": [
+   "one move creates two threats",
+   "the opponent can answer only one"
+  ],
+  "related": [
+   "double-attack",
+   "decoy",
+   "overloading"
+  ],
+  "leads_to": [
+   "winning-material"
+  ],
+  "misconceptions": [
+   "Attacking two defended pieces of equal value is not a fork.",
+   "A forking piece that can simply be captured is a trade offer, not a fork."
+  ],
+  "identify": "After the move, the moved unit attacks at least two enemy units that are undefended, more valuable than it, or the king, and it cannot be taken safely.",
+  "decision": "Before every move, look for squares where your opponent's knight or queen would attack two of your loose units.",
+  "detector": "fork",
+  "lichess_themes": [
+   "fork"
+  ],
+  "sources": []
+ },
+ {
+  "id": "double-attack",
+  "name": "Double attack",
+  "category": "tactic",
+  "definition": "A single move creates two separate threats (two attacked units, or an attack plus a mate threat), possibly by two different units.",
+  "explanation": "Wider than a fork. A discovered attack is a common way to create one: the moving unit makes one threat, the unmasked piece another.",
+  "preconditions": [
+   "two threats after one move"
+  ],
+  "characteristics": [
+   "opponent can parry only one threat"
+  ],
+  "related": [
+   "fork",
+   "discovered-attack"
+  ],
+  "leads_to": [
+   "winning-material",
+   "mating-attack"
+  ],
+  "misconceptions": [
+   "A \"threat\" that can be ignored (because the opponent has a stronger counter-threat) does not count."
+  ],
+  "identify": "After the move, at least two of the opponent's units are newly attacked and en prise, or a mate threat plus one en prise unit.",
+  "decision": "Look for moves that make two threats at once; defend against the stronger one and check whether the other is real.",
+  "detector": "double_attack",
+  "lichess_themes": [
+   "fork",
+   "discoveredAttack"
+  ],
+  "sources": []
+ },
+ {
+  "id": "discovered-attack",
+  "name": "Discovered attack / discovered check",
+  "category": "tactic",
+  "definition": "A unit moves off a line and thereby unmasks an attack by a line piece behind it.",
+  "explanation": "The moving unit is free to make its own threat or capture; if the unmasked attack is a check (discovered check) the opponent must deal with the check first, and the moving unit can go almost anywhere. A double check is the extreme case: only a king move answers it.",
+  "preconditions": [
+   "own slider behind own unit on a line towards an enemy target"
+  ],
+  "characteristics": [
+   "two threats from one move",
+   "the moving unit can even be offered"
+  ],
+  "related": [
+   "double-attack",
+   "double-check",
+   "x-ray"
+  ],
+  "leads_to": [
+   "winning-material",
+   "mating-attack"
+  ],
+  "misconceptions": [
+   "The moving piece itself often looks \"hanging\"; it is not if the discovered threat is bigger."
+  ],
+  "identify": "After the move, a friendly slider newly attacks an enemy unit through the square the moved unit left.",
+  "decision": "Be alert when an enemy slider and your king or queen are on one line with only an enemy unit between them.",
+  "detector": "discovered_attack",
+  "lichess_themes": [
+   "discoveredAttack"
+  ],
+  "sources": []
+ },
+ {
+  "id": "double-check",
+  "name": "Double check",
+  "category": "tactic",
+  "definition": "A move that gives check with two pieces at once.",
+  "explanation": "Neither check can be blocked and both checkers cannot be captured at the same time, so the king must move. That makes double check the strongest forcing move and the base of many mating combinations.",
+  "preconditions": [
+   "discovered check where the moving piece also checks"
+  ],
+  "characteristics": [
+   "only king moves are legal replies"
+  ],
+  "related": [
+   "discovered-attack",
+   "mating-attack"
+  ],
+  "leads_to": [
+   "mating-attack"
+  ],
+  "misconceptions": [],
+  "identify": "After the move the opponent's king is attacked by two units.",
+  "decision": "When a discovered check is available, look first for the version that is also a double check.",
+  "detector": "double_check",
+  "lichess_themes": [
+   "doubleCheck"
+  ],
+  "sources": []
+ },
+ {
+  "id": "x-ray",
+  "name": "X-ray (attack or defence through a unit)",
+  "category": "tactic",
+  "definition": "A line piece acts through another unit on the same line, attacking or defending the square behind it once the unit in between is exchanged or moves.",
+  "explanation": "Typical in exchanges on one square along a file: a rook behind its own queen, or a rook \"seeing through\" an enemy rook to the square behind it.",
+  "preconditions": [
+   "two units on one line with a third behind"
+  ],
+  "characteristics": [
+   "counting attackers and defenders must include x-ray pieces"
+  ],
+  "related": [
+   "pin",
+   "skewer",
+   "removing-the-defender"
+  ],
+  "leads_to": [
+   "winning-material"
+  ],
+  "misconceptions": [
+   "A square defended \"once\" can be defended twice by an x-ray."
+  ],
+  "identify": "In an exchange line, a capture is recaptured by a piece that was behind another unit on the same line.",
+  "decision": "Count x-ray attackers and defenders when calculating exchanges on a square.",
+  "detector": null,
+  "lichess_themes": [
+   "xRayAttack"
+  ],
+  "sources": []
+ },
+ {
+  "id": "removing-the-defender",
+  "name": "Removing (capturing) the defender",
+  "category": "tactic",
+  "definition": "Capturing or exchanging the unit that protects a target, so that the target becomes undefended.",
+  "explanation": "The first capture may lose material on its own; the gain comes on the next move when the now unprotected target falls or a mate square becomes unguarded.",
+  "preconditions": [
+   "a target with exactly one real defender"
+  ],
+  "characteristics": [
+   "a capture whose point is a different square"
+  ],
+  "related": [
+   "deflection",
+   "overloading",
+   "pin"
+  ],
+  "leads_to": [
+   "winning-material",
+   "mating-attack"
+  ],
+  "misconceptions": [],
+  "identify": "Our capture removes the only defender of an enemy unit or mating square, and the next move of ours in the line exploits that square.",
+  "decision": "For every enemy target ask \"who defends it?\" and whether that defender can be taken or exchanged.",
+  "detector": "remove_defender",
+  "lichess_themes": [
+   "capturingDefender"
+  ],
+  "sources": []
+ },
+ {
+  "id": "deflection",
+  "name": "Deflection",
+  "category": "tactic",
+  "definition": "Forcing (by capture, check or threat) an enemy unit away from the square or line it guards.",
+  "explanation": "Unlike capturing the defender, the defender survives but is lured to a square where it no longer does its job. Often a sacrifice that the opponent must accept.",
+  "preconditions": [
+   "an enemy unit with an important defensive duty",
+   "a forcing move that makes it leave"
+  ],
+  "characteristics": [
+   "a sacrifice or check that the defender has to answer",
+   "followed by exploiting the abandoned square"
+  ],
+  "related": [
+   "decoy",
+   "overloading",
+   "removing-the-defender"
+  ],
+  "leads_to": [
+   "winning-material",
+   "mating-attack"
+  ],
+  "misconceptions": [],
+  "identify": "In the solution line, an enemy unit that guarded a square/unit captures or moves away because it is forced, and the next move exploits what it guarded.",
+  "decision": "When a defender has one important duty, look for a forcing move that pulls it elsewhere.",
+  "detector": "deflection",
+  "lichess_themes": [
+   "deflection"
+  ],
+  "sources": []
+ },
+ {
+  "id": "decoy",
+  "name": "Decoy (attraction)",
+  "category": "tactic",
+  "definition": "Forcing an enemy unit, usually the king or queen, onto a specific square where it can be attacked (forked, checked, mated).",
+  "explanation": "The decoying move is normally a sacrifice on the target square. Lichess calls this \"attraction\".",
+  "preconditions": [
+   "a square where an enemy unit would be vulnerable",
+   "a forcing way to bring it there"
+  ],
+  "characteristics": [
+   "sacrifice accepted on a square",
+   "followed by a fork",
+   "skewer or mate exploiting that square"
+  ],
+  "related": [
+   "deflection",
+   "fork",
+   "mating-attack"
+  ],
+  "leads_to": [
+   "winning-material",
+   "mating-attack"
+  ],
+  "misconceptions": [],
+  "identify": "In the line, an enemy unit captures onto a square and our next move attacks it there with a decisive threat.",
+  "decision": "Ask where you would like the enemy king or queen to stand, and whether a sacrifice can bring it there.",
+  "detector": "decoy",
+  "lichess_themes": [
+   "attraction"
+  ],
+  "sources": []
+ },
+ {
+  "id": "overloading",
+  "name": "Overloading",
+  "category": "tactic",
+  "definition": "An enemy unit has two defensive tasks at once and cannot fulfil both.",
+  "explanation": "Attacking one of the things it guards forces it to choose; the other task then fails.",
+  "preconditions": [
+   "one defender guarding two units or squares"
+  ],
+  "characteristics": [
+   "two separate dependencies on the same defender"
+  ],
+  "related": [
+   "deflection",
+   "removing-the-defender"
+  ],
+  "leads_to": [
+   "winning-material"
+  ],
+  "misconceptions": [],
+  "identify": "One enemy unit is the only defender of two different units/squares that we attack or can attack.",
+  "decision": "Map which enemy unit defends what; a unit with two jobs is a target.",
+  "detector": "overloading",
+  "lichess_themes": [
+   "overloading"
+  ],
+  "sources": []
+ },
+ {
+  "id": "interference",
+  "name": "Interference",
+  "category": "tactic",
+  "definition": "Placing a unit on the line between an enemy line piece and the square it guards, cutting the connection.",
+  "explanation": "The interposed unit is often sacrificed; whichever way it is captured, one enemy line is blocked.",
+  "preconditions": [
+   "an enemy slider defending along a line",
+   "an empty square on that line we can occupy"
+  ],
+  "characteristics": [
+   "a move onto a crossing point of enemy lines"
+  ],
+  "related": [
+   "deflection",
+   "clearance"
+  ],
+  "leads_to": [
+   "winning-material",
+   "promotion-tactic",
+   "mating-attack"
+  ],
+  "misconceptions": [],
+  "identify": "Our move lands between an enemy slider and a unit/square it defended, and that defence matters in the line.",
+  "decision": "When two enemy pieces defend along crossing lines, look for the crossing square.",
+  "detector": null,
+  "lichess_themes": [
+   "interference"
+  ],
+  "sources": []
+ },
+ {
+  "id": "clearance",
+  "name": "Clearance",
+  "category": "tactic",
+  "definition": "Moving a unit away, often with tempo or as a sacrifice, to free a square or line for another unit.",
+  "explanation": "The point of the first move is the second: the vacated square or opened line is what the attack needs.",
+  "preconditions": [
+   "own unit occupying a square/line that another own unit needs"
+  ],
+  "characteristics": [
+   "the next move of ours uses the vacated square or line"
+  ],
+  "related": [
+   "interference",
+   "discovered-attack"
+  ],
+  "leads_to": [
+   "mating-attack",
+   "winning-material"
+  ],
+  "misconceptions": [],
+  "identify": "In the line, our next move goes to or through the square our first move left.",
+  "decision": "If a key square is occupied by your own piece, think about moving it away with tempo.",
+  "detector": "clearance",
+  "lichess_themes": [
+   "clearance"
+  ],
+  "sources": []
+ },
+ {
+  "id": "zwischenzug",
+  "name": "Zwischenzug (in-between move)",
+  "category": "tactic",
+  "definition": "Instead of the expected move (usually a recapture), a forcing move is played first, and the expected move follows later under better circumstances.",
+  "explanation": "Typical: a check or a bigger threat before recapturing. The opponent's planned sequence is disturbed. 36.Rc8 in the project's reference game is a related idea (a move inserted before promoting).",
+  "preconditions": [
+   "an expected move that can wait",
+   "a forcing move available"
+  ],
+  "characteristics": [
+   "a recapture is delayed",
+   "the in-between move gains something"
+  ],
+  "related": [
+   "desperado",
+   "removing-the-defender"
+  ],
+  "leads_to": [
+   "winning-material"
+  ],
+  "misconceptions": [],
+  "identify": "An obvious recapture or reply was available, but the line inserts a check/threat first and then plays it.",
+  "decision": "Before recapturing automatically, check for checks and threats that improve the trade.",
+  "detector": "zwischenzug",
+  "lichess_themes": [
+   "intermezzo"
+  ],
+  "sources": []
+ },
+ {
+  "id": "desperado",
+  "name": "Desperado",
+  "category": "tactic",
+  "definition": "A unit that is lost anyway sells itself as dearly as possible (captures something before being taken).",
+  "explanation": "Common in mutual-attack positions with several pieces en prise.",
+  "preconditions": [
+   "a unit that cannot be saved"
+  ],
+  "characteristics": [
+   "a capture by a doomed unit"
+  ],
+  "related": [
+   "zwischenzug"
+  ],
+  "leads_to": [
+   "winning-material"
+  ],
+  "misconceptions": [],
+  "identify": "Our unit is attacked and cannot be saved; the line captures with it first.",
+  "decision": "When two pieces are attacked at once, look at captures by the doomed one.",
+  "detector": null,
+  "lichess_themes": [],
+  "sources": []
+ },
+ {
+  "id": "trapped-piece",
+  "name": "Trapped piece",
+  "category": "tactic",
+  "definition": "A piece that is attacked (or can be attacked) and has no safe square to go to.",
+  "explanation": "Bishops on a2/h7-type squares, knights on the rim and queens that grab pawns are frequent victims. A pawn move that cuts off the retreat often decides.",
+  "preconditions": [
+   "a piece with few squares",
+   "all of them controlled"
+  ],
+  "characteristics": [
+   "every move of the piece loses it; the attacker can take it next"
+  ],
+  "related": [
+   "restriction"
+  ],
+  "leads_to": [
+   "winning-material"
+  ],
+  "misconceptions": [],
+  "identify": "The enemy piece is attacked by a cheaper unit or is undefended, and every move of it lands on an attacked square.",
+  "decision": "Count a piece's safe squares before sending it deep into enemy territory.",
+  "detector": "trapped_piece",
+  "lichess_themes": [
+   "trappedPiece"
+  ],
+  "sources": []
+ },
+ {
+  "id": "hanging-piece",
+  "name": "Hanging (loose) piece",
+  "category": "tactic",
+  "definition": "A unit that is attacked and not (sufficiently) defended, so it can be taken for free.",
+  "explanation": "Taking a hanging piece is the simplest tactic; \"loose pieces drop off\" (a maxim attributed to John Nunn) describes why undefended units are the raw material of most tactics.",
+  "preconditions": [
+   "an enemy unit attacked more often than defended",
+   "or attacked by a cheaper unit"
+  ],
+  "characteristics": [
+   "a capture that keeps the material"
+  ],
+  "related": [
+   "fork",
+   "double-attack"
+  ],
+  "leads_to": [
+   "winning-material"
+  ],
+  "misconceptions": [
+   "A piece is not hanging if taking it loses something bigger (a trap or a back-rank mate)."
+  ],
+  "identify": "Our capture wins material and the settled line keeps the gain.",
+  "decision": "Check every capture the opponent leaves you; check that you do not leave any.",
+  "detector": "hanging_piece",
+  "lichess_themes": [
+   "hangingPiece"
+  ],
+  "sources": []
+ },
+ {
+  "id": "back-rank",
+  "name": "Back-rank weakness / back-rank mate",
+  "category": "tactic",
+  "definition": "A king on its first rank shut in by its own pawns can be mated by a rook or queen on that rank.",
+  "explanation": "The defending side needs a piece that guards the back rank, or \"luft\" (a pawn move that gives the king a square). Many tactics deflect or overload the back-rank defender. In the project's reference game, 27.Kg2!! removed a latent back-rank check before Rb7.",
+  "preconditions": [
+   "king on the back rank",
+   "escape squares blocked by own pawns",
+   "few defenders of the rank"
+  ],
+  "characteristics": [
+   "checks on the back rank decide"
+  ],
+  "related": [
+   "deflection",
+   "overloading",
+   "mating-attack"
+  ],
+  "leads_to": [
+   "mating-attack"
+  ],
+  "misconceptions": [],
+  "identify": "Mate (or a decisive check) on the king's first rank with the king boxed in by own units.",
+  "decision": "In heavy-piece positions, make luft in time; count back-rank defenders before trading.",
+  "detector": "back_rank",
+  "lichess_themes": [
+   "backRankMate"
+  ],
+  "sources": []
+ },
+ {
+  "id": "promotion-tactic",
+  "name": "Promotion tactics (passed pawn on the 7th)",
+  "category": "tactic",
+  "definition": "Tactics whose point is to promote a pawn: deflecting the blocker, sacrificing a rook for the guard of the queening square, or an in-between move before promoting.",
+  "explanation": "The reference game 36.Rc8 / 37.Rxc6 is an example: the rook is given for the knight that guards b8, because promoting at once (b8=Q Nxb8 Rxb8) would leave only a rook.",
+  "preconditions": [
+   "a passed pawn one or two steps from promotion"
+  ],
+  "characteristics": [
+   "sacrifices aimed at the promotion square"
+  ],
+  "related": [
+   "deflection",
+   "removing-the-defender",
+   "zwischenzug"
+  ],
+  "leads_to": [
+   "winning-material"
+  ],
+  "misconceptions": [
+   "Promoting at once is not always best: compare what is left after the recapture."
+  ],
+  "identify": "The line contains a promotion and the first move removes or deflects a guard of the promotion square.",
+  "decision": "Count guards of the queening square; remove them first.",
+  "detector": "promotion",
+  "lichess_themes": [
+   "promotion",
+   "advancedPawn"
+  ],
+  "sources": []
+ },
+ {
+  "id": "sacrifice",
+  "name": "Sacrifice",
+  "category": "tactic",
+  "definition": "Voluntarily giving up material for a concrete or positional gain.",
+  "explanation": "A real sacrifice is not regained by force at once (that is an exchange combination); positional sacrifices give lasting compensation (initiative, king attack, structure).",
+  "preconditions": [
+   "material given up",
+   "compensation that the engine confirms"
+  ],
+  "characteristics": [
+   "material goes down in the first moves of the line while the evaluation stays good"
+  ],
+  "related": [
+   "exchange-sacrifice",
+   "initiative",
+   "mating-attack"
+  ],
+  "leads_to": [
+   "mating-attack",
+   "initiative"
+  ],
+  "misconceptions": [
+   "A \"sacrifice\" that wins the material back by force two moves later is a combination",
+   "not a positional sacrifice."
+  ],
+  "identify": "Material balance in the line drops by at least 2 within 3 plies while the move stays within 0.5 pawn of the best.",
+  "decision": "Count the gain concretely; for positional sacrifices name the compensation.",
+  "detector": "sacrifice",
+  "lichess_themes": [
+   "sacrifice"
+  ],
+  "sources": []
+ },
+ {
+  "id": "exchange-sacrifice",
+  "name": "Exchange sacrifice",
+  "category": "tactic",
+  "definition": "Giving a rook for a minor piece (bishop or knight).",
+  "explanation": "Played to destroy a pawn structure, remove a key defender, gain a strong minor piece or open the king. Positional exchange sacrifices are judged by the long-term compensation.",
+  "preconditions": [
+   "rook can take a minor piece or be taken by it"
+  ],
+  "characteristics": [
+   "material \u22122 for a structural or dynamic gain"
+  ],
+  "related": [
+   "sacrifice",
+   "good-bad-bishop"
+  ],
+  "leads_to": [
+   "initiative"
+  ],
+  "misconceptions": [],
+  "identify": "Our rook captures a minor piece and is recaptured (or is captured by a minor piece) while the evaluation stays acceptable.",
+  "decision": "Ask whether the opponent's rook will ever become active; if not, the exchange may be worth less than the piece it removes.",
+  "detector": null,
+  "lichess_themes": [],
+  "sources": []
+ },
+ {
+  "id": "mating-attack",
+  "name": "Mating attack and mating patterns",
+  "category": "tactic",
+  "definition": "A sequence of forcing moves that ends in checkmate; mating patterns are recurring final positions (back-rank, smothered, Arabian, Anastasia, Boden, hook, dovetail, double-bishop).",
+  "explanation": "Knowing the final pattern lets a player work backwards: which squares must be covered, which defenders removed. Lichess names the patterns and its tagger recognises them from the final position.",
+  "preconditions": [
+   "weakened king",
+   "more attackers than defenders near it"
+  ],
+  "characteristics": [
+   "forcing moves",
+   "checks",
+   "sacrifices on the king's shelter"
+  ],
+  "related": [
+   "back-rank",
+   "double-check",
+   "decoy",
+   "king-safety"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "The engine announces mate; the final position is matched to a named pattern.",
+  "decision": "When the opponent's king is weak, count attackers versus defenders around it.",
+  "detector": "mate",
+  "lichess_themes": [
+   "mate",
+   "mateIn1",
+   "mateIn2",
+   "mateIn3",
+   "mateIn4",
+   "mateIn5",
+   "smotheredMate",
+   "backRankMate",
+   "arabianMate",
+   "anastasiaMate",
+   "bodenMate",
+   "hookMate",
+   "dovetailMate",
+   "doubleBishopMate"
+  ],
+  "sources": [
+   {
+    "title": "Chess Fundamentals",
+    "author": "J. R. Capablanca",
+    "year": 1921,
+    "status": "public domain in the US (idea reference)"
+   }
+  ]
+ },
+ {
+  "id": "perpetual-check",
+  "name": "Perpetual check",
+  "category": "tactic",
+  "definition": "A series of checks that the defending side cannot escape, leading to a draw by repetition.",
+  "explanation": "A key defensive resource for the side that is behind in material.",
+  "preconditions": [
+   "exposed king",
+   "a checking piece that cannot be blocked or caught"
+  ],
+  "characteristics": [
+   "the same positions repeat"
+  ],
+  "related": [
+   "defensive-resources",
+   "mating-attack"
+  ],
+  "leads_to": [
+   "draw"
+  ],
+  "misconceptions": [],
+  "identify": "The engine line consists of checks that repeat; evaluation 0.00.",
+  "decision": "When losing, look for checks on an exposed king; when winning, keep your king covered.",
+  "detector": "perpetual",
+  "lichess_themes": [],
+  "sources": []
+ },
+ {
+  "id": "defensive-resources",
+  "name": "Defensive resources",
+  "category": "tactic",
+  "definition": "Moves that save a worse position: counter-attacks, in-between moves, stalemate tricks, perpetual check, fortress, returning material.",
+  "explanation": "Lichess \"defensive move\" puzzles reward finding the only move that keeps the balance; the hardest defensive moves are quiet ones.",
+  "preconditions": [
+   "the side is under threat"
+  ],
+  "characteristics": [
+   "only one move holds; the others lose"
+  ],
+  "related": [
+   "perpetual-check",
+   "fortress",
+   "prophylaxis"
+  ],
+  "leads_to": [
+   "draw"
+  ],
+  "misconceptions": [],
+  "identify": "The position is worse/threatened and exactly one move keeps the evaluation.",
+  "decision": "When under attack, list every forcing move for both sides before choosing a passive defence.",
+  "detector": "defensive",
+  "lichess_themes": [
+   "defensiveMove",
+   "equality"
+  ],
+  "sources": []
+ },
+ {
+  "id": "quiet-move",
+  "name": "Quiet move (in a combination)",
+  "category": "tactic",
+  "definition": "A move in a tactical sequence that is neither a check nor a capture, yet creates a decisive threat or takes away the defence.",
+  "explanation": "Hard to find because forcing-move search skips it.",
+  "preconditions": [
+   "a threat that the opponent cannot meet"
+  ],
+  "characteristics": [
+   "no check/capture",
+   "but the next move wins"
+  ],
+  "related": [
+   "prophylaxis",
+   "trapped-piece"
+  ],
+  "leads_to": [
+   "winning-material",
+   "mating-attack"
+  ],
+  "misconceptions": [],
+  "identify": "The first move of the winning line is not a capture or check, and alternatives are much worse.",
+  "decision": "After checking captures and checks, look for moves that add an unstoppable second threat.",
+  "detector": "quiet",
+  "lichess_themes": [
+   "quietMove"
+  ],
+  "sources": []
+ },
+ {
+  "id": "development",
+  "name": "Development",
+  "category": "strategy",
+  "definition": "Bringing pieces from their starting squares to squares where they take part in the game.",
+  "explanation": "In the opening every move should usually develop a piece, fight for the centre or prepare castling. Moving the same piece twice, early queen raids and many pawn moves cost development time (tempi).",
+  "preconditions": [
+   "opening phase",
+   "pieces on their starting squares"
+  ],
+  "characteristics": [
+   "minor pieces out",
+   "rooks connected",
+   "king castled"
+  ],
+  "related": [
+   "tempo",
+   "initiative",
+   "king-safety",
+   "centre-control"
+  ],
+  "leads_to": [
+   "initiative"
+  ],
+  "misconceptions": [
+   "Development is not counting pieces off the back rank; a piece developed to a bad square still has to move again."
+  ],
+  "identify": "Count minor pieces off their home squares, castling done, rooks connected.",
+  "decision": "In the opening, prefer moves that develop with a purpose; justify any second move of the same piece.",
+  "detector": "development",
+  "sources": [
+   {
+    "title": "Chess Fundamentals",
+    "author": "J. R. Capablanca",
+    "year": 1921,
+    "status": "public domain in the US"
+   }
+  ]
+ },
+ {
+  "id": "tempo",
+  "name": "Tempo",
+  "category": "strategy",
+  "definition": "A unit of time (one move). Gaining a tempo means making a useful move while forcing the opponent to spend a move on something unproductive.",
+  "explanation": "Attacking a piece so it must move, developing with a threat, or making the opponent waste moves gains time. Losing a tempo (moving a piece twice without need) gives the opponent time. In endgames, tempo moves (spare pawn moves) decide zugzwang battles.",
+  "preconditions": [],
+  "characteristics": [
+   "attack with tempo",
+   "waste of tempo",
+   "spare tempo moves"
+  ],
+  "related": [
+   "development",
+   "initiative",
+   "zugzwang"
+  ],
+  "leads_to": [
+   "initiative"
+  ],
+  "misconceptions": [
+   "A tempo is only worth something if the extra move is useful."
+  ],
+  "identify": "After our move the opponent's best reply is moving an attacked piece back (or defending it) without improving.",
+  "decision": "Look for developing moves that also attack.",
+  "detector": "tempo",
+  "sources": []
+ },
+ {
+  "id": "centre-control",
+  "name": "Centre control",
+  "category": "strategy",
+  "definition": "Occupying or attacking the central squares (d4, d5, e4, e5 and the surrounding ring).",
+  "explanation": "Pieces in the centre reach both wings; a strong centre restricts the opponent. Control can be by occupation (classical) or by attacking it from a distance (hypermodern: Nimzowitsch, R\u00e9ti).",
+  "preconditions": [],
+  "characteristics": [
+   "central pawns",
+   "pieces aiming at central squares"
+  ],
+  "related": [
+   "space",
+   "development",
+   "pawn-break"
+  ],
+  "leads_to": [
+   "space",
+   "initiative"
+  ],
+  "misconceptions": [
+   "A big pawn centre that cannot be supported becomes a target."
+  ],
+  "identify": "Count attacks and occupation of d4/d5/e4/e5 for both sides.",
+  "decision": "In the opening, fight for the centre with pawns and pieces; if the opponent builds a big centre, prepare a break against it.",
+  "detector": "centre",
+  "sources": [
+   {
+    "title": "My System",
+    "author": "A. Nimzowitsch",
+    "year": 1925,
+    "status": "public domain in the US (English 1929)"
+   }
+  ]
+ },
+ {
+  "id": "space",
+  "name": "Space advantage",
+  "category": "strategy",
+  "definition": "Having more room behind one's own pawn chain, usually because one's pawns are further advanced.",
+  "explanation": "More space means more squares for manoeuvring; the cramped side should trade pieces or break with a pawn lever.",
+  "preconditions": [
+   "pawns advanced past the middle"
+  ],
+  "characteristics": [
+   "safe squares behind the pawns in the opponent's half"
+  ],
+  "related": [
+   "centre-control",
+   "pawn-break",
+   "restriction"
+  ],
+  "leads_to": [
+   "restriction"
+  ],
+  "misconceptions": [
+   "Space without a plan does not win; overextended pawns can become weak."
+  ],
+  "identify": "Count safe squares in the opponent's half behind/among own pawns (the space feature in research/nnue_explain/features.py).",
+  "decision": "With more space avoid trades; with less space trade pieces and prepare a break.",
+  "detector": "space",
+  "sources": []
+ },
+ {
+  "id": "king-safety",
+  "name": "King safety",
+  "category": "strategy",
+  "definition": "How well the king is shielded from attack (pawn shelter, defenders, open lines towards it).",
+  "explanation": "A king in the centre with open files, or a shelter with pawns moved forward, invites tactics. In the reference game, castling was the critical safety decision.",
+  "preconditions": [
+   "middlegame with queens"
+  ],
+  "characteristics": [
+   "pawn shield intact or not",
+   "attackers near the king",
+   "open files towards it"
+  ],
+  "related": [
+   "castling",
+   "mating-attack",
+   "initiative"
+  ],
+  "leads_to": [
+   "mating-attack"
+  ],
+  "misconceptions": [
+   "A king without a pawn shield is not lost if the opponent has no pieces to attack it."
+  ],
+  "identify": "Shelter pawns in front of the king, number of enemy attackers on the king zone, open/half-open files towards the king.",
+  "decision": "Castle early in open positions; do not push the shelter pawns without a reason.",
+  "detector": "king_safety",
+  "sources": []
+ },
+ {
+  "id": "castling",
+  "name": "Castling and the choice of side",
+  "category": "strategy",
+  "definition": "Moving king and rook in one move to bring the king to safety and the rook towards the centre.",
+  "explanation": "Castle on the side where the pawn shelter is intact and where the opponent is not about to attack; opposite-side castling usually means a race of pawn storms.",
+  "preconditions": [
+   "king and rook unmoved",
+   "no checks on the path"
+  ],
+  "characteristics": [
+   "king safety",
+   "rook activation"
+  ],
+  "related": [
+   "king-safety",
+   "development"
+  ],
+  "leads_to": [
+   "king-safety"
+  ],
+  "misconceptions": [],
+  "identify": "Castling rights and shelter on both wings.",
+  "decision": "Look at where the opponent's pieces and pawn levers point before choosing a side.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "initiative",
+  "name": "Initiative",
+  "category": "strategy",
+  "definition": "The ability to make threats that the opponent must answer, so that one side dictates the course of the game.",
+  "explanation": "The side with the initiative chooses the plan; the defender reacts. It is temporary and must be converted (into material, a better structure or an attack) before it runs out.",
+  "preconditions": [
+   "active pieces",
+   "targets in the opponent's camp"
+  ],
+  "characteristics": [
+   "forcing moves",
+   "opponent spends moves on defence"
+  ],
+  "related": [
+   "tempo",
+   "development",
+   "sacrifice"
+  ],
+  "leads_to": [
+   "mating-attack",
+   "winning-material"
+  ],
+  "misconceptions": [
+   "Initiative is not material; it fades if not used."
+  ],
+  "identify": "Pass test (null move) shows the opponent would gain a lot if we passed; our moves keep creating threats.",
+  "decision": "Keep making threats; avoid slow moves that let the opponent consolidate.",
+  "detector": "initiative",
+  "sources": [
+   {
+    "title": "The Modern Chess Instructor",
+    "author": "W. Steinitz",
+    "year": 1889,
+    "status": "public domain"
+   }
+  ]
+ },
+ {
+  "id": "prophylaxis",
+  "name": "Prophylaxis",
+  "category": "strategy",
+  "definition": "A move that prevents the opponent's plan or threat before it happens.",
+  "explanation": "Ask \"what does my opponent want to do?\" and stop it. In the reference game 21.Rb6 stopped ...Nd6 (the rook covers d6). Nimzowitsch made it a central idea.",
+  "preconditions": [
+   "an identifiable opponent plan"
+  ],
+  "characteristics": [
+   "quiet move",
+   "the opponent's best move becomes much worse afterwards"
+  ],
+  "related": [
+   "restriction",
+   "quiet-move",
+   "defensive-resources"
+  ],
+  "leads_to": [
+   "restriction"
+  ],
+  "misconceptions": [
+   "Prophylaxis is not passivity: it removes the opponent's only good plan."
+  ],
+  "identify": "Pass test: the opponent's best move if we passed is worth much less after our move.",
+  "decision": "Before choosing your plan, find the opponent's plan.",
+  "detector": "prophylaxis",
+  "sources": [
+   {
+    "title": "My System",
+    "author": "A. Nimzowitsch",
+    "year": 1925,
+    "status": "public domain in the US (English 1929)"
+   }
+  ]
+ },
+ {
+  "id": "restriction",
+  "name": "Restriction",
+  "category": "strategy",
+  "definition": "Limiting the mobility and plans of enemy pieces and pawns.",
+  "explanation": "Blockading pawns, taking away squares from a knight, fixing pawns on the colour of the opponent's bishop.",
+  "preconditions": [],
+  "characteristics": [
+   "enemy pieces with few safe squares"
+  ],
+  "related": [
+   "prophylaxis",
+   "blockade",
+   "good-bad-bishop",
+   "trapped-piece"
+  ],
+  "leads_to": [
+   "winning-material"
+  ],
+  "misconceptions": [],
+  "identify": "Mobility of enemy pieces drops after our move and stays low in the line.",
+  "decision": "Take squares away before attacking.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "piece-activity",
+  "name": "Piece activity and coordination",
+  "category": "strategy",
+  "definition": "How many useful squares a piece controls and how well the pieces work together towards a goal.",
+  "explanation": "Active pieces attack targets and defend from a distance; coordinated pieces protect each other and aim at the same sector. The worst-placed piece is usually the one to improve.",
+  "preconditions": [],
+  "characteristics": [
+   "mobility",
+   "central or advanced posts",
+   "mutual protection"
+  ],
+  "related": [
+   "outpost",
+   "open-file",
+   "worst-piece"
+  ],
+  "leads_to": [
+   "initiative"
+  ],
+  "misconceptions": [
+   "Mobility counts squares",
+   "activity asks whether the squares matter."
+  ],
+  "identify": "Mobility and attacks on the opponent's half/king zone; pieces defending each other.",
+  "decision": "Improve the worst piece when no concrete action exists.",
+  "detector": "activity",
+  "sources": []
+ },
+ {
+  "id": "worst-piece",
+  "name": "Improve the worst piece",
+  "category": "strategy",
+  "definition": "A planning heuristic: find the least active piece and bring it into play.",
+  "explanation": "In quiet positions this often is the best plan. The research layer measures piece value by removing the piece (engine), and a piece that contributes much less than its normal value is a candidate.",
+  "preconditions": [
+   "no forcing play"
+  ],
+  "characteristics": [
+   "one piece clearly passive"
+  ],
+  "related": [
+   "piece-activity",
+   "outpost"
+  ],
+  "leads_to": [
+   "piece-activity"
+  ],
+  "misconceptions": [],
+  "identify": "Piece with the lowest contribution relative to its normal value (removal test), or the lowest mobility.",
+  "decision": "In quiet positions, start with the worst piece.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "outpost",
+  "name": "Outpost",
+  "category": "strategy",
+  "definition": "A square in or near the opponent's half that cannot be attacked by an enemy pawn, preferably supported by an own pawn.",
+  "explanation": "Knights benefit most; an outpost knight on the 5th or 6th rank can be worth more than a rook.",
+  "preconditions": [
+   "a hole in the enemy pawn structure"
+  ],
+  "characteristics": [
+   "no enemy pawn on adjacent files that can advance to attack the square"
+  ],
+  "related": [
+   "weak-square",
+   "piece-activity",
+   "knight-vs-bishop"
+  ],
+  "leads_to": [
+   "piece-activity"
+  ],
+  "misconceptions": [],
+  "identify": "Square on ranks 4\u20136 (from our side), not attackable by enemy pawns now or later, supported by our pawn.",
+  "decision": "Create and occupy outposts; trade the enemy piece that could challenge it.",
+  "detector": "outpost",
+  "sources": []
+ },
+ {
+  "id": "weak-square",
+  "name": "Weak squares and holes",
+  "category": "strategy",
+  "definition": "Squares that can no longer be defended by a pawn.",
+  "explanation": "Created by pawn advances; they become outposts for the opponent. A complex of weak squares of one colour is especially serious when the bishop of that colour is gone.",
+  "preconditions": [
+   "pawns advanced or exchanged"
+  ],
+  "characteristics": [
+   "no own pawn can ever cover the square"
+  ],
+  "related": [
+   "outpost",
+   "colour-complex",
+   "pawn-structure"
+  ],
+  "leads_to": [
+   "outpost"
+  ],
+  "misconceptions": [],
+  "identify": "For each square, check whether any own pawn on an adjacent file can still reach a covering square.",
+  "decision": "Think before moving pawns: every pawn move leaves squares behind.",
+  "detector": "weak_squares",
+  "sources": []
+ },
+ {
+  "id": "colour-complex",
+  "name": "Colour complex",
+  "category": "strategy",
+  "definition": "A group of weak squares of one colour, usually after the bishop of that colour has been traded.",
+  "explanation": "The side with the bishop (or knight) for those squares can occupy them freely.",
+  "preconditions": [
+   "missing bishop of one colour",
+   "pawns on the other colour"
+  ],
+  "characteristics": [
+   "several holes on one colour"
+  ],
+  "related": [
+   "weak-square",
+   "good-bad-bishop",
+   "opposite-coloured-bishops"
+  ],
+  "leads_to": [
+   "outpost"
+  ],
+  "misconceptions": [],
+  "identify": "Count weak squares by colour near the king or centre; check which bishops remain.",
+  "decision": "Keep pawns on the opposite colour of your remaining bishop's weaknesses.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "open-file",
+  "name": "Open and half-open files",
+  "category": "strategy",
+  "definition": "An open file has no pawns; a half-open file has only enemy pawns (for the side looking at it).",
+  "explanation": "Rooks and queens belong on open and half-open files; doubling rooks on them and entering the 7th rank are standard plans. Half-open files point at enemy pawn targets (minority attack, pressure on backward pawns).",
+  "preconditions": [
+   "pawn exchanges have opened files"
+  ],
+  "characteristics": [
+   "rooks on files without own pawns"
+  ],
+  "related": [
+   "rook-activity",
+   "seventh-rank",
+   "minority-attack"
+  ],
+  "leads_to": [
+   "seventh-rank",
+   "piece-activity"
+  ],
+  "misconceptions": [],
+  "identify": "Files without own pawns; heavy pieces placed on them.",
+  "decision": "Fight for the open file; contest it before the opponent doubles on it.",
+  "detector": "open_file",
+  "sources": []
+ },
+ {
+  "id": "seventh-rank",
+  "name": "Rook (or queen) on the 7th rank",
+  "category": "strategy",
+  "definition": "A heavy piece on the opponent's second rank, attacking pawns from the side and confining the king.",
+  "explanation": "Two rooks on the 7th often create mating threats or win pawns.",
+  "preconditions": [
+   "an open file to enter"
+  ],
+  "characteristics": [
+   "rook attacks pawns on their starting rank"
+  ],
+  "related": [
+   "open-file",
+   "rook-activity"
+  ],
+  "leads_to": [
+   "winning-material"
+  ],
+  "misconceptions": [],
+  "identify": "Rook on rank 7 (from its side) with targets there or the king on the 8th.",
+  "decision": "Prepare the entry square; check it cannot be challenged at once.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "pawn-structure",
+  "name": "Pawn structure",
+  "category": "strategy",
+  "definition": "The arrangement of both sides' pawns; it changes slowly and therefore decides plans and piece placement.",
+  "explanation": "Weaknesses (isolated, doubled, backward, hanging pawns), majorities, chains and levers are features of the structure. Philidor's remark that pawns are the soul of chess refers to this.",
+  "preconditions": [],
+  "characteristics": [
+   "pawn islands",
+   "weaknesses",
+   "majorities",
+   "chains"
+  ],
+  "related": [
+   "isolated-pawn",
+   "doubled-pawns",
+   "backward-pawn",
+   "passed-pawn",
+   "pawn-majority",
+   "pawn-chain",
+   "pawn-break"
+  ],
+  "leads_to": [
+   "plan"
+  ],
+  "misconceptions": [],
+  "identify": "Pawn islands, isolated/doubled/backward/passed pawns per side (research/nnue_explain/teach3.py pawn_facts).",
+  "decision": "Plan by structure: which pawn breaks exist, which squares and files they open.",
+  "detector": "pawn_structure",
+  "sources": [
+   {
+    "title": "Analyse du jeu des \u00c9checs",
+    "author": "F.-A. D. Philidor",
+    "year": 1749,
+    "status": "public domain"
+   }
+  ]
+ },
+ {
+  "id": "isolated-pawn",
+  "name": "Isolated pawn (IQP)",
+  "category": "strategy",
+  "definition": "A pawn with no friendly pawns on adjacent files.",
+  "explanation": "It cannot be defended by pawns, and the square in front of it is a natural blockade/outpost for the opponent. In the middlegame an isolated queen's pawn gives space and open files for an attack; in the endgame it is usually a weakness.",
+  "preconditions": [],
+  "characteristics": [
+   "no own pawns on adjacent files"
+  ],
+  "related": [
+   "pawn-structure",
+   "blockade",
+   "outpost"
+  ],
+  "leads_to": [
+   "weak-square"
+  ],
+  "misconceptions": [
+   "An IQP is not simply bad: with pieces on the board it gives activity."
+  ],
+  "identify": "pawn_facts.isolated",
+  "decision": "Against an IQP blockade the square in front and trade pieces; with an IQP attack before the endgame arrives.",
+  "detector": "pawn_structure",
+  "examples": [
+   {
+    "moves": "1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Be7 7. cxd5 Nxd5",
+    "note": "Panov structure after the trade on d5: White's d4 pawn is isolated",
+    "fen_resolved": "rnbqk2r/pp2bppp/4p3/3n4/3P4/2N2N2/PP3PPP/R1BQKB1R w KQkq - 0 8",
+    "verification": {
+     "claim": null,
+     "method": null,
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "doubled-pawns",
+  "name": "Doubled pawns",
+  "category": "strategy",
+  "definition": "Two pawns of the same side on one file.",
+  "explanation": "Usually a static weakness (less mobile, cannot protect each other), sometimes compensated by an open file or central control.",
+  "preconditions": [],
+  "characteristics": [
+   "two own pawns on one file"
+  ],
+  "related": [
+   "pawn-structure"
+  ],
+  "leads_to": [],
+  "misconceptions": [
+   "Doubled pawns that control key central squares can be an asset."
+  ],
+  "identify": "pawn_facts.doubled",
+  "decision": "Accept doubled pawns only for something concrete (an open file, the bishop pair, development).",
+  "detector": "pawn_structure",
+  "examples": [
+   {
+    "moves": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6",
+    "note": "Exchange Ruy Lopez: Black's doubled c-pawns, compensated by the bishop pair",
+    "fen_resolved": "r1bqkbnr/1pp2ppp/p1p5/4p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+    "verification": {
+     "claim": null,
+     "method": null,
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "backward-pawn",
+  "name": "Backward pawn",
+  "category": "strategy",
+  "definition": "A pawn that has fallen behind its neighbours and cannot advance safely, because the square in front is controlled by an enemy pawn.",
+  "explanation": "Typical target on a half-open file; the square in front is an outpost for the opponent.",
+  "preconditions": [],
+  "characteristics": [
+   "no adjacent pawn behind or level that can defend it",
+   "its stop square controlled by an enemy pawn"
+  ],
+  "related": [
+   "pawn-structure",
+   "outpost",
+   "open-file"
+  ],
+  "leads_to": [
+   "weak-square"
+  ],
+  "misconceptions": [],
+  "identify": "Pawn whose advance square is attacked by an enemy pawn and which no own pawn can defend.",
+  "decision": "Fix it, attack it on the half-open file, occupy the square in front.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "passed-pawn",
+  "name": "Passed pawn",
+  "category": "strategy",
+  "definition": "A pawn with no enemy pawn in front of it or on adjacent files ahead of it.",
+  "explanation": "Its power grows as pieces are traded. A protected passed pawn (defended by a pawn) and an outside passed pawn (far from the other pawns) are especially strong. \"Passed pawns must be pushed\" (a saying attributed to Nimzowitsch's circle) and blockading them is the main defence.",
+  "preconditions": [],
+  "characteristics": [
+   "free path to promotion"
+  ],
+  "related": [
+   "blockade",
+   "outside-passed-pawn",
+   "protected-passed-pawn",
+   "promotion-tactic"
+  ],
+  "leads_to": [
+   "promotion-tactic"
+  ],
+  "misconceptions": [
+   "A passed pawn that is firmly blockaded may be a weakness."
+  ],
+  "identify": "pawn_facts.passed",
+  "decision": "Push it with support; against it, blockade with a piece (ideally a knight) on the square in front.",
+  "detector": "pawn_structure",
+  "sources": []
+ },
+ {
+  "id": "pawn-majority",
+  "name": "Pawn majority",
+  "category": "strategy",
+  "definition": "More pawns than the opponent on one wing.",
+  "explanation": "A healthy majority can create a passed pawn by advancing (candidate pawn first). In the reference game White's queenside majority (3 vs 2) after 12.c5 was the strategic plan.",
+  "preconditions": [],
+  "characteristics": [
+   "count pawns per wing"
+  ],
+  "related": [
+   "passed-pawn",
+   "minority-attack",
+   "pawn-break"
+  ],
+  "leads_to": [
+   "passed-pawn"
+  ],
+  "misconceptions": [],
+  "identify": "Pawn counts on files a\u2013c and f\u2013h.",
+  "decision": "Advance the majority with the candidate pawn (the one without an opposing pawn on its file) first.",
+  "detector": "pawn_structure",
+  "sources": []
+ },
+ {
+  "id": "minority-attack",
+  "name": "Minority attack",
+  "category": "strategy",
+  "definition": "Advancing fewer pawns against a pawn majority on a wing to create weaknesses there (e.g. b4\u2013b5 against a6/b7/c6 in the Carlsbad structure).",
+  "explanation": "The goal is not a passed pawn but a weak enemy pawn (isolated or backward on a half-open file) that becomes a long-term target. In the reference game 15...a5 was a lever of this kind that broke up White's connected queenside pawns.",
+  "preconditions": [
+   "fewer pawns on a wing",
+   "a half-open file behind them"
+  ],
+  "characteristics": [
+   "pawn levers against the majority",
+   "rooks on the half-open file"
+  ],
+  "related": [
+   "pawn-break",
+   "backward-pawn",
+   "isolated-pawn",
+   "open-file"
+  ],
+  "leads_to": [
+   "isolated-pawn",
+   "backward-pawn"
+  ],
+  "misconceptions": [
+   "It is not about winning a pawn at once; it is about creating a permanent target."
+  ],
+  "identify": "Pawn lever by the side with fewer pawns on that wing; after the exchanges the opponent's pawn islands increase.",
+  "decision": "In a Carlsbad structure White plays Rb1, b4, b5; Black counters in the centre or on the kingside.",
+  "detector": "pawn_lever",
+  "examples": [
+   {
+    "moves": "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 c6 6. e3 Be7 7. Bd3 O-O 8. Qc2 Nbd7 9. Nf3 Re8 10. O-O Nf8 11. Rab1",
+    "note": "Carlsbad structure, Rab1 prepares b4-b5 (minority attack)",
+    "fen_resolved": "r1bqrnk1/pp2bppp/2p2n2/3p2B1/3P4/2NBPN2/PPQ2PPP/1R3RK1 b - - 10 11",
+    "verification": {
+     "claim": null,
+     "method": null,
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "pawn-break",
+  "name": "Pawn break (lever)",
+  "category": "strategy",
+  "definition": "A pawn move that attacks an enemy pawn, to open lines or change the structure.",
+  "explanation": "The main way to change a closed or semi-closed position. Timing matters: the side that opens the position should have its pieces ready for the files and diagonals that open.",
+  "preconditions": [
+   "pawns in contact or about to be"
+  ],
+  "characteristics": [
+   "a pawn attacks an enemy pawn"
+  ],
+  "related": [
+   "pawn-structure",
+   "open-file",
+   "minority-attack"
+  ],
+  "leads_to": [
+   "open-file",
+   "initiative"
+  ],
+  "misconceptions": [],
+  "identify": "A non-capturing pawn move whose destination attacks an enemy pawn.",
+  "decision": "Identify the breaks in the structure first (e.g. ...c5 and ...f6 against a French chain); prepare them with pieces.",
+  "detector": "pawn_lever",
+  "sources": []
+ },
+ {
+  "id": "pawn-chain",
+  "name": "Pawn chain",
+  "category": "strategy",
+  "definition": "Diagonally connected pawns, each protecting the next.",
+  "explanation": "Attack the base of the chain (Nimzowitsch). The chain points to the wing where its owner should play.",
+  "preconditions": [],
+  "characteristics": [
+   "pawns defending each other diagonally"
+  ],
+  "related": [
+   "pawn-break",
+   "space"
+  ],
+  "leads_to": [
+   "pawn-break"
+  ],
+  "misconceptions": [],
+  "identify": "Sequences of own pawns on adjacent files, each defended by the previous one.",
+  "decision": "Play on the side the chain points to; attack the opponent's chain at its base.",
+  "detector": null,
+  "examples": [
+   {
+    "moves": "1. e4 e6 2. d4 d5 3. e5 c5",
+    "note": "French Advance: White's chain d4-e5, Black attacks the base with ...c5",
+    "fen_resolved": "rnbqkbnr/pp3ppp/4p3/2ppP3/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+    "verification": {
+     "claim": null,
+     "method": null,
+     "ok": null
+    }
+   }
+  ],
+  "sources": [
+   {
+    "title": "My System",
+    "author": "A. Nimzowitsch",
+    "year": 1925,
+    "status": "public domain in the US (English 1929)"
+   }
+  ]
+ },
+ {
+  "id": "blockade",
+  "name": "Blockade",
+  "category": "strategy",
+  "definition": "Placing a piece on the square directly in front of an enemy passed or isolated pawn.",
+  "explanation": "The blockader stops the pawn and often enjoys a safe square. Knights are the best blockaders.",
+  "preconditions": [
+   "an enemy pawn to stop"
+  ],
+  "characteristics": [
+   "own piece on the pawn's stop square"
+  ],
+  "related": [
+   "passed-pawn",
+   "isolated-pawn",
+   "outpost"
+  ],
+  "leads_to": [
+   "restriction"
+  ],
+  "misconceptions": [],
+  "identify": "Own piece on the square in front of an enemy passed/isolated pawn.",
+  "decision": "Blockade first, attack later.",
+  "detector": null,
+  "sources": [
+   {
+    "title": "My System",
+    "author": "A. Nimzowitsch",
+    "year": 1925,
+    "status": "public domain in the US (English 1929)"
+   }
+  ]
+ },
+ {
+  "id": "good-bad-bishop",
+  "name": "Good and bad bishop",
+  "category": "strategy",
+  "definition": "A bishop is \"bad\" when its own central pawns are fixed on its colour and block it, \"good\" when they stand on the other colour.",
+  "explanation": "A bad bishop can still be useful defending those pawns or when it gets outside the chain (London: Bf4 before e3). In endgames a bad bishop against a good knight or bishop is often decisive.",
+  "preconditions": [
+   "fixed central pawns"
+  ],
+  "characteristics": [
+   "own pawns on the bishop's colour"
+  ],
+  "related": [
+   "knight-vs-bishop",
+   "colour-complex",
+   "opposite-coloured-bishops"
+  ],
+  "leads_to": [],
+  "misconceptions": [
+   "A \"bad\" bishop outside the pawn chain is active."
+  ],
+  "identify": "Share of own pawns (central first) on the bishop's square colour; bishop mobility.",
+  "decision": "Trade your bad bishop or get it outside the chain before fixing the pawns.",
+  "detector": "bad_bishop",
+  "sources": []
+ },
+ {
+  "id": "knight-vs-bishop",
+  "name": "Knight versus bishop",
+  "category": "strategy",
+  "definition": "The relative value of the two minor pieces depends on the structure.",
+  "explanation": "Bishops prefer open positions and pawns on both wings; knights prefer closed positions, outposts and pawns on one wing. The bishop pair is an advantage in open positions.",
+  "preconditions": [
+   "one side with a knight",
+   "the other with a bishop"
+  ],
+  "characteristics": [
+   "open or closed centre",
+   "pawns on one or two wings"
+  ],
+  "related": [
+   "good-bad-bishop",
+   "outpost",
+   "bishop-pair"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Imbalance B vs N with structure features.",
+  "decision": "With the knight keep the position closed; with the bishop open it and create play on both wings.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "bishop-pair",
+  "name": "Bishop pair",
+  "category": "strategy",
+  "definition": "Having both bishops when the opponent has given one up.",
+  "explanation": "Worth around half a pawn in open positions; the two bishops cover both colours and work well together in the endgame.",
+  "preconditions": [
+   "two bishops vs bishop+knight or two knights"
+  ],
+  "characteristics": [
+   "open diagonals"
+  ],
+  "related": [
+   "knight-vs-bishop"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Two bishops against at most one.",
+  "decision": "Open the position; avoid trading one bishop without a reason.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "exchanges",
+  "name": "Piece exchanges (when to trade)",
+  "category": "strategy",
+  "definition": "Choosing which pieces to trade and when.",
+  "explanation": "Trade when ahead in material, when cramped, when the opponent's attacking pieces are dangerous, or to remove a strong enemy piece; avoid trades when attacking or when the opponent is cramped. A trade that leads to a winning or drawn pawn ending must be calculated, not guessed.",
+  "preconditions": [],
+  "characteristics": [
+   "equal-value exchanges"
+  ],
+  "related": [
+   "transformation",
+   "space",
+   "endgame-principles"
+  ],
+  "leads_to": [
+   "transformation"
+  ],
+  "misconceptions": [
+   "Not every trade \"simplifies\": trading the wrong piece hands over the key squares."
+  ],
+  "identify": "Equal-value trade offers; engine comparison with the trade forced.",
+  "decision": "Ask which remaining pieces benefit from the trade.",
+  "detector": "trade_offer",
+  "sources": []
+ },
+ {
+  "id": "transformation",
+  "name": "Transformation of advantages",
+  "category": "strategy",
+  "definition": "Converting one type of advantage into another (initiative into material, material into a won endgame, space into a weak pawn).",
+  "explanation": "Dynamic advantages (initiative, development lead) disappear if not used; they are usually transformed into static ones (material, structure).",
+  "preconditions": [
+   "an advantage of some kind"
+  ],
+  "characteristics": [
+   "the type of advantage changes over the line"
+  ],
+  "related": [
+   "static-dynamic",
+   "exchanges",
+   "initiative"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Along the engine line, material or structure improves while initiative disappears.",
+  "decision": "Convert a temporary advantage before it fades.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "static-dynamic",
+  "name": "Static versus dynamic advantages",
+  "category": "strategy",
+  "definition": "Static advantages last (material, structure, bishop pair); dynamic ones are temporary (development, initiative, attack).",
+  "explanation": "The side with dynamic advantages must act quickly; the side with static ones must neutralise the activity and reach a calm position.",
+  "preconditions": [],
+  "characteristics": [],
+  "related": [
+   "initiative",
+   "transformation",
+   "positional-sacrifice"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Engine eval vs material balance; pass test (initiative).",
+  "decision": "Name your type of advantage and choose the plan that fits it.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "positional-sacrifice",
+  "name": "Positional sacrifice",
+  "category": "strategy",
+  "definition": "Giving material for long-term compensation without a forced return.",
+  "explanation": "Exchange sacrifices for a dominant minor piece, pawn sacrifices for development or for opening lines.",
+  "preconditions": [],
+  "characteristics": [
+   "material down",
+   "evaluation still fine",
+   "compensation lasting"
+  ],
+  "related": [
+   "sacrifice",
+   "exchange-sacrifice",
+   "static-dynamic"
+  ],
+  "leads_to": [
+   "initiative"
+  ],
+  "misconceptions": [],
+  "identify": "Sacrifice with no forced material return within the settled line.",
+  "decision": "Name the compensation and check it lasts.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "candidate-moves",
+  "name": "Candidate moves and calculation",
+  "category": "calculation",
+  "definition": "Listing the reasonable moves (checks, captures, threats first) before calculating any of them deeply.",
+  "explanation": "Prevents tunnel vision. Calculation should end in a quiet position that can be evaluated.",
+  "preconditions": [],
+  "characteristics": [
+   "forcing moves first",
+   "then quiet moves"
+  ],
+  "related": [
+   "quiet-move",
+   "blunder-check"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Not detectable from a position; used in the coach's thinking routine.",
+  "decision": "Checks, captures, threats for both sides; then plans.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "blunder-check",
+  "name": "Blunder check",
+  "category": "calculation",
+  "definition": "Before playing, look at the opponent's forcing replies (checks, captures, threats) to the intended move.",
+  "explanation": "Most club-level losses come from one-move oversights; a fixed routine prevents most of them.",
+  "preconditions": [],
+  "characteristics": [],
+  "related": [
+   "candidate-moves",
+   "hanging-piece"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Not detectable; used in coaching.",
+  "decision": "Make it a habit for every move.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "strategic-plan",
+  "name": "Strategic plan",
+  "category": "strategy",
+  "definition": "A series of moves aimed at one goal derived from the structure (e.g. queenside majority, attack on a weak pawn, kingside pawn storm).",
+  "explanation": "Several engine moves can serve the same plan; explaining a move means naming the plan it serves. The project's \"shared idea\" check looks for a theme common to several near-equal moves.",
+  "preconditions": [],
+  "characteristics": [
+   "goal",
+   "route",
+   "the opponent's counter-plan"
+  ],
+  "related": [
+   "pawn-structure",
+   "worst-piece",
+   "prophylaxis"
+  ],
+  "leads_to": [],
+  "misconceptions": [
+   "The engine's top move is one expression of a plan; others may serve it equally."
+  ],
+  "identify": "Themes shared by several close engine lines (research/nnue_explain/coach.py).",
+  "decision": "Choose a plan from the structure, then the move.",
+  "detector": "shared_plan",
+  "sources": []
+ },
+ {
+  "id": "endgame-principles",
+  "name": "General endgame principles",
+  "category": "endgame",
+  "definition": "In the endgame the king becomes an attacking piece, passed pawns gain value and every tempo counts.",
+  "explanation": "Activate the king, create passed pawns, put rooks behind passed pawns, avoid pawn moves that create weaknesses, and \"do not hurry\" when the opponent has no counterplay (a maxim associated with Shereshevsky's later teaching; the idea is older).",
+  "preconditions": [
+   "few pieces left"
+  ],
+  "characteristics": [
+   "active kings",
+   "passed pawns",
+   "zugzwang matters"
+  ],
+  "related": [
+   "king-activity",
+   "passed-pawn",
+   "zugzwang",
+   "rook-behind-passed-pawn"
+  ],
+  "leads_to": [],
+  "misconceptions": [
+   "The engine's evaluation of many endgames is unreliable without tablebases (e.g. K+B+N vs K shows only about +1.5)."
+  ],
+  "identify": "Non-pawn material low (Lichess Divider \"endgame\" rule).",
+  "decision": "Centralise the king first.",
+  "detector": null,
+  "sources": [
+   {
+    "title": "Chess Fundamentals",
+    "author": "J. R. Capablanca",
+    "year": 1921,
+    "status": "public domain in the US"
+   }
+  ]
+ },
+ {
+  "id": "king-activity",
+  "name": "King activity in the endgame",
+  "category": "endgame",
+  "definition": "Bringing the king to the centre or towards the pawns where it attacks and defends.",
+  "explanation": "With few pieces left the king is worth about as much as a minor piece in activity; an active king often decides pawn endings.",
+  "preconditions": [
+   "queens off or few pieces"
+  ],
+  "characteristics": [
+   "king in front of or near the pawns"
+  ],
+  "related": [
+   "endgame-principles",
+   "opposition"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "King distance to the centre / to the passed pawns.",
+  "decision": "Get the king to the action before pushing pawns.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "8/5k2/8/p4p2/5P2/1P2K3/8/8 w - - 0 1",
+    "claim": "win",
+    "note": "White's king goes to the queenside and wins the a-pawn (outside passer for Black, but White's king is faster)",
+    "fen_resolved": "8/5k2/8/p4p2/5P2/1P2K3/8/8 w - - 0 1",
+    "verification": {
+     "claim": "win",
+     "method": "unchecked",
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "square-rule",
+  "name": "Rule of the square",
+  "category": "endgame",
+  "definition": "A king catches a passed pawn (without help) if it can step into the square whose side is the pawn's distance to promotion.",
+  "explanation": "Count from the pawn to the promotion square; draw the square; if the defending king is inside (after its move) it catches the pawn.",
+  "preconditions": [
+   "K+P vs K race",
+   "no other pieces interfering"
+  ],
+  "characteristics": [
+   "pawn race"
+  ],
+  "related": [
+   "passed-pawn",
+   "outside-passed-pawn"
+  ],
+  "leads_to": [],
+  "misconceptions": [
+   "A pawn on its starting square moves two squares: count it from the third rank."
+  ],
+  "identify": "Distance check: king to promotion square vs pawn to promotion square.",
+  "decision": "Count before you go after other pawns.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "7k/8/8/8/p7/8/8/4K3 w - - 0 1",
+    "claim": "draw",
+    "note": "the king steps into the square (Kd2) and catches the pawn",
+    "fen_resolved": "7k/8/8/8/p7/8/8/4K3 w - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "syzygy",
+     "ok": true,
+     "result": "draw"
+    }
+   },
+   {
+    "fen": "7k/8/8/8/p7/8/8/5K2 w - - 0 1",
+    "claim": "loss",
+    "note": "one file too far: the pawn promotes (White to move loses... claim is for the side to move)",
+    "fen_resolved": "7k/8/8/8/p7/8/8/5K2 w - - 0 1",
+    "verification": {
+     "claim": "loss",
+     "method": "syzygy",
+     "ok": true,
+     "result": "loss"
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "opposition",
+  "name": "Opposition",
+  "category": "endgame",
+  "definition": "Kings on the same file (or rank) with one square between them; the side NOT to move \"has the opposition\".",
+  "explanation": "In king and pawn endings the side with the opposition can make the other king give way, which decides whether the pawn promotes. With the pawn on the 6th rank or the king in front of the pawn, the attacker usually wins regardless.",
+  "preconditions": [
+   "K+P endings"
+  ],
+  "characteristics": [
+   "result depends on who is to move"
+  ],
+  "related": [
+   "distant-opposition",
+   "corresponding-squares",
+   "zugzwang",
+   "key-squares"
+  ],
+  "leads_to": [],
+  "misconceptions": [
+   "Opposition is a tool to reach key squares; having it is not the goal by itself."
+  ],
+  "identify": "Same position wins with one side to move and draws with the other (tablebase).",
+  "decision": "In K+P endings count who has the opposition before moving the pawn.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "8/8/4k3/8/4K3/4P3/8/8 w - - 0 1",
+    "claim": "draw",
+    "note": "White to move must give way: draw",
+    "fen_resolved": "8/8/4k3/8/4K3/4P3/8/8 w - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "syzygy",
+     "ok": true,
+     "result": "draw"
+    }
+   },
+   {
+    "fen": "8/8/4k3/8/4K3/4P3/8/8 b - - 0 1",
+    "claim": "loss",
+    "note": "Black to move must give way: White's king reaches a key square and wins",
+    "fen_resolved": "8/8/4k3/8/4K3/4P3/8/8 b - - 0 1",
+    "verification": {
+     "claim": "loss",
+     "method": "syzygy",
+     "ok": true,
+     "result": "loss"
+    }
+   },
+   {
+    "fen": "8/8/3k4/8/8/3K4/3P4/8 w - - 0 1",
+    "claim": "win",
+    "note": "White to move takes the opposition with Ke4/Kd4 ideas and wins",
+    "fen_resolved": "8/8/3k4/8/8/3K4/3P4/8 w - - 0 1",
+    "verification": {
+     "claim": "win",
+     "method": "syzygy",
+     "ok": true,
+     "result": "win"
+    }
+   },
+   {
+    "fen": "8/8/3k4/8/8/3K4/3P4/8 b - - 0 1",
+    "claim": "draw",
+    "note": "Black to move keeps the opposition: draw",
+    "fen_resolved": "8/8/3k4/8/8/3K4/3P4/8 b - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "syzygy",
+     "ok": true,
+     "result": "draw"
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "distant-opposition",
+  "name": "Distant opposition",
+  "category": "endgame",
+  "definition": "Kings on the same file with an odd number of squares (3 or 5) between them; the side not to move holds the distant opposition and can convert it into the direct opposition.",
+  "explanation": "Used to win or hold K+P endings from a distance.",
+  "preconditions": [
+   "K+P endings with kings far apart"
+  ],
+  "characteristics": [
+   "odd number of squares between kings"
+  ],
+  "related": [
+   "opposition",
+   "corresponding-squares"
+  ],
+  "leads_to": [
+   "opposition"
+  ],
+  "misconceptions": [],
+  "identify": "Same position, result changes with the side to move, kings far apart.",
+  "decision": "Count the squares between the kings.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+    "claim": "win",
+    "note": "White to move: kings on e1/e8 have 5 squares between them (odd); White takes the distant opposition and wins",
+    "fen_resolved": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+    "verification": {
+     "claim": "win",
+     "method": "syzygy",
+     "ok": true,
+     "result": "win"
+    }
+   },
+   {
+    "fen": "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1",
+    "claim": "draw",
+    "note": "Black to move takes the distant opposition (...Ke7) and holds",
+    "fen_resolved": "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "syzygy",
+     "ok": true,
+     "result": "draw"
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "key-squares",
+  "name": "Key squares",
+  "category": "endgame",
+  "definition": "Squares that, once reached by the attacking king, guarantee promotion (or another goal) regardless of the move.",
+  "explanation": "For a pawn on the 2nd\u20134th rank the key squares are two ranks in front of it (and the adjacent files); for a pawn on the 5th\u20136th rank, one rank in front.",
+  "preconditions": [
+   "K+P vs K"
+  ],
+  "characteristics": [
+   "target squares for the king"
+  ],
+  "related": [
+   "opposition",
+   "corresponding-squares"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Tablebase win from every position where the attacking king stands on the square.",
+  "decision": "Aim the king at the key squares, use the opposition to get there.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "corresponding-squares",
+  "name": "Corresponding squares",
+  "category": "endgame",
+  "definition": "Pairs of squares where, if one king stands on one and the other king on its partner, the side to move is in zugzwang.",
+  "explanation": "A generalisation of the opposition used in complex pawn endings (blocked pawns, several key squares).",
+  "preconditions": [
+   "blocked pawn endings"
+  ],
+  "characteristics": [
+   "mutual zugzwang squares"
+  ],
+  "related": [
+   "opposition",
+   "triangulation",
+   "zugzwang"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Tablebase mutual-zugzwang positions.",
+  "decision": "Map the critical squares before moving the king.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "triangulation",
+  "name": "Triangulation",
+  "category": "endgame",
+  "definition": "Losing a tempo with the king by moving around a triangle of squares, to give the move back to the opponent in a mutual zugzwang.",
+  "explanation": "Works when the attacking king has a triangle available and the defending king does not (it is limited to two squares).",
+  "preconditions": [
+   "mutual zugzwang",
+   "one king with more room"
+  ],
+  "characteristics": [
+   "king returns to the same square after three moves"
+  ],
+  "related": [
+   "corresponding-squares",
+   "zugzwang",
+   "tempo"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Engine/tablebase line where the attacking king makes a three-move triangle.",
+  "decision": "When you need to pass, look for a triangle.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "zugzwang",
+  "name": "Zugzwang",
+  "category": "endgame",
+  "definition": "A position in which the side to move would be better off not moving: every move worsens its position.",
+  "explanation": "Decisive in pawn endings; also appears in middlegames with blocked positions. Engines' null-move pruning can misjudge zugzwang positions, so the pass test in this project is not used for them.",
+  "preconditions": [
+   "few useful moves"
+  ],
+  "characteristics": [
+   "result changes with the side to move"
+  ],
+  "related": [
+   "opposition",
+   "triangulation",
+   "tempo"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Same position, different result for the two sides to move (tablebase), or pass value > best move value.",
+  "decision": "Keep spare tempo moves; count them for both sides.",
+  "detector": "zugzwang",
+  "sources": []
+ },
+ {
+  "id": "outside-passed-pawn",
+  "name": "Outside passed pawn",
+  "category": "endgame",
+  "definition": "A passed pawn far from the other pawns.",
+  "explanation": "In pawn endings it decoys the enemy king to the edge, after which the attacker's king takes the other pawns.",
+  "preconditions": [
+   "pawn ending with pawns on both wings"
+  ],
+  "characteristics": [
+   "passed pawn on the a/b or g/h files away from the rest"
+  ],
+  "related": [
+   "passed-pawn",
+   "king-activity"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "passed pawn with distance >= 3 files from the nearest other pawn.",
+  "decision": "Keep it for the moment when the enemy king must chase it.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "protected-passed-pawn",
+  "name": "Protected passed pawn",
+  "category": "endgame",
+  "definition": "A passed pawn defended by another pawn.",
+  "explanation": "The enemy king cannot take it while the defending pawn stands; in pawn endings it often ties the enemy king down permanently.",
+  "preconditions": [],
+  "characteristics": [
+   "passed pawn defended by a pawn"
+  ],
+  "related": [
+   "passed-pawn"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "passed pawn with an own pawn diagonally behind.",
+  "decision": "Value it highly in pawn endings.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "breakthrough",
+  "name": "Pawn breakthrough",
+  "category": "endgame",
+  "definition": "Sacrificing pawns to force a passed pawn through a pawn wall.",
+  "explanation": "The classic three-against-three on the 5th vs 7th rank: b6! wins whatever Black does.",
+  "preconditions": [
+   "advanced pawns facing enemy pawns",
+   "kings far away"
+  ],
+  "characteristics": [
+   "pawn sacrifices"
+  ],
+  "related": [
+   "passed-pawn",
+   "promotion-tactic"
+  ],
+  "leads_to": [
+   "passed-pawn"
+  ],
+  "misconceptions": [],
+  "identify": "Engine line with pawn sacrifices leading to promotion.",
+  "decision": "Before playing a pawn ending, check for breakthroughs on both sides.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1",
+    "claim": "win",
+    "note": "b6! breaks through",
+    "fen_resolved": "7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1",
+    "verification": {
+     "claim": "win",
+     "method": "unchecked",
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "reti-manoeuvre",
+  "name": "R\u00e9ti manoeuvre",
+  "category": "endgame",
+  "definition": "A king move along the diagonal that pursues two goals at once (catch a pawn and support its own), from R\u00e9ti's 1921 study.",
+  "explanation": "The king's diagonal path is as short as the straight path, so it can head for both aims.",
+  "preconditions": [
+   "king far from both pawns"
+  ],
+  "characteristics": [
+   "diagonal king march with a double aim"
+  ],
+  "related": [
+   "square-rule",
+   "king-activity"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Tablebase draw where the king's first move is diagonal.",
+  "decision": "When the king seems too far, look for a path that serves two goals.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+    "claim": "draw",
+    "note": "Kg7! Kh6/Kf6 heads for the h-pawn and the c-pawn at once",
+    "fen_resolved": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "syzygy",
+     "ok": true,
+     "result": "draw"
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "lucena",
+  "name": "Lucena position (building a bridge)",
+  "category": "endgame",
+  "definition": "Rook and pawn vs rook with the pawn on the 7th, the attacking king in front of it and the defending king cut off: a win.",
+  "explanation": "The winning method is to bring the rook to the 4th rank (\"building a bridge\") so it can block checks once the king leaves the queening square. Named after Lucena (1497), though the position appears first in Salvio (1634).",
+  "preconditions": [
+   "K+R+P vs K+R",
+   "pawn on 7th",
+   "defending king cut off by at least one file"
+  ],
+  "characteristics": [
+   "attacking king on the queening square",
+   "rook checks from behind"
+  ],
+  "related": [
+   "philidor",
+   "rook-activity",
+   "rook-endings"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Material KRPvKR, pawn on 7th rank, defending king cut off.",
+  "decision": "Cut the king off first, then build the bridge.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+    "claim": "win",
+    "note": "Rd1+ to cut off the king, then Rd4 and Rb4 to block the checks",
+    "fen_resolved": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+    "verification": {
+     "claim": "win",
+     "method": "unchecked",
+     "ok": null
+    }
+   }
+  ],
+  "sources": [
+   {
+    "title": "Il Puttino",
+    "author": "G. Salvio",
+    "year": 1634,
+    "status": "public domain (historical position)"
+   }
+  ]
+ },
+ {
+  "id": "philidor",
+  "name": "Philidor position (third-rank defence)",
+  "category": "endgame",
+  "definition": "Rook and pawn vs rook where the defending king is on the queening square and the defending rook holds the third rank (sixth from the attacker's view) until the pawn advances, then checks from behind.",
+  "explanation": "Once the pawn reaches the 6th rank the attacking king has no shelter from checks from behind: a draw.",
+  "preconditions": [
+   "defending king in front of the pawn"
+  ],
+  "characteristics": [
+   "rook on its 3rd rank",
+   "then checks from behind"
+  ],
+  "related": [
+   "lucena",
+   "rook-endings"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "KRPvKR, defending king on the pawn's file in front of it.",
+  "decision": "Keep the rook on the third rank until the pawn advances.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "4k3/8/1r6/4PK2/8/8/8/R7 b - - 0 1",
+    "claim": "draw",
+    "note": "Black's rook keeps the 6th rank (Rb6 already there)",
+    "fen_resolved": "4k3/8/1r6/4PK2/8/8/8/R7 b - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "unchecked",
+     "ok": null
+    }
+   },
+   {
+    "fen": "4k3/R7/4PK2/8/8/8/8/7r b - - 0 1",
+    "claim": "draw",
+    "note": "second phase: Rf1+ and checks from behind",
+    "fen_resolved": "4k3/R7/4PK2/8/8/8/8/7r b - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "unchecked",
+     "ok": null
+    }
+   }
+  ],
+  "sources": [
+   {
+    "title": "Analyse du jeu des \u00c9checs",
+    "author": "F.-A. D. Philidor",
+    "year": "1777 edition",
+    "status": "public domain"
+   }
+  ]
+ },
+ {
+  "id": "vancura",
+  "name": "Van\u010dura position",
+  "category": "endgame",
+  "definition": "Rook vs rook and an a-pawn (rook's pawn) on the 6th with the attacking rook in front of the pawn: the defending rook attacks the pawn from the side and holds.",
+  "explanation": "The defending rook on the 6th rank guards the pawn's path sideways and stops the attacking king from approaching.",
+  "preconditions": [
+   "K+R+a-pawn vs K+R",
+   "attacking rook in front of the pawn"
+  ],
+  "characteristics": [
+   "defending rook attacks the pawn from the side"
+  ],
+  "related": [
+   "rook-endings",
+   "rook-behind-passed-pawn"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "KRPvKR with rook pawn on the 6th and the attacker's rook in front.",
+  "decision": "Defend from the side, not passively from in front.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "R7/6k1/P4r2/8/3K4/8/8/8 w - - 0 1",
+    "claim": "draw",
+    "note": "Black's rook on f6 attacks the pawn from the side",
+    "fen_resolved": "R7/6k1/P4r2/8/3K4/8/8/8 w - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "unchecked",
+     "ok": null
+    }
+   }
+  ],
+  "sources": [
+   {
+    "title": "Van\u010dura 1924 (study)",
+    "author": "J. Van\u010dura",
+    "year": 1924,
+    "status": "historical position"
+   }
+  ]
+ },
+ {
+  "id": "rook-endings",
+  "name": "Rook endings",
+  "category": "endgame",
+  "definition": "Endings with rooks (and pawns); the most common endgame type.",
+  "explanation": "Activity is worth more than a pawn; \"all rook endings are drawn\" (a maxim attributed to Tartakower) describes how often the defender holds.",
+  "preconditions": [],
+  "characteristics": [
+   "rook activity",
+   "king activity",
+   "passed pawns"
+  ],
+  "related": [
+   "lucena",
+   "philidor",
+   "vancura",
+   "rook-activity",
+   "rook-behind-passed-pawn"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Material: only rooks and pawns.",
+  "decision": "Prefer an active rook to an extra passive pawn.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "rook-activity",
+  "name": "Rook activity",
+  "category": "endgame",
+  "definition": "The rook belongs where it attacks pawns or confines the enemy king, not where it passively defends.",
+  "explanation": "A passive rook (defending a pawn from the front or side) usually loses; giving a pawn for activity is common.",
+  "preconditions": [],
+  "characteristics": [
+   "rook on open files or the 7th rank"
+  ],
+  "related": [
+   "rook-endings",
+   "seventh-rank"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Rook mobility and attacked enemy pawns.",
+  "decision": "Activate the rook even at the cost of a pawn.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "rook-behind-passed-pawn",
+  "name": "Rook behind passed pawns (Tarrasch rule)",
+  "category": "endgame",
+  "definition": "Rooks belong behind passed pawns, both your own and the opponent's.",
+  "explanation": "Behind its own pawn the rook gains scope as the pawn advances; behind the enemy pawn it attacks it more and more while the opposing rook in front gets more passive.",
+  "preconditions": [
+   "passed pawn and rooks"
+  ],
+  "characteristics": [
+   "rook on the pawn's file behind it"
+  ],
+  "related": [
+   "rook-endings",
+   "passed-pawn",
+   "vancura"
+  ],
+  "leads_to": [],
+  "misconceptions": [
+   "Exceptions exist (Van\u010dura); the rule is a guideline."
+  ],
+  "identify": "Rook on the file of a passed pawn, behind it.",
+  "decision": "Put the rook behind the passed pawn early.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "opposite-coloured-bishops",
+  "name": "Opposite-coloured bishops",
+  "category": "endgame",
+  "definition": "Each side has one bishop, on different colours.",
+  "explanation": "In pure bishop endings they are very drawish (the defender blockades on its bishop's colour, even two pawns down); in the middlegame they favour the attacker, because the defending bishop cannot cover the attacked colour.",
+  "preconditions": [
+   "one bishop each",
+   "different colours"
+  ],
+  "characteristics": [
+   "blockade on the defender's colour"
+  ],
+  "related": [
+   "colour-complex",
+   "fortress",
+   "same-coloured-bishops"
+  ],
+  "leads_to": [
+   "fortress"
+  ],
+  "misconceptions": [],
+  "identify": "Material: bishops of opposite colours.",
+  "decision": "When defending, trade into an opposite-coloured bishop ending; when attacking, keep other pieces on.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "8/8/4k3/8/3PP3/2K5/1B6/5b2 b - - 0 1",
+    "claim": "draw",
+    "note": "two pawns up, but Black blockades the light squares",
+    "fen_resolved": "8/8/4k3/8/3PP3/2K5/1B6/5b2 b - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "unchecked",
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "same-coloured-bishops",
+  "name": "Same-coloured bishop endings",
+  "category": "endgame",
+  "definition": "Endings where both bishops run on the same colour.",
+  "explanation": "Much more decisive than opposite colours: the attacker can use zugzwang and the bishop can fight for the blockading square.",
+  "preconditions": [
+   "bishops on the same colour"
+  ],
+  "characteristics": [
+   "pawns on the bishop's colour become targets"
+  ],
+  "related": [
+   "good-bad-bishop"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Material: bishops of the same colour.",
+  "decision": "Put pawns on the other colour; use zugzwang.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "bishop-knight-endings",
+  "name": "Bishop versus knight endings",
+  "category": "endgame",
+  "definition": "Endgames with one minor piece each of different type.",
+  "explanation": "The bishop is better with pawns on both wings and an open board; the knight with pawns on one wing, blocked pawns or a bad bishop.",
+  "preconditions": [],
+  "characteristics": [],
+  "related": [
+   "knight-vs-bishop",
+   "good-bad-bishop"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Material: B vs N.",
+  "decision": "As knight, fix the pawns on the bishop's colour; as bishop, create play on both wings.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "wrong-bishop",
+  "name": "Wrong bishop and rook pawn",
+  "category": "endgame",
+  "definition": "K+B+rook pawn vs K is a draw when the bishop does not control the promotion square and the defending king reaches the corner.",
+  "explanation": "A standard fortress; it also matters when trading into such endings from a larger material advantage.",
+  "preconditions": [
+   "K+B+a/h-pawn vs K"
+  ],
+  "characteristics": [
+   "bishop of the wrong colour for the corner"
+  ],
+  "related": [
+   "fortress"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "KBPvK with a rook pawn and the bishop not covering the queening square.",
+  "decision": "As the defender, run to the corner.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "7k/8/6KP/8/8/8/8/5B2 b - - 0 1",
+    "claim": "draw",
+    "note": "light-squared bishop cannot control h8",
+    "fen_resolved": "7k/8/6KP/8/8/8/8/5B2 b - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "syzygy",
+     "ok": true,
+     "result": "draw"
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "queen-vs-pawn",
+  "name": "Queen vs pawn on the 7th",
+  "category": "endgame",
+  "definition": "A queen normally beats a pawn on the 7th, except a rook or bishop pawn supported by its king when the attacking king is far away (stalemate defence).",
+  "explanation": "With a b-, d-, e- or g-pawn the queen forces the king in front of the pawn and gains time for her own king. With an a- or c-pawn (and h/f) the defender can use stalemate.",
+  "preconditions": [
+   "K+Q vs K+P on the 7th"
+  ],
+  "characteristics": [
+   "checks forcing the king in front of the pawn"
+  ],
+  "related": [
+   "queen-endings",
+   "fortress"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "KQvKP with the pawn on the 7th.",
+  "decision": "Count the file of the pawn and the distance of the attacking king.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "7K/8/8/8/8/8/1pk5/6Q1 w - - 0 1",
+    "claim": "win",
+    "note": "b-pawn: the queen wins",
+    "fen_resolved": "7K/8/8/8/8/8/1pk5/6Q1 w - - 0 1",
+    "verification": {
+     "claim": "win",
+     "method": "syzygy",
+     "ok": true,
+     "result": "win"
+    }
+   },
+   {
+    "fen": "7K/8/8/8/8/8/2pk4/6Q1 w - - 0 1",
+    "claim": "draw",
+    "note": "c-pawn: stalemate defence",
+    "fen_resolved": "7K/8/8/8/8/8/2pk4/6Q1 w - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "syzygy",
+     "ok": true,
+     "result": "draw"
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "queen-endings",
+  "name": "Queen endings",
+  "category": "endgame",
+  "definition": "Endings with queens (and pawns), and queen against rook.",
+  "explanation": "Perpetual check is the main defensive resource; passed pawns far advanced matter more than numbers. Queen vs rook is a win, but technically hard (Philidor's position).",
+  "preconditions": [],
+  "characteristics": [
+   "checks",
+   "exposed kings"
+  ],
+  "related": [
+   "perpetual-check",
+   "queen-vs-pawn"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Material: queens only, or KQvKR.",
+  "decision": "Keep the king sheltered from checks.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "k7/1r6/6K1/8/8/8/3Q4/8 w - - 0 1",
+    "claim": "win",
+    "note": "queen vs rook: a technical win",
+    "fen_resolved": "k7/1r6/6K1/8/8/8/3Q4/8 w - - 0 1",
+    "verification": {
+     "claim": "win",
+     "method": "syzygy",
+     "ok": true,
+     "result": "win"
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "minor-piece-vs-rook",
+  "name": "Rook vs minor piece (no pawns)",
+  "category": "endgame",
+  "definition": "Rook vs bishop or rook vs knight without pawns is usually a draw with correct defence.",
+  "explanation": "With the bishop, the defending king goes to the corner of the opposite colour to the bishop (\"safe corner\"); with the knight, king and knight stay together.",
+  "preconditions": [
+   "no pawns"
+  ],
+  "characteristics": [
+   "defender's king in the right corner / knight close to the king"
+  ],
+  "related": [
+   "fortress"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Material KRvKB or KRvKN.",
+  "decision": "Defender: right corner, pieces together.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "k7/8/1K6/8/8/8/7b/3R4 b - - 0 1",
+    "claim": "draw",
+    "note": "the safe corner (a8 is light, the bishop dark)",
+    "fen_resolved": "k7/8/1K6/8/8/8/7b/3R4 b - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "syzygy",
+     "ok": true,
+     "result": "draw"
+    }
+   },
+   {
+    "fen": "8/8/8/3k4/4n3/8/8/K3R3 w - - 0 1",
+    "claim": "draw",
+    "note": "king and knight together",
+    "fen_resolved": "8/8/8/3k4/4n3/8/8/K3R3 w - - 0 1",
+    "verification": {
+     "claim": "draw",
+     "method": "syzygy",
+     "ok": true,
+     "result": "draw"
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "basic-mates",
+  "name": "Basic mates (K+Q, K+R, K+B+N vs K)",
+  "category": "endgame",
+  "definition": "The elementary checkmates every player must know.",
+  "explanation": "Q and R mates drive the king to the edge (\"shrinking the box\"); B+N mates force the king to a corner of the bishop's colour and take up to 33 moves.",
+  "preconditions": [],
+  "characteristics": [
+   "lone king"
+  ],
+  "related": [
+   "mating-attack"
+  ],
+  "leads_to": [],
+  "misconceptions": [
+   "Beware of stalemate when the king is boxed in."
+  ],
+  "identify": "Material K+Q/K+R/K+B+N vs K.",
+  "decision": "Shrink the box, bring the king, watch stalemate.",
+  "detector": null,
+  "examples": [
+   {
+    "fen": "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
+    "claim": "win",
+    "fen_resolved": "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
+    "verification": {
+     "claim": "win",
+     "method": "syzygy",
+     "ok": true,
+     "result": "win"
+    }
+   },
+   {
+    "fen": "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
+    "claim": "win",
+    "fen_resolved": "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
+    "verification": {
+     "claim": "win",
+     "method": "syzygy",
+     "ok": true,
+     "result": "win"
+    }
+   },
+   {
+    "fen": "8/8/8/4k3/8/8/8/1NB1K3 w - - 0 1",
+    "claim": "win",
+    "fen_resolved": "8/8/8/4k3/8/8/8/1NB1K3 w - - 0 1",
+    "verification": {
+     "claim": "win",
+     "method": "syzygy",
+     "ok": true,
+     "result": "win"
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "fortress",
+  "name": "Fortress",
+  "category": "endgame",
+  "definition": "A defensive setup that the stronger side cannot break, despite a material advantage.",
+  "explanation": "Engines often show a large advantage in fortresses; tablebases (when available) or long searches reveal the draw. Examples: wrong bishop + rook pawn, opposite-coloured bishop blockades, some Q vs R+pawn setups.",
+  "preconditions": [
+   "material deficit",
+   "but no way in for the attacker"
+  ],
+  "characteristics": [
+   "eval does not grow with depth; no progress"
+  ],
+  "related": [
+   "wrong-bishop",
+   "opposite-coloured-bishops",
+   "minor-piece-vs-rook"
+  ],
+  "leads_to": [],
+  "misconceptions": [
+   "An engine advantage of +3 can still be a draw."
+  ],
+  "identify": "Tablebase draw with material imbalance; for >7 pieces, an engine eval that stays flat over many moves.",
+  "decision": "When losing, look for an impenetrable setup instead of active play.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "stalemate-tricks",
+  "name": "Stalemate tricks",
+  "category": "endgame",
+  "definition": "Defensive ideas where the weaker side reaches a position with no legal moves (stalemate) for a draw.",
+  "explanation": "Typical with K+P vs K+Q (c- and a-pawns), and with a \"desperado\" rook that keeps offering itself.",
+  "preconditions": [
+   "weaker side's king boxed in"
+  ],
+  "characteristics": [
+   "few legal moves for the defender"
+  ],
+  "related": [
+   "queen-vs-pawn",
+   "defensive-resources"
+  ],
+  "leads_to": [
+   "draw"
+  ],
+  "misconceptions": [],
+  "identify": "Tablebase draw where the defending side has a stalemate resource.",
+  "decision": "When winning, check that the opponent has a legal move after yours.",
+  "detector": null,
+  "sources": []
+ },
+ {
+  "id": "opening-principles",
+  "name": "Opening principles",
+  "category": "opening",
+  "definition": "Develop pieces quickly toward the centre, fight for the central squares, castle early, do not move the same piece twice without a reason, do not bring the queen out early.",
+  "explanation": "These guidelines save time; theory knows many exceptions, each justified by a concrete reason (a pawn grab that cannot be punished, a tempo-gaining queen move).",
+  "preconditions": [
+   "first 10\u201315 moves"
+  ],
+  "characteristics": [],
+  "related": [
+   "development",
+   "centre-control",
+   "castling",
+   "tempo"
+  ],
+  "leads_to": [],
+  "misconceptions": [
+   "Book moves that break a principle are justified by concrete play",
+   "not exceptions to \"understanding\"."
+  ],
+  "identify": "Principle tags per move (research/nnue_explain/teach.py principle_tags).",
+  "decision": "When out of book, choose the principled move and check it tactically.",
+  "detector": "principles",
+  "sources": [
+   {
+    "title": "Chess Fundamentals",
+    "author": "J. R. Capablanca",
+    "year": 1921,
+    "status": "public domain in the US"
+   }
+  ]
+ },
+ {
+  "id": "carlsbad",
+  "name": "Carlsbad structure",
+  "category": "opening",
+  "definition": "White pawns d4 and e3 (c-pawn exchanged), Black pawns d5 and c7/c6 (e-pawn exchanged on d5), typical of the Queen's Gambit Declined Exchange Variation.",
+  "explanation": "White's main plan is the minority attack (b4\u2013b5) to leave Black a weak c-pawn; alternatives are central play with f3 and e4, or a kingside attack. Black looks for kingside play (\u2026Ne4, \u2026f5) or the \u2026c5 break.",
+  "preconditions": [],
+  "characteristics": [
+   "half-open c-file for White",
+   "half-open e-file for Black"
+  ],
+  "related": [
+   "minority-attack",
+   "pawn-break",
+   "backward-pawn"
+  ],
+  "leads_to": [
+   "minority-attack"
+  ],
+  "misconceptions": [],
+  "identify": "White pawn d4 and no c-pawn; Black pawns d5 and c6/c7, no e-pawn.",
+  "decision": "White: Rb1, b4, b5; Black: Ne4/f5 or a timely \u2026b5.",
+  "detector": "structure_carlsbad",
+  "plans": [
+   "minority attack b4-b5",
+   "central break e4 after f3",
+   "kingside attack"
+  ],
+  "breaks": [
+   "b4-b5",
+   "e3-e4",
+   "...c6-c5",
+   "...f7-f5"
+  ],
+  "tactics": [
+   "Ne5 jumps",
+   "sacrifices on h7 when Black's knight leaves f6"
+  ],
+  "mistakes": [
+   "Black allowing b5xc6 with a backward c-pawn and no counterplay"
+  ],
+  "middlegame": [
+   "heavy pieces on the c- and e-files"
+  ],
+  "endgame": [
+   "the weak c6/c-pawn decides rook endings"
+  ],
+  "examples": [
+   {
+    "moves": "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5",
+    "fen_resolved": "rnbqkb1r/ppp2ppp/5n2/3p4/3P4/2N5/PP2PPPP/R1BQKBNR w KQkq - 0 5",
+    "verification": {
+     "claim": null,
+     "method": "+structure",
+     "ok": true,
+     "structure": [
+      "carlsbad"
+     ]
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "iqp-structure",
+  "name": "Isolated queen's pawn structure",
+  "category": "opening",
+  "definition": "One side has an isolated d-pawn (usually on d4 or d5) after an exchange on d5 or c5.",
+  "explanation": "The IQP side has space, open files and outposts on e5/c5; it attacks (d4-d5 break, kingside). The other side blockades d5/d4, trades pieces and aims for an endgame where the pawn is weak.",
+  "preconditions": [],
+  "characteristics": [
+   "one isolated d-pawn"
+  ],
+  "related": [
+   "isolated-pawn",
+   "blockade",
+   "initiative"
+  ],
+  "leads_to": [
+   "isolated-pawn"
+  ],
+  "misconceptions": [],
+  "identify": "Isolated d-pawn on the board.",
+  "decision": "With the IQP keep pieces and attack; against it trade and blockade.",
+  "detector": "structure_iqp",
+  "plans": [
+   "d4-d5 break",
+   "kingside attack with Bd3/Qd3 battery",
+   "rook lift"
+  ],
+  "breaks": [
+   "d4-d5"
+  ],
+  "tactics": [
+   "d5 break opening lines",
+   "sacrifices on e6/f7"
+  ],
+  "mistakes": [
+   "trading pieces as the IQP side without reason"
+  ],
+  "middlegame": [
+   "pieces on e5 and c5 outposts"
+  ],
+  "endgame": [
+   "the isolated pawn becomes a target"
+  ],
+  "examples": [
+   {
+    "moves": "1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Be7 7. cxd5 Nxd5",
+    "fen_resolved": "rnbqk2r/pp2bppp/4p3/3n4/3P4/2N2N2/PP3PPP/R1BQKB1R w KQkq - 0 8",
+    "verification": {
+     "claim": null,
+     "method": "+structure",
+     "ok": true,
+     "structure": [
+      "iqp-white"
+     ]
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "london-pyramid",
+  "name": "London System setup",
+  "category": "opening",
+  "definition": "White plays d4, Bf4, e3, Nf3, c3, Bd3, Nbd2 regardless of Black's setup, the bishop developed outside the pawn chain.",
+  "explanation": "Solid and easy to learn. Black's most testing answer is an early \u2026c5 (often with \u2026Nc6, \u2026Qb6 against b2), before White completes the setup; \u2026Bd6 challenges the f4 bishop. In the project's reference game Black used \u2026Bg4 (pinning Nf3 once e3 is played) and \u2026Bd6.",
+  "preconditions": [],
+  "characteristics": [
+   "pawn pyramid d4-e3-c3",
+   "bishop f4 outside the chain"
+  ],
+  "related": [
+   "opening-principles",
+   "pawn-chain"
+  ],
+  "leads_to": [],
+  "misconceptions": [
+   "The London is not \"safe against everything\": ...c5 and ...Qb6 create concrete problems."
+  ],
+  "identify": "Opening name from the Lichess list or the move pattern d4 + Bf4 early.",
+  "decision": "As Black hit d4 early with ...c5; as White meet ...Qb6 with Qb3 or Qc1/Nbd2 preparations.",
+  "detector": null,
+  "plans": [
+   "White: e4 or Ne5 + f4 kingside play",
+   "Black: ...c5, ...Nc6, ...Qb6, ...Bd6"
+  ],
+  "breaks": [
+   "...c5",
+   "...e5",
+   "White e3-e4"
+  ],
+  "tactics": [
+   "...Qb6 hitting b2",
+   "...Bxf4 exf4 doubled pawns",
+   "pins with ...Bg4"
+  ],
+  "mistakes": [
+   "White moving the f4 bishop twice (Bg3) when not needed",
+   "Bd3 before c3 allowing ...c4/...dxc4 with tempo"
+  ],
+  "middlegame": [
+   "queenside majority play after an early c5 exchange"
+  ],
+  "endgame": [],
+  "examples": [
+   {
+    "moves": "1. d4 d5 2. Bf4 Nf6 3. Nf3 c5",
+    "fen_resolved": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/5N2/PPP1PPPP/RN1QKB1R w KQkq - 0 4",
+    "verification": {
+     "claim": null,
+     "method": null,
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "french-advance-chain",
+  "name": "French Advance structure",
+  "category": "opening",
+  "definition": "White pawns d4\u2013e5 (chain), Black pawns e6\u2013d5.",
+  "explanation": "White has kingside space; Black attacks the base d4 with ...c5, ...Nc6, ...Qb6 and sometimes the head e5 with ...f6.",
+  "preconditions": [],
+  "characteristics": [
+   "locked centre",
+   "chains pointing to opposite wings"
+  ],
+  "related": [
+   "pawn-chain",
+   "pawn-break",
+   "good-bad-bishop"
+  ],
+  "leads_to": [
+   "pawn-break"
+  ],
+  "misconceptions": [],
+  "identify": "White pawns d4 e5, Black pawns d5 e6.",
+  "decision": "Black: attack the base; White: support d4 and play on the kingside.",
+  "detector": null,
+  "plans": [
+   "Black: ...c5, ...Nc6, ...Qb6, ...f6",
+   "White: c3, Nf3, Bd3, kingside play"
+  ],
+  "breaks": [
+   "...c5",
+   "...f6"
+  ],
+  "tactics": [
+   "Bxh7+ ideas when Black's knight leaves f6",
+   "...Qb6 against b2/d4"
+  ],
+  "mistakes": [
+   "Black's light-squared bishop stuck behind e6 with no plan"
+  ],
+  "middlegame": [
+   "opposite-wing play"
+  ],
+  "endgame": [
+   "Black's bad light-squared bishop"
+  ],
+  "examples": [
+   {
+    "moves": "1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6",
+    "fen_resolved": "r1b1kbnr/pp3ppp/1qn1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R w KQkq - 3 6",
+    "verification": {
+     "claim": null,
+     "method": null,
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "sicilian-open",
+  "name": "Open Sicilian structure",
+  "category": "opening",
+  "definition": "After 1.e4 c5 2.Nf3 and 3.d4 cxd4 4.Nxd4: Black has a central pawn majority (d- and e-pawns) and a half-open c-file; White has a lead in development and space.",
+  "explanation": "Typical dynamic imbalance: White often attacks on the kingside (f4, g4), Black counterattacks on the queenside along the c-file (...b5, ...Rc8, exchange sacrifice on c3).",
+  "preconditions": [],
+  "characteristics": [
+   "half-open c-file for Black",
+   "half-open d-file for White"
+  ],
+  "related": [
+   "open-file",
+   "exchange-sacrifice",
+   "initiative"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Black c-pawn exchanged for White d-pawn early.",
+  "decision": "Opposite-wing races; count tempi.",
+  "detector": null,
+  "plans": [
+   "White: f4/g4/f5 attack",
+   "Black: ...b5, ...Rc8, ...Rxc3"
+  ],
+  "breaks": [
+   "...d5",
+   "...b5",
+   "White f5/e5"
+  ],
+  "tactics": [
+   "...Rxc3 exchange sacrifice",
+   "Nd5 sacrifices"
+  ],
+  "mistakes": [
+   "slow moves in opposite-castling races"
+  ],
+  "middlegame": [
+   "race of attacks"
+  ],
+  "endgame": [
+   "Black's central majority is an asset"
+  ],
+  "examples": [
+   {
+    "moves": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6",
+    "fen_resolved": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6",
+    "verification": {
+     "claim": null,
+     "method": null,
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "kings-indian-structure",
+  "name": "King's Indian closed centre",
+  "category": "opening",
+  "definition": "White pawns c4, d5, e4; Black pawns d6, e5 (after d4-d5), with Black's bishop on g7.",
+  "explanation": "Locked centre, play on the wings: White on the queenside (c5 break), Black on the kingside (...f5, ...f4, ...g5).",
+  "preconditions": [],
+  "characteristics": [
+   "locked centre",
+   "chains pointing to opposite wings"
+  ],
+  "related": [
+   "pawn-chain",
+   "pawn-break",
+   "space"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "White pawns d5 e4, Black d6 e5.",
+  "decision": "Play on the wing your chain points to.",
+  "detector": null,
+  "plans": [
+   "White c5 break",
+   "Black ...f5-f4-g5 attack"
+  ],
+  "breaks": [
+   "c4-c5",
+   "...f7-f5"
+  ],
+  "tactics": [
+   "...f4 and ...g4 sacrifices against White's king"
+  ],
+  "mistakes": [
+   "opening the side where the opponent is stronger"
+  ],
+  "middlegame": [
+   "race"
+  ],
+  "endgame": [
+   "Black's \"bad\" g7 bishop can become strong after ...f5 exchanges"
+  ],
+  "examples": [
+   {
+    "moves": "1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7",
+    "fen_resolved": "r1bq1rk1/ppp1npbp/3p1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 w - - 1 9",
+    "verification": {
+     "claim": null,
+     "method": null,
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "maroczy-bind",
+  "name": "Mar\u00f3czy bind",
+  "category": "opening",
+  "definition": "White pawns c4 and e4 against a Sicilian structure without Black's c-pawn, restricting ...b5 and ...d5.",
+  "explanation": "Space advantage for White; Black plays slowly (...a5, ...Nd7-c5) and hopes for a later ...b5 or ...d5 break.",
+  "preconditions": [],
+  "characteristics": [
+   "white pawns c4 and e4",
+   "Black's d-pawn on d6"
+  ],
+  "related": [
+   "space",
+   "restriction"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "White pawns c4 e4, no d-pawn for White, Black d6 without c-pawn.",
+  "decision": "Black trades pieces to reduce the cramping effect.",
+  "detector": null,
+  "plans": [
+   "White: keep the bind, Nd5",
+   "Black: ...a5, ...Nc5, piece trades"
+  ],
+  "breaks": [
+   "...b5",
+   "...d5",
+   "...f5"
+  ],
+  "tactics": [],
+  "mistakes": [
+   "Black playing ...d5 too early when it loses a pawn"
+  ],
+  "middlegame": [
+   "manoeuvring"
+  ],
+  "endgame": [
+   "White's space often persists"
+  ],
+  "examples": [
+   {
+    "moves": "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4",
+    "fen_resolved": "r1bqkbnr/pp1ppp1p/2n3p1/8/2PNP3/8/PP3PPP/RNBQKB1R b KQkq - 0 5",
+    "verification": {
+     "claim": null,
+     "method": null,
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "stonewall",
+  "name": "Stonewall structure",
+  "category": "opening",
+  "definition": "Pawns on d5, e6, f5, c6 (Black) or d4, e3, f4, c3 (White).",
+  "explanation": "Strong grip on e4 (e5), but a weak e5 (e4) square and a bad light-squared (dark-squared) bishop.",
+  "preconditions": [],
+  "characteristics": [
+   "pawns on one colour",
+   "outpost in front of the chain"
+  ],
+  "related": [
+   "outpost",
+   "good-bad-bishop",
+   "weak-square"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "The four-pawn pattern.",
+  "decision": "The side with the Stonewall occupies e4 (e5) with a knight; the opponent trades the good bishop and occupies the hole.",
+  "detector": null,
+  "plans": [
+   "Ne4/Ne5 outpost",
+   "kingside attack"
+  ],
+  "breaks": [
+   "...c5",
+   "...e5 (or c4",
+   "e4)"
+  ],
+  "tactics": [],
+  "mistakes": [
+   "leaving the bad bishop without a role"
+  ],
+  "middlegame": [
+   "outpost battles"
+  ],
+  "endgame": [
+   "bad bishop vs good knight"
+  ],
+  "examples": [
+   {
+    "moves": "1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6",
+    "fen_resolved": "rnbqkb1r/pp4pp/2p1pn2/3p1p2/2PP4/5NP1/PP2PPBP/RNBQK2R w KQkq - 0 6",
+    "verification": {
+     "claim": null,
+     "method": null,
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "caro-slav-structure",
+  "name": "Caro-Kann / Slav structure",
+  "category": "opening",
+  "definition": "Black pawns c6 and d5 with the light-squared bishop developed outside the chain before ...e6.",
+  "explanation": "Solid; Black's minor pieces are fine, but counterplay needs the ...c5 or ...e5 break.",
+  "preconditions": [],
+  "characteristics": [
+   "pawns c6 d5 e6",
+   "bishop on f5/g4"
+  ],
+  "related": [
+   "good-bad-bishop",
+   "pawn-break"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "Black pawns c6 d5 with the c8 bishop developed.",
+  "decision": "Develop the bishop first, then ...e6; prepare ...c5.",
+  "detector": null,
+  "plans": [
+   "...Bf5/...Bg4",
+   "...e6",
+   "...Nd7",
+   "...c5"
+  ],
+  "breaks": [
+   "...c5",
+   "...e5"
+  ],
+  "tactics": [],
+  "mistakes": [
+   "...e6 before the bishop is out"
+  ],
+  "middlegame": [
+   "solid manoeuvring"
+  ],
+  "endgame": [
+   "often good for Black's structure"
+  ],
+  "examples": [
+   {
+    "moves": "1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5",
+    "fen_resolved": "rn1qkbnr/pp2pppp/2p5/5b2/3PN3/8/PPP2PPP/R1BQKBNR w KQkq - 1 5",
+    "verification": {
+     "claim": null,
+     "method": null,
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ },
+ {
+  "id": "hedgehog",
+  "name": "Hedgehog",
+  "category": "opening",
+  "definition": "Black pawns a6, b6, d6, e6 behind White's c4/e4 pawns.",
+  "explanation": "Black accepts less space but keeps the ...b5 and ...d5 breaks; White must avoid over-pressing.",
+  "preconditions": [],
+  "characteristics": [
+   "Black pawns on the 6th rank",
+   "White pawns c4 e4"
+  ],
+  "related": [
+   "space",
+   "pawn-break",
+   "maroczy-bind"
+  ],
+  "leads_to": [],
+  "misconceptions": [],
+  "identify": "The pawn pattern.",
+  "decision": "Black waits and strikes with ...b5/...d5 at the right moment.",
+  "detector": null,
+  "plans": [
+   "...b5",
+   "...d5 breaks"
+  ],
+  "breaks": [
+   "...b5",
+   "...d5"
+  ],
+  "tactics": [
+   "sudden breaks opening lines against White's centre"
+  ],
+  "mistakes": [
+   "White pushing pawns and creating weaknesses"
+  ],
+  "middlegame": [
+   "manoeuvring"
+  ],
+  "endgame": [],
+  "examples": [
+   {
+    "moves": "1. c4 c5 2. Nf3 Nf6 3. g3 b6 4. Bg2 Bb7 5. O-O e6 6. Nc3 Be7 7. d4 cxd4 8. Qxd4 d6 9. e4 a6",
+    "fen_resolved": "rn1qk2r/1b2bppp/pp1ppn2/8/2PQP3/2N2NP1/PP3PBP/R1B2RK1 w kq - 0 10",
+    "verification": {
+     "claim": null,
+     "method": null,
+     "ok": null
+    }
+   }
+  ],
+  "sources": []
+ }
+]

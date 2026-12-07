@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chess concept",
+  "type": "object",
+  "required": ["id", "name", "category", "definition", "explanation", "preconditions", "characteristics",
+               "related", "leads_to", "misconceptions", "identify", "decision", "detector", "sources"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "name": {"type": "string"},
+    "category": {"enum": ["tactic", "strategy", "calculation", "endgame", "opening"]},
+    "definition": {"type": "string", "minLength": 20},
+    "explanation": {"type": "string", "minLength": 20},
+    "preconditions": {"type": "array", "items": {"type": "string"}},
+    "characteristics": {"type": "array", "items": {"type": "string"}},
+    "examples": {"type": "array", "items": {"type": "object",
+      "properties": {"fen": {"type": "string"}, "moves": {"type": "string"}, "claim": {"enum": ["win", "draw", "loss"]},
+                     "note": {"type": "string"}, "source": {"type": "string"}}}},
+    "related": {"type": "array", "items": {"type": "string"}},
+    "leads_to": {"type": "array", "items": {"type": "string"}},
+    "misconceptions": {"type": "array", "items": {"type": "string"}},
+    "identify": {"type": "string", "description": "how the concept is recognised on the board / in engine output"},
+    "decision": {"type": "string", "description": "how the concept affects decision-making"},
+    "detector": {"type": ["string", "null"], "description": "function name in research/cu/concepts.py, or null"},
+    "lichess_themes": {"type": "array", "items": {"type": "string"}},
+    "sources": {"type": "array", "items": {"type": "object"}},
+    "plans": {"type": "array"}, "breaks": {"type": "array"}, "tactics": {"type": "array"},
+    "mistakes": {"type": "array"}, "middlegame": {"type": "array"}, "endgame": {"type": "array"}
+  }
+}

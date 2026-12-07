@@ -1,0 +1,26 @@
+{
+ "endgame": {
+  "n": 87,
+  "median_pass_cost": 69.0,
+  "mad": 64.0,
+  "threshold_excess": 128.0,
+  "old_rule_fire_rate": 0.48,
+  "new_rule_fire_rate": 0.29
+ },
+ "middlegame": {
+  "n": 69,
+  "median_pass_cost": 107.0,
+  "mad": 63.0,
+  "threshold_excess": 126.0,
+  "old_rule_fire_rate": 0.7,
+  "new_rule_fire_rate": 0.29
+ },
+ "opening": {
+  "n": 132,
+  "median_pass_cost": 117.0,
+  "mad": 71.5,
+  "threshold_excess": 143.0,
+  "old_rule_fire_rate": 0.67,
+  "new_rule_fire_rate": 0.24
+ }
+}

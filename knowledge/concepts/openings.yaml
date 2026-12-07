@@ -1,0 +1,247 @@
+# Opening principles and pawn structures. Own words. Move sequences are standard opening theory
+# (facts, not copyrightable text); the build turns them into FENs and checks them.
+# Per structure: plans, breaks, tactical ideas, typical mistakes, middlegame transition, typical endgame.
+- id: opening-principles
+  name: Opening principles
+  category: opening
+  definition: Develop pieces quickly toward the centre, fight for the central squares, castle early, do not move the same piece twice without a reason, do not bring the queen out early.
+  explanation: These guidelines save time; theory knows many exceptions, each justified by a concrete reason (a pawn grab that cannot be punished, a tempo-gaining queen move).
+  preconditions: [first 10–15 moves]
+  characteristics: []
+  related: [development, centre-control, castling, tempo]
+  leads_to: []
+  misconceptions: [Book moves that break a principle are justified by concrete play, not exceptions to "understanding".]
+  identify: Principle tags per move (research/nnue_explain/teach.py principle_tags).
+  decision: When out of book, choose the principled move and check it tactically.
+  detector: principles
+  sources: [{title: "Chess Fundamentals", author: J. R. Capablanca, year: 1921, status: public domain in the US}]
+
+- id: carlsbad
+  name: Carlsbad structure
+  category: opening
+  definition: White pawns d4 and e3 (c-pawn exchanged), Black pawns d5 and c7/c6 (e-pawn exchanged on d5), typical of the Queen's Gambit Declined Exchange Variation.
+  explanation: White's main plan is the minority attack (b4–b5) to leave Black a weak c-pawn; alternatives are central play with f3 and e4, or a kingside attack. Black looks for kingside play (…Ne4, …f5) or the …c5 break.
+  preconditions: []
+  characteristics: [half-open c-file for White, half-open e-file for Black]
+  related: [minority-attack, pawn-break, backward-pawn]
+  leads_to: [minority-attack]
+  misconceptions: []
+  identify: White pawn d4 and no c-pawn; Black pawns d5 and c6/c7, no e-pawn.
+  decision: "White: Rb1, b4, b5; Black: Ne4/f5 or a timely …b5."
+  detector: structure_carlsbad
+  plans: [minority attack b4-b5, central break e4 after f3, kingside attack]
+  breaks: [b4-b5, e3-e4, ...c6-c5, ...f7-f5]
+  tactics: [Ne5 jumps, sacrifices on h7 when Black's knight leaves f6]
+  mistakes: [Black allowing b5xc6 with a backward c-pawn and no counterplay]
+  middlegame: [heavy pieces on the c- and e-files]
+  endgame: [the weak c6/c-pawn decides rook endings]
+  examples:
+    - {moves: "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5"}
+  sources: []
+
+- id: iqp-structure
+  name: Isolated queen's pawn structure
+  category: opening
+  definition: One side has an isolated d-pawn (usually on d4 or d5) after an exchange on d5 or c5.
+  explanation: The IQP side has space, open files and outposts on e5/c5; it attacks (d4-d5 break, kingside). The other side blockades d5/d4, trades pieces and aims for an endgame where the pawn is weak.
+  preconditions: []
+  characteristics: [one isolated d-pawn]
+  related: [isolated-pawn, blockade, initiative]
+  leads_to: [isolated-pawn]
+  misconceptions: []
+  identify: Isolated d-pawn on the board.
+  decision: With the IQP keep pieces and attack; against it trade and blockade.
+  detector: structure_iqp
+  plans: [d4-d5 break, kingside attack with Bd3/Qd3 battery, rook lift]
+  breaks: [d4-d5]
+  tactics: [d5 break opening lines, sacrifices on e6/f7]
+  mistakes: [trading pieces as the IQP side without reason]
+  middlegame: [pieces on e5 and c5 outposts]
+  endgame: [the isolated pawn becomes a target]
+  examples:
+    - {moves: "1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Be7 7. cxd5 Nxd5"}
+  sources: []
+
+- id: london-pyramid
+  name: London System setup
+  category: opening
+  definition: White plays d4, Bf4, e3, Nf3, c3, Bd3, Nbd2 regardless of Black's setup, the bishop developed outside the pawn chain.
+  explanation: Solid and easy to learn. Black's most testing answer is an early …c5 (often with …Nc6, …Qb6 against b2), before White completes the setup; …Bd6 challenges the f4 bishop. In the project's reference game Black used …Bg4 (pinning Nf3 once e3 is played) and …Bd6.
+  preconditions: []
+  characteristics: [pawn pyramid d4-e3-c3, bishop f4 outside the chain]
+  related: [opening-principles, pawn-chain]
+  leads_to: []
+  misconceptions: ["The London is not \"safe against everything\": ...c5 and ...Qb6 create concrete problems."]
+  identify: Opening name from the Lichess list or the move pattern d4 + Bf4 early.
+  decision: As Black hit d4 early with ...c5; as White meet ...Qb6 with Qb3 or Qc1/Nbd2 preparations.
+  detector: null
+  plans: ["White: e4 or Ne5 + f4 kingside play", "Black: ...c5, ...Nc6, ...Qb6, ...Bd6"]
+  breaks: [...c5, ...e5, White e3-e4]
+  tactics: [...Qb6 hitting b2, ...Bxf4 exf4 doubled pawns, pins with ...Bg4]
+  mistakes: [White moving the f4 bishop twice (Bg3) when not needed, Bd3 before c3 allowing ...c4/...dxc4 with tempo]
+  middlegame: [queenside majority play after an early c5 exchange]
+  endgame: []
+  examples:
+    - {moves: "1. d4 d5 2. Bf4 Nf6 3. Nf3 c5"}
+  sources: []
+
+- id: french-advance-chain
+  name: French Advance structure
+  category: opening
+  definition: White pawns d4–e5 (chain), Black pawns e6–d5.
+  explanation: White has kingside space; Black attacks the base d4 with ...c5, ...Nc6, ...Qb6 and sometimes the head e5 with ...f6.
+  preconditions: []
+  characteristics: [locked centre, chains pointing to opposite wings]
+  related: [pawn-chain, pawn-break, good-bad-bishop]
+  leads_to: [pawn-break]
+  misconceptions: []
+  identify: White pawns d4 e5, Black pawns d5 e6.
+  decision: "Black: attack the base; White: support d4 and play on the kingside."
+  detector: null
+  plans: ["Black: ...c5, ...Nc6, ...Qb6, ...f6", "White: c3, Nf3, Bd3, kingside play"]
+  breaks: [...c5, ...f6]
+  tactics: [Bxh7+ ideas when Black's knight leaves f6, ...Qb6 against b2/d4]
+  mistakes: [Black's light-squared bishop stuck behind e6 with no plan]
+  middlegame: [opposite-wing play]
+  endgame: [Black's bad light-squared bishop]
+  examples:
+    - {moves: "1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6 5. Nf3 Qb6"}
+  sources: []
+
+- id: sicilian-open
+  name: Open Sicilian structure
+  category: opening
+  definition: "After 1.e4 c5 2.Nf3 and 3.d4 cxd4 4.Nxd4: Black has a central pawn majority (d- and e-pawns) and a half-open c-file; White has a lead in development and space."
+  explanation: "Typical dynamic imbalance: White often attacks on the kingside (f4, g4), Black counterattacks on the queenside along the c-file (...b5, ...Rc8, exchange sacrifice on c3)."
+  preconditions: []
+  characteristics: [half-open c-file for Black, half-open d-file for White]
+  related: [open-file, exchange-sacrifice, initiative]
+  leads_to: []
+  misconceptions: []
+  identify: Black c-pawn exchanged for White d-pawn early.
+  decision: Opposite-wing races; count tempi.
+  detector: null
+  plans: ["White: f4/g4/f5 attack", "Black: ...b5, ...Rc8, ...Rxc3"]
+  breaks: [...d5, ...b5, White f5/e5]
+  tactics: [...Rxc3 exchange sacrifice, Nd5 sacrifices]
+  mistakes: [slow moves in opposite-castling races]
+  middlegame: [race of attacks]
+  endgame: [Black's central majority is an asset]
+  examples:
+    - {moves: "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6"}
+  sources: []
+
+- id: kings-indian-structure
+  name: King's Indian closed centre
+  category: opening
+  definition: White pawns c4, d5, e4; Black pawns d6, e5 (after d4-d5), with Black's bishop on g7.
+  explanation: "Locked centre, play on the wings: White on the queenside (c5 break), Black on the kingside (...f5, ...f4, ...g5)."
+  preconditions: []
+  characteristics: [locked centre, chains pointing to opposite wings]
+  related: [pawn-chain, pawn-break, space]
+  leads_to: []
+  misconceptions: []
+  identify: White pawns d5 e4, Black d6 e5.
+  decision: Play on the wing your chain points to.
+  detector: null
+  plans: [White c5 break, Black ...f5-f4-g5 attack]
+  breaks: [c4-c5, ...f7-f5]
+  tactics: [...f4 and ...g4 sacrifices against White's king]
+  mistakes: [opening the side where the opponent is stronger]
+  middlegame: [race]
+  endgame: [Black's "bad" g7 bishop can become strong after ...f5 exchanges]
+  examples:
+    - {moves: "1. d4 Nf6 2. c4 g6 3. Nc3 Bg7 4. e4 d6 5. Nf3 O-O 6. Be2 e5 7. O-O Nc6 8. d5 Ne7"}
+  sources: []
+
+- id: maroczy-bind
+  name: Maróczy bind
+  category: opening
+  definition: White pawns c4 and e4 against a Sicilian structure without Black's c-pawn, restricting ...b5 and ...d5.
+  explanation: Space advantage for White; Black plays slowly (...a5, ...Nd7-c5) and hopes for a later ...b5 or ...d5 break.
+  preconditions: []
+  characteristics: [white pawns c4 and e4, Black's d-pawn on d6]
+  related: [space, restriction]
+  leads_to: []
+  misconceptions: []
+  identify: White pawns c4 e4, no d-pawn for White, Black d6 without c-pawn.
+  decision: Black trades pieces to reduce the cramping effect.
+  detector: null
+  plans: ["White: keep the bind, Nd5", "Black: ...a5, ...Nc5, piece trades"]
+  breaks: [...b5, ...d5, ...f5]
+  tactics: []
+  mistakes: [Black playing ...d5 too early when it loses a pawn]
+  middlegame: [manoeuvring]
+  endgame: [White's space often persists]
+  examples:
+    - {moves: "1. e4 c5 2. Nf3 Nc6 3. d4 cxd4 4. Nxd4 g6 5. c4"}
+  sources: []
+
+- id: stonewall
+  name: Stonewall structure
+  category: opening
+  definition: Pawns on d5, e6, f5, c6 (Black) or d4, e3, f4, c3 (White).
+  explanation: Strong grip on e4 (e5), but a weak e5 (e4) square and a bad light-squared (dark-squared) bishop.
+  preconditions: []
+  characteristics: [pawns on one colour, outpost in front of the chain]
+  related: [outpost, good-bad-bishop, weak-square]
+  leads_to: []
+  misconceptions: []
+  identify: The four-pawn pattern.
+  decision: The side with the Stonewall occupies e4 (e5) with a knight; the opponent trades the good bishop and occupies the hole.
+  detector: null
+  plans: [Ne4/Ne5 outpost, kingside attack]
+  breaks: [...c5, ...e5 (or c4, e4)]
+  tactics: []
+  mistakes: [leaving the bad bishop without a role]
+  middlegame: [outpost battles]
+  endgame: [bad bishop vs good knight]
+  examples:
+    - {moves: "1. d4 f5 2. c4 Nf6 3. g3 e6 4. Bg2 d5 5. Nf3 c6"}
+  sources: []
+
+- id: caro-slav-structure
+  name: Caro-Kann / Slav structure
+  category: opening
+  definition: Black pawns c6 and d5 with the light-squared bishop developed outside the chain before ...e6.
+  explanation: Solid; Black's minor pieces are fine, but counterplay needs the ...c5 or ...e5 break.
+  preconditions: []
+  characteristics: [pawns c6 d5 e6, bishop on f5/g4]
+  related: [good-bad-bishop, pawn-break]
+  leads_to: []
+  misconceptions: []
+  identify: Black pawns c6 d5 with the c8 bishop developed.
+  decision: Develop the bishop first, then ...e6; prepare ...c5.
+  detector: null
+  plans: [...Bf5/...Bg4, ...e6, ...Nd7, ...c5]
+  breaks: [...c5, ...e5]
+  tactics: []
+  mistakes: [...e6 before the bishop is out]
+  middlegame: [solid manoeuvring]
+  endgame: [often good for Black's structure]
+  examples:
+    - {moves: "1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Bf5"}
+  sources: []
+
+- id: hedgehog
+  name: Hedgehog
+  category: opening
+  definition: Black pawns a6, b6, d6, e6 behind White's c4/e4 pawns.
+  explanation: Black accepts less space but keeps the ...b5 and ...d5 breaks; White must avoid over-pressing.
+  preconditions: []
+  characteristics: [Black pawns on the 6th rank, White pawns c4 e4]
+  related: [space, pawn-break, maroczy-bind]
+  leads_to: []
+  misconceptions: []
+  identify: The pawn pattern.
+  decision: Black waits and strikes with ...b5/...d5 at the right moment.
+  detector: null
+  plans: [...b5, ...d5 breaks]
+  breaks: [...b5, ...d5]
+  tactics: [sudden breaks opening lines against White's centre]
+  mistakes: [White pushing pawns and creating weaknesses]
+  middlegame: [manoeuvring]
+  endgame: []
+  examples:
+    - {moves: "1. c4 c5 2. Nf3 Nf6 3. g3 b6 4. Bg2 Bb7 5. O-O e6 6. Nc3 Be7 7. d4 cxd4 8. Qxd4 d6 9. e4 a6"}
+  sources: []

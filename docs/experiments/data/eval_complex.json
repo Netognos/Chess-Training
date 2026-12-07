@@ -1,0 +1,121 @@
+{
+ "classification": {
+  "complicated": 814,
+  "simple:wins_material": 182,
+  "simple:in_check": 115,
+  "simple:mate": 81
+ },
+ "probe_r2": [
+  {
+   "concept": "mobility_total_diff",
+   "r2_all_test": 0.77,
+   "r2_complicated_test": 0.52,
+   "ci95_complicated": [
+    0.12,
+    0.7
+   ],
+   "n_complicated": 89
+  },
+  {
+   "concept": "king_zone_attack_weight_diff",
+   "r2_all_test": 0.69,
+   "r2_complicated_test": 0.5,
+   "ci95_complicated": [
+    0.19,
+    0.61
+   ],
+   "n_complicated": 89
+  },
+  {
+   "concept": "space_diff",
+   "r2_all_test": 0.76,
+   "r2_complicated_test": 0.79,
+   "ci95_complicated": [
+    0.74,
+    0.83
+   ],
+   "n_complicated": 89
+  },
+  {
+   "concept": "passed_pawns_diff",
+   "r2_all_test": 0.55,
+   "r2_complicated_test": 0.61,
+   "ci95_complicated": [
+    0.35,
+    0.75
+   ],
+   "n_complicated": 89
+  },
+  {
+   "concept": "isolated_pawns_diff",
+   "r2_all_test": 0.34,
+   "r2_complicated_test": 0.32,
+   "ci95_complicated": [
+    0.05,
+    0.48
+   ],
+   "n_complicated": 89
+  },
+  {
+   "concept": "cls_king_safety",
+   "r2_all_test": 0.25,
+   "r2_complicated_test": 0.23,
+   "ci95_complicated": [
+    -0.45,
+    0.47
+   ],
+   "n_complicated": 89
+  },
+  {
+   "concept": "cls_mobility",
+   "r2_all_test": 0.49,
+   "r2_complicated_test": 0.56,
+   "ci95_complicated": [
+    0.38,
+    0.65
+   ],
+   "n_complicated": 89
+  },
+  {
+   "concept": "cls_pawns",
+   "r2_all_test": 0.29,
+   "r2_complicated_test": 0.27,
+   "ci95_complicated": [
+    0.02,
+    0.43
+   ],
+   "n_complicated": 89
+  }
+ ],
+ "coverage_complicated": 0.9666666666666667,
+ "primary_complicated": {
+  "prevents_threat": 0.39,
+  "positional": 0.31,
+  "tactical": 0.16,
+  "sacrifice": 0.09,
+  "wins_material": 0.06
+ },
+ "coverage_simple": 1.0,
+ "primary_simple": {
+  "wins_material": 0.33,
+  "mating_attack": 0.27,
+  "positional": 0.17,
+  "prevents_threat": 0.13,
+  "sacrifice": 0.07,
+  "tactical": 0.03
+ },
+ "static eval change along line": {
+  "features": -0.010416961184505746,
+  "classical": -0.9625225283270618,
+  "probes": -0.13496775047323784,
+  "all (no material)": -0.18979113774495882,
+  "all + material": -0.2071413255265202
+ },
+ "search gap best vs 2nd": {
+  "features": -0.07172875323037875,
+  "classical": -0.04534786659129231,
+  "probes": -0.05758953616649376,
+  "all (no material)": -0.065213859306406,
+  "all + material": -0.06902731296550502
+ }
+}

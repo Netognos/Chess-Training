@@ -1,0 +1,550 @@
+# Strategic and positional concepts + calculation. Own words.
+# examples.moves: a move sequence from the start position; the build script turns it into a FEN, so
+# the position is legal by construction, and checks the stated property with a detector where one exists.
+- id: development
+  name: Development
+  category: strategy
+  definition: Bringing pieces from their starting squares to squares where they take part in the game.
+  explanation: In the opening every move should usually develop a piece, fight for the centre or prepare castling. Moving the same piece twice, early queen raids and many pawn moves cost development time (tempi).
+  preconditions: [opening phase, pieces on their starting squares]
+  characteristics: [minor pieces out, rooks connected, king castled]
+  related: [tempo, initiative, king-safety, centre-control]
+  leads_to: [initiative]
+  misconceptions: [Development is not counting pieces off the back rank; a piece developed to a bad square still has to move again.]
+  identify: Count minor pieces off their home squares, castling done, rooks connected.
+  decision: In the opening, prefer moves that develop with a purpose; justify any second move of the same piece.
+  detector: development
+  sources: [{title: "Chess Fundamentals", author: J. R. Capablanca, year: 1921, status: public domain in the US}]
+
+- id: tempo
+  name: Tempo
+  category: strategy
+  definition: A unit of time (one move). Gaining a tempo means making a useful move while forcing the opponent to spend a move on something unproductive.
+  explanation: Attacking a piece so it must move, developing with a threat, or making the opponent waste moves gains time. Losing a tempo (moving a piece twice without need) gives the opponent time. In endgames, tempo moves (spare pawn moves) decide zugzwang battles.
+  preconditions: []
+  characteristics: [attack with tempo, waste of tempo, spare tempo moves]
+  related: [development, initiative, zugzwang]
+  leads_to: [initiative]
+  misconceptions: [A tempo is only worth something if the extra move is useful.]
+  identify: After our move the opponent's best reply is moving an attacked piece back (or defending it) without improving.
+  decision: Look for developing moves that also attack.
+  detector: tempo
+  sources: []
+
+- id: centre-control
+  name: Centre control
+  category: strategy
+  definition: Occupying or attacking the central squares (d4, d5, e4, e5 and the surrounding ring).
+  explanation: "Pieces in the centre reach both wings; a strong centre restricts the opponent. Control can be by occupation (classical) or by attacking it from a distance (hypermodern: Nimzowitsch, Réti)."
+  preconditions: []
+  characteristics: [central pawns, pieces aiming at central squares]
+  related: [space, development, pawn-break]
+  leads_to: [space, initiative]
+  misconceptions: [A big pawn centre that cannot be supported becomes a target.]
+  identify: Count attacks and occupation of d4/d5/e4/e5 for both sides.
+  decision: In the opening, fight for the centre with pawns and pieces; if the opponent builds a big centre, prepare a break against it.
+  detector: centre
+  sources: [{title: "My System", author: A. Nimzowitsch, year: 1925, status: public domain in the US (English 1929)}]
+
+- id: space
+  name: Space advantage
+  category: strategy
+  definition: Having more room behind one's own pawn chain, usually because one's pawns are further advanced.
+  explanation: More space means more squares for manoeuvring; the cramped side should trade pieces or break with a pawn lever.
+  preconditions: [pawns advanced past the middle]
+  characteristics: [safe squares behind the pawns in the opponent's half]
+  related: [centre-control, pawn-break, restriction]
+  leads_to: [restriction]
+  misconceptions: [Space without a plan does not win; overextended pawns can become weak.]
+  identify: Count safe squares in the opponent's half behind/among own pawns (the space feature in research/nnue_explain/features.py).
+  decision: With more space avoid trades; with less space trade pieces and prepare a break.
+  detector: space
+  sources: []
+
+- id: king-safety
+  name: King safety
+  category: strategy
+  definition: How well the king is shielded from attack (pawn shelter, defenders, open lines towards it).
+  explanation: A king in the centre with open files, or a shelter with pawns moved forward, invites tactics. In the reference game, castling was the critical safety decision.
+  preconditions: [middlegame with queens]
+  characteristics: [pawn shield intact or not, attackers near the king, open files towards it]
+  related: [castling, mating-attack, initiative]
+  leads_to: [mating-attack]
+  misconceptions: [A king without a pawn shield is not lost if the opponent has no pieces to attack it.]
+  identify: Shelter pawns in front of the king, number of enemy attackers on the king zone, open/half-open files towards the king.
+  decision: Castle early in open positions; do not push the shelter pawns without a reason.
+  detector: king_safety
+  sources: []
+
+- id: castling
+  name: Castling and the choice of side
+  category: strategy
+  definition: Moving king and rook in one move to bring the king to safety and the rook towards the centre.
+  explanation: Castle on the side where the pawn shelter is intact and where the opponent is not about to attack; opposite-side castling usually means a race of pawn storms.
+  preconditions: [king and rook unmoved, no checks on the path]
+  characteristics: [king safety, rook activation]
+  related: [king-safety, development]
+  leads_to: [king-safety]
+  misconceptions: []
+  identify: Castling rights and shelter on both wings.
+  decision: Look at where the opponent's pieces and pawn levers point before choosing a side.
+  detector: null
+  sources: []
+
+- id: initiative
+  name: Initiative
+  category: strategy
+  definition: The ability to make threats that the opponent must answer, so that one side dictates the course of the game.
+  explanation: The side with the initiative chooses the plan; the defender reacts. It is temporary and must be converted (into material, a better structure or an attack) before it runs out.
+  preconditions: [active pieces, targets in the opponent's camp]
+  characteristics: [forcing moves, opponent spends moves on defence]
+  related: [tempo, development, sacrifice]
+  leads_to: [mating-attack, winning-material]
+  misconceptions: [Initiative is not material; it fades if not used.]
+  identify: Pass test (null move) shows the opponent would gain a lot if we passed; our moves keep creating threats.
+  decision: Keep making threats; avoid slow moves that let the opponent consolidate.
+  detector: initiative
+  sources: [{title: "The Modern Chess Instructor", author: W. Steinitz, year: 1889, status: public domain}]
+
+- id: prophylaxis
+  name: Prophylaxis
+  category: strategy
+  definition: A move that prevents the opponent's plan or threat before it happens.
+  explanation: Ask "what does my opponent want to do?" and stop it. In the reference game 21.Rb6 stopped ...Nd6 (the rook covers d6). Nimzowitsch made it a central idea.
+  preconditions: [an identifiable opponent plan]
+  characteristics: [quiet move, the opponent's best move becomes much worse afterwards]
+  related: [restriction, quiet-move, defensive-resources]
+  leads_to: [restriction]
+  misconceptions: ["Prophylaxis is not passivity: it removes the opponent's only good plan."]
+  identify: "Pass test: the opponent's best move if we passed is worth much less after our move."
+  decision: Before choosing your plan, find the opponent's plan.
+  detector: prophylaxis
+  sources: [{title: "My System", author: A. Nimzowitsch, year: 1925, status: public domain in the US (English 1929)}]
+
+- id: restriction
+  name: Restriction
+  category: strategy
+  definition: Limiting the mobility and plans of enemy pieces and pawns.
+  explanation: Blockading pawns, taking away squares from a knight, fixing pawns on the colour of the opponent's bishop.
+  preconditions: []
+  characteristics: [enemy pieces with few safe squares]
+  related: [prophylaxis, blockade, good-bad-bishop, trapped-piece]
+  leads_to: [winning-material]
+  misconceptions: []
+  identify: Mobility of enemy pieces drops after our move and stays low in the line.
+  decision: Take squares away before attacking.
+  detector: null
+  sources: []
+
+- id: piece-activity
+  name: Piece activity and coordination
+  category: strategy
+  definition: How many useful squares a piece controls and how well the pieces work together towards a goal.
+  explanation: Active pieces attack targets and defend from a distance; coordinated pieces protect each other and aim at the same sector. The worst-placed piece is usually the one to improve.
+  preconditions: []
+  characteristics: [mobility, central or advanced posts, mutual protection]
+  related: [outpost, open-file, worst-piece]
+  leads_to: [initiative]
+  misconceptions: [Mobility counts squares, activity asks whether the squares matter.]
+  identify: Mobility and attacks on the opponent's half/king zone; pieces defending each other.
+  decision: Improve the worst piece when no concrete action exists.
+  detector: activity
+  sources: []
+
+- id: worst-piece
+  name: Improve the worst piece
+  category: strategy
+  definition: "A planning heuristic: find the least active piece and bring it into play."
+  explanation: In quiet positions this often is the best plan. The research layer measures piece value by removing the piece (engine), and a piece that contributes much less than its normal value is a candidate.
+  preconditions: [no forcing play]
+  characteristics: [one piece clearly passive]
+  related: [piece-activity, outpost]
+  leads_to: [piece-activity]
+  misconceptions: []
+  identify: Piece with the lowest contribution relative to its normal value (removal test), or the lowest mobility.
+  decision: In quiet positions, start with the worst piece.
+  detector: null
+  sources: []
+
+- id: outpost
+  name: Outpost
+  category: strategy
+  definition: A square in or near the opponent's half that cannot be attacked by an enemy pawn, preferably supported by an own pawn.
+  explanation: Knights benefit most; an outpost knight on the 5th or 6th rank can be worth more than a rook.
+  preconditions: [a hole in the enemy pawn structure]
+  characteristics: [no enemy pawn on adjacent files that can advance to attack the square]
+  related: [weak-square, piece-activity, knight-vs-bishop]
+  leads_to: [piece-activity]
+  misconceptions: []
+  identify: Square on ranks 4–6 (from our side), not attackable by enemy pawns now or later, supported by our pawn.
+  decision: Create and occupy outposts; trade the enemy piece that could challenge it.
+  detector: outpost
+  sources: []
+
+- id: weak-square
+  name: Weak squares and holes
+  category: strategy
+  definition: Squares that can no longer be defended by a pawn.
+  explanation: Created by pawn advances; they become outposts for the opponent. A complex of weak squares of one colour is especially serious when the bishop of that colour is gone.
+  preconditions: [pawns advanced or exchanged]
+  characteristics: [no own pawn can ever cover the square]
+  related: [outpost, colour-complex, pawn-structure]
+  leads_to: [outpost]
+  misconceptions: []
+  identify: For each square, check whether any own pawn on an adjacent file can still reach a covering square.
+  decision: "Think before moving pawns: every pawn move leaves squares behind."
+  detector: weak_squares
+  sources: []
+
+- id: colour-complex
+  name: Colour complex
+  category: strategy
+  definition: A group of weak squares of one colour, usually after the bishop of that colour has been traded.
+  explanation: The side with the bishop (or knight) for those squares can occupy them freely.
+  preconditions: [missing bishop of one colour, pawns on the other colour]
+  characteristics: [several holes on one colour]
+  related: [weak-square, good-bad-bishop, opposite-coloured-bishops]
+  leads_to: [outpost]
+  misconceptions: []
+  identify: Count weak squares by colour near the king or centre; check which bishops remain.
+  decision: Keep pawns on the opposite colour of your remaining bishop's weaknesses.
+  detector: null
+  sources: []
+
+- id: open-file
+  name: Open and half-open files
+  category: strategy
+  definition: An open file has no pawns; a half-open file has only enemy pawns (for the side looking at it).
+  explanation: Rooks and queens belong on open and half-open files; doubling rooks on them and entering the 7th rank are standard plans. Half-open files point at enemy pawn targets (minority attack, pressure on backward pawns).
+  preconditions: [pawn exchanges have opened files]
+  characteristics: [rooks on files without own pawns]
+  related: [rook-activity, seventh-rank, minority-attack]
+  leads_to: [seventh-rank, piece-activity]
+  misconceptions: []
+  identify: Files without own pawns; heavy pieces placed on them.
+  decision: Fight for the open file; contest it before the opponent doubles on it.
+  detector: open_file
+  sources: []
+
+- id: seventh-rank
+  name: Rook (or queen) on the 7th rank
+  category: strategy
+  definition: A heavy piece on the opponent's second rank, attacking pawns from the side and confining the king.
+  explanation: Two rooks on the 7th often create mating threats or win pawns.
+  preconditions: [an open file to enter]
+  characteristics: [rook attacks pawns on their starting rank]
+  related: [open-file, rook-activity]
+  leads_to: [winning-material]
+  misconceptions: []
+  identify: Rook on rank 7 (from its side) with targets there or the king on the 8th.
+  decision: Prepare the entry square; check it cannot be challenged at once.
+  detector: null
+  sources: []
+
+- id: pawn-structure
+  name: Pawn structure
+  category: strategy
+  definition: The arrangement of both sides' pawns; it changes slowly and therefore decides plans and piece placement.
+  explanation: Weaknesses (isolated, doubled, backward, hanging pawns), majorities, chains and levers are features of the structure. Philidor's remark that pawns are the soul of chess refers to this.
+  preconditions: []
+  characteristics: [pawn islands, weaknesses, majorities, chains]
+  related: [isolated-pawn, doubled-pawns, backward-pawn, passed-pawn, pawn-majority, pawn-chain, pawn-break]
+  leads_to: [plan]
+  misconceptions: []
+  identify: Pawn islands, isolated/doubled/backward/passed pawns per side (research/nnue_explain/teach3.py pawn_facts).
+  decision: "Plan by structure: which pawn breaks exist, which squares and files they open."
+  detector: pawn_structure
+  sources: [{title: "Analyse du jeu des Échecs", author: F.-A. D. Philidor, year: 1749, status: public domain}]
+
+- id: isolated-pawn
+  name: Isolated pawn (IQP)
+  category: strategy
+  definition: A pawn with no friendly pawns on adjacent files.
+  explanation: It cannot be defended by pawns, and the square in front of it is a natural blockade/outpost for the opponent. In the middlegame an isolated queen's pawn gives space and open files for an attack; in the endgame it is usually a weakness.
+  preconditions: []
+  characteristics: [no own pawns on adjacent files]
+  related: [pawn-structure, blockade, outpost]
+  leads_to: [weak-square]
+  misconceptions: ["An IQP is not simply bad: with pieces on the board it gives activity."]
+  identify: pawn_facts.isolated
+  decision: Against an IQP blockade the square in front and trade pieces; with an IQP attack before the endgame arrives.
+  detector: pawn_structure
+  examples:
+    - {moves: "1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Be7 7. cxd5 Nxd5", note: "Panov structure after the trade on d5: White's d4 pawn is isolated"}
+  sources: []
+
+- id: doubled-pawns
+  name: Doubled pawns
+  category: strategy
+  definition: Two pawns of the same side on one file.
+  explanation: Usually a static weakness (less mobile, cannot protect each other), sometimes compensated by an open file or central control.
+  preconditions: []
+  characteristics: [two own pawns on one file]
+  related: [pawn-structure]
+  leads_to: []
+  misconceptions: [Doubled pawns that control key central squares can be an asset.]
+  identify: pawn_facts.doubled
+  decision: Accept doubled pawns only for something concrete (an open file, the bishop pair, development).
+  detector: pawn_structure
+  examples:
+    - {moves: "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6", note: "Exchange Ruy Lopez: Black's doubled c-pawns, compensated by the bishop pair"}
+  sources: []
+
+- id: backward-pawn
+  name: Backward pawn
+  category: strategy
+  definition: A pawn that has fallen behind its neighbours and cannot advance safely, because the square in front is controlled by an enemy pawn.
+  explanation: Typical target on a half-open file; the square in front is an outpost for the opponent.
+  preconditions: []
+  characteristics: [no adjacent pawn behind or level that can defend it, its stop square controlled by an enemy pawn]
+  related: [pawn-structure, outpost, open-file]
+  leads_to: [weak-square]
+  misconceptions: []
+  identify: Pawn whose advance square is attacked by an enemy pawn and which no own pawn can defend.
+  decision: Fix it, attack it on the half-open file, occupy the square in front.
+  detector: null
+  sources: []
+
+- id: passed-pawn
+  name: Passed pawn
+  category: strategy
+  definition: A pawn with no enemy pawn in front of it or on adjacent files ahead of it.
+  explanation: Its power grows as pieces are traded. A protected passed pawn (defended by a pawn) and an outside passed pawn (far from the other pawns) are especially strong. "Passed pawns must be pushed" (a saying attributed to Nimzowitsch's circle) and blockading them is the main defence.
+  preconditions: []
+  characteristics: [free path to promotion]
+  related: [blockade, outside-passed-pawn, protected-passed-pawn, promotion-tactic]
+  leads_to: [promotion-tactic]
+  misconceptions: [A passed pawn that is firmly blockaded may be a weakness.]
+  identify: pawn_facts.passed
+  decision: Push it with support; against it, blockade with a piece (ideally a knight) on the square in front.
+  detector: pawn_structure
+  sources: []
+
+- id: pawn-majority
+  name: Pawn majority
+  category: strategy
+  definition: More pawns than the opponent on one wing.
+  explanation: A healthy majority can create a passed pawn by advancing (candidate pawn first). In the reference game White's queenside majority (3 vs 2) after 12.c5 was the strategic plan.
+  preconditions: []
+  characteristics: [count pawns per wing]
+  related: [passed-pawn, minority-attack, pawn-break]
+  leads_to: [passed-pawn]
+  misconceptions: []
+  identify: Pawn counts on files a–c and f–h.
+  decision: Advance the majority with the candidate pawn (the one without an opposing pawn on its file) first.
+  detector: pawn_structure
+  sources: []
+
+- id: minority-attack
+  name: Minority attack
+  category: strategy
+  definition: Advancing fewer pawns against a pawn majority on a wing to create weaknesses there (e.g. b4–b5 against a6/b7/c6 in the Carlsbad structure).
+  explanation: The goal is not a passed pawn but a weak enemy pawn (isolated or backward on a half-open file) that becomes a long-term target. In the reference game 15...a5 was a lever of this kind that broke up White's connected queenside pawns.
+  preconditions: [fewer pawns on a wing, a half-open file behind them]
+  characteristics: [pawn levers against the majority, rooks on the half-open file]
+  related: [pawn-break, backward-pawn, isolated-pawn, open-file]
+  leads_to: [isolated-pawn, backward-pawn]
+  misconceptions: [It is not about winning a pawn at once; it is about creating a permanent target.]
+  identify: Pawn lever by the side with fewer pawns on that wing; after the exchanges the opponent's pawn islands increase.
+  decision: In a Carlsbad structure White plays Rb1, b4, b5; Black counters in the centre or on the kingside.
+  detector: pawn_lever
+  examples:
+    - {moves: "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 c6 6. e3 Be7 7. Bd3 O-O 8. Qc2 Nbd7 9. Nf3 Re8 10. O-O Nf8 11. Rab1", note: "Carlsbad structure, Rab1 prepares b4-b5 (minority attack)"}
+  sources: []
+
+- id: pawn-break
+  name: Pawn break (lever)
+  category: strategy
+  definition: A pawn move that attacks an enemy pawn, to open lines or change the structure.
+  explanation: "The main way to change a closed or semi-closed position. Timing matters: the side that opens the position should have its pieces ready for the files and diagonals that open."
+  preconditions: [pawns in contact or about to be]
+  characteristics: [a pawn attacks an enemy pawn]
+  related: [pawn-structure, open-file, minority-attack]
+  leads_to: [open-file, initiative]
+  misconceptions: []
+  identify: A non-capturing pawn move whose destination attacks an enemy pawn.
+  decision: Identify the breaks in the structure first (e.g. ...c5 and ...f6 against a French chain); prepare them with pieces.
+  detector: pawn_lever
+  sources: []
+
+- id: pawn-chain
+  name: Pawn chain
+  category: strategy
+  definition: Diagonally connected pawns, each protecting the next.
+  explanation: Attack the base of the chain (Nimzowitsch). The chain points to the wing where its owner should play.
+  preconditions: []
+  characteristics: [pawns defending each other diagonally]
+  related: [pawn-break, space]
+  leads_to: [pawn-break]
+  misconceptions: []
+  identify: Sequences of own pawns on adjacent files, each defended by the previous one.
+  decision: Play on the side the chain points to; attack the opponent's chain at its base.
+  detector: null
+  examples:
+    - {moves: "1. e4 e6 2. d4 d5 3. e5 c5", note: "French Advance: White's chain d4-e5, Black attacks the base with ...c5"}
+  sources: [{title: "My System", author: A. Nimzowitsch, year: 1925, status: public domain in the US (English 1929)}]
+
+- id: blockade
+  name: Blockade
+  category: strategy
+  definition: Placing a piece on the square directly in front of an enemy passed or isolated pawn.
+  explanation: The blockader stops the pawn and often enjoys a safe square. Knights are the best blockaders.
+  preconditions: [an enemy pawn to stop]
+  characteristics: [own piece on the pawn's stop square]
+  related: [passed-pawn, isolated-pawn, outpost]
+  leads_to: [restriction]
+  misconceptions: []
+  identify: Own piece on the square in front of an enemy passed/isolated pawn.
+  decision: Blockade first, attack later.
+  detector: null
+  sources: [{title: "My System", author: A. Nimzowitsch, year: 1925, status: public domain in the US (English 1929)}]
+
+- id: good-bad-bishop
+  name: Good and bad bishop
+  category: strategy
+  definition: A bishop is "bad" when its own central pawns are fixed on its colour and block it, "good" when they stand on the other colour.
+  explanation: "A bad bishop can still be useful defending those pawns or when it gets outside the chain (London: Bf4 before e3). In endgames a bad bishop against a good knight or bishop is often decisive."
+  preconditions: [fixed central pawns]
+  characteristics: [own pawns on the bishop's colour]
+  related: [knight-vs-bishop, colour-complex, opposite-coloured-bishops]
+  leads_to: []
+  misconceptions: [A "bad" bishop outside the pawn chain is active.]
+  identify: Share of own pawns (central first) on the bishop's square colour; bishop mobility.
+  decision: Trade your bad bishop or get it outside the chain before fixing the pawns.
+  detector: bad_bishop
+  sources: []
+
+- id: knight-vs-bishop
+  name: Knight versus bishop
+  category: strategy
+  definition: The relative value of the two minor pieces depends on the structure.
+  explanation: Bishops prefer open positions and pawns on both wings; knights prefer closed positions, outposts and pawns on one wing. The bishop pair is an advantage in open positions.
+  preconditions: [one side with a knight, the other with a bishop]
+  characteristics: [open or closed centre, pawns on one or two wings]
+  related: [good-bad-bishop, outpost, bishop-pair]
+  leads_to: []
+  misconceptions: []
+  identify: Imbalance B vs N with structure features.
+  decision: With the knight keep the position closed; with the bishop open it and create play on both wings.
+  detector: null
+  sources: []
+
+- id: bishop-pair
+  name: Bishop pair
+  category: strategy
+  definition: Having both bishops when the opponent has given one up.
+  explanation: Worth around half a pawn in open positions; the two bishops cover both colours and work well together in the endgame.
+  preconditions: [two bishops vs bishop+knight or two knights]
+  characteristics: [open diagonals]
+  related: [knight-vs-bishop]
+  leads_to: []
+  misconceptions: []
+  identify: Two bishops against at most one.
+  decision: Open the position; avoid trading one bishop without a reason.
+  detector: null
+  sources: []
+
+- id: exchanges
+  name: Piece exchanges (when to trade)
+  category: strategy
+  definition: Choosing which pieces to trade and when.
+  explanation: Trade when ahead in material, when cramped, when the opponent's attacking pieces are dangerous, or to remove a strong enemy piece; avoid trades when attacking or when the opponent is cramped. A trade that leads to a winning or drawn pawn ending must be calculated, not guessed.
+  preconditions: []
+  characteristics: [equal-value exchanges]
+  related: [transformation, space, endgame-principles]
+  leads_to: [transformation]
+  misconceptions: ["Not every trade \"simplifies\": trading the wrong piece hands over the key squares."]
+  identify: Equal-value trade offers; engine comparison with the trade forced.
+  decision: Ask which remaining pieces benefit from the trade.
+  detector: trade_offer
+  sources: []
+
+- id: transformation
+  name: Transformation of advantages
+  category: strategy
+  definition: Converting one type of advantage into another (initiative into material, material into a won endgame, space into a weak pawn).
+  explanation: Dynamic advantages (initiative, development lead) disappear if not used; they are usually transformed into static ones (material, structure).
+  preconditions: [an advantage of some kind]
+  characteristics: [the type of advantage changes over the line]
+  related: [static-dynamic, exchanges, initiative]
+  leads_to: []
+  misconceptions: []
+  identify: Along the engine line, material or structure improves while initiative disappears.
+  decision: Convert a temporary advantage before it fades.
+  detector: null
+  sources: []
+
+- id: static-dynamic
+  name: Static versus dynamic advantages
+  category: strategy
+  definition: Static advantages last (material, structure, bishop pair); dynamic ones are temporary (development, initiative, attack).
+  explanation: The side with dynamic advantages must act quickly; the side with static ones must neutralise the activity and reach a calm position.
+  preconditions: []
+  characteristics: []
+  related: [initiative, transformation, positional-sacrifice]
+  leads_to: []
+  misconceptions: []
+  identify: Engine eval vs material balance; pass test (initiative).
+  decision: Name your type of advantage and choose the plan that fits it.
+  detector: null
+  sources: []
+
+- id: positional-sacrifice
+  name: Positional sacrifice
+  category: strategy
+  definition: Giving material for long-term compensation without a forced return.
+  explanation: Exchange sacrifices for a dominant minor piece, pawn sacrifices for development or for opening lines.
+  preconditions: []
+  characteristics: [material down, evaluation still fine, compensation lasting]
+  related: [sacrifice, exchange-sacrifice, static-dynamic]
+  leads_to: [initiative]
+  misconceptions: []
+  identify: Sacrifice with no forced material return within the settled line.
+  decision: Name the compensation and check it lasts.
+  detector: null
+  sources: []
+
+- id: candidate-moves
+  name: Candidate moves and calculation
+  category: calculation
+  definition: Listing the reasonable moves (checks, captures, threats first) before calculating any of them deeply.
+  explanation: Prevents tunnel vision. Calculation should end in a quiet position that can be evaluated.
+  preconditions: []
+  characteristics: [forcing moves first, then quiet moves]
+  related: [quiet-move, blunder-check]
+  leads_to: []
+  misconceptions: []
+  identify: Not detectable from a position; used in the coach's thinking routine.
+  decision: Checks, captures, threats for both sides; then plans.
+  detector: null
+  sources: []
+
+- id: blunder-check
+  name: Blunder check
+  category: calculation
+  definition: Before playing, look at the opponent's forcing replies (checks, captures, threats) to the intended move.
+  explanation: Most club-level losses come from one-move oversights; a fixed routine prevents most of them.
+  preconditions: []
+  characteristics: []
+  related: [candidate-moves, hanging-piece]
+  leads_to: []
+  misconceptions: []
+  identify: Not detectable; used in coaching.
+  decision: Make it a habit for every move.
+  detector: null
+  sources: []
+
+- id: strategic-plan
+  name: Strategic plan
+  category: strategy
+  definition: A series of moves aimed at one goal derived from the structure (e.g. queenside majority, attack on a weak pawn, kingside pawn storm).
+  explanation: Several engine moves can serve the same plan; explaining a move means naming the plan it serves. The project's "shared idea" check looks for a theme common to several near-equal moves.
+  preconditions: []
+  characteristics: [goal, route, the opponent's counter-plan]
+  related: [pawn-structure, worst-piece, prophylaxis]
+  leads_to: []
+  misconceptions: [The engine's top move is one expression of a plan; others may serve it equally.]
+  identify: Themes shared by several close engine lines (research/nnue_explain/coach.py).
+  decision: Choose a plan from the structure, then the move.
+  detector: shared_plan
+  sources: []

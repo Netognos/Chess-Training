@@ -1,0 +1,406 @@
+# Tactical motifs. Written for this project in our own words.
+# lichess_themes: the Lichess puzzle theme keys that mean the same thing (used to attach CC0 example
+# puzzles automatically and to score the puzzle benchmark). detector: the function in research/cu/concepts.py.
+- id: pin
+  name: Pin
+  category: tactic
+  definition: A line piece attacks an enemy unit that cannot (absolute pin) or should not (relative pin) move, because a more valuable unit stands behind it on the same line.
+  explanation: The pinned unit still exists but has lost part of its function. It often cannot defend, block or recapture, so everything it guards becomes weaker. Pins are exploited by attacking the pinned unit again (especially with pawns) or by using the squares it no longer controls.
+  preconditions: [a bishop, rook or queen on a line with two enemy units, the rear unit worth more than the front one (or the king)]
+  characteristics: [the front unit is attacked, moving it exposes the rear unit, the pinned unit's defensive duties are only on paper]
+  related: [skewer, x-ray, overloading, removing-the-defender]
+  leads_to: [winning-material, mating-attack]
+  misconceptions:
+    - A relatively pinned piece can still move if the resulting loss is smaller than what it wins.
+    - A pinned piece still gives check and still attacks squares for the purpose of king moves (it can stop the enemy king).
+  identify: After the move, a slider attacks an enemy unit and the first unit behind it on the same ray is the king or a unit of higher value.
+  decision: Count a pinned defender as half a defender at most; attack it again; do not rely on your own pinned pieces to recapture.
+  detector: pin
+  lichess_themes: [pin]
+  sources: [{title: "The Modern Chess Instructor", author: W. Steinitz, year: 1889, status: public domain (idea origin)}]
+
+- id: skewer
+  name: Skewer
+  category: tactic
+  definition: A line piece attacks a valuable unit which has to move, exposing a less valuable unit behind it on the same line.
+  explanation: The reverse of a pin. Typical with checks along a rank or diagonal; in endgames with a rook or queen against an exposed king and a loose piece.
+  preconditions: [two enemy units on one line, the front one worth more or being the king]
+  characteristics: [check or attack on the front unit, an undefended unit behind it]
+  related: [pin, x-ray, fork]
+  leads_to: [winning-material]
+  misconceptions: [A skewer only wins material if the rear unit is not defended or is worth more than the attacker.]
+  identify: After the move a slider attacks an enemy unit and the next unit behind it on the ray is enemy and lower in value; the front unit must move (king) or is worth more.
+  decision: Keep the king and loose pieces off the same lines in open positions.
+  detector: skewer
+  lichess_themes: [skewer]
+  sources: []
+
+- id: fork
+  name: Fork (double attack by one unit)
+  category: tactic
+  definition: One unit attacks two or more enemy targets at once, so that the opponent cannot save them all.
+  explanation: A target counts only if it is undefended, worth more than the attacker, or the king. Knights and pawns fork most often because their attacks cannot be blocked; queen forks often combine a check with an attack on a loose piece.
+  preconditions: [two or more real targets reachable by one unit, the forking unit not simply captured]
+  characteristics: [one move creates two threats, the opponent can answer only one]
+  related: [double-attack, decoy, overloading]
+  leads_to: [winning-material]
+  misconceptions:
+    - Attacking two defended pieces of equal value is not a fork.
+    - A forking piece that can simply be captured is a trade offer, not a fork.
+  identify: After the move, the moved unit attacks at least two enemy units that are undefended, more valuable than it, or the king, and it cannot be taken safely.
+  decision: Before every move, look for squares where your opponent's knight or queen would attack two of your loose units.
+  detector: fork
+  lichess_themes: [fork]
+  sources: []
+
+- id: double-attack
+  name: Double attack
+  category: tactic
+  definition: A single move creates two separate threats (two attacked units, or an attack plus a mate threat), possibly by two different units.
+  explanation: "Wider than a fork. A discovered attack is a common way to create one: the moving unit makes one threat, the unmasked piece another."
+  preconditions: [two threats after one move]
+  characteristics: [opponent can parry only one threat]
+  related: [fork, discovered-attack]
+  leads_to: [winning-material, mating-attack]
+  misconceptions: [A "threat" that can be ignored (because the opponent has a stronger counter-threat) does not count.]
+  identify: After the move, at least two of the opponent's units are newly attacked and en prise, or a mate threat plus one en prise unit.
+  decision: Look for moves that make two threats at once; defend against the stronger one and check whether the other is real.
+  detector: double_attack
+  lichess_themes: [fork, discoveredAttack]
+  sources: []
+
+- id: discovered-attack
+  name: Discovered attack / discovered check
+  category: tactic
+  definition: A unit moves off a line and thereby unmasks an attack by a line piece behind it.
+  explanation: "The moving unit is free to make its own threat or capture; if the unmasked attack is a check (discovered check) the opponent must deal with the check first, and the moving unit can go almost anywhere. A double check is the extreme case: only a king move answers it."
+  preconditions: [own slider behind own unit on a line towards an enemy target]
+  characteristics: [two threats from one move, the moving unit can even be offered]
+  related: [double-attack, double-check, x-ray]
+  leads_to: [winning-material, mating-attack]
+  misconceptions: [The moving piece itself often looks "hanging"; it is not if the discovered threat is bigger.]
+  identify: After the move, a friendly slider newly attacks an enemy unit through the square the moved unit left.
+  decision: Be alert when an enemy slider and your king or queen are on one line with only an enemy unit between them.
+  detector: discovered_attack
+  lichess_themes: [discoveredAttack]
+  sources: []
+
+- id: double-check
+  name: Double check
+  category: tactic
+  definition: A move that gives check with two pieces at once.
+  explanation: Neither check can be blocked and both checkers cannot be captured at the same time, so the king must move. That makes double check the strongest forcing move and the base of many mating combinations.
+  preconditions: [discovered check where the moving piece also checks]
+  characteristics: [only king moves are legal replies]
+  related: [discovered-attack, mating-attack]
+  leads_to: [mating-attack]
+  misconceptions: []
+  identify: After the move the opponent's king is attacked by two units.
+  decision: When a discovered check is available, look first for the version that is also a double check.
+  detector: double_check
+  lichess_themes: [doubleCheck]
+  sources: []
+
+- id: x-ray
+  name: X-ray (attack or defence through a unit)
+  category: tactic
+  definition: A line piece acts through another unit on the same line, attacking or defending the square behind it once the unit in between is exchanged or moves.
+  explanation: "Typical in exchanges on one square along a file: a rook behind its own queen, or a rook \"seeing through\" an enemy rook to the square behind it."
+  preconditions: [two units on one line with a third behind]
+  characteristics: [counting attackers and defenders must include x-ray pieces]
+  related: [pin, skewer, removing-the-defender]
+  leads_to: [winning-material]
+  misconceptions: [A square defended "once" can be defended twice by an x-ray.]
+  identify: In an exchange line, a capture is recaptured by a piece that was behind another unit on the same line.
+  decision: Count x-ray attackers and defenders when calculating exchanges on a square.
+  detector: null
+  lichess_themes: [xRayAttack]
+  sources: []
+
+- id: removing-the-defender
+  name: Removing (capturing) the defender
+  category: tactic
+  definition: Capturing or exchanging the unit that protects a target, so that the target becomes undefended.
+  explanation: The first capture may lose material on its own; the gain comes on the next move when the now unprotected target falls or a mate square becomes unguarded.
+  preconditions: [a target with exactly one real defender]
+  characteristics: [a capture whose point is a different square]
+  related: [deflection, overloading, pin]
+  leads_to: [winning-material, mating-attack]
+  misconceptions: []
+  identify: Our capture removes the only defender of an enemy unit or mating square, and the next move of ours in the line exploits that square.
+  decision: For every enemy target ask "who defends it?" and whether that defender can be taken or exchanged.
+  detector: remove_defender
+  lichess_themes: [capturingDefender]
+  sources: []
+
+- id: deflection
+  name: Deflection
+  category: tactic
+  definition: Forcing (by capture, check or threat) an enemy unit away from the square or line it guards.
+  explanation: Unlike capturing the defender, the defender survives but is lured to a square where it no longer does its job. Often a sacrifice that the opponent must accept.
+  preconditions: [an enemy unit with an important defensive duty, a forcing move that makes it leave]
+  characteristics: [a sacrifice or check that the defender has to answer, followed by exploiting the abandoned square]
+  related: [decoy, overloading, removing-the-defender]
+  leads_to: [winning-material, mating-attack]
+  misconceptions: []
+  identify: In the solution line, an enemy unit that guarded a square/unit captures or moves away because it is forced, and the next move exploits what it guarded.
+  decision: When a defender has one important duty, look for a forcing move that pulls it elsewhere.
+  detector: deflection
+  lichess_themes: [deflection]
+  sources: []
+
+- id: decoy
+  name: Decoy (attraction)
+  category: tactic
+  definition: Forcing an enemy unit, usually the king or queen, onto a specific square where it can be attacked (forked, checked, mated).
+  explanation: The decoying move is normally a sacrifice on the target square. Lichess calls this "attraction".
+  preconditions: [a square where an enemy unit would be vulnerable, a forcing way to bring it there]
+  characteristics: [sacrifice accepted on a square, followed by a fork, skewer or mate exploiting that square]
+  related: [deflection, fork, mating-attack]
+  leads_to: [winning-material, mating-attack]
+  misconceptions: []
+  identify: In the line, an enemy unit captures onto a square and our next move attacks it there with a decisive threat.
+  decision: Ask where you would like the enemy king or queen to stand, and whether a sacrifice can bring it there.
+  detector: decoy
+  lichess_themes: [attraction]
+  sources: []
+
+- id: overloading
+  name: Overloading
+  category: tactic
+  definition: An enemy unit has two defensive tasks at once and cannot fulfil both.
+  explanation: Attacking one of the things it guards forces it to choose; the other task then fails.
+  preconditions: [one defender guarding two units or squares]
+  characteristics: [two separate dependencies on the same defender]
+  related: [deflection, removing-the-defender]
+  leads_to: [winning-material]
+  misconceptions: []
+  identify: One enemy unit is the only defender of two different units/squares that we attack or can attack.
+  decision: Map which enemy unit defends what; a unit with two jobs is a target.
+  detector: overloading
+  lichess_themes: [overloading]
+  sources: []
+
+- id: interference
+  name: Interference
+  category: tactic
+  definition: Placing a unit on the line between an enemy line piece and the square it guards, cutting the connection.
+  explanation: The interposed unit is often sacrificed; whichever way it is captured, one enemy line is blocked.
+  preconditions: [an enemy slider defending along a line, an empty square on that line we can occupy]
+  characteristics: [a move onto a crossing point of enemy lines]
+  related: [deflection, clearance]
+  leads_to: [winning-material, promotion-tactic, mating-attack]
+  misconceptions: []
+  identify: Our move lands between an enemy slider and a unit/square it defended, and that defence matters in the line.
+  decision: When two enemy pieces defend along crossing lines, look for the crossing square.
+  detector: null
+  lichess_themes: [interference]
+  sources: []
+
+- id: clearance
+  name: Clearance
+  category: tactic
+  definition: Moving a unit away, often with tempo or as a sacrifice, to free a square or line for another unit.
+  explanation: "The point of the first move is the second: the vacated square or opened line is what the attack needs."
+  preconditions: [own unit occupying a square/line that another own unit needs]
+  characteristics: [the next move of ours uses the vacated square or line]
+  related: [interference, discovered-attack]
+  leads_to: [mating-attack, winning-material]
+  misconceptions: []
+  identify: In the line, our next move goes to or through the square our first move left.
+  decision: If a key square is occupied by your own piece, think about moving it away with tempo.
+  detector: clearance
+  lichess_themes: [clearance]
+  sources: []
+
+- id: zwischenzug
+  name: Zwischenzug (in-between move)
+  category: tactic
+  definition: Instead of the expected move (usually a recapture), a forcing move is played first, and the expected move follows later under better circumstances.
+  explanation: "Typical: a check or a bigger threat before recapturing. The opponent's planned sequence is disturbed. 36.Rc8 in the project's reference game is a related idea (a move inserted before promoting)."
+  preconditions: [an expected move that can wait, a forcing move available]
+  characteristics: [a recapture is delayed, the in-between move gains something]
+  related: [desperado, removing-the-defender]
+  leads_to: [winning-material]
+  misconceptions: []
+  identify: An obvious recapture or reply was available, but the line inserts a check/threat first and then plays it.
+  decision: Before recapturing automatically, check for checks and threats that improve the trade.
+  detector: zwischenzug
+  lichess_themes: [intermezzo]
+  sources: []
+
+- id: desperado
+  name: Desperado
+  category: tactic
+  definition: A unit that is lost anyway sells itself as dearly as possible (captures something before being taken).
+  explanation: Common in mutual-attack positions with several pieces en prise.
+  preconditions: [a unit that cannot be saved]
+  characteristics: [a capture by a doomed unit]
+  related: [zwischenzug]
+  leads_to: [winning-material]
+  misconceptions: []
+  identify: Our unit is attacked and cannot be saved; the line captures with it first.
+  decision: When two pieces are attacked at once, look at captures by the doomed one.
+  detector: null
+  lichess_themes: []
+  sources: []
+
+- id: trapped-piece
+  name: Trapped piece
+  category: tactic
+  definition: A piece that is attacked (or can be attacked) and has no safe square to go to.
+  explanation: Bishops on a2/h7-type squares, knights on the rim and queens that grab pawns are frequent victims. A pawn move that cuts off the retreat often decides.
+  preconditions: [a piece with few squares, all of them controlled]
+  characteristics: [every move of the piece loses it; the attacker can take it next]
+  related: [restriction]
+  leads_to: [winning-material]
+  misconceptions: []
+  identify: The enemy piece is attacked by a cheaper unit or is undefended, and every move of it lands on an attacked square.
+  decision: Count a piece's safe squares before sending it deep into enemy territory.
+  detector: trapped_piece
+  lichess_themes: [trappedPiece]
+  sources: []
+
+- id: hanging-piece
+  name: Hanging (loose) piece
+  category: tactic
+  definition: A unit that is attacked and not (sufficiently) defended, so it can be taken for free.
+  explanation: Taking a hanging piece is the simplest tactic; "loose pieces drop off" (a maxim attributed to John Nunn) describes why undefended units are the raw material of most tactics.
+  preconditions: [an enemy unit attacked more often than defended, or attacked by a cheaper unit]
+  characteristics: [a capture that keeps the material]
+  related: [fork, double-attack]
+  leads_to: [winning-material]
+  misconceptions: [A piece is not hanging if taking it loses something bigger (a trap or a back-rank mate).]
+  identify: Our capture wins material and the settled line keeps the gain.
+  decision: Check every capture the opponent leaves you; check that you do not leave any.
+  detector: hanging_piece
+  lichess_themes: [hangingPiece]
+  sources: []
+
+- id: back-rank
+  name: Back-rank weakness / back-rank mate
+  category: tactic
+  definition: A king on its first rank shut in by its own pawns can be mated by a rook or queen on that rank.
+  explanation: The defending side needs a piece that guards the back rank, or "luft" (a pawn move that gives the king a square). Many tactics deflect or overload the back-rank defender. In the project's reference game, 27.Kg2!! removed a latent back-rank check before Rb7.
+  preconditions: [king on the back rank, escape squares blocked by own pawns, few defenders of the rank]
+  characteristics: [checks on the back rank decide]
+  related: [deflection, overloading, mating-attack]
+  leads_to: [mating-attack]
+  misconceptions: []
+  identify: Mate (or a decisive check) on the king's first rank with the king boxed in by own units.
+  decision: In heavy-piece positions, make luft in time; count back-rank defenders before trading.
+  detector: back_rank
+  lichess_themes: [backRankMate]
+  sources: []
+
+- id: promotion-tactic
+  name: Promotion tactics (passed pawn on the 7th)
+  category: tactic
+  definition: "Tactics whose point is to promote a pawn: deflecting the blocker, sacrificing a rook for the guard of the queening square, or an in-between move before promoting."
+  explanation: "The reference game 36.Rc8 / 37.Rxc6 is an example: the rook is given for the knight that guards b8, because promoting at once (b8=Q Nxb8 Rxb8) would leave only a rook."
+  preconditions: [a passed pawn one or two steps from promotion]
+  characteristics: [sacrifices aimed at the promotion square]
+  related: [deflection, removing-the-defender, zwischenzug]
+  leads_to: [winning-material]
+  misconceptions: ["Promoting at once is not always best: compare what is left after the recapture."]
+  identify: The line contains a promotion and the first move removes or deflects a guard of the promotion square.
+  decision: Count guards of the queening square; remove them first.
+  detector: promotion
+  lichess_themes: [promotion, advancedPawn]
+  sources: []
+
+- id: sacrifice
+  name: Sacrifice
+  category: tactic
+  definition: Voluntarily giving up material for a concrete or positional gain.
+  explanation: A real sacrifice is not regained by force at once (that is an exchange combination); positional sacrifices give lasting compensation (initiative, king attack, structure).
+  preconditions: [material given up, compensation that the engine confirms]
+  characteristics: [material goes down in the first moves of the line while the evaluation stays good]
+  related: [exchange-sacrifice, initiative, mating-attack]
+  leads_to: [mating-attack, initiative]
+  misconceptions: [A "sacrifice" that wins the material back by force two moves later is a combination, not a positional sacrifice.]
+  identify: Material balance in the line drops by at least 2 within 3 plies while the move stays within 0.5 pawn of the best.
+  decision: Count the gain concretely; for positional sacrifices name the compensation.
+  detector: sacrifice
+  lichess_themes: [sacrifice]
+  sources: []
+
+- id: exchange-sacrifice
+  name: Exchange sacrifice
+  category: tactic
+  definition: Giving a rook for a minor piece (bishop or knight).
+  explanation: Played to destroy a pawn structure, remove a key defender, gain a strong minor piece or open the king. Positional exchange sacrifices are judged by the long-term compensation.
+  preconditions: [rook can take a minor piece or be taken by it]
+  characteristics: [material −2 for a structural or dynamic gain]
+  related: [sacrifice, good-bad-bishop]
+  leads_to: [initiative]
+  misconceptions: []
+  identify: Our rook captures a minor piece and is recaptured (or is captured by a minor piece) while the evaluation stays acceptable.
+  decision: Ask whether the opponent's rook will ever become active; if not, the exchange may be worth less than the piece it removes.
+  detector: null
+  lichess_themes: []
+  sources: []
+
+- id: mating-attack
+  name: Mating attack and mating patterns
+  category: tactic
+  definition: A sequence of forcing moves that ends in checkmate; mating patterns are recurring final positions (back-rank, smothered, Arabian, Anastasia, Boden, hook, dovetail, double-bishop).
+  explanation: "Knowing the final pattern lets a player work backwards: which squares must be covered, which defenders removed. Lichess names the patterns and its tagger recognises them from the final position."
+  preconditions: [weakened king, more attackers than defenders near it]
+  characteristics: [forcing moves, checks, sacrifices on the king's shelter]
+  related: [back-rank, double-check, decoy, king-safety]
+  leads_to: []
+  misconceptions: []
+  identify: The engine announces mate; the final position is matched to a named pattern.
+  decision: When the opponent's king is weak, count attackers versus defenders around it.
+  detector: mate
+  lichess_themes: [mate, mateIn1, mateIn2, mateIn3, mateIn4, mateIn5, smotheredMate, backRankMate, arabianMate, anastasiaMate, bodenMate, hookMate, dovetailMate, doubleBishopMate]
+  sources: [{title: "Chess Fundamentals", author: J. R. Capablanca, year: 1921, status: public domain in the US (idea reference)}]
+
+- id: perpetual-check
+  name: Perpetual check
+  category: tactic
+  definition: A series of checks that the defending side cannot escape, leading to a draw by repetition.
+  explanation: A key defensive resource for the side that is behind in material.
+  preconditions: [exposed king, a checking piece that cannot be blocked or caught]
+  characteristics: [the same positions repeat]
+  related: [defensive-resources, mating-attack]
+  leads_to: [draw]
+  misconceptions: []
+  identify: The engine line consists of checks that repeat; evaluation 0.00.
+  decision: When losing, look for checks on an exposed king; when winning, keep your king covered.
+  detector: perpetual
+  lichess_themes: []
+  sources: []
+
+- id: defensive-resources
+  name: Defensive resources
+  category: tactic
+  definition: "Moves that save a worse position: counter-attacks, in-between moves, stalemate tricks, perpetual check, fortress, returning material."
+  explanation: Lichess "defensive move" puzzles reward finding the only move that keeps the balance; the hardest defensive moves are quiet ones.
+  preconditions: [the side is under threat]
+  characteristics: [only one move holds; the others lose]
+  related: [perpetual-check, fortress, prophylaxis]
+  leads_to: [draw]
+  misconceptions: []
+  identify: The position is worse/threatened and exactly one move keeps the evaluation.
+  decision: When under attack, list every forcing move for both sides before choosing a passive defence.
+  detector: defensive
+  lichess_themes: [defensiveMove, equality]
+  sources: []
+
+- id: quiet-move
+  name: Quiet move (in a combination)
+  category: tactic
+  definition: A move in a tactical sequence that is neither a check nor a capture, yet creates a decisive threat or takes away the defence.
+  explanation: Hard to find because forcing-move search skips it.
+  preconditions: [a threat that the opponent cannot meet]
+  characteristics: [no check/capture, but the next move wins]
+  related: [prophylaxis, trapped-piece]
+  leads_to: [winning-material, mating-attack]
+  misconceptions: []
+  identify: The first move of the winning line is not a capture or check, and alternatives are much worse.
+  decision: After checking captures and checks, look for moves that add an unstoppable second threat.
+  detector: quiet
+  lichess_themes: [quietMove]
+  sources: []

@@ -1,0 +1,35 @@
+{
+ "sums_vs_eval": {
+  "nominal": {
+   "pearson": 0.84,
+   "spearman": 0.83,
+   "slope": 0.98
+  },
+  "static": {
+   "pearson": 0.63,
+   "spearman": 0.62,
+   "slope": 0.3
+  },
+  "stm": {
+   "pearson": 0.33,
+   "spearman": 0.4,
+   "slope": 0.09
+  },
+  "robust": {
+   "pearson": 0.34,
+   "spearman": 0.41,
+   "slope": 0.11
+  },
+  "corrected": {
+   "pearson": 0.34,
+   "spearman": 0.41,
+   "slope": 0.11
+  }
+ },
+ "move_choice": {
+  "n": 40,
+  "top1_agreement": 0.23,
+  "random_baseline": 0.2,
+  "rank_corr": 0.14
+ }
+}

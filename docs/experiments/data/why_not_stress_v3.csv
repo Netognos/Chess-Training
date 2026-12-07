@@ -1,0 +1,193 @@
+fen,move,cost,concrete,hanging_verified,missed_verified,hanging,missed_chance,threat_named,threat_share,plan_still_works,liquidation,king_centre,net_material,text
+2r1kb2/1p3pp1/p6r/q4n1p/Pn1N1P2/BBN1P3/3P2PP/R4QK1 w - - 1 20,Rb1,119,True,,False,False,True,False,True,False,False,False,True,"Rb1: +2 vs Nf3 +121 (119 cp worse). Engine reply: 20. Rb1 Nxd4.
+After Rb1, ...Nxd4 takes our knight on d4, but it is an exchange (material level when it stops): the problem is elsewhere.
+Missed chance: Nf3 wins material (+2 after 20. Nf3 Rxc3 21. dxc3 Nc6).
+Threat check: passing gives -73, Nf3 gives +121; Rb1 gives +2 -> it only partly deals with the threat (39% of what Nf3 achieves).
+Net material at the end of that line: -3 for us."
+rn2k2r/1bpqbpp1/p3p3/2NpP2p/1p1P1PnP/3B1N2/PPPBQ3/2KR3R b kq - 2 15,b3,173,True,True,,True,False,True,True,False,False,False,True,"b3: -133 vs Bxc5 +40 (173 cp worse). Engine reply: 15... b3 16. cxb3.
+Mistake: after b3, ...cxb3 wins material (-1 for us when the exchanges stop): our pawn on b3 was left undefended.
+The opponent's threat (if we pass): 16. Nxd7 Kxd7 17. f5 a5.
+Threat check: passing gives -513, Bxc5 gives +40; b3 gives -133 -> it only partly deals with the threat (69% of what Bxc5 achieves).
+Net material at the end of that line: -1 for us."
+6k1/5p2/6p1/2R4p/P1P5/6K1/5PP1/7r w - - 2 34,f3,77,False,,,False,False,True,True,True,False,False,False,"f3: +137 vs a5 +214 (77 cp worse). Engine reply: 34. f3 Ra1 35. a5 Kg7 36. Kf4 Ra2 37. g3 f6.
+The opponent's threat (if we pass): 34... Ra1 35. a5.
+Threat check: passing gives +95, a5 gives +214; f3 gives +137 -> it only partly deals with the threat (35% of what a5 achieves).
+The opponent's plan still works: ...Ra1 activates the rook on the half-open a-file; ...Ra2 activates the rook on the half-open a-file."
+2rq1rk1/1pp1bppp/p1n1b3/3p4/1P1Pn3/P1N1PNBP/4BPP1/2RQK2R w K - 1 19,Bd3,114,False,,,False,False,True,True,False,False,False,True,"Bd3: -46 vs Nxe4 +68 (114 cp worse). Engine reply: 19. Bd3 Nxg3.
+After Bd3, ...Nxg3 takes our bishop on g3, but it is an exchange (material level when it stops): the problem is elsewhere.
+The opponent's threat (if we pass): 19... Nxg3 20. fxg3 a5 21. b5.
+Threat check: passing gives -123, Nxe4 gives +68; Bd3 gives -46 -> it only partly deals with the threat (40% of what Nxe4 achieves).
+Net material at the end of that line: -3 for us."
+2kr1b1r/1p3pp1/p1n5/5p1p/P1Nq4/6P1/1PPBQ2P/R3K2R w KQ - 0 18,c3,112,True,,,False,False,True,True,False,False,True,False,"c3: -126 vs O-O-O -14 (112 cp worse). Engine reply: 18. c3 Qg4.
+The opponent's threat (if we pass): 18... Bc5 19. O-O-O Rhe8 20. Qf1.
+Threat check: passing gives -233, O-O-O gives -14; c3 gives -126 -> it only partly deals with the threat (49% of what O-O-O achieves).
+Our king stays in the centre, while O-O-O gets it out."
+4rr2/P6p/KP1p3k/3P4/8/5p1P/7P/5R2 b - - 6 53,Re4,117,False,,,False,False,True,True,True,False,False,True,"Re4: -365 vs Re2 -248 (117 cp worse). Engine reply: 53... Re4 54. Kb5 Re7 55. Rxf3 Rxf3 56. a8=Q Re1 57. Qa2.
+The opponent's threat (if we pass): 54. b7 f2 55. Kb6 Kg5.
+Threat check: passing gives -400, Re2 gives -248; Re4 gives -365 -> it does almost nothing against the threat - it is close to passing (23% of what Re2 achieves).
+The opponent's plan still works: ...Rxf3 activates the rook on the open f-file; ...Rxf3 gains a tempo: our rook has to move again (Rxf3); ...Qa2 activates the queen on the open a-file.
+Net material at the end of that line: -4 for us."
+4qrk1/2p3b1/r2P4/1p3p1p/pPbP3P/2P3P1/P2B2B1/R2QR1K1 b - - 0 23,Qb8,144,True,,False,False,True,False,True,True,True,False,False,"Qb8: -358 vs Qg6 -214 (144 cp worse). Engine reply: 23... Qb8 24. Bf4 cxd6 25. Qxh5 a3 26. Bh3 Qc8 27. Qg5.
+Missed chance: Qg6 wins material (+1 after 23... Qg6 24. Bf4 cxd6 25. Re7).
+Threat check: passing gives -701, Qg6 gives -214; Qb8 gives -358 -> it only partly deals with the threat (70% of what Qg6 achieves).
+The opponent's plan still works: ...Qg5: queen lines up bishop g7 with the king on g8 behind it; ...Qg5 puts a queen on our king's file.
+The line liquidates (2 captures, net material 0) into a simpler position where we are 2 pawn(s) down - exactly what the opponent wants."
+3k1qr1/1pp1b3/r7/p2P1bpQ/3P2n1/P6N/1P2PPB1/RNB1K2R b - - 8 21,Nf6,265,True,,True,False,True,False,True,False,False,False,False,"Nf6: -47 vs Rh6 +218 (265 cp worse). Engine reply: 21... Nf6 22. Qf3.
+Missed chance: Rh6 wins material (+4 after 21... Rh6 22. Qxh6 Qxh6 23. Nc3).
+Threat check: passing gives -334, Rh6 gives +218; Nf6 gives -47 -> it only partly deals with the threat (52% of what Rh6 achieves)."
+r1b1k2r/2p1bp2/p3p3/1p1p2pp/3P4/3P1N2/PPnNK2P/R1B2BR1 w kq - 3 17,h4,85,True,True,,True,False,True,True,False,False,False,True,"h4: -335 vs Rb1 -250 (85 cp worse). Engine reply: 17. h4 Nxa1 18. hxg5 Nc2 19. Nb3 a5 20. Kd1 a4.
+Mistake: after h4, ...Nxa1 wins material (-4 for us when the exchanges stop): our rook on a1 was already attacked and the move did not deal with it.
+The opponent's threat (if we pass): 17... Nxa1 18. Kd1 Bd7 19. Nxg5.
+Threat check: passing gives -451, Rb1 gives -250; h4 gives -335 -> it only partly deals with the threat (58% of what Rb1 achieves).
+Net material at the end of that line: -1 for us."
+rnb1kbn1/p2pp1p1/2p5/5p2/1p4P1/2N2N2/PPPPPPBq/R1BQ1K2 b q - 1 11,Qh6,114,True,,False,False,True,False,True,False,False,False,False,"Qh6: -179 vs Qd6 -65 (114 cp worse). Engine reply: 11... Qh6 12. d4.
+Missed chance: Qd6 wins material (+1 after 11... Qd6 12. Na4 fxg4 13. Ng5).
+Threat check: passing gives -634, Qd6 gives -65; Qh6 gives -179 -> it only partly deals with the threat (80% of what Qd6 achieves)."
+8/4R3/2kp4/2p2p2/2P2P2/1PPK4/4p3/1r6 w - - 0 61,Kc2,717,False,,,False,False,True,True,True,False,False,True,"Kc2: -717 vs Rxe2 +0 (717 cp worse). Engine reply: 61. Kc2 e1=Q 62. Rxe1 Rxe1 63. Kd2 Rh1 64. Kc2 Rh3.
+The opponent's threat (if we pass): 61... e1=Q 62. Rxe1 Rxe1 63. Kd2.
+Threat check: passing gives -830, Rxe2 gives +0; Kc2 gives -717 -> it does almost nothing against the threat - it is close to passing (14% of what Rxe2 achieves).
+The opponent's plan still works: ...e1=Q gains a tempo: our rook has to move again (Rxe1); ...Rxe1 activates the rook on the open e-file; ...Rh1 activates the rook on the open h-file; ...Rh3 activates the rook on the open h-file.
+Net material at the end of that line: -4 for us."
+8/1p6/2b1pk2/7r/p7/P1P1KB2/1P2P3/8 w - - 0 35,Bxc6,710,True,True,True,True,True,False,True,True,False,False,True,"Bxc6: -670 vs Bxh5 +40 (710 cp worse). Engine reply: 35. Bxc6 bxc6 36. Kd3 Rb5 37. Kd4 e5+ 38. Kd3 Rxb2.
+Mistake: after Bxc6, ...bxc6 wins material (-3 for us when the exchanges stop): our bishop on c6 was already attacked and the move did not deal with it.
+Missed chance: Bxh5 wins material (+5 after 35. Bxh5 Ke5).
+Threat check: passing gives -702, Bxh5 gives +40; Bxc6 gives -670 -> it does almost nothing against the threat - it is close to passing (4% of what Bxh5 achieves).
+The opponent's plan still works: ...e5+ check; ...Rb5 activates the rook on the half-open b-file; ...Rxb2 activates the rook on the open b-file.
+Net material at the end of that line: -1 for us."
+1r6/5P1k/4K2P/8/4p3/6R1/8/8 b - - 0 78,Rf8,9480,False,,,False,False,True,True,True,False,False,True,"Rf8: -9987 vs Ra8 -507 (9480 cp worse). Engine reply: 78... Rf8 79. Rg7+ Kxh6 80. Rg8 Rxf7 81. Kxf7 e3 82. Kf6.
+The opponent's threat (if we pass): 79. Rg7+ Kh8 80. Ke7 Rb7+.
+Threat check: passing gives -9975, Ra8 gives -507; Rf8 gives -9987 -> it is even worse than passing - it helps the opponent (-0% of what Ra8 achieves).
+The opponent's plan still works: ...Rg7+ check; ...Rg7+ activates the rook on the open g-file; ...Rg8 activates the rook on the open g-file; ...Rg8 gains a tempo: our rook has to move again (Rxf7).
+Net material at the end of that line: -3 for us."
+1nb1kb1r/rq1ppppp/p1p2n2/1p2P3/3P4/P1N3P1/1PPB1PBP/R2QK1NR b KQk - 0 8,b4,119,True,True,,True,False,True,True,False,False,False,True,"b4: -357 vs Nd5 -238 (119 cp worse). Engine reply: 8... b4 9. axb4 Nd5 10. Nf3 Nxc3 11. bxc3 d5 12. O-O.
+Mistake: after b4, ...axb4 wins material (-1 for us when the exchanges stop): our pawn on b4 was left undefended.
+The opponent's threat (if we pass): 9. exf6 exf6 10. d5 Bc5.
+Threat check: passing gives -613, Nd5 gives -238; b4 gives -357 -> it only partly deals with the threat (68% of what Nd5 achieves).
+Net material at the end of that line: -1 for us."
+8/8/3p4/k1p2p2/2P1pP1R/1P6/2P2r2/2K5 w - - 13 51,Rh7,262,False,,,False,False,True,True,True,False,False,False,"Rh7: -285 vs c3 -23 (262 cp worse). Engine reply: 51. Rh7 Rf1+.
+The opponent's threat (if we pass): 51... Rf1+ 52. Kd2 Kb4 53. Ke2.
+Threat check: passing gives -378, c3 gives -23; Rh7 gives -285 -> it does almost nothing against the threat - it is close to passing (26% of what c3 achieves).
+The opponent's plan still works: ...Rf1+ check."
+r3kn1r/p1pb3P/p2p4/6B1/P2NPp2/8/1PPN1PP1/4K2R w Kkq - 1 22,f3,119,True,True,,True,False,True,True,True,False,False,True,"f3: +53 vs b3 +172 (119 cp worse). Engine reply: 22. f3 Rxh7 23. Rxh7.
+Mistake: after f3, ...Rxh7 wins material (-1 for us when the exchanges stop): our pawn on h7 was already attacked and the move did not deal with it.
+The opponent's threat (if we pass): 22... Rxh7.
+Threat check: passing gives +15, b3 gives +172; f3 gives +53 -> it does almost nothing against the threat - it is close to passing (24% of what b3 achieves).
+The opponent's plan still works: ...Rxh7 activates the rook on the open h-file; ...Rxh7 gains a tempo: our rook has to move again (Rxh7).
+Net material at the end of that line: +4 for us."
+r1b1kb1r/pp2pppp/1q3n2/n2p4/3NP2P/2N3P1/PPP2P2/R1BQKB1R b KQkq - 0 9,Nc6,54,True,True,,True,False,True,True,False,True,False,False,"Nc6: -59 vs e5 -5 (54 cp worse). Engine reply: 9... Nc6 10. Nxc6 bxc6.
+Mistake: after Nc6, ...Nxc6 wins material (-1 for us when the exchanges stop): our knight on c6 was left undefended.
+The opponent's threat (if we pass): 10. e5 Bg4 11. f3 Bd7.
+Threat check: passing gives -358, e5 gives -5; Nc6 gives -59 -> it solves the threat (85% of what e5 achieves).
+The line liquidates (2 captures, net material 0)"
+rk1r4/pBp3pp/8/1Q3pP1/1P1q4/8/PP3P1P/R5K1 w - - 3 27,Be4+,83,True,,True,False,True,False,True,True,False,False,True,"Be4+: +218 vs Bf3+ +301 (83 cp worse). Engine reply: 27. Be4+ Qb6 28. Qxf5 a6 29. Bxa8 Kxa8 30. Rc1 h6.
+Missed chance: Bf3+ wins material (+1 after 27. Bf3+ Qb6 28. Qxf5 a6).
+Threat check: passing gives -77, Bf3+ gives +301; Be4+ gives +218 -> it only partly deals with the threat (78% of what Bf3+ achieves).
+The opponent's plan still works: ...Qb6: queen lines up pawn f2 with the king on g1 behind it; ...Qb6 activates the queen on the half-open b-file; ...Qb6 gains a tempo: our queen has to move again (Qxf5).
+Net material at the end of that line: +3 for us."
+rnb1kb1r/p3pp1p/1qp2np1/8/B2PP3/2N5/PPP1NKPP/R1BQ3R b q - 0 10,Bg7,61,False,,,False,False,True,True,True,False,False,False,"Bg7: -241 vs Nbd7 -180 (61 cp worse). Engine reply: 10... Bg7 11. e5 Ng4+ 12. Ke1 Nd7 13. h3 Nh6 14. Qd3.
+The opponent's threat (if we pass): 11. e5 Ng4+ 12. Ke1 h5.
+Threat check: passing gives -297, Nbd7 gives -180; Bg7 gives -241 -> it only partly deals with the threat (48% of what Nbd7 achieves).
+The opponent's plan still works: ...e5 gains a tempo: our knight has to move again (Ng4+); ...h3 gains a tempo: our knight has to move again (Nh6)."
+3r1b1r/pp1q1k2/n1p1ppp1/5n1p/3P1P1P/P1NQ1bP1/1P2PKB1/2BR3R w - - 0 17,exf3,153,True,,True,False,True,False,True,True,False,False,True,"exf3: -157 vs Bxf3 -4 (153 cp worse). Engine reply: 17. exf3 Bc5 18. Ne2.
+Missed chance: Bxf3 wins material (+2 after 17. Bxf3 Qxd4+ 18. Qxd4 Rxd4 19. b4).
+Threat check: passing gives -461, Bxf3 gives -4; exf3 gives -157 -> it only partly deals with the threat (67% of what Bxf3 achieves).
+The opponent's plan still works: ...Bc5: bishop lines up pawn d4 with the king on f2 behind it.
+Net material at the end of that line: +3 for us."
+r1bqkbnr/1pp3pp/2n5/3ppp2/p1P5/2N2Q1N/PP1PPPPP/R1B1KB1R w KQkq - 0 7,e3,126,True,,True,False,True,False,True,True,True,False,False,"e3: -256 vs Qxd5 -130 (126 cp worse). Engine reply: 7. e3 d4 8. Nb5 Nf6 9. exd4 Nxd4 10. Nxd4 Qxd4.
+Missed chance: Qxd5 wins material (+1 after 7. Qxd5 Bd6).
+Threat check: passing gives -319, Qxd5 gives -130; e3 gives -256 -> it only partly deals with the threat (33% of what Qxd5 achieves).
+The opponent's plan still works: ...Qxd4: queen lines up pawn b2 with the rook on a1 behind it; ...d4 gains a tempo: our knight has to move again (Nb5); ...Nxd4 gains a tempo: we have to spend Nxd4 defending our queen on f3; ...Qxd4 activates the queen on the half-open d-file.
+The line liquidates (4 captures, net material 0)"
+1k1r4/2p3p1/p6p/5QP1/1P6/P6P/1q3PK1/2R5 w - - 0 34,Rc5,120,True,True,,True,False,True,True,False,False,False,True,"Rc5: +150 vs Rc6 +270 (120 cp worse). Engine reply: 34. Rc5 hxg5.
+Mistake: after Rc5, ...hxg5 wins material (-1 for us when the exchanges stop): our pawn on g5 was already attacked and the move did not deal with it.
+The opponent's threat (if we pass): 34... Qxc1 35. h4 Qc6+ 36. Kg3.
+Threat check: passing gives -564, Rc6 gives +270; Rc5 gives +150 -> it solves the threat (86% of what Rc6 achieves).
+Net material at the end of that line: -1 for us."
+1k6/1p2pp2/4n1pp/3bP3/3N2P1/P6P/1PP2r2/2K1RB2 w - - 5 37,c4,321,False,,,False,False,True,True,True,False,False,True,"c4: -302 vs Nxe6 +19 (321 cp worse). Engine reply: 37. c4 Nxd4 38. cxd5 Nb3+ 39. Kb1 Nd2+ 40. Kc1 Nxf1.
+After c4, ...Nxd4 takes our knight on d4, but it is an exchange (material level when it stops): the problem is elsewhere.
+The opponent's threat (if we pass): 37... Nxd4 38. Bd3 Nf3 39. Re3.
+Threat check: passing gives -461, Nxe6 gives +19; c4 gives -302 -> it only partly deals with the threat (33% of what Nxe6 achieves).
+The opponent's plan still works: ...Nb3+ check; ...Nd2+ check.
+Net material at the end of that line: -3 for us."
+2b1k2r/R1qnbp2/2p1p1p1/1p1pP2p/3P3P/2PNBBP1/3Q1P2/4R1K1 b k - 0 25,Bb7,485,True,,True,False,True,False,True,True,True,False,False,"Bb7: -583 vs Qxa7 -98 (485 cp worse). Engine reply: 25... Bb7 26. Bg5 Bxg5 27. Qxg5 Kf8 28. Rea1 Rg8 29. Kg2.
+Missed chance: Qxa7 wins material (+5 after 25... Qxa7 26. Qb2).
+Threat check: passing gives -922, Qxa7 gives -98; Bb7 gives -583 -> it only partly deals with the threat (41% of what Qxa7 achieves).
+The opponent's plan still works: ...Rea1 activates the rook on the open a-file.
+The line liquidates (2 captures, net material 0)"
+1rb2k1r/pnq3p1/2BbpnPp/4N3/P1pP4/1p3QB1/1PP2P1P/2KR3R w - - 0 19,c3,84,False,,,False,False,True,True,False,False,False,False,"c3: -83 vs Bh4 +1 (84 cp worse). Engine reply: 19. c3 Nd8 20. Rhe1.
+The opponent's threat (if we pass): 19... bxc2 20. Rde1 Na5 21. Re3.
+Threat check: passing gives -265, Bh4 gives +1; c3 gives -83 -> it only partly deals with the threat (68% of what Bh4 achieves)."
+bn1qk2r/6pp/4pn2/1pPp1p2/1b6/1PNQ1NP1/1BP1PPBP/4K2R b k - 0 14,Nfd7,222,False,,,False,False,True,True,True,False,False,False,"Nfd7: -222 vs Qa5 +0 (222 cp worse). Engine reply: 14... Nfd7 15. Qd4 Na6.
+The opponent's threat (if we pass): 15. Qxb5+ Nc6 16. Nd4 Qa5.
+Threat check: passing gives -254, Qa5 gives +0; Nfd7 gives -222 -> it does almost nothing against the threat - it is close to passing (13% of what Qa5 achieves).
+The opponent's plan still works: ...Qd4: queen lines up pawn d5 with the knight on d7 behind it; ...Qd4: queen lines up pawn g7 with the rook on h8 behind it; ...Qd4 is a double attack on bishop b4 and pawn g7; ...Qd4 activates the queen on the half-open d-file; ...Qd4 gains a tempo: we have to spend Na6 defending our bishop on b4."
+rn5r/1q1kp1Np/pp1p2p1/1Pp3P1/4pn2/R1N5/1PP2P1P/3QK1R1 b - - 0 17,e6,240,True,,,False,False,True,True,True,True,False,False,"e6: -209 vs e5 +31 (240 cp worse). Engine reply: 17... e6 18. Qg4 Rg8 19. Qxf4 Rxg7 20. Ke2 Qc7 21. Qf8.
+The opponent's threat (if we pass): 18. Qg4+ Kd8 19. Qxf4 axb5.
+Threat check: passing gives -286, e5 gives +31; e6 gives -209 -> it does almost nothing against the threat - it is close to passing (24% of what e5 achieves).
+The opponent's plan still works: ...Qg4: queen lines up pawn e6 with the king on d7 behind it; ...Qxf4: queen lines up pawn d6 with the knight on b8 behind it; ...Qf8: queen lines up knight b8 with the rook on a8 behind it.
+The line liquidates (2 captures, net material 0)"
+8/8/6r1/p1Pp4/1p1k1p2/1P1P4/P2K3R/8 w - - 1 45,Rh4,433,False,,,False,False,True,True,True,False,False,True,"Rh4: -480 vs Rf2 -47 (433 cp worse). Engine reply: 45. Rh4 Rg2+ 46. Kd1 Ke3 47. Rh7 f3 48. Re7+ Kxd3.
+The opponent's threat (if we pass): 45... Kxc5 46. Ke2 Rg3 47. Rf2.
+Threat check: passing gives -477, Rf2 gives -47; Rh4 gives -480 -> it is even worse than passing - it helps the opponent (-1% of what Rf2 achieves).
+The opponent's plan still works: ...Rg2+ check; ...Rg2+: rook lines up king d2 with the pawn on a2 behind it; ...Rg2+ activates the rook on the open g-file.
+Net material at the end of that line: -1 for us."
+rn1qk2r/1bppppbp/7n/pp4N1/1P2P3/8/P1PP1PPP/RNBQKB1R w KQkq - 1 7,e5,104,True,True,,True,False,True,True,False,False,False,True,"e5: -83 vs d4 +21 (104 cp worse). Engine reply: 7. e5 axb4.
+Mistake: after e5, ...axb4 wins material (-1 for us when the exchanges stop): our pawn on b4 was already attacked and the move did not deal with it.
+The opponent's threat (if we pass): 7... Bxa1 8. Qh5 Ra6 9. f4.
+Threat check: passing gives -319, d4 gives +21; e5 gives -83 -> it only partly deals with the threat (69% of what d4 achieves).
+Net material at the end of that line: -1 for us."
+r1bqkb1r/1ppnppp1/p6p/3pP3/8/BP2P3/P1PP2PP/RN1QKB1R w KQkq - 1 10,Be2,131,True,True,,True,False,True,True,False,False,False,True,"Be2: -93 vs d4 +38 (131 cp worse). Engine reply: 10. Be2 Nxe5.
+Mistake: after Be2, ...Nxe5 wins material (-1 for us when the exchanges stop): our pawn on e5 was already attacked and the move did not deal with it.
+The opponent's threat (if we pass): 10... Nxe5 11. Be2 Ng6 12. O-O.
+Threat check: passing gives -145, d4 gives +38; Be2 gives -93 -> it does almost nothing against the threat - it is close to passing (28% of what d4 achieves).
+Net material at the end of that line: -1 for us."
+rnbk3r/p3b3/1pp3Q1/3Pp3/7q/3P3p/PPP5/R1BN1KNR w - - 1 17,Rh2,138,True,True,,True,False,True,True,True,True,False,False,"Rh2: -346 vs d6 -208 (138 cp worse). Engine reply: 17. Rh2 cxd5 18. Nf3 Rf8 19. Rf2 h2 20. Nxh4 h1=Q+.
+Mistake: after Rh2, ...cxd5 wins material (-1 for us when the exchanges stop): our pawn on d5 was already attacked and the move did not deal with it.
+The opponent's threat (if we pass): 17... Rf8+ 18. Ke2 Bg4+ 19. Qxg4.
+Threat check: passing gives -909, d6 gives -208; Rh2 gives -346 -> it solves the threat (80% of what d6 achieves).
+The opponent's plan still works: ...Rf8: rook lines up knight f3 with the king on f1 behind it; ...Rf8 puts a rook on our king's file; ...h1=Q+ check; ...h1=Q+: queen lines up king f1 with the knight on d1 behind it; ...Rf8 activates the rook on the open f-file; ...Rf8 gains a tempo: we have to spend Rf2 defending our knight on f3.
+The line liquidates (2 captures, net material 0)"
+1k1r4/p4pp1/5q2/4p3/PN2P2b/2P1Q3/1P2BPb1/R3K3 b Q - 0 29,Rc8,190,False,,,False,False,True,True,True,False,False,True,"Rc8: -190 vs Rh8 +0 (190 cp worse). Engine reply: 29... Rc8 30. Rd1 Qf4 31. Qxf4 exf4 32. Rd7 Bxe4 33. Na6+.
+The opponent's threat (if we pass): 30. Ra3.
+Threat check: passing gives -221, Rh8 gives +0; Rc8 gives -190 -> it does almost nothing against the threat - it is close to passing (14% of what Rh8 achieves).
+The opponent's plan still works: ...Qxf4: queen lines up pawn e5 with the king on b8 behind it; ...Na6+ check; ...Rd1 activates the rook on the open d-file; ...Qxf4 is a double attack on bishop h4 and pawn e5 and pawn f7; ...Rd7 activates the rook on the open d-file.
+Net material at the end of that line: +1 for us."
+rnb1kbnr/pppp4/5q1p/4P1p1/5pP1/P1P4N/1P1NPP1P/R1BQKB1R b KQkq - 0 7,Qf7,76,True,,False,False,True,False,True,False,False,False,False,"Qf7: -104 vs Qxe5 -28 (76 cp worse). Engine reply: 7... Qf7 8. e3.
+Missed chance: Qxe5 wins material (+1 after 7... Qxe5 8. Nf3).
+Threat check: passing gives -663, Qxe5 gives -28; Qf7 gives -104 -> it solves the threat (88% of what Qxe5 achieves)."
+rn5r/1pq1nkp1/pbp2p2/3p3p/NP2P1bP/3P1N2/P1PBBP2/R2QK1R1 w Q - 1 16,Ng5+,134,False,,,False,False,True,True,False,False,False,True,"Ng5+: -45 vs Nxb6 +89 (134 cp worse). Engine reply: 16. Ng5+ fxg5.
+After Ng5+, ...fxg5 takes our knight on g5, but it is an exchange (material level when it stops): the problem is elsewhere.
+The opponent's threat (if we pass): 16... Ba7 17. c4.
+Threat check: passing gives -139, Nxb6 gives +89; Ng5+ gives -45 -> it only partly deals with the threat (41% of what Nxb6 achieves).
+Net material at the end of that line: -3 for us."
+2kr1b1r/ppq2p2/P1p4p/2nnp3/6p1/1bPPQ3/1P2PPPP/RNB1KBNR w KQ - 1 15,Qd2,105,False,,,False,False,True,True,False,False,False,False,"Qd2: -383 vs Qg3 -278 (105 cp worse). Engine reply: 15. Qd2 b5 16. e3 f5 17. Na3 h5 18. Nc2 h4.
+The opponent's threat (if we pass): 15... Nxe3 16. Bxe3 b5 17. Nd2.
+Threat check: passing gives -577, Qg3 gives -278; Qd2 gives -383 -> it only partly deals with the threat (65% of what Qg3 achieves)."
+4rrk1/ppq3pp/5n2/3p4/3P2b1/PP3R1N/1BPNB1Pb/R2Q3K w - - 4 19,a4,138,True,,,False,False,True,True,True,True,False,False,"a4: +81 vs Rxf6 +219 (138 cp worse). Engine reply: 19. a4 Bd6 20. c4 Qe7 21. Rxf6 Bxh3 22. Rxf8+ Rxf8.
+The opponent's threat (if we pass): 19... Bd6 20. c4.
+Threat check: passing gives +93, Rxf6 gives +219; a4 gives +81 -> it is even worse than passing - it helps the opponent (-10% of what Rxf6 achieves).
+The opponent's plan still works: ...Qe7 activates the queen on the open e-file; ...Rxf8 activates the rook on the open f-file.
+The line liquidates (4 captures, net material 0)"
+3N4/1N1k4/p4p1p/P2n2p1/1n4P1/8/2r2P1P/4R1K1 w - - 9 37,Rb1,106,False,,,False,False,True,True,True,False,False,True,"Rb1: -350 vs Rd1 -244 (106 cp worse). Engine reply: 37. Rb1 Nd3 38. Nf7 N5f4 39. h3 Nxh3+ 40. Kg2 Nhxf2.
+The opponent's threat (if we pass): 37... Nd3 38. Rd1 N5f4 39. Nf7.
+Threat check: passing gives -455, Rd1 gives -244; Rb1 gives -350 -> it only partly deals with the threat (50% of what Rd1 achieves).
+The opponent's plan still works: ...Nxh3+ check.
+Net material at the end of that line: -2 for us."
+8/8/2kp4/2p2p2/2P2P2/1PP5/2K1R3/3r4 b - - 2 62,Rd5,824,True,True,True,True,True,False,True,True,False,False,True,"Rd5: -824 vs Rf1 +0 (824 cp worse). Engine reply: 62... Rd5 63. cxd5+ Kxd5 64. c4+ Kc6 65. Re7 Kb6 66. Kc3.
+Mistake: after Rd5, ...cxd5+ wins material (-5 for us when the exchanges stop): our rook on d5 was left undefended.
+Missed chance: Rf1 wins material (+1 after 62... Rf1 63. Re7 Rxf4 64. Rf7).
+Threat check: passing gives -1260, Rf1 gives +0; Rd5 gives -824 -> it only partly deals with the threat (35% of what Rf1 achieves).
+The opponent's plan still works: ...cxd5+ check; ...c4+ check; ...Re7 activates the rook on the open e-file.
+Net material at the end of that line: -4 for us."
+2kr1b1r/pppnnp2/4P3/6Pq/2PP1B2/2N2N2/PP2Q3/2KR1B2 b - - 0 16,Nb6,242,True,,True,False,True,False,True,True,True,False,False,"Nb6: -358 vs fxe6 -116 (242 cp worse). Engine reply: 16... Nb6 17. Qe5 Na8 18. Qe4 fxe6 19. Qxe6+ Kb8 20. Ne5.
+Missed chance: fxe6 wins material (+1 after 16... fxe6 17. Nb5).
+Threat check: passing gives -539, fxe6 gives -116; Nb6 gives -358 -> it only partly deals with the threat (43% of what fxe6 achieves).
+The opponent's plan still works: ...Qe4: queen lines up pawn b7 with the knight on a8 behind it; ...Qxe6+ check; ...Qxe6+ activates the queen on the open e-file.
+The line liquidates (2 captures, net material 0) into a simpler position where we are 2 pawn(s) down - exactly what the opponent wants."
+5r1r/7p/1k1p3p/1pp1q3/8/3P1B2/2P2PPP/R2Q2K1 w - - 0 26,Kf1,225,True,True,,True,False,True,True,True,False,True,True,"Kf1: -225 vs d4 +0 (225 cp worse). Engine reply: 26. Kf1 Qxh2 27. g3 Qh3+ 28. Bg2 Qxg3 29. Qe1 b4.
+Mistake: after Kf1, ...Qxh2 wins material (-1 for us when the exchanges stop): our pawn on h2 was already attacked and the move did not deal with it.
+The opponent's threat (if we pass): 26... Rxf3 27. gxf3.
+Threat check: passing gives -222, d4 gives +0; Kf1 gives -225 -> it is even worse than passing - it helps the opponent (-1% of what d4 achieves).
+The opponent's plan still works: ...Qh3+ check; ...Qh3+: queen lines up pawn g3 with the bishop on f3 behind it; ...Qxg3 activates the queen on the open g-file.
+Net material at the end of that line: -2 for us.
+Our king stays in the centre, while d4 gets it out."

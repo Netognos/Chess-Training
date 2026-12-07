@@ -1,0 +1,478 @@
+# Endgame knowledge. Own words; named positions are historical facts (Lucena 1497/Salvio 1634,
+# Philidor 1777, Vančura 1924, Réti 1921). Each example has a claim ("win"/"draw"/"loss" for the side
+# to move) that the build verifies: Syzygy tablebases for <= 4 pieces (tables from the python-chess
+# test data, see SOURCES.md), Stockfish otherwise (marked engine_checked).
+- id: endgame-principles
+  name: General endgame principles
+  category: endgame
+  definition: In the endgame the king becomes an attacking piece, passed pawns gain value and every tempo counts.
+  explanation: Activate the king, create passed pawns, put rooks behind passed pawns, avoid pawn moves that create weaknesses, and "do not hurry" when the opponent has no counterplay (a maxim associated with Shereshevsky's later teaching; the idea is older).
+  preconditions: [few pieces left]
+  characteristics: [active kings, passed pawns, zugzwang matters]
+  related: [king-activity, passed-pawn, zugzwang, rook-behind-passed-pawn]
+  leads_to: []
+  misconceptions: [The engine's evaluation of many endgames is unreliable without tablebases (e.g. K+B+N vs K shows only about +1.5).]
+  identify: Non-pawn material low (Lichess Divider "endgame" rule).
+  decision: Centralise the king first.
+  detector: null
+  sources: [{title: "Chess Fundamentals", author: J. R. Capablanca, year: 1921, status: public domain in the US}]
+
+- id: king-activity
+  name: King activity in the endgame
+  category: endgame
+  definition: Bringing the king to the centre or towards the pawns where it attacks and defends.
+  explanation: With few pieces left the king is worth about as much as a minor piece in activity; an active king often decides pawn endings.
+  preconditions: [queens off or few pieces]
+  characteristics: [king in front of or near the pawns]
+  related: [endgame-principles, opposition]
+  leads_to: []
+  misconceptions: []
+  identify: King distance to the centre / to the passed pawns.
+  decision: Get the king to the action before pushing pawns.
+  detector: null
+  examples:
+    - {fen: "8/5k2/8/p4p2/5P2/1P2K3/8/8 w - - 0 1", claim: win, note: "White's king goes to the queenside and wins the a-pawn (outside passer for Black, but White's king is faster)"}
+  sources: []
+
+- id: square-rule
+  name: Rule of the square
+  category: endgame
+  definition: A king catches a passed pawn (without help) if it can step into the square whose side is the pawn's distance to promotion.
+  explanation: Count from the pawn to the promotion square; draw the square; if the defending king is inside (after its move) it catches the pawn.
+  preconditions: [K+P vs K race, no other pieces interfering]
+  characteristics: [pawn race]
+  related: [passed-pawn, outside-passed-pawn]
+  leads_to: []
+  misconceptions: ["A pawn on its starting square moves two squares: count it from the third rank."]
+  identify: "Distance check: king to promotion square vs pawn to promotion square."
+  decision: Count before you go after other pawns.
+  detector: null
+  examples:
+    - {fen: "7k/8/8/8/p7/8/8/4K3 w - - 0 1", claim: draw, note: "the king steps into the square (Kd2) and catches the pawn"}
+    - {fen: "7k/8/8/8/p7/8/8/5K2 w - - 0 1", claim: loss, note: "one file too far: the pawn promotes (White to move loses... claim is for the side to move)"}
+  sources: []
+
+- id: opposition
+  name: Opposition
+  category: endgame
+  definition: Kings on the same file (or rank) with one square between them; the side NOT to move "has the opposition".
+  explanation: In king and pawn endings the side with the opposition can make the other king give way, which decides whether the pawn promotes. With the pawn on the 6th rank or the king in front of the pawn, the attacker usually wins regardless.
+  preconditions: [K+P endings]
+  characteristics: [result depends on who is to move]
+  related: [distant-opposition, corresponding-squares, zugzwang, key-squares]
+  leads_to: []
+  misconceptions: [Opposition is a tool to reach key squares; having it is not the goal by itself.]
+  identify: Same position wins with one side to move and draws with the other (tablebase).
+  decision: In K+P endings count who has the opposition before moving the pawn.
+  detector: null
+  examples:
+    - {fen: "8/8/4k3/8/4K3/4P3/8/8 w - - 0 1", claim: draw, note: "White to move must give way: draw"}
+    - {fen: "8/8/4k3/8/4K3/4P3/8/8 b - - 0 1", claim: loss, note: "Black to move must give way: White's king reaches a key square and wins"}
+    - {fen: "8/8/3k4/8/8/3K4/3P4/8 w - - 0 1", claim: win, note: "White to move takes the opposition with Ke4/Kd4 ideas and wins"}
+    - {fen: "8/8/3k4/8/8/3K4/3P4/8 b - - 0 1", claim: draw, note: "Black to move keeps the opposition: draw"}
+  sources: []
+
+- id: distant-opposition
+  name: Distant opposition
+  category: endgame
+  definition: Kings on the same file with an odd number of squares (3 or 5) between them; the side not to move holds the distant opposition and can convert it into the direct opposition.
+  explanation: Used to win or hold K+P endings from a distance.
+  preconditions: [K+P endings with kings far apart]
+  characteristics: [odd number of squares between kings]
+  related: [opposition, corresponding-squares]
+  leads_to: [opposition]
+  misconceptions: []
+  identify: Same position, result changes with the side to move, kings far apart.
+  decision: Count the squares between the kings.
+  detector: null
+  examples:
+    - {fen: "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", claim: win, note: "White to move: kings on e1/e8 have 5 squares between them (odd); White takes the distant opposition and wins"}
+    - {fen: "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1", claim: draw, note: "Black to move takes the distant opposition (...Ke7) and holds"}
+  sources: []
+
+- id: key-squares
+  name: Key squares
+  category: endgame
+  definition: Squares that, once reached by the attacking king, guarantee promotion (or another goal) regardless of the move.
+  explanation: For a pawn on the 2nd–4th rank the key squares are two ranks in front of it (and the adjacent files); for a pawn on the 5th–6th rank, one rank in front.
+  preconditions: [K+P vs K]
+  characteristics: [target squares for the king]
+  related: [opposition, corresponding-squares]
+  leads_to: []
+  misconceptions: []
+  identify: Tablebase win from every position where the attacking king stands on the square.
+  decision: Aim the king at the key squares, use the opposition to get there.
+  detector: null
+  sources: []
+
+- id: corresponding-squares
+  name: Corresponding squares
+  category: endgame
+  definition: Pairs of squares where, if one king stands on one and the other king on its partner, the side to move is in zugzwang.
+  explanation: A generalisation of the opposition used in complex pawn endings (blocked pawns, several key squares).
+  preconditions: [blocked pawn endings]
+  characteristics: [mutual zugzwang squares]
+  related: [opposition, triangulation, zugzwang]
+  leads_to: []
+  misconceptions: []
+  identify: Tablebase mutual-zugzwang positions.
+  decision: Map the critical squares before moving the king.
+  detector: null
+  sources: []
+
+- id: triangulation
+  name: Triangulation
+  category: endgame
+  definition: Losing a tempo with the king by moving around a triangle of squares, to give the move back to the opponent in a mutual zugzwang.
+  explanation: Works when the attacking king has a triangle available and the defending king does not (it is limited to two squares).
+  preconditions: [mutual zugzwang, one king with more room]
+  characteristics: [king returns to the same square after three moves]
+  related: [corresponding-squares, zugzwang, tempo]
+  leads_to: []
+  misconceptions: []
+  identify: Engine/tablebase line where the attacking king makes a three-move triangle.
+  decision: When you need to pass, look for a triangle.
+  detector: null
+  sources: []
+
+- id: zugzwang
+  name: Zugzwang
+  category: endgame
+  definition: "A position in which the side to move would be better off not moving: every move worsens its position."
+  explanation: Decisive in pawn endings; also appears in middlegames with blocked positions. Engines' null-move pruning can misjudge zugzwang positions, so the pass test in this project is not used for them.
+  preconditions: [few useful moves]
+  characteristics: [result changes with the side to move]
+  related: [opposition, triangulation, tempo]
+  leads_to: []
+  misconceptions: []
+  identify: Same position, different result for the two sides to move (tablebase), or pass value > best move value.
+  decision: Keep spare tempo moves; count them for both sides.
+  detector: zugzwang
+  sources: []
+
+- id: outside-passed-pawn
+  name: Outside passed pawn
+  category: endgame
+  definition: A passed pawn far from the other pawns.
+  explanation: In pawn endings it decoys the enemy king to the edge, after which the attacker's king takes the other pawns.
+  preconditions: [pawn ending with pawns on both wings]
+  characteristics: [passed pawn on the a/b or g/h files away from the rest]
+  related: [passed-pawn, king-activity]
+  leads_to: []
+  misconceptions: []
+  identify: passed pawn with distance >= 3 files from the nearest other pawn.
+  decision: Keep it for the moment when the enemy king must chase it.
+  detector: null
+  sources: []
+
+- id: protected-passed-pawn
+  name: Protected passed pawn
+  category: endgame
+  definition: A passed pawn defended by another pawn.
+  explanation: The enemy king cannot take it while the defending pawn stands; in pawn endings it often ties the enemy king down permanently.
+  preconditions: []
+  characteristics: [passed pawn defended by a pawn]
+  related: [passed-pawn]
+  leads_to: []
+  misconceptions: []
+  identify: passed pawn with an own pawn diagonally behind.
+  decision: Value it highly in pawn endings.
+  detector: null
+  sources: []
+
+- id: breakthrough
+  name: Pawn breakthrough
+  category: endgame
+  definition: Sacrificing pawns to force a passed pawn through a pawn wall.
+  explanation: "The classic three-against-three on the 5th vs 7th rank: b6! wins whatever Black does."
+  preconditions: [advanced pawns facing enemy pawns, kings far away]
+  characteristics: [pawn sacrifices]
+  related: [passed-pawn, promotion-tactic]
+  leads_to: [passed-pawn]
+  misconceptions: []
+  identify: Engine line with pawn sacrifices leading to promotion.
+  decision: Before playing a pawn ending, check for breakthroughs on both sides.
+  detector: null
+  examples:
+    - {fen: "7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1", claim: win, note: "b6! breaks through"}
+  sources: []
+
+- id: reti-manoeuvre
+  name: Réti manoeuvre
+  category: endgame
+  definition: A king move along the diagonal that pursues two goals at once (catch a pawn and support its own), from Réti's 1921 study.
+  explanation: The king's diagonal path is as short as the straight path, so it can head for both aims.
+  preconditions: [king far from both pawns]
+  characteristics: [diagonal king march with a double aim]
+  related: [square-rule, king-activity]
+  leads_to: []
+  misconceptions: []
+  identify: Tablebase draw where the king's first move is diagonal.
+  decision: When the king seems too far, look for a path that serves two goals.
+  detector: null
+  examples:
+    - {fen: "7K/8/k1P5/7p/8/8/8/8 w - - 0 1", claim: draw, note: "Kg7! Kh6/Kf6 heads for the h-pawn and the c-pawn at once"}
+  sources: []
+
+- id: lucena
+  name: Lucena position (building a bridge)
+  category: endgame
+  definition: "Rook and pawn vs rook with the pawn on the 7th, the attacking king in front of it and the defending king cut off: a win."
+  explanation: The winning method is to bring the rook to the 4th rank ("building a bridge") so it can block checks once the king leaves the queening square. Named after Lucena (1497), though the position appears first in Salvio (1634).
+  preconditions: [K+R+P vs K+R, pawn on 7th, defending king cut off by at least one file]
+  characteristics: [attacking king on the queening square, rook checks from behind]
+  related: [philidor, rook-activity, rook-endings]
+  leads_to: []
+  misconceptions: []
+  identify: Material KRPvKR, pawn on 7th rank, defending king cut off.
+  decision: Cut the king off first, then build the bridge.
+  detector: null
+  examples:
+    - {fen: "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1", claim: win, note: "Rd1+ to cut off the king, then Rd4 and Rb4 to block the checks"}
+  sources: [{title: "Il Puttino", author: G. Salvio, year: 1634, status: public domain (historical position)}]
+
+- id: philidor
+  name: Philidor position (third-rank defence)
+  category: endgame
+  definition: Rook and pawn vs rook where the defending king is on the queening square and the defending rook holds the third rank (sixth from the attacker's view) until the pawn advances, then checks from behind.
+  explanation: "Once the pawn reaches the 6th rank the attacking king has no shelter from checks from behind: a draw."
+  preconditions: [defending king in front of the pawn]
+  characteristics: [rook on its 3rd rank, then checks from behind]
+  related: [lucena, rook-endings]
+  leads_to: []
+  misconceptions: []
+  identify: KRPvKR, defending king on the pawn's file in front of it.
+  decision: Keep the rook on the third rank until the pawn advances.
+  detector: null
+  examples:
+    - {fen: "4k3/8/1r6/4PK2/8/8/8/R7 b - - 0 1", claim: draw, note: "Black's rook keeps the 6th rank (Rb6 already there)"}
+    - {fen: "4k3/R7/4PK2/8/8/8/8/7r b - - 0 1", claim: draw, note: "second phase: Rf1+ and checks from behind"}
+  sources: [{title: "Analyse du jeu des Échecs", author: F.-A. D. Philidor, year: 1777 edition, status: public domain}]
+
+- id: vancura
+  name: Vančura position
+  category: endgame
+  definition: "Rook vs rook and an a-pawn (rook's pawn) on the 6th with the attacking rook in front of the pawn: the defending rook attacks the pawn from the side and holds."
+  explanation: The defending rook on the 6th rank guards the pawn's path sideways and stops the attacking king from approaching.
+  preconditions: [K+R+a-pawn vs K+R, attacking rook in front of the pawn]
+  characteristics: [defending rook attacks the pawn from the side]
+  related: [rook-endings, rook-behind-passed-pawn]
+  leads_to: []
+  misconceptions: []
+  identify: KRPvKR with rook pawn on the 6th and the attacker's rook in front.
+  decision: Defend from the side, not passively from in front.
+  detector: null
+  examples:
+    - {fen: "R7/6k1/P4r2/8/3K4/8/8/8 w - - 0 1", claim: draw, note: "Black's rook on f6 attacks the pawn from the side"}
+  sources: [{title: "Vančura 1924 (study)", author: J. Vančura, year: 1924, status: historical position}]
+
+- id: rook-endings
+  name: Rook endings
+  category: endgame
+  definition: Endings with rooks (and pawns); the most common endgame type.
+  explanation: Activity is worth more than a pawn; "all rook endings are drawn" (a maxim attributed to Tartakower) describes how often the defender holds.
+  preconditions: []
+  characteristics: [rook activity, king activity, passed pawns]
+  related: [lucena, philidor, vancura, rook-activity, rook-behind-passed-pawn]
+  leads_to: []
+  misconceptions: []
+  identify: "Material: only rooks and pawns."
+  decision: Prefer an active rook to an extra passive pawn.
+  detector: null
+  sources: []
+
+- id: rook-activity
+  name: Rook activity
+  category: endgame
+  definition: The rook belongs where it attacks pawns or confines the enemy king, not where it passively defends.
+  explanation: A passive rook (defending a pawn from the front or side) usually loses; giving a pawn for activity is common.
+  preconditions: []
+  characteristics: [rook on open files or the 7th rank]
+  related: [rook-endings, seventh-rank]
+  leads_to: []
+  misconceptions: []
+  identify: Rook mobility and attacked enemy pawns.
+  decision: Activate the rook even at the cost of a pawn.
+  detector: null
+  sources: []
+
+- id: rook-behind-passed-pawn
+  name: Rook behind passed pawns (Tarrasch rule)
+  category: endgame
+  definition: Rooks belong behind passed pawns, both your own and the opponent's.
+  explanation: Behind its own pawn the rook gains scope as the pawn advances; behind the enemy pawn it attacks it more and more while the opposing rook in front gets more passive.
+  preconditions: [passed pawn and rooks]
+  characteristics: [rook on the pawn's file behind it]
+  related: [rook-endings, passed-pawn, vancura]
+  leads_to: []
+  misconceptions: [Exceptions exist (Vančura); the rule is a guideline.]
+  identify: Rook on the file of a passed pawn, behind it.
+  decision: Put the rook behind the passed pawn early.
+  detector: null
+  sources: []
+
+- id: opposite-coloured-bishops
+  name: Opposite-coloured bishops
+  category: endgame
+  definition: Each side has one bishop, on different colours.
+  explanation: In pure bishop endings they are very drawish (the defender blockades on its bishop's colour, even two pawns down); in the middlegame they favour the attacker, because the defending bishop cannot cover the attacked colour.
+  preconditions: [one bishop each, different colours]
+  characteristics: [blockade on the defender's colour]
+  related: [colour-complex, fortress, same-coloured-bishops]
+  leads_to: [fortress]
+  misconceptions: []
+  identify: "Material: bishops of opposite colours."
+  decision: When defending, trade into an opposite-coloured bishop ending; when attacking, keep other pieces on.
+  detector: null
+  examples:
+    - {fen: "8/8/4k3/8/3PP3/2K5/1B6/5b2 b - - 0 1", claim: draw, note: "two pawns up, but Black blockades the light squares"}
+  sources: []
+
+- id: same-coloured-bishops
+  name: Same-coloured bishop endings
+  category: endgame
+  definition: Endings where both bishops run on the same colour.
+  explanation: "Much more decisive than opposite colours: the attacker can use zugzwang and the bishop can fight for the blockading square."
+  preconditions: [bishops on the same colour]
+  characteristics: [pawns on the bishop's colour become targets]
+  related: [good-bad-bishop]
+  leads_to: []
+  misconceptions: []
+  identify: "Material: bishops of the same colour."
+  decision: Put pawns on the other colour; use zugzwang.
+  detector: null
+  sources: []
+
+- id: bishop-knight-endings
+  name: Bishop versus knight endings
+  category: endgame
+  definition: Endgames with one minor piece each of different type.
+  explanation: The bishop is better with pawns on both wings and an open board; the knight with pawns on one wing, blocked pawns or a bad bishop.
+  preconditions: []
+  characteristics: []
+  related: [knight-vs-bishop, good-bad-bishop]
+  leads_to: []
+  misconceptions: []
+  identify: "Material: B vs N."
+  decision: As knight, fix the pawns on the bishop's colour; as bishop, create play on both wings.
+  detector: null
+  sources: []
+
+- id: wrong-bishop
+  name: Wrong bishop and rook pawn
+  category: endgame
+  definition: K+B+rook pawn vs K is a draw when the bishop does not control the promotion square and the defending king reaches the corner.
+  explanation: A standard fortress; it also matters when trading into such endings from a larger material advantage.
+  preconditions: [K+B+a/h-pawn vs K]
+  characteristics: [bishop of the wrong colour for the corner]
+  related: [fortress]
+  leads_to: []
+  misconceptions: []
+  identify: KBPvK with a rook pawn and the bishop not covering the queening square.
+  decision: As the defender, run to the corner.
+  detector: null
+  examples:
+    - {fen: "7k/8/6KP/8/8/8/8/5B2 b - - 0 1", claim: draw, note: "light-squared bishop cannot control h8"}
+  sources: []
+
+- id: queen-vs-pawn
+  name: Queen vs pawn on the 7th
+  category: endgame
+  definition: A queen normally beats a pawn on the 7th, except a rook or bishop pawn supported by its king when the attacking king is far away (stalemate defence).
+  explanation: With a b-, d-, e- or g-pawn the queen forces the king in front of the pawn and gains time for her own king. With an a- or c-pawn (and h/f) the defender can use stalemate.
+  preconditions: [K+Q vs K+P on the 7th]
+  characteristics: [checks forcing the king in front of the pawn]
+  related: [queen-endings, fortress]
+  leads_to: []
+  misconceptions: []
+  identify: KQvKP with the pawn on the 7th.
+  decision: Count the file of the pawn and the distance of the attacking king.
+  detector: null
+  examples:
+    - {fen: "7K/8/8/8/8/8/1pk5/6Q1 w - - 0 1", claim: win, note: "b-pawn: the queen wins"}
+    - {fen: "7K/8/8/8/8/8/2pk4/6Q1 w - - 0 1", claim: draw, note: "c-pawn: stalemate defence"}
+  sources: []
+
+- id: queen-endings
+  name: Queen endings
+  category: endgame
+  definition: Endings with queens (and pawns), and queen against rook.
+  explanation: Perpetual check is the main defensive resource; passed pawns far advanced matter more than numbers. Queen vs rook is a win, but technically hard (Philidor's position).
+  preconditions: []
+  characteristics: [checks, exposed kings]
+  related: [perpetual-check, queen-vs-pawn]
+  leads_to: []
+  misconceptions: []
+  identify: "Material: queens only, or KQvKR."
+  decision: Keep the king sheltered from checks.
+  detector: null
+  examples:
+    - {fen: "k7/1r6/6K1/8/8/8/3Q4/8 w - - 0 1", claim: win, note: "queen vs rook: a technical win"}
+  sources: []
+
+- id: minor-piece-vs-rook
+  name: Rook vs minor piece (no pawns)
+  category: endgame
+  definition: Rook vs bishop or rook vs knight without pawns is usually a draw with correct defence.
+  explanation: With the bishop, the defending king goes to the corner of the opposite colour to the bishop ("safe corner"); with the knight, king and knight stay together.
+  preconditions: [no pawns]
+  characteristics: [defender's king in the right corner / knight close to the king]
+  related: [fortress]
+  leads_to: []
+  misconceptions: []
+  identify: Material KRvKB or KRvKN.
+  decision: "Defender: right corner, pieces together."
+  detector: null
+  examples:
+    - {fen: "k7/8/1K6/8/8/8/7b/3R4 b - - 0 1", claim: draw, note: "the safe corner (a8 is light, the bishop dark)"}
+    - {fen: "8/8/8/3k4/4n3/8/8/K3R3 w - - 0 1", claim: draw, note: "king and knight together"}
+  sources: []
+
+- id: basic-mates
+  name: Basic mates (K+Q, K+R, K+B+N vs K)
+  category: endgame
+  definition: The elementary checkmates every player must know.
+  explanation: Q and R mates drive the king to the edge ("shrinking the box"); B+N mates force the king to a corner of the bishop's colour and take up to 33 moves.
+  preconditions: []
+  characteristics: [lone king]
+  related: [mating-attack]
+  leads_to: []
+  misconceptions: [Beware of stalemate when the king is boxed in.]
+  identify: Material K+Q/K+R/K+B+N vs K.
+  decision: Shrink the box, bring the king, watch stalemate.
+  detector: null
+  examples:
+    - {fen: "8/8/8/4k3/8/8/8/3QK3 w - - 0 1", claim: win}
+    - {fen: "8/8/8/4k3/8/8/8/R3K3 w - - 0 1", claim: win}
+    - {fen: "8/8/8/4k3/8/8/8/1NB1K3 w - - 0 1", claim: win}
+  sources: []
+
+- id: fortress
+  name: Fortress
+  category: endgame
+  definition: A defensive setup that the stronger side cannot break, despite a material advantage.
+  explanation: "Engines often show a large advantage in fortresses; tablebases (when available) or long searches reveal the draw. Examples: wrong bishop + rook pawn, opposite-coloured bishop blockades, some Q vs R+pawn setups."
+  preconditions: [material deficit, but no way in for the attacker]
+  characteristics: [eval does not grow with depth; no progress]
+  related: [wrong-bishop, opposite-coloured-bishops, minor-piece-vs-rook]
+  leads_to: []
+  misconceptions: [An engine advantage of +3 can still be a draw.]
+  identify: Tablebase draw with material imbalance; for >7 pieces, an engine eval that stays flat over many moves.
+  decision: When losing, look for an impenetrable setup instead of active play.
+  detector: null
+  sources: []
+
+- id: stalemate-tricks
+  name: Stalemate tricks
+  category: endgame
+  definition: Defensive ideas where the weaker side reaches a position with no legal moves (stalemate) for a draw.
+  explanation: Typical with K+P vs K+Q (c- and a-pawns), and with a "desperado" rook that keeps offering itself.
+  preconditions: [weaker side's king boxed in]
+  characteristics: [few legal moves for the defender]
+  related: [queen-vs-pawn, defensive-resources]
+  leads_to: [draw]
+  misconceptions: []
+  identify: Tablebase draw where the defending side has a stalemate resource.
+  decision: When winning, check that the opponent has a legal move after yours.
+  detector: null
+  sources: []
