@@ -94,3 +94,63 @@ neilgd positional puzzles already in the app, MIT) is the next test. One random 
 * Same experiment with strategic labels.
 * "Hint then verify": use the classifier's top motif as a candidate and accept it only if a detector finds evidence;
   measure on the dev set first.
+
+---
+
+# Phase 5b: PCA of Stockfish 15.1's handcrafted evaluation
+
+Script: `research/scripts/sf15_classical_pca.py`. Raw output: `benchmarks/sf15_classical_pca.json`. Same puzzles,
+split (seed 7, 80/20) and labels as Phase 5. Features: the 13 classical terms of SF 15.1's `eval` trace, per side,
+middlegame/endgame and net, from the side to move (78 numbers). 20% of positions have no trace (side to move in
+check: SF15 refuses), filled with 0. Cost 0.6 ms per position.
+
+## PCA of the classical terms
+
+16 / 20 components for 80 / 90% of the variance. Split-half stability (|cos| of matched components): 0.98, 0.89,
+0.70, 0.66, 0.63, 0.56, ... Only PC1 and PC2 are stable.
+
+| PC | Var | Meaning (top loadings) | Strongest theme correlation |
+|---|---|---|---|
+| 1 | 12.9% | overall activity: mobility of both sides, opponent's threats | defensive move −0.21, pawn endgame −0.21 |
+| 2 | 7.7% | opponent's rooks active, our king safety | equality −0.13, mate +0.12 |
+| 3 | 7.1% | our rooks | (|r| ≤ 0.15) |
+| 4–6 | 6% each | one piece type each (queens, knights, imbalance) | (|r| ≤ 0.18) |
+
+PCA re-groups the terms by piece type and "how much is going on". It does not produce a new concept that the
+named terms did not already have, and every component past PC2 is unstable.
+
+## Theme prediction (held-out ROC-AUC, logistic regression)
+
+| Representation | Macro AUC | Motif AUC |
+|---|---|---|
+| board features (101) | 0.757 | 0.700 |
+| NNUE activations, PCA 32 | 0.765 | 0.694 |
+| SF15 terms, static (78) | 0.734 | 0.656 |
+| SF15 terms, PCA 10 | 0.707 | 0.657 |
+| SF15 term **change** along the known solution | 0.692 | 0.658 (fork 0.75, pin 0.74, hanging 0.73) |
+| board + SF15 static | 0.769 | 0.694 |
+
+The handcrafted terms carry slightly *less* about tactical themes than simple board features or the NNUE.
+Their changes along the solution do show forks, pins and hanging pieces, mostly through `Material`. In other
+words, the terms register the *result* of a tactic, not the tactic itself.
+
+## Term changes on the review positions (net, in pawns, start → 4 plies of each engine line)
+
+* **P1** Bd4: Threats +0.39 (the bishop is no longer attacked). Bc7: Material −0.57. Bxb5: Material −2.07.
+* **P2** Qa4: King safety +1.01 (the black king is driven to d7). Rf3, about as good: no term moves ≥ 0.1.
+
+The terms do show useful consequences. "Threats" goes up when the attacked bishop is saved, and "king safety" goes up
+when the king is driven out. But they cannot say *why* the equally good Rf3 is good, which is the same failure as E02.
+
+## Conclusions
+
+1. **The NNUE is feasible to probe, but PCA does not open it up.** Concepts can be read out (E01), but PCA components
+   are variance, not meaning, and changes in them do not explain moves (E02, 57% vs 50% chance).
+2. **SF15's handcrafted terms are more readable but not more informative.** They are already named concepts, so PCA
+   adds nothing: it only mixes them back together, and only two components are stable. On puzzle themes they score
+   below plain board features.
+3. **Useful role:** the *change* in a few named terms (Threats, King safety, Mobility, Passed) along an engine line is
+   a cheap, readable "consequence" signal. It can serve as a hint for the plan step (for example "this line mainly
+   improves king safety"), always checked against the engine line. It is not a reason by itself.
+4. **Untested:** strategic labels. Puzzles are tactical, while the classical terms are mostly positional. Positional
+   puzzles or annotated games would be the fair test for the terms.

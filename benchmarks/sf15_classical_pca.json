@@ -1,0 +1,649 @@
+{
+ "n": 3000,
+ "fit": 2400,
+ "held_out": 600,
+ "labels": [
+  "advancedPawn",
+  "advantage",
+  "crushing",
+  "defensiveMove",
+  "deflection",
+  "discoveredAttack",
+  "equality",
+  "exposedKing",
+  "fork",
+  "hangingPiece",
+  "kingsideAttack",
+  "mate",
+  "mateIn1",
+  "mateIn2",
+  "pawnEndgame",
+  "pin",
+  "quietMove",
+  "rookEndgame",
+  "sacrifice"
+ ],
+ "cost_s_per_position": 0.0006,
+ "missing_terms_share": 0.204,
+ "pca": {
+  "dims": 78,
+  "comps_80": 16,
+  "comps_90": 20,
+  "first6": [
+   {
+    "pc": 1,
+    "var": 0.129,
+    "stability": 0.98,
+    "top_loadings": [
+     [
+      "Mobility|us_mg",
+      0.28
+     ],
+     [
+      "Mobility|us_eg",
+      0.27
+     ],
+     [
+      "Threats|them_mg",
+      0.25
+     ],
+     [
+      "Threats|them_eg",
+      0.25
+     ],
+     [
+      "Mobility|them_mg",
+      0.25
+     ]
+    ],
+    "strongest_theme": [
+     [
+      "defensiveMove",
+      -0.21
+     ],
+     [
+      "pawnEndgame",
+      -0.21
+     ]
+    ]
+   },
+   {
+    "pc": 2,
+    "var": 0.077,
+    "stability": 0.89,
+    "top_loadings": [
+     [
+      "Rooks|them_eg",
+      0.35
+     ],
+     [
+      "Rooks|them_mg",
+      0.34
+     ],
+     [
+      "Mobility|them_eg",
+      0.26
+     ],
+     [
+      "King safety|us_eg",
+      -0.25
+     ],
+     [
+      "King safety|us_mg",
+      -0.24
+     ]
+    ],
+    "strongest_theme": [
+     [
+      "equality",
+      -0.13
+     ],
+     [
+      "mate",
+      0.12
+     ]
+    ]
+   },
+   {
+    "pc": 3,
+    "var": 0.071,
+    "stability": 0.7,
+    "top_loadings": [
+     [
+      "Rooks|us_eg",
+      0.25
+     ],
+     [
+      "Rooks|us_mg",
+      0.25
+     ],
+     [
+      "Rooks|net_eg",
+      0.25
+     ],
+     [
+      "Mobility|net_eg",
+      0.24
+     ],
+     [
+      "Rooks|net_mg",
+      0.24
+     ]
+    ],
+    "strongest_theme": [
+     [
+      "equality",
+      -0.15
+     ],
+     [
+      "mate",
+      0.14
+     ]
+    ]
+   },
+   {
+    "pc": 4,
+    "var": 0.062,
+    "stability": 0.66,
+    "top_loadings": [
+     [
+      "Queens|net_eg",
+      0.41
+     ],
+     [
+      "Queens|net_mg",
+      0.41
+     ],
+     [
+      "Queens|them_eg",
+      -0.28
+     ],
+     [
+      "Queens|them_mg",
+      -0.28
+     ],
+     [
+      "Queens|us_mg",
+      0.28
+     ]
+    ],
+    "strongest_theme": [
+     [
+      "exposedKing",
+      -0.09
+     ],
+     [
+      "mate",
+      -0.09
+     ]
+    ]
+   },
+   {
+    "pc": 5,
+    "var": 0.06,
+    "stability": 0.63,
+    "top_loadings": [
+     [
+      "Knights|net_eg",
+      0.38
+     ],
+     [
+      "Knights|net_mg",
+      0.35
+     ],
+     [
+      "Knights|us_mg",
+      0.24
+     ],
+     [
+      "Knights|us_eg",
+      0.24
+     ],
+     [
+      "Pawns|net_mg",
+      0.23
+     ]
+    ],
+    "strongest_theme": [
+     [
+      "mateIn2",
+      0.11
+     ],
+     [
+      "advantage",
+      -0.09
+     ]
+    ]
+   },
+   {
+    "pc": 6,
+    "var": 0.057,
+    "stability": 0.56,
+    "top_loadings": [
+     [
+      "Imbalance|net_eg",
+      0.24
+     ],
+     [
+      "Bishops|net_eg",
+      -0.23
+     ],
+     [
+      "Imbalance|net_mg",
+      0.23
+     ],
+     [
+      "King safety|net_eg",
+      0.22
+     ],
+     [
+      "King safety|net_mg",
+      0.22
+     ]
+    ],
+    "strongest_theme": [
+     [
+      "advantage",
+      0.18
+     ],
+     [
+      "equality",
+      -0.18
+     ]
+    ]
+   }
+  ],
+  "split_half_stability": [
+   0.98,
+   0.89,
+   0.7,
+   0.66,
+   0.63,
+   0.56,
+   0.62,
+   0.41
+  ]
+ },
+ "theme_prediction": {
+  "board (101)": {
+   "macro_auc": 0.757,
+   "motif_auc": 0.7,
+   "per_theme": {
+    "advancedPawn": 0.921,
+    "advantage": 0.698,
+    "crushing": 0.631,
+    "defensiveMove": 0.752,
+    "deflection": 0.655,
+    "discoveredAttack": 0.683,
+    "equality": 0.721,
+    "exposedKing": 0.792,
+    "fork": 0.69,
+    "hangingPiece": 0.766,
+    "kingsideAttack": 0.828,
+    "mate": 0.768,
+    "mateIn1": 0.694,
+    "mateIn2": 0.728,
+    "pawnEndgame": 1.0,
+    "pin": 0.635,
+    "quietMove": 0.715,
+    "rookEndgame": 0.997,
+    "sacrifice": 0.703
+   }
+  },
+  "sf15 terms static (78)": {
+   "macro_auc": 0.734,
+   "motif_auc": 0.656,
+   "per_theme": {
+    "advancedPawn": 0.902,
+    "advantage": 0.7,
+    "crushing": 0.612,
+    "defensiveMove": 0.696,
+    "deflection": 0.589,
+    "discoveredAttack": 0.681,
+    "equality": 0.737,
+    "exposedKing": 0.65,
+    "fork": 0.62,
+    "hangingPiece": 0.659,
+    "kingsideAttack": 0.804,
+    "mate": 0.798,
+    "mateIn1": 0.802,
+    "mateIn2": 0.715,
+    "pawnEndgame": 0.995,
+    "pin": 0.65,
+    "quietMove": 0.659,
+    "rookEndgame": 0.994,
+    "sacrifice": 0.691
+   }
+  },
+  "sf15 PCA10": {
+   "macro_auc": 0.707,
+   "motif_auc": 0.657,
+   "per_theme": {
+    "advancedPawn": 0.9,
+    "advantage": 0.662,
+    "crushing": 0.59,
+    "defensiveMove": 0.765,
+    "deflection": 0.645,
+    "discoveredAttack": 0.639,
+    "equality": 0.689,
+    "exposedKing": 0.617,
+    "fork": 0.572,
+    "hangingPiece": 0.703,
+    "kingsideAttack": 0.747,
+    "mate": 0.709,
+    "mateIn1": 0.719,
+    "mateIn2": 0.687,
+    "pawnEndgame": 0.941,
+    "pin": 0.61,
+    "quietMove": 0.649,
+    "rookEndgame": 0.91,
+    "sacrifice": 0.675
+   }
+  },
+  "nnue PCA32": {
+   "macro_auc": 0.765,
+   "motif_auc": 0.694,
+   "per_theme": {
+    "advancedPawn": 0.914,
+    "advantage": 0.708,
+    "crushing": 0.706,
+    "defensiveMove": 0.729,
+    "deflection": 0.667,
+    "discoveredAttack": 0.665,
+    "equality": 0.696,
+    "exposedKing": 0.839,
+    "fork": 0.692,
+    "hangingPiece": 0.654,
+    "kingsideAttack": 0.877,
+    "mate": 0.769,
+    "mateIn1": 0.706,
+    "mateIn2": 0.769,
+    "pawnEndgame": 1.0,
+    "pin": 0.701,
+    "quietMove": 0.754,
+    "rookEndgame": 0.991,
+    "sacrifice": 0.69
+   }
+  },
+  "sf15 term change along solution (78)": {
+   "macro_auc": 0.692,
+   "motif_auc": 0.658,
+   "per_theme": {
+    "advancedPawn": 0.874,
+    "advantage": 0.706,
+    "crushing": 0.609,
+    "defensiveMove": 0.611,
+    "deflection": 0.565,
+    "discoveredAttack": 0.622,
+    "equality": 0.687,
+    "exposedKing": 0.415,
+    "fork": 0.753,
+    "hangingPiece": 0.734,
+    "kingsideAttack": 0.614,
+    "mate": 0.87,
+    "mateIn1": 0.834,
+    "mateIn2": 0.805,
+    "pawnEndgame": 0.774,
+    "pin": 0.744,
+    "quietMove": 0.621,
+    "rookEndgame": 0.692,
+    "sacrifice": 0.617
+   }
+  },
+  "board + sf15 static": {
+   "macro_auc": 0.769,
+   "motif_auc": 0.694,
+   "per_theme": {
+    "advancedPawn": 0.868,
+    "advantage": 0.72,
+    "crushing": 0.638,
+    "defensiveMove": 0.742,
+    "deflection": 0.578,
+    "discoveredAttack": 0.714,
+    "equality": 0.752,
+    "exposedKing": 0.803,
+    "fork": 0.686,
+    "hangingPiece": 0.744,
+    "kingsideAttack": 0.84,
+    "mate": 0.852,
+    "mateIn1": 0.829,
+    "mateIn2": 0.756,
+    "pawnEndgame": 1.0,
+    "pin": 0.643,
+    "quietMove": 0.693,
+    "rookEndgame": 0.998,
+    "sacrifice": 0.75
+   }
+  }
+ },
+ "term_change_vs_theme": {
+  "advancedPawn": [
+   {
+    "term": "Pawns|net_eg",
+    "direction": "+",
+    "auc": 0.688
+   },
+   {
+    "term": "King safety|net_mg",
+    "direction": "-",
+    "auc": 0.688
+   }
+  ],
+  "advantage": [
+   {
+    "term": "Material|net_mg",
+    "direction": "+",
+    "auc": 0.631
+   },
+   {
+    "term": "Material|net_eg",
+    "direction": "+",
+    "auc": 0.625
+   }
+  ],
+  "crushing": [
+   {
+    "term": "Winnable|net_eg",
+    "direction": "-",
+    "auc": 0.583
+   },
+   {
+    "term": "Material|net_mg",
+    "direction": "+",
+    "auc": 0.574
+   }
+  ],
+  "defensiveMove": [
+   {
+    "term": "Material|net_mg",
+    "direction": "-",
+    "auc": 0.605
+   },
+   {
+    "term": "Material|net_eg",
+    "direction": "-",
+    "auc": 0.599
+   }
+  ],
+  "deflection": [
+   {
+    "term": "Bishops|net_mg",
+    "direction": "+",
+    "auc": 0.662
+   },
+   {
+    "term": "Bishops|net_eg",
+    "direction": "+",
+    "auc": 0.629
+   }
+  ],
+  "discoveredAttack": [
+   {
+    "term": "Material|net_eg",
+    "direction": "+",
+    "auc": 0.632
+   },
+   {
+    "term": "Material|net_mg",
+    "direction": "+",
+    "auc": 0.624
+   }
+  ],
+  "equality": [
+   {
+    "term": "Material|net_eg",
+    "direction": "+",
+    "auc": 0.624
+   },
+   {
+    "term": "Imbalance|net_mg",
+    "direction": "+",
+    "auc": 0.612
+   }
+  ],
+  "exposedKing": [
+   {
+    "term": "Pawns|net_mg",
+    "direction": "+",
+    "auc": 0.585
+   },
+   {
+    "term": "King safety|net_mg",
+    "direction": "-",
+    "auc": 0.575
+   }
+  ],
+  "fork": [
+   {
+    "term": "Material|net_mg",
+    "direction": "+",
+    "auc": 0.72
+   },
+   {
+    "term": "Material|net_eg",
+    "direction": "+",
+    "auc": 0.714
+   }
+  ],
+  "hangingPiece": [
+   {
+    "term": "Knights|net_eg",
+    "direction": "-",
+    "auc": 0.667
+   },
+   {
+    "term": "Knights|net_mg",
+    "direction": "-",
+    "auc": 0.666
+   }
+  ],
+  "kingsideAttack": [
+   {
+    "term": "Material|net_eg",
+    "direction": "-",
+    "auc": 0.597
+   },
+   {
+    "term": "Material|net_mg",
+    "direction": "-",
+    "auc": 0.595
+   }
+  ],
+  "mate": [
+   {
+    "term": "Material|net_eg",
+    "direction": "-",
+    "auc": 0.814
+   },
+   {
+    "term": "Material|net_mg",
+    "direction": "-",
+    "auc": 0.804
+   }
+  ],
+  "mateIn1": [
+   {
+    "term": "Material|net_eg",
+    "direction": "-",
+    "auc": 0.783
+   },
+   {
+    "term": "Material|net_mg",
+    "direction": "-",
+    "auc": 0.774
+   }
+  ],
+  "mateIn2": [
+   {
+    "term": "Material|net_eg",
+    "direction": "-",
+    "auc": 0.759
+   },
+   {
+    "term": "Material|net_mg",
+    "direction": "-",
+    "auc": 0.75
+   }
+  ],
+  "pawnEndgame": [
+   {
+    "term": "Material|net_mg",
+    "direction": "-",
+    "auc": 0.809
+   },
+   {
+    "term": "Material|net_eg",
+    "direction": "-",
+    "auc": 0.771
+   }
+  ],
+  "pin": [
+   {
+    "term": "Mobility|net_mg",
+    "direction": "+",
+    "auc": 0.669
+   },
+   {
+    "term": "Mobility|net_eg",
+    "direction": "+",
+    "auc": 0.663
+   }
+  ],
+  "quietMove": [
+   {
+    "term": "Material|net_eg",
+    "direction": "-",
+    "auc": 0.605
+   },
+   {
+    "term": "Material|net_mg",
+    "direction": "-",
+    "auc": 0.571
+   }
+  ],
+  "rookEndgame": [
+   {
+    "term": "Material|net_eg",
+    "direction": "-",
+    "auc": 0.704
+   },
+   {
+    "term": "Material|net_mg",
+    "direction": "-",
+    "auc": 0.664
+   }
+  ],
+  "sacrifice": [
+   {
+    "term": "Pawns|net_mg",
+    "direction": "+",
+    "auc": 0.614
+   },
+   {
+    "term": "Threats|net_eg",
+    "direction": "+",
+    "auc": 0.6
+   }
+  ]
+ }
+}
