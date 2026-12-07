@@ -1,0 +1,1984 @@
+{
+ "n_fit": 21488,
+ "n_val": 2387,
+ "labels": [
+  "fork",
+  "pin",
+  "skewer",
+  "discoveredAttack",
+  "deflection",
+  "attraction",
+  "hangingPiece",
+  "sacrifice",
+  "quietMove",
+  "defensiveMove",
+  "trappedPiece",
+  "backRankMate",
+  "mate",
+  "advancedPawn",
+  "intermezzo",
+  "clearance"
+ ],
+ "label_counts": {
+  "fork": 2667,
+  "pin": 1207,
+  "skewer": 391,
+  "discoveredAttack": 928,
+  "deflection": 753,
+  "attraction": 276,
+  "hangingPiece": 961,
+  "sacrifice": 1132,
+  "quietMove": 1457,
+  "defensiveMove": 1916,
+  "trappedPiece": 223,
+  "backRankMate": 304,
+  "mate": 5431,
+  "advancedPawn": 546,
+  "intermezzo": 304,
+  "clearance": 196
+ },
+ "results": {
+  "position+move / logistic": {
+   "train_s": 55.8,
+   "thresholds": {
+    "fork": 0.7999999999999999,
+    "pin": 0.9,
+    "skewer": 0.95,
+    "discoveredAttack": 0.65,
+    "deflection": 0.95,
+    "attraction": 0.2,
+    "hangingPiece": 0.95,
+    "sacrifice": 0.95,
+    "quietMove": 0.95,
+    "defensiveMove": 0.9,
+    "trappedPiece": 0.9,
+    "backRankMate": 0.7,
+    "mate": 0.39999999999999997,
+    "advancedPawn": 0.95,
+    "intermezzo": 0.95,
+    "clearance": 0.35
+   },
+   "val": {
+    "fork": {
+     "auc": 0.779,
+     "f1": 0.401
+    },
+    "pin": {
+     "auc": 0.687,
+     "f1": 0.181
+    },
+    "skewer": {
+     "auc": 0.81,
+     "f1": 0.172
+    },
+    "discoveredAttack": {
+     "auc": 0.722,
+     "f1": 0.173
+    },
+    "deflection": {
+     "auc": 0.662,
+     "f1": 0.14
+    },
+    "attraction": {
+     "auc": 0.742,
+     "f1": 0.077
+    },
+    "hangingPiece": {
+     "auc": 0.927,
+     "f1": 0.372
+    },
+    "sacrifice": {
+     "auc": 0.732,
+     "f1": 0.197
+    },
+    "quietMove": {
+     "auc": 0.775,
+     "f1": 0.273
+    },
+    "defensiveMove": {
+     "auc": 0.737,
+     "f1": 0.316
+    },
+    "trappedPiece": {
+     "auc": 0.797,
+     "f1": 0.128
+    },
+    "backRankMate": {
+     "auc": 0.987,
+     "f1": 0.548
+    },
+    "mate": {
+     "auc": 0.976,
+     "f1": 0.87
+    },
+    "advancedPawn": {
+     "auc": 0.883,
+     "f1": 0.309
+    },
+    "intermezzo": {
+     "auc": 0.655,
+     "f1": 0.052
+    },
+    "clearance": {
+     "auc": 0.517,
+     "f1": 0.026
+    }
+   },
+   "test2": {
+    "fork": {
+     "n_pos": 39,
+     "auc": 0.745,
+     "f1": 0.364,
+     "precision": 0.3,
+     "recall": 0.462
+    },
+    "pin": {
+     "n_pos": 19,
+     "auc": 0.789,
+     "f1": 0.205,
+     "precision": 0.13,
+     "recall": 0.474
+    },
+    "skewer": {
+     "n_pos": 3,
+     "auc": 0.906,
+     "f1": 0.075,
+     "precision": 0.04,
+     "recall": 0.667
+    },
+    "discoveredAttack": {
+     "n_pos": 14,
+     "auc": 0.695,
+     "f1": 0.202,
+     "precision": 0.12,
+     "recall": 0.643
+    },
+    "deflection": {
+     "n_pos": 10,
+     "auc": 0.621,
+     "f1": 0.095,
+     "precision": 0.054,
+     "recall": 0.4
+    },
+    "attraction": {
+     "n_pos": 4,
+     "auc": 0.693,
+     "f1": 0.055,
+     "precision": 0.029,
+     "recall": 0.5
+    },
+    "hangingPiece": {
+     "n_pos": 13,
+     "auc": 0.935,
+     "f1": 0.432,
+     "precision": 0.333,
+     "recall": 0.615
+    },
+    "sacrifice": {
+     "n_pos": 21,
+     "auc": 0.77,
+     "f1": 0.301,
+     "precision": 0.194,
+     "recall": 0.667
+    },
+    "quietMove": {
+     "n_pos": 15,
+     "auc": 0.797,
+     "f1": 0.24,
+     "precision": 0.171,
+     "recall": 0.4
+    },
+    "defensiveMove": {
+     "n_pos": 26,
+     "auc": 0.774,
+     "f1": 0.354,
+     "precision": 0.264,
+     "recall": 0.538
+    },
+    "trappedPiece": {
+     "n_pos": 1,
+     "auc": 0.662,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "backRankMate": {
+     "n_pos": 6,
+     "auc": 0.988,
+     "f1": 0.556,
+     "precision": 0.417,
+     "recall": 0.833
+    },
+    "mate": {
+     "n_pos": 90,
+     "auc": 0.959,
+     "f1": 0.848,
+     "precision": 0.802,
+     "recall": 0.9
+    },
+    "advancedPawn": {
+     "n_pos": 10,
+     "auc": 0.844,
+     "f1": 0.4,
+     "precision": 0.3,
+     "recall": 0.6
+    },
+    "intermezzo": {
+     "n_pos": 6,
+     "auc": 0.887,
+     "f1": 0.185,
+     "precision": 0.104,
+     "recall": 0.833
+    },
+    "clearance": {
+     "n_pos": 2,
+     "auc": 0.884,
+     "f1": 0.056,
+     "precision": 0.029,
+     "recall": 0.5
+    }
+   },
+   "test": {
+    "fork": {
+     "n_pos": 46,
+     "auc": 0.849,
+     "f1": 0.547,
+     "precision": 0.451,
+     "recall": 0.696
+    },
+    "pin": {
+     "n_pos": 13,
+     "auc": 0.752,
+     "f1": 0.167,
+     "precision": 0.099,
+     "recall": 0.538
+    },
+    "skewer": {
+     "n_pos": 5,
+     "auc": 0.854,
+     "f1": 0.095,
+     "precision": 0.054,
+     "recall": 0.4
+    },
+    "discoveredAttack": {
+     "n_pos": 19,
+     "auc": 0.682,
+     "f1": 0.193,
+     "precision": 0.125,
+     "recall": 0.421
+    },
+    "deflection": {
+     "n_pos": 11,
+     "auc": 0.624,
+     "f1": 0.109,
+     "precision": 0.062,
+     "recall": 0.455
+    },
+    "attraction": {
+     "n_pos": 2,
+     "auc": 0.923,
+     "f1": 0.078,
+     "precision": 0.041,
+     "recall": 1.0
+    },
+    "hangingPiece": {
+     "n_pos": 13,
+     "auc": 0.947,
+     "f1": 0.564,
+     "precision": 0.423,
+     "recall": 0.846
+    },
+    "sacrifice": {
+     "n_pos": 12,
+     "auc": 0.81,
+     "f1": 0.156,
+     "precision": 0.092,
+     "recall": 0.5
+    },
+    "quietMove": {
+     "n_pos": 15,
+     "auc": 0.712,
+     "f1": 0.203,
+     "precision": 0.136,
+     "recall": 0.4
+    },
+    "defensiveMove": {
+     "n_pos": 28,
+     "auc": 0.836,
+     "f1": 0.427,
+     "precision": 0.311,
+     "recall": 0.679
+    },
+    "trappedPiece": {
+     "n_pos": 4,
+     "auc": 0.885,
+     "f1": 0.167,
+     "precision": 0.094,
+     "recall": 0.75
+    },
+    "backRankMate": {
+     "n_pos": 1,
+     "auc": 0.998,
+     "f1": 0.286,
+     "precision": 0.167,
+     "recall": 1.0
+    },
+    "mate": {
+     "n_pos": 75,
+     "auc": 0.972,
+     "f1": 0.863,
+     "precision": 0.812,
+     "recall": 0.92
+    },
+    "advancedPawn": {
+     "n_pos": 2,
+     "auc": 0.998,
+     "f1": 0.222,
+     "precision": 0.125,
+     "recall": 1.0
+    },
+    "intermezzo": {
+     "n_pos": 4,
+     "auc": 0.492,
+     "f1": 0.051,
+     "precision": 0.029,
+     "recall": 0.25
+    },
+    "clearance": {
+     "n_pos": 3,
+     "auc": 0.719,
+     "f1": 0.129,
+     "precision": 0.071,
+     "recall": 0.667
+    }
+   }
+  },
+  "position+move / mlp": {
+   "train_s": 16.1,
+   "thresholds": {
+    "fork": 0.25,
+    "pin": 0.15,
+    "skewer": 0.15,
+    "discoveredAttack": 0.15,
+    "deflection": 0.2,
+    "attraction": 0.1,
+    "hangingPiece": 0.25,
+    "sacrifice": 0.2,
+    "quietMove": 0.15,
+    "defensiveMove": 0.25,
+    "trappedPiece": 0.1,
+    "backRankMate": 0.35,
+    "mate": 0.39999999999999997,
+    "advancedPawn": 0.2,
+    "intermezzo": 0.1,
+    "clearance": 0.05
+   },
+   "val": {
+    "fork": {
+     "auc": 0.846,
+     "f1": 0.512
+    },
+    "pin": {
+     "auc": 0.781,
+     "f1": 0.285
+    },
+    "skewer": {
+     "auc": 0.817,
+     "f1": 0.378
+    },
+    "discoveredAttack": {
+     "auc": 0.806,
+     "f1": 0.288
+    },
+    "deflection": {
+     "auc": 0.787,
+     "f1": 0.27
+    },
+    "attraction": {
+     "auc": 0.874,
+     "f1": 0.299
+    },
+    "hangingPiece": {
+     "auc": 0.92,
+     "f1": 0.404
+    },
+    "sacrifice": {
+     "auc": 0.825,
+     "f1": 0.315
+    },
+    "quietMove": {
+     "auc": 0.852,
+     "f1": 0.401
+    },
+    "defensiveMove": {
+     "auc": 0.81,
+     "f1": 0.38
+    },
+    "trappedPiece": {
+     "auc": 0.822,
+     "f1": 0.298
+    },
+    "backRankMate": {
+     "auc": 0.989,
+     "f1": 0.721
+    },
+    "mate": {
+     "auc": 0.974,
+     "f1": 0.86
+    },
+    "advancedPawn": {
+     "auc": 0.939,
+     "f1": 0.455
+    },
+    "intermezzo": {
+     "auc": 0.8,
+     "f1": 0.187
+    },
+    "clearance": {
+     "auc": 0.704,
+     "f1": 0.0
+    }
+   },
+   "test2": {
+    "fork": {
+     "n_pos": 39,
+     "auc": 0.831,
+     "f1": 0.571,
+     "precision": 0.579,
+     "recall": 0.564
+    },
+    "pin": {
+     "n_pos": 19,
+     "auc": 0.739,
+     "f1": 0.222,
+     "precision": 0.192,
+     "recall": 0.263
+    },
+    "skewer": {
+     "n_pos": 3,
+     "auc": 0.789,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "discoveredAttack": {
+     "n_pos": 14,
+     "auc": 0.696,
+     "f1": 0.286,
+     "precision": 0.238,
+     "recall": 0.357
+    },
+    "deflection": {
+     "n_pos": 10,
+     "auc": 0.759,
+     "f1": 0.111,
+     "precision": 0.125,
+     "recall": 0.1
+    },
+    "attraction": {
+     "n_pos": 4,
+     "auc": 0.891,
+     "f1": 0.286,
+     "precision": 0.333,
+     "recall": 0.25
+    },
+    "hangingPiece": {
+     "n_pos": 13,
+     "auc": 0.944,
+     "f1": 0.6,
+     "precision": 0.529,
+     "recall": 0.692
+    },
+    "sacrifice": {
+     "n_pos": 21,
+     "auc": 0.799,
+     "f1": 0.25,
+     "precision": 0.263,
+     "recall": 0.238
+    },
+    "quietMove": {
+     "n_pos": 15,
+     "auc": 0.87,
+     "f1": 0.45,
+     "precision": 0.36,
+     "recall": 0.6
+    },
+    "defensiveMove": {
+     "n_pos": 26,
+     "auc": 0.843,
+     "f1": 0.393,
+     "precision": 0.343,
+     "recall": 0.462
+    },
+    "trappedPiece": {
+     "n_pos": 1,
+     "auc": 0.749,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "backRankMate": {
+     "n_pos": 6,
+     "auc": 0.993,
+     "f1": 0.6,
+     "precision": 0.75,
+     "recall": 0.5
+    },
+    "mate": {
+     "n_pos": 90,
+     "auc": 0.954,
+     "f1": 0.811,
+     "precision": 0.77,
+     "recall": 0.856
+    },
+    "advancedPawn": {
+     "n_pos": 10,
+     "auc": 0.956,
+     "f1": 0.632,
+     "precision": 0.667,
+     "recall": 0.6
+    },
+    "intermezzo": {
+     "n_pos": 6,
+     "auc": 0.866,
+     "f1": 0.308,
+     "precision": 0.286,
+     "recall": 0.333
+    },
+    "clearance": {
+     "n_pos": 2,
+     "auc": 0.606,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    }
+   },
+   "test": {
+    "fork": {
+     "n_pos": 46,
+     "auc": 0.92,
+     "f1": 0.65,
+     "precision": 0.765,
+     "recall": 0.565
+    },
+    "pin": {
+     "n_pos": 13,
+     "auc": 0.759,
+     "f1": 0.211,
+     "precision": 0.16,
+     "recall": 0.308
+    },
+    "skewer": {
+     "n_pos": 5,
+     "auc": 0.809,
+     "f1": 0.333,
+     "precision": 1.0,
+     "recall": 0.2
+    },
+    "discoveredAttack": {
+     "n_pos": 19,
+     "auc": 0.771,
+     "f1": 0.35,
+     "precision": 0.333,
+     "recall": 0.368
+    },
+    "deflection": {
+     "n_pos": 11,
+     "auc": 0.661,
+     "f1": 0.08,
+     "precision": 0.071,
+     "recall": 0.091
+    },
+    "attraction": {
+     "n_pos": 2,
+     "auc": 0.945,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "hangingPiece": {
+     "n_pos": 13,
+     "auc": 0.918,
+     "f1": 0.545,
+     "precision": 0.45,
+     "recall": 0.692
+    },
+    "sacrifice": {
+     "n_pos": 12,
+     "auc": 0.888,
+     "f1": 0.348,
+     "precision": 0.364,
+     "recall": 0.333
+    },
+    "quietMove": {
+     "n_pos": 15,
+     "auc": 0.803,
+     "f1": 0.174,
+     "precision": 0.129,
+     "recall": 0.267
+    },
+    "defensiveMove": {
+     "n_pos": 28,
+     "auc": 0.858,
+     "f1": 0.412,
+     "precision": 0.35,
+     "recall": 0.5
+    },
+    "trappedPiece": {
+     "n_pos": 4,
+     "auc": 0.983,
+     "f1": 0.286,
+     "precision": 0.333,
+     "recall": 0.25
+    },
+    "backRankMate": {
+     "n_pos": 1,
+     "auc": 1.0,
+     "f1": 1.0,
+     "precision": 1.0,
+     "recall": 1.0
+    },
+    "mate": {
+     "n_pos": 75,
+     "auc": 0.972,
+     "f1": 0.845,
+     "precision": 0.763,
+     "recall": 0.947
+    },
+    "advancedPawn": {
+     "n_pos": 2,
+     "auc": 0.997,
+     "f1": 0.308,
+     "precision": 0.182,
+     "recall": 1.0
+    },
+    "intermezzo": {
+     "n_pos": 4,
+     "auc": 0.698,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "clearance": {
+     "n_pos": 3,
+     "auc": 0.929,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    }
+   }
+  },
+  "position only / logistic": {
+   "train_s": 28.0,
+   "thresholds": {
+    "fork": 0.85,
+    "pin": 0.85,
+    "skewer": 0.95,
+    "discoveredAttack": 0.95,
+    "deflection": 0.85,
+    "attraction": 0.95,
+    "hangingPiece": 0.95,
+    "sacrifice": 0.95,
+    "quietMove": 0.95,
+    "defensiveMove": 0.9,
+    "trappedPiece": 0.9,
+    "backRankMate": 0.85,
+    "mate": 0.44999999999999996,
+    "advancedPawn": 0.95,
+    "intermezzo": 0.15,
+    "clearance": 0.15
+   },
+   "val": {
+    "fork": {
+     "auc": 0.66,
+     "f1": 0.284
+    },
+    "pin": {
+     "auc": 0.619,
+     "f1": 0.147
+    },
+    "skewer": {
+     "auc": 0.723,
+     "f1": 0.088
+    },
+    "discoveredAttack": {
+     "auc": 0.639,
+     "f1": 0.141
+    },
+    "deflection": {
+     "auc": 0.667,
+     "f1": 0.126
+    },
+    "attraction": {
+     "auc": 0.628,
+     "f1": 0.049
+    },
+    "hangingPiece": {
+     "auc": 0.851,
+     "f1": 0.26
+    },
+    "sacrifice": {
+     "auc": 0.665,
+     "f1": 0.162
+    },
+    "quietMove": {
+     "auc": 0.684,
+     "f1": 0.221
+    },
+    "defensiveMove": {
+     "auc": 0.702,
+     "f1": 0.296
+    },
+    "trappedPiece": {
+     "auc": 0.73,
+     "f1": 0.068
+    },
+    "backRankMate": {
+     "auc": 0.976,
+     "f1": 0.479
+    },
+    "mate": {
+     "auc": 0.848,
+     "f1": 0.647
+    },
+    "advancedPawn": {
+     "auc": 0.879,
+     "f1": 0.265
+    },
+    "intermezzo": {
+     "auc": 0.705,
+     "f1": 0.046
+    },
+    "clearance": {
+     "auc": 0.58,
+     "f1": 0.018
+    }
+   },
+   "test2": {
+    "fork": {
+     "n_pos": 39,
+     "auc": 0.677,
+     "f1": 0.289,
+     "precision": 0.241,
+     "recall": 0.359
+    },
+    "pin": {
+     "n_pos": 19,
+     "auc": 0.593,
+     "f1": 0.147,
+     "precision": 0.092,
+     "recall": 0.368
+    },
+    "skewer": {
+     "n_pos": 3,
+     "auc": 0.915,
+     "f1": 0.086,
+     "precision": 0.045,
+     "recall": 1.0
+    },
+    "discoveredAttack": {
+     "n_pos": 14,
+     "auc": 0.654,
+     "f1": 0.135,
+     "precision": 0.083,
+     "recall": 0.357
+    },
+    "deflection": {
+     "n_pos": 10,
+     "auc": 0.591,
+     "f1": 0.101,
+     "precision": 0.055,
+     "recall": 0.6
+    },
+    "attraction": {
+     "n_pos": 4,
+     "auc": 0.702,
+     "f1": 0.049,
+     "precision": 0.027,
+     "recall": 0.25
+    },
+    "hangingPiece": {
+     "n_pos": 13,
+     "auc": 0.882,
+     "f1": 0.275,
+     "precision": 0.184,
+     "recall": 0.538
+    },
+    "sacrifice": {
+     "n_pos": 21,
+     "auc": 0.728,
+     "f1": 0.244,
+     "precision": 0.159,
+     "recall": 0.524
+    },
+    "quietMove": {
+     "n_pos": 15,
+     "auc": 0.611,
+     "f1": 0.182,
+     "precision": 0.113,
+     "recall": 0.467
+    },
+    "defensiveMove": {
+     "n_pos": 26,
+     "auc": 0.825,
+     "f1": 0.395,
+     "precision": 0.291,
+     "recall": 0.615
+    },
+    "trappedPiece": {
+     "n_pos": 1,
+     "auc": 0.14,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "backRankMate": {
+     "n_pos": 6,
+     "auc": 0.984,
+     "f1": 0.476,
+     "precision": 0.333,
+     "recall": 0.833
+    },
+    "mate": {
+     "n_pos": 90,
+     "auc": 0.807,
+     "f1": 0.638,
+     "precision": 0.558,
+     "recall": 0.744
+    },
+    "advancedPawn": {
+     "n_pos": 10,
+     "auc": 0.821,
+     "f1": 0.294,
+     "precision": 0.208,
+     "recall": 0.5
+    },
+    "intermezzo": {
+     "n_pos": 6,
+     "auc": 0.934,
+     "f1": 0.09,
+     "precision": 0.047,
+     "recall": 1.0
+    },
+    "clearance": {
+     "n_pos": 2,
+     "auc": 0.859,
+     "f1": 0.035,
+     "precision": 0.018,
+     "recall": 0.5
+    }
+   },
+   "test": {
+    "fork": {
+     "n_pos": 46,
+     "auc": 0.707,
+     "f1": 0.379,
+     "precision": 0.314,
+     "recall": 0.478
+    },
+    "pin": {
+     "n_pos": 13,
+     "auc": 0.668,
+     "f1": 0.109,
+     "precision": 0.063,
+     "recall": 0.385
+    },
+    "skewer": {
+     "n_pos": 5,
+     "auc": 0.763,
+     "f1": 0.09,
+     "precision": 0.048,
+     "recall": 0.6
+    },
+    "discoveredAttack": {
+     "n_pos": 19,
+     "auc": 0.6,
+     "f1": 0.12,
+     "precision": 0.078,
+     "recall": 0.263
+    },
+    "deflection": {
+     "n_pos": 11,
+     "auc": 0.589,
+     "f1": 0.08,
+     "precision": 0.044,
+     "recall": 0.455
+    },
+    "attraction": {
+     "n_pos": 2,
+     "auc": 0.894,
+     "f1": 0.077,
+     "precision": 0.04,
+     "recall": 1.0
+    },
+    "hangingPiece": {
+     "n_pos": 13,
+     "auc": 0.904,
+     "f1": 0.391,
+     "precision": 0.273,
+     "recall": 0.692
+    },
+    "sacrifice": {
+     "n_pos": 12,
+     "auc": 0.743,
+     "f1": 0.154,
+     "precision": 0.091,
+     "recall": 0.5
+    },
+    "quietMove": {
+     "n_pos": 15,
+     "auc": 0.566,
+     "f1": 0.111,
+     "precision": 0.07,
+     "recall": 0.267
+    },
+    "defensiveMove": {
+     "n_pos": 28,
+     "auc": 0.768,
+     "f1": 0.405,
+     "precision": 0.304,
+     "recall": 0.607
+    },
+    "trappedPiece": {
+     "n_pos": 4,
+     "auc": 0.834,
+     "f1": 0.111,
+     "precision": 0.06,
+     "recall": 0.75
+    },
+    "backRankMate": {
+     "n_pos": 1,
+     "auc": 0.997,
+     "f1": 0.2,
+     "precision": 0.111,
+     "recall": 1.0
+    },
+    "mate": {
+     "n_pos": 75,
+     "auc": 0.825,
+     "f1": 0.614,
+     "precision": 0.509,
+     "recall": 0.773
+    },
+    "advancedPawn": {
+     "n_pos": 2,
+     "auc": 0.945,
+     "f1": 0.069,
+     "precision": 0.037,
+     "recall": 0.5
+    },
+    "intermezzo": {
+     "n_pos": 4,
+     "auc": 0.523,
+     "f1": 0.036,
+     "precision": 0.019,
+     "recall": 0.5
+    },
+    "clearance": {
+     "n_pos": 3,
+     "auc": 0.868,
+     "f1": 0.073,
+     "precision": 0.038,
+     "recall": 0.667
+    }
+   }
+  },
+  "position only / mlp": {
+   "train_s": 10.0,
+   "thresholds": {
+    "fork": 0.3,
+    "pin": 0.05,
+    "skewer": 0.15,
+    "discoveredAttack": 0.25,
+    "deflection": 0.05,
+    "attraction": 0.05,
+    "hangingPiece": 0.25,
+    "sacrifice": 0.15,
+    "quietMove": 0.1,
+    "defensiveMove": 0.2,
+    "trappedPiece": 0.05,
+    "backRankMate": 0.35,
+    "mate": 0.39999999999999997,
+    "advancedPawn": 0.2,
+    "intermezzo": 0.05,
+    "clearance": 0.05
+   },
+   "val": {
+    "fork": {
+     "auc": 0.746,
+     "f1": 0.367
+    },
+    "pin": {
+     "auc": 0.712,
+     "f1": 0.18
+    },
+    "skewer": {
+     "auc": 0.816,
+     "f1": 0.275
+    },
+    "discoveredAttack": {
+     "auc": 0.739,
+     "f1": 0.213
+    },
+    "deflection": {
+     "auc": 0.73,
+     "f1": 0.182
+    },
+    "attraction": {
+     "auc": 0.751,
+     "f1": 0.071
+    },
+    "hangingPiece": {
+     "auc": 0.899,
+     "f1": 0.344
+    },
+    "sacrifice": {
+     "auc": 0.758,
+     "f1": 0.241
+    },
+    "quietMove": {
+     "auc": 0.752,
+     "f1": 0.276
+    },
+    "defensiveMove": {
+     "auc": 0.779,
+     "f1": 0.412
+    },
+    "trappedPiece": {
+     "auc": 0.795,
+     "f1": 0.133
+    },
+    "backRankMate": {
+     "auc": 0.984,
+     "f1": 0.689
+    },
+    "mate": {
+     "auc": 0.89,
+     "f1": 0.695
+    },
+    "advancedPawn": {
+     "auc": 0.901,
+     "f1": 0.423
+    },
+    "intermezzo": {
+     "auc": 0.798,
+     "f1": 0.093
+    },
+    "clearance": {
+     "auc": 0.638,
+     "f1": 0.0
+    }
+   },
+   "test2": {
+    "fork": {
+     "n_pos": 39,
+     "auc": 0.739,
+     "f1": 0.297,
+     "precision": 0.314,
+     "recall": 0.282
+    },
+    "pin": {
+     "n_pos": 19,
+     "auc": 0.692,
+     "f1": 0.186,
+     "precision": 0.111,
+     "recall": 0.579
+    },
+    "skewer": {
+     "n_pos": 3,
+     "auc": 0.792,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "discoveredAttack": {
+     "n_pos": 14,
+     "auc": 0.812,
+     "f1": 0.276,
+     "precision": 0.267,
+     "recall": 0.286
+    },
+    "deflection": {
+     "n_pos": 10,
+     "auc": 0.642,
+     "f1": 0.095,
+     "precision": 0.057,
+     "recall": 0.3
+    },
+    "attraction": {
+     "n_pos": 4,
+     "auc": 0.828,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "hangingPiece": {
+     "n_pos": 13,
+     "auc": 0.915,
+     "f1": 0.368,
+     "precision": 0.28,
+     "recall": 0.538
+    },
+    "sacrifice": {
+     "n_pos": 21,
+     "auc": 0.753,
+     "f1": 0.24,
+     "precision": 0.207,
+     "recall": 0.286
+    },
+    "quietMove": {
+     "n_pos": 15,
+     "auc": 0.69,
+     "f1": 0.245,
+     "precision": 0.176,
+     "recall": 0.4
+    },
+    "defensiveMove": {
+     "n_pos": 26,
+     "auc": 0.846,
+     "f1": 0.593,
+     "precision": 0.571,
+     "recall": 0.615
+    },
+    "trappedPiece": {
+     "n_pos": 1,
+     "auc": 0.438,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "backRankMate": {
+     "n_pos": 6,
+     "auc": 0.989,
+     "f1": 0.667,
+     "precision": 0.667,
+     "recall": 0.667
+    },
+    "mate": {
+     "n_pos": 90,
+     "auc": 0.861,
+     "f1": 0.697,
+     "precision": 0.631,
+     "recall": 0.778
+    },
+    "advancedPawn": {
+     "n_pos": 10,
+     "auc": 0.903,
+     "f1": 0.5,
+     "precision": 0.667,
+     "recall": 0.4
+    },
+    "intermezzo": {
+     "n_pos": 6,
+     "auc": 0.855,
+     "f1": 0.333,
+     "precision": 0.222,
+     "recall": 0.667
+    },
+    "clearance": {
+     "n_pos": 2,
+     "auc": 0.559,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    }
+   },
+   "test": {
+    "fork": {
+     "n_pos": 46,
+     "auc": 0.84,
+     "f1": 0.5,
+     "precision": 0.5,
+     "recall": 0.5
+    },
+    "pin": {
+     "n_pos": 13,
+     "auc": 0.782,
+     "f1": 0.173,
+     "precision": 0.099,
+     "recall": 0.692
+    },
+    "skewer": {
+     "n_pos": 5,
+     "auc": 0.872,
+     "f1": 0.222,
+     "precision": 0.25,
+     "recall": 0.2
+    },
+    "discoveredAttack": {
+     "n_pos": 19,
+     "auc": 0.696,
+     "f1": 0.129,
+     "precision": 0.167,
+     "recall": 0.105
+    },
+    "deflection": {
+     "n_pos": 11,
+     "auc": 0.646,
+     "f1": 0.129,
+     "precision": 0.078,
+     "recall": 0.364
+    },
+    "attraction": {
+     "n_pos": 2,
+     "auc": 0.918,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "hangingPiece": {
+     "n_pos": 13,
+     "auc": 0.946,
+     "f1": 0.32,
+     "precision": 0.333,
+     "recall": 0.308
+    },
+    "sacrifice": {
+     "n_pos": 12,
+     "auc": 0.775,
+     "f1": 0.276,
+     "precision": 0.235,
+     "recall": 0.333
+    },
+    "quietMove": {
+     "n_pos": 15,
+     "auc": 0.712,
+     "f1": 0.214,
+     "precision": 0.146,
+     "recall": 0.4
+    },
+    "defensiveMove": {
+     "n_pos": 28,
+     "auc": 0.772,
+     "f1": 0.476,
+     "precision": 0.429,
+     "recall": 0.536
+    },
+    "trappedPiece": {
+     "n_pos": 4,
+     "auc": 0.939,
+     "f1": 0.273,
+     "precision": 0.167,
+     "recall": 0.75
+    },
+    "backRankMate": {
+     "n_pos": 1,
+     "auc": 1.0,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    },
+    "mate": {
+     "n_pos": 75,
+     "auc": 0.861,
+     "f1": 0.627,
+     "precision": 0.571,
+     "recall": 0.693
+    },
+    "advancedPawn": {
+     "n_pos": 2,
+     "auc": 0.978,
+     "f1": 0.154,
+     "precision": 0.091,
+     "recall": 0.5
+    },
+    "intermezzo": {
+     "n_pos": 4,
+     "auc": 0.43,
+     "f1": 0.083,
+     "precision": 0.05,
+     "recall": 0.25
+    },
+    "clearance": {
+     "n_pos": 3,
+     "auc": 0.873,
+     "f1": 0.0,
+     "precision": 0.0,
+     "recall": 0.0
+    }
+   }
+  }
+ },
+ "encode_s": 47.2,
+ "best_model": "position+move / mlp",
+ "model_vs_detectors": {
+  "test2": {
+   "fork": {
+    "n_true": 39,
+    "model_pos": 38,
+    "detector_pos": 39,
+    "agree": 0.91,
+    "kappa_model_detector": 0.598,
+    "f1_model": 0.571,
+    "f1_detector": 0.667,
+    "f1_union": 0.615,
+    "f1_hint_then_verify": 0.625,
+    "only_model_correct": 2,
+    "only_detector_correct": 6,
+    "both_wrong_positive": 5
+   },
+   "pin": {
+    "n_true": 19,
+    "model_pos": 26,
+    "detector_pos": 32,
+    "agree": 0.84,
+    "kappa_model_detector": 0.085,
+    "f1_model": 0.222,
+    "f1_detector": 0.275,
+    "f1_union": 0.306,
+    "f1_hint_then_verify": 0.083,
+    "only_model_correct": 4,
+    "only_detector_correct": 6,
+    "both_wrong_positive": 4
+   },
+   "skewer": {
+    "n_true": 3,
+    "model_pos": 2,
+    "detector_pos": 12,
+    "agree": 0.96,
+    "kappa_model_detector": 0.133,
+    "f1_model": 0.0,
+    "f1_detector": 0.4,
+    "f1_union": 0.375,
+    "f1_hint_then_verify": 0.0,
+    "only_model_correct": 0,
+    "only_detector_correct": 3,
+    "both_wrong_positive": 1
+   },
+   "discoveredAttack": {
+    "n_true": 14,
+    "model_pos": 21,
+    "detector_pos": 26,
+    "agree": 0.89,
+    "kappa_model_detector": 0.239,
+    "f1_model": 0.286,
+    "f1_detector": 0.55,
+    "f1_union": 0.444,
+    "f1_hint_then_verify": 0.381,
+    "only_model_correct": 1,
+    "only_detector_correct": 7,
+    "both_wrong_positive": 3
+   },
+   "deflection": {
+    "n_true": 10,
+    "model_pos": 8,
+    "detector_pos": 13,
+    "agree": 0.93,
+    "kappa_model_detector": -0.034,
+    "f1_model": 0.111,
+    "f1_detector": 0.348,
+    "f1_union": 0.323,
+    "f1_hint_then_verify": 0.0,
+    "only_model_correct": 1,
+    "only_detector_correct": 4,
+    "both_wrong_positive": 0
+   },
+   "attraction": {
+    "n_true": 4,
+    "model_pos": 3,
+    "detector_pos": 8,
+    "agree": 0.97,
+    "kappa_model_detector": 0.17,
+    "f1_model": 0.286,
+    "f1_detector": 0.5,
+    "f1_union": 0.429,
+    "f1_hint_then_verify": 0.4,
+    "only_model_correct": 0,
+    "only_detector_correct": 2,
+    "both_wrong_positive": 0
+   },
+   "hangingPiece": {
+    "n_true": 13,
+    "model_pos": 17,
+    "detector_pos": 37,
+    "agree": 0.913,
+    "kappa_model_detector": 0.478,
+    "f1_model": 0.6,
+    "f1_detector": 0.52,
+    "f1_union": 0.491,
+    "f1_hint_then_verify": 0.667,
+    "only_model_correct": 0,
+    "only_detector_correct": 4,
+    "both_wrong_positive": 5
+   },
+   "sacrifice": {
+    "n_true": 21,
+    "model_pos": 19,
+    "detector_pos": 15,
+    "agree": 0.92,
+    "kappa_model_detector": 0.252,
+    "f1_model": 0.25,
+    "f1_detector": 0.333,
+    "f1_union": 0.36,
+    "f1_hint_then_verify": 0.154,
+    "only_model_correct": 3,
+    "only_detector_correct": 4,
+    "both_wrong_positive": 3
+   },
+   "quietMove": {
+    "n_true": 15,
+    "model_pos": 25,
+    "detector_pos": 13,
+    "agree": 0.913,
+    "kappa_model_detector": 0.274,
+    "f1_model": 0.45,
+    "f1_detector": 0.214,
+    "f1_union": 0.426,
+    "f1_hint_then_verify": 0.19,
+    "only_model_correct": 7,
+    "only_detector_correct": 1,
+    "both_wrong_positive": 4
+   },
+   "defensiveMove": {
+    "n_true": 26,
+    "model_pos": 35,
+    "detector_pos": 16,
+    "agree": 0.863,
+    "kappa_model_detector": 0.133,
+    "f1_model": 0.393,
+    "f1_detector": 0.095,
+    "f1_union": 0.361,
+    "f1_hint_then_verify": 0.065,
+    "only_model_correct": 11,
+    "only_detector_correct": 1,
+    "both_wrong_positive": 4
+   },
+   "trappedPiece": {
+    "n_true": 1,
+    "model_pos": 1,
+    "detector_pos": 7,
+    "agree": 0.973,
+    "kappa_model_detector": -0.006,
+    "f1_model": 0.0,
+    "f1_detector": 0.0,
+    "f1_union": 0.0,
+    "f1_hint_then_verify": 0.0,
+    "only_model_correct": 0,
+    "only_detector_correct": 0,
+    "both_wrong_positive": 0
+   },
+   "backRankMate": {
+    "n_true": 6,
+    "model_pos": 4,
+    "detector_pos": 15,
+    "agree": 0.963,
+    "kappa_model_detector": 0.409,
+    "f1_model": 0.6,
+    "f1_detector": 0.571,
+    "f1_union": 0.571,
+    "f1_hint_then_verify": 0.6,
+    "only_model_correct": 0,
+    "only_detector_correct": 3,
+    "both_wrong_positive": 1
+   },
+   "mate": {
+    "n_true": 90,
+    "model_pos": 100,
+    "detector_pos": 90,
+    "agree": 0.88,
+    "kappa_model_detector": 0.723,
+    "f1_model": 0.811,
+    "f1_detector": 1.0,
+    "f1_union": 0.887,
+    "f1_hint_then_verify": 0.922,
+    "only_model_correct": 0,
+    "only_detector_correct": 13,
+    "both_wrong_positive": 0
+   },
+   "advancedPawn": {
+    "n_true": 10,
+    "model_pos": 9,
+    "detector_pos": 8,
+    "agree": 0.99,
+    "kappa_model_detector": 0.818,
+    "f1_model": 0.632,
+    "f1_detector": 0.667,
+    "f1_union": 0.7,
+    "f1_hint_then_verify": 0.588,
+    "only_model_correct": 1,
+    "only_detector_correct": 1,
+    "both_wrong_positive": 2
+   },
+   "intermezzo": {
+    "n_true": 6,
+    "model_pos": 7,
+    "detector_pos": 0,
+    "agree": 0.977,
+    "kappa_model_detector": 0.0,
+    "f1_model": 0.308,
+    "f1_detector": 0.0,
+    "f1_union": 0.308,
+    "f1_hint_then_verify": 0.0,
+    "only_model_correct": 2,
+    "only_detector_correct": 0,
+    "both_wrong_positive": 0
+   },
+   "clearance": {
+    "n_true": 2,
+    "model_pos": 4,
+    "detector_pos": 0,
+    "agree": 0.987,
+    "kappa_model_detector": 0.0,
+    "f1_model": 0.0,
+    "f1_detector": 0.0,
+    "f1_union": 0.0,
+    "f1_hint_then_verify": 0.0,
+    "only_model_correct": 0,
+    "only_detector_correct": 0,
+    "both_wrong_positive": 0
+   }
+  },
+  "test": {
+   "fork": {
+    "n_true": 46,
+    "model_pos": 34,
+    "detector_pos": 51,
+    "agree": 0.897,
+    "kappa_model_detector": 0.578,
+    "f1_model": 0.65,
+    "f1_detector": 0.763,
+    "f1_union": 0.731,
+    "f1_hint_then_verify": 0.685,
+    "only_model_correct": 1,
+    "only_detector_correct": 12,
+    "both_wrong_positive": 2
+   },
+   "pin": {
+    "n_true": 13,
+    "model_pos": 25,
+    "detector_pos": 29,
+    "agree": 0.86,
+    "kappa_model_detector": 0.146,
+    "f1_model": 0.211,
+    "f1_detector": 0.238,
+    "f1_union": 0.23,
+    "f1_hint_then_verify": 0.211,
+    "only_model_correct": 2,
+    "only_detector_correct": 3,
+    "both_wrong_positive": 4
+   },
+   "skewer": {
+    "n_true": 5,
+    "model_pos": 1,
+    "detector_pos": 12,
+    "agree": 0.963,
+    "kappa_model_detector": 0.149,
+    "f1_model": 0.333,
+    "f1_detector": 0.588,
+    "f1_union": 0.588,
+    "f1_hint_then_verify": 0.333,
+    "only_model_correct": 0,
+    "only_detector_correct": 4,
+    "both_wrong_positive": 0
+   },
+   "discoveredAttack": {
+    "n_true": 19,
+    "model_pos": 21,
+    "detector_pos": 15,
+    "agree": 0.92,
+    "kappa_model_detector": 0.292,
+    "f1_model": 0.35,
+    "f1_detector": 0.647,
+    "f1_union": 0.531,
+    "f1_hint_then_verify": 0.4,
+    "only_model_correct": 2,
+    "only_detector_correct": 6,
+    "both_wrong_positive": 1
+   },
+   "deflection": {
+    "n_true": 11,
+    "model_pos": 14,
+    "detector_pos": 18,
+    "agree": 0.907,
+    "kappa_model_detector": 0.077,
+    "f1_model": 0.08,
+    "f1_detector": 0.345,
+    "f1_union": 0.244,
+    "f1_hint_then_verify": 0.154,
+    "only_model_correct": 0,
+    "only_detector_correct": 4,
+    "both_wrong_positive": 1
+   },
+   "attraction": {
+    "n_true": 2,
+    "model_pos": 1,
+    "detector_pos": 7,
+    "agree": 0.973,
+    "kappa_model_detector": -0.006,
+    "f1_model": 0.0,
+    "f1_detector": 0.444,
+    "f1_union": 0.4,
+    "f1_hint_then_verify": 0.0,
+    "only_model_correct": 0,
+    "only_detector_correct": 2,
+    "both_wrong_positive": 0
+   },
+   "hangingPiece": {
+    "n_true": 13,
+    "model_pos": 20,
+    "detector_pos": 38,
+    "agree": 0.92,
+    "kappa_model_detector": 0.547,
+    "f1_model": 0.545,
+    "f1_detector": 0.51,
+    "f1_union": 0.481,
+    "f1_hint_then_verify": 0.6,
+    "only_model_correct": 0,
+    "only_detector_correct": 4,
+    "both_wrong_positive": 8
+   },
+   "sacrifice": {
+    "n_true": 12,
+    "model_pos": 11,
+    "detector_pos": 16,
+    "agree": 0.93,
+    "kappa_model_detector": 0.187,
+    "f1_model": 0.348,
+    "f1_detector": 0.429,
+    "f1_union": 0.389,
+    "f1_hint_then_verify": 0.4,
+    "only_model_correct": 1,
+    "only_detector_correct": 3,
+    "both_wrong_positive": 0
+   },
+   "quietMove": {
+    "n_true": 15,
+    "model_pos": 31,
+    "detector_pos": 16,
+    "agree": 0.897,
+    "kappa_model_detector": 0.291,
+    "f1_model": 0.174,
+    "f1_detector": 0.452,
+    "f1_union": 0.37,
+    "f1_hint_then_verify": 0.087,
+    "only_model_correct": 3,
+    "only_detector_correct": 6,
+    "both_wrong_positive": 7
+   },
+   "defensiveMove": {
+    "n_true": 28,
+    "model_pos": 40,
+    "detector_pos": 14,
+    "agree": 0.84,
+    "kappa_model_detector": 0.045,
+    "f1_model": 0.412,
+    "f1_detector": 0.095,
+    "f1_union": 0.38,
+    "f1_hint_then_verify": 0.065,
+    "only_model_correct": 13,
+    "only_detector_correct": 1,
+    "both_wrong_positive": 2
+   },
+   "trappedPiece": {
+    "n_true": 4,
+    "model_pos": 3,
+    "detector_pos": 7,
+    "agree": 0.973,
+    "kappa_model_detector": 0.189,
+    "f1_model": 0.286,
+    "f1_detector": 0.545,
+    "f1_union": 0.462,
+    "f1_hint_then_verify": 0.4,
+    "only_model_correct": 0,
+    "only_detector_correct": 2,
+    "both_wrong_positive": 0
+   },
+   "backRankMate": {
+    "n_true": 1,
+    "model_pos": 1,
+    "detector_pos": 8,
+    "agree": 0.977,
+    "kappa_model_detector": 0.218,
+    "f1_model": 1.0,
+    "f1_detector": 0.222,
+    "f1_union": 0.222,
+    "f1_hint_then_verify": 1.0,
+    "only_model_correct": 0,
+    "only_detector_correct": 0,
+    "both_wrong_positive": 0
+   },
+   "mate": {
+    "n_true": 75,
+    "model_pos": 93,
+    "detector_pos": 75,
+    "agree": 0.913,
+    "kappa_model_detector": 0.786,
+    "f1_model": 0.845,
+    "f1_detector": 1.0,
+    "f1_union": 0.872,
+    "f1_hint_then_verify": 0.973,
+    "only_model_correct": 0,
+    "only_detector_correct": 4,
+    "both_wrong_positive": 0
+   },
+   "advancedPawn": {
+    "n_true": 2,
+    "model_pos": 11,
+    "detector_pos": 8,
+    "agree": 0.963,
+    "kappa_model_detector": 0.403,
+    "f1_model": 0.308,
+    "f1_detector": 0.4,
+    "f1_union": 0.235,
+    "f1_hint_then_verify": 0.667,
+    "only_model_correct": 0,
+    "only_detector_correct": 0,
+    "both_wrong_positive": 2
+   },
+   "intermezzo": {
+    "n_true": 4,
+    "model_pos": 7,
+    "detector_pos": 0,
+    "agree": 0.977,
+    "kappa_model_detector": 0.0,
+    "f1_model": 0.0,
+    "f1_detector": 0.0,
+    "f1_union": 0.0,
+    "f1_hint_then_verify": 0.0,
+    "only_model_correct": 0,
+    "only_detector_correct": 0,
+    "both_wrong_positive": 0
+   },
+   "clearance": {
+    "n_true": 3,
+    "model_pos": 1,
+    "detector_pos": 11,
+    "agree": 0.96,
+    "kappa_model_detector": -0.006,
+    "f1_model": 0.0,
+    "f1_detector": 0.0,
+    "f1_union": 0.0,
+    "f1_hint_then_verify": 0.0,
+    "only_model_correct": 0,
+    "only_detector_correct": 0,
+    "both_wrong_positive": 0
+   }
+  },
+  "validation_solution_line": {
+   "fork": {
+    "n_true": 261,
+    "model_pos": 278,
+    "detector_pos": 234,
+    "kappa_model_detector": 0.467,
+    "f1_model": 0.512,
+    "f1_detector": 0.816,
+    "f1_union": 0.695,
+    "f1_hint_then_verify": 0.597,
+    "precision_detector": 0.863,
+    "precision_hint_then_verify": 0.881,
+    "only_model_correct": 20,
+    "only_detector_correct": 84
+   },
+   "pin": {
+    "n_true": 133,
+    "model_pos": 190,
+    "detector_pos": 143,
+    "kappa_model_detector": 0.03,
+    "f1_model": 0.285,
+    "f1_detector": 0.225,
+    "f1_union": 0.302,
+    "f1_hint_then_verify": 0.121,
+    "precision_detector": 0.217,
+    "precision_hint_then_verify": 0.562,
+    "only_model_correct": 37,
+    "only_detector_correct": 22
+   },
+   "skewer": {
+    "n_true": 45,
+    "model_pos": 45,
+    "detector_pos": 70,
+    "kappa_model_detector": 0.315,
+    "f1_model": 0.378,
+    "f1_detector": 0.678,
+    "f1_union": 0.567,
+    "f1_hint_then_verify": 0.5,
+    "precision_detector": 0.557,
+    "precision_hint_then_verify": 0.842,
+    "only_model_correct": 1,
+    "only_detector_correct": 23
+   },
+   "discoveredAttack": {
+    "n_true": 106,
+    "model_pos": 144,
+    "detector_pos": 167,
+    "kappa_model_detector": 0.199,
+    "f1_model": 0.288,
+    "f1_detector": 0.601,
+    "f1_union": 0.466,
+    "f1_hint_then_verify": 0.414,
+    "precision_detector": 0.491,
+    "precision_hint_then_verify": 0.769,
+    "only_model_correct": 6,
+    "only_detector_correct": 52
+   },
+   "deflection": {
+    "n_true": 95,
+    "model_pos": 83,
+    "detector_pos": 75,
+    "kappa_model_detector": -0.008,
+    "f1_model": 0.27,
+    "f1_detector": 0.259,
+    "f1_union": 0.359,
+    "f1_hint_then_verify": 0.021,
+    "precision_detector": 0.293,
+    "precision_hint_then_verify": 0.5,
+    "only_model_correct": 23,
+    "only_detector_correct": 21
+   },
+   "attraction": {
+    "n_true": 35,
+    "model_pos": 32,
+    "detector_pos": 63,
+    "kappa_model_detector": 0.218,
+    "f1_model": 0.299,
+    "f1_detector": 0.694,
+    "f1_union": 0.571,
+    "f1_hint_then_verify": 0.435,
+    "precision_detector": 0.54,
+    "precision_hint_then_verify": 0.909,
+    "only_model_correct": 0,
+    "only_detector_correct": 24
+   },
+   "hangingPiece": {
+    "n_true": 95,
+    "model_pos": 128,
+    "detector_pos": 291,
+    "kappa_model_detector": 0.368,
+    "f1_model": 0.404,
+    "f1_detector": 0.487,
+    "f1_union": 0.44,
+    "f1_hint_then_verify": 0.495,
+    "precision_detector": 0.323,
+    "precision_hint_then_verify": 0.517,
+    "only_model_correct": 0,
+    "only_detector_correct": 49
+   },
+   "sacrifice": {
+    "n_true": 124,
+    "model_pos": 143,
+    "detector_pos": 131,
+    "kappa_model_detector": 0.164,
+    "f1_model": 0.315,
+    "f1_detector": 0.416,
+    "f1_union": 0.423,
+    "f1_hint_then_verify": 0.222,
+    "precision_detector": 0.405,
+    "precision_hint_then_verify": 0.586,
+    "only_model_correct": 25,
+    "only_detector_correct": 36
+   },
+   "quietMove": {
+    "n_true": 154,
+    "model_pos": 280,
+    "detector_pos": 86,
+    "kappa_model_detector": 0.173,
+    "f1_model": 0.401,
+    "f1_detector": 0.292,
+    "f1_union": 0.417,
+    "f1_hint_then_verify": 0.227,
+    "precision_detector": 0.407,
+    "precision_hint_then_verify": 0.55,
+    "only_model_correct": 65,
+    "only_detector_correct": 13
+   },
+   "defensiveMove": {
+    "n_true": 213,
+    "model_pos": 334,
+    "detector_pos": 0,
+    "kappa_model_detector": 0.0,
+    "f1_model": 0.38,
+    "f1_detector": 0.0,
+    "f1_union": 0.38,
+    "f1_hint_then_verify": 0.0,
+    "precision_detector": 0.0,
+    "precision_hint_then_verify": 0.0,
+    "only_model_correct": 104,
+    "only_detector_correct": 0
+   },
+   "trappedPiece": {
+    "n_true": 27,
+    "model_pos": 20,
+    "detector_pos": 56,
+    "kappa_model_detector": 0.174,
+    "f1_model": 0.298,
+    "f1_detector": 0.651,
+    "f1_union": 0.562,
+    "f1_hint_then_verify": 0.412,
+    "precision_detector": 0.482,
+    "precision_hint_then_verify": 1.0,
+    "only_model_correct": 0,
+    "only_detector_correct": 20
+   },
+   "backRankMate": {
+    "n_true": 37,
+    "model_pos": 24,
+    "detector_pos": 91,
+    "kappa_model_detector": 0.39,
+    "f1_model": 0.721,
+    "f1_detector": 0.578,
+    "f1_union": 0.574,
+    "f1_hint_then_verify": 0.733,
+    "precision_detector": 0.407,
+    "precision_hint_then_verify": 0.957,
+    "only_model_correct": 0,
+    "only_detector_correct": 15
+   },
+   "mate": {
+    "n_true": 633,
+    "model_pos": 728,
+    "detector_pos": 633,
+    "kappa_model_detector": 0.804,
+    "f1_model": 0.86,
+    "f1_detector": 1.0,
+    "f1_union": 0.899,
+    "f1_hint_then_verify": 0.961,
+    "precision_detector": 1.0,
+    "precision_hint_then_verify": 1.0,
+    "only_model_correct": 0,
+    "only_detector_correct": 48
+   },
+   "advancedPawn": {
+    "n_true": 64,
+    "model_pos": 81,
+    "detector_pos": 28,
+    "kappa_model_detector": 0.356,
+    "f1_model": 0.455,
+    "f1_detector": 0.609,
+    "f1_union": 0.536,
+    "f1_hint_then_verify": 0.476,
+    "precision_detector": 1.0,
+    "precision_hint_then_verify": 1.0,
+    "only_model_correct": 13,
+    "only_detector_correct": 8
+   },
+   "intermezzo": {
+    "n_true": 28,
+    "model_pos": 47,
+    "detector_pos": 0,
+    "kappa_model_detector": 0.0,
+    "f1_model": 0.187,
+    "f1_detector": 0.0,
+    "f1_union": 0.187,
+    "f1_hint_then_verify": 0.0,
+    "precision_detector": 0.0,
+    "precision_hint_then_verify": 0.0,
+    "only_model_correct": 7,
+    "only_detector_correct": 0
+   },
+   "clearance": {
+    "n_true": 23,
+    "model_pos": 26,
+    "detector_pos": 0,
+    "kappa_model_detector": 0.0,
+    "f1_model": 0.0,
+    "f1_detector": 0.0,
+    "f1_union": 0.0,
+    "f1_hint_then_verify": 0.0,
+    "precision_detector": 0.0,
+    "precision_hint_then_verify": 0.0,
+    "only_model_correct": 0,
+    "only_detector_correct": 0
+   }
+  }
+ }
+}
