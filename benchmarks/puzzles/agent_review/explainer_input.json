@@ -1,0 +1,1180 @@
+[
+ {
+  "key": "P01",
+  "fen": "r1b1k2r/2qp1p2/p1p1p1p1/6Qp/P1B1P1P1/2N4P/1PP3P1/R1B2RbK b kq - 0 15",
+  "side_to_move": "Black",
+  "engine_first_move": "Qh2#",
+  "engine_line": "15... Qh2#",
+  "eval_cp_for_side_to_move": 9999,
+  "objective": "mate",
+  "motifs_with_evidence": [
+   {
+    "concept": "mating-attack",
+    "ply": 0,
+    "squares": [
+     "h1"
+    ],
+    "detail": "forced mate in 1"
+   }
+  ],
+  "key_pieces": [
+   "queen c7"
+  ],
+  "target": "king h1",
+  "opponent_best_defences": []
+ },
+ {
+  "key": "P02",
+  "fen": "4r2k/1p4p1/p1p4p/3q4/8/P1Q5/5PR1/6K1 w - - 4 47",
+  "side_to_move": "White",
+  "engine_first_move": "Qxg7#",
+  "engine_line": "47. Qxg7#",
+  "eval_cp_for_side_to_move": 9999,
+  "objective": "mate",
+  "motifs_with_evidence": [
+   {
+    "concept": "mating-attack",
+    "ply": 0,
+    "squares": [
+     "h8"
+    ],
+    "detail": "forced mate in 1"
+   }
+  ],
+  "key_pieces": [
+   "queen c3"
+  ],
+  "target": "king h8",
+  "opponent_best_defences": []
+ },
+ {
+  "key": "P03",
+  "fen": "4r3/2pbr1bk/1p1p2pp/pP6/P1P1B3/4RP1P/3N1KP1/4R3 w - - 3 35",
+  "side_to_move": "White",
+  "engine_first_move": "Bxg6+",
+  "engine_line": "35. Bxg6+ Kxg6 36. Rxe7 Rd8 37. Ne4 Bd4+ 38. Kf1 Bg7 39. f4 d5 40. cxd5 Bf8",
+  "eval_cp_for_side_to_move": 405,
+  "objective": "win material",
+  "motifs_with_evidence": [
+   {
+    "concept": "sacrifice",
+    "ply": 0,
+    "squares": [],
+    "detail": "gives up 2 points of material first, and ends +4"
+   }
+  ],
+  "key_pieces": [
+   "bishop e4",
+   "rook e3",
+   "knight d2",
+   "king f2",
+   "pawn f3",
+   "pawn c4"
+  ],
+  "target": "rook e7",
+  "opponent_best_defences": [
+   {
+    "move": "Kxg6",
+    "eval_for_us": 403,
+    "line": "35... Kxg6 36. Rxe7 Rd8 37. Ne4 Bd4+ 38. Ke2"
+   },
+   {
+    "move": "Kg8",
+    "eval_for_us": 679,
+    "line": "35... Kg8 36. Rxe7 Rd8 37. Ne4 Kf8 38. Rf7+"
+   },
+   {
+    "move": "Kh8",
+    "eval_for_us": 695,
+    "line": "35... Kh8 36. Rxe7 Rd8 37. Ne4 Kg8 38. h4"
+   }
+  ]
+ },
+ {
+  "key": "P04",
+  "fen": "r1b2r2/p2k2b1/2pppq1p/Q7/8/5N2/PPPB1PPP/2KR3R b - - 3 19",
+  "side_to_move": "Black",
+  "engine_first_move": "Qxb2#",
+  "engine_line": "19... Qxb2#",
+  "eval_cp_for_side_to_move": 9999,
+  "objective": "mate",
+  "motifs_with_evidence": [
+   {
+    "concept": "mating-attack",
+    "ply": 0,
+    "squares": [
+     "c1"
+    ],
+    "detail": "forced mate in 1"
+   }
+  ],
+  "key_pieces": [
+   "queen f6"
+  ],
+  "target": "king c1",
+  "opponent_best_defences": []
+ },
+ {
+  "key": "P05",
+  "fen": "2r2rk1/R2R1pp1/4N2p/1QPp2q1/1P6/4n2P/5PP1/6K1 b - - 0 31",
+  "side_to_move": "Black",
+  "engine_first_move": "Qxg2#",
+  "engine_line": "31... Qxg2#",
+  "eval_cp_for_side_to_move": 9999,
+  "objective": "mate",
+  "motifs_with_evidence": [
+   {
+    "concept": "mating-attack",
+    "ply": 0,
+    "squares": [
+     "g1"
+    ],
+    "detail": "forced mate in 1"
+   }
+  ],
+  "key_pieces": [
+   "queen g5"
+  ],
+  "target": "king g1",
+  "opponent_best_defences": []
+ },
+ {
+  "key": "P06",
+  "fen": "6k1/5pp1/3q3p/prp5/1p2QP2/1P5P/P4P2/2R3K1 w - - 0 31",
+  "side_to_move": "White",
+  "engine_first_move": "Qe8+",
+  "engine_line": "31. Qe8+ Kh7 32. Qxb5 Qg6+ 33. Kh2 Qe4 34. Qxc5 Qxf4+ 35. Kg1 Qf6",
+  "eval_cp_for_side_to_move": 502,
+  "objective": "win material",
+  "motifs_with_evidence": [
+   {
+    "concept": "fork",
+    "ply": 0,
+    "squares": [
+     "e8",
+     "b5",
+     "g8"
+    ],
+    "detail": "the queen on e8 attacks the rook on b5 and the king on g8"
+   }
+  ],
+  "key_pieces": [
+   "queen e4",
+   "queen e8",
+   "king g1",
+   "queen b5",
+   "king h2"
+  ],
+  "target": "rook b5",
+  "opponent_best_defences": [
+   {
+    "move": "Kh7",
+    "eval_for_us": 503,
+    "line": "31... Kh7 32. Qxb5 Qg6+ 33. Kh2 Qe4 34. Qxc5"
+   },
+   {
+    "move": "Qf8",
+    "eval_for_us": 519,
+    "line": "31... Qf8 32. Qxb5 Qd6 33. Qxc5 Qxf4 34. Qe3"
+   }
+  ]
+ },
+ {
+  "key": "P07",
+  "fen": "5rk1/2p3pn/1ppQ3p/p7/4P3/P2P3P/1PP1N1P1/5R1K b - - 0 22",
+  "side_to_move": "Black",
+  "engine_first_move": "Rxf1+",
+  "engine_line": "22... Rxf1+ 23. Kh2 cxd6 24. Nd4 a4 25. Nf5 g6 26. Ne7+ Kg7 27. Nxc6 h5",
+  "eval_cp_for_side_to_move": 498,
+  "objective": "win material",
+  "motifs_with_evidence": [
+   {
+    "concept": "hanging-piece",
+    "ply": 0,
+    "squares": [
+     "f1"
+    ],
+    "detail": "the rook on f1 was undefended"
+   }
+  ],
+  "key_pieces": [
+   "rook f8",
+   "pawn c7",
+   "pawn a5",
+   "pawn g7",
+   "king g8",
+   "pawn h6"
+  ],
+  "target": "queen d6",
+  "opponent_best_defences": [
+   {
+    "move": "Kh2",
+    "eval_for_us": 497,
+    "line": "23. Kh2 cxd6 24. Nd4 Nf8 25. b3 b5"
+   },
+   {
+    "move": "Ng1",
+    "eval_for_us": 522,
+    "line": "23. Ng1 cxd6 24. Kh2 g6 25. Ne2 h5"
+   }
+  ]
+ },
+ {
+  "key": "P08",
+  "fen": "8/6p1/5p1k/5K2/4PP2/3R4/6r1/8 w - - 1 48",
+  "side_to_move": "White",
+  "engine_first_move": "Rh3#",
+  "engine_line": "48. Rh3#",
+  "eval_cp_for_side_to_move": 9999,
+  "objective": "mate",
+  "motifs_with_evidence": [
+   {
+    "concept": "mating-attack",
+    "ply": 0,
+    "squares": [
+     "h6"
+    ],
+    "detail": "forced mate in 1"
+   }
+  ],
+  "key_pieces": [
+   "rook d3"
+  ],
+  "target": "king h6",
+  "opponent_best_defences": []
+ },
+ {
+  "key": "P09",
+  "fen": "8/5p2/pK1k3r/1p3b2/r6P/6P1/P7/R3R3 w - - 7 31",
+  "side_to_move": "White",
+  "engine_first_move": "Rad1+",
+  "engine_line": "31. Rad1+ Bd3 32. Rxd3+ Rd4 33. Rxd4#",
+  "eval_cp_for_side_to_move": 9997,
+  "objective": "mate",
+  "motifs_with_evidence": [
+   {
+    "concept": "mating-attack",
+    "ply": 4,
+    "squares": [
+     "d6"
+    ],
+    "detail": "forced mate in 3"
+   }
+  ],
+  "key_pieces": [
+   "rook a1",
+   "rook d1",
+   "rook d3"
+  ],
+  "target": "king d6",
+  "opponent_best_defences": [
+   {
+    "move": "Bd3",
+    "eval_for_us": 9998,
+    "line": "31... Bd3 32. Rxd3+ Rd4 33. Rxd4#"
+   },
+   {
+    "move": "Rd4",
+    "eval_for_us": 9999,
+    "line": "31... Rd4 32. Rxd4#"
+   }
+  ]
+ },
+ {
+  "key": "P10",
+  "fen": "1k1r4/2p3Q1/1p2q3/1N2P2p/Pp6/3r3P/6PK/8 w - - 0 29",
+  "side_to_move": "White",
+  "engine_first_move": "Qxc7+",
+  "engine_line": "29. Qxc7+ Ka8 30. Qa7#",
+  "eval_cp_for_side_to_move": 9998,
+  "objective": "mate",
+  "motifs_with_evidence": [
+   {
+    "concept": "mating-attack",
+    "ply": 2,
+    "squares": [
+     "a8"
+    ],
+    "detail": "forced mate in 2"
+   }
+  ],
+  "key_pieces": [
+   "queen g7",
+   "queen c7"
+  ],
+  "target": "king a8",
+  "opponent_best_defences": [
+   {
+    "move": "Ka8",
+    "eval_for_us": 9999,
+    "line": "29... Ka8 30. Qa7#"
+   }
+  ]
+ },
+ {
+  "key": "P11",
+  "fen": "r1b2rk1/5pbp/p1q1p1p1/1p2P1B1/3p2n1/2N2N2/PPP3PP/R2Q1R1K w - - 0 16",
+  "side_to_move": "White",
+  "engine_first_move": "Nxd4",
+  "engine_line": "16. Nxd4 Qc7 17. Qxg4 Bxe5 18. Nf3 Bg7 19. Qh4 Bb7 20. Be7 Rfe8",
+  "eval_cp_for_side_to_move": 313,
+  "objective": "win material",
+  "motifs_with_evidence": [
+   {
+    "concept": "discovered-attack",
+    "ply": 0,
+    "squares": [
+     "f3",
+     "d1",
+     "g4"
+    ],
+    "detail": "discovered attack: moving off f3 unmasks the queen on d1 against the knight on g4"
+   },
+   {
+    "concept": "hanging-piece",
+    "ply": 0,
+    "squares": [
+     "d4"
+    ],
+    "detail": "the pawn on d4 was undefended"
+   }
+  ],
+  "key_pieces": [
+   "knight f3",
+   "queen d1",
+   "knight d4",
+   "queen g4",
+   "bishop g5"
+  ],
+  "target": "knight g4",
+  "opponent_best_defences": [
+   {
+    "move": "Qc7",
+    "eval_for_us": 335,
+    "line": "16... Qc7 17. Qxg4 Bxe5 18. Rad1 b4 19. Nce2"
+   },
+   {
+    "move": "Qc5",
+    "eval_for_us": 364,
+    "line": "16... Qc5 17. Qxg4"
+   },
+   {
+    "move": "Qb6",
+    "eval_for_us": 359,
+    "line": "16... Qb6 17. Qxg4 Bxe5 18. Nf3 Bg7 19. Be7"
+   }
+  ]
+ },
+ {
+  "key": "P12",
+  "fen": "8/5k2/2N3pp/5p2/6P1/3r3P/7K/8 w - - 0 49",
+  "side_to_move": "White",
+  "engine_first_move": "Ne5+",
+  "engine_line": "49. Ne5+ Kf6 50. Nxd3 fxg4 51. hxg4 Kg5 52. Kg3 h5 53. Ne5 hxg4 54. Nxg4 Kf5",
+  "eval_cp_for_side_to_move": 0,
+  "objective": "regain material to equalise",
+  "motifs_with_evidence": [
+   {
+    "concept": "fork",
+    "ply": 0,
+    "squares": [
+     "e5",
+     "d3",
+     "f7"
+    ],
+    "detail": "the knight on e5 attacks the rook on d3 and the king on f7"
+   }
+  ],
+  "key_pieces": [
+   "knight c6",
+   "knight e5",
+   "pawn h3",
+   "king h2",
+   "knight d3"
+  ],
+  "target": "rook d3",
+  "opponent_best_defences": [
+   {
+    "move": "Kf6",
+    "eval_for_us": 0,
+    "line": "49... Kf6 50. Nxd3 fxg4 51. hxg4 Kg5 52. Kh3"
+   },
+   {
+    "move": "Ke6",
+    "eval_for_us": 0,
+    "line": "49... Ke6 50. Nxd3 fxg4 51. hxg4 h5 52. Nf4+"
+   },
+   {
+    "move": "Ke7",
+    "eval_for_us": 0,
+    "line": "49... Ke7 50. Nxd3 fxg4 51. hxg4 Kf6 52. Kg3"
+   }
+  ]
+ },
+ {
+  "key": "P13",
+  "fen": "6R1/8/8/6P1/5k2/8/3r4/7K b - - 4 56",
+  "side_to_move": "Black",
+  "engine_first_move": "Kg3",
+  "engine_line": "56... Kg3 57. Rd8 Rxd8 58. g6 Rd1#",
+  "eval_cp_for_side_to_move": 9997,
+  "objective": "mate",
+  "motifs_with_evidence": [
+   {
+    "concept": "mating-attack",
+    "ply": 4,
+    "squares": [
+     "h1"
+    ],
+    "detail": "forced mate in 3"
+   },
+   {
+    "concept": "quiet-move",
+    "ply": 0,
+    "squares": [
+     "g3"
+    ],
+    "detail": "Kg3 is neither a check nor a capture, but it creates a threat that cannot be met"
+   }
+  ],
+  "key_pieces": [
+   "king f4",
+   "rook d2",
+   "rook d8"
+  ],
+  "target": "king h1",
+  "opponent_best_defences": [
+   {
+    "move": "Rd8",
+    "eval_for_us": 9998,
+    "line": "57. Rd8 Rxd8 58. Kg1 Rd1#"
+   },
+   {
+    "move": "Rf8",
+    "eval_for_us": 9998,
+    "line": "57. Rf8 Rd1+ 58. Rf1 Rxf1#"
+   },
+   {
+    "move": "Re8",
+    "eval_for_us": 9998,
+    "line": "57. Re8 Rd1+ 58. Re1 Rxe1#"
+   }
+  ]
+ },
+ {
+  "key": "P14",
+  "fen": "1k6/3n1p2/bp1P2p1/p3q1Pp/P1rRNP1P/8/P1B2Q2/1K6 b - - 0 36",
+  "side_to_move": "Black",
+  "engine_first_move": "Qxd4",
+  "engine_line": "36... Qxd4 37. Qxd4 Rxd4 38. Kb2 Bb7 39. Nc3 Rxd6 40. Nb5 Rd2 41. Kc3",
+  "eval_cp_for_side_to_move": 535,
+  "objective": "win material",
+  "motifs_with_evidence": [
+   {
+    "concept": "overloading",
+    "ply": 0,
+    "squares": [
+     "f2",
+     "d4",
+     "f4"
+    ],
+    "detail": "the queen on f2 alone guards d4 and f4"
+   }
+  ],
+  "key_pieces": [
+   "queen e5",
+   "rook c4",
+   "bishop a6",
+   "rook d4",
+   "rook d6"
+  ],
+  "target": "queen d4",
+  "opponent_best_defences": [
+   {
+    "move": "Qxd4",
+    "eval_for_us": 517,
+    "line": "37. Qxd4 Rxd4 38. Kb2 Bb7 39. Nc3 Rxd6"
+   },
+   {
+    "move": "a3",
+    "eval_for_us": 547,
+    "line": "37. a3 Qxf2 38. Nxf2 Rxf4 39. Ne4 Kc8"
+   },
+   {
+    "move": "Qd2",
+    "eval_for_us": 701,
+    "line": "37. Qd2 Rb4+ 38. Qxb4 Qxb4+ 39. Kc1 Qa3+"
+   }
+  ]
+ },
+ {
+  "key": "P15",
+  "fen": "2b1k2r/pr2Rpb1/2p3pp/2qp2B1/3N3Q/2Pp1N2/PP3PPP/R5K1 b k - 0 17",
+  "side_to_move": "Black",
+  "engine_first_move": "Rxe7",
+  "engine_line": "17... Rxe7 18. Bxe7 Qxe7 19. Nxc6 Qxh4 20. Nxh4",
+  "eval_cp_for_side_to_move": 13,
+  "objective": "regain material to equalise",
+  "motifs_with_evidence": [],
+  "key_pieces": [
+   "rook b7",
+   "queen c5",
+   "queen e7"
+  ],
+  "target": "queen h4",
+  "opponent_best_defences": [
+   {
+    "move": "Bxe7",
+    "eval_for_us": 19,
+    "line": "18. Bxe7 Qxe7 19. Nxc6 Qxh4 20. Nxh4 O-O"
+   },
+   {
+    "move": "Nb3",
+    "eval_for_us": 249,
+    "line": "18. Nb3 hxg5"
+   },
+   {
+    "move": "Bf4",
+    "eval_for_us": 263,
+    "line": "18. Bf4 Re4 19. Nd2 Rxd4 20. cxd4 Qxd4"
+   }
+  ]
+ },
+ {
+  "key": "P16",
+  "fen": "2kr3r/2p5/1p6/1Q1q1p2/R2P1P1p/3n2pP/4NnP1/2B2RK1 w - - 7 32",
+  "side_to_move": "White",
+  "engine_first_move": "Qxd5",
+  "engine_line": "32. Qxd5 Rxd5 33. Ra8+ Kb7 34. Rxh8",
+  "eval_cp_for_side_to_move": 352,
+  "objective": "win material",
+  "motifs_with_evidence": [
+   {
+    "concept": "skewer",
+    "ply": 2,
+    "squares": [
+     "a8",
+     "c8",
+     "h8"
+    ],
+    "detail": "the king on c8 must move and the rook on h8 behind it falls"
+   },
+   {
+    "concept": "removing-the-defender",
+    "ply": 0,
+    "squares": [
+     "d5",
+     "a8"
+    ],
+    "detail": "capturing on d5 removes the only guard of a8"
+   }
+  ],
+  "key_pieces": [
+   "queen b5",
+   "rook a4",
+   "rook a8"
+  ],
+  "target": "queen d5",
+  "opponent_best_defences": [
+   {
+    "move": "Rxd5",
+    "eval_for_us": 338,
+    "line": "32... Rxd5 33. Ra8+"
+   },
+   {
+    "move": "Nxh3+",
+    "eval_for_us": 479,
+    "line": "32... Nxh3+ 33. gxh3 Rxd5 34. Ra8+ Kb7 35. Rxh8"
+   },
+   {
+    "move": "Rd6",
+    "eval_for_us": 890,
+    "line": "32... Rd6 33. Ra8+ Kd7 34. Qxf5+ Kc6 35. Rxh8"
+   }
+  ]
+ },
+ {
+  "key": "P17",
+  "fen": "r3k1r1/p1b2p1p/2P1p3/6Nq/6nP/P2QP1P1/1B1N2K1/R3R3 b q - 0 26",
+  "side_to_move": "Black",
+  "engine_first_move": "Rd8",
+  "engine_line": "26... Rd8 27. Qe2 Rxg5 28. Ne4 Rg6 29. Rac1 Bxg3 30. Nxg3 Qxh4 31. Rc2",
+  "eval_cp_for_side_to_move": 96,
+  "objective": "regain material to equalise",
+  "motifs_with_evidence": [
+   {
+    "concept": "defensive-resources",
+    "ply": 0,
+    "squares": [],
+    "detail": "the only move that keeps the balance; the others lose"
+   }
+  ],
+  "key_pieces": [
+   "rook a8",
+   "rook g8",
+   "rook g5",
+   "bishop c7",
+   "queen h5"
+  ],
+  "target": "knight g5",
+  "opponent_best_defences": [
+   {
+    "move": "Qe2",
+    "eval_for_us": 30,
+    "line": "27. Qe2 Rxg5 28. Ne4 Rg6 29. Rac1 Qf5"
+   },
+   {
+    "move": "Qc2",
+    "eval_for_us": 68,
+    "line": "27. Qc2 Rxg5 28. Nf3 Rc5 29. Qe4 Rf5"
+   },
+   {
+    "move": "Qc3",
+    "eval_for_us": 133,
+    "line": "27. Qc3 Rxg5"
+   }
+  ]
+ },
+ {
+  "key": "P18",
+  "fen": "6k1/1r3p2/4ppp1/nprp4/8/2q4P/Q2NRPP1/1R4K1 w - - 0 27",
+  "side_to_move": "White",
+  "engine_first_move": "Re3",
+  "engine_line": "27. Re3 b4 28. Rxc3 bxc3 29. Rxb7 c2 30. Rb8+ Kg7 31. Qa4 c1=Q+ 32. Nf1",
+  "eval_cp_for_side_to_move": -134,
+  "objective": "regain material to equalise",
+  "motifs_with_evidence": [
+   {
+    "concept": "removing-the-defender",
+    "ply": 4,
+    "squares": [
+     "b7",
+     "b8"
+    ],
+    "detail": "capturing on b7 removes the only guard of b8"
+   },
+   {
+    "concept": "defensive-resources",
+    "ply": 0,
+    "squares": [],
+    "detail": "the only move that keeps the balance; the others lose"
+   }
+  ],
+  "key_pieces": [
+   "rook e2",
+   "rook e3",
+   "rook b1",
+   "rook b7",
+   "queen a2",
+   "knight d2"
+  ],
+  "target": "queen c3",
+  "opponent_best_defences": [
+   {
+    "move": "Qc2",
+    "eval_for_us": 60,
+    "line": "27... Qc2 28. Qxa5 Kg7 29. Reb3 b4 30. Qa6"
+   },
+   {
+    "move": "Qd4",
+    "eval_for_us": 107,
+    "line": "27... Qd4 28. Qxa5 Rcc7 29. Nf3 Qa4 30. Qe1"
+   },
+   {
+    "move": "b4",
+    "eval_for_us": 169,
+    "line": "27... b4 28. Rxc3 bxc3 29. Rxb7 Nxb7 30. Nb3"
+   }
+  ]
+ },
+ {
+  "key": "P19",
+  "fen": "1k6/ppp2BB1/2qp1P2/4p3/4P1p1/3PQnP1/PP6/7K b - - 0 38",
+  "side_to_move": "Black",
+  "engine_first_move": "Qc2",
+  "engine_line": "38... Qc2",
+  "eval_cp_for_side_to_move": 578,
+  "objective": "gain a decisive advantage",
+  "motifs_with_evidence": [],
+  "key_pieces": [
+   "queen c6"
+  ],
+  "target": null,
+  "opponent_best_defences": [
+   {
+    "move": "Qg1",
+    "eval_for_us": 631,
+    "line": "39. Qg1 Nxg1 40. Kxg1 Qd1+ 41. Kh2 Qe2+"
+   },
+   {
+    "move": "Qh6",
+    "eval_for_us": 9998,
+    "line": "39. Qh6 Qd1+ 40. Kg2 Qg1#"
+   },
+   {
+    "move": "Qf2",
+    "eval_for_us": 9998,
+    "line": "39. Qf2 Qxf2 40. Be6 Qh2#"
+   }
+  ]
+ },
+ {
+  "key": "P20",
+  "fen": "4k3/8/5PKp/p7/8/6PP/8/8 b - - 3 49",
+  "side_to_move": "Black",
+  "engine_first_move": "Kf8",
+  "engine_line": "49... Kf8 50. h4 a4 51. Kxh6 a3 52. Kg5 a2 53. Kf4 Kf7 54. Kf3 Kxf6 55. h5",
+  "eval_cp_for_side_to_move": 498,
+  "objective": "gain a decisive advantage",
+  "motifs_with_evidence": [],
+  "key_pieces": [
+   "king e8",
+   "pawn a5",
+   "pawn a4",
+   "pawn a3",
+   "king f8",
+   "king f7"
+  ],
+  "target": "pawn f6",
+  "opponent_best_defences": [
+   {
+    "move": "Kxh6",
+    "eval_for_us": 488,
+    "line": "50. Kxh6 a4 51. h4 a3 52. h5 a2"
+   },
+   {
+    "move": "h4",
+    "eval_for_us": 494,
+    "line": "50. h4 a4 51. Kxh6 a3 52. h5 a2"
+   },
+   {
+    "move": "f7",
+    "eval_for_us": 524,
+    "line": "50. f7 a4 51. Kxh6 Kxf7 52. Kg5 a3"
+   }
+  ]
+ },
+ {
+  "key": "P21",
+  "fen": "8/5r2/2R2B1P/8/8/5P2/pk2K1P1/8 b - - 1 54",
+  "side_to_move": "Black",
+  "engine_first_move": "Rxf6",
+  "engine_line": "54... Rxf6 55. h7 Rf8 56. Rb6+ Kc3 57. Ra6 Kb2 58. Kd3 Rh8 59. g4 Rxh7 60. Ke4",
+  "eval_cp_for_side_to_move": -11,
+  "objective": "regain material to equalise",
+  "motifs_with_evidence": [],
+  "key_pieces": [
+   "rook f7",
+   "rook f6",
+   "king b2",
+   "king c3",
+   "rook f8",
+   "rook h8"
+  ],
+  "target": "bishop f6",
+  "opponent_best_defences": [
+   {
+    "move": "h7",
+    "eval_for_us": 0,
+    "line": "55. h7 Rf8 56. Rb6+ Kc2 57. Ra6 Kb2"
+   },
+   {
+    "move": "Rxf6",
+    "eval_for_us": 13,
+    "line": "55. Rxf6 a1=Q 56. h7 Qh1 57. Rf7 Qxg2+"
+   },
+   {
+    "move": "Rc4",
+    "eval_for_us": 527,
+    "line": "55. Rc4 a1=Q"
+   }
+  ]
+ },
+ {
+  "key": "P22",
+  "fen": "q2r2k1/4bpp1/1p5B/4PP2/3pb2N/7P/1P3QP1/5RK1 b - - 0 23",
+  "side_to_move": "Black",
+  "engine_first_move": "gxh6",
+  "engine_line": "23... gxh6 24. Qg3+ Bg5",
+  "eval_cp_for_side_to_move": 289,
+  "objective": "win material",
+  "motifs_with_evidence": [
+   {
+    "concept": "hanging-piece",
+    "ply": 0,
+    "squares": [
+     "h6"
+    ],
+    "detail": "the bishop on h6 was undefended"
+   }
+  ],
+  "key_pieces": [
+   "pawn g7",
+   "bishop e7"
+  ],
+  "target": "bishop h6",
+  "opponent_best_defences": [
+   {
+    "move": "e6",
+    "eval_for_us": 285,
+    "line": "24. e6 d3 25. Qf4 Kh7 26. exf7 Qc6"
+   },
+   {
+    "move": "Qg3+",
+    "eval_for_us": 287,
+    "line": "24. Qg3+ Bg5 25. e6 Kh7 26. Ng6 Qb7"
+   },
+   {
+    "move": "f6",
+    "eval_for_us": 316,
+    "line": "24. f6 Bf8 25. e6 fxe6 26. Qg3+ Kh8"
+   }
+  ]
+ },
+ {
+  "key": "P23",
+  "fen": "2b2rk1/5ppp/p6Q/3pp3/1qP3R1/3B2P1/P6P/4K3 w - - 4 29",
+  "side_to_move": "White",
+  "engine_first_move": "Kf1",
+  "engine_line": "29. Kf1 g6 30. Rh4 Re8 31. Qxh7+ Kf8 32. Qh8+ Ke7 33. Qxe5+ Kd8 34. Qxd5+ Bd7",
+  "eval_cp_for_side_to_move": 30,
+  "objective": "regain material to equalise",
+  "motifs_with_evidence": [
+   {
+    "concept": "quiet-move",
+    "ply": 0,
+    "squares": [
+     "f1"
+    ],
+    "detail": "Kf1 is neither a check nor a capture, but it creates a threat that cannot be met"
+   },
+   {
+    "concept": "defensive-resources",
+    "ply": 0,
+    "squares": [],
+    "detail": "the only move that keeps the balance; the others lose"
+   }
+  ],
+  "key_pieces": [
+   "king e1",
+   "rook g4",
+   "queen h6",
+   "queen h7",
+   "queen h8",
+   "queen e5"
+  ],
+  "target": "pawn h7",
+  "opponent_best_defences": [
+   {
+    "move": "g6",
+    "eval_for_us": 45,
+    "line": "29... g6 30. Rh4 Re8 31. Qxh7+ Kf8 32. Qh8+"
+   },
+   {
+    "move": "Qb1+",
+    "eval_for_us": 876,
+    "line": "29... Qb1+ 30. Bxb1 g6 31. Rh4 Re8 32. Bxg6"
+   },
+   {
+    "move": "Qe1+",
+    "eval_for_us": 9980,
+    "line": "29... Qe1+ 30. Kxe1 g6 31. Rh4 Re8 32. Bxg6"
+   }
+  ]
+ },
+ {
+  "key": "P24",
+  "fen": "8/4k1pK/R6P/8/8/8/8/7r w - - 1 70",
+  "side_to_move": "White",
+  "engine_first_move": "Kxg7",
+  "engine_line": "70. Kxg7 Rf1 71. h7 Rf7+ 72. Kg6 Rf1 73. Ra5 Rf6+ 74. Kg5 Rf8",
+  "eval_cp_for_side_to_move": 472,
+  "objective": "win material",
+  "motifs_with_evidence": [
+   {
+    "concept": "hanging-piece",
+    "ply": 0,
+    "squares": [
+     "g7"
+    ],
+    "detail": "the pawn on g7 was undefended"
+   }
+  ],
+  "key_pieces": [
+   "king h7",
+   "pawn h6",
+   "king g7",
+   "rook a6",
+   "king g6"
+  ],
+  "target": "pawn g7",
+  "opponent_best_defences": [
+   {
+    "move": "Rg1+",
+    "eval_for_us": 512,
+    "line": "70... Rg1+ 71. Rg6 Rf1 72. h7 Rf7+ 73. Kh6"
+   },
+   {
+    "move": "Rh3",
+    "eval_for_us": 532,
+    "line": "70... Rh3 71. h7 Rg3+ 72. Rg6 Rxg6+ 73. Kxg6"
+   },
+   {
+    "move": "Rf1",
+    "eval_for_us": 554,
+    "line": "70... Rf1 71. h7"
+   }
+  ]
+ },
+ {
+  "key": "P25",
+  "fen": "7Q/p1pnk1pp/3pp3/6q1/1P2P3/2Nn4/P4PPP/R4K1R b - - 2 16",
+  "side_to_move": "Black",
+  "engine_first_move": "Qf6",
+  "engine_line": "16... Qf6 17. Ke2 Qxf2+ 18. Kd1 Qxg2 19. Rb1 Qxh1+ 20. Kc2 Qg2+ 21. Kb3",
+  "eval_cp_for_side_to_move": 165,
+  "objective": "regain material to equalise",
+  "motifs_with_evidence": [
+   {
+    "concept": "pin",
+    "ply": 0,
+    "squares": [
+     "f6",
+     "f2",
+     "f1"
+    ],
+    "detail": "queen on f6 pins the pawn on f2 to the king on f1"
+   },
+   {
+    "concept": "trapped-piece",
+    "ply": 4,
+    "squares": [
+     "h1"
+    ],
+    "detail": "the rook on h1 has no safe square"
+   }
+  ],
+  "key_pieces": [
+   "queen g5",
+   "queen f6",
+   "queen f2",
+   "queen g2",
+   "queen h1"
+  ],
+  "target": "rook h1",
+  "opponent_best_defences": [
+   {
+    "move": "Ke2",
+    "eval_for_us": 183,
+    "line": "17. Ke2 Qxf2+ 18. Kd1 Qxg2 19. Rb1 Qxh1+"
+   },
+   {
+    "move": "Nd1",
+    "eval_for_us": 269,
+    "line": "17. Nd1 Qxa1 18. Ke2 Nf4+ 19. Kd2 Qd4+"
+   },
+   {
+    "move": "f4",
+    "eval_for_us": 322,
+    "line": "17. f4 Qd4 18. Nd1 Qxa1 19. Ke2 Nxf4+"
+   }
+  ]
+ },
+ {
+  "key": "P26",
+  "fen": "r6k/pp2pR1p/3pN1p1/3Qb3/3nN1P1/4q2P/PP4K1/8 w - - 4 24",
+  "side_to_move": "White",
+  "engine_first_move": "N6g5",
+  "engine_line": "24. N6g5 Bg7 25. Rxg7 Qe2+ 26. Nf2 Kxg7 27. Qf7+ Kh6 28. h4 Rh8",
+  "eval_cp_for_side_to_move": 26,
+  "objective": "hold the balance",
+  "motifs_with_evidence": [],
+  "key_pieces": [
+   "knight e6",
+   "rook f7",
+   "knight e4",
+   "queen d5",
+   "pawn h3"
+  ],
+  "target": "bishop g7",
+  "opponent_best_defences": [
+   {
+    "move": "Bg7",
+    "eval_for_us": 36,
+    "line": "24... Bg7 25. Rxg7 Qe2+ 26. Nf2 Kxg7 27. Qf7+"
+   },
+   {
+    "move": "Qe2+",
+    "eval_for_us": 421,
+    "line": "24... Qe2+ 25. Rf2"
+   },
+   {
+    "move": "Qxe4+",
+    "eval_for_us": 621,
+    "line": "24... Qxe4+ 25. Qxe4 Kg8 26. Qxb7 Rf8 27. Rxf8+"
+   }
+  ]
+ },
+ {
+  "key": "P27",
+  "fen": "r6r/pq2k1p1/2n1bP2/1Np4p/BpPp2nQ/3P1N2/PP5P/R3R1K1 b - - 0 24",
+  "side_to_move": "Black",
+  "engine_first_move": "gxf6",
+  "engine_line": "24... gxf6 25. Rxe6+ Kxe6 26. Re1+ Nce5 27. Qh3 Ke7 28. Re4 Rag8 29. Nfxd4 Qd7",
+  "eval_cp_for_side_to_move": 278,
+  "objective": "win material",
+  "motifs_with_evidence": [
+   {
+    "concept": "discovered-attack",
+    "ply": 4,
+    "squares": [
+     "c6",
+     "b7",
+     "f3"
+    ],
+    "detail": "discovered attack: moving off c6 unmasks the queen on b7 against the knight on f3"
+   }
+  ],
+  "key_pieces": [
+   "pawn g7",
+   "king e7",
+   "knight c6",
+   "king e6",
+   "rook a8",
+   "queen b7"
+  ],
+  "target": "rook e6",
+  "opponent_best_defences": [
+   {
+    "move": "Rxe6+",
+    "eval_for_us": 270,
+    "line": "25. Rxe6+ Kxe6 26. Nd2 Nce5 27. Rf1 Rag8"
+   },
+   {
+    "move": "Re4",
+    "eval_for_us": 292,
+    "line": "25. Re4 Nce5"
+   },
+   {
+    "move": "Qg3",
+    "eval_for_us": 281,
+    "line": "25. Qg3 Nce5 26. Nxe5 fxe5 27. Rxe5 Nxe5"
+   }
+  ]
+ },
+ {
+  "key": "P28",
+  "fen": "8/8/p2k2pp/1p3p2/3K1P2/2P4P/P5P1/8 w - - 0 41",
+  "side_to_move": "White",
+  "engine_first_move": "c4",
+  "engine_line": "41. c4 Kc6 42. cxb5+ axb5 43. h4 h5 44. Ke5 Kc5 45. Kf6 Kb4 46. Kxg6 Ka3 47. Kxh5 Kxa2",
+  "eval_cp_for_side_to_move": 302,
+  "objective": "win material",
+  "motifs_with_evidence": [],
+  "key_pieces": [
+   "pawn c3",
+   "pawn c4",
+   "pawn h3",
+   "king d4",
+   "king e5",
+   "king f6",
+   "king g6"
+  ],
+  "target": "pawn b5",
+  "opponent_best_defences": [
+   {
+    "move": "Kc6",
+    "eval_for_us": 299,
+    "line": "41... Kc6 42. cxb5+ axb5 43. h4 h5 44. Ke5"
+   },
+   {
+    "move": "h5",
+    "eval_for_us": 310,
+    "line": "41... h5 42. cxb5 axb5 43. h4 Kc6 44. Ke5"
+   },
+   {
+    "move": "bxc4",
+    "eval_for_us": 377,
+    "line": "41... bxc4 42. Kxc4 Ke6 43. h4 Kf7 44. g3"
+   }
+  ]
+ },
+ {
+  "key": "P29",
+  "fen": "8/2R3pk/1p1p1p1p/3P1P2/2P2PPK/p7/P3r2P/8 b - - 2 35",
+  "side_to_move": "Black",
+  "engine_first_move": "Rxh2+",
+  "engine_line": "35... Rxh2+ 36. Kg3 Rxa2 37. Ra7 Ra1 38. Kg2 a2 39. g5 Kg8 40. g6",
+  "eval_cp_for_side_to_move": 247,
+  "objective": "win material",
+  "motifs_with_evidence": [
+   {
+    "concept": "hanging-piece",
+    "ply": 0,
+    "squares": [
+     "h2"
+    ],
+    "detail": "the pawn on h2 was undefended"
+   }
+  ],
+  "key_pieces": [
+   "rook e2",
+   "rook h2",
+   "rook a2",
+   "pawn a3",
+   "king h7"
+  ],
+  "target": "pawn h2",
+  "opponent_best_defences": [
+   {
+    "move": "Kg3",
+    "eval_for_us": 60,
+    "line": "36. Kg3 Rxa2 37. g5 hxg5 38. fxg5 Ra1"
+   }
+  ]
+ },
+ {
+  "key": "P30",
+  "fen": "8/7p/2PQ1b1k/4p1r1/6P1/5K2/2r5/8 w - - 3 46",
+  "side_to_move": "White",
+  "engine_first_move": "Qxf6+",
+  "engine_line": "46. Qxf6+ Rg6 47. Qf8+ Kg5 48. Qf5+ Kh6 49. Qxc2 Rf6+ 50. Ke2 Kg7",
+  "eval_cp_for_side_to_move": 631,
+  "objective": "win material",
+  "motifs_with_evidence": [
+   {
+    "concept": "fork",
+    "ply": 4,
+    "squares": [
+     "f5",
+     "c2",
+     "g5"
+    ],
+    "detail": "the queen on f5 attacks the rook on c2 and the king on g5"
+   },
+   {
+    "concept": "hanging-piece",
+    "ply": 0,
+    "squares": [
+     "f6"
+    ],
+    "detail": "the bishop on f6 was undefended"
+   }
+  ],
+  "key_pieces": [
+   "queen d6",
+   "queen f6",
+   "queen f8",
+   "queen f5",
+   "king f3"
+  ],
+  "target": "rook c2",
+  "opponent_best_defences": [
+   {
+    "move": "Rg6",
+    "eval_for_us": 610,
+    "line": "46... Rg6 47. Qf8+ Rg7 48. g5+ Kh5 49. Qxg7"
+   }
+  ]
+ }
+]

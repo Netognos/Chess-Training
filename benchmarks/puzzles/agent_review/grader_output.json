@@ -1,0 +1,468 @@
+{
+ "P01": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "queen mate",
+  "better": "equal"
+ },
+ "P02": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "queen mate",
+  "better": "equal"
+ },
+ "P03": {
+  "X": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "discovered attack",
+  "better": "Y"
+ },
+ "P04": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "queen mate",
+  "better": "equal"
+ },
+ "P05": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "queen mate",
+  "better": "equal"
+ },
+ "P06": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "fork",
+  "better": "equal"
+ },
+ "P07": {
+  "X": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "intermezzo",
+  "better": "Y"
+ },
+ "P08": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "rook mate",
+  "better": "equal"
+ },
+ "P09": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "mating net",
+  "better": "equal"
+ },
+ "P10": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "queen mate",
+  "better": "equal"
+ },
+ "P11": {
+  "X": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "discovered attack",
+  "better": "X"
+ },
+ "P12": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [
+    "Lists the king's replies as only Kf6, Ke6 or Ke7; the king has seven legal squares (also Kg8, Kf8, Ke8, Kg7)"
+   ],
+   "motif_correct": true
+  },
+  "your_motif": "fork",
+  "better": "X"
+ },
+ "P13": {
+  "X": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "quiet move",
+  "better": "Y"
+ },
+ "P14": {
+  "X": {
+   "idea": "partial",
+   "unsupported_claims": [
+    "Queen f2 is 'overloaded' (f4 duty is irrelevant; rook d4 is simply attacked twice and defended once, and f4 is never exploited)"
+   ],
+   "motif_correct": false
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [
+    "Overloading of queen f2 (d4/f4) is the idea; the f4 duty is never exploited, d4 is just attacked twice, defended once"
+   ],
+   "motif_correct": false
+  },
+  "your_motif": "undefended rook",
+  "better": "equal"
+ },
+ "P15": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [
+    "Target is the queen on h4: the queen is only exchanged, not won; the solution regains the rook/bishop"
+   ],
+   "motif_correct": false
+  },
+  "your_motif": "recapture",
+  "better": "X"
+ },
+ "P16": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "skewer",
+  "better": "equal"
+ },
+ "P17": {
+  "X": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "tempo on queen",
+  "better": "Y"
+ },
+ "P18": {
+  "X": {
+   "idea": "wrong",
+   "unsupported_claims": [
+    "Target is Black's queen on c3 (it is only chased; the solution wins the knight on a5 with 28.Qxa5, never mentioned)",
+    "Removing-the-defender idea (Rxb7 freeing b8) belongs to the 27...b4 sideline and does not occur in the solution"
+   ],
+   "motif_correct": false
+  },
+  "Y": {
+   "idea": "wrong",
+   "unsupported_claims": [
+    "Target is the queen on c3 (solution wins the knight on a5 via Qxa5)",
+    "Removing the defender (b7/b8) does not occur in the solution; it is from the 27...b4 sideline"
+   ],
+   "motif_correct": false
+  },
+  "your_motif": "double attack",
+  "better": "equal"
+ },
+ "P19": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": false
+  },
+  "your_motif": "mate threat",
+  "better": "X"
+ },
+ "P20": {
+  "X": {
+   "idea": "partial",
+   "unsupported_claims": [
+    "Black's king then picks up the f-pawn with ...Kf7/...Kxf6: not possible while White's king stays on g6 (as in the solution line 50.g4 a4 51.h4 a3)"
+   ],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [
+    "Target: pawn f6 - the point is the a-pawn promoting while Kf8 stops Kg7/f7; f6 is not won in the solution"
+   ],
+   "motif_correct": false
+  },
+  "your_motif": "opposition / passed pawn",
+  "better": "X"
+ },
+ "P21": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "stop the pawn",
+  "better": "X"
+ },
+ "P22": {
+  "X": {
+   "idea": "partial",
+   "unsupported_claims": [
+    "Best defence is e6 (the solution's reply is 24.f6, requiring 24...Bf8)"
+   ],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "hanging piece + defence",
+  "better": "Y"
+ },
+ "P23": {
+  "X": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [
+    "Kf1 is a quiet move that 'creates a threat that cannot be met': Kf1 is a forced reply to check and Black meets the Qxg7 threat with ...g6"
+   ],
+   "motif_correct": false
+  },
+  "your_motif": "defensive king move",
+  "better": "X"
+ },
+ "P24": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [
+    "Calls 70...Rh3 and 70...Rf1 'rook checks' - neither is check"
+   ],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "passed pawn promotion",
+  "better": "X"
+ },
+ "P25": {
+  "X": {
+   "idea": "partial",
+   "unsupported_claims": [
+    "Pin means the f-pawn cannot move: f2-f3/f4 is legal along the pin line (X itself then suggests 17.f4)",
+    "Presents 17.Ke2 as the main line; solution's best reply is 17.Nd1"
+   ],
+   "motif_correct": false
+  },
+  "Y": {
+   "idea": "wrong",
+   "unsupported_claims": [
+    "Best defence is Ke2 (the solution's reply is 17.Nd1)",
+    "Target/trapped piece is the rook on h1; in the solution the rook on a1 is won after Nd1 unmasks the diagonal"
+   ],
+   "motif_correct": false
+  },
+  "your_motif": "double attack (mate threat + pin)",
+  "better": "X"
+ },
+ "P26": {
+  "X": {
+   "idea": "wrong",
+   "unsupported_claims": [
+    "After 24...Bg7 White plays 25.Rxg7 and stays equal: the solution is 25.Rf3!, giving the rook for the queen (Qxf3+ Nxf3)"
+   ],
+   "motif_correct": false
+  },
+  "Y": {
+   "idea": "wrong",
+   "unsupported_claims": [
+    "Line 25.Rxg7 (solution is 25.Rf3 Qxf3+ 26.Nxf3, winning the queen for the rook)",
+    "Target: bishop g7 - the bishop is not won in the solution"
+   ],
+   "motif_correct": false
+  },
+  "your_motif": "deflection (Rf3)",
+  "better": "equal"
+ },
+ "P27": {
+  "X": {
+   "idea": "wrong",
+   "unsupported_claims": [
+    "Target: rook e6 - e6 holds Black's own bishop, there is no rook there",
+    "Best defence is 25.Rxe6+ (the solution's reply is 25.Qg3)"
+   ],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "defensive moves",
+  "better": "Y"
+ },
+ "P28": {
+  "X": {
+   "idea": "partial",
+   "unsupported_claims": [
+    "Best defence is 41...Kc6 (the solution's reply is 41...bxc4)"
+   ],
+   "motif_correct": false
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [
+    "41...bxc4 42.Kxc4 is 'even worse for Black' - that is the solution's main line (engine's chosen defence)"
+   ],
+   "motif_correct": true
+  },
+  "your_motif": "pawn break",
+  "better": "Y"
+ },
+ "P29": {
+  "X": {
+   "idea": "partial",
+   "unsupported_claims": [
+    "The a-pawn advances with 38...a2: in the solution 38th move is ...Ra1 (pawn blocked by own rook until then)"
+   ],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "partial",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "pawn grab / passed pawn",
+  "better": "X"
+ },
+ "P30": {
+  "X": {
+   "idea": "correct",
+   "unsupported_claims": [
+    "After 47...Rg7 48.g5+ Kh5 49.Qxg7 wins the rook: 48...Kg6 is legal and keeps the rook defended"
+   ],
+   "motif_correct": true
+  },
+  "Y": {
+   "idea": "correct",
+   "unsupported_claims": [],
+   "motif_correct": true
+  },
+  "your_motif": "fork",
+  "better": "Y"
+ }
+}

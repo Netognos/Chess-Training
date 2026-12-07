@@ -47,7 +47,8 @@ def gt_objective(themes: list[str]) -> str:
 
 def solver_objective(obj: str) -> str:
     return {"mate": "mate", "win material": "advantage", "promote": "advantage",
-            "gain a decisive advantage": "advantage", "hold the balance": "equality"}.get(obj, "other")
+            "gain a decisive advantage": "advantage", "hold the balance": "equality",
+            "regain material to equalise": "equality"}.get(obj, "other")
 
 
 def evaluate(pool: EnginePool, kb: KnowledgeBase, puzzle: dict, sol: dict, tmap: dict | None = None,

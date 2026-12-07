@@ -26,6 +26,8 @@ def main():
     ap.add_argument("--explain-nodes", type=int, default=300_000)
     ap.add_argument("--cache")
     ap.add_argument("--workers", type=int, default=os.cpu_count())
+    ap.add_argument("--polyglot", help="optional polyglot opening book (e.g. a GM-games book)")
+    ap.add_argument("--deep", action="store_true", help="run the explanation steps on every non-forced move, not only critical ones")
     a = ap.parse_args()
     txt = open(a.pgn).read()
     t0 = time.perf_counter()
@@ -39,8 +41,14 @@ def main():
         game, fens, moves = game_positions(txt)
         mvs = list(game.mainline_moves())
         notes = []
+        shown = {"white": [], "black": []}
         for p in res["plies"]:
-            f = explain_move(pool, kb, mvs, p["ply"], p, nodes=a.explain_nodes, opening_book=book)
+            f = explain_move(pool, kb, mvs, p["ply"], p, nodes=a.explain_nodes, opening_book=book,
+                             polyglot=a.polyglot, deep=a.deep)
+            # do not repeat the same "why not X?" for the same side within 8 plies (noise found in the game test)
+            if f.get("contrast"):
+                f["contrast"] = [c for c in f["contrast"] if c["alt"] not in shown[p["mover"]][-4:]]
+                shown[p["mover"]] += [c["alt"] for c in f["contrast"]]
             notes.append(dict(facts=f, text=render(f)))
         t3 = time.perf_counter()
     name = kb.opening_name([m.uci() for m in mvs])

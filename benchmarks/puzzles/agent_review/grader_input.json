@@ -1,0 +1,427 @@
+[
+ {
+  "key": "P01",
+  "fen": "r1b1k2r/2qp1p2/p1p1p1p1/6Qp/P1B1P1P1/2N4P/1PP3P1/R1B2RbK b kq - 0 15",
+  "side_to_move": "Black",
+  "solution_san": "15... Qh2#",
+  "lichess_themes": [
+   "mateIn1",
+   "mate",
+   "oneMove"
+  ],
+  "rating": 509,
+  "explanation_X": "Qh2#. Goal: mate (target: king h1). Idea: mating attack: forced mate in 1. Line: 15... Qh2#. It is the only move: the next best is clearly worse.",
+  "explanation_Y": "Goal: checkmate. Black's queen on c7 goes all the way to h2 and mates the white king on h1 immediately (15...Qh2#). There is no defence because it is mate in one."
+ },
+ {
+  "key": "P02",
+  "fen": "4r2k/1p4p1/p1p4p/3q4/8/P1Q5/5PR1/6K1 w - - 4 47",
+  "side_to_move": "White",
+  "solution_san": "47. Qxg7#",
+  "lichess_themes": [
+   "mateIn1",
+   "mate",
+   "oneMove"
+  ],
+  "rating": 652,
+  "explanation_X": "Goal: checkmate. White's queen on c3 captures on g7 with mate against the king on h8 (47.Qxg7#). Black has no reply because it is mate in one.",
+  "explanation_Y": "Qxg7#. Goal: mate (target: king h8). Idea: mating attack: forced mate in 1. Line: 47. Qxg7#. It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P03",
+  "fen": "4r3/2pbr1bk/1p1p2pp/pP6/P1P1B3/4RP1P/3N1KP1/4R3 w - - 3 35",
+  "side_to_move": "White",
+  "solution_san": "35. Bxg6+ Kxg6 36. Rxe7",
+  "lichess_themes": [
+   "advantage",
+   "discoveredAttack",
+   "short"
+  ],
+  "rating": 682,
+  "explanation_X": "Bxg6+. Goal: win material (target: rook e7). Idea: sacrifice: gives up 2 points of material first, and ends +4. Line: 35. Bxg6+ Kxg6 36. Rxe7 Rd8 37. Ne4 Bd4+ 38. Kf1 Bg7 39. f4 d5 40. cxd5 Bf8. Best defence Kxg6 still leaves us at +4.0 It is the only move: the next best is clearly worse.",
+  "explanation_Y": "Goal: win material, with the black rook on e7 as the target. White gives up the bishop for a pawn with 35.Bxg6+. Because it is check, Black must deal with the king first, and then the rook on e3 takes on e7 (36.Rxe7), leaving White about four pawns ahead. Taking the bishop with 35...Kxg6 is Black's best try, and stepping away with Kg8 or Kh8 is even worse (about +7)."
+ },
+ {
+  "key": "P04",
+  "fen": "r1b2r2/p2k2b1/2pppq1p/Q7/8/5N2/PPPB1PPP/2KR3R b - - 3 19",
+  "side_to_move": "Black",
+  "solution_san": "19... Qxb2#",
+  "lichess_themes": [
+   "mateIn1",
+   "mate",
+   "queensideAttack",
+   "oneMove"
+  ],
+  "rating": 723,
+  "explanation_X": "Goal: checkmate. Black's queen on f6 captures on b2 with mate against the king on c1 (19...Qxb2#). White has no reply because it is mate in one.",
+  "explanation_Y": "Qxb2#. Goal: mate (target: king c1). Idea: mating attack: forced mate in 1. Line: 19... Qxb2#. It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P05",
+  "fen": "2r2rk1/R2R1pp1/4N2p/1QPp2q1/1P6/4n2P/5PP1/6K1 b - - 0 31",
+  "side_to_move": "Black",
+  "solution_san": "31... Qxg2#",
+  "lichess_themes": [
+   "mateIn1",
+   "mate",
+   "oneMove"
+  ],
+  "rating": 682,
+  "explanation_X": "Goal: checkmate. Black's queen on g5 captures on g2 with mate against the king on g1 (31...Qxg2#). White has no reply because it is mate in one.",
+  "explanation_Y": "Qxg2#. Goal: mate (target: king g1). Idea: mating attack: forced mate in 1. Line: 31... Qxg2#. It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P06",
+  "fen": "6k1/5pp1/3q3p/prp5/1p2QP2/1P5P/P4P2/2R3K1 w - - 0 31",
+  "side_to_move": "White",
+  "solution_san": "31. Qe8+ Kh7 32. Qxb5",
+  "lichess_themes": [
+   "advantage",
+   "fork",
+   "short"
+  ],
+  "rating": 924,
+  "explanation_X": "Goal: win material. 31.Qe8+ is a fork: the queen checks the king on g8 and at the same time attacks the undefended rook on b5. Black has to answer the check, with 31...Kh7 or 31...Qf8, and after either one White plays 32.Qxb5 and is about five pawns up.",
+  "explanation_Y": "Qe8+. Goal: win material (target: rook b5). Idea: fork: the queen on e8 attacks the rook on b5 and the king on g8. Line: 31. Qe8+ Kh7 32. Qxb5 Qg6+ 33. Kh2 Qe4 34. Qxc5 Qxf4+ 35. Kg1 Qf6. Best defence Kh7 still leaves us at +5.0 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P07",
+  "fen": "5rk1/2p3pn/1ppQ3p/p7/4P3/P2P3P/1PP1N1P1/5R1K b - - 0 22",
+  "side_to_move": "Black",
+  "solution_san": "22... Rxf1+ 23. Kh2 cxd6",
+  "lichess_themes": [
+   "advantage",
+   "hangingPiece",
+   "intermezzo",
+   "short"
+  ],
+  "rating": 1170,
+  "explanation_X": "Rxf1+. Goal: win material (target: queen d6). Idea: hanging piece: the rook on f1 was undefended. Line: 22... Rxf1+ 23. Kh2 cxd6 24. Nd4 a4 25. Nf5 g6 26. Ne7+ Kg7 27. Nxc6 h5. Best defence Kh2 still leaves us at +5.0 It is the only move: the next best is clearly worse.",
+  "explanation_Y": "Goal: win material, namely White's queen on d6. 22...Rxf1+ takes the undefended rook on f1 with check. White has no time to save the queen, so after 23.Kh2 (or 23.Ng1) Black also plays ...cxd6 and is about five pawns ahead."
+ },
+ {
+  "key": "P08",
+  "fen": "8/6p1/5p1k/5K2/4PP2/3R4/6r1/8 w - - 1 48",
+  "side_to_move": "White",
+  "solution_san": "48. Rh3#",
+  "lichess_themes": [
+   "mateIn1",
+   "mate",
+   "rookEndgame",
+   "oneMove"
+  ],
+  "rating": 847,
+  "explanation_X": "Goal: checkmate. The rook swings from d3 to h3 and mates the king on h6 (48.Rh3#). Black has no reply because it is mate in one.",
+  "explanation_Y": "Rh3#. Goal: mate (target: king h6). Idea: mating attack: forced mate in 1. Line: 48. Rh3#. It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P09",
+  "fen": "8/5p2/pK1k3r/1p3b2/r6P/6P1/P7/R3R3 w - - 7 31",
+  "side_to_move": "White",
+  "solution_san": "31. Rad1+ Bd3 32. Rxd3+ Rd4 33. Rxd4#",
+  "lichess_themes": [
+   "mateIn3",
+   "mate",
+   "exposedKing",
+   "long"
+  ],
+  "rating": 1089,
+  "explanation_X": "Goal: checkmate in three. 31.Rad1+ checks the king on d6 along the d-file. Black can only block, either with 31...Bd3, which runs into 32.Rxd3+ Rd4 33.Rxd4#, or with 31...Rd4 straight away, which runs into 32.Rxd4#.",
+  "explanation_Y": "Rad1+. Goal: mate (target: king d6). Idea: mating attack: forced mate in 3. Line: 31. Rad1+ Bd3 32. Rxd3+ Rd4 33. Rxd4#. Every defence loses (Bd3 is mated). It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P10",
+  "fen": "1k1r4/2p3Q1/1p2q3/1N2P2p/Pp6/3r3P/6PK/8 w - - 0 29",
+  "side_to_move": "White",
+  "solution_san": "29. Qxc7+ Ka8 30. Qa7#",
+  "lichess_themes": [
+   "mateIn2",
+   "mate",
+   "short"
+  ],
+  "rating": 973,
+  "explanation_X": "Goal: checkmate in two. 29.Qxc7+ takes the pawn on c7 with check, and the black king's only move is 29...Ka8. Then 30.Qa7# is mate.",
+  "explanation_Y": "Qxc7+. Goal: mate (target: king a8). Idea: mating attack: forced mate in 2. Line: 29. Qxc7+ Ka8 30. Qa7#. Every defence loses (Ka8 is mated). It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P11",
+  "fen": "r1b2rk1/5pbp/p1q1p1p1/1p2P1B1/3p2n1/2N2N2/PPP3PP/R2Q1R1K w - - 0 16",
+  "side_to_move": "White",
+  "solution_san": "16. Nxd4 Qb6 17. Qxg4",
+  "lichess_themes": [
+   "advantage",
+   "discoveredAttack",
+   "short"
+  ],
+  "rating": 1407,
+  "explanation_X": "Goal: win material, with the black knight on g4 as the target. 16.Nxd4 takes an undefended pawn. Moving the knight off f3 also opens the line from the queen on d1 to the knight on g4, a discovered attack. Black cannot keep both, and after a queen move such as 16...Qc7, 16...Qc5 or 16...Qb6 White plays 17.Qxg4 and is about three pawns up.",
+  "explanation_Y": "Nxd4. Goal: win material (target: knight g4). Idea: discovered attack: discovered attack: moving off f3 unmasks the queen on d1 against the knight on g4; hanging piece: the pawn on d4 was undefended. Line: 16. Nxd4 Qc7 17. Qxg4 Bxe5 18. Nf3 Bg7 19. Qh4 Bb7 20. Be7 Rfe8. Best defence Qc7 still leaves us at +3.4 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P12",
+  "fen": "8/5k2/2N3pp/5p2/6P1/3r3P/7K/8 w - - 0 49",
+  "side_to_move": "White",
+  "solution_san": "49. Ne5+ Kf6 50. Nxd3",
+  "lichess_themes": [
+   "equality",
+   "fork",
+   "short"
+  ],
+  "rating": 1473,
+  "explanation_X": "Ne5+. Goal: regain material to equalise (target: rook d3). Idea: fork: the knight on e5 attacks the rook on d3 and the king on f7. Line: 49. Ne5+ Kf6 50. Nxd3 fxg4 51. hxg4 Kg5 52. Kg3 h5 53. Ne5 hxg4 54. Nxg4 Kf5. Best defence Kf6 still leaves us at +0.0 It is the only move: the next best is clearly worse.",
+  "explanation_Y": "Goal: win back material and level the game. 49.Ne5+ is a knight fork that checks the king on f7 and attacks the rook on d3. Whichever square the king goes to (Kf6, Ke6 or Ke7), White takes the rook with 50.Nxd3, and the position is level (eval 0.00)."
+ },
+ {
+  "key": "P13",
+  "fen": "6R1/8/8/6P1/5k2/8/3r4/7K b - - 4 56",
+  "side_to_move": "Black",
+  "solution_san": "56... Kg3 57. Rf8 Rd1+ 58. Rf1 Rxf1#",
+  "lichess_themes": [
+   "mateIn3",
+   "mate",
+   "exposedKing",
+   "rookEndgame",
+   "long"
+  ],
+  "rating": 1414,
+  "explanation_X": "Kg3. Goal: mate (target: king h1). Idea: mating attack: forced mate in 3; quiet move: Kg3 is neither a check nor a capture, but it creates a threat that cannot be met. Line: 56... Kg3 57. Rd8 Rxd8 58. g6 Rd1#. Every defence loses (Rd8 is mated). It is the only move: the next best is clearly worse.",
+  "explanation_Y": "Goal: checkmate in three. 56...Kg3 is a quiet move: it is not a check, but it sets up ...Rd1 mate against the king on h1. White's only tries are to block the first rank with the rook. After 57.Rd8 Rxd8, or 57.Rf8 Rd1+ 58.Rf1 Rxf1#, or 57.Re8 Rd1+ 58.Re1 Rxe1#, the mate still arrives."
+ },
+ {
+  "key": "P14",
+  "fen": "1k6/3n1p2/bp1P2p1/p3q1Pp/P1rRNP1P/8/P1B2Q2/1K6 b - - 0 36",
+  "side_to_move": "Black",
+  "solution_san": "36... Qxd4 37. Qxd4 Rxd4",
+  "lichess_themes": [
+   "advantage",
+   "short"
+  ],
+  "rating": 1578,
+  "explanation_X": "Goal: win material. White's queen on f2 is overloaded: it is the only guard of both the rook on d4 and the pawn on f4. 36...Qxd4 exploits this. If 37.Qxd4 Rxd4, Black comes out about five pawns ahead. If White tries something else, like 37.a3 or 37.Qd2, Black wins material another way.",
+  "explanation_Y": "Qxd4. Goal: win material (target: queen d4). Idea: overloading: the queen on f2 alone guards d4 and f4. Line: 36... Qxd4 37. Qxd4 Rxd4 38. Kb2 Bb7 39. Nc3 Rxd6 40. Nb5 Rd2 41. Kc3. Best defence Qxd4 still leaves us at +5.2 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P15",
+  "fen": "2b1k2r/pr2Rpb1/2p3pp/2qp2B1/3N3Q/2Pp1N2/PP3PPP/R5K1 b k - 0 17",
+  "side_to_move": "Black",
+  "solution_san": "17... Rxe7 18. Bxe7 Qxe7",
+  "lichess_themes": [
+   "equality",
+   "short"
+  ],
+  "rating": 1511,
+  "explanation_X": "Goal: win material back and equalise. Black is in check from the rook on e7 and answers by capturing it, 17...Rxe7. After the natural 18.Bxe7 Qxe7 19.Nxc6 Qxh4 20.Nxh4, the queens are off and material is level (about 0.1). White's other replies, 18.Nb3 or 18.Bf4, leave White clearly worse (about -2.5).",
+  "explanation_Y": "Rxe7. Goal: regain material to equalise (target: queen h4). Line: 17... Rxe7 18. Bxe7 Qxe7 19. Nxc6 Qxh4 20. Nxh4. Best defence Bxe7 still leaves us at +0.2 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P16",
+  "fen": "2kr3r/2p5/1p6/1Q1q1p2/R2P1P1p/3n2pP/4NnP1/2B2RK1 w - - 7 32",
+  "side_to_move": "White",
+  "solution_san": "32. Qxd5 Rxd5 33. Ra8+ Kb7 34. Rxh8",
+  "lichess_themes": [
+   "advantage",
+   "skewer",
+   "long"
+  ],
+  "rating": 1963,
+  "explanation_X": "Goal: win material. 32.Qxd5 takes Black's queen, which was the only piece guarding a8. After 32...Rxd5, the rook move 33.Ra8+ is a skewer: the king on c8 has to step aside (33...Kb7), and 34.Rxh8 wins the rook behind it. Other replies, such as 32...Nxh3+ or 32...Rd6, do not help and lose even more.",
+  "explanation_Y": "Qxd5. Goal: win material (target: queen d5). Idea: skewer: the king on c8 must move and the rook on h8 behind it falls; removing the defender: capturing on d5 removes the only guard of a8. Line: 32. Qxd5 Rxd5 33. Ra8+ Kb7 34. Rxh8. Best defence Rxd5 still leaves us at +3.4 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P17",
+  "fen": "r3k1r1/p1b2p1p/2P1p3/6Nq/6nP/P2QP1P1/1B1N2K1/R3R3 b q - 0 26",
+  "side_to_move": "Black",
+  "solution_san": "26... Rd8 27. Qe2 Rxg5",
+  "lichess_themes": [
+   "equality",
+   "short"
+  ],
+  "rating": 1817,
+  "explanation_X": "Rd8. Goal: regain material to equalise (target: knight g5). Idea: defensive resources: the only move that keeps the balance; the others lose. Line: 26... Rd8 27. Qe2 Rxg5 28. Ne4 Rg6 29. Rac1 Bxg3 30. Nxg3 Qxh4 31. Rc2. Best defence Qe2 still leaves us at +0.3 It is the only move: the next best is clearly worse.",
+  "explanation_Y": "Goal: win back material and equalise, with the white knight on g5 as the target. 26...Rd8 is the only move that keeps the balance. All of White's best replies in the facts are queen moves (27.Qe2, Qc2, Qc3), and after each one Black plays ...Rxg5 and wins back the knight."
+ },
+ {
+  "key": "P18",
+  "fen": "6k1/1r3p2/4ppp1/nprp4/8/2q4P/Q2NRPP1/1R4K1 w - - 0 27",
+  "side_to_move": "White",
+  "solution_san": "27. Re3 Qc2 28. Qxa5",
+  "lichess_themes": [
+   "equality",
+   "short"
+  ],
+  "rating": 1680,
+  "explanation_X": "Goal: win back material and limit the damage, with Black's queen on c3 as the target. White plays 27.Re3, and if 27...b4 then 28.Rxc3 bxc3 29.Rxb7. Taking on b7 removes the only guard of b8, so White's rook gets 30.Rb8+. Even with best play the engine still rates White slightly worse.",
+  "explanation_Y": "Re3. Goal: regain material to equalise (target: queen c3). Idea: removing the defender: capturing on b7 removes the only guard of b8; defensive resources: the only move that keeps the balance; the others lose. Line: 27. Re3 b4 28. Rxc3 bxc3 29. Rxb7 c2 30. Rb8+ Kg7 31. Qa4 c1=Q+ 32. Nf1. Best defence Qc2 still leaves us at +0.6 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P19",
+  "fen": "1k6/ppp2BB1/2qp1P2/4p3/4P1p1/3PQnP1/PP6/7K b - - 0 38",
+  "side_to_move": "Black",
+  "solution_san": "38... Qc2 39. Qg1 Nxg1",
+  "lichess_themes": [
+   "crushing",
+   "short"
+  ],
+  "rating": 1659,
+  "explanation_X": "Goal: get a decisive advantage. The engine picks 38...Qc2 (about +5.8 for Black). If White's queen goes to h6 or f2, Black mates (for example 39.Qh6 Qd1+ 40.Kg2 Qg1#). White's best is 39.Qg1, which gives up the queen for the knight after 39...Nxg1.",
+  "explanation_Y": "Qc2. Goal: gain a decisive advantage. Line: 38... Qc2. Best defence Qg1 still leaves us at +6.3 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P20",
+  "fen": "4k3/8/5PKp/p7/8/6PP/8/8 b - - 3 49",
+  "side_to_move": "Black",
+  "solution_san": "49... Kf8 50. g4 a4 51. h4 a3",
+  "lichess_themes": [
+   "advantage",
+   "quietMove",
+   "pawnEndgame",
+   "long"
+  ],
+  "rating": 1909,
+  "explanation_X": "Goal: get a decisive advantage in the pawn ending. 49...Kf8 brings the black king towards White's f-pawn while Black's a-pawn runs up the board (...a4, ...a3, ...a2). Black's king then picks up the f-pawn with ...Kf7 and ...Kxf6. Whatever White does, whether 50.h4, 50.Kxh6 or 50.f7, Black stays about five pawns ahead.",
+  "explanation_Y": "Kf8. Goal: gain a decisive advantage (target: pawn f6). Line: 49... Kf8 50. h4 a4 51. Kxh6 a3 52. Kg5 a2 53. Kf4 Kf7 54. Kf3 Kxf6 55. h5. Best defence Kxh6 still leaves us at +4.9 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P21",
+  "fen": "8/5r2/2R2B1P/8/8/5P2/pk2K1P1/8 b - - 1 54",
+  "side_to_move": "Black",
+  "solution_san": "54... Rxf6 55. h7 Rf8",
+  "lichess_themes": [
+   "equality",
+   "short"
+  ],
+  "rating": 2056,
+  "explanation_X": "Goal: win back material and hold the balance. Black is in check from the bishop on f6 and removes it with 54...Rxf6. After 55.h7 Rf8, the rook stops the h-pawn, and the game stays roughly level. White must not play 55.Rc4, because then 55...a1=Q gives Black a new queen.",
+  "explanation_Y": "Rxf6. Goal: regain material to equalise (target: bishop f6). Line: 54... Rxf6 55. h7 Rf8 56. Rb6+ Kc3 57. Ra6 Kb2 58. Kd3 Rh8 59. g4 Rxh7 60. Ke4. Best defence h7 still leaves us at +0.0 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P22",
+  "fen": "q2r2k1/4bpp1/1p5B/4PP2/3pb2N/7P/1P3QP1/5RK1 b - - 0 23",
+  "side_to_move": "Black",
+  "solution_san": "23... gxh6 24. f6 Bf8",
+  "lichess_themes": [
+   "advantage",
+   "defensiveMove",
+   "hangingPiece",
+   "short"
+  ],
+  "rating": 2387,
+  "explanation_X": "gxh6. Goal: win material (target: bishop h6). Idea: hanging piece: the bishop on h6 was undefended. Line: 23... gxh6 24. Qg3+ Bg5. Best defence e6 still leaves us at +2.9 It is the only move: the next best is clearly worse.",
+  "explanation_Y": "Goal: win material. 23...gxh6 simply takes White's undefended bishop on h6. White's most forcing reply, 24.Qg3+, is met by 24...Bg5, and against 24.e6 or 24.f6 Black also keeps an advantage of about three pawns."
+ },
+ {
+  "key": "P23",
+  "fen": "2b2rk1/5ppp/p6Q/3pp3/1qP3R1/3B2P1/P6P/4K3 w - - 4 29",
+  "side_to_move": "White",
+  "solution_san": "29. Kf1 g6 30. Rh4",
+  "lichess_themes": [
+   "equality",
+   "defensiveMove",
+   "pin",
+   "short"
+  ],
+  "rating": 2354,
+  "explanation_X": "Goal: hold the balance. White is in check from the queen on b4, and 29.Kf1 is the only move that keeps the game level. After 29...g6 30.Rh4, White's queen and rook gang up on h7 and pick up pawns with checks (31.Qxh7+ and later Qxe5+ and Qxd5+). Black's checks 29...Qb1+ and 29...Qe1+ lose badly, because the queen is simply captured.",
+  "explanation_Y": "Kf1. Goal: regain material to equalise (target: pawn h7). Idea: quiet move: Kf1 is neither a check nor a capture, but it creates a threat that cannot be met; defensive resources: the only move that keeps the balance; the others lose. Line: 29. Kf1 g6 30. Rh4 Re8 31. Qxh7+ Kf8 32. Qh8+ Ke7 33. Qxe5+ Kd8 34. Qxd5+ Bd7. Best defence g6 still leaves us at +0.5 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P24",
+  "fen": "8/4k1pK/R6P/8/8/8/8/7r w - - 1 70",
+  "side_to_move": "White",
+  "solution_san": "70. Kxg7 Rg1+ 71. Rg6",
+  "lichess_themes": [
+   "advantage",
+   "rookEndgame",
+   "short"
+  ],
+  "rating": 2141,
+  "explanation_X": "Goal: win material. 70.Kxg7 takes the undefended pawn on g7, which clears the way for White's h-pawn (71.h7). Black's rook checks (70...Rg1+, ...Rh3, ...Rf1) do not stop it, and White stays about five pawns ahead.",
+  "explanation_Y": "Kxg7. Goal: win material (target: pawn g7). Idea: hanging piece: the pawn on g7 was undefended. Line: 70. Kxg7 Rf1 71. h7 Rf7+ 72. Kg6 Rf1 73. Ra5 Rf6+ 74. Kg5 Rf8. Best defence Rg1+ still leaves us at +5.1 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P25",
+  "fen": "7Q/p1pnk1pp/3pp3/6q1/1P2P3/2Nn4/P4PPP/R4K1R b - - 2 16",
+  "side_to_move": "Black",
+  "solution_san": "16... Qf6 17. Nd1 Qxa1",
+  "lichess_themes": [
+   "equality",
+   "pin",
+   "short"
+  ],
+  "rating": 2139,
+  "explanation_X": "Goal: win back material. 16...Qf6 pins the f2-pawn to the white king on f1, so the f-pawn cannot move. After 17.Ke2 Qxf2+ 18.Kd1 Qxg2, the rook on h1 is trapped with no safe square and falls (19...Qxh1+). If White tries 17.Nd1 or 17.f4 instead, Black takes the rook on a1.",
+  "explanation_Y": "Qf6. Goal: regain material to equalise (target: rook h1). Idea: pin: queen on f6 pins the pawn on f2 to the king on f1; trapped piece: the rook on h1 has no safe square. Line: 16... Qf6 17. Ke2 Qxf2+ 18. Kd1 Qxg2 19. Rb1 Qxh1+ 20. Kc2 Qg2+ 21. Kb3. Best defence Ke2 still leaves us at +1.8 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P26",
+  "fen": "r6k/pp2pR1p/3pN1p1/3Qb3/3nN1P1/4q2P/PP4K1/8 w - - 4 24",
+  "side_to_move": "White",
+  "solution_san": "24. N6g5 Bg7 25. Rf3 Qxf3+ 26. Nxf3",
+  "lichess_themes": [
+   "equality",
+   "long"
+  ],
+  "rating": 2792,
+  "explanation_X": "Goal: hold the balance. 24.N6g5 is the move that keeps the game level. If 24...Bg7, White plays 25.Rxg7, and after 25...Qe2+ 26.Nf2 Kxg7 27.Qf7+ the position stays about equal. Black's other tries are worse: 24...Qe2+ 25.Rf2, or 24...Qxe4+ 25.Qxe4, both leave White clearly better.",
+  "explanation_Y": "N6g5. Goal: hold the balance (target: bishop g7). Line: 24. N6g5 Bg7 25. Rxg7 Qe2+ 26. Nf2 Kxg7 27. Qf7+ Kh6 28. h4 Rh8. Best defence Bg7 still leaves us at +0.4"
+ },
+ {
+  "key": "P27",
+  "fen": "r6r/pq2k1p1/2n1bP2/1Np4p/BpPp2nQ/3P1N2/PP5P/R3R1K1 b - - 0 24",
+  "side_to_move": "Black",
+  "solution_san": "24... gxf6 25. Qg3 Nce5 26. Nxe5 fxe5 27. Qh4+ Nf6",
+  "lichess_themes": [
+   "advantage",
+   "defensiveMove",
+   "veryLong"
+  ],
+  "rating": 2762,
+  "explanation_X": "gxf6. Goal: win material (target: rook e6). Idea: discovered attack: discovered attack: moving off c6 unmasks the queen on b7 against the knight on f3. Line: 24... gxf6 25. Rxe6+ Kxe6 26. Re1+ Nce5 27. Qh3 Ke7 28. Re4 Rag8 29. Nfxd4 Qd7. Best defence Rxe6+ still leaves us at +2.7 It is the only move: the next best is clearly worse.",
+  "explanation_Y": "Goal: win material. Black is in check from the pawn on f6 and removes it with 24...gxf6. After 25.Rxe6+ Kxe6 26.Re1+, the knight move 26...Nce5 blocks the check. It also opens the line from the queen on b7 to the knight on f3, a discovered attack. Black ends up about three pawns ahead, whichever way White goes (25.Rxe6+, 25.Re4 or 25.Qg3)."
+ },
+ {
+  "key": "P28",
+  "fen": "8/8/p2k2pp/1p3p2/3K1P2/2P4P/P5P1/8 w - - 0 41",
+  "side_to_move": "White",
+  "solution_san": "41. c4 bxc4 42. Kxc4 g5 43. g3",
+  "lichess_themes": [
+   "advantage",
+   "defensiveMove",
+   "pawnEndgame",
+   "long"
+  ],
+  "rating": 2742,
+  "explanation_X": "c4. Goal: win material (target: pawn b5). Line: 41. c4 Kc6 42. cxb5+ axb5 43. h4 h5 44. Ke5 Kc5 45. Kf6 Kb4 46. Kxg6 Ka3 47. Kxh5 Kxa2. Best defence Kc6 still leaves us at +3.0 It is the only move: the next best is clearly worse.",
+  "explanation_Y": "Goal: win material in the king-and-pawn ending. 41.c4 strikes at the pawn on b5. After 41...Kc6 42.cxb5+ axb5, the white king marches in via e5 and f6 to eat Black's kingside pawns (Kxg6, Kxh5), and stays clearly ahead even though Black's king takes a2. Taking with 41...bxc4 42.Kxc4 is even worse for Black."
+ },
+ {
+  "key": "P29",
+  "fen": "8/2R3pk/1p1p1p1p/3P1P2/2P2PPK/p7/P3r2P/8 b - - 2 35",
+  "side_to_move": "Black",
+  "solution_san": "35... Rxh2+ 36. Kg3 Rxa2 37. g5 hxg5 38. fxg5 Ra1 39. g6+ Kh6",
+  "lichess_themes": [
+   "equality",
+   "quietMove",
+   "rookEndgame",
+   "veryLong"
+  ],
+  "rating": 2694,
+  "explanation_X": "Goal: win material. 35...Rxh2+ takes the undefended pawn on h2 with check. After 36.Kg3 Rxa2, Black's rook also collects the a2-pawn, and the black a-pawn then advances (38...a2).",
+  "explanation_Y": "Rxh2+. Goal: win material (target: pawn h2). Idea: hanging piece: the pawn on h2 was undefended. Line: 35... Rxh2+ 36. Kg3 Rxa2 37. Ra7 Ra1 38. Kg2 a2 39. g5 Kg8 40. g6. Best defence Kg3 still leaves us at +0.6 It is the only move: the next best is clearly worse."
+ },
+ {
+  "key": "P30",
+  "fen": "8/7p/2PQ1b1k/4p1r1/6P1/5K2/2r5/8 w - - 3 46",
+  "side_to_move": "White",
+  "solution_san": "46. Qxf6+ Rg6 47. Qf8+ Kg5 48. Qf5+",
+  "lichess_themes": [
+   "crushing",
+   "hangingPiece",
+   "exposedKing",
+   "long"
+  ],
+  "rating": 2404,
+  "explanation_X": "Goal: win material, with the rook on c2 as the target. 46.Qxf6+ takes the undefended bishop on f6 with check. After 46...Rg6 47.Qf8+ Kg5, the move 48.Qf5+ is a fork of the king on g5 and the rook on c2, and 49.Qxc2 follows. If Black blocks with 47...Rg7, White wins that rook instead (48.g5+ Kh5 49.Qxg7).",
+  "explanation_Y": "Qxf6+. Goal: win material (target: rook c2). Idea: fork: the queen on f5 attacks the rook on c2 and the king on g5; hanging piece: the bishop on f6 was undefended. Line: 46. Qxf6+ Rg6 47. Qf8+ Kg5 48. Qf5+ Kh6 49. Qxc2 Rf6+ 50. Ke2 Kg7. Best defence Rg6 still leaves us at +6.1 It is the only move: the next best is clearly worse."
+ }
+]

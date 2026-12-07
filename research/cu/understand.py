@@ -107,8 +107,11 @@ def triage(b: chess.Board, mv: chess.Move) -> str | None:
         if prev.is_capture(last) and mv.to_square == last.to_square and b.is_capture(mv):
             before = C.balance(prev, b.turn)
             x = after(b, mv.uci())
-            if C.balance(x, b.turn) >= before:
+            if C.balance(x, b.turn) == before:
                 return "a recapture that restores the material"
+            if C.balance(x, b.turn) < before:
+                return "a recapture"
+            return None   # takes back and wins material: worth a real note
     if b.is_check() and len([m for m in legal if m.from_square != b.king(b.turn)]) == 0 and len(legal) <= 2:
         return "one of very few ways out of check"
     return None
@@ -118,8 +121,8 @@ def triage(b: chess.Board, mv: chess.Move) -> str | None:
 def threat_after(pool: EnginePool, b: chess.Board, mv: chess.Move, nodes: int) -> dict | None:
     """After our move, if we could move again: what would we play and what does it win?"""
     a = after(b, mv.uci())
-    if a.is_game_over() or a.is_check():
-        return None
+    if a.is_game_over() or a.is_check() or b.is_capture(mv):
+        return None   # after a capture the opponent recaptures first: a "threat" would assume they pass
     nb = a.copy()
     nb.push(chess.Move.null())
     if nb.is_check():
@@ -127,14 +130,14 @@ def threat_after(pool: EnginePool, b: chess.Board, mv: chess.Move, nodes: int) -
     r = pool.analyse([nb.fen()], nodes=nodes)[0]
     if not r.best:
         return None
-    base = pool.analyse([a.fen()], nodes=nodes)[0]
-    gain = r.best.value - (-base.best.value if base.best else 0)
-    end = C.boards_along(nb, r.best.pv[:6])[-1]
+    line = settle(pool, nb, r.best.pv[:6], nodes // 2)
+    end = C.boards_along(nb, line)[-1]
     mat = C.balance(end, b.turn) - C.balance(a, b.turn)
-    if gain < 150 and mat < 2 and r.best.mate is None:
+    mate = end.is_checkmate() and end.turn != b.turn
+    if not mate and mat < 2:
         return None
-    return dict(move=nb.san(chess.Move.from_uci(r.best.pv[0])), line=san_line(nb, r.best.pv[:5]),
-                wins_material=mat, mate=r.best.mate is not None and r.best.mate > 0)
+    return dict(move=nb.san(chess.Move.from_uci(r.best.pv[0])), line=san_line(nb, line[:5]),
+                wins_material=mat, mate=mate)
 
 
 # ---------------------------------------------------------------------------- 3 contrast with natural alternatives
@@ -163,13 +166,27 @@ def contrast(pool: EnginePool, b: chess.Board, best: chess.Move, nodes: int, min
     e_best, l_best = end_of(pool, b, best.uci(), nodes)
     out = []
     for alt in natural_alternatives(b, best):
+        if b.is_capture(alt) and b.piece_at(alt.to_square) and not alt.promotion and not b.gives_check(alt):
+            if C.VAL[b.piece_type_at(alt.from_square)] > C.VAL[b.piece_type_at(alt.to_square)] and b.is_attacked_by(not us, alt.to_square):
+                continue   # a capture that simply loses material teaches nothing
         s_alt = value_of(pool, b, alt.uci(), nodes)
         diff = s_best - s_alt
         if diff < min_cp or (diff > silly_cp and not alt.promotion):
             continue
         e_alt, l_alt = end_of(pool, b, alt.uci(), nodes)
+        ia, ib = inventory(e_best, us), inventory(e_alt, us)
+        more = [p for p in ORDER if ia[p] > ib[p]]
+        less = [p for p in ORDER if ib[p] > ia[p]]
+        them_same = inventory(e_best, not us) == inventory(e_alt, not us)
+        alt_loss = C.balance(b, us) - C.balance(e_alt, us)
+        if len(more) == 1 and len(less) == 1 and them_same:
+            outcome = f"ends with {_list(more)} instead of {_list(less)}"
+        elif alt_loss >= 2:
+            outcome = f"{b.san(alt)} loses {alt_loss} points of material"
+        else:
+            continue   # no clear, checkable difference: say nothing
         out.append(dict(alt=b.san(alt), alt_line=san_line(b, l_alt), best=b.san(best), best_line=san_line(b, l_best),
-                        worse_cp=diff, outcome=instead(e_best, e_alt, us)))
+                        worse_cp=diff, outcome=outcome))
         if len(out) >= max_out:
             break
     return out
@@ -181,8 +198,8 @@ def enables_next(pool: EnginePool, b: chess.Board, mv: chess.Move, game: list[ch
     real = after(b, mv.uci())
     cf = b.copy()
     cf.push(chess.Move.null())
-    if cf.is_check() or b.is_check():
-        return None
+    if cf.is_check() or b.is_check() or b.is_attacked_by(not b.turn, mv.from_square):
+        return None   # a piece that was attacked simply moved away: not preparation
     played = []
     for k, m in enumerate(game[ply + 1: ply + 1 + horizon]):
         if m not in cf.legal_moves or m not in real.legal_moves:
@@ -193,6 +210,11 @@ def enables_next(pool: EnginePool, b: chess.Board, mv: chess.Move, game: list[ch
             if s_real - s_cf >= min_cp:
                 cb = after(cf, m.uci())
                 r = pool.analyse([cb.fen()], nodes=nodes)[0]
+                if not r.best:
+                    return None
+                rf = chess.Move.from_uci(r.best.pv[0])
+                if not (cb.is_capture(rf) or cb.gives_check(rf)) or (cf.is_capture(m) and rf.to_square == m.to_square):
+                    return None
                 return dict(prepares=san_line(after(b, mv.uci()), [x.uci() for x in played + [m]]),
                             move=real.san(m), cost_without=s_real - s_cf,
                             refutation_without=san_line(cb, r.best.pv[:5]) if r.best else "")
@@ -249,50 +271,68 @@ def mistake(pool: EnginePool, b: chess.Board, mv: chess.Move, best: chess.Move, 
     r = pool.analyse([a.fen()], nodes=nodes)[0]
     line = settle(pool, a, r.best.pv[:6], nodes // 2) if r.best else []
     end = C.boards_along(a, line)[-1]
-    lost = C.balance(a, b.turn) - C.balance(end, b.turn)
+    lost = C.balance(b, b.turn) - C.balance(end, b.turn)   # compared with BEFORE our move
     out = dict(refutation=san_line(a, line), material_lost=lost, mate_against=bool(r.best and r.best.mate and r.best.mate > 0))
     # the square where the refutation first captures (attackers vs defenders, pinned defenders)
     x = a.copy()
-    for u in line[:4]:
+    for k, u in enumerate(line[:4]):
         m = chess.Move.from_uci(u)
         if x.is_capture(m) and x.piece_at(m.to_square):
-            out["square"] = square_count(x, m.to_square)
+            # a plain recapture of the unit we just used to capture is an exchange, not a weak square
+            if not (k == 0 and b.is_capture(mv) and m.to_square == mv.to_square):
+                out["square"] = square_count(x, m.to_square)
             break
         x.push(m)
     out["better"] = b.san(best)
     e_best, l_best = end_of(pool, b, best.uci(), nodes)
     out["better_line"] = san_line(b, l_best)
     out["better_gain"] = C.balance(e_best, b.turn) - C.balance(b, b.turn)
-    out["motifs_against"] = [e.as_dict() for e in C.detect_tactics(a, line)][:2]
+    out["motifs_against"] = [e.as_dict() for e in C.detect_tactics(a, line)
+                             if not (e.concept == "hanging-piece" and b.is_capture(mv) and e.squares == [chess.square_name(mv.to_square)])][:2]
     return out
 
 
 # ---------------------------------------------------------------------------- the whole move
+def book_moves(path: str, b: chess.Board) -> list[tuple[str, int]]:
+    """Moves of a polyglot opening book (optional; e.g. a GM-games book) with their weights."""
+    import chess.polyglot
+    try:
+        with chess.polyglot.open_reader(path) as r:
+            es = sorted(r.find_all(b), key=lambda e: -e.weight)
+            return [(b.san(e.move), e.weight) for e in es]
+    except (OSError, IndexError):
+        return []
+
+
 def explain_move(pool: EnginePool, kb: KnowledgeBase, game_moves: list[chess.Move], ply: int, p: dict,
-                 nodes: int = 300_000, opening_book: dict | None = None) -> dict:
+                 nodes: int = 300_000, opening_book: dict | None = None, polyglot: str | None = None,
+                 deep: bool = False) -> dict:
     """p = one ply record of cu.gameanalysis.analyse_game."""
     b = chess.Board()
     for m in game_moves[:ply]:
         b.push(m)
     mv = game_moves[ply]
     best = chess.Move.from_uci(p["best_uci"]) if p.get("best_uci") else mv
-    facts: dict = dict(ply=ply, san=p["san"], mover=p["mover"], cls=p["cls"], reasons=p["reasons"])
+    facts: dict = dict(ply=ply, san=p["san"], mover=p["mover"], cls=p["cls"], reasons=p["reasons"], best_san=p.get("best_san"))
     # 0 opening book
     if opening_book is not None and ply < 30:
         x = b.copy()
         x.push(mv)
         k = " ".join(x.fen().split(" ")[:4])
-        facts["book"] = k in opening_book
-        if not facts["book"]:
-            kb_before = " ".join(b.fen().split(" ")[:4])
-            facts["book_moves_here"] = opening_book.get(("moves", kb_before), [])
+        if k in opening_book:
+            facts["book"] = True          # position of a named opening line (Lichess list)
+    if polyglot is not None and ply < 30:
+        entries = book_moves(polyglot, b)
+        if entries:
+            facts["master_book"] = entries[:3]
+            facts["in_master_book"] = b.san(mv) in [e[0] for e in entries]
     # 1 triage
     t = triage(b, mv)
-    if t:
+    if t and not p["cls"]:
         facts["forced"] = t
         return facts
     critical = bool(p["reasons"])
-    if not critical:
+    if not critical and not deep:
         return facts
     # 2 what it wants
     facts["threat"] = threat_after(pool, b, mv, nodes)
@@ -302,7 +342,8 @@ def explain_move(pool: EnginePool, kb: KnowledgeBase, game_moves: list[chess.Mov
     a = after(b, line_root.uci())
     r = pool.analyse([a.fen()], nodes=nodes)[0]
     line = [line_root.uci()] + (settle(pool, a, r.best.pv[:6], nodes // 2) if r.best else [])
-    facts["motifs"] = [e.as_dict() for e in C.detect_tactics(b, line)][:3]
+    ev = C.detect_tactics(b, line)
+    facts["motifs"] = [e.as_dict() for e in ev if (critical or e.ply == 0) and e.concept != "quiet-move"][:3]
     facts["line"] = san_line(b, line)
     # 3 contrast
     if good:
@@ -327,11 +368,14 @@ def render(f: dict) -> str:
     s = []
     if f.get("forced"):
         return f"{f['san']}: {f['forced']}."
-    if "book" in f and f["book"]:
-        s.append("A book move.")
-    elif f.get("book_moves_here"):
-        s.append(f"Out of the book here; the opening list has {', '.join(f['book_moves_here'][:3])}.")
-    if not f.get("reasons"):
+    if f.get("master_book"):
+        if f.get("in_master_book"):
+            s.append("Theory (master games).")
+        else:
+            s.append(f"Leaves master theory; masters played {', '.join(m for m, _ in f['master_book'][:3])} here.")
+    elif f.get("book"):
+        s.append("A named opening position.")
+    if not f.get("reasons") and not any(f.get(k) for k in ("contrast", "prepares", "threat", "task", "motifs")):
         return " ".join(s)
     m = f.get("mistake")
     if m:
@@ -349,18 +393,24 @@ def render(f: dict) -> str:
         s.append(f"Better was {m['better']} ({m['better_line']})" + (f", which wins {m['better_gain']} point(s) of material." if m["better_gain"] >= 1 else "."))
         return " ".join(s)
     for c in f.get("contrast") or []:
-        s.append(f"Why not {c['alt']}? After {c['alt_line']} the position is worse; with {c['best']} the line {c['outcome'] or 'keeps a better position'}.")
+        if c["outcome"].startswith("ends with"):
+            s.append(f"Why not {c['alt']}? After {c['alt_line']}, the line {c['outcome']} compared with {c['best']}.")
+        else:
+            s.append(f"Why not {c['alt']}? {c['outcome']} after {c['alt_line']}.")
     pr = f.get("prepares")
     if pr:
-        s.append(f"{f['san']} prepares {pr['prepares']}: without it, {pr['move']} fails to {pr['refutation_without']}.")
+        s.append(f"{f['san']} makes {pr['move']} possible later (in the game: {pr['prepares']}): without {f['san']}, "
+                 f"{pr['move']} would fail to {pr['refutation_without']}.")
     th = f.get("threat")
     if th:
-        s.append(f"It threatens {th['line']}" + (", which mates" if th["mate"] else (f", winning {th['wins_material']} point(s)" if th["wins_material"] >= 1 else "")) + ".")
+        s.append(f"If the opponent ignored it, {th['line']} would follow" + (", ending in mate" if th["mate"] else (f", winning {th['wins_material']} point(s)" if th["wins_material"] >= 1 else "")) + ".")
     for e in (f.get("motifs") or [])[:2]:
         s.append(f"{e['concept'].replace('-', ' ').capitalize()}: {e['detail']}.")
     tk = f.get("task")
-    if tk and tk["only_one"]:
+    if tk and tk["only_one"] and (f.get("reasons") or f.get("contrast") or f.get("prepares")):
         s.append(f"After it the opponent has only one good reply ({tk['good_replies'][0]}).")
+    if "missed_mate_in_one" in (f.get("reasons") or []):
+        s.insert(0, f"Missed mate in one: {f.get('best_san')} was checkmate.")
     if "only_move" in (f.get("reasons") or []):
         s.append("It was the only good move.")
     return " ".join(s)

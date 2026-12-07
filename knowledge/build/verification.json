@@ -31,8 +31,9 @@
   "concept": "king-activity",
   "fen": "8/5k2/8/p4p2/5P2/1P2K3/8/8 w - - 0 1",
   "claim": "win",
-  "method": "unchecked",
-  "ok": null
+  "method": "engine_checked",
+  "ok": true,
+  "eval_cp": 583
  },
  {
   "concept": "square-rule",
@@ -102,8 +103,9 @@
   "concept": "breakthrough",
   "fen": "7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1",
   "claim": "win",
-  "method": "unchecked",
-  "ok": null
+  "method": "engine_checked",
+  "ok": true,
+  "eval_cp": 516
  },
  {
   "concept": "reti-manoeuvre",
@@ -117,36 +119,41 @@
   "concept": "lucena",
   "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
   "claim": "win",
-  "method": "unchecked",
-  "ok": null
+  "method": "engine_checked",
+  "ok": true,
+  "eval_cp": 483
  },
  {
   "concept": "philidor",
   "fen": "4k3/8/1r6/4PK2/8/8/8/R7 b - - 0 1",
   "claim": "draw",
-  "method": "unchecked",
-  "ok": null
+  "method": "engine_checked",
+  "ok": true,
+  "eval_cp": 0
  },
  {
   "concept": "philidor",
   "fen": "4k3/R7/4PK2/8/8/8/8/7r b - - 0 1",
   "claim": "draw",
-  "method": "unchecked",
-  "ok": null
+  "method": "engine_checked",
+  "ok": true,
+  "eval_cp": 0
  },
  {
   "concept": "vancura",
   "fen": "R7/6k1/P4r2/8/3K4/8/8/8 w - - 0 1",
   "claim": "draw",
-  "method": "unchecked",
-  "ok": null
+  "method": "engine_checked",
+  "ok": true,
+  "eval_cp": 0
  },
  {
   "concept": "opposite-coloured-bishops",
   "fen": "8/8/4k3/8/3PP3/2K5/1B6/5b2 b - - 0 1",
   "claim": "draw",
-  "method": "unchecked",
-  "ok": null
+  "method": "engine_checked",
+  "ok": true,
+  "eval_cp": 0
  },
  {
   "concept": "wrong-bishop",

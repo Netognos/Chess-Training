@@ -66,7 +66,7 @@
   identify: After the move, at least two of the opponent's units are newly attacked and en prise, or a mate threat plus one en prise unit.
   decision: Look for moves that make two threats at once; defend against the stronger one and check whether the other is real.
   detector: double_attack
-  lichess_themes: [fork, discoveredAttack]
+  lichess_themes: []   # a superset of fork / discovered attack; not mapped one-to-one
   sources: []
 
 - id: discovered-attack
@@ -386,7 +386,7 @@
   identify: The position is worse/threatened and exactly one move keeps the evaluation.
   decision: When under attack, list every forcing move for both sides before choosing a passive defence.
   detector: defensive
-  lichess_themes: [defensiveMove, equality]
+  lichess_themes: [defensiveMove]
   sources: []
 
 - id: quiet-move

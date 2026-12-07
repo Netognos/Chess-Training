@@ -42,6 +42,60 @@
     "year": 1889,
     "status": "public domain (idea origin)"
    }
+  ],
+  "puzzle_examples": [
+   {
+    "id": "3oafd",
+    "fen": "r1b3k1/ppp2rpp/8/4R3/2B5/7P/PP1q1PP1/R5K1 w - - 0 18",
+    "solution": [
+     "e5e8"
+    ],
+    "rating": 583,
+    "themes": [
+     "mateIn1",
+     "mate",
+     "pin",
+     "oneMove"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/3oafd"
+   },
+   {
+    "id": "JGaAO",
+    "fen": "r4rk1/6pp/pq2p3/1p2p1b1/2n1P2P/2N3P1/PPR1QPB1/3R2K1 b - - 0 23",
+    "solution": [
+     "f8f2",
+     "e2f2",
+     "g5e3"
+    ],
+    "rating": 1757,
+    "themes": [
+     "advantage",
+     "sacrifice",
+     "pin",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/JGaAO"
+   },
+   {
+    "id": "4UdEU",
+    "fen": "rn2k3/3p1pp1/4p1p1/2bB3P/8/pNQ2PB1/qP5P/2KRR3 b q - 0 23",
+    "solution": [
+     "a3b2",
+     "c3b2",
+     "c5a3",
+     "b2a3",
+     "a2a3"
+    ],
+    "rating": 2283,
+    "themes": [
+     "equality",
+     "advancedPawn",
+     "pin",
+     "queensideAttack",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/4UdEU"
+   }
   ]
  },
  {
@@ -75,7 +129,60 @@
   "lichess_themes": [
    "skewer"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "0wGew",
+    "fen": "8/8/p1r2k2/6p1/5pK1/P1p2P2/7R/8 w - - 0 55",
+    "solution": [
+     "h2h6",
+     "f6e5",
+     "h6c6"
+    ],
+    "rating": 776,
+    "themes": [
+     "crushing",
+     "skewer",
+     "rookEndgame",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/0wGew"
+   },
+   {
+    "id": "33fzK",
+    "fen": "8/pp4R1/1b5p/4k3/4P3/1BP5/Pr5P/7K b - - 0 32",
+    "solution": [
+     "b2b1",
+     "h1g2",
+     "b1g1",
+     "g2h3",
+     "g1g7"
+    ],
+    "rating": 1111,
+    "themes": [
+     "advantage",
+     "skewer",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/33fzK"
+   },
+   {
+    "id": "JVhPe",
+    "fen": "5rk1/5ppp/rp1q4/1R2nP2/3pp1n1/6P1/P1PBNPK1/1Q5R w - - 0 28",
+    "solution": [
+     "d2b4",
+     "d6d8",
+     "b4f8"
+    ],
+    "rating": 1814,
+    "themes": [
+     "equality",
+     "skewer",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/JVhPe"
+   }
+  ]
  },
  {
   "id": "fork",
@@ -109,7 +216,64 @@
   "lichess_themes": [
    "fork"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "6k8Yl",
+    "fen": "r1b1r2k/4P3/p4n2/1ppp2n1/8/1P2P3/PBPP2PP/RN4K1 w - - 1 22",
+    "solution": [
+     "b2f6",
+     "h8g8",
+     "f6g5"
+    ],
+    "rating": 503,
+    "themes": [
+     "advantage",
+     "fork",
+     "hangingPiece",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/6k8Yl"
+   },
+   {
+    "id": "1Se0z",
+    "fen": "5R2/4q1pk/3p3p/2pPp3/1pP1P1P1/1Pr5/6K1/5Q2 w - - 4 45",
+    "solution": [
+     "f1f5",
+     "g7g6",
+     "f8f7",
+     "e7f7",
+     "f5f7"
+    ],
+    "rating": 1173,
+    "themes": [
+     "advantage",
+     "fork",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/1Se0z"
+   },
+   {
+    "id": "24c1D",
+    "fen": "2b2rk1/2Q2ppp/p7/1p1p2q1/8/8/P5PP/4RRK1 w - - 3 27",
+    "solution": [
+     "c7f7",
+     "f8f7",
+     "e1e8",
+     "f7f8",
+     "f1f8"
+    ],
+    "rating": 1701,
+    "themes": [
+     "mateIn3",
+     "mate",
+     "sacrifice",
+     "fork",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/24c1D"
+   }
+  ]
  },
  {
   "id": "double-attack",
@@ -137,10 +301,7 @@
   "identify": "After the move, at least two of the opponent's units are newly attacked and en prise, or a mate threat plus one en prise unit.",
   "decision": "Look for moves that make two threats at once; defend against the stronger one and check whether the other is real.",
   "detector": "double_attack",
-  "lichess_themes": [
-   "fork",
-   "discoveredAttack"
-  ],
+  "lichess_themes": [],
   "sources": []
  },
  {
@@ -174,7 +335,62 @@
   "lichess_themes": [
    "discoveredAttack"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "9sw0i",
+    "fen": "2k2r2/ppp5/6qp/2pP2p1/P1P1rp2/7P/2Q2PPB/R3R1K1 b - - 3 24",
+    "solution": [
+     "e4e1",
+     "a1e1",
+     "g6c2"
+    ],
+    "rating": 581,
+    "themes": [
+     "crushing",
+     "discoveredAttack",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/9sw0i"
+   },
+   {
+    "id": "0STgr",
+    "fen": "5rk1/ppq3p1/3bPn1p/2p2Q2/P1N1p3/2B5/1P3KPP/R3R3 b - - 0 22",
+    "solution": [
+     "f6g4",
+     "f2e2",
+     "f8f5"
+    ],
+    "rating": 1421,
+    "themes": [
+     "advantage",
+     "discoveredAttack",
+     "pin",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/0STgr"
+   },
+   {
+    "id": "ORpZH",
+    "fen": "5Q2/1pk1B3/3p4/2pqp3/8/1P1b2PP/1P5K/8 w - - 2 45",
+    "solution": [
+     "e7d8",
+     "c7c8",
+     "d8a5",
+     "c8d7",
+     "f8d8",
+     "d7e6",
+     "d8g8"
+    ],
+    "rating": 2099,
+    "themes": [
+     "crushing",
+     "discoveredAttack",
+     "veryLong"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/ORpZH"
+   }
+  ]
  },
  {
   "id": "double-check",
@@ -202,7 +418,59 @@
   "lichess_themes": [
    "doubleCheck"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "4HZUe",
+    "fen": "1rr3k1/6pp/8/3Nqp2/1PQ1p3/P6P/5P2/1K4R1 w - - 1 35",
+    "solution": [
+     "d5e7",
+     "g8h8",
+     "e7c8"
+    ],
+    "rating": 1215,
+    "themes": [
+     "advantage",
+     "doubleCheck",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/4HZUe"
+   },
+   {
+    "id": "AaP1l",
+    "fen": "2r4r/1p3Nbp/p1n1Q1p1/7n/5k2/8/PqP2BPP/R4RK1 w - - 1 26",
+    "solution": [
+     "f2g3"
+    ],
+    "rating": 1337,
+    "themes": [
+     "mateIn1",
+     "mate",
+     "doubleCheck",
+     "oneMove"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/AaP1l"
+   },
+   {
+    "id": "435tw",
+    "fen": "5r1k/pp4pB/2pb3p/3p4/3P3N/6P1/PPQ2qPK/8 w - - 0 26",
+    "solution": [
+     "h4g6",
+     "h8h7",
+     "g6f8",
+     "h7g8",
+     "c2f2"
+    ],
+    "rating": 1411,
+    "themes": [
+     "crushing",
+     "doubleCheck",
+     "fork",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/435tw"
+   }
+  ]
  },
  {
   "id": "x-ray",
@@ -233,7 +501,73 @@
   "lichess_themes": [
    "xRayAttack"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "6pgOB",
+    "fen": "2r3k1/p1r2pp1/Qp1qp2p/n3N3/P2P4/4P3/5PPP/1RR3K1 w - - 5 21",
+    "solution": [
+     "a6c8",
+     "c7c8",
+     "c1c8"
+    ],
+    "rating": 1387,
+    "themes": [
+     "advantage",
+     "xRayAttack",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/6pgOB"
+   },
+   {
+    "id": "1fUSf",
+    "fen": "2r1r1k1/p4ppp/8/8/6Q1/3R4/PP3PPP/2R3K1 b - - 0 23",
+    "solution": [
+     "c8c1",
+     "d3d1",
+     "e8e1",
+     "d1e1",
+     "c1e1"
+    ],
+    "rating": 1432,
+    "themes": [
+     "mateIn3",
+     "mate",
+     "backRankMate",
+     "xRayAttack",
+     "queenRookEndgame",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/1fUSf"
+   },
+   {
+    "id": "iJYcU",
+    "fen": "4k3/4bp2/4p3/1p1pP3/2pN2Q1/2q1P1P1/r4PP1/3R1K2 w - - 0 22",
+    "solution": [
+     "g4g8",
+     "e7f8",
+     "d4e6",
+     "f7e6",
+     "g8e6",
+     "f8e7",
+     "e6g8",
+     "e8d7",
+     "g8d5",
+     "d7c7",
+     "d5d7",
+     "c7b6",
+     "d7e7"
+    ],
+    "rating": 2702,
+    "themes": [
+     "advantage",
+     "xRayAttack",
+     "fork",
+     "veryLong"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/iJYcU"
+   }
+  ]
  },
  {
   "id": "removing-the-defender",
@@ -263,7 +597,65 @@
   "lichess_themes": [
    "capturingDefender"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "0KOm6",
+    "fen": "2kr3r/1b3p1p/1P2p1p1/3p4/P4PPP/2bpP3/3N3R/R3K3 w Q - 0 22",
+    "solution": [
+     "a1c1",
+     "d5d4",
+     "e3d4",
+     "c8b8",
+     "c1c3"
+    ],
+    "rating": 1336,
+    "themes": [
+     "equality",
+     "pin",
+     "capturingDefender",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/0KOm6"
+   },
+   {
+    "id": "2Y93S",
+    "fen": "r4rk1/2p2qpp/p1n3p1/1P2R1P1/2nP3P/1BB5/1P2QP2/R5K1 b - - 0 25",
+    "solution": [
+     "c6e5",
+     "d4e5",
+     "a6b5",
+     "a1a8",
+     "f8a8"
+    ],
+    "rating": 1722,
+    "themes": [
+     "equality",
+     "intermezzo",
+     "capturingDefender",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/2Y93S"
+   },
+   {
+    "id": "DjUja",
+    "fen": "rn2k2r/1p2bp2/p2p2pp/q1pP1b2/2Q2B2/2NBPN2/PP3PPP/R3K2R b KQkq - 3 13",
+    "solution": [
+     "b7b5",
+     "b2b4",
+     "b5c4",
+     "b4a5",
+     "f5d3"
+    ],
+    "rating": 2290,
+    "themes": [
+     "equality",
+     "capturingDefender",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/DjUja"
+   }
+  ]
  },
  {
   "id": "deflection",
@@ -295,7 +687,63 @@
   "lichess_themes": [
    "deflection"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "0uEyC",
+    "fen": "r3n1k1/1b2bpp1/1q5p/3pNB2/p1pP1PPP/Pn2P3/1PQ5/1R1R2K1 w - - 1 25",
+    "solution": [
+     "f5h7",
+     "g8h8",
+     "e5f7"
+    ],
+    "rating": 886,
+    "themes": [
+     "mateIn2",
+     "mate",
+     "deflection",
+     "kingsideAttack",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/0uEyC"
+   },
+   {
+    "id": "00UEs",
+    "fen": "8/3R3p/6p1/4k3/2Bnp3/1P5P/P6r/4K3 w - - 2 41",
+    "solution": [
+     "d7d5",
+     "e5f4",
+     "d5d4"
+    ],
+    "rating": 1567,
+    "themes": [
+     "advantage",
+     "deflection",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/00UEs"
+   },
+   {
+    "id": "MoN3Z",
+    "fen": "3bk3/6p1/2pQp2r/4P3/2pP1K2/2Pq1NB1/P5P1/1R3R2 b - - 8 36",
+    "solution": [
+     "g7g5",
+     "f3g5",
+     "d3f5",
+     "f4e3",
+     "d8g5",
+     "g3f4",
+     "g5f4"
+    ],
+    "rating": 2236,
+    "themes": [
+     "equality",
+     "deflection",
+     "veryLong"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/MoN3Z"
+   }
+  ]
  },
  {
   "id": "decoy",
@@ -328,7 +776,68 @@
   "lichess_themes": [
    "attraction"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "6c8RO",
+    "fen": "r4r1k/2p3pp/4Q3/p2P1p2/Pp4b1/1q4P1/1P6/K4R1R w - - 2 29",
+    "solution": [
+     "h1h7",
+     "h8h7",
+     "f1h1",
+     "g4h3",
+     "h1h3"
+    ],
+    "rating": 1215,
+    "themes": [
+     "mateIn3",
+     "mate",
+     "attraction",
+     "sacrifice",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/6c8RO"
+   },
+   {
+    "id": "0qCWx",
+    "fen": "8/p2R1rk1/2Q2q2/6p1/8/4PB1P/r4PP1/6K1 w - - 0 31",
+    "solution": [
+     "c6f6",
+     "g7f6",
+     "d7f7"
+    ],
+    "rating": 1760,
+    "themes": [
+     "advantage",
+     "attraction",
+     "pin",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/0qCWx"
+   },
+   {
+    "id": "1c9QD",
+    "fen": "2kr2r1/ppp4p/2pb3q/5P2/Q7/2N2N2/PPP2PPP/3R1RK1 b - - 4 14",
+    "solution": [
+     "g8g2",
+     "g1g2",
+     "d8g8",
+     "f3g5",
+     "h6g5",
+     "g2f3",
+     "g5f5"
+    ],
+    "rating": 2206,
+    "themes": [
+     "crushing",
+     "attraction",
+     "sacrifice",
+     "kingsideAttack",
+     "veryLong"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/1c9QD"
+   }
+  ]
  },
  {
   "id": "overloading",
@@ -356,7 +865,8 @@
   "lichess_themes": [
    "overloading"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": []
  },
  {
   "id": "interference",
@@ -387,7 +897,60 @@
   "lichess_themes": [
    "interference"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "5NbVr",
+    "fen": "r5rk/pp5n/2b1p2p/2ppPp1q/P1P2PpP/4P3/1PB1NQPK/3R1R2 b - - 0 27",
+    "solution": [
+     "g4g3",
+     "e2g3",
+     "h5h4"
+    ],
+    "rating": 1179,
+    "themes": [
+     "advantage",
+     "fork",
+     "interference",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/5NbVr"
+   },
+   {
+    "id": "6Q4iv",
+    "fen": "3r4/p1Qb2k1/1p3qp1/3B4/NbP2P1p/1P5P/P5P1/3R3K b - - 9 33",
+    "solution": [
+     "b4d6",
+     "c7a7",
+     "f6f4"
+    ],
+    "rating": 1633,
+    "themes": [
+     "advantage",
+     "interference",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/6Q4iv"
+   },
+   {
+    "id": "27Y8z",
+    "fen": "2k5/ppr3p1/2q4p/8/1P2p3/1Qr5/P4PPP/2R2K2 w - - 0 24",
+    "solution": [
+     "b3g8",
+     "c8d7",
+     "g8g7",
+     "d7d6",
+     "g7h6"
+    ],
+    "rating": 2292,
+    "themes": [
+     "equality",
+     "interference",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/27Y8z"
+   }
+  ]
  },
  {
   "id": "clearance",
@@ -416,7 +979,68 @@
   "lichess_themes": [
    "clearance"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "2lSLi",
+    "fen": "8/3q2kr/4p1b1/1p1pPpP1/p1pP1BpR/P1P1K3/1P5Q/8 w - - 0 61",
+    "solution": [
+     "h4h7",
+     "g6h7",
+     "h2h6",
+     "g7g8",
+     "g5g6"
+    ],
+    "rating": 1280,
+    "themes": [
+     "advantage",
+     "exposedKing",
+     "clearance",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/2lSLi"
+   },
+   {
+    "id": "3wWIH",
+    "fen": "r4rk1/2q1bp2/p1b1p2Q/1pp1n3/4P3/P4NNP/1PP2PP1/R4RK1 w - - 1 19",
+    "solution": [
+     "g3h5",
+     "e5f3",
+     "g2f3",
+     "c7e5",
+     "g1h1",
+     "c6e4",
+     "f1g1"
+    ],
+    "rating": 2412,
+    "themes": [
+     "crushing",
+     "quietMove",
+     "clearance",
+     "veryLong"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/3wWIH"
+   },
+   {
+    "id": "q7QAg",
+    "fen": "1k1r4/1p3p2/p3pp1R/8/5P2/1P3QP1/P1Pq4/1K6 b - - 0 28",
+    "solution": [
+     "d2e1",
+     "b1b2",
+     "d8d1",
+     "a2a3",
+     "e1d2"
+    ],
+    "rating": 2751,
+    "themes": [
+     "advantage",
+     "quietMove",
+     "clearance",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/q7QAg"
+   }
+  ]
  },
  {
   "id": "zwischenzug",
@@ -446,7 +1070,59 @@
   "lichess_themes": [
    "intermezzo"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "1yu9m",
+    "fen": "1k2r3/1pp1n1p1/1q3p2/pP2p2Q/P3P3/B1PP2P1/8/1K1n1R2 w - - 0 29",
+    "solution": [
+     "h5e8",
+     "e7c8",
+     "f1d1"
+    ],
+    "rating": 1094,
+    "themes": [
+     "advantage",
+     "fork",
+     "hangingPiece",
+     "intermezzo",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/1yu9m"
+   },
+   {
+    "id": "Ba68N",
+    "fen": "r1b2rk1/pp2qp2/5B2/3Pn3/3PP3/P2B4/6PP/R2QK2R b KQ - 0 17",
+    "solution": [
+     "e5d3",
+     "d1d3",
+     "e7f6"
+    ],
+    "rating": 1726,
+    "themes": [
+     "equality",
+     "intermezzo",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/Ba68N"
+   },
+   {
+    "id": "IxKj8",
+    "fen": "2rr4/4qpk1/3ppbp1/1pn5/4P1pP/1P2NP2/PB1Q2K1/3RR3 w - - 0 27",
+    "solution": [
+     "b2f6",
+     "e7f6",
+     "e3g4"
+    ],
+    "rating": 2171,
+    "themes": [
+     "advantage",
+     "intermezzo",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/IxKj8"
+   }
+  ]
  },
  {
   "id": "desperado",
@@ -499,7 +1175,64 @@
   "lichess_themes": [
    "trappedPiece"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "0FAGI",
+    "fen": "r1r3k1/pQ3p2/2N1pq1p/3p2p1/3n4/7P/P4PP1/R3R1K1 w - - 0 26",
+    "solution": [
+     "c6e7",
+     "g8g7",
+     "e7c8",
+     "a8c8",
+     "b7c8"
+    ],
+    "rating": 1047,
+    "themes": [
+     "advantage",
+     "fork",
+     "trappedPiece",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/0FAGI"
+   },
+   {
+    "id": "96t0b",
+    "fen": "4r2k/2p3p1/1p3r1p/2p1n3/4P2q/1B1PB2P/PPP1Q1PK/4R3 w - - 2 23",
+    "solution": [
+     "g2g3",
+     "e5f3",
+     "e2f3",
+     "h4h3",
+     "h2h3"
+    ],
+    "rating": 1782,
+    "themes": [
+     "advantage",
+     "trappedPiece",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/96t0b"
+   },
+   {
+    "id": "29ehz",
+    "fen": "5r2/7p/p4Bk1/6P1/7P/4K3/PPP1p1r1/4R3 w - - 3 36",
+    "solution": [
+     "e3f3",
+     "g2h2",
+     "f3g3",
+     "h2h4",
+     "g3h4"
+    ],
+    "rating": 2151,
+    "themes": [
+     "advantage",
+     "trappedPiece",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/29ehz"
+   }
+  ]
  },
  {
   "id": "hanging-piece",
@@ -530,7 +1263,56 @@
   "lichess_themes": [
    "hangingPiece"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "HnKVF",
+    "fen": "r7/R6p/6p1/K1kP4/2P2P2/3n2P1/7P/8 b - - 13 48",
+    "solution": [
+     "a8a7"
+    ],
+    "rating": 411,
+    "themes": [
+     "mateIn1",
+     "mate",
+     "hangingPiece",
+     "oneMove"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/HnKVF"
+   },
+   {
+    "id": "79IZA",
+    "fen": "4Rrk1/1b4p1/1p5p/p1pP1pq1/2P5/3Q4/PP3PPP/1BR3K1 b - - 0 21",
+    "solution": [
+     "g5c1",
+     "d3f1",
+     "c1f1",
+     "g1f1",
+     "f8e8"
+    ],
+    "rating": 1268,
+    "themes": [
+     "advantage",
+     "hangingPiece",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/79IZA"
+   },
+   {
+    "id": "1rbCL",
+    "fen": "r4rk1/pp3pp1/4p2B/q2pb2Q/1n4P1/2N5/PP3P1P/R4RK1 w - - 0 18",
+    "solution": [
+     "h5e5"
+    ],
+    "rating": 1853,
+    "themes": [
+     "equality",
+     "hangingPiece",
+     "oneMove"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/1rbCL"
+   }
+  ]
  },
  {
   "id": "back-rank",
@@ -561,7 +1343,58 @@
   "lichess_themes": [
    "backRankMate"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "2Yhfi",
+    "fen": "4r2k/p2R4/5pQp/6p1/2p5/8/Pb4PP/7K b - - 0 38",
+    "solution": [
+     "e8e1"
+    ],
+    "rating": 405,
+    "themes": [
+     "mateIn1",
+     "mate",
+     "backRankMate",
+     "oneMove"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/2Yhfi"
+   },
+   {
+    "id": "3xnIZ",
+    "fen": "2r3k1/1p3ppp/pn4b1/8/2P5/P3R3/7P/4R1K1 w - - 1 32",
+    "solution": [
+     "e3e8",
+     "c8e8",
+     "e1e8"
+    ],
+    "rating": 461,
+    "themes": [
+     "mateIn2",
+     "mate",
+     "backRankMate",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/3xnIZ"
+   },
+   {
+    "id": "BnxII",
+    "fen": "6k1/p1p2ppp/8/1RN1r3/3b4/8/P1P2PPP/5K2 w - - 1 23",
+    "solution": [
+     "b5b8",
+     "e5e8",
+     "b8e8"
+    ],
+    "rating": 535,
+    "themes": [
+     "mateIn2",
+     "mate",
+     "backRankMate",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/BnxII"
+   }
+  ]
  },
  {
   "id": "promotion-tactic",
@@ -593,7 +1426,84 @@
    "promotion",
    "advancedPawn"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "3guzo",
+    "fen": "8/8/6K1/p7/7P/1k6/8/8 b - - 2 53",
+    "solution": [
+     "a5a4",
+     "g6g7",
+     "a4a3",
+     "h4h5",
+     "a3a2",
+     "h5h6",
+     "a2a1q"
+    ],
+    "rating": 607,
+    "themes": [
+     "advantage",
+     "advancedPawn",
+     "quietMove",
+     "promotion",
+     "pawnEndgame",
+     "veryLong"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/3guzo"
+   },
+   {
+    "id": "4XKH3",
+    "fen": "2r2k1n/p3r1R1/2p1pq1P/1pPp1p2/3PPP2/P2B1P2/1P5Q/2K5 w - - 5 32",
+    "solution": [
+     "e4e5",
+     "f6g7",
+     "h6g7"
+    ],
+    "rating": 1849,
+    "themes": [
+     "equality",
+     "advancedPawn",
+     "trappedPiece",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/4XKH3"
+   },
+   {
+    "id": "JFu5l",
+    "fen": "8/p5pp/5p2/1p2kP2/1P4PP/2P1K3/P7/8 b - - 2 34",
+    "solution": [
+     "h7h5",
+     "g4h5",
+     "e5f5",
+     "c3c4",
+     "b5c4",
+     "e3d4",
+     "f5g4",
+     "a2a4",
+     "f6f5",
+     "a4a5",
+     "f5f4",
+     "b4b5",
+     "f4f3",
+     "h5h6",
+     "g7h6",
+     "b5b6",
+     "a7b6",
+     "a5b6",
+     "f3f2"
+    ],
+    "rating": 2342,
+    "themes": [
+     "advantage",
+     "deflection",
+     "advancedPawn",
+     "quietMove",
+     "pawnEndgame",
+     "veryLong"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/JFu5l"
+   }
+  ]
  },
  {
   "id": "sacrifice",
@@ -627,7 +1537,68 @@
   "lichess_themes": [
    "sacrifice"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "Taqdf",
+    "fen": "6rk/1b3p2/pq3Prp/1p1pp3/3P3Q/P5PR/1P2B2P/1R4K1 w - - 0 27",
+    "solution": [
+     "h4h6",
+     "g6h6",
+     "h3h6"
+    ],
+    "rating": 433,
+    "themes": [
+     "mateIn2",
+     "mate",
+     "sacrifice",
+     "kingsideAttack",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/Taqdf"
+   },
+   {
+    "id": "5E6zV",
+    "fen": "2kr3r/pppb1Qp1/2n1p2p/q7/4P2P/P6N/1PPR1PP1/2K2B1R b - - 0 15",
+    "solution": [
+     "a5d2",
+     "c1d2",
+     "d7e8"
+    ],
+    "rating": 1966,
+    "themes": [
+     "advantage",
+     "sacrifice",
+     "discoveredAttack",
+     "queensideAttack",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/5E6zV"
+   },
+   {
+    "id": "j9YHW",
+    "fen": "8/4rkp1/1p3p2/3R2pK/p3P2b/3P1Q1R/q6P/8 b - - 5 41",
+    "solution": [
+     "g7g6",
+     "h5h6",
+     "g5g4",
+     "f3g4",
+     "a2d2",
+     "h6h7",
+     "f7f8",
+     "h7g6",
+     "e7g7"
+    ],
+    "rating": 2535,
+    "themes": [
+     "advantage",
+     "sacrifice",
+     "discoveredAttack",
+     "veryLong"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/j9YHW"
+   }
+  ]
  },
  {
   "id": "exchange-sacrifice",
@@ -704,6 +1675,50 @@
     "year": 1921,
     "status": "public domain in the US (idea reference)"
    }
+  ],
+  "puzzle_examples": [
+   {
+    "id": "nbX5s",
+    "fen": "5rk1/1p5p/p3brp1/2Qp4/8/2P5/P1B3RP/5RK1 b - - 0 31",
+    "solution": [
+     "f6f1"
+    ],
+    "rating": 401,
+    "themes": [
+     "mateIn1",
+     "mate",
+     "oneMove"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/nbX5s"
+   },
+   {
+    "id": "5PPg0",
+    "fen": "8/4pk1p/R1N2pp1/2P5/1P2b1P1/4P3/1r3P1P/6K1 b - - 0 29",
+    "solution": [
+     "b2b1"
+    ],
+    "rating": 618,
+    "themes": [
+     "mateIn1",
+     "mate",
+     "oneMove"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/5PPg0"
+   },
+   {
+    "id": "0Rs8e",
+    "fen": "4rk1r/pbN2pp1/1p5p/2b3q1/3n4/2PB4/PP3PPP/RN2R1K1 w - - 0 17",
+    "solution": [
+     "e1e8"
+    ],
+    "rating": 941,
+    "themes": [
+     "mateIn1",
+     "mate",
+     "oneMove"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/0Rs8e"
+   }
   ]
  },
  {
@@ -758,10 +1773,66 @@
   "decision": "When under attack, list every forcing move for both sides before choosing a passive defence.",
   "detector": "defensive",
   "lichess_themes": [
-   "defensiveMove",
-   "equality"
+   "defensiveMove"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "0GkwE",
+    "fen": "8/8/3R3p/3kp1pP/6P1/5K2/8/8 b - - 0 45",
+    "solution": [
+     "d5d6",
+     "f3e4",
+     "d6e6"
+    ],
+    "rating": 816,
+    "themes": [
+     "crushing",
+     "defensiveMove",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/0GkwE"
+   },
+   {
+    "id": "gBoOF",
+    "fen": "8/pp6/2b5/2P1R3/2kB3K/2P5/4rP2/8 b - - 0 47",
+    "solution": [
+     "e2e5",
+     "d4e5",
+     "a7a5"
+    ],
+    "rating": 2118,
+    "themes": [
+     "advantage",
+     "defensiveMove",
+     "short"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/gBoOF"
+   },
+   {
+    "id": "KNTKJ",
+    "fen": "8/8/6pp/ppk1pp2/4P3/P1PK1PP1/7P/8 w - - 0 45",
+    "solution": [
+     "e4f5",
+     "g6f5",
+     "g3g4",
+     "e5e4",
+     "d3e3",
+     "f5g4",
+     "f3g4",
+     "c5c4",
+     "h2h4"
+    ],
+    "rating": 2588,
+    "themes": [
+     "advantage",
+     "defensiveMove",
+     "pawnEndgame",
+     "veryLong"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/KNTKJ"
+   }
+  ]
  },
  {
   "id": "quiet-move",
@@ -791,7 +1862,69 @@
   "lichess_themes": [
    "quietMove"
   ],
-  "sources": []
+  "sources": [],
+  "puzzle_examples": [
+   {
+    "id": "3guzo",
+    "fen": "8/8/6K1/p7/7P/1k6/8/8 b - - 2 53",
+    "solution": [
+     "a5a4",
+     "g6g7",
+     "a4a3",
+     "h4h5",
+     "a3a2",
+     "h5h6",
+     "a2a1q"
+    ],
+    "rating": 607,
+    "themes": [
+     "advantage",
+     "advancedPawn",
+     "quietMove",
+     "promotion",
+     "pawnEndgame",
+     "veryLong"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/3guzo"
+   },
+   {
+    "id": "agECu",
+    "fen": "2r3k1/5p2/5Qp1/1p6/3RP2p/3P3P/2q3PK/8 w - - 3 45",
+    "solution": [
+     "e4e5",
+     "c2c6",
+     "d4d8",
+     "c8d8",
+     "f6c6"
+    ],
+    "rating": 2390,
+    "themes": [
+     "advantage",
+     "deflection",
+     "quietMove",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/agECu"
+   },
+   {
+    "id": "kH6ei",
+    "fen": "4r2k/2q3nP/p1R2Q2/8/1p2P3/1b3P2/1Pp5/2K3R1 b - - 3 33",
+    "solution": [
+     "e8d8",
+     "f6f8",
+     "d8f8",
+     "c6c7",
+     "g7e6"
+    ],
+    "rating": 2685,
+    "themes": [
+     "advantage",
+     "quietMove",
+     "long"
+    ],
+    "source": "Lichess puzzle database (CC0), lichess.org/training/kH6ei"
+   }
+  ]
  },
  {
   "id": "development",
@@ -1898,8 +3031,9 @@
     "fen_resolved": "8/5k2/8/p4p2/5P2/1P2K3/8/8 w - - 0 1",
     "verification": {
      "claim": "win",
-     "method": "unchecked",
-     "ok": null
+     "method": "engine_checked",
+     "ok": true,
+     "eval_cp": 583
     }
    }
   ],
@@ -2256,8 +3390,9 @@
     "fen_resolved": "7k/ppp5/8/PPP5/8/8/8/7K w - - 0 1",
     "verification": {
      "claim": "win",
-     "method": "unchecked",
-     "ok": null
+     "method": "engine_checked",
+     "ok": true,
+     "eval_cp": 516
     }
    }
   ],
@@ -2333,8 +3468,9 @@
     "fen_resolved": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
     "verification": {
      "claim": "win",
-     "method": "unchecked",
-     "ok": null
+     "method": "engine_checked",
+     "ok": true,
+     "eval_cp": 483
     }
    }
   ],
@@ -2377,8 +3513,9 @@
     "fen_resolved": "4k3/8/1r6/4PK2/8/8/8/R7 b - - 0 1",
     "verification": {
      "claim": "draw",
-     "method": "unchecked",
-     "ok": null
+     "method": "engine_checked",
+     "ok": true,
+     "eval_cp": 0
     }
    },
    {
@@ -2388,8 +3525,9 @@
     "fen_resolved": "4k3/R7/4PK2/8/8/8/8/7r b - - 0 1",
     "verification": {
      "claim": "draw",
-     "method": "unchecked",
-     "ok": null
+     "method": "engine_checked",
+     "ok": true,
+     "eval_cp": 0
     }
    }
   ],
@@ -2432,8 +3570,9 @@
     "fen_resolved": "R7/6k1/P4r2/8/3K4/8/8/8 w - - 0 1",
     "verification": {
      "claim": "draw",
-     "method": "unchecked",
-     "ok": null
+     "method": "engine_checked",
+     "ok": true,
+     "eval_cp": 0
     }
    }
   ],
@@ -2552,8 +3691,9 @@
     "fen_resolved": "8/8/4k3/8/3PP3/2K5/1B6/5b2 b - - 0 1",
     "verification": {
      "claim": "draw",
-     "method": "unchecked",
-     "ok": null
+     "method": "engine_checked",
+     "ok": true,
+     "eval_cp": 0
     }
    }
   ],

@@ -1,0 +1,8973 @@
+{
+ "summary": {
+  "overall": {
+   "n": 300,
+   "exact": 0.797,
+   "first_move": 1.0,
+   "valid": 1.0,
+   "alternative_valid": 0.0,
+   "objective": 0.987,
+   "motif_hit": 0.765,
+   "motif_precision": 0.553,
+   "motif_recall": 0.711,
+   "unsupported_claim_rate": 0.49,
+   "understood": 0.827
+  },
+  "by_band": {
+   "400-800": {
+    "n": 50,
+    "exact": 0.96,
+    "first_move": 1.0,
+    "valid": 1.0,
+    "alternative_valid": 0.0,
+    "objective": 1.0,
+    "motif_hit": 0.957,
+    "motif_precision": 0.878,
+    "motif_recall": 0.957,
+    "unsupported_claim_rate": 0.172,
+    "understood": 0.96
+   },
+   "800-1200": {
+    "n": 50,
+    "exact": 0.9,
+    "first_move": 1.0,
+    "valid": 1.0,
+    "alternative_valid": 0.0,
+    "objective": 1.0,
+    "motif_hit": 0.951,
+    "motif_precision": 0.73,
+    "motif_recall": 0.915,
+    "unsupported_claim_rate": 0.361,
+    "understood": 0.96
+   },
+   "1200-1600": {
+    "n": 50,
+    "exact": 0.82,
+    "first_move": 1.0,
+    "valid": 1.0,
+    "alternative_valid": 0.0,
+    "objective": 1.0,
+    "motif_hit": 0.892,
+    "motif_precision": 0.536,
+    "motif_recall": 0.829,
+    "unsupported_claim_rate": 0.493,
+    "understood": 0.92
+   },
+   "1600-2000": {
+    "n": 50,
+    "exact": 0.72,
+    "first_move": 1.0,
+    "valid": 1.0,
+    "alternative_valid": 0.0,
+    "objective": 1.0,
+    "motif_hit": 0.65,
+    "motif_precision": 0.293,
+    "motif_recall": 0.625,
+    "unsupported_claim_rate": 0.72,
+    "understood": 0.86
+   },
+   "2000-2400": {
+    "n": 50,
+    "exact": 0.76,
+    "first_move": 1.0,
+    "valid": 1.0,
+    "alternative_valid": 0.0,
+    "objective": 0.96,
+    "motif_hit": 0.688,
+    "motif_precision": 0.389,
+    "motif_recall": 0.547,
+    "unsupported_claim_rate": 0.6,
+    "understood": 0.76
+   },
+   "2400-3200": {
+    "n": 50,
+    "exact": 0.62,
+    "first_move": 1.0,
+    "valid": 1.0,
+    "alternative_valid": 0.0,
+    "objective": 0.96,
+    "motif_hit": 0.306,
+    "motif_precision": 0.253,
+    "motif_recall": 0.231,
+    "unsupported_claim_rate": 0.692,
+    "understood": 0.5
+   }
+  },
+  "solver_seconds_mean": 2.19
+ },
+ "rows": [
+  {
+   "id": "3F12F",
+   "band": "1200-1600",
+   "rating": 1283,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "defensive-resources",
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "fork",
+    "long"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "4ehkp",
+   "band": "1200-1600",
+   "rating": 1276,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "trapped-piece"
+   ],
+   "gt_themes": [
+    "advantage",
+    "trappedPiece",
+    "long"
+   ],
+   "solver_motifs": [
+    "trapped-piece"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1p87w",
+   "band": "1200-1600",
+   "rating": 1473,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "equality",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1mo5w",
+   "band": "1200-1600",
+   "rating": 1511,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "5jUuv",
+   "band": "1200-1600",
+   "rating": 1247,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "advantage",
+    "discoveredAttack",
+    "kingsideAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "discovered-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2xhAi",
+   "band": "1200-1600",
+   "rating": 1400,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "equality",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork",
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "removing-the-defender"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "5jrGG",
+   "band": "1200-1600",
+   "rating": 1390,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "equality",
+    "defensiveMove",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "44oPH",
+   "band": "1200-1600",
+   "rating": 1430,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "9MNfs",
+   "band": "1200-1600",
+   "rating": 1385,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [
+    "fork"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "2MgPn",
+   "band": "1200-1600",
+   "rating": 1407,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "advantage",
+    "discoveredAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "discovered-attack",
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3NRAg",
+   "band": "1200-1600",
+   "rating": 1378,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3635v",
+   "band": "1200-1600",
+   "rating": 1418,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece",
+    "mating-attack"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0RJ1p",
+   "band": "1200-1600",
+   "rating": 1543,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "long"
+   ],
+   "solver_motifs": [
+    "overloading"
+   ],
+   "unsupported": [
+    "overloading"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "1e38S",
+   "band": "1200-1600",
+   "rating": 1505,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.3333333333333333,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "decoy"
+   ],
+   "gt_themes": [
+    "equality",
+    "attraction",
+    "short"
+   ],
+   "solver_motifs": [
+    "decoy",
+    "perpetual-check",
+    "sacrifice"
+   ],
+   "unsupported": [
+    "perpetual-check",
+    "sacrifice"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0STH7",
+   "band": "1200-1600",
+   "rating": 1522,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.25,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "equality",
+    "discoveredAttack",
+    "kingsideAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "clearance",
+    "discovered-attack",
+    "fork",
+    "sacrifice"
+   ],
+   "unsupported": [
+    "clearance",
+    "fork",
+    "sacrifice"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "08AfH",
+   "band": "1200-1600",
+   "rating": 1297,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "pin",
+    "sacrifice"
+   ],
+   "unsupported": [
+    "pin",
+    "sacrifice"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "2R6PS",
+   "band": "1200-1600",
+   "rating": 1203,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "skewer"
+   ],
+   "gt_themes": [
+    "equality",
+    "skewer",
+    "long"
+   ],
+   "solver_motifs": [
+    "skewer"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "5pZZ7",
+   "band": "1200-1600",
+   "rating": 1304,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "advantage",
+    "discoveredAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "discovered-attack",
+    "sacrifice"
+   ],
+   "unsupported": [
+    "sacrifice"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3YDHi",
+   "band": "1200-1600",
+   "rating": 1496,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "equality",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1D3bx",
+   "band": "1200-1600",
+   "rating": 1228,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "kingsideAttack",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "hanging-piece",
+    "mating-attack"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "19Whc",
+   "band": "1200-1600",
+   "rating": 1559,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "equality",
+    "discoveredAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "clearance",
+    "discovered-attack"
+   ],
+   "unsupported": [
+    "clearance"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1ufmX",
+   "band": "1200-1600",
+   "rating": 1267,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "mating-attack",
+    "pin"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "pin",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "HGKoc",
+   "band": "1200-1600",
+   "rating": 1317,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "4Zka7",
+   "band": "1200-1600",
+   "rating": 1204,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "long"
+   ],
+   "solver_motifs": [
+    "fork",
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0cc4v",
+   "band": "1200-1600",
+   "rating": 1219,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork",
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2UrMP",
+   "band": "1200-1600",
+   "rating": 1204,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [
+    "fork"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "4yTYl",
+   "band": "1200-1600",
+   "rating": 1200,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "9Mrxr",
+   "band": "1200-1600",
+   "rating": 1245,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.6666666666666666,
+   "motif_recall": 0.6666666666666666,
+   "gt_motifs": [
+    "deflection",
+    "fork",
+    "removing-the-defender"
+   ],
+   "gt_themes": [
+    "advantage",
+    "deflection",
+    "fork",
+    "exposedKing",
+    "capturingDefender",
+    "long"
+   ],
+   "solver_motifs": [
+    "deflection",
+    "fork",
+    "sacrifice"
+   ],
+   "unsupported": [
+    "sacrifice"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3xyyd",
+   "band": "1200-1600",
+   "rating": 1355,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "equality",
+    "discoveredAttack",
+    "rookEndgame",
+    "short"
+   ],
+   "solver_motifs": [
+    "clearance",
+    "discovered-attack"
+   ],
+   "unsupported": [
+    "clearance"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "4euoo",
+   "band": "1200-1600",
+   "rating": 1215,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "defensive-resources",
+    "hanging-piece"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "hangingPiece",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3TY2F",
+   "band": "1200-1600",
+   "rating": 1256,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "decoy",
+    "mating-attack",
+    "promotion-tactic"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "attraction",
+    "advancedPawn",
+    "promotion",
+    "short"
+   ],
+   "solver_motifs": [
+    "decoy",
+    "mating-attack",
+    "promotion-tactic"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0WQth",
+   "band": "1200-1600",
+   "rating": 1455,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "20mSE",
+   "band": "1200-1600",
+   "rating": 1420,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "queenRookEndgame",
+    "short"
+   ],
+   "solver_motifs": [
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "35jJZ",
+   "band": "1200-1600",
+   "rating": 1425,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "hold the balance",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "oneMove"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "19KvT",
+   "band": "1200-1600",
+   "rating": 1414,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn3",
+    "mate",
+    "exposedKing",
+    "rookEndgame",
+    "long"
+   ],
+   "solver_motifs": [
+    "mating-attack",
+    "quiet-move"
+   ],
+   "unsupported": [
+    "quiet-move"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1jwC3",
+   "band": "1200-1600",
+   "rating": 1428,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "discovered-attack",
+    "pin"
+   ],
+   "gt_themes": [
+    "equality",
+    "discoveredAttack",
+    "pin",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "0pi7l",
+   "band": "1200-1600",
+   "rating": 1227,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "back-rank",
+    "mating-attack"
+   ],
+   "unsupported": [
+    "back-rank"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0DZNQ",
+   "band": "1200-1600",
+   "rating": 1590,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "advantage",
+    "discoveredAttack",
+    "long"
+   ],
+   "solver_motifs": [
+    "discovered-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1HpJ7",
+   "band": "1200-1600",
+   "rating": 1550,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "equality",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "defensive-resources"
+   ],
+   "unsupported": [
+    "defensive-resources"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "2uZ5y",
+   "band": "1200-1600",
+   "rating": 1595,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "long"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "1rIfS",
+   "band": "1200-1600",
+   "rating": 1221,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "long"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "7Xzxk",
+   "band": "1200-1600",
+   "rating": 1517,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "fork",
+    "interference"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "interference",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork",
+    "skewer"
+   ],
+   "unsupported": [
+    "skewer"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "4XL9n",
+   "band": "1200-1600",
+   "rating": 1482,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.3333333333333333,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "pin"
+   ],
+   "gt_themes": [
+    "advantage",
+    "pin",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "pin",
+    "sacrifice",
+    "trapped-piece"
+   ],
+   "unsupported": [
+    "sacrifice",
+    "trapped-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1PoiE",
+   "band": "1200-1600",
+   "rating": 1578,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "overloading"
+   ],
+   "unsupported": [
+    "overloading"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "2aNzD",
+   "band": "1200-1600",
+   "rating": 1430,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "equality",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "defensive-resources",
+    "fork"
+   ],
+   "unsupported": [
+    "defensive-resources"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0DIgJ",
+   "band": "1200-1600",
+   "rating": 1457,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork",
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "fork",
+    "hanging-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "0w4DR",
+   "band": "1200-1600",
+   "rating": 1510,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "hanging-piece"
+   ],
+   "gt_themes": [
+    "equality",
+    "hangingPiece",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0QZXO",
+   "band": "1200-1600",
+   "rating": 1504,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "hanging-piece"
+   ],
+   "gt_themes": [
+    "equality",
+    "hangingPiece",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece",
+    "skewer"
+   ],
+   "unsupported": [
+    "skewer"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3WOOW",
+   "band": "1200-1600",
+   "rating": 1207,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "36a9l",
+   "band": "1200-1600",
+   "rating": 1389,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "5YMGb",
+   "band": "2000-2400",
+   "rating": 2262,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "clearance",
+    "fork"
+   ],
+   "gt_themes": [
+    "equality",
+    "fork",
+    "clearance",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "defensive-resources",
+    "fork"
+   ],
+   "unsupported": [
+    "defensive-resources"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1KZc6",
+   "band": "2000-2400",
+   "rating": 2388,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "equality",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "decoy",
+    "fork"
+   ],
+   "unsupported": [
+    "decoy"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "KKiiy",
+   "band": "2000-2400",
+   "rating": 2224,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "50C3Y",
+   "band": "2000-2400",
+   "rating": 2071,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "JT96t",
+   "band": "2000-2400",
+   "rating": 2355,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.3333333333333333,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "advantage",
+    "discoveredAttack",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "deflection",
+    "discovered-attack",
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "deflection",
+    "hanging-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "9x3RT",
+   "band": "2000-2400",
+   "rating": 2241,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "equality",
+    "defensiveMove",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "uRN7X",
+   "band": "2000-2400",
+   "rating": 2119,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "equality",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "defensive-resources"
+   ],
+   "unsupported": [
+    "defensive-resources"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "tWUCh",
+   "band": "2000-2400",
+   "rating": 2195,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [
+    "decoy"
+   ],
+   "unsupported": [
+    "decoy"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "CS6GB",
+   "band": "2000-2400",
+   "rating": 2248,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "0ntSr",
+   "band": "2000-2400",
+   "rating": 2304,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "hanging-piece"
+   ],
+   "gt_themes": [
+    "equality",
+    "hangingPiece",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "Ta1zD",
+   "band": "2000-2400",
+   "rating": 2138,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "UhqAM",
+   "band": "2000-2400",
+   "rating": 2146,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "79luI",
+   "band": "2000-2400",
+   "rating": 2103,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "GyUyi",
+   "band": "2000-2400",
+   "rating": 2120,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "long"
+   ],
+   "solver_motifs": [
+    "fork",
+    "skewer"
+   ],
+   "unsupported": [
+    "skewer"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "8tX7I",
+   "band": "2000-2400",
+   "rating": 2021,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "74q48",
+   "band": "2000-2400",
+   "rating": 2238,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "promote",
+   "motif_hit": true,
+   "motif_precision": 0.3333333333333333,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "defensive-resources",
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "advantage",
+    "quietMove",
+    "defensiveMove",
+    "rookEndgame",
+    "short"
+   ],
+   "solver_motifs": [
+    "pin",
+    "promotion-tactic",
+    "quiet-move"
+   ],
+   "unsupported": [
+    "pin",
+    "promotion-tactic"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1P5NL",
+   "band": "2000-2400",
+   "rating": 2286,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "defensive-resources",
+    "zwischenzug"
+   ],
+   "gt_themes": [
+    "equality",
+    "defensiveMove",
+    "exposedKing",
+    "intermezzo",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "defensive-resources"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "lKIgx",
+   "band": "2000-2400",
+   "rating": 2088,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "sacrifice"
+   ],
+   "gt_themes": [
+    "advantage",
+    "sacrifice",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "GZDT7",
+   "band": "2000-2400",
+   "rating": 2354,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "defensive-resources",
+    "pin"
+   ],
+   "gt_themes": [
+    "equality",
+    "defensiveMove",
+    "pin",
+    "short"
+   ],
+   "solver_motifs": [
+    "defensive-resources",
+    "quiet-move"
+   ],
+   "unsupported": [
+    "quiet-move"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "WNRbA",
+   "band": "2000-2400",
+   "rating": 2040,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "removing-the-defender"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "aMhIZ",
+   "band": "2000-2400",
+   "rating": 2372,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "pin"
+   ],
+   "gt_themes": [
+    "advantage",
+    "pin",
+    "long"
+   ],
+   "solver_motifs": [
+    "pin",
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "removing-the-defender"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "LatvO",
+   "band": "2000-2400",
+   "rating": 2365,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "discovered-attack",
+    "sacrifice"
+   ],
+   "gt_themes": [
+    "advantage",
+    "sacrifice",
+    "discoveredAttack",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "fork",
+    "sacrifice"
+   ],
+   "unsupported": [
+    "fork"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "OAr6p",
+   "band": "2000-2400",
+   "rating": 2226,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 0.3333333333333333,
+   "gt_motifs": [
+    "discovered-attack",
+    "fork",
+    "sacrifice"
+   ],
+   "gt_themes": [
+    "crushing",
+    "sacrifice",
+    "fork",
+    "discoveredAttack",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "clearance",
+    "discovered-attack"
+   ],
+   "unsupported": [
+    "clearance"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "uMWyn",
+   "band": "2000-2400",
+   "rating": 2093,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "lp8JN",
+   "band": "2000-2400",
+   "rating": 2372,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "pin"
+   ],
+   "gt_themes": [
+    "advantage",
+    "pin",
+    "veryLong"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "Fal9A",
+   "band": "2000-2400",
+   "rating": 2164,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 0.6666666666666666,
+   "gt_motifs": [
+    "deflection",
+    "removing-the-defender",
+    "sacrifice"
+   ],
+   "gt_themes": [
+    "advantage",
+    "deflection",
+    "sacrifice",
+    "capturingDefender",
+    "kingsideAttack",
+    "long"
+   ],
+   "solver_motifs": [
+    "deflection",
+    "fork",
+    "pin",
+    "sacrifice"
+   ],
+   "unsupported": [
+    "fork",
+    "pin"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "dHTmU",
+   "band": "2000-2400",
+   "rating": 2360,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "advantage",
+    "quietMove",
+    "long"
+   ],
+   "solver_motifs": [
+    "quiet-move",
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "removing-the-defender"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2WBMZ",
+   "band": "2000-2400",
+   "rating": 2123,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "equality",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "HXdmF",
+   "band": "2000-2400",
+   "rating": 2056,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "7Nvvu",
+   "band": "2000-2400",
+   "rating": 2369,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "deflection",
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "advantage",
+    "deflection",
+    "quietMove",
+    "short"
+   ],
+   "solver_motifs": [
+    "quiet-move",
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "removing-the-defender"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "9diOU",
+   "band": "2000-2400",
+   "rating": 2207,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "short"
+   ],
+   "solver_motifs": [
+    "defensive-resources",
+    "pin"
+   ],
+   "unsupported": [
+    "defensive-resources",
+    "pin"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "7iVsv",
+   "band": "2000-2400",
+   "rating": 2138,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "knightEndgame",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "1gx8I",
+   "band": "2000-2400",
+   "rating": 2057,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "trapped-piece"
+   ],
+   "gt_themes": [
+    "advantage",
+    "trappedPiece",
+    "long"
+   ],
+   "solver_motifs": [
+    "trapped-piece"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "OWgbM",
+   "band": "2000-2400",
+   "rating": 2341,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "advantage",
+    "quietMove",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "Zd9Qk",
+   "band": "2000-2400",
+   "rating": 2139,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "pin"
+   ],
+   "gt_themes": [
+    "equality",
+    "pin",
+    "short"
+   ],
+   "solver_motifs": [
+    "trapped-piece"
+   ],
+   "unsupported": [
+    "trapped-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "K8Ivg",
+   "band": "2000-2400",
+   "rating": 2269,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.3333333333333333,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "exposedKing",
+    "long"
+   ],
+   "solver_motifs": [
+    "fork",
+    "removing-the-defender",
+    "sacrifice"
+   ],
+   "unsupported": [
+    "removing-the-defender",
+    "sacrifice"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "McsrA",
+   "band": "2000-2400",
+   "rating": 2229,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": false,
+   "gt_objective": "equality",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "short"
+   ],
+   "solver_motifs": [
+    "deflection"
+   ],
+   "unsupported": [
+    "deflection"
+   ],
+   "has_gt_motif": false,
+   "understood": false
+  },
+  {
+   "id": "fXLpp",
+   "band": "2000-2400",
+   "rating": 2180,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "promote",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "pawnEndgame",
+    "long"
+   ],
+   "solver_motifs": [
+    "promotion-tactic",
+    "quiet-move"
+   ],
+   "unsupported": [
+    "promotion-tactic",
+    "quiet-move"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "VqNUv",
+   "band": "2000-2400",
+   "rating": 2330,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "6J4wV",
+   "band": "2000-2400",
+   "rating": 2099,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "equality",
+    "defensiveMove",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "Ft638",
+   "band": "2000-2400",
+   "rating": 2192,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [
+    "fork"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "6GUJC",
+   "band": "2000-2400",
+   "rating": 2253,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": false,
+   "gt_objective": "equality",
+   "solver_objective": "promote",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "promotion-tactic",
+    "sacrifice"
+   ],
+   "gt_themes": [
+    "equality",
+    "advancedPawn",
+    "sacrifice",
+    "promotion",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "promotion-tactic",
+    "sacrifice"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "AaFzo",
+   "band": "2000-2400",
+   "rating": 2141,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "rookEndgame",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "Ge4wt",
+   "band": "2000-2400",
+   "rating": 2079,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "equality",
+    "discoveredAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "clearance"
+   ],
+   "unsupported": [
+    "clearance"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "fDrYO",
+   "band": "2000-2400",
+   "rating": 2395,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "veryLong"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "0oOgZ",
+   "band": "2000-2400",
+   "rating": 2204,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "kingsideAttack",
+    "long"
+   ],
+   "solver_motifs": [
+    "discovered-attack",
+    "fork"
+   ],
+   "unsupported": [
+    "discovered-attack",
+    "fork"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "8eMR0",
+   "band": "2000-2400",
+   "rating": 2251,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "equality",
+    "fork",
+    "exposedKing",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "defensive-resources",
+    "fork"
+   ],
+   "unsupported": [
+    "defensive-resources"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "KjiwW",
+   "band": "2000-2400",
+   "rating": 2387,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "defensive-resources",
+    "hanging-piece"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "hangingPiece",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "FW905",
+   "band": "2000-2400",
+   "rating": 2288,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "equality",
+    "defensiveMove",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "c1EUa",
+   "band": "2000-2400",
+   "rating": 2308,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "hanging-piece"
+   ],
+   "gt_themes": [
+    "equality",
+    "hangingPiece",
+    "long"
+   ],
+   "solver_motifs": [
+    "hanging-piece",
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2wseq",
+   "band": "400-800",
+   "rating": 733,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "kingsideAttack",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "TXw51",
+   "band": "400-800",
+   "rating": 404,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.6666666666666666,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "hanging-piece",
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "hangingPiece",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "back-rank",
+    "hanging-piece",
+    "mating-attack"
+   ],
+   "unsupported": [
+    "back-rank"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "7pzDw",
+   "band": "400-800",
+   "rating": 579,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "hanging-piece",
+    "mating-attack"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1wcR9",
+   "band": "400-800",
+   "rating": 573,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0vP48",
+   "band": "400-800",
+   "rating": 696,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "hanging-piece",
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "hangingPiece",
+    "queensideAttack",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "hanging-piece",
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0p3jD",
+   "band": "400-800",
+   "rating": 514,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "kingsideAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "back-rank",
+    "mating-attack"
+   ],
+   "unsupported": [
+    "back-rank"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "06g3S",
+   "band": "400-800",
+   "rating": 501,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "19S3w",
+   "band": "400-800",
+   "rating": 628,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "4hA8C",
+   "band": "400-800",
+   "rating": 648,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "kingsideAttack",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2R7XO",
+   "band": "400-800",
+   "rating": 796,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "1YJnc",
+   "band": "400-800",
+   "rating": 797,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "T5rif",
+   "band": "400-800",
+   "rating": 425,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "kingsideAttack",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "hanging-piece",
+    "mating-attack"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0goBc",
+   "band": "400-800",
+   "rating": 784,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "6AmEg",
+   "band": "400-800",
+   "rating": 714,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn3",
+    "mate",
+    "long"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "00OXc",
+   "band": "400-800",
+   "rating": 799,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2Lv1x",
+   "band": "400-800",
+   "rating": 781,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "kingsideAttack",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "UzcSd",
+   "band": "400-800",
+   "rating": 465,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0QvxC",
+   "band": "400-800",
+   "rating": 682,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "39hAE",
+   "band": "400-800",
+   "rating": 509,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2BoKV",
+   "band": "400-800",
+   "rating": 467,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "17ez2",
+   "band": "400-800",
+   "rating": 723,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "queensideAttack",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3B6Pr",
+   "band": "400-800",
+   "rating": 593,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3Xsza",
+   "band": "400-800",
+   "rating": 617,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "9QvCc",
+   "band": "400-800",
+   "rating": 578,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "LOLSc",
+   "band": "400-800",
+   "rating": 439,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "6BOYf",
+   "band": "400-800",
+   "rating": 626,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "pin",
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "pin",
+    "removing-the-defender"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "5Fcry",
+   "band": "400-800",
+   "rating": 592,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "2hUHv",
+   "band": "400-800",
+   "rating": 652,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "dwRvK",
+   "band": "400-800",
+   "rating": 418,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3rkdY",
+   "band": "400-800",
+   "rating": 796,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3HDS1",
+   "band": "400-800",
+   "rating": 605,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "8ciUB",
+   "band": "400-800",
+   "rating": 677,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "back-rank",
+    "mating-attack"
+   ],
+   "unsupported": [
+    "back-rank"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3Z1Vv",
+   "band": "400-800",
+   "rating": 701,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "rookEndgame",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "78oPf",
+   "band": "400-800",
+   "rating": 468,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "4UIQp",
+   "band": "400-800",
+   "rating": 473,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "back-rank",
+    "mating-attack"
+   ],
+   "unsupported": [
+    "back-rank"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0DWW4",
+   "band": "400-800",
+   "rating": 770,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "promote",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "crushing",
+    "defensiveMove",
+    "rookEndgame",
+    "short"
+   ],
+   "solver_motifs": [
+    "promotion-tactic"
+   ],
+   "unsupported": [
+    "promotion-tactic"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "1Oqen",
+   "band": "400-800",
+   "rating": 657,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1AgR7",
+   "band": "400-800",
+   "rating": 624,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "kingsideAttack",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0qHsA",
+   "band": "400-800",
+   "rating": 710,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "4XPck",
+   "band": "400-800",
+   "rating": 574,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "kingsideAttack",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "BJjFG",
+   "band": "400-800",
+   "rating": 490,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1Amwx",
+   "band": "400-800",
+   "rating": 714,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2aVAt",
+   "band": "400-800",
+   "rating": 771,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "140Xw",
+   "band": "400-800",
+   "rating": 778,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0hVzT",
+   "band": "400-800",
+   "rating": 780,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2CPVq",
+   "band": "400-800",
+   "rating": 682,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "advantage",
+    "discoveredAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "sacrifice"
+   ],
+   "unsupported": [
+    "sacrifice"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "P87pc",
+   "band": "400-800",
+   "rating": 429,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3aJyf",
+   "band": "400-800",
+   "rating": 531,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "back-rank",
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "backRankMate",
+    "rookEndgame",
+    "short"
+   ],
+   "solver_motifs": [
+    "back-rank",
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0DKWs",
+   "band": "400-800",
+   "rating": 696,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "skewer"
+   ],
+   "gt_themes": [
+    "advantage",
+    "skewer",
+    "rookEndgame",
+    "short"
+   ],
+   "solver_motifs": [
+    "skewer"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "EOOS4",
+   "band": "400-800",
+   "rating": 510,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "4ciRF",
+   "band": "1600-2000",
+   "rating": 1716,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "APgNR",
+   "band": "1600-2000",
+   "rating": 1839,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "veryLong"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "BhlX0",
+   "band": "1600-2000",
+   "rating": 1787,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "rookEndgame",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "4WDQ4",
+   "band": "1600-2000",
+   "rating": 1859,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [
+    "quiet-move"
+   ],
+   "unsupported": [
+    "quiet-move"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "GcjnG",
+   "band": "1600-2000",
+   "rating": 1686,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "O1KSh",
+   "band": "1600-2000",
+   "rating": 1806,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "discovered-attack",
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "discovered-attack",
+    "hanging-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "6xjwK",
+   "band": "1600-2000",
+   "rating": 1731,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "Gx1pM",
+   "band": "1600-2000",
+   "rating": 1925,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [
+    "fork",
+    "pin",
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "fork",
+    "pin",
+    "removing-the-defender"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "3AAJB",
+   "band": "1600-2000",
+   "rating": 1606,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "6oGig",
+   "band": "1600-2000",
+   "rating": 1668,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "defensive-resources",
+    "trapped-piece"
+   ],
+   "unsupported": [
+    "defensive-resources",
+    "trapped-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "EEEvt",
+   "band": "1600-2000",
+   "rating": 1732,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources",
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "advantage",
+    "quietMove",
+    "defensiveMove",
+    "rookEndgame",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "0f08W",
+   "band": "1600-2000",
+   "rating": 1994,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "bishopEndgame",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "3viPC",
+   "band": "1600-2000",
+   "rating": 1659,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "crushing",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "D9Ae1",
+   "band": "1600-2000",
+   "rating": 1721,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "NyIwX",
+   "band": "1600-2000",
+   "rating": 1836,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "CKDMm",
+   "band": "1600-2000",
+   "rating": 1938,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "hold the balance",
+   "motif_hit": true,
+   "motif_precision": 0.3333333333333333,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "equality",
+    "discoveredAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "clearance",
+    "defensive-resources",
+    "discovered-attack"
+   ],
+   "unsupported": [
+    "clearance",
+    "defensive-resources"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "4Bgmt",
+   "band": "1600-2000",
+   "rating": 1797,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "discovered-attack",
+    "pin"
+   ],
+   "gt_themes": [
+    "advantage",
+    "discoveredAttack",
+    "pin",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "E684h",
+   "band": "1600-2000",
+   "rating": 1901,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "interference",
+    "pin"
+   ],
+   "gt_themes": [
+    "advantage",
+    "interference",
+    "pin",
+    "queensideAttack",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "Bul9g",
+   "band": "1600-2000",
+   "rating": 1764,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "7mS2v",
+   "band": "1600-2000",
+   "rating": 1852,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "deflection"
+   ],
+   "gt_themes": [
+    "equality",
+    "deflection",
+    "long"
+   ],
+   "solver_motifs": [
+    "hanging-piece",
+    "perpetual-check"
+   ],
+   "unsupported": [
+    "hanging-piece",
+    "perpetual-check"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "AFKdK",
+   "band": "1600-2000",
+   "rating": 1936,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "hold the balance",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "decoy"
+   ],
+   "unsupported": [
+    "decoy"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "1HkkK",
+   "band": "1600-2000",
+   "rating": 1602,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "hanging-piece"
+   ],
+   "gt_themes": [
+    "equality",
+    "hangingPiece",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3yB89",
+   "band": "1600-2000",
+   "rating": 1979,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [
+    "overloading"
+   ],
+   "unsupported": [
+    "overloading"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "R4yZ9",
+   "band": "1600-2000",
+   "rating": 1767,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "FAxfa",
+   "band": "1600-2000",
+   "rating": 1827,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "advantage",
+    "quietMove",
+    "long"
+   ],
+   "solver_motifs": [
+    "clearance",
+    "quiet-move"
+   ],
+   "unsupported": [
+    "clearance"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "L5eqr",
+   "band": "1600-2000",
+   "rating": 1761,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "advantage",
+    "quietMove",
+    "pawnEndgame",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "FjBuh",
+   "band": "1600-2000",
+   "rating": 1909,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "advantage",
+    "quietMove",
+    "pawnEndgame",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "7Mr6r",
+   "band": "1600-2000",
+   "rating": 1994,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "exposedKing",
+    "veryLong"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "2QdVE",
+   "band": "1600-2000",
+   "rating": 1674,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "equality",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "defensive-resources",
+    "fork"
+   ],
+   "unsupported": [
+    "defensive-resources"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "W1dkN",
+   "band": "1600-2000",
+   "rating": 1988,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "TXxQv",
+   "band": "1600-2000",
+   "rating": 1963,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "skewer"
+   ],
+   "gt_themes": [
+    "advantage",
+    "skewer",
+    "long"
+   ],
+   "solver_motifs": [
+    "removing-the-defender",
+    "skewer"
+   ],
+   "unsupported": [
+    "removing-the-defender"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "SLWX0",
+   "band": "1600-2000",
+   "rating": 1949,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "equality",
+    "quietMove",
+    "long"
+   ],
+   "solver_motifs": [
+    "defensive-resources",
+    "quiet-move"
+   ],
+   "unsupported": [
+    "defensive-resources"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "BX1O0",
+   "band": "1600-2000",
+   "rating": 1817,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "short"
+   ],
+   "solver_motifs": [
+    "defensive-resources"
+   ],
+   "unsupported": [
+    "defensive-resources"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "KFHlA",
+   "band": "1600-2000",
+   "rating": 1807,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack",
+    "sacrifice"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "sacrifice",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack",
+    "sacrifice"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0da5l",
+   "band": "1600-2000",
+   "rating": 1957,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [
+    "fork"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "3SNBk",
+   "band": "1600-2000",
+   "rating": 1883,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "promote",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "crushing",
+    "pawnEndgame",
+    "long"
+   ],
+   "solver_motifs": [
+    "promotion-tactic",
+    "quiet-move"
+   ],
+   "unsupported": [
+    "promotion-tactic",
+    "quiet-move"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "1uWAt",
+   "band": "1600-2000",
+   "rating": 1747,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "94pLU",
+   "band": "1600-2000",
+   "rating": 1705,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "EPnKE",
+   "band": "1600-2000",
+   "rating": 1799,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "16Z1J",
+   "band": "1600-2000",
+   "rating": 1673,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "crushing",
+    "long"
+   ],
+   "solver_motifs": [
+    "deflection"
+   ],
+   "unsupported": [
+    "deflection"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "A0WpH",
+   "band": "1600-2000",
+   "rating": 1817,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "equality",
+    "fork",
+    "long"
+   ],
+   "solver_motifs": [
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "6vmmX",
+   "band": "1600-2000",
+   "rating": 1745,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": true,
+   "motif_precision": 0.3333333333333333,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "deflection",
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "equality",
+    "deflection",
+    "discoveredAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "clearance",
+    "deflection",
+    "sacrifice"
+   ],
+   "unsupported": [
+    "clearance",
+    "sacrifice"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2E1o4",
+   "band": "1600-2000",
+   "rating": 1666,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "HgGMs",
+   "band": "1600-2000",
+   "rating": 1834,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "5bWfm",
+   "band": "1600-2000",
+   "rating": 1683,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "IjKSC",
+   "band": "1600-2000",
+   "rating": 1811,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "17Awj",
+   "band": "1600-2000",
+   "rating": 1614,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "rookEndgame",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "1DmIT",
+   "band": "1600-2000",
+   "rating": 1680,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "short"
+   ],
+   "solver_motifs": [
+    "defensive-resources",
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "defensive-resources",
+    "removing-the-defender"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "2stJF",
+   "band": "1600-2000",
+   "rating": 1621,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "0rFgV",
+   "band": "1600-2000",
+   "rating": 1775,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "crushing",
+    "short"
+   ],
+   "solver_motifs": [
+    "deflection",
+    "overloading"
+   ],
+   "unsupported": [
+    "deflection",
+    "overloading"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "2OO7S",
+   "band": "800-1200",
+   "rating": 1027,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1iMlK",
+   "band": "800-1200",
+   "rating": 1174,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "kingsideAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork",
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "fork",
+    "removing-the-defender"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "131zX",
+   "band": "800-1200",
+   "rating": 973,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "00HZa",
+   "band": "800-1200",
+   "rating": 1017,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "crushing",
+    "fork",
+    "long"
+   ],
+   "solver_motifs": [
+    "fork",
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "removing-the-defender"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1fYeO",
+   "band": "800-1200",
+   "rating": 1170,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork",
+    "skewer"
+   ],
+   "unsupported": [
+    "fork",
+    "skewer"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "2Vhoq",
+   "band": "800-1200",
+   "rating": 936,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1RsFL",
+   "band": "800-1200",
+   "rating": 1057,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "back-rank",
+    "mating-attack"
+   ],
+   "unsupported": [
+    "back-rank"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2N1hb",
+   "band": "800-1200",
+   "rating": 835,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3HfEf",
+   "band": "800-1200",
+   "rating": 957,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "07Giv",
+   "band": "800-1200",
+   "rating": 1008,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0GDFx",
+   "band": "800-1200",
+   "rating": 949,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2tAlV",
+   "band": "800-1200",
+   "rating": 981,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "crushing",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0J9s8",
+   "band": "800-1200",
+   "rating": 1089,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn3",
+    "mate",
+    "exposedKing",
+    "long"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2g4cn",
+   "band": "800-1200",
+   "rating": 1170,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "hanging-piece",
+    "zwischenzug"
+   ],
+   "gt_themes": [
+    "advantage",
+    "hangingPiece",
+    "intermezzo",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0Ew8N",
+   "band": "800-1200",
+   "rating": 1055,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.3333333333333333,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "deflection",
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn3",
+    "mate",
+    "deflection",
+    "kingsideAttack",
+    "long"
+   ],
+   "solver_motifs": [
+    "back-rank",
+    "mating-attack",
+    "pin"
+   ],
+   "unsupported": [
+    "back-rank",
+    "pin"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1I7Uh",
+   "band": "800-1200",
+   "rating": 1095,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "advantage",
+    "discoveredAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "clearance",
+    "discovered-attack"
+   ],
+   "unsupported": [
+    "clearance"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2D56f",
+   "band": "800-1200",
+   "rating": 1161,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [
+    "clearance"
+   ],
+   "unsupported": [
+    "clearance"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "0EtU7",
+   "band": "800-1200",
+   "rating": 1055,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "2RASP",
+   "band": "800-1200",
+   "rating": 942,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "07sC5",
+   "band": "800-1200",
+   "rating": 941,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "deflection",
+    "skewer"
+   ],
+   "gt_themes": [
+    "advantage",
+    "deflection",
+    "skewer",
+    "rookEndgame",
+    "queensideAttack",
+    "short"
+   ],
+   "solver_motifs": [
+    "skewer"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0Ij5X",
+   "band": "800-1200",
+   "rating": 1119,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "knightEndgame",
+    "short"
+   ],
+   "solver_motifs": [
+    "deflection"
+   ],
+   "unsupported": [
+    "deflection"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "11RJD",
+   "band": "800-1200",
+   "rating": 1131,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2Oop2",
+   "band": "800-1200",
+   "rating": 1006,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2fNll",
+   "band": "800-1200",
+   "rating": 975,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "hanging-piece"
+   ],
+   "gt_themes": [
+    "advantage",
+    "hangingPiece",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece",
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "removing-the-defender"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1CXZ6",
+   "band": "800-1200",
+   "rating": 946,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0FIFy",
+   "band": "800-1200",
+   "rating": 1034,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "promote",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [
+    "pin",
+    "promotion-tactic"
+   ],
+   "unsupported": [
+    "pin",
+    "promotion-tactic"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "27q4z",
+   "band": "800-1200",
+   "rating": 881,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork",
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3RLco",
+   "band": "800-1200",
+   "rating": 1096,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "trapped-piece"
+   ],
+   "gt_themes": [
+    "advantage",
+    "trappedPiece",
+    "short"
+   ],
+   "solver_motifs": [
+    "hanging-piece",
+    "trapped-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0xunP",
+   "band": "800-1200",
+   "rating": 1020,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "crushing",
+    "short"
+   ],
+   "solver_motifs": [
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "0ZmJp",
+   "band": "800-1200",
+   "rating": 1195,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "3faH2",
+   "band": "800-1200",
+   "rating": 1170,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "2KztF",
+   "band": "800-1200",
+   "rating": 1064,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1uaSJ",
+   "band": "800-1200",
+   "rating": 843,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0lMW0",
+   "band": "800-1200",
+   "rating": 847,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "rookEndgame",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "37Ib0",
+   "band": "800-1200",
+   "rating": 1033,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "rookEndgame",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1lRBn",
+   "band": "800-1200",
+   "rating": 911,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "crushing",
+    "defensiveMove",
+    "knightEndgame",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "0u68E",
+   "band": "800-1200",
+   "rating": 916,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1BgC6",
+   "band": "800-1200",
+   "rating": 865,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1B4WA",
+   "band": "800-1200",
+   "rating": 804,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0EQJF",
+   "band": "800-1200",
+   "rating": 849,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2tqpZ",
+   "band": "800-1200",
+   "rating": 1063,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "skewer"
+   ],
+   "gt_themes": [
+    "advantage",
+    "skewer",
+    "short"
+   ],
+   "solver_motifs": [
+    "pin",
+    "skewer"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0Pmg1",
+   "band": "800-1200",
+   "rating": 924,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "15Ro0",
+   "band": "800-1200",
+   "rating": 863,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "kingsideAttack",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "1zX8e",
+   "band": "800-1200",
+   "rating": 1120,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "skewer"
+   ],
+   "unsupported": [
+    "skewer"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "1YGRQ",
+   "band": "800-1200",
+   "rating": 998,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack",
+    "skewer"
+   ],
+   "unsupported": [
+    "skewer"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "48ID5",
+   "band": "800-1200",
+   "rating": 1100,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0y1RS",
+   "band": "800-1200",
+   "rating": 1150,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "deflection",
+    "overloading"
+   ],
+   "unsupported": [
+    "deflection",
+    "overloading"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "0gYOM",
+   "band": "800-1200",
+   "rating": 1148,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn2",
+    "mate",
+    "short"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "0zjCt",
+   "band": "800-1200",
+   "rating": 919,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "mate",
+   "solver_objective": "mate",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "mating-attack"
+   ],
+   "gt_themes": [
+    "mateIn1",
+    "mate",
+    "smotheredMate",
+    "oneMove"
+   ],
+   "solver_motifs": [
+    "mating-attack"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "2hMiB",
+   "band": "800-1200",
+   "rating": 924,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "short"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "G73wm",
+   "band": "2400-3200",
+   "rating": 2580,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources",
+    "pin"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "pin",
+    "long"
+   ],
+   "solver_motifs": [
+    "quiet-move"
+   ],
+   "unsupported": [
+    "quiet-move"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "NxDb6",
+   "band": "2400-3200",
+   "rating": 2698,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "0dw3a",
+   "band": "2400-3200",
+   "rating": 2594,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "decoy"
+   ],
+   "unsupported": [
+    "decoy"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "yiSba",
+   "band": "2400-3200",
+   "rating": 2576,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "exposedKing",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "6ekQn",
+   "band": "2400-3200",
+   "rating": 2707,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "quiet-move"
+   ],
+   "unsupported": [
+    "quiet-move"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "aZwmS",
+   "band": "2400-3200",
+   "rating": 2758,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.3333333333333333,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "defensive-resources",
+    "double-check"
+   ],
+   "gt_themes": [
+    "advantage",
+    "doubleCheck",
+    "defensiveMove",
+    "long"
+   ],
+   "solver_motifs": [
+    "clearance",
+    "discovered-attack",
+    "double-check"
+   ],
+   "unsupported": [
+    "clearance",
+    "discovered-attack"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "X0hb0",
+   "band": "2400-3200",
+   "rating": 2573,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "exposedKing",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "v0Kx8",
+   "band": "2400-3200",
+   "rating": 2693,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "fork",
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "advantage",
+    "quietMove",
+    "fork",
+    "long"
+   ],
+   "solver_motifs": [
+    "decoy",
+    "quiet-move"
+   ],
+   "unsupported": [
+    "decoy"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "BoFOI",
+   "band": "2400-3200",
+   "rating": 2745,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "rookEndgame",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "zyi9Q",
+   "band": "2400-3200",
+   "rating": 2744,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "JJlS7",
+   "band": "2400-3200",
+   "rating": 2694,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": false,
+   "gt_objective": "equality",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "equality",
+    "quietMove",
+    "rookEndgame",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "ih5S6",
+   "band": "2400-3200",
+   "rating": 2621,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "oBYjx",
+   "band": "2400-3200",
+   "rating": 3019,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "short"
+   ],
+   "solver_motifs": [
+    "quiet-move"
+   ],
+   "unsupported": [
+    "quiet-move"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "ghqXE",
+   "band": "2400-3200",
+   "rating": 2865,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "HdHww",
+   "band": "2400-3200",
+   "rating": 2690,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "pawnEndgame",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "pSSCq",
+   "band": "2400-3200",
+   "rating": 2946,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources",
+    "sacrifice"
+   ],
+   "gt_themes": [
+    "crushing",
+    "defensiveMove",
+    "sacrifice",
+    "veryLong"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "VIn3G",
+   "band": "2400-3200",
+   "rating": 2420,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "sacrifice",
+    "zwischenzug"
+   ],
+   "gt_themes": [
+    "advantage",
+    "sacrifice",
+    "intermezzo",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "sacrifice"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "9hpBz",
+   "band": "2400-3200",
+   "rating": 2565,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "quiet-move",
+    "zwischenzug"
+   ],
+   "gt_themes": [
+    "advantage",
+    "quietMove",
+    "intermezzo",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "deflection"
+   ],
+   "unsupported": [
+    "deflection"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "YwMwW",
+   "band": "2400-3200",
+   "rating": 2404,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "hanging-piece"
+   ],
+   "gt_themes": [
+    "crushing",
+    "hangingPiece",
+    "exposedKing",
+    "long"
+   ],
+   "solver_motifs": [
+    "fork",
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "fork"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "SVzZI",
+   "band": "2400-3200",
+   "rating": 2410,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "47UVP",
+   "band": "2400-3200",
+   "rating": 2572,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "pin"
+   ],
+   "gt_themes": [
+    "advantage",
+    "pin",
+    "long"
+   ],
+   "solver_motifs": [
+    "pin",
+    "trapped-piece"
+   ],
+   "unsupported": [
+    "trapped-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "K0a5k",
+   "band": "2400-3200",
+   "rating": 2720,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "3f8qD",
+   "band": "2400-3200",
+   "rating": 2796,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 0.5,
+   "gt_motifs": [
+    "defensive-resources",
+    "hanging-piece"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "hangingPiece",
+    "rookEndgame",
+    "long"
+   ],
+   "solver_motifs": [
+    "hanging-piece",
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "removing-the-defender"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "QCH4J",
+   "band": "2400-3200",
+   "rating": 2400,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "trapped-piece"
+   ],
+   "gt_themes": [
+    "advantage",
+    "trappedPiece",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "77bkn",
+   "band": "2400-3200",
+   "rating": 2667,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "deflection",
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "equality",
+    "deflection",
+    "quietMove",
+    "exposedKing",
+    "veryLong"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "LfX2F",
+   "band": "2400-3200",
+   "rating": 2719,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "advantage",
+    "quietMove",
+    "exposedKing",
+    "veryLong"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "6lBvW",
+   "band": "2400-3200",
+   "rating": 2523,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "deflection",
+    "sacrifice"
+   ],
+   "gt_themes": [
+    "advantage",
+    "deflection",
+    "sacrifice",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "deflection",
+    "fork",
+    "pin",
+    "sacrifice"
+   ],
+   "unsupported": [
+    "fork",
+    "pin"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "OBDQ1",
+   "band": "2400-3200",
+   "rating": 2652,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "BITX8",
+   "band": "2400-3200",
+   "rating": 2506,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "knightEndgame",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "sb3xz",
+   "band": "2400-3200",
+   "rating": 2558,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "discovered-attack",
+    "fork",
+    "sacrifice"
+   ],
+   "gt_themes": [
+    "crushing",
+    "sacrifice",
+    "fork",
+    "discoveredAttack",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "pin"
+   ],
+   "unsupported": [
+    "pin"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "egoiR",
+   "band": "2400-3200",
+   "rating": 2935,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "regain material to equalise",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "clearance"
+   ],
+   "gt_themes": [
+    "equality",
+    "clearance",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "4rUJj",
+   "band": "2400-3200",
+   "rating": 2485,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": false,
+   "gt_objective": "equality",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "equality",
+    "defensiveMove",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "9uh2L",
+   "band": "2400-3200",
+   "rating": 2558,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "discovered-attack"
+   ],
+   "gt_themes": [
+    "advantage",
+    "discoveredAttack",
+    "exposedKing",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "removing-the-defender"
+   ],
+   "unsupported": [
+    "removing-the-defender"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "hpWQR",
+   "band": "2400-3200",
+   "rating": 2531,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "yEJb5",
+   "band": "2400-3200",
+   "rating": 2604,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": true,
+   "motif_precision": 0.5,
+   "motif_recall": 0.3333333333333333,
+   "gt_motifs": [
+    "deflection",
+    "pin",
+    "sacrifice"
+   ],
+   "gt_themes": [
+    "crushing",
+    "deflection",
+    "sacrifice",
+    "pin",
+    "queensideAttack",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "deflection",
+    "skewer"
+   ],
+   "unsupported": [
+    "skewer"
+   ],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "t0LIV",
+   "band": "2400-3200",
+   "rating": 2448,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "fork"
+   ],
+   "gt_themes": [
+    "advantage",
+    "fork",
+    "exposedKing",
+    "long"
+   ],
+   "solver_motifs": [
+    "fork"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "WQOMu",
+   "band": "2400-3200",
+   "rating": 2501,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "7Xl6g",
+   "band": "2400-3200",
+   "rating": 2737,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "short"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "dtYBo",
+   "band": "2400-3200",
+   "rating": 2847,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "deflection"
+   ],
+   "gt_themes": [
+    "advantage",
+    "deflection",
+    "veryLong"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "9eQsj",
+   "band": "2400-3200",
+   "rating": 2762,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "discovered-attack"
+   ],
+   "unsupported": [
+    "discovered-attack"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "4BHXZ",
+   "band": "2400-3200",
+   "rating": 2715,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "gain a decisive advantage",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "sacrifice"
+   ],
+   "gt_themes": [
+    "advantage",
+    "sacrifice",
+    "veryLong"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "bbyEM",
+   "band": "2400-3200",
+   "rating": 2792,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "equality",
+   "solver_objective": "hold the balance",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "equality",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "jQWyO",
+   "band": "2400-3200",
+   "rating": 2717,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "clearance"
+   ],
+   "gt_themes": [
+    "advantage",
+    "clearance",
+    "veryLong"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "d0UgO",
+   "band": "2400-3200",
+   "rating": 2745,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "McuNw",
+   "band": "2400-3200",
+   "rating": 2577,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": null,
+   "gt_motifs": [],
+   "gt_themes": [
+    "advantage",
+    "long"
+   ],
+   "solver_motifs": [
+    "quiet-move"
+   ],
+   "unsupported": [
+    "quiet-move"
+   ],
+   "has_gt_motif": false,
+   "understood": true
+  },
+  {
+   "id": "lNjsv",
+   "band": "2400-3200",
+   "rating": 2473,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": true,
+   "motif_precision": 1.0,
+   "motif_recall": 1.0,
+   "gt_motifs": [
+    "quiet-move"
+   ],
+   "gt_themes": [
+    "advantage",
+    "quietMove",
+    "short"
+   ],
+   "solver_motifs": [
+    "quiet-move"
+   ],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": true
+  },
+  {
+   "id": "HOV2E",
+   "band": "2400-3200",
+   "rating": 2742,
+   "exact": false,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": null,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "pawnEndgame",
+    "long"
+   ],
+   "solver_motifs": [],
+   "unsupported": [],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "JeQSo",
+   "band": "2400-3200",
+   "rating": 2677,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "pin"
+   ],
+   "gt_themes": [
+    "advantage",
+    "pin",
+    "long"
+   ],
+   "solver_motifs": [
+    "sacrifice"
+   ],
+   "unsupported": [
+    "sacrifice"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "nBgUs",
+   "band": "2400-3200",
+   "rating": 2763,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "win material",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "advantage",
+    "defensiveMove",
+    "rookEndgame",
+    "veryLong"
+   ],
+   "solver_motifs": [
+    "hanging-piece"
+   ],
+   "unsupported": [
+    "hanging-piece"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  },
+  {
+   "id": "2dOwu",
+   "band": "2400-3200",
+   "rating": 2600,
+   "exact": true,
+   "first_ok": true,
+   "valid": true,
+   "alternative": null,
+   "objective_ok": true,
+   "gt_objective": "advantage",
+   "solver_objective": "promote",
+   "motif_hit": false,
+   "motif_precision": 0.0,
+   "motif_recall": 0.0,
+   "gt_motifs": [
+    "defensive-resources"
+   ],
+   "gt_themes": [
+    "crushing",
+    "defensiveMove",
+    "short"
+   ],
+   "solver_motifs": [
+    "promotion-tactic"
+   ],
+   "unsupported": [
+    "promotion-tactic"
+   ],
+   "has_gt_motif": true,
+   "understood": false
+  }
+ ]
+}

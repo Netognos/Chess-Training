@@ -26,10 +26,16 @@ def test_smothered_mate_pattern_detail():
     assert ev and ev[0].concept == "mating-attack" and "smothered" in ev[0].detail
 
 
-def test_pin_created():
-    # Bb5 pins the c6 knight to the e8 king
+def test_pin_created_and_exploited():
+    # Bb5 pins the c6 knight to the e8 king, then the pinned knight is taken
+    fen = "4k3/p7/2n5/8/8/8/8/4KB2 w - - 0 1"
+    assert "pin" in names(fen, "f1b5 a7a6 b5c6")
+
+
+def test_incidental_pin_not_claimed():
+    # a pin that plays no role in the line is not reported
     fen = "4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1"
-    assert "pin" in names(fen, "f1b5 e8d7")
+    assert "pin" not in names(fen, "f1b5 e8d7")
 
 
 def test_promotion():

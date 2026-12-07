@@ -86,6 +86,12 @@ def analyse_game(pool: EnginePool, pgn_text: str, s: Settings | None = None) -> 
             reasons.append(cls)
         if abs(wpa - wpb) >= s.swing_wp:
             reasons.append("swing")
+        played_mates = chess.Board(fens[i + 1]).is_checkmate()
+        if best_uci and best_uci != uci and not played_mates:
+            tb_ = b.copy()
+            tb_.push(chess.Move.from_uci(best_uci))
+            if tb_.is_checkmate():
+                reasons.append("missed_mate_in_one")
         plies.append(dict(ply=i, fen=fens[i], san=san, uci=uci, mover="white" if turn else "black",
                           eval_white_before=ev[i], eval_white_after=ev[i + 1], wp_before=round(wpb, 1),
                           wp_after=round(wpa, 1), drop=round(drop, 1), accuracy=round(move_accuracy(wpb, wpa), 1),

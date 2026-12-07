@@ -53,6 +53,56 @@
     "flagged_plies": 23,
     "plies": 215
    }
+  },
+  {
+   "nodes": 300000,
+   "workers": 2,
+   "games": 8,
+   "plies": 711,
+   "positions": 719,
+   "total_s": 290.5,
+   "pass1_s": 167.3,
+   "pass2_s": 123.2,
+   "s_per_game": 36.3,
+   "ms_per_position_pass1": 232.7,
+   "positions_per_s_pass1": 4.3,
+   "searched_first_run": 1084,
+   "cpu_util_pct": 94.0,
+   "peak_rss_mb": 738,
+   "rerun_s": 0.55,
+   "cache_hits_total": 1169,
+   "accuracy_vs_reference": {
+    "mean_abs_eval_err_cp": 21.3,
+    "best_move_agreement": 0.749,
+    "classification_agreement": 0.409,
+    "flagged_plies": 22,
+    "plies": 215
+   }
+  },
+  {
+   "nodes": 1000000,
+   "workers": 2,
+   "games": 8,
+   "plies": 711,
+   "positions": 719,
+   "total_s": 842.2,
+   "pass1_s": 533.6,
+   "pass2_s": 308.5,
+   "s_per_game": 105.3,
+   "ms_per_position_pass1": 742.2,
+   "positions_per_s_pass1": 1.35,
+   "searched_first_run": 1086,
+   "cpu_util_pct": 94.9,
+   "peak_rss_mb": 739,
+   "rerun_s": 0.47,
+   "cache_hits_total": 1171,
+   "accuracy_vs_reference": {
+    "mean_abs_eval_err_cp": 12.4,
+    "best_move_agreement": 0.795,
+    "classification_agreement": 0.458,
+    "flagged_plies": 24,
+    "plies": 215
+   }
   }
  ],
  "reference": {
@@ -72,5 +122,41 @@
   "peak_rss_mb": 725,
   "rerun_s": 0.07,
   "cache_hits_total": 221
+ },
+ "single_worker_300k_first3": {
+  "nodes": 300000,
+  "workers": 1,
+  "games": 3,
+  "plies": 273,
+  "positions": 276,
+  "total_s": 216.8,
+  "pass1_s": 131.2,
+  "pass2_s": 85.5,
+  "s_per_game": 72.3,
+  "ms_per_position_pass1": 475.3,
+  "positions_per_s_pass1": 2.1,
+  "searched_first_run": 422,
+  "cpu_util_pct": 51.6,
+  "peak_rss_mb": 387,
+  "rerun_s": 0.17,
+  "cache_hits_total": 428
+ },
+ "all_workers_300k_first3": {
+  "nodes": 300000,
+  "workers": 2,
+  "games": 3,
+  "plies": 273,
+  "positions": 276,
+  "total_s": 109.8,
+  "pass1_s": 64.5,
+  "pass2_s": 45.2,
+  "s_per_game": 36.6,
+  "ms_per_position_pass1": 233.9,
+  "positions_per_s_pass1": 4.28,
+  "searched_first_run": 427,
+  "cpu_util_pct": 96.0,
+  "peak_rss_mb": 737,
+  "rerun_s": 0.16,
+  "cache_hits_total": 433
  }
 }

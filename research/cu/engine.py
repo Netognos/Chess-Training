@@ -191,7 +191,7 @@ class EnginePool:
         self.workers = workers or max(1, os.cpu_count() or 1)
         self.engine_id = self._engine_id(self.path)
         self.cache = Cache(cache_path)
-        ctx = mp.get_context("fork" if "fork" in mp.get_all_start_methods() else "spawn")
+        ctx = mp.get_context("forkserver" if "forkserver" in mp.get_all_start_methods() else "spawn")
         self.pool = ctx.Pool(self.workers, initializer=_init_worker, initargs=(self.path, hash_mb))
         self.stats = {"searched": 0, "cached": 0, "seconds": 0.0}
 

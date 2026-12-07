@@ -87,13 +87,15 @@ def objective_of(board: chess.Board, line: list[str], eval_cp: int, gap_cp: int 
     if any(chess.Move.from_uci(u).promotion for u in line[::2]):
         return "promote"
     gain = C.balance(end, us) - C.balance(board, us)
-    if gain >= 2 or (gain >= 1 and eval_cp >= 200):
-        return "win material"
-    if abs(eval_cp) <= 150 and (gap_cp or 0) >= 150:
+    # the goal is judged by where the line ends, not only by the material swing: winning back material
+    # in a worse position only equalises
+    if eval_cp < 200:
+        if gain >= 1:
+            return "regain material to equalise"
         return "hold the balance"
-    if eval_cp >= 200:
-        return "gain a decisive advantage"
-    return "improve the position"
+    if gain >= 1:
+        return "win material"
+    return "gain a decisive advantage"
 
 
 def solve(pool: EnginePool, fen: str, nodes: int = 1_000_000, multipv: int = 3) -> Solution:

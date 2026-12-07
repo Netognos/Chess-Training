@@ -68,4 +68,4 @@ def test_game_analysis_end_to_end(pool):
     assert r["plies"][-1]["eval_white_after"] == 10_000          # mate on the board
     black_errors = [p for p in r["plies"] if p["mover"] == "black" and p["cls"]]
     assert black_errors, "3...Nf6?? allows mate and must be flagged"
-    assert r["eval_graph"][-1] == 100.0
+    assert r["eval_graph"][-1] >= 97      # win% is clipped at +-1000 cp like lila

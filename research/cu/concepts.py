@@ -129,6 +129,12 @@ def det_pin(board, line, boards, us):
                     pa = prev.piece_at(a)
                     if pa and pa.color == us and prev.piece_at(s) == t and first_on_ray(prev, a, s) == x:
                         continue
+                    if t.piece_type == chess.PAWN and chess.square_file(a) == chess.square_file(s):
+                        continue   # a pawn 'pinned' along its own file can still advance: no pin
+                    later_caps = [chess.Move.from_uci(u).to_square for u in line[i + 2:i + 8:2]]
+                    defended_by_pinned = [c for c in later_caps if c in b.attacks(s)]
+                    if s not in later_caps and not defended_by_pinned and x not in later_caps:
+                        continue
                     out.append(Evidence("pin", i, [chess.square_name(a), chess.square_name(s), chess.square_name(x)],
                                         f"{NAME[b.piece_type_at(a)]} on {chess.square_name(a)} pins the {NAME[t.piece_type]} on "
                                         f"{chess.square_name(s)} to the {NAME[behind.piece_type]} on {chess.square_name(x)}"))
@@ -169,14 +175,14 @@ def det_fork(board, line, boards, us):
         b = boards[i + 1]
         mv = chess.Move.from_uci(line[i])
         a = mv.to_square
-        targets = [s for s in b.attacks(a) if real_target(b, a, s)]
+        targets = [s for s in b.attacks(a) if real_target(b, a, s) and b.piece_type_at(s) != chess.PAWN]
         if len(targets) < 2:
             continue
         later = [chess.Move.from_uci(u) for u in line[i + 2:i + 6:2]]
         hit = [m.to_square for m in later if m.from_square == a and m.to_square in targets] or \
               [m.to_square for m in later if m.to_square in targets]
-        if hit or any(b.piece_type_at(s) == chess.KING for s in targets):
-            if hit or len(line) > i + 2:
+        if hit:
+            if True:
                 out.append(Evidence("fork", i, [chess.square_name(a)] + [chess.square_name(s) for s in targets],
                                     f"the {NAME[b.piece_type_at(a)]} on {chess.square_name(a)} attacks "
                                     + " and ".join(f"the {NAME[b.piece_type_at(s)]} on {chess.square_name(s)}" for s in targets)))
@@ -217,12 +223,25 @@ def det_sacrifice(board, line, boards, us):
     b0 = balance(boards[0], us)
     worst, at = 0, None
     for k in range(2, min(len(boards), 7), 2):  # after the opponent's reply
+        # an exchange in progress (we take back on the same square next) is not a sacrifice
+        if k < len(line) and chess.Move.from_uci(line[k]).to_square == chess.Move.from_uci(line[k - 1]).to_square \
+                and boards[k].is_capture(chess.Move.from_uci(line[k])):
+            continue
         d = balance(boards[k], us) - b0
         if d < worst:
             worst, at = d, k
     end = balance(boards[-1], us) - b0
     mate = boards[-1].is_checkmate() and boards[-1].turn != us
-    if worst <= -2 and (end >= 0 or mate):
+    gave = False
+    for k in range(0, min(len(line) - 1, 6), 2):
+        ours, theirs = chess.Move.from_uci(line[k]), chess.Move.from_uci(line[k + 1])
+        recap = k + 2 < len(line) and chess.Move.from_uci(line[k + 2]).to_square == theirs.to_square
+        if theirs.to_square == ours.to_square and boards[k + 1].is_capture(theirs) and not recap:
+            took = VAL.get(boards[k].piece_type_at(ours.to_square), 0) if boards[k].is_capture(ours) and boards[k].piece_at(ours.to_square) else 0
+            lost = VAL[boards[k + 1].piece_type_at(theirs.to_square)]
+            if lost - took >= 2:
+                gave = True
+    if worst <= -2 and gave and (end >= 0 or mate):
         return [Evidence("sacrifice", at - 2 if at else 0, [], f"gives up {-worst} points of material first, "
                          + ("then mates" if mate else f"and ends {end:+d}"))]
     return []
@@ -236,8 +255,8 @@ def det_mate(board, line, boards, us):
         pattern = []
         rank = chess.square_rank(k)
         if rank in (0, 7):
-            own_block = [s for s in end.attacks(k) if end.piece_at(s) and end.color_at(s) == end.turn
-                         and chess.square_rank(s) != rank]
+            nxt = [s for s in chess.SquareSet(chess.BB_KING_ATTACKS[k]) if chess.square_rank(s) != rank]
+            own_block = nxt if nxt and all(end.piece_at(s) and end.color_at(s) == end.turn for s in nxt) else []
             chk = list(end.checkers())
             if chk and all(end.piece_type_at(c) in (chess.ROOK, chess.QUEEN) and chess.square_rank(c) == rank for c in chk) \
                     and own_block:
@@ -277,12 +296,12 @@ def det_hanging(board, line, boards, us):
         return []
     victim = board.piece_at(mv.to_square)
     attacker = board.piece_at(mv.from_square)
-    free = not board.attackers(not us, mv.to_square) or VAL[victim.piece_type] > VAL[attacker.piece_type]
+    free = not board.attackers(not us, mv.to_square)
     gain = balance(boards[-1], us) - balance(boards[0], us)
     if free and gain >= 1:
         return [Evidence("hanging-piece", 0, [chess.square_name(mv.to_square)],
                          f"the {NAME[victim.piece_type]} on {chess.square_name(mv.to_square)} was "
-                         + ("undefended" if not board.attackers(not us, mv.to_square) else "worth more than the capturing piece"))]
+                         + "undefended")]
     return []
 
 
@@ -330,6 +349,8 @@ def det_deflection(board, line, boards, us):
         if b1.piece_type_at(d) in (None, chess.KING):
             continue
         # the square our next move uses was guarded by the defender before it moved, and not after
+        if not (b2.is_capture(nxt) or b2.gives_check(nxt)):
+            continue
         tgt = nxt.to_square
         guarded_before = d in b1.attackers(not us, tgt)
         guarded_after = theirs.to_square in b2.attackers(not us, tgt) and b2.attackers(not us, tgt)
@@ -375,6 +396,9 @@ def det_remove_defender(board, line, boards, us):
         if not nxt or nxt.to_square == ours.to_square:
             continue
         victim_sq = ours.to_square
+        b2 = boards[i + 2]
+        if not (b2.is_capture(nxt) or b2.gives_check(nxt)):
+            continue
         if victim_sq in pre.attackers(not us, nxt.to_square) and len(pre.attackers(not us, nxt.to_square)) == 1:
             out.append(Evidence("removing-the-defender", i, [chess.square_name(victim_sq), chess.square_name(nxt.to_square)],
                                 f"capturing on {chess.square_name(victim_sq)} removes the only guard of {chess.square_name(nxt.to_square)}"))
@@ -407,6 +431,8 @@ def det_clearance(board, line, boards, us):
         return []
     m0, m2 = chess.Move.from_uci(line[0]), chess.Move.from_uci(line[2])
     pre2 = boards[2]
+    if board.is_capture(m0) or not (pre2.is_capture(m2) or pre2.gives_check(m2)):
+        return []
     if m2.to_square == m0.from_square or (m0.from_square in chess.SquareSet(chess.between(m2.from_square, m2.to_square))):
         if m2.from_square != m0.to_square and board.piece_at(m2.from_square) is not None:
             return [Evidence("clearance", 0, [chess.square_name(m0.from_square)],
@@ -441,6 +467,9 @@ def det_quiet(board, line, boards, us, gap_cp: int | None = None):
     m0 = chess.Move.from_uci(line[0])
     if board.is_capture(m0) or board.gives_check(m0) or m0.promotion:
         return []
+    b1 = boards[1]
+    if any(b1.piece_at(t) and b1.color_at(t) != us and b1.piece_type_at(t) != chess.PAWN for t in b1.attacks(m0.to_square)):
+        return []   # a direct threat, not a quiet move
     gain = balance(boards[-1], us) - balance(boards[0], us)
     mate = boards[-1].is_checkmate() and boards[-1].turn != us
     if gain >= 2 or mate:
@@ -451,6 +480,9 @@ def det_quiet(board, line, boards, us, gap_cp: int | None = None):
 
 def det_defensive(board, line, boards, us, eval_cp: int | None = None, gap_cp: int | None = None):
     if eval_cp is None or gap_cp is None:
+        return []
+    m0 = chess.Move.from_uci(line[0]) if line else None
+    if m0 is None or board.is_capture(m0) or board.gives_check(m0):
         return []
     if abs(eval_cp) <= 150 and gap_cp >= 150:
         return [Evidence("defensive-resources", 0, [], "the only move that keeps the balance; the others lose")]

@@ -1,0 +1,25 @@
+{
+ "game": "alvieupnext - Netognos, Chess.com 2026-12-06 (training game; Black = Netognos, the annotator)",
+ "source": "the user's own annotations and review comments in the project conversation, 2026-12-07; written by the user (paraphrased by the developer, meaning kept)",
+ "points": [
+  {"ply": 5, "move": "3...Bg4", "idea": "Develops the bishop before ...e6 locks it in; pins the f3 knight to the queen as soon as e3 is played. The critical alternative against the London is ...c5 (hits d4 before White completes the setup)."},
+  {"ply": 9, "move": "5...Bd6", "idea": "Asks White whether to trade; each recapture changes the structure (what each recapture opens)."},
+  {"ply": 10, "move": "6.Bg3", "idea": "Moves the bishop twice (lost tempo), relevant for the castling decision; question whether avoiding ...Bxf4 exf4 is worth the tempo."},
+  {"ply": 12, "move": "7.Bd3", "idea": "Does nothing about the pin on f3 and stands in the way; Be2 was better. Its placement later allows ...dxc4 with tempo."},
+  {"ply": 14, "move": "8.c4", "idea": "Stops ...c4 but runs into a pawn trick: with the bishop on d3, ...dxc4 comes with tempo and d4 becomes weak."},
+  {"ply": 16, "move": "9.O-O", "idea": "A missed tactic, not a strategic error: d4 falls because the f3 knight is pinned and only defends on paper (passing costs about the same)."},
+  {"ply": 22, "move": "12.c5", "idea": "Clear plan: queenside majority 3 vs 2 to make a passed pawn; but Black's ...Qa5 refutes it at once (wins material). Instructive for both sides."},
+  {"ply": 23, "move": "12...Nxf3+", "idea": "Trades the active knight for nothing; gxf3 gains a tempo on the bishop and fixes White's king/structure; 12...Qa5 was the strong move."},
+  {"ply": 29, "move": "15...a5", "idea": "Pawn lever from the side with fewer pawns: breaks White's connected queenside pawns and creates weaknesses (taking or pushing both cost White something)."},
+  {"ply": 39, "move": "20...Ne8", "idea": "Prepares ...Nd6, covering b5/c4 (against Bb5); a quiet plan move."},
+  {"ply": 40, "move": "21.Rb6", "idea": "Stops the ...Nd6 plan (the rook covers d6)."},
+  {"ply": 41, "move": "21...Bg6", "idea": "Trades bishops but misses White's Bb5-Bc6 idea; why the engine prefers ...g5 needs explaining."},
+  {"ply": 52, "move": "27.Kg2", "idea": "Prepares Rb7: after ...Rxb7 axb7 the reply ...Rxa1 is no longer check, so the pawn promotes."},
+  {"ply": 55, "move": "28...Rxb7", "idea": "Played deliberately to show the idea; axb7 puts a pawn on the 7th; 28...d2 was the real move."},
+  {"ply": 58, "move": "30.Kf1", "idea": "The king itself stops the d-pawn."},
+  {"ply": 63, "move": "32...Na6", "idea": "Give the rook for the knight but keep b8 blocked: a practical choice that asks White to be accurate (only Nxb8 keeps the advantage)."},
+  {"ply": 70, "move": "36.Rc8", "idea": "In-between move: the rook goes after the knight that guards b8, so that the pawn can promote to a queen."},
+  {"ply": 72, "move": "37.Rxc6", "idea": "Rook sacrifice for the knight that sees b8: promoting at once (b8=Q Nxb8 Rxb8) leaves only a rook, this way White gets a queen."},
+  {"ply": 92, "move": "47.Qb3+", "idea": "Missed 47.Qa6# (mate in one)."}
+ ]
+}

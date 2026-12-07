@@ -1,0 +1,156 @@
+{
+  "P01": {
+    "explanation": "Goal: checkmate. Black's queen on c7 goes all the way to h2 and mates the white king on h1 immediately (15...Qh2#). There is no defence because it is mate in one.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P02": {
+    "explanation": "Goal: checkmate. White's queen on c3 captures on g7 with mate against the king on h8 (47.Qxg7#). Black has no reply because it is mate in one.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P03": {
+    "explanation": "Goal: win material, with the black rook on e7 as the target. White gives up the bishop for a pawn with 35.Bxg6+. Because it is check, Black must deal with the king first, and then the rook on e3 takes on e7 (36.Rxe7), leaving White about four pawns ahead. Taking the bishop with 35...Kxg6 is Black's best try, and stepping away with Kg8 or Kh8 is even worse (about +7).",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P04": {
+    "explanation": "Goal: checkmate. Black's queen on f6 captures on b2 with mate against the king on c1 (19...Qxb2#). White has no reply because it is mate in one.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P05": {
+    "explanation": "Goal: checkmate. Black's queen on g5 captures on g2 with mate against the king on g1 (31...Qxg2#). White has no reply because it is mate in one.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P06": {
+    "explanation": "Goal: win material. 31.Qe8+ is a fork: the queen checks the king on g8 and at the same time attacks the undefended rook on b5. Black has to answer the check, with 31...Kh7 or 31...Qf8, and after either one White plays 32.Qxb5 and is about five pawns up.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P07": {
+    "explanation": "Goal: win material, namely White's queen on d6. 22...Rxf1+ takes the undefended rook on f1 with check. White has no time to save the queen, so after 23.Kh2 (or 23.Ng1) Black also plays ...cxd6 and is about five pawns ahead.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P08": {
+    "explanation": "Goal: checkmate. The rook swings from d3 to h3 and mates the king on h6 (48.Rh3#). Black has no reply because it is mate in one.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P09": {
+    "explanation": "Goal: checkmate in three. 31.Rad1+ checks the king on d6 along the d-file. Black can only block, either with 31...Bd3, which runs into 32.Rxd3+ Rd4 33.Rxd4#, or with 31...Rd4 straight away, which runs into 32.Rxd4#.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P10": {
+    "explanation": "Goal: checkmate in two. 29.Qxc7+ takes the pawn on c7 with check, and the black king's only move is 29...Ka8. Then 30.Qa7# is mate.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P11": {
+    "explanation": "Goal: win material, with the black knight on g4 as the target. 16.Nxd4 takes an undefended pawn. Moving the knight off f3 also opens the line from the queen on d1 to the knight on g4, a discovered attack. Black cannot keep both, and after a queen move such as 16...Qc7, 16...Qc5 or 16...Qb6 White plays 17.Qxg4 and is about three pawns up.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P12": {
+    "explanation": "Goal: win back material and level the game. 49.Ne5+ is a knight fork that checks the king on f7 and attacks the rook on d3. Whichever square the king goes to (Kf6, Ke6 or Ke7), White takes the rook with 50.Nxd3, and the position is level (eval 0.00).",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P13": {
+    "explanation": "Goal: checkmate in three. 56...Kg3 is a quiet move: it is not a check, but it sets up ...Rd1 mate against the king on h1. White's only tries are to block the first rank with the rook. After 57.Rd8 Rxd8, or 57.Rf8 Rd1+ 58.Rf1 Rxf1#, or 57.Re8 Rd1+ 58.Re1 Rxe1#, the mate still arrives.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P14": {
+    "explanation": "Goal: win material. White's queen on f2 is overloaded: it is the only guard of both the rook on d4 and the pawn on f4. 36...Qxd4 exploits this. If 37.Qxd4 Rxd4, Black comes out about five pawns ahead. If White tries something else, like 37.a3 or 37.Qd2, Black wins material another way.",
+    "dropped_motifs": [],
+    "note": "Target is given as 'queen d4', i.e. the square of Black's queen after the first move, which is odd but harmless."
+  },
+  "P15": {
+    "explanation": "Goal: win material back and equalise. Black is in check from the rook on e7 and answers by capturing it, 17...Rxe7. After the natural 18.Bxe7 Qxe7 19.Nxc6 Qxh4 20.Nxh4, the queens are off and material is level (about 0.1). White's other replies, 18.Nb3 or 18.Bf4, leave White clearly worse (about -2.5).",
+    "dropped_motifs": [],
+    "note": "No motifs were supplied. The side to move is in check, so Rxe7 is a capture of the checking piece."
+  },
+  "P16": {
+    "explanation": "Goal: win material. 32.Qxd5 takes Black's queen, which was the only piece guarding a8. After 32...Rxd5, the rook move 33.Ra8+ is a skewer: the king on c8 has to step aside (33...Kb7), and 34.Rxh8 wins the rook behind it. Other replies, such as 32...Nxh3+ or 32...Rd6, do not help and lose even more.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P17": {
+    "explanation": "Goal: win back material and equalise, with the white knight on g5 as the target. 26...Rd8 is the only move that keeps the balance. All of White's best replies in the facts are queen moves (27.Qe2, Qc2, Qc3), and after each one Black plays ...Rxg5 and wins back the knight.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P18": {
+    "explanation": "Goal: win back material and limit the damage, with Black's queen on c3 as the target. White plays 27.Re3, and if 27...b4 then 28.Rxc3 bxc3 29.Rxb7. Taking on b7 removes the only guard of b8, so White's rook gets 30.Rb8+. Even with best play the engine still rates White slightly worse.",
+    "dropped_motifs": [
+      "defensive-resources"
+    ],
+    "note": "Eval for the side to move is -134, which does not fit 'the only move that keeps the balance'. The listed best defences show positive evals for White (+60 to +169), which contradicts the -134 headline."
+  },
+  "P19": {
+    "explanation": "Goal: get a decisive advantage. The engine picks 38...Qc2 (about +5.8 for Black). If White's queen goes to h6 or f2, Black mates (for example 39.Qh6 Qd1+ 40.Kg2 Qg1#). White's best is 39.Qg1, which gives up the queen for the knight after 39...Nxg1.",
+    "dropped_motifs": [],
+    "note": "No motifs and no target were supplied, so the explanation stays limited to the given lines."
+  },
+  "P20": {
+    "explanation": "Goal: get a decisive advantage in the pawn ending. 49...Kf8 brings the black king towards White's f-pawn while Black's a-pawn runs up the board (...a4, ...a3, ...a2). Black's king then picks up the f-pawn with ...Kf7 and ...Kxf6. Whatever White does, whether 50.h4, 50.Kxh6 or 50.f7, Black stays about five pawns ahead.",
+    "dropped_motifs": [],
+    "note": "No motifs were supplied."
+  },
+  "P21": {
+    "explanation": "Goal: win back material and hold the balance. Black is in check from the bishop on f6 and removes it with 54...Rxf6. After 55.h7 Rf8, the rook stops the h-pawn, and the game stays roughly level. White must not play 55.Rc4, because then 55...a1=Q gives Black a new queen.",
+    "dropped_motifs": [],
+    "note": "No motifs were supplied. The side to move is in check, so Rxf6 is a capture of the checking piece."
+  },
+  "P22": {
+    "explanation": "Goal: win material. 23...gxh6 simply takes White's undefended bishop on h6. White's most forcing reply, 24.Qg3+, is met by 24...Bg5, and against 24.e6 or 24.f6 Black also keeps an advantage of about three pawns.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P23": {
+    "explanation": "Goal: hold the balance. White is in check from the queen on b4, and 29.Kf1 is the only move that keeps the game level. After 29...g6 30.Rh4, White's queen and rook gang up on h7 and pick up pawns with checks (31.Qxh7+ and later Qxe5+ and Qxd5+). Black's checks 29...Qb1+ and 29...Qe1+ lose badly, because the queen is simply captured.",
+    "dropped_motifs": [
+      "quiet-move"
+    ],
+    "note": "White is in check before the move, so Kf1 escapes the check. Calling it a quiet move that 'creates a threat that cannot be met' does not fit, and the eval (+0.30) is only level."
+  },
+  "P24": {
+    "explanation": "Goal: win material. 70.Kxg7 takes the undefended pawn on g7, which clears the way for White's h-pawn (71.h7). Black's rook checks (70...Rg1+, ...Rh3, ...Rf1) do not stop it, and White stays about five pawns ahead.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P25": {
+    "explanation": "Goal: win back material. 16...Qf6 pins the f2-pawn to the white king on f1, so the f-pawn cannot move. After 17.Ke2 Qxf2+ 18.Kd1 Qxg2, the rook on h1 is trapped with no safe square and falls (19...Qxh1+). If White tries 17.Nd1 or 17.f4 instead, Black takes the rook on a1.",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P26": {
+    "explanation": "Goal: hold the balance. 24.N6g5 is the move that keeps the game level. If 24...Bg7, White plays 25.Rxg7, and after 25...Qe2+ 26.Nf2 Kxg7 27.Qf7+ the position stays about equal. Black's other tries are worse: 24...Qe2+ 25.Rf2, or 24...Qxe4+ 25.Qxe4, both leave White clearly better.",
+    "dropped_motifs": [],
+    "note": "No motifs were supplied."
+  },
+  "P27": {
+    "explanation": "Goal: win material. Black is in check from the pawn on f6 and removes it with 24...gxf6. After 25.Rxe6+ Kxe6 26.Re1+, the knight move 26...Nce5 blocks the check. It also opens the line from the queen on b7 to the knight on f3, a discovered attack. Black ends up about three pawns ahead, whichever way White goes (25.Rxe6+, 25.Re4 or 25.Qg3).",
+    "dropped_motifs": [],
+    "note": ""
+  },
+  "P28": {
+    "explanation": "Goal: win material in the king-and-pawn ending. 41.c4 strikes at the pawn on b5. After 41...Kc6 42.cxb5+ axb5, the white king marches in via e5 and f6 to eat Black's kingside pawns (Kxg6, Kxh5), and stays clearly ahead even though Black's king takes a2. Taking with 41...bxc4 42.Kxc4 is even worse for Black.",
+    "dropped_motifs": [],
+    "note": "No motifs were supplied."
+  },
+  "P29": {
+    "explanation": "Goal: win material. 35...Rxh2+ takes the undefended pawn on h2 with check. After 36.Kg3 Rxa2, Black's rook also collects the a2-pawn, and the black a-pawn then advances (38...a2).",
+    "dropped_motifs": [],
+    "note": "The headline eval (+247) does not match the only listed defence (36.Kg3, +60 for Black). That defence line also differs from the main line at move 37 (g5 vs Ra7)."
+  },
+  "P30": {
+    "explanation": "Goal: win material, with the rook on c2 as the target. 46.Qxf6+ takes the undefended bishop on f6 with check. After 46...Rg6 47.Qf8+ Kg5, the move 48.Qf5+ is a fork of the king on g5 and the rook on c2, and 49.Qxc2 follows. If Black blocks with 47...Rg7, White wins that rook instead (48.g5+ Kh5 49.Qxg7).",
+    "dropped_motifs": [],
+    "note": ""
+  }
+}
