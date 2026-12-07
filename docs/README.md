@@ -14,6 +14,7 @@ Branch `dev/chess-understanding`. The Chess Coach app (repository root) is uncha
 | [pca-research](pca-research/history.md) | original reasoning, [Phase 5 results](pca-research/results.md) |
 | [experiments](experiments/previous-experiments.md) | E01–E11 (earlier work), [game evaluation](experiments/game-evaluation.md) |
 | [puzzles](puzzles/benchmark.md) | blind benchmark method, [dev log](puzzles/dev-iterations.md), [results](puzzles/results.md), [agent review](puzzles/agent-review.md) |
+| [review positions](experiments/review-positions.md) | P1–P6 re-evaluated, v4 → v5 |
 | [recognition model](puzzles/training-strategy.md) | training strategy on puzzles, [results vs. detectors](puzzles/recognizer-results.md) |
 | [validation](validation/testing.md) | tests and what they do / do not prove |
 | [datasets](datasets/README.md) | data, splits, licences, leakage rules |

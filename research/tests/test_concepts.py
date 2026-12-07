@@ -77,3 +77,9 @@ def test_detectors_raise_no_errors_on_sample():
 def test_no_quiet_move_when_in_check():
     fen = "4k3/8/8/8/8/8/3q4/R3K3 w - - 0 1"
     assert "quiet-move" not in names(fen, "e1d2")
+
+
+def test_ray_beyond_only_the_far_side():
+    from cu.concepts import ray_beyond
+    # rook c6 looking at c7: only c8 lies behind c7 (c4..c1 are on the other side of the rook)
+    assert [chess.square_name(x) for x in ray_beyond(chess.C6, chess.C7)] == ["c8"]

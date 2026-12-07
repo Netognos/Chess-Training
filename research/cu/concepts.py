@@ -89,7 +89,7 @@ def ray_beyond(a: int, s: int) -> list[int]:
         return []
     between = chess.SquareSet(chess.between(a, s))
     beyond = [x for x in ray if x not in between and x != a and x != s
-              and chess.square_distance(x, a) > chess.square_distance(s, a)]
+              and s in chess.SquareSet(chess.between(a, x))]   # the far side of s only (not behind the attacker)
     return sorted(beyond, key=lambda x: chess.square_distance(x, a))
 
 

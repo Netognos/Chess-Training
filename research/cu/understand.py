@@ -152,7 +152,211 @@ def threat_after(pool: EnginePool, b: chess.Board, mv: chess.Move, nodes: int) -
         if value_of(pool, b, first.uci(), nodes) >= value_of(pool, b, mv.uci(), nodes) - 50:
             return None
     return dict(move=nb.san(chess.Move.from_uci(r.best.pv[0])), line=san_line(nb, line[:5]),
-                wins_material=mat, mate=mate)
+                wins_material=mat, mate=mate, material=material_text(a, end, not b.turn, would=True))
+
+
+
+def material_text(start: chess.Board, end: chess.Board, us: chess.Color, would: bool = False) -> str:
+    """'White gives a bishop for a pawn' / 'White loses a pawn' (no point values; like-for-like trades cancel)."""
+    a0, a1 = inventory(start, us), inventory(end, us)
+    t0, t1 = inventory(start, not us), inventory(end, not us)
+    lo = {p: max(0, a0[p] - a1[p]) for p in ORDER}
+    lt = {p: max(0, t0[p] - t1[p]) for p in ORDER}
+    for p in ORDER:
+        c = min(lo[p], lt[p])
+        lo[p] -= c
+        lt[p] -= c
+    ours = [p for p in ORDER for _ in range(lo[p])]
+    theirs = [p for p in ORDER for _ in range(lt[p])]
+    give, lose = ("would give", "would lose") if would else ("gives", "loses")
+    if ours and theirs:
+        return f"{side(us)} {give} {_list(ours)} for {_list(theirs)}"
+    if ours:
+        return f"{side(us)} {lose} {_list(ours)}"
+    return ""
+
+
+def attacked_by_reply(a: chess.Board, reply: chess.Move) -> list[str]:
+    """Units of the side NOT making `reply` that the moved unit attacks and that are loose or worth more."""
+    x = after(a, reply.uci())
+    them = not a.turn
+    mover_val = C.VAL[x.piece_type_at(reply.to_square)]
+    out = []
+    for sq in x.attacks(reply.to_square):
+        if x.color_at(sq) == them and x.piece_type_at(sq) != chess.KING:
+            if not x.is_attacked_by(them, sq) or C.VAL[x.piece_type_at(sq)] > mover_val:
+                out.append(f"the {C.NAME[x.piece_type_at(sq)]} on {chess.square_name(sq)}")
+    return out
+
+
+# ---------------------------------------------------------------------------- 1b the problem on the board (pass test)
+def side(c: chess.Color) -> str:
+    return "White" if c == chess.WHITE else "Black"
+
+
+def problem_before(pool: EnginePool, b: chess.Board, nodes: int) -> dict | None:
+    """What would the opponent do if the mover passed? Names the attacked unit when the threat wins material."""
+    us = b.turn
+    if b.is_check():
+        return dict(kind="check")
+    nb = b.copy()
+    nb.push(chess.Move.null())
+    if nb.is_check():
+        return None
+    r = pool.analyse([nb.fen()], nodes=nodes)[0]
+    if not r.best:
+        return None
+    line = settle(pool, nb, r.best.pv[:6], nodes // 2)
+    bs = C.boards_along(nb, line)
+    end = bs[-1]
+    # the loss once our recapture is in (opponent to move): a long line may win something back later for other reasons
+    losses = [C.balance(b, us) - C.balance(x, us) for x in bs[2::2]]
+    lost = max(losses or [0])
+    k_end = 2 + 2 * losses.index(lost) if losses else len(line)
+    mate = end.is_checkmate() and end.turn == us
+    r0 = pool.analyse([b.fen()], nodes=nodes)[0]
+    if not mate and lost < 2:
+        # no material threat; but if passing still costs a lot, the opponent has the initiative
+        if r0.best and r.best.mate is None and r0.best.mate is None and r0.best.value + r.best.value >= 150 \
+                and -r.best.value < 150:
+            return dict(kind="pressure", line=san_line(nb, r.best.pv[:5]))
+        return None
+    # confirm with the engine: passing must really cost (otherwise the "threat" is a horizon artefact)
+    if not mate and r0.best and r0.best.value - (-r.best.value) < 80 * lost:
+        return None
+    first = chess.Move.from_uci(line[0])
+    out = dict(kind="threat", move=nb.san(first), line=san_line(nb, line[:max(2, k_end)] if not mate else line[:6]),
+               loses=lost, mate=mate, material=material_text(b, bs[min(k_end, len(bs) - 1)], us, would=True),
+               by=f"{C.NAME[nb.piece_type_at(first.from_square)]} on {chess.square_name(first.from_square)}")
+    tgt = None
+    if nb.is_capture(first) and nb.piece_at(first.to_square):
+        tgt = first.to_square
+    else:
+        x = after(nb, first.uci())
+        hit = [sq for sq in x.attacks(first.to_square) if x.color_at(sq) == us and x.piece_type_at(sq) != chess.KING]
+        hit.sort(key=lambda sq: -C.VAL[x.piece_type_at(sq)])
+        tgt = hit[0] if hit else None
+    if tgt is not None:
+        out["target"] = f"{C.NAME[b.piece_type_at(tgt)]} on {chess.square_name(tgt)}"
+        out["target_sq"] = chess.square_name(tgt)
+    return out
+
+
+# ---------------------------------------------------------------------------- 3b real alternatives (engine runner-ups)
+def real_alternatives(pool: EnginePool, b: chess.Board, best: chess.Move, top: list, nodes: int,
+                      prob: dict | None, min_cp: int = 80, max_out: int = 2) -> list[dict]:
+    """Why not the engine's runner-up / another square for the attacked piece? Answer with the opponent's idea."""
+    us = b.turn
+    cands: list[chess.Move] = []
+    if prob and prob.get("target_sq"):
+        sq = chess.parse_square(prob["target_sq"])
+        same = [m for m in b.legal_moves if m.from_square == sq and m != best]
+        same.sort(key=lambda m: -value_of(pool, b, m.uci(), nodes // 2))
+        cands += same[:2]
+    for ln in top[1:4]:
+        m = chess.Move.from_uci(ln.pv[0])
+        if m != best and m not in cands:
+            cands.append(m)
+    s_best = value_of(pool, b, best.uci(), nodes)
+    out = []
+    for alt in cands:
+        s_alt = value_of(pool, b, alt.uci(), nodes)
+        diff = s_best - s_alt
+        if diff < min_cp:
+            continue
+        e_alt, l_alt = end_of(pool, b, alt.uci(), nodes)
+        lost = C.balance(b, us) - C.balance(e_alt, us)
+        a = after(b, alt.uci())
+        ideas = [e for e in C.detect_tactics(a, l_alt[1:]) if e.concept not in ("quiet-move",) and e.ply % 2 == 0
+                 and not (e.concept == "hanging-piece" and e.squares and e.squares[0] == chess.square_name(alt.to_square))]
+        mt = material_text(b, e_alt, us)
+        reply = chess.Move.from_uci(l_alt[1]) if len(l_alt) > 1 else None
+        hits = attacked_by_reply(a, reply) if reply and reply in a.legal_moves and not a.is_capture(reply) else []
+        ignores = prob and prob.get("target_sq") and alt.from_square != chess.parse_square(prob["target_sq"]) \
+            and prob["move"] in [a.san(m) for m in a.legal_moves]
+        if e_alt.is_checkmate():
+            outcome = "it runs into mate"
+        elif ignores and lost >= 1:
+            outcome = f"the {prob['target']} is still attacked and {prob['move']} comes anyway" + (f": {mt}" if mt else "")
+        elif len(hits) >= 2:
+            outcome = f"REPLY:{'...' if a.turn == chess.BLACK else ''}{a.san(reply)} attacks {' and '.join(hits[:2])} at once" + (f", and after the line {mt}" if mt else "")
+        elif ideas:
+            e = ideas[0]
+            outcome = f"the opponent answers with a {e.concept.replace('-', ' ')}: {e.detail}"
+            if mt:
+                outcome += f"; {mt}"
+        elif mt and lost >= 1:
+            outcome = mt
+        elif diff >= 150:
+            outcome = "the position gets clearly worse"
+        else:
+            continue
+        out.append(dict(alt=b.san(alt), alt_line=san_line(b, l_alt[:6]), outcome=outcome, worse_cp=diff))
+        if len(out) >= max_out:
+            break
+    return out
+
+
+# ---------------------------------------------------------------------------- 3c plan when several moves are equal
+def plan_step(b: chess.Board, top: list, window_wp: float = 3.0) -> dict | None:
+    """Several moves within 3% win chance of the best (Lichess win%): explain the shared plan, not one move."""
+    from .scoring import win_pct
+    us = b.turn
+    if not top:
+        return None
+    if top[0].mate is not None:
+        m0 = top[0].mate
+        near = [ln for ln in top if ln.mate is not None and (ln.mate > 0) == (m0 > 0) and abs(abs(ln.mate) - abs(m0)) <= 2]
+    else:
+        near = [ln for ln in top if ln.mate is None and win_pct(top[0].value) - win_pct(ln.value) <= window_wp]
+    if len(near) < 3:
+        return None
+    count: dict[str, int] = {}
+    for ln in top:
+        x = b.copy()
+        seen = set()
+        for k, u in enumerate(ln.pv[:8]):
+            m = chess.Move.from_uci(u)
+            if m not in x.legal_moves:
+                break
+            if x.turn == us and k > 0 or (k == 0 and x.turn == us):
+                key = x.san(m).replace("+", "").replace("#", "")
+                if key not in seen:
+                    count[key] = count.get(key, 0) + 1
+                    seen.add(key)
+            x.push(m)
+    firsts = {b.san(chess.Move.from_uci(ln.pv[0])).replace("+", "") for ln in top}
+    shared = [(k, n) for k, n in sorted(count.items(), key=lambda t: -t[1]) if n >= 2 and k not in firsts][:3]
+    boxed = []
+    for sq in chess.SquareSet(b.occupied_co[us]):
+        pt = b.piece_type_at(sq)
+        if pt in (chess.PAWN, chess.KING):
+            continue
+        if chess.Board().piece_at(sq) == b.piece_at(sq):
+            continue   # undeveloped pieces are not "boxed in"
+        n = sum(1 for m in b.pseudo_legal_moves if m.from_square == sq and not b.is_attacked_by(not us, m.to_square))
+        if n <= 2:
+            # does the plan free it? the first move of this piece in the engine lines
+            exits = []
+            for ln in top:
+                x = b.copy()
+                cur = sq
+                for u in ln.pv[:8]:
+                    m = chess.Move.from_uci(u)
+                    if m not in x.legal_moves:
+                        break
+                    if m.from_square == cur and x.turn == us:
+                        exits.append(x.san(m).replace("+", ""))
+                        break
+                    x.push(m)
+            boxed.append(dict(unit=f"{C.NAME[pt]} on {chess.square_name(sq)}", safe_squares=n,
+                              exit=max(exits, key=lambda e: (exits.count(e), -exits.index(e))) if exits else None, exit_lines=len(exits)))
+    ev = top[0].value
+    phase = "won" if ev >= 300 else "lost" if ev <= -300 else "balanced"
+    if top[0].mate is not None:
+        phase = "mating" if top[0].mate > 0 else "mated"
+    return dict(equal_moves=[b.san(chess.Move.from_uci(ln.pv[0])) for ln in near], shared=shared, boxed=boxed,
+                outlook=phase)
 
 
 # ---------------------------------------------------------------------------- 3 contrast with natural alternatives
@@ -196,8 +400,8 @@ def contrast(pool: EnginePool, b: chess.Board, best: chess.Move, nodes: int, min
         alt_loss = C.balance(b, us) - C.balance(e_alt, us)
         if len(more) == 1 and len(less) == 1 and them_same:
             outcome = f"ends with {_list(more)} instead of {_list(less)}"
-        elif alt_loss >= 2:
-            outcome = f"{b.san(alt)} loses {alt_loss} points of material"
+        elif alt_loss >= 2 and material_text(b, e_alt, us):
+            outcome = material_text(b, e_alt, us)
         else:
             continue   # no clear, checkable difference: say nothing
         out.append(dict(alt=b.san(alt), alt_line=san_line(b, l_alt), best=b.san(best), best_line=san_line(b, l_best),
@@ -362,6 +566,10 @@ def explain_move(pool: EnginePool, kb: KnowledgeBase, game_moves: list[chess.Mov
     critical = bool(p["reasons"])
     if not critical and not deep:
         return facts
+    # 1b the problem on the board before the move, and the engine's candidate moves
+    takes = b.is_capture(mv) and b.piece_at(mv.to_square) and C.VAL[b.piece_type_at(mv.to_square)] >= 3
+    facts["problem"] = None if takes else problem_before(pool, b, nodes)
+    top = pool.analyse([b.fen()], nodes=nodes, multipv=5)[0].lines
     # 2 what it wants
     facts["threat"] = threat_after(pool, b, mv, nodes)
     # line motifs of the move played (when it is good) or of the best move
@@ -380,7 +588,11 @@ def explain_move(pool: EnginePool, kb: KnowledgeBase, game_moves: list[chess.Mov
     facts["line"] = san_line(b, line)
     # 3 contrast
     if good:
-        facts["contrast"] = contrast(pool, b, mv, nodes)
+        facts["alternatives"] = real_alternatives(pool, b, mv, top, nodes, facts["problem"])
+        named = {a["alt"] for a in facts["alternatives"]}
+        facts["contrast"] = [c for c in contrast(pool, b, mv, nodes) if c["alt"] not in named][:max(0, 2 - len(named))]
+        if not facts["problem"] and not facts.get("book") and not facts.get("in_master_book"):
+            facts["plan"] = plan_step(b, top)
     # 4 move order
     if good and not b.is_capture(mv):
         facts["prepares"] = enables_next(pool, b, mv, game_moves, ply, nodes)
@@ -408,13 +620,13 @@ def render(f: dict) -> str:
             s.append(f"Leaves master theory; masters played {', '.join(m for m, _ in f['master_book'][:3])} here.")
     elif f.get("book"):
         s.append("A named opening position.")
-    if not f.get("reasons") and not any(f.get(k) for k in ("contrast", "prepares", "threat", "task", "motifs")):
+    if not f.get("reasons") and not any(f.get(k) for k in ("contrast", "prepares", "threat", "task", "motifs", "problem", "alternatives", "plan")):
         return " ".join(s)
     m = f.get("mistake")
     if m:
         lost = m["material_lost"]
-        what = "it allows mate" if m["mate_against"] else (f"it loses {lost} point{'s' if lost != 1 else ''} of material" if lost >= 1 else "the position gets worse")
-        s.append(f"{f['san']} is a {f['cls']}: {what} after {m['refutation']}.")
+        what = "it allows mate" if m["mate_against"] else ("it loses material" if lost >= 1 else "the position gets worse")
+        s.append(f"{f['san']} is {'an' if f['cls'][0] in 'aeiou' else 'a'} {f['cls']}: {what} after {m['refutation']}.")
         sq = m.get("square")
         if sq and (sq["paper"] or sq["falls"]):
             txt = (f"The {sq['unit']} on {sq['square']} is attacked by {len(sq['attackers'])} unit(s) and defended by {len(sq['defenders'])}")
@@ -423,22 +635,61 @@ def render(f: dict) -> str:
             s.append(txt + ".")
         for e in m.get("motifs_against", [])[:1]:
             s.append(f"The opponent's idea is a {e['concept'].replace('-', ' ')}: {e['detail']}.")
-        s.append(f"Better was {m['better']} ({m['better_line']})" + (f", which wins {m['better_gain']} point(s) of material." if m["better_gain"] >= 1 else "."))
+        s.append(f"Better was {m['better']} ({m['better_line']})" + (", which wins material." if m["better_gain"] >= 1 else "."))
         return " ".join(s)
+    pb = f.get("problem")
+    mover = "White" if f.get("mover") == "white" else "Black"
+    if pb and pb.get("kind") == "threat":
+        if pb.get("mate"):
+            s.append(f"The first thing to see: if {mover} did nothing, {pb['line']} would be mate.")
+        elif pb.get("target"):
+            s.append(f"The first thing to see: the {pb['target']} is attacked by the {pb['by']}. If {mover} did nothing, "
+                     f"{pb['line']} would follow" + (f", and {pb['material']}" if pb.get('material') else "") + ".")
+        else:
+            s.append(f"The first thing to see: if {mover} did nothing, {pb['line']} would win material.")
+        if not f.get("mistake"):
+            s.append(f"{f['san']} deals with that.")
+    if pb and pb.get("kind") == "pressure":
+        s.append(f"There is no direct threat, but the opponent has the initiative: if {mover} did nothing, {pb['line']} "
+                 f"would follow and the position would get clearly worse. This move is about defending, not improving.")
+    pl = f.get("plan")
+    if pl:
+        head = {"won": "The position is won, so the question is how to convert",
+                "lost": "The position is lost, so the question is how to resist",
+                "balanced": "There is no immediate tactic",
+                "mating": "The engine sees a forced mate",
+                "mated": "The engine sees a forced mate against it, so the task is to resist as long as possible"}[pl["outlook"]]
+        tail = "so the plan matters more than the exact move" if pl["outlook"] in ("won", "lost", "balanced") else "so look at the idea they share"
+        s.append(f"{head}: {', '.join(pl['equal_moves'])} are about equally good, {tail}.")
+        for bx in pl["boxed"][:1]:
+            t = f"The {bx['unit']} is boxed in"
+            if bx["exit"]:
+                t += f"; in the engine lines it gets out with {bx['exit']}"
+            s.append(t + ".")
+        if pl["shared"]:
+            s.append("Moves that come back in several engine lines: " + ", ".join(k for k, _ in pl["shared"]) + ".")
+    for a in f.get("alternatives") or []:
+        if a["outcome"].startswith("REPLY:"):
+            s.append(f"Why not {a['alt']}? The answer {a['outcome'][6:]} ({a['alt_line']}).")
+        else:
+            s.append(f"Why not {a['alt']}? After {a['alt_line']}, {a['outcome']}.")
     for c in f.get("contrast") or []:
         if c["outcome"].startswith("ends with"):
             s.append(f"Why not {c['alt']}? With {c['best']} the line {c['outcome']}; after {c['alt_line']} it does not.")
         else:
-            s.append(f"Why not {c['alt']}? {c['outcome']} after {c['alt_line']}.")
+            s.append(f"Why not {c['alt']}? After {c['alt_line']}, {c['outcome']}.")
     pr = f.get("prepares")
     if pr:
         s.append(f"{f['san']} makes {pr['move']} possible later (in the game: {pr['prepares']}): without {f['san']}, "
                  f"{pr['move']} would fail to {pr['refutation_without']}.")
     th = f.get("threat")
     if th:
-        s.append(f"If the opponent ignored it, {th['line']} would follow" + (", ending in mate" if th["mate"] else (f", winning {th['wins_material']} point(s)" if th["wins_material"] >= 1 else "")) + ".")
+        s.append(f"The threat: if the opponent ignored it, {th['line']} would follow" + (", ending in mate" if th["mate"] else (f" and {th['material']}" if th.get("material") else ", winning material")) + ".")
     for e in (f.get("motifs") or [])[:2]:
-        s.append(f"{e['concept'].replace('-', ' ').capitalize()}: {e['detail']}.")
+        if e["concept"] == "sacrifice":
+            s.append("It is a sacrifice: material is given first and won back with interest at the end of the line.")
+        else:
+            s.append(f"{e['concept'].replace('-', ' ').capitalize()}: {e['detail']}.")
     tk = f.get("task")
     if tk and tk["only_one"] and (f.get("reasons") or f.get("contrast") or f.get("prepares")):
         s.append(f"After it the opponent has only one good reply ({tk['good_replies'][0]}).")
