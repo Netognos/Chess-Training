@@ -2,7 +2,7 @@
 
 Opening: D02 Queen's Pawn Game: London System
 
-Accuracy White 93.8 / Black 91.5. Time: 7.9 s.
+Accuracy White 93.8 / Black 91.4. Time: 6.9 s.
 
 **1. d4** Theory (master games).
 
@@ -26,8 +26,6 @@ Accuracy White 93.8 / Black 91.5. Time: 7.9 s.
 
 **11. exd4** exd4: a recapture that restores the material.
 
-**11... Nxd4** Nxd4: a recapture that restores the material.
-
 **12. c5** Why not Bxh7+? Bxh7+ loses 5 points of material after 12. Bxh7+ Nxh7 13. Re1 Ng5 14. Nxd4 Bxd1 15. Raxd1 Qf6. Why not Nxd4? Nxd4 loses 3 points of material after 12. Nxd4 Bxd1 13. Rfxd1 g6 14. cxd5 Qxd5 15. N2f3.
 
 **12... Nxf3+?** Nxf3+ is a mistake: the position gets worse after 13. gxf3 Bh5. Better was Qa5 (12... Qa5 13. Qc1 Bxf3 14. b4 Qxb4 15. Rb1), which wins 4 point(s) of material.
@@ -44,7 +42,7 @@ Accuracy White 93.8 / Black 91.5. Time: 7.9 s.
 
 **18... Qxb7** Discovered attack: discovered attack: moving off c7 unmasks the rook on c8 against the pawn on c5.
 
-**19. Rxb7** Rxb7: a recapture that restores the material.
+**19. Rxb7** Hanging piece: the queen on b7 was undefended. It was the only good move.
 
 **19... Rxc5** Hanging piece: the pawn on c5 was undefended.
 
@@ -78,7 +76,7 @@ Accuracy White 93.8 / Black 91.5. Time: 7.9 s.
 
 **36. Rc8** If the opponent ignored it, 37. Rxc6 d2 38. Ke2 d1=Q+ 39. Kxd1 would follow, winning 4 point(s).
 
-**37. Rxc6** Why not b8=Q? After 37. b8=Q Nxb8 38. Rxb8 e5 39. Rb3 d2 40. Rd3+ Ke6 41. Rxd2 f5, the line ends with a queen instead of a rook compared with Rxc6. Sacrifice: gives up 2 points of material first, and ends +7.
+**37. Rxc6** Why not b8=Q? With Rxc6 the line ends with a queen instead of a rook; after 37. b8=Q Nxb8 38. Rxb8 e5 39. Rb3 d2 40. Rd3+ Ke6 41. Rxd2 f5 it does not. Sacrifice: gives up 2 points of material first, and ends +7.
 
 **38. b8=Q** Promotion tactic: the pawn promotes on b8.
 

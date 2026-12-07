@@ -1,0 +1,210 @@
+{
+ "points": [
+  {
+   "ply": 5,
+   "move": "3...Bg4",
+   "score": "partial",
+   "system_quote": "Leaves master theory; masters played c5 here.",
+   "comment": "Names the critical alternative ...c5 but says nothing about developing the bishop before ...e6 or the coming pin on f3."
+  },
+  {
+   "ply": 9,
+   "move": "5...Bd6",
+   "score": "miss",
+   "system_quote": "none",
+   "comment": "No note."
+  },
+  {
+   "ply": 10,
+   "move": "6.Bg3",
+   "score": "miss",
+   "system_quote": "none",
+   "comment": "No note on the lost tempo or the ...Bxf4 exf4 question."
+  },
+  {
+   "ply": 12,
+   "move": "7.Bd3",
+   "score": "miss",
+   "system_quote": "none",
+   "comment": "No note. Nothing about ignoring the pin or Be2 being better."
+  },
+  {
+   "ply": 14,
+   "move": "8.c4",
+   "score": "partial",
+   "system_quote": "c4 is a mistake: the position gets worse after 8... cxd4 9. exd4 dxc4 10. Nxc4 ... The pawn on d4 is attacked by 1 unit(s) and defended by 2, but the knight on f3 is pinned to the queen by the bishop on g4, so it only defends on paper.",
+   "comment": "Gets the weak d4 / pinned-knight part. The line contains ...dxc4, but the note never says it hits Bd3 with tempo or that c4 stops ...c4."
+  },
+  {
+   "ply": 16,
+   "move": "9.O-O",
+   "score": "match",
+   "system_quote": "O-O is a mistake: it loses 1 point of material after 9... cxd4 10. exd4 Nxd4 ... The pawn on d4 is attacked by 2 unit(s) and defended by 2, but the knight on f3 is pinned to the queen by the bishop on g4, so it only defends on paper.",
+   "comment": "Same core idea: a tactical oversight, d4 falls because Nf3 only defends on paper. It does not say that passing costs about the same."
+  },
+  {
+   "ply": 22,
+   "move": "12.c5",
+   "score": "miss",
+   "system_quote": "Why not Bxh7+? ... Why not Nxd4? Nxd4 loses 3 points of material after 12. Nxd4 Bxd1 ...",
+   "comment": "Only says why two other moves fail. Nothing about the queenside majority plan or ...Qa5 refuting it."
+  },
+  {
+   "ply": 23,
+   "move": "12...Nxf3+",
+   "score": "partial",
+   "system_quote": "Nxf3+ is a mistake: the position gets worse after 13. gxf3 Bh5. Better was Qa5 (12... Qa5 13. Qc1 Bxf3 14. b4 Qxb4 15. Rb1), which wins 4 point(s) of material.",
+   "comment": "Gives the 12...Qa5 alternative, but never explains why Nxf3+ is bad (it trades the active knight, and gxf3 gains a tempo on Bg4)."
+  },
+  {
+   "ply": 29,
+   "move": "15...a5",
+   "score": "miss",
+   "system_quote": "none",
+   "comment": "No note on 15...a5. The 16...axb4 note only labels a discovered attack."
+  },
+  {
+   "ply": 39,
+   "move": "20...Ne8",
+   "score": "miss",
+   "system_quote": "none",
+   "comment": "No note."
+  },
+  {
+   "ply": 40,
+   "move": "21.Rb6",
+   "score": "miss",
+   "system_quote": "none",
+   "comment": "No note."
+  },
+  {
+   "ply": 41,
+   "move": "21...Bg6",
+   "score": "partial",
+   "system_quote": "Bg6 is a inaccuracy: the position gets worse after 22. Nb3 Rc3 23. Bf1 Bc2. Better was g5 (21... g5 22. g4 Bg6).",
+   "comment": "Names ...g5 but gives no reason for it. The Bb5-Bc6 idea is missing."
+  },
+  {
+   "ply": 52,
+   "move": "27.Kg2",
+   "score": "match",
+   "system_quote": "Kg2 makes axb7 possible later (in the game: 27... d3 28. Rb7 Rxb7 29. axb7): without Kg2, axb7 would fail to 29... Rxa1+ 30. Kg2 Rb1 31. Nxd3 Rxb7.",
+   "comment": "Same idea: with the king on g1, ...Rxa1 comes with check and the pawn gets stopped. Checked: with Kg2 played, ...Rxa1 is not check."
+  },
+  {
+   "ply": 55,
+   "move": "28...Rxb7",
+   "score": "partial",
+   "system_quote": "Rxb7 is a blunder: it loses 3 points of material after 29. axb7 Rb8 30. Rd1 Na6 31. Nxa6 Rxb7 32. Rxd3 g5. Better was d2 (...), which wins 1 point(s) of material.",
+   "comment": "Says it is bad and that ...d2 was the move, but does not explain the point (axb7 puts a pawn on the 7th). The '...d2 wins 1 point' claim is a horizon artifact (see wrong_statements)."
+  },
+  {
+   "ply": 58,
+   "move": "30.Kf1",
+   "score": "miss",
+   "system_quote": "If the opponent ignored it, 31. Ke1 e5 32. Kd2 Rxb7 33. Nxb7 would follow, winning 4 point(s).",
+   "comment": "Never says that the king stops the d-pawn. The 'threat' line wins material only because Black gives up a rook in it."
+  },
+  {
+   "ply": 63,
+   "move": "32...Na6",
+   "score": "miss",
+   "system_quote": "none",
+   "comment": "No note. The 33...Nxb8 note just says 'a recapture.'"
+  },
+  {
+   "ply": 70,
+   "move": "36.Rc8",
+   "score": "partial",
+   "system_quote": "If the opponent ignored it, 37. Rxc6 d2 38. Ke2 d1=Q+ 39. Kxd1 would follow, winning 4 point(s).",
+   "comment": "Shows the threat to the knight, but not why the knight matters (it guards b8)."
+  },
+  {
+   "ply": 72,
+   "move": "37.Rxc6",
+   "score": "partial",
+   "system_quote": "Why not b8=Q? After 37. b8=Q Nxb8 38. Rxb8 e5 39. Rb3 d2 40. Rd3+ Ke6 41. Rxd2 f5, the line ends with a queen instead of a rook compared with Rxc6. Sacrifice: gives up 2 points of material first, and ends +7.",
+   "comment": "Has the right comparison (promoting at once vs the rook sacrifice), but the key sentence has it backwards: the b8=Q line ends with a ROOK, not a queen."
+  },
+  {
+   "ply": 92,
+   "move": "47.Qb3+",
+   "score": "match",
+   "system_quote": "Missed mate in one: Qa6# was checkmate. Mating attack: forced mate in 2.",
+   "comment": "Correct. Checked: 47.Qa6 is checkmate."
+  }
+ ],
+ "wrong_statements": [
+  {
+   "move": "3.Nf3",
+   "quote": "Nf3 makes e3 possible later ...: without Nf3, e3 would fail to 5... Bxd1 6. Kxd1 Bd6 7. Bg5 Nc6.",
+   "why": "Misleading reasoning that runs backwards. ...Bg4 only exists because of Nf3; after 3.e3, ...Bg4 just hangs the bishop to Qxg4 (checked). 3.Nf3 does not 'enable' e3, which is the normal London move anyway."
+  },
+  {
+   "move": "11...Nxd4",
+   "quote": "Nxd4: a recapture that restores the material.",
+   "why": "Wrong. After 10...cxd4 11.exd4 material was level, so 11...Nxd4 wins a pawn (the key moment of the opening) instead of restoring material."
+  },
+  {
+   "move": "14...Qc7",
+   "quote": "Better was Nd7 (14... Nd7 15. Kg2 Nxc5 16. Bxh7+ Kxh7 17. Qc2+ Kg8), which wins 3 point(s) of material.",
+   "why": "Horizon artifact. The line stops before 18.Qxc5, which takes back the undefended knight on c5 (checked). So ...Nd7 wins the c5 pawn, not 3 points."
+  },
+  {
+   "move": "28...Rxb7",
+   "quote": "Better was d2 (28... d2 29. Rb2 Nxa6 30. Ne4 f5 31. Ng5 Rd8), which wins 1 point(s) of material.",
+   "why": "Horizon artifact. At the end of the line 32.Nxe6 wins the pawn back and hits Rd8 (e6 is undefended; checked), so the '+1' is not real."
+  },
+  {
+   "move": "30.Kf1",
+   "quote": "If the opponent ignored it, 31. Ke1 e5 32. Kd2 Rxb7 33. Nxb7 would follow, winning 4 point(s).",
+   "why": "Misleading. The '4 points' only comes from Black giving up a rook with 32...Rxb7 in the line. The real point of Kf1 (king to d2 to stop and win the d-pawn) is never stated."
+  },
+  {
+   "move": "34.Ra1",
+   "quote": "If the opponent ignored it, 35. Rd1 Na6 36. Rxd3 Nc5 37. b8=Q would follow, winning 5 point(s).",
+   "why": "Misleading. The line only works because Black plays 35...Na6?? and gives up the b8 square. It also stops with Black to move and ...Nxd3 available, and it misses the real idea, Ra8 against the b8 blocker."
+  },
+  {
+   "move": "37.Rxc6",
+   "quote": "After 37. b8=Q Nxb8 38. Rxb8 ..., the line ends with a queen instead of a rook compared with Rxc6.",
+   "why": "Backwards. The b8=Q line ends with White having a rook (checked: final position R vs pawns). Rxc6 is the line that gets a queen."
+  },
+  {
+   "move": "41.Ke1",
+   "quote": "If the opponent ignored it, 42. Qxe6 d2+ 43. Ke2 d1=Q+ 44. Kxd1 would follow, winning 2 point(s).",
+   "why": "Misleading. Qxe6 was already legal before Ke1 (checked), so Ke1 does not create that threat. The real point is the king coming to stop the d-pawn."
+  }
+ ],
+ "noise_count": 21,
+ "noise_notes": [
+  "1.d4",
+  "1...d5",
+  "2.Bf4",
+  "2...Nf6",
+  "10.hxg3",
+  "11.exd4",
+  "12.c5 (why-not lines only)",
+  "13.gxf3",
+  "17.Qxb4",
+  "18...Qxb7 (queen recapture labelled 'discovered attack')",
+  "19.Rxb7",
+  "22...hxg6",
+  "26.Nc5 ('only good move', no reason)",
+  "29.axb7",
+  "33...Nxb8",
+  "38.b8=Q",
+  "39...Kd4",
+  "44...Kb1",
+  "45.Qxd3+",
+  "47...Ka1",
+  "48.Qb2#"
+ ],
+ "total_notes": 48,
+ "summary": {
+  "match": 3,
+  "partial": 7,
+  "miss": 9
+ },
+ "verdict": "Not instructive enough for a club player. The system matched only 3 of the 19 reference points fully (9.O-O, 27.Kg2, 47.Qa6#), got 7 partly, and missed 9, including every quiet, plan-based moment (5...Bd6, 6.Bg3, 7.Bd3, 12.c5's plan, 15...a5, 20...Ne8, 21.Rb6, 32...Na6). Biggest flaw: it reports engine verdicts and material counts ('wins N points', 'if the opponent ignored it ...') without explaining the idea. Several of those counts are horizon artifacts that stop one move before a recapture (14...Nd7, 28...d2), and a few 'threat' lines only win because the opponent self-destructs in them. About 21 of the 48 notes are noise (theory tags, 'a recapture that restores the material', 'only legal move', 'promotion tactic'), and one of them is actually wrong (11...Nxd4 wins a pawn). The 37.Rxc6 explanation, one of the best moments of the game, has its key sentence backwards. When it does find a concrete idea (the pin making d4 fall, Kg2 so that ...Rxa1 is not check, Rb1 before Nd7, Kd2/Kc2 before the queen checks, the missed Qa6#), it is correct and useful."
+}

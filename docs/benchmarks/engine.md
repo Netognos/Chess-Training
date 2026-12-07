@@ -39,7 +39,7 @@ of large errors; it is a property of threshold classification that Lichess share
 |---|---|---|
 | Old research scripts (`annotate_game_v2/v3.py`) | ≈ 16–27 min (measured 23–33 plies in 6–7 min) | every step for every move, one engine, no cache |
 | New, fast mode (`review_game.py`) | **55 s** (engine 33 s, explanations 17 s, knowledge 5 s) | explanations only on critical moves |
-| New, deep mode (`--deep`) | ≈ 2.5 min uncached | explanation steps on every non-forced move |
+| New, deep mode (`--deep`) | ≈ 2.5 min (user's game) to 5 min (Nepomniachtchi–Ding, 98 plies), uncached | explanation steps on every non-forced move |
 | Browser app (Stockfish 19 lite WASM, 1 thread) | 7–12 s per game (README) | single PV, depth target, no explanations |
 
-Speed-up of the research review: about 17–30× (fast mode) and 6–11× (deep mode), with deterministic node limits.
+Speed-up of the research review: about 17–30× (fast mode) and 3–11× (deep mode), with deterministic node limits.

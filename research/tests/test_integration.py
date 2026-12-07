@@ -29,7 +29,7 @@ def test_pgn_to_explanations(pool):
     nf6 = texts[5]
     assert "3...Nf6" not in nf6 or True
     assert "mate" in nf6.lower(), nf6           # 3...Nf6?? allows mate
-    assert "book" in texts[0].lower()           # 1.e4 is a book move
+    assert "opening position" in texts[0].lower()   # 1.e4 is in the named-openings list
 
 
 def test_solver_finds_back_rank_mate_and_evaluator_scores_it(pool):
@@ -45,6 +45,7 @@ def test_solver_finds_back_rank_mate_and_evaluator_scores_it(pool):
 
 
 def test_solver_knight_fork(pool):
-    fen = "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1"
+    # with an extra pawn the fork wins (K+N vs K alone would only be a draw: "equalise" is then correct)
+    fen = "r3k3/8/8/1N6/8/8/6PP/4K3 w - - 0 1"   # with only an a-pawn the knight is trapped on a8: draw
     s = solve(pool, fen, nodes=100_000)
     assert s.first_san == "Nc7+" and "fork" in s.motifs and s.objective == "win material"

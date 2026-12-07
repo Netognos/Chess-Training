@@ -105,7 +105,17 @@ def triage(b: chess.Board, mv: chess.Move) -> str | None:
         prev = b.copy()
         prev.pop()
         if prev.is_capture(last) and mv.to_square == last.to_square and b.is_capture(mv):
-            before = C.balance(prev, b.turn)
+            # walk back over the whole exchange on this square (cxd4 exd4 Nxd4 wins a pawn overall)
+            start = prev.copy()
+            while start.move_stack:
+                m0 = start.peek()
+                q = start.copy()
+                q.pop()
+                if q.is_capture(m0) and m0.to_square == mv.to_square:
+                    start = q
+                else:
+                    break
+            before = C.balance(start, b.turn)
             x = after(b, mv.uci())
             if C.balance(x, b.turn) == before:
                 return "a recapture that restores the material"
@@ -394,7 +404,7 @@ def render(f: dict) -> str:
         return " ".join(s)
     for c in f.get("contrast") or []:
         if c["outcome"].startswith("ends with"):
-            s.append(f"Why not {c['alt']}? After {c['alt_line']}, the line {c['outcome']} compared with {c['best']}.")
+            s.append(f"Why not {c['alt']}? With {c['best']} the line {c['outcome']}; after {c['alt_line']} it does not.")
         else:
             s.append(f"Why not {c['alt']}? {c['outcome']} after {c['alt_line']}.")
     pr = f.get("prepares")

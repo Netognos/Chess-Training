@@ -1141,11 +1141,11 @@
    "uci": "b1b7",
    "mover": "white",
    "eval_white_before": -27,
-   "eval_white_after": -18,
+   "eval_white_after": -30,
    "wp_before": 47.5,
-   "wp_after": 48.3,
-   "drop": 0.0,
-   "accuracy": 100.0,
+   "wp_after": 47.2,
+   "drop": 0.3,
+   "accuracy": 98.8,
    "cls": null,
    "best_uci": "b1b7",
    "best_san": "Rxb7",
@@ -1183,38 +1183,38 @@
    "san": "Rxc5",
    "uci": "c8c5",
    "mover": "black",
-   "eval_white_before": -18,
+   "eval_white_before": -30,
    "eval_white_after": -12,
-   "wp_before": 51.7,
+   "wp_before": 52.8,
    "wp_after": 51.1,
-   "drop": 0.6,
-   "accuracy": 97.6,
+   "drop": 1.7,
+   "accuracy": 92.8,
    "cls": null,
    "best_uci": "c8c5",
    "best_san": "Rxc5",
-   "pv_san": "19... Rxc5 20. a4",
+   "pv_san": "19... Rxc5 20. a4 g5 21. Bf1 Rc2 22. Nb3 Rb2 23. a5",
    "reasons": [],
    "alternatives": [
     {
      "uci": "c8c5",
      "san": "Rxc5",
-     "eval_mover": 18,
-     "wp_mover": 51.7,
-     "line": "19... Rxc5 20. a4"
+     "eval_mover": 30,
+     "wp_mover": 52.8,
+     "line": "19... Rxc5 20. a4 g5 21. Bf1 Rc2 22. Nb3 Rb2 23. a5"
+    },
+    {
+     "uci": "g8f8",
+     "san": "Kf8",
+     "eval_mover": 1,
+     "wp_mover": 50.1,
+     "line": "19... Kf8 20. Kg2 Rxc5 21. a4 Bg6 22. Nb3 Rc3 23. Bxg6"
     },
     {
      "uci": "g7g5",
      "san": "g5",
-     "eval_mover": 23,
-     "wp_mover": 52.1,
-     "line": "19... g5 20. g4"
-    },
-    {
-     "uci": "f6e8",
-     "san": "Ne8",
-     "eval_mover": 7,
-     "wp_mover": 50.6,
-     "line": "19... Ne8 20. Nb3 Bxf3 21. a4 d4 22. Rb4 Bd5 23. a5"
+     "eval_mover": 0,
+     "wp_mover": 50.0,
+     "line": "19... g5 20. g4 Bg6 21. Bxg6 hxg6 22. Nb3 Ra3 23. Kg2"
     }
    ]
   },
@@ -2681,7 +2681,7 @@
   42.5,
   44.5,
   47.5,
-  48.3,
+  47.2,
   48.9,
   48.6,
   49.1,
@@ -2750,8 +2750,8 @@
    "blunders": 0
   },
   "black": {
-   "accuracy_mean": 91.5,
-   "accuracy_harmonic": 86.3,
+   "accuracy_mean": 91.4,
+   "accuracy_harmonic": 86.2,
    "inaccuracies": 4,
    "mistakes": 1,
    "blunders": 1
@@ -2773,15 +2773,15 @@
  ],
  "timing": {
   "pass1_s": 0.02,
-  "pass2_s": 0.08,
-  "total_s": 0.11,
+  "pass2_s": 0.14,
+  "total_s": 0.16,
   "positions": 96,
   "searched": 0,
   "cached": 132,
-  "knowledge_s": 5.8,
-  "engine_s": 0.1,
-  "explain_s": 1.7,
-  "wall_s": 7.9
+  "knowledge_s": 4.9,
+  "engine_s": 0.2,
+  "explain_s": 1.6,
+  "wall_s": 6.9
  },
  "opening": {
   "eco": "D02",
@@ -3468,9 +3468,23 @@
     "cls": null,
     "reasons": [],
     "best_san": "Nxd4",
-    "forced": "a recapture that restores the material"
+    "threat": null,
+    "motifs": [],
+    "line": "11... Nxd4 12. Qa4 dxc4 13. Qxc4 Bxf3 14. Nxf3 Nxf3+ 15. gxf3 Rc8",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "Qa4",
+      "Rc1",
+      "Be2",
+      "Re1",
+      "b4"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
    },
-   "text": "Nxd4: a recapture that restores the material."
+   "text": ""
   },
   {
    "facts": {
@@ -3858,9 +3872,32 @@
      "only_move"
     ],
     "best_san": "Rxb7",
-    "forced": "a recapture that restores the material"
+    "threat": null,
+    "motifs": [
+     {
+      "concept": "hanging-piece",
+      "ply": 0,
+      "squares": [
+       "b7"
+      ],
+      "detail": "the queen on b7 was undefended"
+     }
+    ],
+    "line": "19. Rxb7 Rxc5 20. a4 g5 21. Bf1 Rc2 22. Nb3",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "Rxc5",
+      "Kf8",
+      "g5",
+      "Ne8",
+      "Bg6"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
    },
-   "text": "Rxb7: a recapture that restores the material."
+   "text": "Hanging piece: the queen on b7 was undefended. It was the only good move."
   },
   {
    "facts": {
@@ -4829,7 +4866,7 @@
      "only_one": false
     }
    },
-   "text": "Why not b8=Q? After 37. b8=Q Nxb8 38. Rxb8 e5 39. Rb3 d2 40. Rd3+ Ke6 41. Rxd2 f5, the line ends with a queen instead of a rook compared with Rxc6. Sacrifice: gives up 2 points of material first, and ends +7."
+   "text": "Why not b8=Q? With Rxc6 the line ends with a queen instead of a rook; after 37. b8=Q Nxb8 38. Rxb8 e5 39. Rb3 d2 40. Rd3+ Ke6 41. Rxd2 f5 it does not. Sacrifice: gives up 2 points of material first, and ends +7."
   },
   {
    "facts": {
