@@ -16,9 +16,11 @@ research/ (Python) — the chess-understanding system on this branch
  cu.understand (per critical move)                                          │
    triage → pass test → line motifs (cu.concepts) → contrast with natural   │
    alternatives → move-order test → opponent's task → mistake analysis ◄────┘
-             │ facts (JSON, every claim traceable to an engine line or a board rule)
+   (the knowledge base only supplies opening names/book and the definition +
+    decision rule of each detected motif; no strategic reasoning uses it yet)
+             │ facts (JSON, every claim traceable to an engine line or a board rule — traceable, not guaranteed true)
              ▼
-   text: rule-based sentences (render) ──► optional LLM rephrasing under the grounding rules (docs/llm)
+   text: rule-based sentences (render) ──► LLM rephrasing: designed (docs/llm), checker NOT implemented
 
  Puzzle benchmark:   FEN ──► cu.solver (Component A, blind) ──► answer ──► cu.evaluator (Component B)
                                                                     ▲            ▲ Lichess solution +
@@ -58,7 +60,7 @@ python -m pytest -q                           # unit + engine tests
 python scripts/review_game.py ../benchmarks/games/netognos_2026-12-06.pgn --out /tmp/r.json --md /tmp/r.md
 python scripts/build_knowledge.py             # validates the knowledge base (tablebase + engine checks)
 python scripts/prepare_puzzles.py --csv puzzles.csv --out ../benchmarks/puzzles
-python scripts/run_puzzle_benchmark.py --set test
+python scripts/run_solver.py --set test --out solver.jsonl && python scripts/run_evaluator.py --set test --solver solver.jsonl --out eval.json
 python scripts/representation_experiments.py --puzzles ../benchmarks/puzzles --out ../benchmarks/representations.json
 python scripts/bench_engine.py --out ../benchmarks/engine_benchmark.json
 ```

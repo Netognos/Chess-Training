@@ -27,7 +27,6 @@ def test_pgn_to_explanations(pool):
     book = kb.book_index()
     texts = [render(explain_move(pool, kb, mvs, p["ply"], p, nodes=50_000, opening_book=book)) for p in r["plies"]]
     nf6 = texts[5]
-    assert "3...Nf6" not in nf6 or True
     assert "mate" in nf6.lower(), nf6           # 3...Nf6?? allows mate
     assert "opening position" in texts[0].lower()   # 1.e4 is in the named-openings list
 

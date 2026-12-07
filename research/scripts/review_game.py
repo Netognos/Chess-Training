@@ -61,7 +61,7 @@ def main():
         L = [f"# {game.headers.get('White')} - {game.headers.get('Black')}", "",
              f"Opening: {name['eco']} {name['name']}" if name else "", "",
              f"Accuracy White {res['summary']['white']['accuracy_mean']} / Black {res['summary']['black']['accuracy_mean']}. "
-             f"Time: {res['timing']['wall_s']} s.", ""]
+             f"Time: {res['timing']['wall_s']} s ({res['timing']['searched']} positions searched, {res['timing']['cached']} from the cache).", ""]
         for p, n in zip(res["plies"], notes):
             num = f"{p['ply'] // 2 + 1}{'.' if p['mover'] == 'white' else '...'}"
             mark = {"blunder": "??", "mistake": "?", "inaccuracy": "?!"}.get(p["cls"], "")

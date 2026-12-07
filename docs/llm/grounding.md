@@ -16,7 +16,7 @@ an engine-built rubric and is told *not to add variations or claims beyond these
 * The matching knowledge-base entries (definition, explanation, decision) for the motifs in `facts`.
 * The player's level (for wording only).
 
-## Checker (to run on any LLM output before showing it)
+## Checker (design — **not implemented in code yet**)
 
 1. Every SAN move in the text must occur in a line of `facts`.
 2. Every square name must occur in `facts` (evidence squares, lines).
@@ -26,7 +26,9 @@ an engine-built rubric and is told *not to add variations or claims beyond these
 5. No evaluation words stronger than the facts allow ("winning" only if the eval is ≥ +3, "decisive" only with mate
    or a material gain ≥ 3).
 
-A note that fails the checker is replaced by the rule-based text.
+A note that fails the checker would be replaced by the rule-based text. The independent audit noted that the
+explainer agent in the puzzle test did make claims beyond its facts (e.g. P03, P25), which is exactly what this checker
+must catch; implementing it is a priority before any LLM text reaches users.
 
 ## What was tested in this branch
 

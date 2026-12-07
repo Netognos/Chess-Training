@@ -1,6 +1,7 @@
 # Tactical motifs. Written for this project in our own words.
 # lichess_themes: the Lichess puzzle theme keys that mean the same thing (used to attach CC0 example
-# puzzles automatically and to score the puzzle benchmark). detector: the function in research/cu/concepts.py.
+# puzzles automatically and to score the puzzle benchmark). detector: the function in research/cu/concepts.py
+# (null + detector_planned: designed but not implemented yet).
 - id: pin
   name: Pin
   category: tactic
@@ -15,7 +16,7 @@
     - A pinned piece still gives check and still attacks squares for the purpose of king moves (it can stop the enemy king).
   identify: After the move, a slider attacks an enemy unit and the first unit behind it on the same ray is the king or a unit of higher value.
   decision: Count a pinned defender as half a defender at most; attack it again; do not rely on your own pinned pieces to recapture.
-  detector: pin
+  detector: det_pin
   lichess_themes: [pin]
   sources: [{title: "The Modern Chess Instructor", author: W. Steinitz, year: 1889, status: public domain (idea origin)}]
 
@@ -31,7 +32,7 @@
   misconceptions: [A skewer only wins material if the rear unit is not defended or is worth more than the attacker.]
   identify: After the move a slider attacks an enemy unit and the next unit behind it on the ray is enemy and lower in value; the front unit must move (king) or is worth more.
   decision: Keep the king and loose pieces off the same lines in open positions.
-  detector: skewer
+  detector: det_skewer
   lichess_themes: [skewer]
   sources: []
 
@@ -49,7 +50,7 @@
     - A forking piece that can simply be captured is a trade offer, not a fork.
   identify: After the move, the moved unit attacks at least two enemy units that are undefended, more valuable than it, or the king, and it cannot be taken safely.
   decision: Before every move, look for squares where your opponent's knight or queen would attack two of your loose units.
-  detector: fork
+  detector: det_fork
   lichess_themes: [fork]
   sources: []
 
@@ -65,7 +66,8 @@
   misconceptions: [A "threat" that can be ignored (because the opponent has a stronger counter-threat) does not count.]
   identify: After the move, at least two of the opponent's units are newly attacked and en prise, or a mate threat plus one en prise unit.
   decision: Look for moves that make two threats at once; defend against the stronger one and check whether the other is real.
-  detector: double_attack
+  detector: null
+  detector_planned: double_attack
   lichess_themes: []   # a superset of fork / discovered attack; not mapped one-to-one
   sources: []
 
@@ -81,7 +83,7 @@
   misconceptions: [The moving piece itself often looks "hanging"; it is not if the discovered threat is bigger.]
   identify: After the move, a friendly slider newly attacks an enemy unit through the square the moved unit left.
   decision: Be alert when an enemy slider and your king or queen are on one line with only an enemy unit between them.
-  detector: discovered_attack
+  detector: det_discovered
   lichess_themes: [discoveredAttack]
   sources: []
 
@@ -97,7 +99,7 @@
   misconceptions: []
   identify: After the move the opponent's king is attacked by two units.
   decision: When a discovered check is available, look first for the version that is also a double check.
-  detector: double_check
+  detector: det_double_check
   lichess_themes: [doubleCheck]
   sources: []
 
@@ -129,7 +131,7 @@
   misconceptions: []
   identify: Our capture removes the only defender of an enemy unit or mating square, and the next move of ours in the line exploits that square.
   decision: For every enemy target ask "who defends it?" and whether that defender can be taken or exchanged.
-  detector: remove_defender
+  detector: det_remove_defender
   lichess_themes: [capturingDefender]
   sources: []
 
@@ -145,7 +147,7 @@
   misconceptions: []
   identify: In the solution line, an enemy unit that guarded a square/unit captures or moves away because it is forced, and the next move exploits what it guarded.
   decision: When a defender has one important duty, look for a forcing move that pulls it elsewhere.
-  detector: deflection
+  detector: det_deflection
   lichess_themes: [deflection]
   sources: []
 
@@ -161,7 +163,7 @@
   misconceptions: []
   identify: In the line, an enemy unit captures onto a square and our next move attacks it there with a decisive threat.
   decision: Ask where you would like the enemy king or queen to stand, and whether a sacrifice can bring it there.
-  detector: decoy
+  detector: det_decoy
   lichess_themes: [attraction]
   sources: []
 
@@ -177,7 +179,7 @@
   misconceptions: []
   identify: One enemy unit is the only defender of two different units/squares that we attack or can attack.
   decision: Map which enemy unit defends what; a unit with two jobs is a target.
-  detector: overloading
+  detector: det_overloading
   lichess_themes: [overloading]
   sources: []
 
@@ -209,7 +211,7 @@
   misconceptions: []
   identify: In the line, our next move goes to or through the square our first move left.
   decision: If a key square is occupied by your own piece, think about moving it away with tempo.
-  detector: clearance
+  detector: det_clearance
   lichess_themes: [clearance]
   sources: []
 
@@ -217,7 +219,7 @@
   name: Zwischenzug (in-between move)
   category: tactic
   definition: Instead of the expected move (usually a recapture), a forcing move is played first, and the expected move follows later under better circumstances.
-  explanation: "Typical: a check or a bigger threat before recapturing. The opponent's planned sequence is disturbed. 36.Rc8 in the project's reference game is a related idea (a move inserted before promoting)."
+  explanation: "Typical: a check or a bigger threat before recapturing. The opponent's planned sequence is disturbed."
   preconditions: [an expected move that can wait, a forcing move available]
   characteristics: [a recapture is delayed, the in-between move gains something]
   related: [desperado, removing-the-defender]
@@ -225,7 +227,7 @@
   misconceptions: []
   identify: An obvious recapture or reply was available, but the line inserts a check/threat first and then plays it.
   decision: Before recapturing automatically, check for checks and threats that improve the trade.
-  detector: zwischenzug
+  detector: det_zwischenzug
   lichess_themes: [intermezzo]
   sources: []
 
@@ -257,7 +259,7 @@
   misconceptions: []
   identify: The enemy piece is attacked by a cheaper unit or is undefended, and every move of it lands on an attacked square.
   decision: Count a piece's safe squares before sending it deep into enemy territory.
-  detector: trapped_piece
+  detector: det_trapped
   lichess_themes: [trappedPiece]
   sources: []
 
@@ -273,7 +275,7 @@
   misconceptions: [A piece is not hanging if taking it loses something bigger (a trap or a back-rank mate).]
   identify: Our capture wins material and the settled line keeps the gain.
   decision: Check every capture the opponent leaves you; check that you do not leave any.
-  detector: hanging_piece
+  detector: det_hanging
   lichess_themes: [hangingPiece]
   sources: []
 
@@ -281,7 +283,7 @@
   name: Back-rank weakness / back-rank mate
   category: tactic
   definition: A king on its first rank shut in by its own pawns can be mated by a rook or queen on that rank.
-  explanation: The defending side needs a piece that guards the back rank, or "luft" (a pawn move that gives the king a square). Many tactics deflect or overload the back-rank defender. In the project's reference game, 27.Kg2!! removed a latent back-rank check before Rb7.
+  explanation: The defending side needs a piece that guards the back rank, or "luft" (a pawn move that gives the king a square). Many tactics deflect or overload the back-rank defender.
   preconditions: [king on the back rank, escape squares blocked by own pawns, few defenders of the rank]
   characteristics: [checks on the back rank decide]
   related: [deflection, overloading, mating-attack]
@@ -289,7 +291,7 @@
   misconceptions: []
   identify: Mate (or a decisive check) on the king's first rank with the king boxed in by own units.
   decision: In heavy-piece positions, make luft in time; count back-rank defenders before trading.
-  detector: back_rank
+  detector: det_back_rank
   lichess_themes: [backRankMate]
   sources: []
 
@@ -297,7 +299,7 @@
   name: Promotion tactics (passed pawn on the 7th)
   category: tactic
   definition: "Tactics whose point is to promote a pawn: deflecting the blocker, sacrificing a rook for the guard of the queening square, or an in-between move before promoting."
-  explanation: "The reference game 36.Rc8 / 37.Rxc6 is an example: the rook is given for the knight that guards b8, because promoting at once (b8=Q Nxb8 Rxb8) would leave only a rook."
+  explanation: "Typical example: a rook is given for the knight that guards the queening square, because promoting at once and letting the knight take would leave only a rook."
   preconditions: [a passed pawn one or two steps from promotion]
   characteristics: [sacrifices aimed at the promotion square]
   related: [deflection, removing-the-defender, zwischenzug]
@@ -305,7 +307,7 @@
   misconceptions: ["Promoting at once is not always best: compare what is left after the recapture."]
   identify: The line contains a promotion and the first move removes or deflects a guard of the promotion square.
   decision: Count guards of the queening square; remove them first.
-  detector: promotion
+  detector: det_promotion
   lichess_themes: [promotion, advancedPawn]
   sources: []
 
@@ -319,9 +321,9 @@
   related: [exchange-sacrifice, initiative, mating-attack]
   leads_to: [mating-attack, initiative]
   misconceptions: [A "sacrifice" that wins the material back by force two moves later is a combination, not a positional sacrifice.]
-  identify: Material balance in the line drops by at least 2 within 3 plies while the move stays within 0.5 pawn of the best.
+  identify: "Material drops by at least 2 within our first three moves (after the opponent's reply, not in the middle of an exchange), our moved piece is taken without immediate recapture, and the line ends level or better or in mate (the detector does not check the 0.5-pawn condition)."
   decision: Count the gain concretely; for positional sacrifices name the compensation.
-  detector: sacrifice
+  detector: det_sacrifice
   lichess_themes: [sacrifice]
   sources: []
 
@@ -353,7 +355,7 @@
   misconceptions: []
   identify: The engine announces mate; the final position is matched to a named pattern.
   decision: When the opponent's king is weak, count attackers versus defenders around it.
-  detector: mate
+  detector: det_mate
   lichess_themes: [mate, mateIn1, mateIn2, mateIn3, mateIn4, mateIn5, smotheredMate, backRankMate, arabianMate, anastasiaMate, bodenMate, hookMate, dovetailMate, doubleBishopMate]
   sources: [{title: "Chess Fundamentals", author: J. R. Capablanca, year: 1921, status: public domain in the US (idea reference)}]
 
@@ -367,9 +369,9 @@
   related: [defensive-resources, mating-attack]
   leads_to: [draw]
   misconceptions: []
-  identify: The engine line consists of checks that repeat; evaluation 0.00.
+  identify: "Evaluation within 0.3 pawn and our first three moves in the line all give check (the detector does not test repetition)."
   decision: When losing, look for checks on an exposed king; when winning, keep your king covered.
-  detector: perpetual
+  detector: det_perpetual
   lichess_themes: []
   sources: []
 
@@ -385,7 +387,7 @@
   misconceptions: []
   identify: The position is worse/threatened and exactly one move keeps the evaluation.
   decision: When under attack, list every forcing move for both sides before choosing a passive defence.
-  detector: defensive
+  detector: det_defensive
   lichess_themes: [defensiveMove]
   sources: []
 
@@ -399,8 +401,8 @@
   related: [prophylaxis, trapped-piece]
   leads_to: [winning-material, mating-attack]
   misconceptions: []
-  identify: The first move of the winning line is not a capture or check, and alternatives are much worse.
+  identify: "The first move is not a capture, check or promotion, does not directly attack an enemy piece, is not a move out of check, and the line wins >= 2 points or mates (the detector does not compare with alternatives)."
   decision: After checking captures and checks, look for moves that add an unstoppable second threat.
-  detector: quiet
+  detector: det_quiet
   lichess_themes: [quietMove]
   sources: []

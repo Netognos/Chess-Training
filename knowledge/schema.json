@@ -21,6 +21,7 @@
     "identify": {"type": "string", "description": "how the concept is recognised on the board / in engine output"},
     "decision": {"type": "string", "description": "how the concept affects decision-making"},
     "detector": {"type": ["string", "null"], "description": "function name in research/cu/concepts.py, or null"},
+    "detector_planned": {"type": "string", "description": "name of a detector that is designed but not implemented"},
     "lichess_themes": {"type": "array", "items": {"type": "string"}},
     "sources": {"type": "array", "items": {"type": "object"}},
     "plans": {"type": "array"}, "breaks": {"type": "array"}, "tactics": {"type": "array"},

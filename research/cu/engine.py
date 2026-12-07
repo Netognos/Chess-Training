@@ -100,21 +100,27 @@ class Cache:
             self.db = None
             self.mem: dict = {}
 
-    def get(self, fen: str, engine_id: str, nodes: int, multipv: int) -> Result | None:
+    def get(self, fen: str, engine_id: str, nodes: int, multipv: int, exact: bool = False) -> Result | None:
+        """exact=True (deterministic mode): only a result searched with exactly these nodes and multipv is reused."""
         k = position_key(fen)
         with self.lock:
             if self.db is None:
                 for (kk, e, n, m), v in self.mem.items():
-                    if kk == k and e == engine_id and n >= nodes and m >= multipv:
+                    if kk == k and e == engine_id and (n == nodes and m == multipv if exact else n >= nodes and m >= multipv):
                         self.hits += 1
                         r = Result.from_json(fen, n, m, v)
                         r.lines = r.lines[:multipv]
                         return r
                 self.misses += 1
                 return None
-            row = self.db.execute(
-                "SELECT nodes, multipv, result FROM evals WHERE key=? AND engine=? AND nodes>=? AND multipv>=? "
-                "ORDER BY nodes DESC LIMIT 1", (k, engine_id, nodes, multipv)).fetchone()
+            if exact:
+                row = self.db.execute(
+                    "SELECT nodes, multipv, result FROM evals WHERE key=? AND engine=? AND nodes=? AND multipv=?",
+                    (k, engine_id, nodes, multipv)).fetchone()
+            else:
+                row = self.db.execute(
+                    "SELECT nodes, multipv, result FROM evals WHERE key=? AND engine=? AND nodes>=? AND multipv>=? "
+                    "ORDER BY nodes DESC LIMIT 1", (k, engine_id, nodes, multipv)).fetchone()
         if row:
             self.hits += 1
             r = Result.from_json(fen, row[0], row[1], row[2])
@@ -186,7 +192,12 @@ class EnginePool:
     """
 
     def __init__(self, workers: int | None = None, path: str | None = None, hash_mb: int = 64,
-                 cache_path: str | None = None):
+                 cache_path: str | None = None, deterministic: bool = True):
+        """deterministic=True: every position is searched with a cleared hash (ucinewgame) and only exact cache
+        matches are reused, so results do not depend on the number of workers, chunking or cache history
+        (the independent audit found 44/95 evals changing between 1 and 2 workers in the hash-sharing mode).
+        deterministic=False: fishnet-style hash reuse within a chunk + deeper cache reuse (faster, not reproducible)."""
+        self.deterministic = deterministic
         self.path = path or find_stockfish()
         self.workers = workers or max(1, os.cpu_count() or 1)
         self.engine_id = self._engine_id(self.path)
@@ -208,8 +219,9 @@ class EnginePool:
         t0 = time.perf_counter()
         results: list[Result | None] = [None] * len(fens)
         todo_idx: dict[str, list[int]] = {}
+        fresh = fresh or self.deterministic
         for i, f in enumerate(fens):
-            c = self.cache.get(f, self.engine_id, nodes, multipv)
+            c = self.cache.get(f, self.engine_id, nodes, multipv, exact=self.deterministic)
             if c:
                 results[i] = c
                 self.stats["cached"] += 1

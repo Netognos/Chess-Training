@@ -12,7 +12,7 @@
 ## Puzzle splits and leakage rules
 
 * Stratified by rating band: 400–800, 800–1200, 1200–1600, 1600–2000, 2000–2400, 2400–3200.
-* `test`: 50 per band (300). Used **only** for the final benchmark numbers. No detector or threshold was changed after looking at test results; if that ever happens, the change must be logged in `docs/puzzles/benchmark.md` and a fresh test sample drawn.
+* `test`: 50 per band (300). Intended only for the final numbers. The rule "no change after looking at test results" was broken once (see `docs/puzzles/benchmark.md`); a fresh sample `test2` (300, seed 20261208, never used before) was therefore drawn and run once.
 * `dev`: 20 per band (120). Allowed for developing and debugging detectors.
 * `research`: 3,000 others. Used by the representation experiments (Phase 5), never for the benchmark.
 * All three are disjoint by puzzle id; fixed seed 20261207.

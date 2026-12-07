@@ -146,6 +146,11 @@ def threat_after(pool: EnginePool, b: chess.Board, mv: chess.Move, nodes: int) -
     mate = end.is_checkmate() and end.turn != b.turn
     if not mate and mat < 2:
         return None
+    first = chess.Move.from_uci(line[0])
+    if first in b.legal_moves and not b.is_check():
+        # the same move was already possible (and good) before our move: our move did not create this threat
+        if value_of(pool, b, first.uci(), nodes) >= value_of(pool, b, mv.uci(), nodes) - 50:
+            return None
     return dict(move=nb.san(chess.Move.from_uci(r.best.pv[0])), line=san_line(nb, line[:5]),
                 wins_material=mat, mate=mate)
 
@@ -225,6 +230,12 @@ def enables_next(pool: EnginePool, b: chess.Board, mv: chess.Move, game: list[ch
                 rf = chess.Move.from_uci(r.best.pv[0])
                 if not (cb.is_capture(rf) or cb.gives_check(rf)) or (cf.is_capture(m) and rf.to_square == m.to_square):
                     return None
+                # relevance: the prepared move must be forcing (capture/check/promotion) or its failure must cost material
+                end_cf = C.boards_along(cb, settle(pool, cb, r.best.pv[:6], nodes // 2))[-1]
+                lost_cf = C.balance(cb, b.turn) - C.balance(end_cf, b.turn)
+                forcing = real.is_capture(m) or real.gives_check(m) or m.promotion
+                if not forcing and lost_cf < 2:
+                    return None
                 return dict(prepares=san_line(after(b, mv.uci()), [x.uci() for x in played + [m]]),
                             move=real.san(m), cost_without=s_real - s_cf,
                             refutation_without=san_line(cb, r.best.pv[:5]) if r.best else "")
@@ -296,7 +307,14 @@ def mistake(pool: EnginePool, b: chess.Board, mv: chess.Move, best: chess.Move, 
     out["better"] = b.san(best)
     e_best, l_best = end_of(pool, b, best.uci(), nodes)
     out["better_line"] = san_line(b, l_best)
-    out["better_gain"] = C.balance(e_best, b.turn) - C.balance(b, b.turn)
+    gain = C.balance(e_best, b.turn) - C.balance(b, b.turn)
+    # a material claim must agree with the engine: the better move's score must reflect the gain
+    s_best = value_of(pool, b, best.uci(), nodes * 2)
+    s_now = value_of(pool, b, mv.uci(), nodes * 2)
+    out["better_gain"] = gain if gain >= 1 and s_best - s_now >= 80 * gain and s_best >= 100 else 0
+    lost_ok = s_best - s_now >= 80 * max(1, out.get("material_lost", 0))
+    if not lost_ok:
+        out["material_lost"] = 0
     out["motifs_against"] = [e.as_dict() for e in C.detect_tactics(a, line)
                              if not (e.concept == "hanging-piece" and b.is_capture(mv) and e.squares == [chess.square_name(mv.to_square)])][:2]
     return out
@@ -354,6 +372,11 @@ def explain_move(pool: EnginePool, kb: KnowledgeBase, game_moves: list[chess.Mov
     line = [line_root.uci()] + (settle(pool, a, r.best.pv[:6], nodes // 2) if r.best else [])
     ev = C.detect_tactics(b, line)
     facts["motifs"] = [e.as_dict() for e in ev if (critical or e.ply == 0) and e.concept != "quiet-move"][:3]
+    # knowledge base: attach the definition and decision rule of every named concept (for the text / an LLM)
+    facts["concepts"] = {m["concept"]: dict(name=kb.concepts[m["concept"]]["name"],
+                                            definition=kb.concepts[m["concept"]]["definition"],
+                                            decision=kb.concepts[m["concept"]]["decision"])
+                         for m in facts["motifs"] if m["concept"] in kb.concepts}
     facts["line"] = san_line(b, line)
     # 3 contrast
     if good:

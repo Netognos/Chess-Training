@@ -49,7 +49,7 @@ Key modules: `engines.py` (UCI wrappers, activation parser), `db.py`, `dataset.p
 
 * **App**: complete, released (v46) and in use. Game import, analysis, report, training, tests, endgame drills with tablebase, opening book. This branch does **not** change any app file.
 * **App analysis speed**: the README states 7–12 s per game on a laptop (single-threaded WASM, depth target). The "15 minutes per game" in the project brief refers to the *research* game-review scripts (`annotate_game_v2/v3.py`), which took 25–40 minutes per game *(measured: 23 plies in ~6 min for v3)*, because they run dozens of searches per move for every move.
-* **Research**: the engine-verified explanation checks (settled lines, threat/pass test, square counts with pinned defenders, contrast with alternatives, move-order test) work on individual positions and were checked against the user's own annotations of one game.
+* **Research**: the engine-verified explanation checks (settled lines, threat/pass test, square counts with pinned defenders, contrast with alternatives, move-order test) work on individual positions; they were developed on the user's own annotated game, so that game is in-sample evidence only.
 
 ## 3. Reusable components
 

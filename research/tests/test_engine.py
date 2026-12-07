@@ -69,3 +69,13 @@ def test_game_analysis_end_to_end(pool):
     black_errors = [p for p in r["plies"] if p["mover"] == "black" and p["cls"]]
     assert black_errors, "3...Nf6?? allows mate and must be flagged"
     assert r["eval_graph"][-1] >= 97      # win% is clipped at +-1000 cp like lila
+
+
+def test_deterministic_mode_independent_of_worker_count(pool):
+    """Audit finding: with hash sharing, results depended on the number of workers. Deterministic mode must not."""
+    from cu.engine import EnginePool
+    g, fens, moves = game_positions(PGN)
+    a = EnginePool(workers=1, path=pool.path, deterministic=True).analyse(fens, nodes=30_000)
+    b = EnginePool(workers=2, path=pool.path, deterministic=True).analyse(fens, nodes=30_000)
+    assert [x.best.pv[0] if x.best else None for x in a] == [x.best.pv[0] if x.best else None for x in b]
+    assert [x.best.value if x.best else None for x in a] == [x.best.value if x.best else None for x in b]

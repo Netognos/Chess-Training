@@ -50,3 +50,19 @@ def test_structure_examples_have_the_structure(kb):
 def test_moves_to_board_rejects_illegal():
     with pytest.raises(ValueError):
         moves_to_board("1. e4 e5 2. Ke3")
+
+
+def test_detector_names_exist(kb):
+    """Every concept's `detector` is null or an existing function (audit: 16 dangling names)."""
+    import cu.concepts as C
+    for c in kb.concepts.values():
+        d = c.get("detector")
+        if d:
+            assert hasattr(C, d) or hasattr(C, "det_" + d), f"{c['id']}: detector {d} does not exist"
+
+
+def test_no_project_game_references(kb):
+    """The knowledge base holds established knowledge only, no references to the project's own games."""
+    for c in kb.concepts.values():
+        txt = " ".join(str(v) for v in c.values())
+        assert "reference game" not in txt and "Kg2!!" not in txt and "Rxc6" not in txt, c["id"]

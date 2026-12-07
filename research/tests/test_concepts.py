@@ -64,3 +64,16 @@ def test_pawn_facts_isolated_and_passed():
 def test_pawn_lever():
     b = chess.Board("4k3/8/8/1p6/8/P7/8/4K3 w - - 0 1")
     assert det_pawn_lever(b, chess.Move.from_uci("a3a4")) is not None
+
+
+def test_detectors_raise_no_errors_on_sample():
+    import cu.concepts as C
+    C.DETECTOR_ERRORS.clear()
+    names("r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "b5c7 e8d7 c7a8")
+    names("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", "a1a8")
+    assert C.DETECTOR_ERRORS == []
+
+
+def test_no_quiet_move_when_in_check():
+    fen = "4k3/8/8/8/8/8/3q4/R3K3 w - - 0 1"
+    assert "quiet-move" not in names(fen, "e1d2")

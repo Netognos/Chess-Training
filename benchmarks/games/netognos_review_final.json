@@ -1,0 +1,5611 @@
+{
+ "headers": {
+  "Event": "?",
+  "Site": "Chess.com",
+  "Date": "2026-12-06",
+  "Round": "?",
+  "White": "alvieupnext",
+  "Black": "Netognos",
+  "Result": "1-0",
+  "WhiteElo": "305",
+  "BlackElo": "1999",
+  "TimeControl": "7200+60"
+ },
+ "settings": {
+  "nodes": 300000,
+  "critical_nodes": 1000000,
+  "multipv": 3,
+  "swing_wp": 20.0,
+  "only_move_gap_wp": 15.0,
+  "pass2": true
+ },
+ "plies": [
+  {
+   "ply": 0,
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "san": "d4",
+   "uci": "d2d4",
+   "mover": "white",
+   "eval_white_before": 38,
+   "eval_white_after": 25,
+   "wp_before": 53.5,
+   "wp_after": 52.3,
+   "drop": 1.2,
+   "accuracy": 94.8,
+   "cls": null,
+   "best_uci": "e2e4",
+   "best_san": "e4",
+   "pv_san": "1. e4",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 1,
+   "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+   "san": "d5",
+   "uci": "d7d5",
+   "mover": "black",
+   "eval_white_before": 25,
+   "eval_white_after": 25,
+   "wp_before": 47.7,
+   "wp_after": 47.7,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "g8f6",
+   "best_san": "Nf6",
+   "pv_san": "1... Nf6",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 2,
+   "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+   "san": "Bf4",
+   "uci": "c1f4",
+   "mover": "white",
+   "eval_white_before": 25,
+   "eval_white_after": 21,
+   "wp_before": 52.3,
+   "wp_after": 51.9,
+   "drop": 0.4,
+   "accuracy": 98.4,
+   "cls": null,
+   "best_uci": "c2c4",
+   "best_san": "c4",
+   "pv_san": "2. c4",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 3,
+   "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+   "san": "Nf6",
+   "uci": "g8f6",
+   "mover": "black",
+   "eval_white_before": 21,
+   "eval_white_after": 16,
+   "wp_before": 48.1,
+   "wp_after": 48.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "e7e6",
+   "best_san": "e6",
+   "pv_san": "2... e6 3. e3",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 4,
+   "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 2 3",
+   "san": "Nf3",
+   "uci": "g1f3",
+   "mover": "white",
+   "eval_white_before": 16,
+   "eval_white_after": 24,
+   "wp_before": 51.5,
+   "wp_after": 52.2,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "e2e3",
+   "best_san": "e3",
+   "pv_san": "3. e3 c5",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 5,
+   "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/5N2/PPP1PPPP/RN1QKB1R b KQkq - 3 3",
+   "san": "Bg4",
+   "uci": "c8g4",
+   "mover": "black",
+   "eval_white_before": 24,
+   "eval_white_after": 61,
+   "wp_before": 47.8,
+   "wp_after": 44.4,
+   "drop": 3.4,
+   "accuracy": 85.9,
+   "cls": null,
+   "best_uci": "c7c5",
+   "best_san": "c5",
+   "pv_san": "3... c5 4. e3 Nc6 5. Nbd2 e6 6. c3 Bd6 7. Bb5",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 6,
+   "fen": "rn1qkb1r/ppp1pppp/5n2/3p4/3P1Bb1/5N2/PPP1PPPP/RN1QKB1R w KQkq - 4 4",
+   "san": "Nbd2",
+   "uci": "b1d2",
+   "mover": "white",
+   "eval_white_before": 61,
+   "eval_white_after": 17,
+   "wp_before": 55.6,
+   "wp_after": 51.6,
+   "drop": 4.0,
+   "accuracy": 83.4,
+   "cls": null,
+   "best_uci": "f3e5",
+   "best_san": "Ne5",
+   "pv_san": "4. Ne5",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 7,
+   "fen": "rn1qkb1r/ppp1pppp/5n2/3p4/3P1Bb1/5N2/PPPNPPPP/R2QKB1R b KQkq - 5 4",
+   "san": "e6",
+   "uci": "e7e6",
+   "mover": "black",
+   "eval_white_before": 17,
+   "eval_white_after": 14,
+   "wp_before": 48.4,
+   "wp_after": 48.7,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "g4f3",
+   "best_san": "Bxf3",
+   "pv_san": "4... Bxf3 5. Nxf3 e6 6. e3 Bd6 7. c3 O-O 8. Bd3",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 8,
+   "fen": "rn1qkb1r/ppp2ppp/4pn2/3p4/3P1Bb1/5N2/PPPNPPPP/R2QKB1R w KQkq - 0 5",
+   "san": "e3",
+   "uci": "e2e3",
+   "mover": "white",
+   "eval_white_before": 14,
+   "eval_white_after": 23,
+   "wp_before": 51.3,
+   "wp_after": 52.1,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "f3e5",
+   "best_san": "Ne5",
+   "pv_san": "5. Ne5 Bh5",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 9,
+   "fen": "rn1qkb1r/ppp2ppp/4pn2/3p4/3P1Bb1/4PN2/PPPN1PPP/R2QKB1R b KQkq - 0 5",
+   "san": "Bd6",
+   "uci": "f8d6",
+   "mover": "black",
+   "eval_white_before": 23,
+   "eval_white_after": 17,
+   "wp_before": 47.9,
+   "wp_after": 48.4,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "f8d6",
+   "best_san": "Bd6",
+   "pv_san": "5... Bd6 6. Bxd6",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "f8d6",
+     "san": "Bd6",
+     "eval_mover": -16,
+     "wp_mover": 48.5,
+     "line": "5... Bd6 6. Bxd6"
+    },
+    {
+     "uci": "g4h5",
+     "san": "Bh5",
+     "eval_mover": -35,
+     "wp_mover": 46.8,
+     "line": "5... Bh5 6. c4 Bd6 7. Bg5 dxc4 8. Bxc4 O-O 9. Qb3"
+    },
+    {
+     "uci": "b8c6",
+     "san": "Nc6",
+     "eval_mover": -36,
+     "wp_mover": 46.7,
+     "line": "5... Nc6 6. h3 Bh5 7. c3 Bd6 8. Bd3 Bxf4 9. exf4"
+    }
+   ]
+  },
+  {
+   "ply": 10,
+   "fen": "rn1qk2r/ppp2ppp/3bpn2/3p4/3P1Bb1/4PN2/PPPN1PPP/R2QKB1R w KQkq - 1 6",
+   "san": "Bg3",
+   "uci": "f4g3",
+   "mover": "white",
+   "eval_white_before": 17,
+   "eval_white_after": -4,
+   "wp_before": 51.6,
+   "wp_after": 49.6,
+   "drop": 1.9,
+   "accuracy": 91.7,
+   "cls": null,
+   "best_uci": "f4d6",
+   "best_san": "Bxd6",
+   "pv_san": "6. Bxd6 Qxd6",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 11,
+   "fen": "rn1qk2r/ppp2ppp/3bpn2/3p4/3P2b1/4PNB1/PPPN1PPP/R2QKB1R b KQkq - 2 6",
+   "san": "O-O",
+   "uci": "e8g8",
+   "mover": "black",
+   "eval_white_before": -4,
+   "eval_white_after": 4,
+   "wp_before": 50.4,
+   "wp_after": 49.6,
+   "drop": 0.7,
+   "accuracy": 96.7,
+   "cls": null,
+   "best_uci": "d6g3",
+   "best_san": "Bxg3",
+   "pv_san": "6... Bxg3 7. hxg3",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 12,
+   "fen": "rn1q1rk1/ppp2ppp/3bpn2/3p4/3P2b1/4PNB1/PPPN1PPP/R2QKB1R w KQ - 3 7",
+   "san": "Bd3",
+   "uci": "f1d3",
+   "mover": "white",
+   "eval_white_before": 4,
+   "eval_white_after": -13,
+   "wp_before": 50.4,
+   "wp_after": 48.8,
+   "drop": 1.6,
+   "accuracy": 93.2,
+   "cls": null,
+   "best_uci": "f1e2",
+   "best_san": "Be2",
+   "pv_san": "7. Be2",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 13,
+   "fen": "rn1q1rk1/ppp2ppp/3bpn2/3p4/3P2b1/3BPNB1/PPPN1PPP/R2QK2R b KQ - 4 7",
+   "san": "c5",
+   "uci": "c7c5",
+   "mover": "black",
+   "eval_white_before": -13,
+   "eval_white_after": -12,
+   "wp_before": 51.2,
+   "wp_after": 51.1,
+   "drop": 0.1,
+   "accuracy": 99.6,
+   "cls": null,
+   "best_uci": "c7c5",
+   "best_san": "c5",
+   "pv_san": "7... c5 8. dxc5 Bxc5 9. h3 Bh5 10. O-O Be7 11. c4",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "d6g3",
+     "san": "Bxg3",
+     "eval_mover": 12,
+     "wp_mover": 51.1,
+     "line": "7... Bxg3 8. hxg3 Nbd7 9. c4 c5 10. cxd5 cxd4 11. exd4"
+    },
+    {
+     "uci": "h7h6",
+     "san": "h6",
+     "eval_mover": 10,
+     "wp_mover": 50.9,
+     "line": "7... h6 8. Bxd6 Qxd6 9. c4 Bxf3 10. Nxf3"
+    },
+    {
+     "uci": "b8d7",
+     "san": "Nbd7",
+     "eval_mover": 3,
+     "wp_mover": 50.3,
+     "line": "7... Nbd7 8. Bxd6"
+    }
+   ]
+  },
+  {
+   "ply": 14,
+   "fen": "rn1q1rk1/pp3ppp/3bpn2/2pp4/3P2b1/3BPNB1/PPPN1PPP/R2QK2R w KQ - 0 8",
+   "san": "c4",
+   "uci": "c2c4",
+   "mover": "white",
+   "eval_white_before": -12,
+   "eval_white_after": -126,
+   "wp_before": 48.9,
+   "wp_after": 38.6,
+   "drop": 10.3,
+   "accuracy": 62.7,
+   "cls": "mistake",
+   "best_uci": "d4c5",
+   "best_san": "dxc5",
+   "pv_san": "8. dxc5 Bxc5",
+   "reasons": [
+    "mistake"
+   ],
+   "alternatives": [
+    {
+     "uci": "d4c5",
+     "san": "dxc5",
+     "eval_mover": -13,
+     "wp_mover": 48.8,
+     "line": "8. dxc5 Bxc5 9. O-O Bd6 10. Bh4 h6 11. c4 g5"
+    },
+    {
+     "uci": "c2c3",
+     "san": "c3",
+     "eval_mover": -28,
+     "wp_mover": 47.4,
+     "line": "8. c3 Bxg3"
+    },
+    {
+     "uci": "g3d6",
+     "san": "Bxd6",
+     "eval_mover": -29,
+     "wp_mover": 47.3,
+     "line": "8. Bxd6 Qxd6 9. c3 Nc6 10. h3 Bh5 11. Be2 Rfd8"
+    }
+   ]
+  },
+  {
+   "ply": 15,
+   "fen": "rn1q1rk1/pp3ppp/3bpn2/2pp4/2PP2b1/3BPNB1/PP1N1PPP/R2QK2R b KQ - 0 8",
+   "san": "Nc6",
+   "uci": "b8c6",
+   "mover": "black",
+   "eval_white_before": -126,
+   "eval_white_after": -16,
+   "wp_before": 61.4,
+   "wp_after": 51.5,
+   "drop": 9.9,
+   "accuracy": 63.8,
+   "cls": "inaccuracy",
+   "best_uci": "c5d4",
+   "best_san": "cxd4",
+   "pv_san": "8... cxd4 9. exd4 Nc6 10. c5 Bxg3 11. hxg3 Nxd4 12. Qb1",
+   "reasons": [
+    "inaccuracy"
+   ],
+   "alternatives": [
+    {
+     "uci": "c5d4",
+     "san": "cxd4",
+     "eval_mover": 130,
+     "wp_mover": 61.7,
+     "line": "8... cxd4"
+    },
+    {
+     "uci": "d6g3",
+     "san": "Bxg3",
+     "eval_mover": 111,
+     "wp_mover": 60.1,
+     "line": "8... Bxg3 9. hxg3 cxd4 10. Qb1 h6 11. Nxd4 e5 12. Ne2"
+    },
+    {
+     "uci": "g4f3",
+     "san": "Bxf3",
+     "eval_mover": 94,
+     "wp_mover": 58.6,
+     "line": "8... Bxf3 9. Nxf3 cxd4 10. cxd5 Bxg3 11. hxg3 Qxd5 12. Nxd4"
+    }
+   ]
+  },
+  {
+   "ply": 16,
+   "fen": "r2q1rk1/pp3ppp/2nbpn2/2pp4/2PP2b1/3BPNB1/PP1N1PPP/R2QK2R w KQ - 1 9",
+   "san": "O-O",
+   "uci": "e1g1",
+   "mover": "white",
+   "eval_white_before": -16,
+   "eval_white_after": -183,
+   "wp_before": 48.5,
+   "wp_after": 33.8,
+   "drop": 14.8,
+   "accuracy": 51.1,
+   "cls": "mistake",
+   "best_uci": "d4c5",
+   "best_san": "dxc5",
+   "pv_san": "9. dxc5 Bxf3 10. gxf3 Be5 11. Qe2 Bxb2 12. Rd1 Qa5",
+   "reasons": [
+    "mistake"
+   ],
+   "alternatives": [
+    {
+     "uci": "d4c5",
+     "san": "dxc5",
+     "eval_mover": -13,
+     "wp_mover": 48.8,
+     "line": "9. dxc5 Bxf3 10. gxf3 Bxc5 11. Qe2 Qb6 12. Nb3 Be7"
+    },
+    {
+     "uci": "g3d6",
+     "san": "Bxd6",
+     "eval_mover": -40,
+     "wp_mover": 46.3,
+     "line": "9. Bxd6 Qxd6 10. dxc5 Qxc5 11. cxd5 Qxd5 12. Be2 Rfd8"
+    },
+    {
+     "uci": "c4d5",
+     "san": "cxd5",
+     "eval_mover": -64,
+     "wp_mover": 44.1,
+     "line": "9. cxd5 Nb4 10. Bb1 cxd4 11. e4 Bxg3 12. hxg3 exd5"
+    }
+   ]
+  },
+  {
+   "ply": 17,
+   "fen": "r2q1rk1/pp3ppp/2nbpn2/2pp4/2PP2b1/3BPNB1/PP1N1PPP/R2Q1RK1 b - - 2 9",
+   "san": "Bxg3",
+   "uci": "d6g3",
+   "mover": "black",
+   "eval_white_before": -183,
+   "eval_white_after": -147,
+   "wp_before": 66.2,
+   "wp_after": 63.2,
+   "drop": 3.0,
+   "accuracy": 87.3,
+   "cls": null,
+   "best_uci": "c5d4",
+   "best_san": "cxd4",
+   "pv_san": "9... cxd4",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 18,
+   "fen": "r2q1rk1/pp3ppp/2n1pn2/2pp4/2PP2b1/3BPNb1/PP1N1PPP/R2Q1RK1 w - - 0 10",
+   "san": "hxg3",
+   "uci": "h2g3",
+   "mover": "white",
+   "eval_white_before": -147,
+   "eval_white_after": -172,
+   "wp_before": 36.8,
+   "wp_after": 34.7,
+   "drop": 2.1,
+   "accuracy": 90.9,
+   "cls": null,
+   "best_uci": "h2g3",
+   "best_san": "hxg3",
+   "pv_san": "10. hxg3 cxd4 11. exd4 Nxd4 12. Qa4 dxc4 13. Qxc4 Bxf3",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "h2g3",
+     "san": "hxg3",
+     "eval_mover": -173,
+     "wp_mover": 34.6,
+     "line": "10. hxg3 cxd4 11. Qe2 dxe3 12. Qxe3 Nb4 13. cxd5 Nxd3"
+    },
+    {
+     "uci": "f2g3",
+     "san": "fxg3",
+     "eval_mover": -192,
+     "wp_mover": 33.0,
+     "line": "10. fxg3 cxd4"
+    },
+    {
+     "uci": "c4d5",
+     "san": "cxd5",
+     "eval_mover": -328,
+     "wp_mover": 23.0,
+     "line": "10. cxd5 Nb4 11. hxg3 Nxd3 12. Qb3 Nb4 13. dxc5 Nbxd5"
+    }
+   ]
+  },
+  {
+   "ply": 19,
+   "fen": "r2q1rk1/pp3ppp/2n1pn2/2pp4/2PP2b1/3BPNP1/PP1N1PP1/R2Q1RK1 b - - 0 10",
+   "san": "cxd4",
+   "uci": "c5d4",
+   "mover": "black",
+   "eval_white_before": -172,
+   "eval_white_after": -172,
+   "wp_before": 65.3,
+   "wp_after": 65.3,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "c5d4",
+   "best_san": "cxd4",
+   "pv_san": "10... cxd4 11. exd4 Nxd4 12. Qa4 dxc4 13. Qxc4 Bxf3 14. Nxf3",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "c5d4",
+     "san": "cxd4",
+     "eval_mover": 157,
+     "wp_mover": 64.1,
+     "line": "10... cxd4 11. exd4 Nxd4 12. Rc1 Rc8 13. Re1 h5 14. a3"
+    },
+    {
+     "uci": "d5c4",
+     "san": "dxc4",
+     "eval_mover": 119,
+     "wp_mover": 60.8,
+     "line": "10... dxc4 11. Nxc4"
+    },
+    {
+     "uci": "g4f3",
+     "san": "Bxf3",
+     "eval_mover": 97,
+     "wp_mover": 58.8,
+     "line": "10... Bxf3 11. Nxf3 cxd4 12. exd4 dxc4 13. Bxc4 Qb6 14. Qb3"
+    }
+   ]
+  },
+  {
+   "ply": 20,
+   "fen": "r2q1rk1/pp3ppp/2n1pn2/3p4/2Pp2b1/3BPNP1/PP1N1PP1/R2Q1RK1 w - - 0 11",
+   "san": "exd4",
+   "uci": "e3d4",
+   "mover": "white",
+   "eval_white_before": -172,
+   "eval_white_after": -183,
+   "wp_before": 34.7,
+   "wp_after": 33.8,
+   "drop": 0.9,
+   "accuracy": 96.0,
+   "cls": null,
+   "best_uci": "d1e2",
+   "best_san": "Qe2",
+   "pv_san": "11. Qe2 dxe3 12. Qxe3 Nb4 13. Bb1 dxc4 14. Nxc4 Nbd5",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 21,
+   "fen": "r2q1rk1/pp3ppp/2n1pn2/3p4/2PP2b1/3B1NP1/PP1N1PP1/R2Q1RK1 b - - 0 11",
+   "san": "Nxd4",
+   "uci": "c6d4",
+   "mover": "black",
+   "eval_white_before": -183,
+   "eval_white_after": -176,
+   "wp_before": 66.2,
+   "wp_after": 65.7,
+   "drop": 0.6,
+   "accuracy": 97.4,
+   "cls": null,
+   "best_uci": "c6d4",
+   "best_san": "Nxd4",
+   "pv_san": "11... Nxd4",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "c6d4",
+     "san": "Nxd4",
+     "eval_mover": 163,
+     "wp_mover": 64.6,
+     "line": "11... Nxd4 12. Qa4 Bxf3 13. Nxf3 dxc4 14. Bxc4 Qb6 15. Nxd4"
+    },
+    {
+     "uci": "d5c4",
+     "san": "dxc4",
+     "eval_mover": 128,
+     "wp_mover": 61.6,
+     "line": "11... dxc4 12. Nxc4 Bxf3 13. Qxf3 Qxd4 14. Rfd1 Qc5 15. a3"
+    },
+    {
+     "uci": "a8c8",
+     "san": "Rc8",
+     "eval_mover": 94,
+     "wp_mover": 58.6,
+     "line": "11... Rc8 12. cxd5 Qxd5 13. Qa4 Rcd8 14. Bc4 Qd6 15. Rfd1"
+    }
+   ]
+  },
+  {
+   "ply": 22,
+   "fen": "r2q1rk1/pp3ppp/4pn2/3p4/2Pn2b1/3B1NP1/PP1N1PP1/R2Q1RK1 w - - 0 12",
+   "san": "c5",
+   "uci": "c4c5",
+   "mover": "white",
+   "eval_white_before": -176,
+   "eval_white_after": -212,
+   "wp_before": 34.3,
+   "wp_after": 31.4,
+   "drop": 2.9,
+   "accuracy": 87.7,
+   "cls": null,
+   "best_uci": "d1a4",
+   "best_san": "Qa4",
+   "pv_san": "12. Qa4 dxc4",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 23,
+   "fen": "r2q1rk1/pp3ppp/4pn2/2Pp4/3n2b1/3B1NP1/PP1N1PP1/R2Q1RK1 b - - 0 12",
+   "san": "Nxf3+",
+   "uci": "d4f3",
+   "mover": "black",
+   "eval_white_before": -212,
+   "eval_white_after": -84,
+   "wp_before": 68.6,
+   "wp_after": 57.7,
+   "drop": 10.9,
+   "accuracy": 61.0,
+   "cls": "mistake",
+   "best_uci": "d8c7",
+   "best_san": "Qc7",
+   "pv_san": "12... Qc7 13. Qc1 Bxf3 14. Nxf3 Nc6 15. Bb5 Rfc8 16. Qe1",
+   "reasons": [
+    "mistake"
+   ],
+   "alternatives": [
+    {
+     "uci": "d8a5",
+     "san": "Qa5",
+     "eval_mover": 237,
+     "wp_mover": 70.5,
+     "line": "12... Qa5 13. Qc1 Bxf3 14. b4 Qxb4 15. Rb1 Qa5 16. Nxf3"
+    },
+    {
+     "uci": "d8c7",
+     "san": "Qc7",
+     "eval_mover": 218,
+     "wp_mover": 69.1,
+     "line": "12... Qc7 13. Qc1 Bxf3 14. Nxf3 Nc6 15. Qc3 a5 16. Rfc1"
+    },
+    {
+     "uci": "e6e5",
+     "san": "e5",
+     "eval_mover": 207,
+     "wp_mover": 68.2,
+     "line": "12... e5 13. Qe1 Nxf3+ 14. gxf3 Bh3 15. Qxe5 Bxf1 16. Bxf1"
+    }
+   ]
+  },
+  {
+   "ply": 24,
+   "fen": "r2q1rk1/pp3ppp/4pn2/2Pp4/6b1/3B1nP1/PP1N1PP1/R2Q1RK1 w - - 0 13",
+   "san": "gxf3",
+   "uci": "g2f3",
+   "mover": "white",
+   "eval_white_before": -84,
+   "eval_white_after": -78,
+   "wp_before": 42.3,
+   "wp_after": 42.9,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "g2f3",
+   "best_san": "gxf3",
+   "pv_san": "13. gxf3",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "g2f3",
+     "san": "gxf3",
+     "eval_mover": -83,
+     "wp_mover": 42.4,
+     "line": "13. gxf3 Bh5 14. Kg2 e5 15. Qc2 Re8 16. Rh1 Bg6"
+    },
+    {
+     "uci": "d2f3",
+     "san": "Nxf3",
+     "eval_mover": -186,
+     "wp_mover": 33.5,
+     "line": "13. Nxf3 e5 14. Be2 Re8 15. b4 Qc7 16. Re1 Rad8"
+    },
+    {
+     "uci": "d1f3",
+     "san": "Qxf3",
+     "eval_mover": -481,
+     "wp_mover": 14.5,
+     "line": "13. Qxf3"
+    }
+   ]
+  },
+  {
+   "ply": 25,
+   "fen": "r2q1rk1/pp3ppp/4pn2/2Pp4/6b1/3B1PP1/PP1N1P2/R2Q1RK1 b - - 0 13",
+   "san": "Bh5",
+   "uci": "g4h5",
+   "mover": "black",
+   "eval_white_before": -78,
+   "eval_white_after": -90,
+   "wp_before": 57.1,
+   "wp_after": 58.2,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "g4h5",
+   "best_san": "Bh5",
+   "pv_san": "13... Bh5",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "g4h5",
+     "san": "Bh5",
+     "eval_mover": 93,
+     "wp_mover": 58.5,
+     "line": "13... Bh5 14. Rc1 Nd7 15. Re1 Qf6 16. Qc2 Rac8 17. b4"
+    },
+    {
+     "uci": "g4f5",
+     "san": "Bf5",
+     "eval_mover": 85,
+     "wp_mover": 57.8,
+     "line": "13... Bf5 14. Bxf5"
+    },
+    {
+     "uci": "g4h3",
+     "san": "Bh3",
+     "eval_mover": 68,
+     "wp_mover": 56.2,
+     "line": "13... Bh3 14. Re1 Qc7 15. Kh2 Bf5 16. Bxf5 exf5 17. Nb3"
+    }
+   ]
+  },
+  {
+   "ply": 26,
+   "fen": "r2q1rk1/pp3ppp/4pn2/2Pp3b/8/3B1PP1/PP1N1P2/R2Q1RK1 w - - 1 14",
+   "san": "Qa4",
+   "uci": "d1a4",
+   "mover": "white",
+   "eval_white_before": -90,
+   "eval_white_after": -148,
+   "wp_before": 41.8,
+   "wp_after": 36.7,
+   "drop": 5.1,
+   "accuracy": 79.5,
+   "cls": "inaccuracy",
+   "best_uci": "d1c2",
+   "best_san": "Qc2",
+   "pv_san": "14. Qc2 e5",
+   "reasons": [
+    "inaccuracy"
+   ],
+   "alternatives": [
+    {
+     "uci": "g1g2",
+     "san": "Kg2",
+     "eval_mover": -78,
+     "wp_mover": 42.9,
+     "line": "14. Kg2 Qc7 15. b4 e5 16. Qc2 Rae8 17. Rac1 Re6"
+    },
+    {
+     "uci": "b2b4",
+     "san": "b4",
+     "eval_mover": -82,
+     "wp_mover": 42.5,
+     "line": "14. b4 e5 15. Kg2 Re8 16. Qc2 Qd7 17. b5 Bg6"
+    },
+    {
+     "uci": "d1c2",
+     "san": "Qc2",
+     "eval_mover": -86,
+     "wp_mover": 42.1,
+     "line": "14. Qc2 e5 15. Kg2 Qd7 16. b4 Bg6 17. Bxg6 hxg6"
+    }
+   ]
+  },
+  {
+   "ply": 27,
+   "fen": "r2q1rk1/pp3ppp/4pn2/2Pp3b/Q7/3B1PP1/PP1N1P2/R4RK1 b - - 2 14",
+   "san": "Qc7",
+   "uci": "d8c7",
+   "mover": "black",
+   "eval_white_before": -148,
+   "eval_white_after": -76,
+   "wp_before": 63.3,
+   "wp_after": 57.0,
+   "drop": 6.3,
+   "accuracy": 75.1,
+   "cls": "inaccuracy",
+   "best_uci": "f6d7",
+   "best_san": "Nd7",
+   "pv_san": "14... Nd7",
+   "reasons": [
+    "inaccuracy"
+   ],
+   "alternatives": [
+    {
+     "uci": "f6d7",
+     "san": "Nd7",
+     "eval_mover": 125,
+     "wp_mover": 61.3,
+     "line": "14... Nd7 15. Kg2"
+    },
+    {
+     "uci": "d8e7",
+     "san": "Qe7",
+     "eval_mover": 96,
+     "wp_mover": 58.7,
+     "line": "14... Qe7 15. b4 a5 16. Kg2 Rfb8 17. a3 axb4 18. Qxb4"
+    },
+    {
+     "uci": "a7a5",
+     "san": "a5",
+     "eval_mover": 86,
+     "wp_mover": 57.9,
+     "line": "14... a5 15. Rac1 Nd7 16. Bb5 Nb8 17. f4 Bg4 18. Nb3"
+    }
+   ]
+  },
+  {
+   "ply": 28,
+   "fen": "r4rk1/ppq2ppp/4pn2/2Pp3b/Q7/3B1PP1/PP1N1P2/R4RK1 w - - 3 15",
+   "san": "b4",
+   "uci": "b2b4",
+   "mover": "white",
+   "eval_white_before": -76,
+   "eval_white_after": -107,
+   "wp_before": 43.0,
+   "wp_after": 40.3,
+   "drop": 2.8,
+   "accuracy": 88.3,
+   "cls": null,
+   "best_uci": "a1c1",
+   "best_san": "Rac1",
+   "pv_san": "15. Rac1",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 29,
+   "fen": "r4rk1/ppq2ppp/4pn2/2Pp3b/QP6/3B1PP1/P2N1P2/R4RK1 b - - 0 15",
+   "san": "a5",
+   "uci": "a7a5",
+   "mover": "black",
+   "eval_white_before": -107,
+   "eval_white_after": -111,
+   "wp_before": 59.7,
+   "wp_after": 60.1,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "a7a5",
+   "best_san": "a5",
+   "pv_san": "15... a5 16. Kg2 axb4 17. Qxb4 Nd7 18. Rfc1 Ne5 19. Qf4",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "a7a5",
+     "san": "a5",
+     "eval_mover": 99,
+     "wp_mover": 59.0,
+     "line": "15... a5 16. Kg2 h6 17. Rfc1 Nd7 18. f4 axb4 19. Qxb4"
+    },
+    {
+     "uci": "f6d7",
+     "san": "Nd7",
+     "eval_mover": 91,
+     "wp_mover": 58.3,
+     "line": "15... Nd7 16. Qc2"
+    },
+    {
+     "uci": "f8c8",
+     "san": "Rfc8",
+     "eval_mover": 72,
+     "wp_mover": 56.6,
+     "line": "15... Rfc8 16. Rac1 Nd7 17. Kg2 a5 18. Rh1 Bg6 19. Bxg6"
+    }
+   ]
+  },
+  {
+   "ply": 30,
+   "fen": "r4rk1/1pq2ppp/4pn2/p1Pp3b/QP6/3B1PP1/P2N1P2/R4RK1 w - - 0 16",
+   "san": "Rfb1",
+   "uci": "f1b1",
+   "mover": "white",
+   "eval_white_before": -111,
+   "eval_white_after": -133,
+   "wp_before": 39.9,
+   "wp_after": 38.0,
+   "drop": 1.9,
+   "accuracy": 91.7,
+   "cls": null,
+   "best_uci": "f1c1",
+   "best_san": "Rfc1",
+   "pv_san": "16. Rfc1 axb4",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 31,
+   "fen": "r4rk1/1pq2ppp/4pn2/p1Pp3b/QP6/3B1PP1/P2N1P2/RR4K1 b - - 1 16",
+   "san": "axb4",
+   "uci": "a5b4",
+   "mover": "black",
+   "eval_white_before": -133,
+   "eval_white_after": -135,
+   "wp_before": 62.0,
+   "wp_after": 62.2,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "a5b4",
+   "best_san": "axb4",
+   "pv_san": "16... axb4 17. Qxb4",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "a5b4",
+     "san": "axb4",
+     "eval_mover": 157,
+     "wp_mover": 64.1,
+     "line": "16... axb4"
+    },
+    {
+     "uci": "f8c8",
+     "san": "Rfc8",
+     "eval_mover": 139,
+     "wp_mover": 62.5,
+     "line": "16... Rfc8 17. Kg2 h6 18. bxa5 Rxa5 19. Qb4 Nd7 20. Nb3"
+    },
+    {
+     "uci": "f6d7",
+     "san": "Nd7",
+     "eval_mover": 130,
+     "wp_mover": 61.7,
+     "line": "16... Nd7 17. bxa5 Ne5 18. Be2 Rxa5 19. Rxb7 Qxc5 20. Nb3"
+    }
+   ]
+  },
+  {
+   "ply": 32,
+   "fen": "r4rk1/1pq2ppp/4pn2/2Pp3b/Qp6/3B1PP1/P2N1P2/RR4K1 w - - 0 17",
+   "san": "Qxb4",
+   "uci": "a4b4",
+   "mover": "white",
+   "eval_white_before": -135,
+   "eval_white_after": -153,
+   "wp_before": 37.8,
+   "wp_after": 36.3,
+   "drop": 1.5,
+   "accuracy": 93.3,
+   "cls": null,
+   "best_uci": "a4b4",
+   "best_san": "Qxb4",
+   "pv_san": "17. Qxb4",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "a4b4",
+     "san": "Qxb4",
+     "eval_mover": -143,
+     "wp_mover": 37.1,
+     "line": "17. Qxb4 Nd7 18. Qh4 Bg6 19. Bxg6 fxg6 20. Qb4 Nxc5"
+    },
+    {
+     "uci": "a4b5",
+     "san": "Qb5",
+     "eval_mover": -217,
+     "wp_mover": 31.0,
+     "line": "17. Qb5 Nd7 18. Qxb4 Qxc5 19. Qh4 Nf6 20. Rb3 Ra3"
+    },
+    {
+     "uci": "a4c2",
+     "san": "Qc2",
+     "eval_mover": -260,
+     "wp_mover": 27.7,
+     "line": "17. Qc2 Qe5 18. a3 bxa3 19. Qc1 Qd4 20. Rxa3 Rxa3"
+    }
+   ]
+  },
+  {
+   "ply": 33,
+   "fen": "r4rk1/1pq2ppp/4pn2/2Pp3b/1Q6/3B1PP1/P2N1P2/RR4K1 b - - 0 17",
+   "san": "Rfc8",
+   "uci": "f8c8",
+   "mover": "black",
+   "eval_white_before": -153,
+   "eval_white_after": -78,
+   "wp_before": 63.7,
+   "wp_after": 57.1,
+   "drop": 6.6,
+   "accuracy": 74.3,
+   "cls": "inaccuracy",
+   "best_uci": "f6d7",
+   "best_san": "Nd7",
+   "pv_san": "17... Nd7",
+   "reasons": [
+    "inaccuracy"
+   ],
+   "alternatives": [
+    {
+     "uci": "f6d7",
+     "san": "Nd7",
+     "eval_mover": 163,
+     "wp_mover": 64.6,
+     "line": "17... Nd7"
+    },
+    {
+     "uci": "h7h6",
+     "san": "h6",
+     "eval_mover": 110,
+     "wp_mover": 60.0,
+     "line": "17... h6 18. f4 Nd7 19. Rc1 Rfc8 20. Nb3 g5 21. Bb5"
+    },
+    {
+     "uci": "f8c8",
+     "san": "Rfc8",
+     "eval_mover": 100,
+     "wp_mover": 59.1,
+     "line": "17... Rfc8 18. Qxb7 Qxc5 19. a4 Qc3 20. Rc1 Qxc1+ 21. Rxc1"
+    }
+   ]
+  },
+  {
+   "ply": 34,
+   "fen": "r1r3k1/1pq2ppp/4pn2/2Pp3b/1Q6/3B1PP1/P2N1P2/RR4K1 w - - 1 18",
+   "san": "Qxb7",
+   "uci": "b4b7",
+   "mover": "white",
+   "eval_white_before": -78,
+   "eval_white_after": -67,
+   "wp_before": 42.9,
+   "wp_after": 43.9,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "b4b7",
+   "best_san": "Qxb7",
+   "pv_san": "18. Qxb7 Qxc5",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "a2a4",
+     "san": "a4",
+     "eval_mover": -82,
+     "wp_mover": 42.5,
+     "line": "18. a4"
+    },
+    {
+     "uci": "b4b7",
+     "san": "Qxb7",
+     "eval_mover": -90,
+     "wp_mover": 41.8,
+     "line": "18. Qxb7 Qxc5 19. a4 Qc3 20. Rc1 Qxc1+ 21. Rxc1 Rxc1+"
+    },
+    {
+     "uci": "d3f1",
+     "san": "Bf1",
+     "eval_mover": -123,
+     "wp_mover": 38.9,
+     "line": "18. Bf1 Nd7 19. a4 Bg6 20. Rc1 Ne5 21. Qc3 Nc6"
+    }
+   ]
+  },
+  {
+   "ply": 35,
+   "fen": "r1r3k1/1Qq2ppp/4pn2/2Pp3b/8/3B1PP1/P2N1P2/RR4K1 b - - 0 18",
+   "san": "Qxb7",
+   "uci": "c7b7",
+   "mover": "black",
+   "eval_white_before": -67,
+   "eval_white_after": -24,
+   "wp_before": 56.1,
+   "wp_after": 52.2,
+   "drop": 3.9,
+   "accuracy": 83.8,
+   "cls": null,
+   "best_uci": "c7c5",
+   "best_san": "Qxc5",
+   "pv_san": "18... Qxc5 19. a4",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 36,
+   "fen": "r1r3k1/1q3ppp/4pn2/2Pp3b/8/3B1PP1/P2N1P2/RR4K1 w - - 0 19",
+   "san": "Rxb7",
+   "uci": "b1b7",
+   "mover": "white",
+   "eval_white_before": -24,
+   "eval_white_after": -15,
+   "wp_before": 47.8,
+   "wp_after": 48.6,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "b1b7",
+   "best_san": "Rxb7",
+   "pv_san": "19. Rxb7 Rxc5 20. a4 Ne8 21. Bf1 g5 22. Nb3 Rc3",
+   "reasons": [
+    "only_move"
+   ],
+   "alternatives": [
+    {
+     "uci": "b1b7",
+     "san": "Rxb7",
+     "eval_mover": -25,
+     "wp_mover": 47.7,
+     "line": "19. Rxb7 Rxc5"
+    },
+    {
+     "uci": "d3h7",
+     "san": "Bxh7+",
+     "eval_mover": -391,
+     "wp_mover": 19.2,
+     "line": "19. Bxh7+ Kxh7 20. Rxb7 Rxc5 21. a4 Bg6 22. Nb3 Rcc8"
+    },
+    {
+     "uci": "g1g2",
+     "san": "Kg2",
+     "eval_mover": -560,
+     "wp_mover": 11.3,
+     "line": "19. Kg2 Qe7 20. Nb3 e5 21. Bf5 Rcb8 22. a4 g6"
+    }
+   ]
+  },
+  {
+   "ply": 37,
+   "fen": "r1r3k1/1R3ppp/4pn2/2Pp3b/8/3B1PP1/P2N1P2/R5K1 b - - 0 19",
+   "san": "Rxc5",
+   "uci": "c8c5",
+   "mover": "black",
+   "eval_white_before": -15,
+   "eval_white_after": -8,
+   "wp_before": 51.4,
+   "wp_after": 50.7,
+   "drop": 0.6,
+   "accuracy": 97.1,
+   "cls": null,
+   "best_uci": "c8c5",
+   "best_san": "Rxc5",
+   "pv_san": "19... Rxc5 20. a4",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "c8c5",
+     "san": "Rxc5",
+     "eval_mover": 27,
+     "wp_mover": 52.5,
+     "line": "19... Rxc5 20. a4"
+    },
+    {
+     "uci": "g8f8",
+     "san": "Kf8",
+     "eval_mover": 15,
+     "wp_mover": 51.4,
+     "line": "19... Kf8 20. g4 Bg6 21. Bxg6 hxg6 22. Nb3 Ra4 23. Kg2"
+    },
+    {
+     "uci": "g7g5",
+     "san": "g5",
+     "eval_mover": 14,
+     "wp_mover": 51.3,
+     "line": "19... g5 20. a4 Rxc5 21. Bf1 Rc2 22. Nb3 Rb2 23. a5"
+    }
+   ]
+  },
+  {
+   "ply": 38,
+   "fen": "r5k1/1R3ppp/4pn2/2rp3b/8/3B1PP1/P2N1P2/R5K1 w - - 0 20",
+   "san": "a4",
+   "uci": "a2a4",
+   "mover": "white",
+   "eval_white_before": -8,
+   "eval_white_after": -18,
+   "wp_before": 49.3,
+   "wp_after": 48.3,
+   "drop": 0.9,
+   "accuracy": 95.9,
+   "cls": null,
+   "best_uci": "a2a4",
+   "best_san": "a4",
+   "pv_san": "20. a4",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "a2a4",
+     "san": "a4",
+     "eval_mover": -13,
+     "wp_mover": 48.8,
+     "line": "20. a4 Ne8 21. Bf1 Nd6 22. Rd7 Nc4 23. Nb3 Rc6"
+    },
+    {
+     "uci": "g3g4",
+     "san": "g4",
+     "eval_mover": -37,
+     "wp_mover": 46.6,
+     "line": "20. g4 Bg6 21. Nb3 Rcc8 22. Bxg6 hxg6 23. a4 Ne8"
+    },
+    {
+     "uci": "d2b3",
+     "san": "Nb3",
+     "eval_mover": -48,
+     "wp_mover": 45.6,
+     "line": "20. Nb3"
+    }
+   ]
+  },
+  {
+   "ply": 39,
+   "fen": "r5k1/1R3ppp/4pn2/2rp3b/P7/3B1PP1/3N1P2/R5K1 b - - 0 20",
+   "san": "Ne8",
+   "uci": "f6e8",
+   "mover": "black",
+   "eval_white_before": -18,
+   "eval_white_after": -18,
+   "wp_before": 51.7,
+   "wp_after": 51.7,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "f6e8",
+   "best_san": "Ne8",
+   "pv_san": "20... Ne8",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "f6e8",
+     "san": "Ne8",
+     "eval_mover": 20,
+     "wp_mover": 51.8,
+     "line": "20... Ne8 21. Bf1 Rca5 22. Nb3 Rxa4 23. Rxa4 Rxa4 24. g4"
+    },
+    {
+     "uci": "g8f8",
+     "san": "Kf8",
+     "eval_mover": 19,
+     "wp_mover": 51.7,
+     "line": "20... Kf8 21. Bf1 Rca5 22. Bb5 Ne8 23. Nb3 R5a7 24. Rxa7"
+    },
+    {
+     "uci": "g7g5",
+     "san": "g5",
+     "eval_mover": 10,
+     "wp_mover": 50.9,
+     "line": "20... g5 21. Bf1"
+    }
+   ]
+  },
+  {
+   "ply": 40,
+   "fen": "r3n1k1/1R3ppp/4p3/2rp3b/P7/3B1PP1/3N1P2/R5K1 w - - 1 21",
+   "san": "Rb6",
+   "uci": "b7b6",
+   "mover": "white",
+   "eval_white_before": -18,
+   "eval_white_after": -19,
+   "wp_before": 48.3,
+   "wp_after": 48.3,
+   "drop": 0.1,
+   "accuracy": 99.6,
+   "cls": null,
+   "best_uci": "b7b6",
+   "best_san": "Rb6",
+   "pv_san": "21. Rb6",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "b7b6",
+     "san": "Rb6",
+     "eval_mover": -6,
+     "wp_mover": 49.4,
+     "line": "21. Rb6"
+    },
+    {
+     "uci": "d3f1",
+     "san": "Bf1",
+     "eval_mover": -19,
+     "wp_mover": 48.3,
+     "line": "21. Bf1 Rca5 22. Rb4 R5a7 23. g4 Bg6 24. Nb3 Bc2"
+    },
+    {
+     "uci": "f3f4",
+     "san": "f4",
+     "eval_mover": -35,
+     "wp_mover": 46.8,
+     "line": "21. f4 Rca5 22. Rb4 Bg6 23. Bxg6 hxg6 24. Nb3 R5a6"
+    }
+   ]
+  },
+  {
+   "ply": 41,
+   "fen": "r3n1k1/5ppp/1R2p3/2rp3b/P7/3B1PP1/3N1P2/R5K1 b - - 2 21",
+   "san": "Bg6",
+   "uci": "h5g6",
+   "mover": "black",
+   "eval_white_before": -19,
+   "eval_white_after": 46,
+   "wp_before": 51.7,
+   "wp_after": 45.8,
+   "drop": 6.0,
+   "accuracy": 76.4,
+   "cls": "inaccuracy",
+   "best_uci": "g7g5",
+   "best_san": "g5",
+   "pv_san": "21... g5 22. Nb3 Rc3 23. Bf1 Bxf3 24. a5 e5 25. a6",
+   "reasons": [
+    "inaccuracy"
+   ],
+   "alternatives": [
+    {
+     "uci": "g7g5",
+     "san": "g5",
+     "eval_mover": 22,
+     "wp_mover": 52.0,
+     "line": "21... g5 22. Nb3 Rc3 23. Bf1 Bxf3 24. a5 Nc7 25. a6"
+    },
+    {
+     "uci": "g8f8",
+     "san": "Kf8",
+     "eval_mover": 13,
+     "wp_mover": 51.2,
+     "line": "21... Kf8 22. Nb3 Rc3 23. Bf1 Bxf3 24. Nd4 Be4 25. a5"
+    },
+    {
+     "uci": "h7h6",
+     "san": "h6",
+     "eval_mover": -14,
+     "wp_mover": 48.7,
+     "line": "21... h6 22. g4"
+    }
+   ]
+  },
+  {
+   "ply": 42,
+   "fen": "r3n1k1/5ppp/1R2p1b1/2rp4/P7/3B1PP1/3N1P2/R5K1 w - - 3 22",
+   "san": "Bxg6",
+   "uci": "d3g6",
+   "mover": "white",
+   "eval_white_before": 46,
+   "eval_white_after": 0,
+   "wp_before": 54.2,
+   "wp_after": 50.0,
+   "drop": 4.2,
+   "accuracy": 82.7,
+   "cls": null,
+   "best_uci": "d2b3",
+   "best_san": "Nb3",
+   "pv_san": "22. Nb3 Rc3",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 43,
+   "fen": "r3n1k1/5ppp/1R2p1B1/2rp4/P7/5PP1/3N1P2/R5K1 b - - 0 22",
+   "san": "hxg6",
+   "uci": "h7g6",
+   "mover": "black",
+   "eval_white_before": 0,
+   "eval_white_after": 0,
+   "wp_before": 50.0,
+   "wp_after": 50.0,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "h7g6",
+   "best_san": "hxg6",
+   "pv_san": "22... hxg6 23. Nb3 Rc7 24. a5 Nf6 25. Nd4 Nd7 26. Rd6",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "h7g6",
+     "san": "hxg6",
+     "eval_mover": 0,
+     "wp_mover": 50.0,
+     "line": "22... hxg6 23. Nb3 Rc7 24. a5 Nf6 25. Nd4 Nd7 26. Rd6"
+    },
+    {
+     "uci": "f7g6",
+     "san": "fxg6",
+     "eval_mover": -66,
+     "wp_mover": 44.0,
+     "line": "22... fxg6 23. Nb3 Rc7 24. a5 e5 25. Kg2 Nf6 26. a6"
+    },
+    {
+     "uci": "c5c3",
+     "san": "Rc3",
+     "eval_mover": -399,
+     "wp_mover": 18.7,
+     "line": "22... Rc3 23. Bb1"
+    }
+   ]
+  },
+  {
+   "ply": 44,
+   "fen": "r3n1k1/5pp1/1R2p1p1/2rp4/P7/5PP1/3N1P2/R5K1 w - - 0 23",
+   "san": "Nb3",
+   "uci": "d2b3",
+   "mover": "white",
+   "eval_white_before": 0,
+   "eval_white_after": 0,
+   "wp_before": 50.0,
+   "wp_after": 50.0,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "d2b3",
+   "best_san": "Nb3",
+   "pv_san": "23. Nb3 Rc7 24. a5 Nf6 25. Nd4 Nd7 26. Rd6 Nc5",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "d2b3",
+     "san": "Nb3",
+     "eval_mover": 0,
+     "wp_mover": 50.0,
+     "line": "23. Nb3 Rc7 24. a5 Nf6 25. Nd4 Nd7 26. Rd6 Nc5"
+    },
+    {
+     "uci": "f3f4",
+     "san": "f4",
+     "eval_mover": -49,
+     "wp_mover": 45.5,
+     "line": "23. f4"
+    },
+    {
+     "uci": "b6b4",
+     "san": "Rb4",
+     "eval_mover": -122,
+     "wp_mover": 39.0,
+     "line": "23. Rb4 g5 24. Nb3 Rc6 25. a5 Nd6 26. Rba4 Kf8"
+    }
+   ]
+  },
+  {
+   "ply": 45,
+   "fen": "r3n1k1/5pp1/1R2p1p1/2rp4/P7/1N3PP1/5P2/R5K1 b - - 1 23",
+   "san": "Rc7",
+   "uci": "c5c7",
+   "mover": "black",
+   "eval_white_before": 0,
+   "eval_white_after": -1,
+   "wp_before": 50.0,
+   "wp_after": 50.1,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "c5c7",
+   "best_san": "Rc7",
+   "pv_san": "23... Rc7 24. a5 Nf6 25. Nd4 Nd7 26. Rd6 Nc5 27. Rb6",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "c5c7",
+     "san": "Rc7",
+     "eval_mover": 0,
+     "wp_mover": 50.0,
+     "line": "23... Rc7 24. a5 Nf6 25. Nd4 Nd7 26. Rd6 Nc5 27. Rb6"
+    },
+    {
+     "uci": "c5c8",
+     "san": "Rcc8",
+     "eval_mover": -17,
+     "wp_mover": 48.4,
+     "line": "23... Rcc8 24. a5 Kf8 25. a6 Ke7 26. Nd4 Nd6 27. Nc6+"
+    },
+    {
+     "uci": "c5c3",
+     "san": "Rc3",
+     "eval_mover": -23,
+     "wp_mover": 47.9,
+     "line": "23... Rc3 24. a5"
+    }
+   ]
+  },
+  {
+   "ply": 46,
+   "fen": "r3n1k1/2r2pp1/1R2p1p1/3p4/P7/1N3PP1/5P2/R5K1 w - - 2 24",
+   "san": "a5",
+   "uci": "a4a5",
+   "mover": "white",
+   "eval_white_before": -1,
+   "eval_white_after": 0,
+   "wp_before": 49.9,
+   "wp_after": 50.0,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "a4a5",
+   "best_san": "a5",
+   "pv_san": "24. a5 Kf8",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "a4a5",
+     "san": "a5",
+     "eval_mover": -7,
+     "wp_mover": 49.4,
+     "line": "24. a5 Nf6 25. Nd4 Rc4 26. Nb5 Nd7 27. Rd6 Nc5"
+    },
+    {
+     "uci": "g1g2",
+     "san": "Kg2",
+     "eval_mover": -60,
+     "wp_mover": 44.5,
+     "line": "24. Kg2 Nf6"
+    },
+    {
+     "uci": "f3f4",
+     "san": "f4",
+     "eval_mover": -50,
+     "wp_mover": 45.4,
+     "line": "24. f4 Nf6 25. Nd4 Rc4 26. Nf3 Nd7 27. Rd6 Rc7"
+    }
+   ]
+  },
+  {
+   "ply": 47,
+   "fen": "r3n1k1/2r2pp1/1R2p1p1/P2p4/8/1N3PP1/5P2/R5K1 b - - 0 24",
+   "san": "Rca7",
+   "uci": "c7a7",
+   "mover": "black",
+   "eval_white_before": 0,
+   "eval_white_after": 13,
+   "wp_before": 50.0,
+   "wp_after": 48.8,
+   "drop": 1.2,
+   "accuracy": 94.8,
+   "cls": null,
+   "best_uci": "e8f6",
+   "best_san": "Nf6",
+   "pv_san": "24... Nf6 25. Nd4 Nd7 26. Rd6 Nc5 27. Rb6",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 48,
+   "fen": "r3n1k1/r4pp1/1R2p1p1/P2p4/8/1N3PP1/5P2/R5K1 w - - 1 25",
+   "san": "a6",
+   "uci": "a5a6",
+   "mover": "white",
+   "eval_white_before": 13,
+   "eval_white_after": 0,
+   "wp_before": 51.2,
+   "wp_after": 50.0,
+   "drop": 1.2,
+   "accuracy": 94.8,
+   "cls": null,
+   "best_uci": "f3f4",
+   "best_san": "f4",
+   "pv_san": "25. f4 Nc7 26. Kg2 d4 27. Rb4 d3 28. Rd4 Nd5",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 49,
+   "fen": "r3n1k1/r4pp1/PR2p1p1/3p4/8/1N3PP1/5P2/R5K1 b - - 0 25",
+   "san": "Nc7",
+   "uci": "e8c7",
+   "mover": "black",
+   "eval_white_before": 0,
+   "eval_white_after": 3,
+   "wp_before": 50.0,
+   "wp_after": 49.7,
+   "drop": 0.3,
+   "accuracy": 98.8,
+   "cls": null,
+   "best_uci": "g6g5",
+   "best_san": "g5",
+   "pv_san": "25... g5 26. Nc5 Nf6 27. Kg2 Rc7 28. Rab1 Rxc5 29. Rb8+",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 50,
+   "fen": "r5k1/r1n2pp1/PR2p1p1/3p4/8/1N3PP1/5P2/R5K1 w - - 1 26",
+   "san": "Nc5",
+   "uci": "b3c5",
+   "mover": "white",
+   "eval_white_before": 3,
+   "eval_white_after": 6,
+   "wp_before": 50.3,
+   "wp_after": 50.6,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "b3c5",
+   "best_san": "Nc5",
+   "pv_san": "26. Nc5 g5 27. Kg2 Kf8 28. Kh3 Ke7 29. Kg4 Ne8",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "b3c5",
+     "san": "Nc5",
+     "eval_mover": -2,
+     "wp_mover": 49.8,
+     "line": "26. Nc5 g5 27. Kg2 Kf8 28. Nd7+ Ke8 29. Nb8 f6"
+    },
+    {
+     "uci": "f3f4",
+     "san": "f4",
+     "eval_mover": -153,
+     "wp_mover": 36.3,
+     "line": "26. f4 Rxa6"
+    },
+    {
+     "uci": "b6c6",
+     "san": "Rc6",
+     "eval_mover": -177,
+     "wp_mover": 34.3,
+     "line": "26. Rc6 Nxa6 27. Nd4 Nc7 28. Rxa7 Rxa7 29. f4 Kf8"
+    }
+   ]
+  },
+  {
+   "ply": 51,
+   "fen": "r5k1/r1n2pp1/PR2p1p1/2Np4/8/5PP1/5P2/R5K1 b - - 2 26",
+   "san": "d4",
+   "uci": "d5d4",
+   "mover": "black",
+   "eval_white_before": 6,
+   "eval_white_after": 58,
+   "wp_before": 49.4,
+   "wp_after": 44.7,
+   "drop": 4.8,
+   "accuracy": 80.7,
+   "cls": null,
+   "best_uci": "g6g5",
+   "best_san": "g5",
+   "pv_san": "26... g5 27. Kg2 Kh7 28. Kf1 f6 29. Ke2 Kg6 30. Rb7",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 52,
+   "fen": "r5k1/r1n2pp1/PR2p1p1/2N5/3p4/5PP1/5P2/R5K1 w - - 0 27",
+   "san": "Kg2",
+   "uci": "g1g2",
+   "mover": "white",
+   "eval_white_before": 58,
+   "eval_white_after": 25,
+   "wp_before": 55.3,
+   "wp_after": 52.3,
+   "drop": 3.0,
+   "accuracy": 87.3,
+   "cls": null,
+   "best_uci": "a1a4",
+   "best_san": "Ra4",
+   "pv_san": "27. Ra4 Nd5",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 53,
+   "fen": "r5k1/r1n2pp1/PR2p1p1/2N5/3p4/5PP1/5PK1/R7 b - - 1 27",
+   "san": "d3",
+   "uci": "d4d3",
+   "mover": "black",
+   "eval_white_before": 25,
+   "eval_white_after": 35,
+   "wp_before": 47.7,
+   "wp_after": 46.8,
+   "drop": 0.9,
+   "accuracy": 96.0,
+   "cls": null,
+   "best_uci": "d4d3",
+   "best_san": "d3",
+   "pv_san": "27... d3 28. Rd6 Nd5 29. Nxd3 g5 30. Nc5 Kf8 31. Rd7",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "d4d3",
+     "san": "d3",
+     "eval_mover": -37,
+     "wp_mover": 46.6,
+     "line": "27... d3 28. Kf1 Nd5 29. Rb3 d2 30. Ke2 Rc7 31. Ra5"
+    },
+    {
+     "uci": "g8f8",
+     "san": "Kf8",
+     "eval_mover": -40,
+     "wp_mover": 46.3,
+     "line": "27... Kf8 28. Ra4"
+    },
+    {
+     "uci": "g6g5",
+     "san": "g5",
+     "eval_mover": -32,
+     "wp_mover": 47.1,
+     "line": "27... g5 28. Ra3"
+    }
+   ]
+  },
+  {
+   "ply": 54,
+   "fen": "r5k1/r1n2pp1/PR2p1p1/2N5/8/3p1PP1/5PK1/R7 w - - 0 28",
+   "san": "Rb7",
+   "uci": "b6b7",
+   "mover": "white",
+   "eval_white_before": 35,
+   "eval_white_after": -3,
+   "wp_before": 53.2,
+   "wp_after": 49.7,
+   "drop": 3.5,
+   "accuracy": 85.4,
+   "cls": null,
+   "best_uci": "g2f1",
+   "best_san": "Kf1",
+   "pv_san": "28. Kf1 Nd5",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 55,
+   "fen": "r5k1/rRn2pp1/P3p1p1/2N5/8/3p1PP1/5PK1/R7 b - - 1 28",
+   "san": "Rxb7",
+   "uci": "a7b7",
+   "mover": "black",
+   "eval_white_before": -3,
+   "eval_white_after": 380,
+   "wp_before": 50.3,
+   "wp_after": 19.8,
+   "drop": 30.5,
+   "accuracy": 24.2,
+   "cls": "blunder",
+   "best_uci": "d3d2",
+   "best_san": "d2",
+   "pv_san": "28... d2",
+   "reasons": [
+    "blunder",
+    "swing"
+   ],
+   "alternatives": [
+    {
+     "uci": "d3d2",
+     "san": "d2",
+     "eval_mover": 7,
+     "wp_mover": 50.6,
+     "line": "28... d2 29. Ne4 e5 30. Nxd2 f6 31. Ne4 Rxa6 32. Rxa6"
+    },
+    {
+     "uci": "c7a6",
+     "san": "Nxa6",
+     "eval_mover": 0,
+     "wp_mover": 50.0,
+     "line": "28... Nxa6 29. Rxa7 Rxa7 30. Nxd3 Ra8 31. f4 Nc7 32. Rc1"
+    },
+    {
+     "uci": "g8f8",
+     "san": "Kf8",
+     "eval_mover": -21,
+     "wp_mover": 48.1,
+     "line": "28... Kf8 29. Ra2"
+    }
+   ]
+  },
+  {
+   "ply": 56,
+   "fen": "r5k1/1rn2pp1/P3p1p1/2N5/8/3p1PP1/5PK1/R7 w - - 0 29",
+   "san": "axb7",
+   "uci": "a6b7",
+   "mover": "white",
+   "eval_white_before": 380,
+   "eval_white_after": 407,
+   "wp_before": 80.2,
+   "wp_after": 81.7,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "a6b7",
+   "best_san": "axb7",
+   "pv_san": "29. axb7 Rb8 30. Rd1 Na6 31. Nxa6 Rxb7 32. Rxd3 g5",
+   "reasons": [
+    "only_move"
+   ],
+   "alternatives": [
+    {
+     "uci": "a6b7",
+     "san": "axb7",
+     "eval_mover": 379,
+     "wp_mover": 80.1,
+     "line": "29. axb7 Rb8 30. Rd1 g5 31. Rxd3 Na6 32. Nxa6 Rxb7"
+    },
+    {
+     "uci": "c5b7",
+     "san": "Nxb7",
+     "eval_mover": -41,
+     "wp_mover": 46.2,
+     "line": "29. Nxb7 Rxa6 30. Rd1 g5 31. Rxd3 Nd5 32. Nc5 Rc6"
+    },
+    {
+     "uci": "c5d3",
+     "san": "Nxd3",
+     "eval_mover": -500,
+     "wp_mover": 13.7,
+     "line": "29. Nxd3 Nxa6 30. f4 Rbb8 31. Ne5 f6 32. Nxg6"
+    }
+   ]
+  },
+  {
+   "ply": 57,
+   "fen": "r5k1/1Pn2pp1/4p1p1/2N5/8/3p1PP1/5PK1/R7 b - - 0 29",
+   "san": "Rb8",
+   "uci": "a8b8",
+   "mover": "black",
+   "eval_white_before": 407,
+   "eval_white_after": 357,
+   "wp_before": 18.3,
+   "wp_after": 21.2,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "a8b8",
+   "best_san": "Rb8",
+   "pv_san": "29... Rb8 30. Kf1 d2 31. Ke2 Rd8 32. Rd1 Nd5 33. Rxd2",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "a8b8",
+     "san": "Rb8",
+     "eval_mover": -416,
+     "wp_mover": 17.8,
+     "line": "29... Rb8 30. Rd1 Na6 31. Nxa6 Rxb7 32. Rxd3 g5 33. Rd8+"
+    },
+    {
+     "uci": "a8e8",
+     "san": "Re8",
+     "eval_mover": -476,
+     "wp_mover": 14.8,
+     "line": "29... Re8 30. Rd1 Rb8 31. Rxd3 Na6 32. Nxa6 Rxb7 33. Nc5"
+    },
+    {
+     "uci": "a8d8",
+     "san": "Rd8",
+     "eval_mover": -488,
+     "wp_mover": 14.2,
+     "line": "29... Rd8 30. Nxd3 g5 31. Rc1 Na6 32. Rc8 Rf8 33. Kf1"
+    }
+   ]
+  },
+  {
+   "ply": 58,
+   "fen": "1r4k1/1Pn2pp1/4p1p1/2N5/8/3p1PP1/5PK1/R7 w - - 1 30",
+   "san": "Kf1",
+   "uci": "g2f1",
+   "mover": "white",
+   "eval_white_before": 357,
+   "eval_white_after": 396,
+   "wp_before": 78.8,
+   "wp_after": 81.1,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "a1d1",
+   "best_san": "Rd1",
+   "pv_san": "30. Rd1 g5 31. Rxd3 Na6 32. Nxa6 Rxb7 33. Nc5 Rc7",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 59,
+   "fen": "1r4k1/1Pn2pp1/4p1p1/2N5/8/3p1PP1/5P2/R4K2 b - - 2 30",
+   "san": "f6",
+   "uci": "f7f6",
+   "mover": "black",
+   "eval_white_before": 396,
+   "eval_white_after": 362,
+   "wp_before": 18.9,
+   "wp_after": 20.9,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "f7f6",
+   "best_san": "f6",
+   "pv_san": "30... f6 31. Rd1 e5 32. Rxd3 Na6 33. Nxa6 Rxb7 34. Nc5",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "g6g5",
+     "san": "g5",
+     "eval_mover": -397,
+     "wp_mover": 18.8,
+     "line": "30... g5 31. Rd1 f5 32. Rxd3 Na6 33. Nxa6 Rxb7 34. Nc5"
+    },
+    {
+     "uci": "f7f5",
+     "san": "f5",
+     "eval_mover": -405,
+     "wp_mover": 18.4,
+     "line": "30... f5 31. Rd1 g5 32. Rxd3 Na6 33. Nxa6 Rxb7 34. Nc5"
+    },
+    {
+     "uci": "d3d2",
+     "san": "d2",
+     "eval_mover": -368,
+     "wp_mover": 20.5,
+     "line": "30... d2 31. Ke2 f6 32. Rb1 Kf7 33. Kxd2 Ke8 34. Kd3"
+    }
+   ]
+  },
+  {
+   "ply": 60,
+   "fen": "1r4k1/1Pn3p1/4ppp1/2N5/8/3p1PP1/5P2/R4K2 w - - 0 31",
+   "san": "Rb1",
+   "uci": "a1b1",
+   "mover": "white",
+   "eval_white_before": 362,
+   "eval_white_after": 438,
+   "wp_before": 79.1,
+   "wp_after": 83.4,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "a1d1",
+   "best_san": "Rd1",
+   "pv_san": "31. Rd1 e5 32. Rxd3 Ne6 33. Nxe6 Rxb7 34. Rd1 Ra7",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 61,
+   "fen": "1r4k1/1Pn3p1/4ppp1/2N5/8/3p1PP1/5P2/1R3K2 b - - 1 31",
+   "san": "Kf7",
+   "uci": "g8f7",
+   "mover": "black",
+   "eval_white_before": 438,
+   "eval_white_after": 491,
+   "wp_before": 16.6,
+   "wp_after": 14.1,
+   "drop": 2.5,
+   "accuracy": 89.2,
+   "cls": null,
+   "best_uci": "e6e5",
+   "best_san": "e5",
+   "pv_san": "31... e5 32. Nd7 Rxb7 33. Rxb7 Ne6 34. Rb8+ Kf7 35. Rb1",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 62,
+   "fen": "1r6/1Pn2kp1/4ppp1/2N5/8/3p1PP1/5P2/1R3K2 w - - 2 32",
+   "san": "Nd7",
+   "uci": "c5d7",
+   "mover": "white",
+   "eval_white_before": 491,
+   "eval_white_after": 463,
+   "wp_before": 85.9,
+   "wp_after": 84.6,
+   "drop": 1.3,
+   "accuracy": 94.3,
+   "cls": null,
+   "best_uci": "c5d7",
+   "best_san": "Nd7",
+   "pv_san": "32. Nd7 Rh8 33. b8=Q Rxb8 34. Nxb8 Nd5 35. Rd1 Ke7",
+   "reasons": [],
+   "alternatives": [
+    {
+     "uci": "c5d7",
+     "san": "Nd7",
+     "eval_mover": 469,
+     "wp_mover": 84.9,
+     "line": "32. Nd7 Rd8 33. b8=Q Rxb8 34. Nxb8 e5 35. Ke1 d2+"
+    },
+    {
+     "uci": "f3f4",
+     "san": "f4",
+     "eval_mover": 374,
+     "wp_mover": 79.9,
+     "line": "32. f4 Ke7 33. Rb6 g5 34. fxg5 e5 35. gxf6+ gxf6"
+    },
+    {
+     "uci": "b1b6",
+     "san": "Rb6",
+     "eval_mover": 342,
+     "wp_mover": 77.9,
+     "line": "32. Rb6 e5 33. Rd6 Nb5 34. Rd7+ Kg8 35. Ke1 Kh7"
+    }
+   ]
+  },
+  {
+   "ply": 63,
+   "fen": "1r6/1PnN1kp1/4ppp1/8/8/3p1PP1/5P2/1R3K2 b - - 3 32",
+   "san": "Na6",
+   "uci": "c7a6",
+   "mover": "black",
+   "eval_white_before": 463,
+   "eval_white_after": 605,
+   "wp_before": 15.4,
+   "wp_after": 9.7,
+   "drop": 5.7,
+   "accuracy": 77.5,
+   "cls": "inaccuracy",
+   "best_uci": "b8h8",
+   "best_san": "Rh8",
+   "pv_san": "32... Rh8 33. b8=Q Rxb8 34. Nxb8 Ke7 35. Nc6+ Kd6 36. Na5",
+   "reasons": [
+    "inaccuracy"
+   ],
+   "alternatives": [
+    {
+     "uci": "b8h8",
+     "san": "Rh8",
+     "eval_mover": -496,
+     "wp_mover": 13.9,
+     "line": "32... Rh8 33. b8=Q Rxb8 34. Nxb8 d2 35. Rd1 Nd5 36. Rxd2"
+    },
+    {
+     "uci": "b8d8",
+     "san": "Rd8",
+     "eval_mover": -499,
+     "wp_mover": 13.7,
+     "line": "32... Rd8 33. b8=Q Rxb8 34. Nxb8 Ke7 35. Rd1 Kd6 36. Rxd3+"
+    },
+    {
+     "uci": "b8e8",
+     "san": "Re8",
+     "eval_mover": -506,
+     "wp_mover": 13.4,
+     "line": "32... Re8 33. b8=Q Rxb8 34. Nxb8 Nd5 35. Rb7+ Kg8 36. Ke1"
+    }
+   ]
+  },
+  {
+   "ply": 64,
+   "fen": "1r6/1P1N1kp1/n3ppp1/8/8/3p1PP1/5P2/1R3K2 w - - 4 33",
+   "san": "Nxb8",
+   "uci": "d7b8",
+   "mover": "white",
+   "eval_white_before": 605,
+   "eval_white_after": 601,
+   "wp_before": 90.3,
+   "wp_after": 90.1,
+   "drop": 0.1,
+   "accuracy": 99.4,
+   "cls": null,
+   "best_uci": "d7b8",
+   "best_san": "Nxb8",
+   "pv_san": "33. Nxb8 Nxb8 34. Rd1 Nd7 35. Rxd3 Nc5 36. Rc3 Nxb7",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 65,
+   "fen": "1N6/1P3kp1/n3ppp1/8/8/3p1PP1/5P2/1R3K2 b - - 0 33",
+   "san": "Nxb8",
+   "uci": "a6b8",
+   "mover": "black",
+   "eval_white_before": 601,
+   "eval_white_after": 609,
+   "wp_before": 9.9,
+   "wp_after": 9.6,
+   "drop": 0.3,
+   "accuracy": 98.8,
+   "cls": null,
+   "best_uci": "a6b8",
+   "best_san": "Nxb8",
+   "pv_san": "33... Nxb8 34. Rc1 e5 35. Rc8 Na6 36. Ke1 Ke6 37. Rc6+",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 66,
+   "fen": "1n6/1P3kp1/4ppp1/8/8/3p1PP1/5P2/1R3K2 w - - 0 34",
+   "san": "Ra1",
+   "uci": "b1a1",
+   "mover": "white",
+   "eval_white_before": 609,
+   "eval_white_after": 593,
+   "wp_before": 90.4,
+   "wp_after": 89.9,
+   "drop": 0.5,
+   "accuracy": 97.7,
+   "cls": null,
+   "best_uci": "b1d1",
+   "best_san": "Rd1",
+   "pv_san": "34. Rd1 Na6 35. Rxd3 Nc5 36. Rd1 Nxb7 37. Rd7+ Kg8",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 67,
+   "fen": "1n6/1P3kp1/4ppp1/8/8/3p1PP1/5P2/R4K2 b - - 1 34",
+   "san": "Ke7",
+   "uci": "f7e7",
+   "mover": "black",
+   "eval_white_before": 593,
+   "eval_white_after": 583,
+   "wp_before": 10.1,
+   "wp_after": 10.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "b8d7",
+   "best_san": "Nd7",
+   "pv_san": "34... Nd7 35. Rd1 e5 36. Rxd3 Nc5 37. Rc3 Nxb7 38. Rc7+",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 68,
+   "fen": "1n6/1P2k1p1/4ppp1/8/8/3p1PP1/5P2/R4K2 w - - 2 35",
+   "san": "Ra8",
+   "uci": "a1a8",
+   "mover": "white",
+   "eval_white_before": 583,
+   "eval_white_after": 572,
+   "wp_before": 89.5,
+   "wp_after": 89.1,
+   "drop": 0.4,
+   "accuracy": 98.3,
+   "cls": null,
+   "best_uci": "a1a4",
+   "best_san": "Ra4",
+   "pv_san": "35. Ra4 g5 36. Rc4 e5 37. Ke1 Kd6 38. Rc8 Na6",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 69,
+   "fen": "Rn6/1P2k1p1/4ppp1/8/8/3p1PP1/5P2/5K2 b - - 3 35",
+   "san": "Nc6",
+   "uci": "b8c6",
+   "mover": "black",
+   "eval_white_before": 572,
+   "eval_white_after": 603,
+   "wp_before": 10.9,
+   "wp_after": 9.8,
+   "drop": 1.1,
+   "accuracy": 95.4,
+   "cls": null,
+   "best_uci": "b8d7",
+   "best_san": "Nd7",
+   "pv_san": "35... Nd7 36. Ke1 g5 37. Kd2 g4 38. fxg4 Nc5 39. Rc8",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 70,
+   "fen": "R7/1P2k1p1/2n1ppp1/8/8/3p1PP1/5P2/5K2 w - - 4 36",
+   "san": "Rc8",
+   "uci": "a8c8",
+   "mover": "white",
+   "eval_white_before": 603,
+   "eval_white_after": 675,
+   "wp_before": 90.2,
+   "wp_after": 92.3,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "f1e1",
+   "best_san": "Ke1",
+   "pv_san": "36. Ke1 Kd7 37. Rc8 Nb8 38. Rxb8 Kc7 39. Rd8 Kxb7",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 71,
+   "fen": "2R5/1P2k1p1/2n1ppp1/8/8/3p1PP1/5P2/5K2 b - - 5 36",
+   "san": "Kd7",
+   "uci": "e7d7",
+   "mover": "black",
+   "eval_white_before": 675,
+   "eval_white_after": 690,
+   "wp_before": 7.7,
+   "wp_after": 7.3,
+   "drop": 0.4,
+   "accuracy": 98.3,
+   "cls": null,
+   "best_uci": "e7d6",
+   "best_san": "Kd6",
+   "pv_san": "36... Kd6 37. Rxc6+ Kxc6 38. b8=Q Kd7 39. Qf8 f5 40. Ke1",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 72,
+   "fen": "2R5/1P1k2p1/2n1ppp1/8/8/3p1PP1/5P2/5K2 w - - 6 37",
+   "san": "Rxc6",
+   "uci": "c8c6",
+   "mover": "white",
+   "eval_white_before": 690,
+   "eval_white_after": 670,
+   "wp_before": 92.7,
+   "wp_after": 92.2,
+   "drop": 0.5,
+   "accuracy": 97.7,
+   "cls": null,
+   "best_uci": "c8c6",
+   "best_san": "Rxc6",
+   "pv_san": "37. Rxc6 Kxc6 38. b8=Q Kd7 39. Qf8 d2 40. Ke2 e5",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 73,
+   "fen": "8/1P1k2p1/2R1ppp1/8/8/3p1PP1/5P2/5K2 b - - 0 37",
+   "san": "Kxc6",
+   "uci": "d7c6",
+   "mover": "black",
+   "eval_white_before": 670,
+   "eval_white_after": 710,
+   "wp_before": 7.8,
+   "wp_after": 6.8,
+   "drop": 1.0,
+   "accuracy": 95.6,
+   "cls": null,
+   "best_uci": "d7c6",
+   "best_san": "Kxc6",
+   "pv_san": "37... Kxc6 38. b8=Q Kd7 39. Qg8 e5 40. Qd5+ Ke8 41. Qxd3",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 74,
+   "fen": "8/1P4p1/2k1ppp1/8/8/3p1PP1/5P2/5K2 w - - 0 38",
+   "san": "b8=Q",
+   "uci": "b7b8q",
+   "mover": "white",
+   "eval_white_before": 710,
+   "eval_white_after": 699,
+   "wp_before": 93.2,
+   "wp_after": 92.9,
+   "drop": 0.3,
+   "accuracy": 98.8,
+   "cls": null,
+   "best_uci": "b7b8q",
+   "best_san": "b8=Q",
+   "pv_san": "38. b8=Q Kd7 39. Qf8 e5 40. Ke1 Ke6 41. Kd2 g5",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 75,
+   "fen": "1Q6/6p1/2k1ppp1/8/8/3p1PP1/5P2/5K2 b - - 0 38",
+   "san": "Kd5",
+   "uci": "c6d5",
+   "mover": "black",
+   "eval_white_before": 699,
+   "eval_white_after": 694,
+   "wp_before": 7.1,
+   "wp_after": 7.2,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "c6d7",
+   "best_san": "Kd7",
+   "pv_san": "38... Kd7 39. Qf8 g5 40. Ke1 g4 41. fxg4 e5 42. Qxg7+",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 76,
+   "fen": "1Q6/6p1/4ppp1/3k4/8/3p1PP1/5P2/5K2 w - - 1 39",
+   "san": "Qb5+",
+   "uci": "b8b5",
+   "mover": "white",
+   "eval_white_before": 694,
+   "eval_white_after": 694,
+   "wp_before": 92.8,
+   "wp_after": 92.8,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "b8c7",
+   "best_san": "Qc7",
+   "pv_san": "39. Qc7 e5 40. Qd7+ Kc5 41. Qxd3 Kc6 42. Ke1 f5",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 77,
+   "fen": "8/6p1/4ppp1/1Q1k4/8/3p1PP1/5P2/5K2 b - - 2 39",
+   "san": "Kd4",
+   "uci": "d5d4",
+   "mover": "black",
+   "eval_white_before": 694,
+   "eval_white_after": 718,
+   "wp_before": 7.2,
+   "wp_after": 6.6,
+   "drop": 0.6,
+   "accuracy": 97.5,
+   "cls": null,
+   "best_uci": "d5d6",
+   "best_san": "Kd6",
+   "pv_san": "39... Kd6 40. Qe8 g5 41. Qd8+ Kc6 42. Ke1 g4 43. fxg4",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 78,
+   "fen": "8/6p1/4ppp1/1Q6/3k4/3p1PP1/5P2/5K2 w - - 3 40",
+   "san": "Qd7+",
+   "uci": "b5d7",
+   "mover": "white",
+   "eval_white_before": 718,
+   "eval_white_after": 735,
+   "wp_before": 93.4,
+   "wp_after": 93.7,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "f1e1",
+   "best_san": "Ke1",
+   "pv_san": "40. Ke1 e5 41. Kd2 f5 42. Qxd3+ Kc5 43. Qd7 Kb6",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 79,
+   "fen": "8/3Q2p1/4ppp1/8/3k4/3p1PP1/5P2/5K2 b - - 4 40",
+   "san": "Kc3",
+   "uci": "d4c3",
+   "mover": "black",
+   "eval_white_before": 735,
+   "eval_white_after": 756,
+   "wp_before": 6.3,
+   "wp_after": 5.8,
+   "drop": 0.4,
+   "accuracy": 98.0,
+   "cls": null,
+   "best_uci": "d4c3",
+   "best_san": "Kc3",
+   "pv_san": "40... Kc3 41. Ke1 e5 42. Qc6+ Kd4 43. Kd2 g5 44. Qd6+",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 80,
+   "fen": "8/3Q2p1/4ppp1/8/8/2kp1PP1/5P2/5K2 w - - 5 41",
+   "san": "Ke1",
+   "uci": "f1e1",
+   "mover": "white",
+   "eval_white_before": 756,
+   "eval_white_after": 776,
+   "wp_before": 94.2,
+   "wp_after": 94.6,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "f1e1",
+   "best_san": "Ke1",
+   "pv_san": "41. Ke1 d2+ 42. Qxd2+ Kc4 43. Qd7 e5 44. Qc6+ Kd4",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 81,
+   "fen": "8/3Q2p1/4ppp1/8/8/2kp1PP1/5P2/4K3 b - - 6 41",
+   "san": "Kc2",
+   "uci": "c3c2",
+   "mover": "black",
+   "eval_white_before": 776,
+   "eval_white_after": 9994,
+   "wp_before": 5.4,
+   "wp_after": 2.5,
+   "drop": 3.0,
+   "accuracy": 87.5,
+   "cls": null,
+   "best_uci": "c3c4",
+   "best_san": "Kc4",
+   "pv_san": "41... Kc4 42. Qc6+ Kd4 43. Qd6+ Kc4 44. Qxe6+ Kc5 45. Kd1",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 82,
+   "fen": "8/3Q2p1/4ppp1/8/8/3p1PP1/2k2P2/4K3 w - - 7 42",
+   "san": "Qc6+",
+   "uci": "d7c6",
+   "mover": "white",
+   "eval_white_before": 9994,
+   "eval_white_after": 9995,
+   "wp_before": 97.5,
+   "wp_after": 97.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "d7c7",
+   "best_san": "Qc7+",
+   "pv_san": "42. Qc7+ Kb2 43. Kd2 Kb3 44. Qc5 e5 45. Qb5+ Ka2",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 83,
+   "fen": "8/6p1/2Q1ppp1/8/8/3p1PP1/2k2P2/4K3 b - - 8 42",
+   "san": "Kb2",
+   "uci": "c2b2",
+   "mover": "black",
+   "eval_white_before": 9995,
+   "eval_white_after": 9996,
+   "wp_before": 2.5,
+   "wp_after": 2.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "c2b3",
+   "best_san": "Kb3",
+   "pv_san": "42... Kb3 43. Kd2 Kb4 44. Kxd3 g5 45. Qb6+ Ka3 46. Kc3",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 84,
+   "fen": "8/6p1/2Q1ppp1/8/8/3p1PP1/1k3P2/4K3 w - - 9 43",
+   "san": "Kd2",
+   "uci": "e1d2",
+   "mover": "white",
+   "eval_white_before": 9996,
+   "eval_white_after": 9997,
+   "wp_before": 97.5,
+   "wp_after": 97.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "e1d2",
+   "best_san": "Kd2",
+   "pv_san": "43. Kd2 f5 44. Qb5+ Ka2 45. Kc3 d2 46. Qb2#",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 85,
+   "fen": "8/6p1/2Q1ppp1/8/8/3p1PP1/1k1K1P2/8 b - - 10 43",
+   "san": "e5",
+   "uci": "e6e5",
+   "mover": "black",
+   "eval_white_before": 9997,
+   "eval_white_after": 9997,
+   "wp_before": 2.5,
+   "wp_after": 2.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "b2a1",
+   "best_san": "Ka1",
+   "pv_san": "43... Ka1 44. Qb5 f5 45. Kc3 d2 46. Qb2#",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 86,
+   "fen": "8/6p1/2Q2pp1/4p3/8/3p1PP1/1k1K1P2/8 w - - 0 44",
+   "san": "Qc3+",
+   "uci": "c6c3",
+   "mover": "white",
+   "eval_white_before": 9997,
+   "eval_white_after": 9997,
+   "wp_before": 97.5,
+   "wp_after": 97.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "c6b5",
+   "best_san": "Qb5+",
+   "pv_san": "44. Qb5+ Ka2 45. Kc3 d2 46. Qb2#",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 87,
+   "fen": "8/6p1/5pp1/4p3/8/2Qp1PP1/1k1K1P2/8 b - - 1 44",
+   "san": "Kb1",
+   "uci": "b2b1",
+   "mover": "black",
+   "eval_white_before": 9997,
+   "eval_white_after": 9997,
+   "wp_before": 2.5,
+   "wp_after": 2.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "b2a2",
+   "best_san": "Ka2",
+   "pv_san": "44... Ka2 45. Qb4 e4 46. Kc3 exf3 47. Qb2#",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 88,
+   "fen": "8/6p1/5pp1/4p3/8/2Qp1PP1/3K1P2/1k6 w - - 2 45",
+   "san": "Qxd3+",
+   "uci": "c3d3",
+   "mover": "white",
+   "eval_white_before": 9997,
+   "eval_white_after": 9997,
+   "wp_before": 97.5,
+   "wp_after": 97.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "c3b3",
+   "best_san": "Qb3+",
+   "pv_san": "45. Qb3+ Ka1 46. Kc3 g5 47. Qb2#",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 89,
+   "fen": "8/6p1/5pp1/4p3/8/3Q1PP1/3K1P2/1k6 b - - 0 45",
+   "san": "Ka1",
+   "uci": "b1a1",
+   "mover": "black",
+   "eval_white_before": 9997,
+   "eval_white_after": 9998,
+   "wp_before": 2.5,
+   "wp_after": 2.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "b1b2",
+   "best_san": "Kb2",
+   "pv_san": "45... Kb2 46. Qb5+ Ka1 47. Kc2 e4 48. Qb2#",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 90,
+   "fen": "8/6p1/5pp1/4p3/8/3Q1PP1/3K1P2/k7 w - - 1 46",
+   "san": "Kc2",
+   "uci": "d2c2",
+   "mover": "white",
+   "eval_white_before": 9998,
+   "eval_white_after": 9999,
+   "wp_before": 97.5,
+   "wp_after": 97.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "d2c2",
+   "best_san": "Kc2",
+   "pv_san": "46. Kc2 e4 47. Qa6#",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 91,
+   "fen": "8/6p1/5pp1/4p3/8/3Q1PP1/2K2P2/k7 b - - 2 46",
+   "san": "Ka2",
+   "uci": "a1a2",
+   "mover": "black",
+   "eval_white_before": 9999,
+   "eval_white_after": 9999,
+   "wp_before": 2.5,
+   "wp_after": 2.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "a1a2",
+   "best_san": "Ka2",
+   "pv_san": "46... Ka2 47. Qa6#",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 92,
+   "fen": "8/6p1/5pp1/4p3/8/3Q1PP1/k1K2P2/8 w - - 3 47",
+   "san": "Qb3+",
+   "uci": "d3b3",
+   "mover": "white",
+   "eval_white_before": 9999,
+   "eval_white_after": 9999,
+   "wp_before": 97.5,
+   "wp_after": 97.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "d3a6",
+   "best_san": "Qa6#",
+   "pv_san": "47. Qa6#",
+   "reasons": [
+    "missed_mate_in_one"
+   ],
+   "alternatives": [
+    {
+     "uci": "d3a6",
+     "san": "Qa6#",
+     "eval_mover": 9999,
+     "wp_mover": 97.5,
+     "line": "47. Qa6#"
+    },
+    {
+     "uci": "d3b5",
+     "san": "Qb5",
+     "eval_mover": 9998,
+     "wp_mover": 97.5,
+     "line": "47. Qb5 Ka1 48. Qa6#"
+    },
+    {
+     "uci": "d3e3",
+     "san": "Qe3",
+     "eval_mover": 9998,
+     "wp_mover": 97.5,
+     "line": "47. Qe3 Ka1 48. Qa7#"
+    }
+   ]
+  },
+  {
+   "ply": 93,
+   "fen": "8/6p1/5pp1/4p3/8/1Q3PP1/k1K2P2/8 b - - 4 47",
+   "san": "Ka1",
+   "uci": "a2a1",
+   "mover": "black",
+   "eval_white_before": 9999,
+   "eval_white_after": 9999,
+   "wp_before": 2.5,
+   "wp_after": 2.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "a2a1",
+   "best_san": "Ka1",
+   "pv_san": "47... Ka1 48. Qb1#",
+   "reasons": [],
+   "alternatives": null
+  },
+  {
+   "ply": 94,
+   "fen": "8/6p1/5pp1/4p3/8/1Q3PP1/2K2P2/k7 w - - 5 48",
+   "san": "Qb2#",
+   "uci": "b3b2",
+   "mover": "white",
+   "eval_white_before": 9999,
+   "eval_white_after": 10000,
+   "wp_before": 97.5,
+   "wp_after": 97.5,
+   "drop": 0.0,
+   "accuracy": 100.0,
+   "cls": null,
+   "best_uci": "b3b1",
+   "best_san": "Qb1#",
+   "pv_san": "48. Qb1#",
+   "reasons": [],
+   "alternatives": null
+  }
+ ],
+ "eval_graph": [
+  53.5,
+  52.3,
+  52.3,
+  51.9,
+  51.5,
+  52.2,
+  55.6,
+  51.6,
+  51.3,
+  52.1,
+  51.6,
+  49.6,
+  50.4,
+  48.8,
+  48.9,
+  38.6,
+  48.5,
+  33.8,
+  36.8,
+  34.7,
+  34.7,
+  33.8,
+  34.3,
+  31.4,
+  42.3,
+  42.9,
+  41.8,
+  36.7,
+  43.0,
+  40.3,
+  39.9,
+  38.0,
+  37.8,
+  36.3,
+  42.9,
+  43.9,
+  47.8,
+  48.6,
+  49.3,
+  48.3,
+  48.3,
+  48.3,
+  54.2,
+  50.0,
+  50.0,
+  50.0,
+  49.9,
+  50.0,
+  51.2,
+  50.0,
+  50.3,
+  50.6,
+  55.3,
+  52.3,
+  53.2,
+  49.7,
+  80.2,
+  81.7,
+  78.8,
+  81.1,
+  79.1,
+  83.4,
+  85.9,
+  84.6,
+  90.3,
+  90.1,
+  90.4,
+  89.9,
+  89.5,
+  89.1,
+  90.2,
+  92.3,
+  92.7,
+  92.2,
+  93.2,
+  92.9,
+  92.8,
+  92.8,
+  93.4,
+  93.7,
+  94.2,
+  94.6,
+  97.5,
+  97.5,
+  97.5,
+  97.5,
+  97.5,
+  97.5,
+  97.5,
+  97.5,
+  97.5,
+  97.5,
+  97.5,
+  97.5,
+  97.5,
+  97.5
+ ],
+ "summary": {
+  "white": {
+   "accuracy_mean": 94.5,
+   "accuracy_harmonic": 93.0,
+   "inaccuracies": 1,
+   "mistakes": 2,
+   "blunders": 0
+  },
+  "black": {
+   "accuracy_mean": 92.1,
+   "accuracy_harmonic": 87.0,
+   "inaccuracies": 5,
+   "mistakes": 1,
+   "blunders": 1
+  }
+ },
+ "critical": [
+  14,
+  15,
+  16,
+  23,
+  26,
+  27,
+  33,
+  36,
+  41,
+  55,
+  56,
+  63,
+  92
+ ],
+ "timing": {
+  "pass1_s": 23.42,
+  "pass2_s": 14.81,
+  "total_s": 38.24,
+  "positions": 96,
+  "searched": 133,
+  "cached": 0,
+  "knowledge_s": 4.8,
+  "engine_s": 38.2,
+  "explain_s": 168.8,
+  "wall_s": 212.1
+ },
+ "opening": {
+  "eco": "D02",
+  "name": "Queen's Pawn Game: London System",
+  "ply": 5
+ },
+ "notes": [
+  {
+   "facts": {
+    "ply": 0,
+    "san": "d4",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "e4",
+    "book": true,
+    "master_book": [
+     [
+      "e4",
+      10439
+     ],
+     [
+      "d4",
+      10366
+     ],
+     [
+      "Nf3",
+      2146
+     ]
+    ],
+    "in_master_book": true,
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "1. d4 Nf6",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "d5",
+      "Nf6",
+      "e6",
+      "d6",
+      "c5"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Theory (master games)."
+  },
+  {
+   "facts": {
+    "ply": 1,
+    "san": "d5",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Nf6",
+    "book": true,
+    "master_book": [
+     [
+      "Nf6",
+      12797
+     ],
+     [
+      "d5",
+      6968
+     ],
+     [
+      "e6",
+      602
+     ]
+    ],
+    "in_master_book": true,
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "1... d5 2. c4",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "c4",
+      "Nf3",
+      "e3",
+      "Bf4",
+      "c3"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Theory (master games)."
+  },
+  {
+   "facts": {
+    "ply": 2,
+    "san": "Bf4",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "c4",
+    "book": true,
+    "master_book": [
+     [
+      "c4",
+      8285
+     ],
+     [
+      "Nf3",
+      740
+     ],
+     [
+      "Bf4",
+      54
+     ]
+    ],
+    "in_master_book": true,
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "2. Bf4 e6 3. e3",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "c5",
+      "e6",
+      "Nf6",
+      "Bf5",
+      "a6"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Theory (master games)."
+  },
+  {
+   "facts": {
+    "ply": 3,
+    "san": "Nf6",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "e6",
+    "master_book": [
+     [
+      "Nf6",
+      21
+     ],
+     [
+      "c5",
+      14
+     ]
+    ],
+    "in_master_book": true,
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "2... Nf6 3. e3 c5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "e3",
+      "Nf3",
+      "c3",
+      "Nd2",
+      "a3"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Theory (master games)."
+  },
+  {
+   "facts": {
+    "ply": 4,
+    "san": "Nf3",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "e3",
+    "book": true,
+    "master_book": [
+     [
+      "e3",
+      21
+     ]
+    ],
+    "in_master_book": false,
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "3. Nf3 c5 4. e3 Nc6 5. Nbd2 e6 6. c3",
+    "contrast": [],
+    "prepares": {
+     "prepares": "3... Bg4 4. Nbd2 e6 5. e3",
+     "move": "e3",
+     "cost_without": 631,
+     "refutation_without": "5... Bxd1 6. Kxd1 Bd6 7. Bg5 Nc6"
+    },
+    "task": {
+     "good_replies": [
+      "c5",
+      "e6",
+      "g6",
+      "Bf5",
+      "a6"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Leaves master theory; masters played e3 here. Nf3 makes e3 possible later (in the game: 3... Bg4 4. Nbd2 e6 5. e3): without Nf3, e3 would fail to 5... Bxd1 6. Kxd1 Bd6 7. Bg5 Nc6."
+  },
+  {
+   "facts": {
+    "ply": 5,
+    "san": "Bg4",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "c5",
+    "master_book": [
+     [
+      "c5",
+      16
+     ]
+    ],
+    "in_master_book": false,
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "3... Bg4 4. Ne5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Ne5",
+      "Nc3",
+      "c4",
+      "e3",
+      "Nbd2"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Leaves master theory; masters played c5 here."
+  },
+  {
+   "facts": {
+    "ply": 6,
+    "san": "Nbd2",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Ne5",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "4. Nbd2 Bxf3 5. Nxf3 e6 6. e3 Bd6 7. c3",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "e6",
+      "Bxf3",
+      "Nbd7",
+      "Nc6",
+      "Bh5"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 7,
+    "san": "e6",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Bxf3",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "4... e6 5. Ne5 Bh5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Ne5",
+      "c3",
+      "e3",
+      "Rc1",
+      "Bg3"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 8,
+    "san": "e3",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Ne5",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "5. e3 Bd6 6. Bxd6 cxd6 7. h3",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Bd6",
+      "Nbd7",
+      "c5",
+      "a6",
+      "Nc6"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 9,
+    "san": "Bd6",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Bd6",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "5... Bd6 6. Bxd6 Qxd6 7. c4",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "h3",
+      "Bxd6",
+      "c3",
+      "Bg5",
+      "Bg3"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 10,
+    "san": "Bg3",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Bxd6",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "6. Bg3 Bxg3 7. hxg3 Nbd7",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Bxg3",
+      "Nbd7",
+      "O-O",
+      "c5",
+      "Ne4"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 11,
+    "san": "O-O",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Bxg3",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "6... O-O 7. Be2 Bxg3 8. hxg3 c5 9. dxc5 Qa5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "c4",
+      "Be2",
+      "c3",
+      "a3",
+      "Bd3"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 12,
+    "san": "Bd3",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Be2",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "7. Bd3 c5 8. dxc5 Bxc5 9. h3 Bh5 10. O-O",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "c5",
+      "h6",
+      "Bxg3",
+      "Re8",
+      "Nbd7"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 13,
+    "san": "c5",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "c5",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "7... c5 8. dxc5 Bxc5 9. O-O",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "dxc5",
+      "Bxd6",
+      "c3",
+      "a4",
+      "Be2"
+     ],
+     "trivial": false,
+     "only_one": false
+    },
+    "lever": {
+     "concept": "pawn-break",
+     "ply": 0,
+     "squares": [
+      "c5",
+      "d4"
+     ],
+     "detail": "c5 attacks the pawn on d4"
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 14,
+    "san": "c4",
+    "mover": "white",
+    "cls": "mistake",
+    "reasons": [
+     "mistake"
+    ],
+    "best_san": "dxc5",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "8. dxc5 Bxc5 9. O-O Nc6 10. c4 Bh5 11. cxd5 Qxd5 12. Bc4",
+    "mistake": {
+     "refutation": "8... cxd4 9. exd4 Nc6 10. c5 Bxg3 11. hxg3 Nxd4 12. Qb1",
+     "material_lost": 1,
+     "mate_against": false,
+     "square": {
+      "square": "d4",
+      "unit": "pawn",
+      "attackers": [
+       "pawn on c5"
+      ],
+      "defenders": [
+       "pawn on e3",
+       "knight on f3"
+      ],
+      "paper": [
+       [
+        "knight on f3",
+        "pinned to the queen by the bishop on g4"
+       ]
+      ],
+      "falls": false
+     },
+     "better": "dxc5",
+     "better_line": "8. dxc5 Bxc5 9. O-O Nc6 10. c4 Bh5 11. cxd5 Qxd5 12. Bc4",
+     "better_gain": 0,
+     "motifs_against": []
+    },
+    "lever": {
+     "concept": "pawn-break",
+     "ply": 0,
+     "squares": [
+      "c4",
+      "d5"
+     ],
+     "detail": "c4 attacks the pawn on d5"
+    }
+   },
+   "text": "c4 is a mistake: it loses 1 point of material after 8... cxd4 9. exd4 Nc6 10. c5 Bxg3 11. hxg3 Nxd4 12. Qb1. The pawn on d4 is attacked by 1 unit(s) and defended by 2, but the knight on f3 is pinned to the queen by the bishop on g4, so it only defends on paper. Better was dxc5 (8. dxc5 Bxc5 9. O-O Nc6 10. c4 Bh5 11. cxd5 Qxd5 12. Bc4)."
+  },
+  {
+   "facts": {
+    "ply": 15,
+    "san": "Nc6",
+    "mover": "black",
+    "cls": "inaccuracy",
+    "reasons": [
+     "inaccuracy"
+    ],
+    "best_san": "cxd4",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "8... cxd4 9. exd4 Nc6",
+    "mistake": {
+     "refutation": "9. dxc5 Bxf3 10. gxf3 Be5 11. Qe2 Bxb2 12. Rb1",
+     "material_lost": 0,
+     "mate_against": false,
+     "square": {
+      "square": "c5",
+      "unit": "pawn",
+      "attackers": [
+       "pawn on d4"
+      ],
+      "defenders": [
+       "bishop on d6"
+      ],
+      "paper": [],
+      "falls": false
+     },
+     "better": "cxd4",
+     "better_line": "8... cxd4 9. exd4 Nc6",
+     "better_gain": 0,
+     "motifs_against": []
+    }
+   },
+   "text": "Nc6 is a inaccuracy: the position gets worse after 9. dxc5 Bxf3 10. gxf3 Be5 11. Qe2 Bxb2 12. Rb1. Better was cxd4 (8... cxd4 9. exd4 Nc6)."
+  },
+  {
+   "facts": {
+    "ply": 16,
+    "san": "O-O",
+    "mover": "white",
+    "cls": "mistake",
+    "reasons": [
+     "mistake"
+    ],
+    "best_san": "dxc5",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "9. dxc5 Bxf3 10. gxf3 Bxc5 11. a3 d4 12. Nb3",
+    "mistake": {
+     "refutation": "9... cxd4 10. cxd5 Nb4",
+     "material_lost": 0,
+     "mate_against": false,
+     "square": {
+      "square": "d4",
+      "unit": "pawn",
+      "attackers": [
+       "pawn on c5",
+       "knight on c6"
+      ],
+      "defenders": [
+       "pawn on e3",
+       "knight on f3"
+      ],
+      "paper": [
+       [
+        "knight on f3",
+        "pinned to the queen by the bishop on g4"
+       ]
+      ],
+      "falls": true
+     },
+     "better": "dxc5",
+     "better_line": "9. dxc5 Bxf3 10. gxf3 Bxc5 11. a3 d4 12. Nb3",
+     "better_gain": 0,
+     "motifs_against": []
+    }
+   },
+   "text": "O-O is a mistake: the position gets worse after 9... cxd4 10. cxd5 Nb4. The pawn on d4 is attacked by 2 unit(s) and defended by 2, but the knight on f3 is pinned to the queen by the bishop on g4, so it only defends on paper. Better was dxc5 (9. dxc5 Bxf3 10. gxf3 Bxc5 11. a3 d4 12. Nb3)."
+  },
+  {
+   "facts": {
+    "ply": 17,
+    "san": "Bxg3",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "cxd4",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "9... Bxg3 10. hxg3 cxd4 11. exd4 Nxd4 12. Qa4 dxc4 13. Qxc4 Bxf3 14. Nxf3 Nxf3+ 15. gxf3 Rc8",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "hxg3"
+     ],
+     "trivial": true,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 18,
+    "san": "hxg3",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "hxg3",
+    "forced": "a recapture that restores the material"
+   },
+   "text": "hxg3: a recapture that restores the material."
+  },
+  {
+   "facts": {
+    "ply": 19,
+    "san": "cxd4",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "cxd4",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "10... cxd4 11. Qe2 dxe3 12. Qxe3 Nb4 13. Bb1 dxc4 14. Nxc4 Nbd5",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "exd4",
+      "Qe2",
+      "cxd5",
+      "Qe1",
+      "Re1"
+     ],
+     "trivial": true,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 20,
+    "san": "exd4",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Qe2",
+    "forced": "a recapture that restores the material"
+   },
+   "text": "exd4: a recapture that restores the material."
+  },
+  {
+   "facts": {
+    "ply": 21,
+    "san": "Nxd4",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Nxd4",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "11... Nxd4 12. Qa4 dxc4 13. Qxc4 Bxf3 14. Nxf3 Nxf3+ 15. gxf3 Rc8",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "Qa4",
+      "Rc1",
+      "Be2",
+      "Re1",
+      "b4"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 22,
+    "san": "c5",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Qa4",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "12. c5 Qc7 13. Qc1 Bxf3 14. Nxf3 Nc6 15. Bb5",
+    "contrast": [
+     {
+      "alt": "Bxh7+",
+      "alt_line": "12. Bxh7+ Nxh7 13. Re1 Ng5 14. Nxd4 Bxd1 15. Raxd1 Qf6",
+      "best": "c5",
+      "best_line": "12. c5 Qc7 13. Qc1 Bxf3 14. Nxf3 Nc6 15. Bb5",
+      "worse_cp": 307,
+      "outcome": "Bxh7+ loses 5 points of material"
+     },
+     {
+      "alt": "Nxd4",
+      "alt_line": "12. Nxd4 Bxd1 13. Rfxd1 g6 14. cxd5 Qxd5 15. N2f3",
+      "best": "c5",
+      "best_line": "12. c5 Qc7 13. Qc1 Bxf3 14. Nxf3 Nc6 15. Bb5",
+      "worse_cp": 194,
+      "outcome": "Nxd4 loses 3 points of material"
+     }
+    ],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Qa5",
+      "Nc6",
+      "Qc7",
+      "a6",
+      "Bxf3"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Why not Bxh7+? Bxh7+ loses 5 points of material after 12. Bxh7+ Nxh7 13. Re1 Ng5 14. Nxd4 Bxd1 15. Raxd1 Qf6. Why not Nxd4? Nxd4 loses 3 points of material after 12. Nxd4 Bxd1 13. Rfxd1 g6 14. cxd5 Qxd5 15. N2f3."
+  },
+  {
+   "facts": {
+    "ply": 23,
+    "san": "Nxf3+",
+    "mover": "black",
+    "cls": "mistake",
+    "reasons": [
+     "mistake"
+    ],
+    "best_san": "Qc7",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "12... Qc7 13. Qc1 Bxf3 14. Nxf3 Nc6 15. Bb5 a5",
+    "mistake": {
+     "refutation": "13. gxf3 Bh5",
+     "material_lost": 0,
+     "mate_against": false,
+     "better": "Qc7",
+     "better_line": "12... Qc7 13. Qc1 Bxf3 14. Nxf3 Nc6 15. Bb5 a5",
+     "better_gain": 0,
+     "motifs_against": []
+    }
+   },
+   "text": "Nxf3+ is a mistake: the position gets worse after 13. gxf3 Bh5. Better was Qc7 (12... Qc7 13. Qc1 Bxf3 14. Nxf3 Nc6 15. Bb5 a5)."
+  },
+  {
+   "facts": {
+    "ply": 24,
+    "san": "gxf3",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "gxf3",
+    "forced": "a recapture that restores the material"
+   },
+   "text": "gxf3: a recapture that restores the material."
+  },
+  {
+   "facts": {
+    "ply": 25,
+    "san": "Bh5",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Bh5",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "13... Bh5 14. Qc2 e5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Kg2",
+      "b4",
+      "Qc2",
+      "Rc1",
+      "Re1"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 26,
+    "san": "Qa4",
+    "mover": "white",
+    "cls": "inaccuracy",
+    "reasons": [
+     "inaccuracy"
+    ],
+    "best_san": "Qc2",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "14. Qc2 e5 15. Kg2",
+    "mistake": {
+     "refutation": "14... Nd7",
+     "material_lost": 0,
+     "mate_against": false,
+     "better": "Qc2",
+     "better_line": "14. Qc2 e5 15. Kg2",
+     "better_gain": 0,
+     "motifs_against": []
+    }
+   },
+   "text": "Qa4 is a inaccuracy: the position gets worse after 14... Nd7. Better was Qc2 (14. Qc2 e5 15. Kg2)."
+  },
+  {
+   "facts": {
+    "ply": 27,
+    "san": "Qc7",
+    "mover": "black",
+    "cls": "inaccuracy",
+    "reasons": [
+     "inaccuracy"
+    ],
+    "best_san": "Nd7",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "14... Nd7 15. Kg2 Nxc5 16. Bxh7+ Kxh7 17. Qc2+ Kg8 18. Rh1",
+    "mistake": {
+     "refutation": "15. Rac1",
+     "material_lost": 0,
+     "mate_against": false,
+     "better": "Nd7",
+     "better_line": "14... Nd7 15. Kg2 Nxc5 16. Bxh7+ Kxh7 17. Qc2+ Kg8 18. Rh1",
+     "better_gain": 0,
+     "motifs_against": []
+    }
+   },
+   "text": "Qc7 is a inaccuracy: the position gets worse after 15. Rac1. Better was Nd7 (14... Nd7 15. Kg2 Nxc5 16. Bxh7+ Kxh7 17. Qc2+ Kg8 18. Rh1)."
+  },
+  {
+   "facts": {
+    "ply": 28,
+    "san": "b4",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Rac1",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "15. b4 a5 16. Kg2 axb4 17. Qxb4 Nd7 18. Rfc1",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "a5",
+      "Nd7",
+      "Rfe8",
+      "a6",
+      "e5"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 29,
+    "san": "a5",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "a5",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "15... a5 16. Rfc1 axb4 17. Qxb4 Nd7",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Rfc1",
+      "Kg2",
+      "Bb5",
+      "f4",
+      "a3"
+     ],
+     "trivial": false,
+     "only_one": false
+    },
+    "lever": {
+     "concept": "pawn-break",
+     "ply": 0,
+     "squares": [
+      "a5",
+      "b4"
+     ],
+     "detail": "a5 attacks the pawn on b4"
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 30,
+    "san": "Rfb1",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Rfc1",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "16. Rfb1 axb4 17. Qxb4 Nd7",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "axb4",
+      "h6",
+      "Rfc8",
+      "Nd7"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 31,
+    "san": "axb4",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "axb4",
+    "threat": null,
+    "motifs": [
+     {
+      "concept": "discovered-attack",
+      "ply": 0,
+      "squares": [
+       "a5",
+       "a8",
+       "a4"
+      ],
+      "detail": "discovered attack: moving off a5 unmasks the rook on a8 against the queen on a4"
+     }
+    ],
+    "concepts": {
+     "discovered-attack": {
+      "name": "Discovered attack / discovered check",
+      "definition": "A unit moves off a line and thereby unmasks an attack by a line piece behind it.",
+      "decision": "Be alert when an enemy slider and your king or queen are on one line with only an enemy unit between them."
+     }
+    },
+    "line": "16... axb4 17. Qxb4 Nd7",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "Qxb4"
+     ],
+     "trivial": true,
+     "only_one": false
+    }
+   },
+   "text": "Discovered attack: discovered attack: moving off a5 unmasks the rook on a8 against the queen on a4."
+  },
+  {
+   "facts": {
+    "ply": 32,
+    "san": "Qxb4",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Qxb4",
+    "forced": "a recapture that restores the material"
+   },
+   "text": "Qxb4: a recapture that restores the material."
+  },
+  {
+   "facts": {
+    "ply": 33,
+    "san": "Rfc8",
+    "mover": "black",
+    "cls": "inaccuracy",
+    "reasons": [
+     "inaccuracy"
+    ],
+    "best_san": "Nd7",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "17... Nd7 18. Qh4",
+    "mistake": {
+     "refutation": "18. Qxb7 Qxc5 19. a4",
+     "material_lost": 0,
+     "mate_against": false,
+     "square": {
+      "square": "b7",
+      "unit": "pawn",
+      "attackers": [
+       "queen on b4"
+      ],
+      "defenders": [
+       "queen on c7"
+      ],
+      "paper": [],
+      "falls": false
+     },
+     "better": "Nd7",
+     "better_line": "17... Nd7 18. Qh4",
+     "better_gain": 0,
+     "motifs_against": []
+    }
+   },
+   "text": "Rfc8 is a inaccuracy: the position gets worse after 18. Qxb7 Qxc5 19. a4. Better was Nd7 (17... Nd7 18. Qh4)."
+  },
+  {
+   "facts": {
+    "ply": 34,
+    "san": "Qxb7",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Qxb7",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "18. Qxb7 Qxc5 19. a4",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "Qxc5",
+      "Qe5",
+      "g5",
+      "Nd7",
+      "Qa5"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 35,
+    "san": "Qxb7",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Qxc5",
+    "threat": null,
+    "motifs": [
+     {
+      "concept": "discovered-attack",
+      "ply": 0,
+      "squares": [
+       "c7",
+       "c8",
+       "c5"
+      ],
+      "detail": "discovered attack: moving off c7 unmasks the rook on c8 against the pawn on c5"
+     }
+    ],
+    "concepts": {
+     "discovered-attack": {
+      "name": "Discovered attack / discovered check",
+      "definition": "A unit moves off a line and thereby unmasks an attack by a line piece behind it.",
+      "decision": "Be alert when an enemy slider and your king or queen are on one line with only an enemy unit between them."
+     }
+    },
+    "line": "18... Qxb7 19. Rxb7 Rxc5 20. a4 Ne8 21. Bf1 g5",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "Rxb7"
+     ],
+     "trivial": true,
+     "only_one": false
+    }
+   },
+   "text": "Discovered attack: discovered attack: moving off c7 unmasks the rook on c8 against the pawn on c5."
+  },
+  {
+   "facts": {
+    "ply": 36,
+    "san": "Rxb7",
+    "mover": "white",
+    "cls": null,
+    "reasons": [
+     "only_move"
+    ],
+    "best_san": "Rxb7",
+    "threat": null,
+    "motifs": [
+     {
+      "concept": "hanging-piece",
+      "ply": 0,
+      "squares": [
+       "b7"
+      ],
+      "detail": "the queen on b7 was undefended"
+     }
+    ],
+    "concepts": {
+     "hanging-piece": {
+      "name": "Hanging (loose) piece",
+      "definition": "A unit that is attacked and not (sufficiently) defended, so it can be taken for free.",
+      "decision": "Check every capture the opponent leaves you; check that you do not leave any."
+     }
+    },
+    "line": "19. Rxb7 Rxc5 20. a4",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "Rxc5",
+      "Kf8",
+      "g5",
+      "Ne8",
+      "Bg6"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Hanging piece: the queen on b7 was undefended. It was the only good move."
+  },
+  {
+   "facts": {
+    "ply": 37,
+    "san": "Rxc5",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Rxc5",
+    "threat": null,
+    "motifs": [
+     {
+      "concept": "hanging-piece",
+      "ply": 0,
+      "squares": [
+       "c5"
+      ],
+      "detail": "the pawn on c5 was undefended"
+     }
+    ],
+    "concepts": {
+     "hanging-piece": {
+      "name": "Hanging (loose) piece",
+      "definition": "A unit that is attacked and not (sufficiently) defended, so it can be taken for free.",
+      "decision": "Check every capture the opponent leaves you; check that you do not leave any."
+     }
+    },
+    "line": "19... Rxc5 20. a4",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "a4",
+      "g4"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Hanging piece: the pawn on c5 was undefended."
+  },
+  {
+   "facts": {
+    "ply": 38,
+    "san": "a4",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "a4",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "20. a4 Ne8",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Ne8",
+      "g5",
+      "Kf8",
+      "Bg6"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 39,
+    "san": "Ne8",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Ne8",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "20... Ne8 21. Rb6",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Rb6",
+      "f4",
+      "Bf1",
+      "Kg2",
+      "Nb3"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 40,
+    "san": "Rb6",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Rb6",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "21. Rb6 g5 22. Nb3 Rc3 23. Bf1 Bxf3 24. a5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "g5",
+      "Kf8",
+      "Nf6",
+      "Rc7",
+      "h6"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 41,
+    "san": "Bg6",
+    "mover": "black",
+    "cls": "inaccuracy",
+    "reasons": [
+     "inaccuracy"
+    ],
+    "best_san": "g5",
+    "threat": {
+     "move": "Bxd3",
+     "line": "22... Bxd3 23. Nb3 Rcc8 24. a5 Ba6",
+     "wins_material": 3,
+     "mate": false
+    },
+    "motifs": [],
+    "concepts": {},
+    "line": "21... g5 22. g4 Bg6",
+    "mistake": {
+     "refutation": "22. Nb3 Rc3",
+     "material_lost": 0,
+     "mate_against": false,
+     "better": "g5",
+     "better_line": "21... g5 22. g4 Bg6",
+     "better_gain": 0,
+     "motifs_against": []
+    }
+   },
+   "text": "Bg6 is a inaccuracy: the position gets worse after 22. Nb3 Rc3. Better was g5 (21... g5 22. g4 Bg6)."
+  },
+  {
+   "facts": {
+    "ply": 42,
+    "san": "Bxg6",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Nb3",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "22. Bxg6 hxg6 23. Nb3 Rc7 24. a5 Nf6 25. Nd4",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "hxg6",
+      "fxg6"
+     ],
+     "trivial": true,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 43,
+    "san": "hxg6",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "hxg6",
+    "forced": "a recapture that restores the material"
+   },
+   "text": "hxg6: a recapture that restores the material."
+  },
+  {
+   "facts": {
+    "ply": 44,
+    "san": "Nb3",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Nb3",
+    "threat": {
+     "move": "Nxc5",
+     "line": "24. Nxc5 Rc8 25. Nd3 Kf8 26. a5",
+     "wins_material": 5,
+     "mate": false
+    },
+    "motifs": [],
+    "concepts": {},
+    "line": "23. Nb3 Rc7 24. a5 Nf6 25. Nd4 Nd7 26. Rd6",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Rc7",
+      "Rc3",
+      "Rcc8",
+      "Rc2",
+      "Rc4"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "If the opponent ignored it, 24. Nxc5 Rc8 25. Nd3 Kf8 26. a5 would follow, winning 5 point(s)."
+  },
+  {
+   "facts": {
+    "ply": 45,
+    "san": "Rc7",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Rc7",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "23... Rc7 24. a5 Kf8",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "a5",
+      "Kg2",
+      "f4",
+      "Kh2",
+      "Kf1"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 46,
+    "san": "a5",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "a5",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "24. a5 Nf6 25. Nd4 Nd7 26. Rd6 Nc5 27. Rb6",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Nf6",
+      "g5",
+      "Kf8",
+      "Rca7",
+      "Rd7"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 47,
+    "san": "Rca7",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Nf6",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "24... Rca7 25. f4 Nc7 26. Kg2 d4 27. Rb4 d3",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "f4",
+      "a6",
+      "Kg2",
+      "Kh2",
+      "Kf1"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 48,
+    "san": "a6",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "f4",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "25. a6 g5 26. Nc5 Nf6 27. Kg2 Rc7 28. Rab1 Rxc5 29. Rb8+ Rxb8 30. Rxb8+ Kh7",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "g5",
+      "Nc7",
+      "Kf8",
+      "Nf6",
+      "d4"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 49,
+    "san": "Nc7",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "g5",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "25... Nc7 26. Nc5 g5 27. Kg2 Kf8 28. Kh3 Ke7",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Nc5"
+     ],
+     "trivial": false,
+     "only_one": true
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 50,
+    "san": "Nc5",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Nc5",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "26. Nc5 g5 27. Kg2 Kh7 28. Kf1 f6 29. Ke2",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "g5",
+      "Kf8",
+      "Ne8",
+      "d4",
+      "e5"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 51,
+    "san": "d4",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "g5",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "26... d4 27. Ra4 Nd5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Kg2",
+      "Ra5",
+      "Ra3",
+      "Ra2",
+      "Kh2"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 52,
+    "san": "Kg2",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Ra4",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "27. Kg2 d3 28. Rd6 Nd5 29. Nxd3 g5 30. Nc5",
+    "contrast": [],
+    "prepares": {
+     "prepares": "27... d3 28. Rb7 Rxb7 29. axb7",
+     "move": "axb7",
+     "cost_without": 976,
+     "refutation_without": "29... Rxa1+ 30. Kg2 Rb1 31. Nxd3 Rxb7"
+    },
+    "task": {
+     "good_replies": [
+      "g5",
+      "d3",
+      "Kf8",
+      "e5",
+      "Nd5"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Kg2 makes axb7 possible later (in the game: 27... d3 28. Rb7 Rxb7 29. axb7): without Kg2, axb7 would fail to 29... Rxa1+ 30. Kg2 Rb1 31. Nxd3 Rxb7."
+  },
+  {
+   "facts": {
+    "ply": 53,
+    "san": "d3",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "d3",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "27... d3 28. Kf1 Nd5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Rd6",
+      "Kf1",
+      "Rb2",
+      "Nxd3",
+      "Rab1"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 54,
+    "san": "Rb7",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Kf1",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "28. Rb7 d2 29. Rb2 Nxa6 30. Ne4",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "d2",
+      "Nxa6",
+      "g5",
+      "f6",
+      "e5"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 55,
+    "san": "Rxb7",
+    "mover": "black",
+    "cls": "blunder",
+    "reasons": [
+     "blunder",
+     "swing"
+    ],
+    "best_san": "d2",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "28... d2 29. Rb2 Nxa6 30. Ne4 f5 31. Ng5 Rd8",
+    "mistake": {
+     "refutation": "29. axb7 Rb8 30. Rd1 Na6 31. Nxa6 Rxb7 32. Rxd3 g5",
+     "material_lost": 3,
+     "mate_against": false,
+     "better": "d2",
+     "better_line": "28... d2 29. Rb2 Nxa6 30. Ne4 f5 31. Ng5 Rd8",
+     "better_gain": 0,
+     "motifs_against": []
+    }
+   },
+   "text": "Rxb7 is a blunder: it loses 3 points of material after 29. axb7 Rb8 30. Rd1 Na6 31. Nxa6 Rxb7 32. Rxd3 g5. Better was d2 (28... d2 29. Rb2 Nxa6 30. Ne4 f5 31. Ng5 Rd8)."
+  },
+  {
+   "facts": {
+    "ply": 56,
+    "san": "axb7",
+    "mover": "white",
+    "cls": null,
+    "reasons": [
+     "only_move"
+    ],
+    "best_san": "axb7",
+    "forced": "a recapture that restores the material"
+   },
+   "text": "axb7: a recapture that restores the material."
+  },
+  {
+   "facts": {
+    "ply": 57,
+    "san": "Rb8",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Rb8",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "29... Rb8 30. Rd1 g5 31. Rxd3 Na6 32. Nxa6 Rxb7 33. Nc5",
+    "contrast": [
+     {
+      "alt": "Rxa1",
+      "alt_line": "29... Rxa1 30. b8=Q+ Kh7 31. Ne4 f6 32. Qxc7 Kg8",
+      "best": "Rb8",
+      "best_line": "29... Rb8 30. Rd1 g5 31. Rxd3 Na6 32. Nxa6 Rxb7 33. Nc5",
+      "worse_cp": 202,
+      "outcome": "Rxa1 loses 6 points of material"
+     }
+    ],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Rd1",
+      "Ra3",
+      "Kf1",
+      "Rb1"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Why not Rxa1? Rxa1 loses 6 points of material after 29... Rxa1 30. b8=Q+ Kh7 31. Ne4 f6 32. Qxc7 Kg8."
+  },
+  {
+   "facts": {
+    "ply": 58,
+    "san": "Kf1",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Rd1",
+    "threat": {
+     "move": "Ke1",
+     "line": "31. Ke1 e5 32. Kd2 Rxb7 33. Nxb7",
+     "wins_material": 4,
+     "mate": false
+    },
+    "motifs": [],
+    "concepts": {},
+    "line": "30. Kf1 f6 31. Rd1 e5 32. Rxd3 Na6 33. Nxa6 Rxb7 34. Rc3",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "f6",
+      "Rd8",
+      "d2",
+      "f5",
+      "e5"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "If the opponent ignored it, 31. Ke1 e5 32. Kd2 Rxb7 33. Nxb7 would follow, winning 4 point(s)."
+  },
+  {
+   "facts": {
+    "ply": 59,
+    "san": "f6",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "f6",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "30... f6 31. Rd1 e5 32. Rxd3 Ne6 33. Nxe6 Rxb7 34. Ra3",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Ke1",
+      "Rb1",
+      "Ra3",
+      "Rd1"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 60,
+    "san": "Rb1",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Rd1",
+    "threat": {
+     "move": "Nd7",
+     "line": "32. Nd7 Rd8 33. b8=R Rxb8 34. Rxb8+",
+     "wins_material": 4,
+     "mate": false
+    },
+    "motifs": [],
+    "concepts": {},
+    "line": "31. Rb1 e5 32. Nd7 Rxb7 33. Rxb7 Ne6 34. Rb8+ Kf7",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "d2",
+      "Nd5",
+      "Kf7"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "If the opponent ignored it, 32. Nd7 Rd8 33. b8=R Rxb8 34. Rxb8+ would follow, winning 4 point(s)."
+  },
+  {
+   "facts": {
+    "ply": 61,
+    "san": "Kf7",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "e5",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "31... Kf7 32. Nd7 Rh8 33. b8=Q Rxb8 34. Nxb8 Nd5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Nd7"
+     ],
+     "trivial": false,
+     "only_one": true
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 62,
+    "san": "Nd7",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Nd7",
+    "threat": {
+     "move": "Nxb8",
+     "line": "33. Nxb8 g5 34. Ke1 g4 35. fxg4",
+     "wins_material": 6,
+     "mate": false
+    },
+    "motifs": [],
+    "concepts": {},
+    "line": "32. Nd7 Rh8 33. b8=Q Rxb8 34. Nxb8 Ke7 35. Nc6+ Kd6",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Rd8",
+      "Rh8",
+      "Rg8",
+      "Re8",
+      "Rxb7"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "If the opponent ignored it, 33. Nxb8 g5 34. Ke1 g4 35. fxg4 would follow, winning 6 point(s)."
+  },
+  {
+   "facts": {
+    "ply": 63,
+    "san": "Na6",
+    "mover": "black",
+    "cls": "inaccuracy",
+    "reasons": [
+     "inaccuracy"
+    ],
+    "best_san": "Rh8",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "32... Rh8 33. b8=Q Rxb8 34. Nxb8 Ke7 35. Rd1 Kd6 36. Rxd3+ Nd5",
+    "mistake": {
+     "refutation": "33. Nxb8 Nxb8 34. Rd1 Nd7 35. Rxd3 Nc5",
+     "material_lost": 0,
+     "mate_against": false,
+     "square": {
+      "square": "b8",
+      "unit": "rook",
+      "attackers": [
+       "knight on d7"
+      ],
+      "defenders": [
+       "knight on a6"
+      ],
+      "paper": [],
+      "falls": false
+     },
+     "better": "Rh8",
+     "better_line": "32... Rh8 33. b8=Q Rxb8 34. Nxb8 Ke7 35. Rd1 Kd6 36. Rxd3+ Nd5",
+     "better_gain": 0,
+     "motifs_against": []
+    }
+   },
+   "text": "Na6 is a inaccuracy: the position gets worse after 33. Nxb8 Nxb8 34. Rd1 Nd7 35. Rxd3 Nc5. Better was Rh8 (32... Rh8 33. b8=Q Rxb8 34. Nxb8 Ke7 35. Rd1 Kd6 36. Rxd3+ Nd5)."
+  },
+  {
+   "facts": {
+    "ply": 64,
+    "san": "Nxb8",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Nxb8",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "33. Nxb8 Nxb8 34. Rc1 e5 35. Rc8 Na6 36. Ke1",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "Nxb8"
+     ],
+     "trivial": true,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 65,
+    "san": "Nxb8",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Nxb8",
+    "forced": "a recapture"
+   },
+   "text": "Nxb8: a recapture."
+  },
+  {
+   "facts": {
+    "ply": 66,
+    "san": "Ra1",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Rd1",
+    "threat": {
+     "move": "Rd1",
+     "line": "35. Rd1 Na6 36. Rxd3 Nc5 37. b8=Q",
+     "wins_material": 6,
+     "mate": false
+    },
+    "motifs": [],
+    "concepts": {},
+    "line": "34. Ra1 Nd7 35. Rd1 e5 36. Rxd3 Nc5 37. Rc3 Nxb7 38. Rc7+ Ke6 39. Rxb7 e4 40. fxe4",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Nd7",
+      "Ke7",
+      "g5",
+      "Nc6",
+      "e5"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "If the opponent ignored it, 35. Rd1 Na6 36. Rxd3 Nc5 37. b8=Q would follow, winning 6 point(s)."
+  },
+  {
+   "facts": {
+    "ply": 67,
+    "san": "Ke7",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Nd7",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "34... Ke7 35. Ra4 g5 36. Rc4 e5 37. Ke1 Kd6",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Ra8",
+      "Ra3",
+      "Ke1",
+      "Ra4"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 68,
+    "san": "Ra8",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Ra4",
+    "threat": {
+     "move": "Rxb8",
+     "line": "36. Rxb8 Kf7 37. Ra8 d2 38. Ke2",
+     "wins_material": 3,
+     "mate": false
+    },
+    "motifs": [],
+    "concepts": {},
+    "line": "35. Ra8 Nd7 36. Ke1 g5 37. Kd2 g4 38. fxg4 f5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Kd6",
+      "Kd8",
+      "Nd7",
+      "Nc6",
+      "d2"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "If the opponent ignored it, 36. Rxb8 Kf7 37. Ra8 d2 38. Ke2 would follow, winning 3 point(s)."
+  },
+  {
+   "facts": {
+    "ply": 69,
+    "san": "Nc6",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Nd7",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "35... Nc6 36. Ke1 Kd7 37. Rc8 Nb8 38. Rxb8 Kc7",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Rc8"
+     ],
+     "trivial": false,
+     "only_one": true
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 70,
+    "san": "Rc8",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Ke1",
+    "threat": {
+     "move": "Rxc6",
+     "line": "37. Rxc6 d2 38. Ke2 d1=Q+ 39. Kxd1",
+     "wins_material": 4,
+     "mate": false
+    },
+    "motifs": [],
+    "concepts": {},
+    "line": "36. Rc8 Kd6 37. Rxc6+ Kxc6 38. b8=Q Kd7 39. Qf8",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Kd7",
+      "Kd6",
+      "d2",
+      "Kf7"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "If the opponent ignored it, 37. Rxc6 d2 38. Ke2 d1=Q+ 39. Kxd1 would follow, winning 4 point(s)."
+  },
+  {
+   "facts": {
+    "ply": 71,
+    "san": "Kd7",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Kd6",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "36... Kd7 37. Rxc6 Kxc6 38. b8=Q Kd7 39. Qf8 d2",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Rxc6",
+      "Ke1"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 72,
+    "san": "Rxc6",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Rxc6",
+    "threat": null,
+    "motifs": [
+     {
+      "concept": "sacrifice",
+      "ply": 0,
+      "squares": [],
+      "detail": "gives up 2 points of material first, and ends +7"
+     }
+    ],
+    "concepts": {
+     "sacrifice": {
+      "name": "Sacrifice",
+      "definition": "Voluntarily giving up material for a concrete or positional gain.",
+      "decision": "Count the gain concretely; for positional sacrifices name the compensation."
+     }
+    },
+    "line": "37. Rxc6 Kxc6 38. b8=Q Kd7 39. Qg8 e5 40. Qd5+ Ke7 41. Qxd3 f5",
+    "contrast": [
+     {
+      "alt": "b8=Q",
+      "alt_line": "37. b8=Q Nxb8 38. Rxb8 e5 39. Rb3 d2 40. Rd3+ Ke6 41. Rxd2 f5",
+      "best": "Rxc6",
+      "best_line": "37. Rxc6 Kxc6 38. b8=Q Kd7 39. Qg8 e5 40. Qd5+ Ke7 41. Qxd3 f5",
+      "worse_cp": 110,
+      "outcome": "ends with a queen instead of a rook"
+     }
+    ],
+    "task": {
+     "good_replies": [
+      "Kxc6",
+      "d2"
+     ],
+     "trivial": true,
+     "only_one": false
+    }
+   },
+   "text": "Why not b8=Q? With Rxc6 the line ends with a queen instead of a rook; after 37. b8=Q Nxb8 38. Rxb8 e5 39. Rb3 d2 40. Rd3+ Ke6 41. Rxd2 f5 it does not. Sacrifice: gives up 2 points of material first, and ends +7."
+  },
+  {
+   "facts": {
+    "ply": 73,
+    "san": "Kxc6",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Kxc6",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "37... Kxc6 38. b8=Q Kd7 39. Qf8 e5 40. Ke1 Ke6",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "b8=Q"
+     ],
+     "trivial": false,
+     "only_one": true
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 74,
+    "san": "b8=Q",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "b8=Q",
+    "threat": null,
+    "motifs": [
+     {
+      "concept": "promotion-tactic",
+      "ply": 0,
+      "squares": [
+       "b8"
+      ],
+      "detail": "the pawn promotes on b8"
+     }
+    ],
+    "concepts": {
+     "promotion-tactic": {
+      "name": "Promotion tactics (passed pawn on the 7th)",
+      "definition": "Tactics whose point is to promote a pawn: deflecting the blocker, sacrificing a rook for the guard of the queening square, or an in-between move before promoting.",
+      "decision": "Count guards of the queening square; remove them first."
+     }
+    },
+    "line": "38. b8=Q Kd7 39. Qf8 g5 40. Ke1 g4 41. fxg4 e5 42. Qxg7+ Ke6",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Kd7",
+      "Kd5"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Promotion tactic: the pawn promotes on b8."
+  },
+  {
+   "facts": {
+    "ply": 75,
+    "san": "Kd5",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Kd7",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "38... Kd5 39. Qc7 e5 40. Qd7+ Kc5 41. Qxd3 Kc6",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Qd8+",
+      "Qe8",
+      "Qa8+",
+      "Qc7",
+      "Qb6"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 76,
+    "san": "Qb5+",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Qc7",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "39. Qb5+ Kd6 40. Qe8 g5 41. Qd8+ Kc6 42. Ke1",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Kd6",
+      "Kd4"
+     ],
+     "trivial": true,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 77,
+    "san": "Kd4",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Kd6",
+    "forced": "one of very few ways out of check"
+   },
+   "text": "Kd4: one of very few ways out of check."
+  },
+  {
+   "facts": {
+    "ply": 78,
+    "san": "Qd7+",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Ke1",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "40. Qd7+ Kc3 41. Ke1 e5 42. Qc6+ Kd4 43. Kd2",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Kc3",
+      "Kc5",
+      "Kc4",
+      "Ke5"
+     ],
+     "trivial": true,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 79,
+    "san": "Kc3",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Kc3",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "40... Kc3 41. Ke1 d2+ 42. Qxd2+ Kc4 43. Qd7 e5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Qc6+",
+      "Ke1",
+      "Qc8+",
+      "Qd6",
+      "Qxe6"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 80,
+    "san": "Ke1",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Ke1",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "41. Ke1 Kc4 42. Qc6+ Kd4 43. Qd6+ Kc4 44. Qxe6+ Kc5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "g5",
+      "d2+",
+      "e5",
+      "f5",
+      "Kc4"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 81,
+    "san": "Kc2",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Kc4",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "41... Kc2 42. Qc7+ Kb2 43. Kd2 Kb3 44. Qc5 e5",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Qc6+",
+      "Qc7+",
+      "Qc8+",
+      "Qd6",
+      "Qd4"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 82,
+    "san": "Qc6+",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Qc7+",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "42. Qc6+ Kb3 43. Kd2 Kb4 44. Kxd3 g5 45. Qb6+ Ka4",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Kb3",
+      "Kb2",
+      "Kb1"
+     ],
+     "trivial": true,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 83,
+    "san": "Kb2",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Kb3",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "42... Kb2 43. Kd2 f5 44. Qb5+ Ka2 45. Kc3 d2",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Kd2",
+      "Qc4",
+      "Qc5",
+      "Qb5+",
+      "Qb6+"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 84,
+    "san": "Kd2",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Kd2",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "43. Kd2 Ka1 44. Qb5 f5 45. Kc3 d2 46. Qb2#",
+    "contrast": [],
+    "prepares": {
+     "prepares": "43... e5 44. Qc3+",
+     "move": "Qc3+",
+     "cost_without": 10724,
+     "refutation_without": "44... Kxc3 45. f4 Kc2 46. fxe5 d2+"
+    },
+    "task": {
+     "good_replies": [
+      "Ka1",
+      "Ka3",
+      "e5",
+      "g5",
+      "Ka2"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Kd2 makes Qc3+ possible later (in the game: 43... e5 44. Qc3+): without Kd2, Qc3+ would fail to 44... Kxc3 45. f4 Kc2 46. fxe5 d2+."
+  },
+  {
+   "facts": {
+    "ply": 85,
+    "san": "e5",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Ka1",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "43... e5 44. Qb5+ Ka2 45. Kc3 d2 46. Qb2#",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Qb5+",
+      "Qb6+",
+      "Qb7+",
+      "Qc5",
+      "Qa6"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 86,
+    "san": "Qc3+",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Qb5+",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "44. Qc3+ Ka2 45. Qb4 e4 46. Kc3 exf3 47. Qb2#",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Ka2",
+      "Kb1"
+     ],
+     "trivial": true,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 87,
+    "san": "Kb1",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Ka2",
+    "forced": "one of very few ways out of check"
+   },
+   "text": "Kb1: one of very few ways out of check."
+  },
+  {
+   "facts": {
+    "ply": 88,
+    "san": "Qxd3+",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Qb3+",
+    "threat": null,
+    "motifs": [
+     {
+      "concept": "hanging-piece",
+      "ply": 0,
+      "squares": [
+       "d3"
+      ],
+      "detail": "the pawn on d3 was undefended"
+     }
+    ],
+    "concepts": {
+     "hanging-piece": {
+      "name": "Hanging (loose) piece",
+      "definition": "A unit that is attacked and not (sufficiently) defended, so it can be taken for free.",
+      "decision": "Check every capture the opponent leaves you; check that you do not leave any."
+     }
+    },
+    "line": "45. Qxd3+ Kb2 46. Qb5+ Ka1 47. Kc2 e4 48. Qb2#",
+    "contrast": [],
+    "task": {
+     "good_replies": [
+      "Kb2",
+      "Ka1",
+      "Ka2"
+     ],
+     "trivial": true,
+     "only_one": false
+    }
+   },
+   "text": "Hanging piece: the pawn on d3 was undefended."
+  },
+  {
+   "facts": {
+    "ply": 89,
+    "san": "Ka1",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Kb2",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "45... Ka1 46. Kc2 e4 47. Qa6#",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Kc2",
+      "Qb3",
+      "Qb5",
+      "Kc3",
+      "Kc1"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 90,
+    "san": "Kc2",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Kc2",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "46. Kc2 Ka2 47. Qa6#",
+    "contrast": [],
+    "prepares": {
+     "prepares": "46... Ka2 47. Qb3+",
+     "move": "Qb3+",
+     "cost_without": 10429,
+     "refutation_without": "47... Kxb3"
+    },
+    "task": {
+     "good_replies": [
+      "Ka2",
+      "e4",
+      "f5",
+      "g5"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": "Kc2 makes Qb3+ possible later (in the game: 46... Ka2 47. Qb3+): without Kc2, Qb3+ would fail to 47... Kxb3."
+  },
+  {
+   "facts": {
+    "ply": 91,
+    "san": "Ka2",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Ka2",
+    "threat": null,
+    "motifs": [],
+    "concepts": {},
+    "line": "46... Ka2 47. Qa6#",
+    "contrast": [],
+    "prepares": null,
+    "task": {
+     "good_replies": [
+      "Qa6#",
+      "Qd5+",
+      "Qb5",
+      "Qe3",
+      "Qc3"
+     ],
+     "trivial": false,
+     "only_one": false
+    }
+   },
+   "text": ""
+  },
+  {
+   "facts": {
+    "ply": 92,
+    "san": "Qb3+",
+    "mover": "white",
+    "cls": null,
+    "reasons": [
+     "missed_mate_in_one"
+    ],
+    "best_san": "Qa6#",
+    "threat": null,
+    "motifs": [
+     {
+      "concept": "mating-attack",
+      "ply": 2,
+      "squares": [
+       "a1"
+      ],
+      "detail": "forced mate in 2"
+     }
+    ],
+    "concepts": {
+     "mating-attack": {
+      "name": "Mating attack and mating patterns",
+      "definition": "A sequence of forcing moves that ends in checkmate; mating patterns are recurring final positions (back-rank, smothered, Arabian, Anastasia, Boden, hook, dovetail, double-bishop).",
+      "decision": "When the opponent's king is weak, count attackers versus defenders around it."
+     }
+    },
+    "line": "47. Qb3+ Ka1 48. Qb1#",
+    "contrast": [],
+    "prepares": null,
+    "task": null
+   },
+   "text": "Missed mate in one: Qa6# was checkmate. Mating attack: forced mate in 2."
+  },
+  {
+   "facts": {
+    "ply": 93,
+    "san": "Ka1",
+    "mover": "black",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Ka1",
+    "forced": "the only legal move"
+   },
+   "text": "Ka1: the only legal move."
+  },
+  {
+   "facts": {
+    "ply": 94,
+    "san": "Qb2#",
+    "mover": "white",
+    "cls": null,
+    "reasons": [],
+    "best_san": "Qb1#",
+    "threat": null,
+    "motifs": [
+     {
+      "concept": "mating-attack",
+      "ply": 0,
+      "squares": [
+       "a1"
+      ],
+      "detail": "forced mate in 1"
+     }
+    ],
+    "concepts": {
+     "mating-attack": {
+      "name": "Mating attack and mating patterns",
+      "definition": "A sequence of forcing moves that ends in checkmate; mating patterns are recurring final positions (back-rank, smothered, Arabian, Anastasia, Boden, hook, dovetail, double-bishop).",
+      "decision": "When the opponent's king is weak, count attackers versus defenders around it."
+     }
+    },
+    "line": "48. Qb2#",
+    "contrast": [],
+    "prepares": null,
+    "task": null
+   },
+   "text": "Mating attack: forced mate in 1."
+  }
+ ]
+}

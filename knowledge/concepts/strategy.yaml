@@ -13,7 +13,8 @@
   misconceptions: [Development is not counting pieces off the back rank; a piece developed to a bad square still has to move again.]
   identify: Count minor pieces off their home squares, castling done, rooks connected.
   decision: In the opening, prefer moves that develop with a purpose; justify any second move of the same piece.
-  detector: development
+  detector: null
+  detector_planned: development
   sources: [{title: "Chess Fundamentals", author: J. R. Capablanca, year: 1921, status: public domain in the US}]
 
 - id: tempo
@@ -28,7 +29,8 @@
   misconceptions: [A tempo is only worth something if the extra move is useful.]
   identify: After our move the opponent's best reply is moving an attacked piece back (or defending it) without improving.
   decision: Look for developing moves that also attack.
-  detector: tempo
+  detector: null
+  detector_planned: tempo
   sources: []
 
 - id: centre-control
@@ -43,7 +45,8 @@
   misconceptions: [A big pawn centre that cannot be supported becomes a target.]
   identify: Count attacks and occupation of d4/d5/e4/e5 for both sides.
   decision: In the opening, fight for the centre with pawns and pieces; if the opponent builds a big centre, prepare a break against it.
-  detector: centre
+  detector: null
+  detector_planned: centre
   sources: [{title: "My System", author: A. Nimzowitsch, year: 1925, status: public domain in the US (English 1929)}]
 
 - id: space
@@ -58,14 +61,15 @@
   misconceptions: [Space without a plan does not win; overextended pawns can become weak.]
   identify: Count safe squares in the opponent's half behind/among own pawns (the space feature in research/nnue_explain/features.py).
   decision: With more space avoid trades; with less space trade pieces and prepare a break.
-  detector: space
+  detector: null
+  detector_planned: space
   sources: []
 
 - id: king-safety
   name: King safety
   category: strategy
   definition: How well the king is shielded from attack (pawn shelter, defenders, open lines towards it).
-  explanation: A king in the centre with open files, or a shelter with pawns moved forward, invites tactics. In the reference game, castling was the critical safety decision.
+  explanation: A king in the centre with open files, or a shelter with pawns moved forward, invites tactics.
   preconditions: [middlegame with queens]
   characteristics: [pawn shield intact or not, attackers near the king, open files towards it]
   related: [castling, mating-attack, initiative]
@@ -73,7 +77,8 @@
   misconceptions: [A king without a pawn shield is not lost if the opponent has no pieces to attack it.]
   identify: Shelter pawns in front of the king, number of enemy attackers on the king zone, open/half-open files towards the king.
   decision: Castle early in open positions; do not push the shelter pawns without a reason.
-  detector: king_safety
+  detector: null
+  detector_planned: king_safety
   sources: []
 
 - id: castling
@@ -103,14 +108,15 @@
   misconceptions: [Initiative is not material; it fades if not used.]
   identify: Pass test (null move) shows the opponent would gain a lot if we passed; our moves keep creating threats.
   decision: Keep making threats; avoid slow moves that let the opponent consolidate.
-  detector: initiative
+  detector: null
+  detector_planned: initiative
   sources: [{title: "The Modern Chess Instructor", author: W. Steinitz, year: 1889, status: public domain}]
 
 - id: prophylaxis
   name: Prophylaxis
   category: strategy
   definition: A move that prevents the opponent's plan or threat before it happens.
-  explanation: Ask "what does my opponent want to do?" and stop it. In the reference game 21.Rb6 stopped ...Nd6 (the rook covers d6). Nimzowitsch made it a central idea.
+  explanation: Ask "what does my opponent want to do?" and stop it. Nimzowitsch made it a central idea.
   preconditions: [an identifiable opponent plan]
   characteristics: [quiet move, the opponent's best move becomes much worse afterwards]
   related: [restriction, quiet-move, defensive-resources]
@@ -118,7 +124,8 @@
   misconceptions: ["Prophylaxis is not passivity: it removes the opponent's only good plan."]
   identify: "Pass test: the opponent's best move if we passed is worth much less after our move."
   decision: Before choosing your plan, find the opponent's plan.
-  detector: prophylaxis
+  detector: null
+  detector_planned: prophylaxis
   sources: [{title: "My System", author: A. Nimzowitsch, year: 1925, status: public domain in the US (English 1929)}]
 
 - id: restriction
@@ -148,7 +155,8 @@
   misconceptions: [Mobility counts squares, activity asks whether the squares matter.]
   identify: Mobility and attacks on the opponent's half/king zone; pieces defending each other.
   decision: Improve the worst piece when no concrete action exists.
-  detector: activity
+  detector: null
+  detector_planned: activity
   sources: []
 
 - id: worst-piece
@@ -178,7 +186,8 @@
   misconceptions: []
   identify: Square on ranks 4–6 (from our side), not attackable by enemy pawns now or later, supported by our pawn.
   decision: Create and occupy outposts; trade the enemy piece that could challenge it.
-  detector: outpost
+  detector: null
+  detector_planned: outpost
   sources: []
 
 - id: weak-square
@@ -193,7 +202,8 @@
   misconceptions: []
   identify: For each square, check whether any own pawn on an adjacent file can still reach a covering square.
   decision: "Think before moving pawns: every pawn move leaves squares behind."
-  detector: weak_squares
+  detector: null
+  detector_planned: weak_squares
   sources: []
 
 - id: colour-complex
@@ -223,7 +233,8 @@
   misconceptions: []
   identify: Files without own pawns; heavy pieces placed on them.
   decision: Fight for the open file; contest it before the opponent doubles on it.
-  detector: open_file
+  detector: null
+  detector_planned: open_file
   sources: []
 
 - id: seventh-rank
@@ -253,7 +264,7 @@
   misconceptions: []
   identify: Pawn islands, isolated/doubled/backward/passed pawns per side (research/nnue_explain/teach3.py pawn_facts).
   decision: "Plan by structure: which pawn breaks exist, which squares and files they open."
-  detector: pawn_structure
+  detector: pawn_facts
   sources: [{title: "Analyse du jeu des Échecs", author: F.-A. D. Philidor, year: 1749, status: public domain}]
 
 - id: isolated-pawn
@@ -268,7 +279,7 @@
   misconceptions: ["An IQP is not simply bad: with pieces on the board it gives activity."]
   identify: pawn_facts.isolated
   decision: Against an IQP blockade the square in front and trade pieces; with an IQP attack before the endgame arrives.
-  detector: pawn_structure
+  detector: pawn_facts
   examples:
     - {moves: "1. e4 c6 2. d4 d5 3. exd5 cxd5 4. c4 Nf6 5. Nc3 e6 6. Nf3 Be7 7. cxd5 Nxd5", note: "Panov structure after the trade on d5: White's d4 pawn is isolated"}
   sources: []
@@ -285,7 +296,7 @@
   misconceptions: [Doubled pawns that control key central squares can be an asset.]
   identify: pawn_facts.doubled
   decision: Accept doubled pawns only for something concrete (an open file, the bishop pair, development).
-  detector: pawn_structure
+  detector: pawn_facts
   examples:
     - {moves: "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6", note: "Exchange Ruy Lopez: Black's doubled c-pawns, compensated by the bishop pair"}
   sources: []
@@ -317,14 +328,14 @@
   misconceptions: [A passed pawn that is firmly blockaded may be a weakness.]
   identify: pawn_facts.passed
   decision: Push it with support; against it, blockade with a piece (ideally a knight) on the square in front.
-  detector: pawn_structure
+  detector: pawn_facts
   sources: []
 
 - id: pawn-majority
   name: Pawn majority
   category: strategy
   definition: More pawns than the opponent on one wing.
-  explanation: A healthy majority can create a passed pawn by advancing (candidate pawn first). In the reference game White's queenside majority (3 vs 2) after 12.c5 was the strategic plan.
+  explanation: A healthy majority can create a passed pawn by advancing (candidate pawn first).
   preconditions: []
   characteristics: [count pawns per wing]
   related: [passed-pawn, minority-attack, pawn-break]
@@ -332,14 +343,14 @@
   misconceptions: []
   identify: Pawn counts on files a–c and f–h.
   decision: Advance the majority with the candidate pawn (the one without an opposing pawn on its file) first.
-  detector: pawn_structure
+  detector: pawn_facts
   sources: []
 
 - id: minority-attack
   name: Minority attack
   category: strategy
   definition: Advancing fewer pawns against a pawn majority on a wing to create weaknesses there (e.g. b4–b5 against a6/b7/c6 in the Carlsbad structure).
-  explanation: The goal is not a passed pawn but a weak enemy pawn (isolated or backward on a half-open file) that becomes a long-term target. In the reference game 15...a5 was a lever of this kind that broke up White's connected queenside pawns.
+  explanation: The goal is not a passed pawn but a weak enemy pawn (isolated or backward on a half-open file) that becomes a long-term target.
   preconditions: [fewer pawns on a wing, a half-open file behind them]
   characteristics: [pawn levers against the majority, rooks on the half-open file]
   related: [pawn-break, backward-pawn, isolated-pawn, open-file]
@@ -347,7 +358,7 @@
   misconceptions: [It is not about winning a pawn at once; it is about creating a permanent target.]
   identify: Pawn lever by the side with fewer pawns on that wing; after the exchanges the opponent's pawn islands increase.
   decision: In a Carlsbad structure White plays Rb1, b4, b5; Black counters in the centre or on the kingside.
-  detector: pawn_lever
+  detector: det_pawn_lever
   examples:
     - {moves: "1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. cxd5 exd5 5. Bg5 c6 6. e3 Be7 7. Bd3 O-O 8. Qc2 Nbd7 9. Nf3 Re8 10. O-O Nf8 11. Rab1", note: "Carlsbad structure, Rab1 prepares b4-b5 (minority attack)"}
   sources: []
@@ -364,7 +375,7 @@
   misconceptions: []
   identify: A non-capturing pawn move whose destination attacks an enemy pawn.
   decision: Identify the breaks in the structure first (e.g. ...c5 and ...f6 against a French chain); prepare them with pieces.
-  detector: pawn_lever
+  detector: det_pawn_lever
   sources: []
 
 - id: pawn-chain
@@ -411,7 +422,8 @@
   misconceptions: [A "bad" bishop outside the pawn chain is active.]
   identify: Share of own pawns (central first) on the bishop's square colour; bishop mobility.
   decision: Trade your bad bishop or get it outside the chain before fixing the pawns.
-  detector: bad_bishop
+  detector: null
+  detector_planned: bad_bishop
   sources: []
 
 - id: knight-vs-bishop
@@ -456,7 +468,8 @@
   misconceptions: ["Not every trade \"simplifies\": trading the wrong piece hands over the key squares."]
   identify: Equal-value trade offers; engine comparison with the trade forced.
   decision: Ask which remaining pieces benefit from the trade.
-  detector: trade_offer
+  detector: null
+  detector_planned: trade_offer
   sources: []
 
 - id: transformation
@@ -546,5 +559,6 @@
   misconceptions: [The engine's top move is one expression of a plan; others may serve it equally.]
   identify: Themes shared by several close engine lines (research/nnue_explain/coach.py).
   decision: Choose a plan from the structure, then the move.
-  detector: shared_plan
+  detector: null
+  detector_planned: shared_plan
   sources: []

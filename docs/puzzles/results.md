@@ -1,10 +1,44 @@
-# Puzzle benchmark results (test split, first and only run)
+# Puzzle benchmark results
+
+> **Read this first (post-audit).** The independent audit showed that the headline numbers of the first test run
+> are too generous: the *objective* score is circular (an eval-threshold baseline scores the same), "understood"
+> credits mate and motif-free puzzles without any idea, and the test set was later re-scored after detector changes
+> (protocol breach). The honest numbers are the **strict** metric on a **fresh** sample:
+
+## Headline: fresh test sample `test2` (300 puzzles never used before, frozen post-audit code, run once)
+
+| Metric | Value |
+|---|---|
+| first move found | 1.00 (the engine; not evidence of understanding) |
+| objective | 0.997 — eval-threshold baseline 0.997 (carries no information) |
+| lenient "understood" (all 300) | 0.80 |
+| **strict understood** (non-mate puzzles with a Lichess motif, n = 126: valid AND motif named) | **0.54** |
+| motif precision (non-mate) | 0.53 |
+| unsupported motif-claim rate | 0.47 |
+
+| Rating band | n (strict set) | strict understood |
+|---|---|---|
+| 400–800 | 7 | 0.86 |
+| 800–1200 | 11 | 0.82 |
+| 1200–1600 | 21 | 0.76 |
+| 1600–2000 | 29 | 0.45 |
+| 2000–2400 | 24 | 0.67 |
+| 2400–3200 | 34 | 0.24 |
+
+Files: `benchmarks/puzzles/test2.jsonl`, `solver_test2.jsonl`, `eval_test2.json`, `eval_test2_strict.json`.
+For comparison, the original test sample gives strict 0.65 (138 puzzles); the manual review (`agent-review.md`) rated
+37% of the rule-based explanations fully correct (18% on non-mate puzzles).
+
+---
+
+## First test run (kept for the record)
+
 
 Method: `docs/puzzles/benchmark.md`. Data: `benchmarks/puzzles/eval_test.json` (per puzzle) and
 `solver_test.jsonl` (the solver's answers). 300 puzzles, 50 per rating band, Stockfish 17.1 at 1M nodes
 (MultiPV 3) in the solver, 2M nodes in the evaluator's alternative check. Solver time: 2.2 s per puzzle.
-The test split was run once, after the detector changes logged in `dev-iterations.md`; nothing was changed
-afterwards.
+The test split was run after the detector changes logged in `dev-iterations.md`. Later changes (driven by the game
+review and the explanation review) were re-scored on it (`*_refined*`), which broke the protocol; see the headline above.
 
 ## Overall
 

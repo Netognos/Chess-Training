@@ -17,8 +17,10 @@ an idea is the difference between two lines.* Implemented in `research/cu/unders
 | 7 Mistakes | refutation (settled), attackers vs defenders on the first captured square with pinned defenders counted as paper defenders, the better move and where it leads | why the move fails | 3–4 searches |
 | 8 Text | sentences generated only from the facts of steps 0–7 | — | none |
 
-Only **critical** moves (inaccuracy or worse, big swings, only moves) run steps 2–7; all others get at most the
-book note. That is what makes a full game take about a minute instead of 15–40.
+In fast mode only **critical** moves (inaccuracy or worse, big swings, only moves, missed mate in one) run steps 2–7;
+`--deep` runs them on every non-forced move. Critical-move selection inherits the instability of move labels near the
+thresholds (41% agreement with a 3M-node reference at the default). Timing: about 1 minute (fast) and 2.5–5 minutes
+(deep) per game, against about 16–27 minutes for the old research scripts (measured on 23–33 plies, extrapolated).
 
 ## Hidden step: key pieces
 
@@ -28,5 +30,7 @@ candidate for alternatives to test. Values are never printed (the user found the
 ## Grounding rule
 
 Every move, square and number in the text must appear in the `facts` record of that move. The rule-based
-`render()` satisfies this by construction; an LLM rephrasing must pass the checker described in
-`docs/llm/grounding.md`.
+`render()` satisfies this by construction — but a traceable statement can still be false (the audit found material
+counts from lines that stopped one move too early, and misleading null-move claims). Post-audit safeguards: lines are
+settled until no loose piece can be taken; a material claim must agree with the engine score difference; the threat
+test is skipped when the same move was already possible; the move-order test needs a forcing move or a material loss.

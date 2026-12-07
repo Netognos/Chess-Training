@@ -169,7 +169,7 @@ def det_skewer(board, line, boards, us):
 
 
 def det_fork(board, line, boards, us):
-    """Our moved unit attacks >= 2 real targets and is not simply captured; a target falls later."""
+    """Our moved unit attacks >= 2 real targets (pieces or the king); one of them is captured later in the line."""
     out = []
     for i in range(0, min(len(boards) - 1, 8), 2):
         b = boards[i + 1]
@@ -287,8 +287,7 @@ def det_promotion(board, line, boards, us):
 
 
 def det_hanging(board, line, boards, us):
-    """Our first move captures an enemy unit that was undefended (or defended but worth more than the capturer),
-    and the material gain survives the settled line."""
+    """Our first move captures an enemy unit that was undefended, and the material gain survives the settled line."""
     if not line:
         return []
     mv = chess.Move.from_uci(line[0])
@@ -462,8 +461,8 @@ def det_zwischenzug(board, line, boards, us):
 
 
 def det_quiet(board, line, boards, us, gap_cp: int | None = None):
-    if not line:
-        return []
+    if not line or board.is_check():
+        return []   # a move out of check is forced, not a quiet move
     m0 = chess.Move.from_uci(line[0])
     if board.is_capture(m0) or board.gives_check(m0) or m0.promotion:
         return []
@@ -498,8 +497,13 @@ def det_perpetual(board, line, boards, us, eval_cp: int | None = None):
     return []
 
 
+DETECTOR_ERRORS: list[str] = []   # inspected by tests and the benchmark scripts
+
+# det_remove_defender and det_clearance are kept for research but not used in output: the audit found
+# removing-the-defender 0/15 correct on the test set and clearance firing on plain recaptures.
+EXPERIMENTAL = [det_remove_defender, det_clearance]
 TACTICAL = [det_mate, det_back_rank, det_double_check, det_discovered, det_fork, det_pin, det_skewer, det_trapped,
-            det_deflection, det_decoy, det_remove_defender, det_overloading, det_clearance, det_zwischenzug,
+            det_deflection, det_decoy, det_overloading, det_zwischenzug,
             det_promotion, det_sacrifice, det_hanging, det_quiet]
 
 
@@ -510,7 +514,8 @@ def detect_tactics(board: chess.Board, line: list[str], eval_cp: int | None = No
     for f in TACTICAL:
         try:
             out += f(board, line, boards, us)
-        except Exception:  # noqa: BLE001 - a detector bug must not kill the pipeline; tests cover them
+        except Exception as e:  # noqa: BLE001 - a detector bug must not kill the pipeline, but it is recorded
+            DETECTOR_ERRORS.append(f"{f.__name__}: {type(e).__name__}: {e}")
             continue
     out += det_defensive(board, line, boards, us, eval_cp, gap_cp)
     out += det_perpetual(board, line, boards, us, eval_cp)

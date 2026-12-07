@@ -46,7 +46,7 @@ class Solution:
         return asdict(self)
 
 
-def settle(pool: EnginePool, board: chess.Board, line: list[str], nodes: int, max_ext: int = 4) -> list[str]:
+def settle(pool: EnginePool, board: chess.Board, line: list[str], nodes: int, max_ext: int = 6) -> list[str]:
     """Extend a PV while it ends in check, right after a capture, or with a capture to come."""
     b = board.copy()
     out = []
@@ -64,11 +64,24 @@ def settle(pool: EnginePool, board: chess.Board, line: list[str], nodes: int, ma
         if not r.best:
             break
         nxt = chess.Move.from_uci(r.best.pv[0])
-        if not (b.is_check() or last_cap or b.is_capture(nxt)):
+        if not (b.is_check() or last_cap or b.is_capture(nxt) or _loose_capture(b)):
             break
         b.push(nxt)
         out.append(nxt.uci())
     return out
+
+
+def _loose_capture(b: chess.Board) -> bool:
+    """The side to move can take an undefended piece, or a piece worth more than the capturer: not settled yet."""
+    for m in b.legal_moves:
+        if not b.is_capture(m) or not b.piece_at(m.to_square):
+            continue
+        victim, att = b.piece_type_at(m.to_square), b.piece_type_at(m.from_square)
+        if victim == chess.PAWN:
+            continue
+        if not b.attackers(not b.turn, m.to_square) or C.VAL[victim] > C.VAL[att]:
+            return True
+    return False
 
 
 def _was_capture(b: chess.Board) -> bool:

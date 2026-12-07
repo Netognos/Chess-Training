@@ -13,7 +13,8 @@
   misconceptions: [Book moves that break a principle are justified by concrete play, not exceptions to "understanding".]
   identify: Principle tags per move (research/nnue_explain/teach.py principle_tags).
   decision: When out of book, choose the principled move and check it tactically.
-  detector: principles
+  detector: null
+  detector_planned: principles
   sources: [{title: "Chess Fundamentals", author: J. R. Capablanca, year: 1921, status: public domain in the US}]
 
 - id: carlsbad
@@ -28,7 +29,7 @@
   misconceptions: []
   identify: White pawn d4 and no c-pawn; Black pawns d5 and c6/c7, no e-pawn.
   decision: "White: Rb1, b4, b5; Black: Ne4/f5 or a timely …b5."
-  detector: structure_carlsbad
+  detector: structure
   plans: [minority attack b4-b5, central break e4 after f3, kingside attack]
   breaks: [b4-b5, e3-e4, ...c6-c5, ...f7-f5]
   tactics: [Ne5 jumps, sacrifices on h7 when Black's knight leaves f6]
@@ -51,7 +52,7 @@
   misconceptions: []
   identify: Isolated d-pawn on the board.
   decision: With the IQP keep pieces and attack; against it trade and blockade.
-  detector: structure_iqp
+  detector: structure
   plans: [d4-d5 break, kingside attack with Bd3/Qd3 battery, rook lift]
   breaks: [d4-d5]
   tactics: [d5 break opening lines, sacrifices on e6/f7]
@@ -66,7 +67,7 @@
   name: London System setup
   category: opening
   definition: White plays d4, Bf4, e3, Nf3, c3, Bd3, Nbd2 regardless of Black's setup, the bishop developed outside the pawn chain.
-  explanation: Solid and easy to learn. Black's most testing answer is an early …c5 (often with …Nc6, …Qb6 against b2), before White completes the setup; …Bd6 challenges the f4 bishop. In the project's reference game Black used …Bg4 (pinning Nf3 once e3 is played) and …Bd6.
+  explanation: Solid and easy to learn. Black's most testing answer is an early …c5 (often with …Nc6, …Qb6 against b2), before White completes the setup; …Bd6 challenges the f4 bishop. Black can also pin the f3 knight with …Bg4 (effective once e3 is played) and challenge the f4 bishop with …Bd6.
   preconditions: []
   characteristics: [pawn pyramid d4-e3-c3, bishop f4 outside the chain]
   related: [opening-principles, pawn-chain]

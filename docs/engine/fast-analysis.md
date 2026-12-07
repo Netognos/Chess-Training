@@ -7,8 +7,9 @@ Code: `research/cu/engine.py` (pool + cache), `research/cu/gameanalysis.py` (gam
 
 `annotate_game_v2/v3.py` ran the full explanation machinery (dozens of searches: pass tests, piece removals
 with Fairy-Stockfish, contrast lines, MultiPV) on **every** move, sequentially, in one engine process, with
-deep searches (2M nodes in places) and no cache. Measured: 23–33 plies in 6–7 minutes, about 16–27 minutes per
-game, plus a separate evaluation pass. The engine was not the bottleneck; doing everything for every move was.
+deep searches (2M nodes in places) and no cache. Measured: 23–33 plies in 6–7 minutes, i.e. about 16–27 minutes per
+game (the user experienced ~15 minutes), plus a separate evaluation pass. Note that this compares research scripts;
+the app's own browser analysis (7–12 s per game, no explanations) was never slow.
 
 ## How Lichess does it (fishnet), and what we reuse
 
@@ -33,9 +34,9 @@ comments; the Python pipeline adds a persistent position cache.
 | Engine | Stockfish 17.1, one process per worker, Threads=1, Hash 64 MB |
 | Limits | `nodes` per position (pass 1, default 300k), `critical_nodes` (pass 2, default 1M) |
 | Parallelism | `multiprocessing` pool (forkserver), positions split into contiguous chunks, one chunk per worker |
-| Hash reuse | each chunk is searched last-to-first without `ucinewgame` between positions |
+| Hash reuse | only with `deterministic=False`: each chunk last-to-first without `ucinewgame` (fishnet style, faster, not reproducible). Default `deterministic=True`: cleared hash per position |
 | Dedupe | identical positions (FEN without counters) in one request are searched once |
-| Cache | SQLite: (position key, engine binary hash, nodes, multipv) → lines; a stored result with ≥ nodes and ≥ multipv is reused |
+| Cache | SQLite: (position key, engine binary hash, nodes, multipv) → lines; deterministic mode reuses exact matches only, the fast mode also deeper/wider results |
 | MultiPV | pass 2 only: critical positions (inaccuracy or worse, ≥ 20% win-chance swing) get MultiPV 3 at `critical_nodes`; positions where the best move was played get MultiPV 3 at `nodes` to detect only-moves |
 | Classification | Lichess win% (`0.00368208`), accuracy formula, inaccuracy/mistake/blunder at 5/10/15 win% drop (as in the app) |
 | Critical moments | classified moves, swings ≥ 20 win%, only moves (gap ≥ 15 win% to the 2nd move) |

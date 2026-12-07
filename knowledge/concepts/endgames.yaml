@@ -31,7 +31,7 @@
   decision: Get the king to the action before pushing pawns.
   detector: null
   examples:
-    - {fen: "8/5k2/8/p4p2/5P2/1P2K3/8/8 w - - 0 1", claim: win, note: "White's king goes to the queenside and wins the a-pawn (outside passer for Black, but White's king is faster)"}
+    - {fen: "8/5k2/8/p4p2/5P2/1P2K3/8/8 w - - 0 1", claim: win, note: "White's king goes to the queenside and wins the a-pawn"}
   sources: []
 
 - id: square-rule
@@ -86,8 +86,8 @@
   decision: Count the squares between the kings.
   detector: null
   examples:
-    - {fen: "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", claim: win, note: "White to move: kings on e1/e8 have 5 squares between them (odd); White takes the distant opposition and wins"}
-    - {fen: "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1", claim: draw, note: "Black to move takes the distant opposition (...Ke7) and holds"}
+    - {fen: "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1", claim: win, note: "the result depends on who moves (tablebase): with White to move White wins the race for the key squares"}
+    - {fen: "4k3/8/8/8/8/8/4P3/4K3 b - - 0 1", claim: draw, note: "with Black to move Black keeps the opposition and holds"}
   sources: []
 
 - id: key-squares
@@ -147,7 +147,8 @@
   misconceptions: []
   identify: Same position, different result for the two sides to move (tablebase), or pass value > best move value.
   decision: Keep spare tempo moves; count them for both sides.
-  detector: zugzwang
+  detector: null
+  detector_planned: zugzwang
   sources: []
 
 - id: outside-passed-pawn

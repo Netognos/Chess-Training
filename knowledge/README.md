@@ -23,7 +23,12 @@ chains such as *pawn structure → minority attack → weak pawn → restricted 
    (legal, side to move, piece counts); endgame claims with ≤ 4 pieces against Syzygy tablebases;
    larger endgames with Stockfish (recorded as "engine-checked", weaker than tablebase-proven).
    A position that fails its check makes the build fail.
-3. **Sources and licences** are recorded per concept (`sources`) and per imported file (`SOURCES.md`).
+3. **Sources and licences** are recorded per imported file (`SOURCES.md`) and, where an idea has a clear historical
+   origin, per concept (`sources`). An empty `sources` list means general chess knowledge written in our own words
+   (most concepts); it does not mean a source was hidden.
+5. `identify` describes how the concept is recognised in chess terms; the `detector` (if any) implements a stated
+   subset of it. `detector: null` + `detector_planned` marks concepts whose detector is designed but not implemented
+   (most strategic concepts).
 4. **Established knowledge only.** Research hypotheses from this project live in `docs/`, not here.
 
 Licence of the hand-written content in this folder: GPL-3.0, like the rest of the repository.
