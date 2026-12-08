@@ -1,0 +1,32 @@
+[
+ {
+  "name": "g4_b128",
+  "why": "Batch 512 lost twice (fewer updates). At a fixed number of puzzles, do smaller batches (twice as many updates) help?",
+  "fitness": 0.6337867794492447,
+  "top1": 0.8783331006561497,
+  "top1_nm": 0.8186221743810549,
+  "f1": 0.6241041790849009,
+  "samples": 400000,
+  "params": 1141709
+ },
+ {
+  "name": "g4_sqheavy",
+  "why": "Gen 3: the evidence squares carry most of the guideline gain. Shift the weight towards squares.",
+  "fitness": 0.6212220261687753,
+  "top1": 0.8717018009214016,
+  "top1_nm": 0.8068891280947255,
+  "f1": 0.6144693492605033,
+  "samples": 400128,
+  "params": 1141709
+ },
+ {
+  "name": "g4_nomirror",
+  "why": "Is the left-right mirror augmentation helping, or does it blur king-side/queen-side patterns (castled king, back rank)?",
+  "fitness": 0.6173184333871993,
+  "top1": 0.8689794778723998,
+  "top1_nm": 0.8033369214208826,
+  "f1": 0.6077734892492774,
+  "samples": 400128,
+  "params": 1141709
+ }
+]

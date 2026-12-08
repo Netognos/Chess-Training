@@ -46,11 +46,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gen", type=int, required=True)
     ap.add_argument("--minutes", type=float, default=5)
+    ap.add_argument("--samples", type=int, default=None, help="fixed sample budget (fairer than time on a noisy CPU)")
     ap.add_argument("--parents", type=int, default=2)
     ap.add_argument("--children", type=int, default=1, help="random mutations per parent")
     a = ap.parse_args()
     rng = random.Random(a.gen)
-    reg = registry()
+    reg = [r for r in registry() if not r["name"].startswith(f"g{a.gen}_")]
     pop = []
     if reg and a.children:
         best = sorted(reg, key=lambda r: -r["fitness"])[:a.parents]
@@ -66,14 +67,29 @@ def main():
             base = full_cfg(next(r for r in reg if r["name"] == h["base"])) if h.get("base") else dict(DEFAULT)
             c = {**base, **h["cfg"], "name": f"g{a.gen}_{h['tag']}", "why": h["why"]}
             pop.append(c)
+    # resumable + single instance: a lock file with our pid; finished runs (result.json) are skipped
+    lock = os.path.join(RUNS, "evolve.lock")
+    if os.path.exists(lock):
+        pid = int(open(lock).read() or 0)
+        if pid and os.path.exists(f"/proc/{pid}") and "chessml" in open(f"/proc/{pid}/cmdline").read():
+            raise SystemExit(f"another evolve is running (pid {pid})")
+    open(lock, "w").write(str(os.getpid()))
     results = []
     for c in pop:
-        r = train(c, a.minutes)
+        done = os.path.join(RUNS, c["name"], "result.json")
+        if os.path.exists(done):
+            r = json.load(open(done))
+            results.append(dict(name=r["name"], why=c.get("why"), fitness=r["fitness"], top1=r["val"]["top1_motif"],
+                                top1_nm=r["val"]["top1_motif_nonmate"], f1=r["val"]["macro_f1_motif"],
+                                samples=r["samples"], params=r["params"]))
+            continue
+        r = train(c, a.minutes if not a.samples else 10 ** 6, max_samples=a.samples)
         results.append(dict(name=r["name"], why=c.get("why"), fitness=r["fitness"], top1=r["val"]["top1_motif"],
                             top1_nm=r["val"]["top1_motif_nonmate"], f1=r["val"]["macro_f1_motif"], samples=r["samples"],
                             params=r["params"]))
         print(json.dumps(results[-1]), flush=True)
     json.dump(results, open(os.path.join(RUNS, f"gen_{a.gen}.json"), "w"), indent=1)
+    os.remove(lock)
 
 
 if __name__ == "__main__":

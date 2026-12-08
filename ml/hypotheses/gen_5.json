@@ -1,0 +1,3 @@
+[
+ {"tag": "final", "base": "g3_big", "cfg": {"slots": 10, "batch": 128, "lr": 0.0015, "w_det": 0.25, "w_sq": 0.75}, "why": "Final run: combine every winning setting (large net d128 L8, all boards, batch 128, squares-heavy guidance) and train 2.5x longer (1M puzzles)."}
+]

@@ -1,0 +1,1 @@
+{"name": "g5_final", "why": "Final run: combine every winning setting (large net d128 L8, all boards, batch 128, squares-heavy guidance) and train 2.5x longer (1M puzzles).", "fitness": 0.7772389108638073, "top1": 0.9338266089627251, "top1_nm": 0.9008611410118407, "f1": 0.7426395698668768, "samples": 1000064, "params": 2555981}

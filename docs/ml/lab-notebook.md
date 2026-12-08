@@ -1,0 +1,109 @@
+# ML lab notebook: learning the idea behind a puzzle
+
+Every generation lists the hypotheses (why each run exists), the result, and what was decided.
+Fitness = macro average precision over the motif themes on the validation split (20k Lichess puzzles).
+"top-1" = the single most likely motif is one of the puzzle's true motifs. Raw data: `ml/runs/registry.jsonl`,
+`ml/runs/gen_<k>.json`, hypotheses: `ml/hypotheses/gen_<k>.json`.
+
+## Generation 0 (5 minutes per run)
+
+| Run | Hypothesis | Fitness | Top-1 | Top-1 non-mate | Puzzles seen |
+|---|---|---|---|---|---|
+| cnn_base | baseline CNN, all boards, guidelines on | 0.539 | 0.830 | 0.744 | 457k |
+| cnn_wide | more capacity | 0.467 | 0.784 | 0.675 | 182k |
+| cnn_noguide | no rule guidelines | 0.511 | 0.818 | 0.726 | 453k |
+| **cnn_2slots** | only the board before and at the start, plus move squares | **0.552** | 0.833 | 0.753 | 502k |
+| tf_small | square-token transformer | 0.283 | 0.647 | 0.477 | 207k |
+
+What the results show:
+
+* The rule guidelines help: −0.028 without them, at the same number of puzzles seen.
+* The network does not need the board after every ply. The start position plus where each move went is enough, and
+  it is faster.
+* The transformer is too slow on 2 CPUs. It was dropped; saliency on the CNN is used for "where does it look".
+* In a fixed time, a bigger network loses because it sees fewer puzzles.
+
+## Generation 1 (5 minutes per run)
+
+| Run | Hypothesis | Fitness | Top-1 non-mate | Puzzles seen |
+|---|---|---|---|---|
+| random mutation (2 layers, lr 6e-4) | — | 0.527 | 0.723 | 664k |
+| stronger guidance (1.0) | does more guidance help more? | 0.509 | 0.718 | 370k |
+| **lr 2e-3** | converge further in a short budget | **0.563** | 0.756 | 361k |
+| 4 board slots | is the board after the first reply worth it? | 0.510 | 0.718 | 331k |
+| batch 512 | better CPU use | 0.453 | 0.666 | 351k |
+
+What the results show:
+
+* The higher learning rate wins, even with fewer puzzles seen.
+* Batch 512 means too few updates.
+* Problem found: CPU speed on this machine varies (331k to 664k puzzles in 5 minutes). Part of the cause was an
+  environment restart that started a second copy of the run, which was killed and the run repeated. Comparisons at
+  equal time are noisy.
+
+Decision: from generation 2 on, every run gets a **fixed number of puzzles** (400k) instead of a fixed time.
+
+## Generation 2 (fixed budget: 400k puzzles per run)
+
+| Run | Hypothesis | Fitness | Top-1 | Top-1 non-mate |
+|---|---|---|---|---|
+| ref (gen-1 winner) | control at equal samples | 0.572 | 0.840 | 0.764 |
+| noguide | no rule guidelines | 0.537 | 0.828 | 0.745 |
+| guide1 | stronger guidelines (1.0) | 0.560 | 0.837 | 0.758 |
+| **random mutation: d96, 6 layers** | (it matched the planned "wide" run, which was dropped) | **0.610** | 0.863 | 0.797 |
+| wide_noguide | does capacity replace the guidelines? | 0.584 | 0.851 | — |
+
+What the results show:
+
+* **The rules help as guidelines, at both sizes.** At equal samples, removing them costs 0.035 (small net) and 0.026
+  (wide net). Moderate guidance (0.5) beats strong guidance (1.0). The network should learn *from* the rules, not
+  *copy* them.
+* **Capacity pays off once runs see the same number of puzzles:** 0.572 → 0.610.
+
+Operations: a second environment restart killed the run. The search is now resumable (finished runs are skipped,
+and a lock prevents a second copy).
+
+## Generation 3 (400k puzzles per run, base = wide net d96 L6, 0.610)
+
+| Run | Hypothesis | Fitness | Top-1 | Top-1 non-mate |
+|---|---|---|---|---|
+| random mutation (batch 512, lr 1e-3) | — | 0.511 | 0.812 | 0.721 |
+| detonly | concept-name guideline only | 0.597 | 0.855 | 0.785 |
+| sqonly | evidence-square guideline only | 0.608 | 0.865 | 0.800 |
+| allslots | all boards along the line, now with more capacity | 0.617 | 0.866 | 0.799 |
+| **big (d128, L8)** | does capacity keep paying off? | **0.639** | 0.876 | 0.817 |
+
+What the results show:
+
+* **Where the guideline gain comes from.** Most of it comes from the *evidence squares*: telling the network where
+  the tactic happens helps more than telling it what the tactic is called. The concept names add a little on top
+  (0.608 → 0.610).
+* **Capacity keeps helping** (0.610 → 0.639). It costs time, though: 215 puzzles per second against 440.
+* **Boards along the line.** The larger net can now use the board after every ply (+0.007). The small net could not.
+* **Large batches lost again.** At a fixed number of puzzles, the number of updates matters.
+
+Decision: test the training settings in generation 4 on the cheaper d96 proxy, then do one long final run of the
+large model with the winning settings.
+
+## Generation 4 (400k puzzles, proxy = d96 L6 with all boards, 0.617)
+
+| Run | Hypothesis | Fitness | Top-1 | Top-1 non-mate |
+|---|---|---|---|---|
+| **b128** | twice as many updates | **0.634** | 0.878 | 0.819 |
+| sqheavy | guidance weighted to squares (0.25 / 0.75) | 0.621 | 0.872 | 0.807 |
+| nomirror | is the left-right mirror augmentation hurting? | 0.617 | 0.869 | 0.803 |
+
+What the results show:
+
+* Smaller batches give a clear gain (+0.017): the run was update-limited.
+* Weighting the guidance towards squares is a small gain (+0.004, within noise).
+* The mirror augmentation is neutral, so it was kept.
+
+## Generation 5: final run
+
+Large net (d128, L8) with all boards, batch 128, lr 1.5e-3, guidance 0.25 / 0.75, mirror on. Trained on 1M puzzles.
+
+Result (91 minutes of training, 2.56M parameters): fitness **0.777** (was 0.639), top-1 0.934, top-1 non-mate 0.901.
+The jump from training longer was large enough to check for leakage. No validation or held-out puzzle comes from a
+game that also appears in training. The held-out split (0.791 AP, top-1 0.936) and the untouched `test2` set (below)
+confirm the result.

@@ -1,0 +1,52 @@
+[
+ {
+  "name": "g3_mut0_g2_mut0_g1_2s_lr2e3",
+  "why": "random mutation of g2_mut0_g1_2s_lr2e3 (fitness 0.6096)",
+  "fitness": 0.5106527884008433,
+  "top1": 0.8120899064637722,
+  "top1_nm": 0.7209903121636168,
+  "f1": 0.517858888693451,
+  "samples": 400384,
+  "params": 1051853
+ },
+ {
+  "name": "g3_w_detonly",
+  "why": "Which guideline carries the gain: the detectors' concept labels only (no evidence squares)?",
+  "fitness": 0.5966304288197078,
+  "top1": 0.854600027921262,
+  "top1_nm": 0.7846071044133477,
+  "f1": 0.5851476898961424,
+  "samples": 400128,
+  "params": 1051853
+ },
+ {
+  "name": "g3_w_sqonly",
+  "why": "... or the evidence squares only (where the tactic happens), without the concept names?",
+  "fitness": 0.608091590504988,
+  "top1": 0.8650705011866536,
+  "top1_nm": 0.8002152852529602,
+  "f1": 0.5968112061822619,
+  "samples": 400128,
+  "params": 1051853
+ },
+ {
+  "name": "g3_w_allslots",
+  "why": "With more capacity, can the network now use the boards after every ply (gen 0 said no for the small net)?",
+  "fitness": 0.6165771013551719,
+  "top1": 0.8656987295825771,
+  "top1_nm": 0.798708288482239,
+  "f1": 0.603435273701072,
+  "samples": 400128,
+  "params": 1141709
+ },
+ {
+  "name": "g3_big",
+  "why": "Capacity kept paying off (0.572 -> 0.610). Does it continue at d128, L8?",
+  "fitness": 0.638952682553138,
+  "top1": 0.8761692028479687,
+  "top1_nm": 0.8167922497308935,
+  "f1": 0.6205489852252561,
+  "samples": 400128,
+  "params": 2436173
+ }
+]

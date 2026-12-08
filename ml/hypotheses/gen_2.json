@@ -1,0 +1,37 @@
+[
+ {
+  "tag": "ref",
+  "base": "g1_2s_lr2e3",
+  "cfg": {},
+  "why": "Control: the gen-1 winner at the new fixed sample budget (400k), so the other runs compare against a fair reference."
+ },
+ {
+  "tag": "noguide",
+  "base": "g1_2s_lr2e3",
+  "cfg": {
+   "w_det": 0.0,
+   "w_sq": 0.0
+  },
+  "why": "Fair re-test of the key question at equal samples: does the network need our rules as guidelines?"
+ },
+ {
+  "tag": "guide1",
+  "base": "g1_2s_lr2e3",
+  "cfg": {
+   "w_det": 1.0,
+   "w_sq": 1.0
+  },
+  "why": "Fair re-test: stronger guidance at equal samples."
+ },
+ {
+  "tag": "wide_noguide",
+  "base": "g1_2s_lr2e3",
+  "cfg": {
+   "d": 96,
+   "layers": 6,
+   "w_det": 0.0,
+   "w_sq": 0.0
+  },
+  "why": "The random mutation already tested the wide net (d96, L6) with guidelines: 0.610. Does the larger net still need the guidelines, or does capacity replace them?"
+ }
+]

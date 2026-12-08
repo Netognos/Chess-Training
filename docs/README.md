@@ -14,6 +14,7 @@ Branch `dev/chess-understanding`. The Chess Coach app (repository root) is uncha
 | [pca-research](pca-research/history.md) | original reasoning, [Phase 5 results](pca-research/results.md) |
 | [experiments](experiments/previous-experiments.md) | E01–E11 (earlier work), [game evaluation](experiments/game-evaluation.md) |
 | [puzzles](puzzles/benchmark.md) | blind benchmark method, [dev log](puzzles/dev-iterations.md), [results](puzzles/results.md), [agent review](puzzles/agent-review.md) |
+| [ML: idea network](ml/README.md) | network learns the idea behind puzzles; 5 generations; beats the rules on test2 |
 | [LLM ↔ engine bridge](llm/bridge.md) | investigator + checker, blind test vs rules |
 | [piece to move](puzzles/piece-to-move.md) | puzzles without search: understanding vs finding the piece |
 | [review positions](experiments/review-positions.md) | P1–P6 re-evaluated, v4 → v5 |

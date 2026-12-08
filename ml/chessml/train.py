@@ -106,7 +106,7 @@ def score(P: np.ndarray, Y: np.ndarray, voc: dict, thr: np.ndarray | None = None
                 ap=ap, f1=f1, thr=thr.tolist())
 
 
-def train(cfg: dict, minutes: float, eval_n: int = 20000) -> dict:
+def train(cfg: dict, minutes: float, eval_n: int = 20000, max_samples: int | None = None) -> dict:
     c = {**DEFAULT, **cfg}
     torch.manual_seed(c["seed"])
     rng = np.random.RandomState(c["seed"])
@@ -125,7 +125,9 @@ def train(cfg: dict, minutes: float, eval_n: int = 20000) -> dict:
     est_steps = None
     losses = []
     model.train()
-    while time.time() - t0 < budget:
+    if max_samples:
+        est_steps = max_samples // c["batch"]
+    while time.time() - t0 < budget and (not max_samples or seen < max_samples):
         if pos + c["batch"] > N:
             perm, pos = rng.permutation(N), 0
         idx = np.sort(perm[pos:pos + c["batch"]])
@@ -142,7 +144,7 @@ def train(cfg: dict, minutes: float, eval_n: int = 20000) -> dict:
         if c["w_sq"]:
             loss = loss + c["w_sq"] * F.binary_cross_entropy_with_logits(o["detsq"], ys)
         # schedule: warmup then cosine over the (time-estimated) number of steps
-        if step == 200:
+        if step == 200 and not max_samples:
             est_steps = int(budget / ((time.time() - t0) / 200))
         total = est_steps or 10 ** 9
         lr = c["lr"] * min(1.0, (step + 1) / c["warmup"]) * (0.5 * (1 + math.cos(math.pi * min(1.0, step / total))) if est_steps else 1.0)
@@ -179,8 +181,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cfg", required=True)
     ap.add_argument("--minutes", type=float, default=8)
+    ap.add_argument("--samples", type=int, default=None)
     a = ap.parse_args()
-    r = train(json.loads(a.cfg), a.minutes)
+    r = train(json.loads(a.cfg), a.minutes, max_samples=a.samples)
     print(json.dumps({k: r[k] for k in ("name", "params", "samples", "epochs", "samples_per_s", "fitness")}
                      | {k: round(r["val"][k], 4) for k in ("top1_motif", "top1_motif_nonmate", "macro_f1_motif")}))
 

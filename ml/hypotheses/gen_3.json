@@ -1,0 +1,6 @@
+[
+ {"tag": "w_detonly", "base": "g2_mut0_g1_2s_lr2e3", "cfg": {"w_sq": 0.0}, "why": "Which guideline carries the gain: the detectors' concept labels only (no evidence squares)?"},
+ {"tag": "w_sqonly", "base": "g2_mut0_g1_2s_lr2e3", "cfg": {"w_det": 0.0}, "why": "... or the evidence squares only (where the tactic happens), without the concept names?"},
+ {"tag": "w_allslots", "base": "g2_mut0_g1_2s_lr2e3", "cfg": {"slots": 10}, "why": "With more capacity, can the network now use the boards after every ply (gen 0 said no for the small net)?"},
+ {"tag": "big", "base": "g2_mut0_g1_2s_lr2e3", "cfg": {"d": 128, "layers": 8}, "why": "Capacity kept paying off (0.572 -> 0.610). Does it continue at d128, L8?"}
+]

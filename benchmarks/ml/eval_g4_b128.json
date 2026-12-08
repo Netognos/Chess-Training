@@ -1,0 +1,228 @@
+{
+ "run": "runs/g4_b128",
+ "cfg": {
+  "arch": "cnn",
+  "d": 96,
+  "layers": 6,
+  "heads": 4,
+  "ff": 2,
+  "dropout": 0.1,
+  "e": 16,
+  "lr": 0.0015,
+  "wd": 0.01,
+  "batch": 128,
+  "w_det": 0.5,
+  "w_sq": 0.5,
+  "w_meta": 0.2,
+  "mirror": true,
+  "slots": 10,
+  "label_smooth": 0.0,
+  "warmup": 300,
+  "seed": 0,
+  "name": "g4_b128",
+  "why": "Batch 512 lost twice (fewer updates). At a fixed number of puzzles, do smaller batches (twice as many updates) help?"
+ },
+ "hold": {
+  "macro_ap_motif": 0.6436395916997562,
+  "macro_ap_all": 0.6207914497625265,
+  "macro_f1_motif": 0.6260439605765529,
+  "top1_motif": 0.8837822826992502,
+  "top1_motif_nonmate": 0.825391714960292,
+  "ap": {
+   "fork": 0.860052493979361,
+   "pin": 0.5270406947073903,
+   "skewer": 0.8507124133115239,
+   "discoveredAttack": 0.7879179313593312,
+   "deflection": 0.7347052306448675,
+   "attraction": 0.9150822200257416,
+   "hangingPiece": 0.8668709960491197,
+   "sacrifice": 0.9016657291728714,
+   "quietMove": 0.5785123632225944,
+   "defensiveMove": 0.5015202590285321,
+   "trappedPiece": 0.5295956424094806,
+   "backRankMate": 0.9446726104908387,
+   "mate": 0.9735261603344832,
+   "advancedPawn": 0.9607745104442955,
+   "intermezzo": 0.6993988328355316,
+   "capturingDefender": 0.24489397919655975,
+   "doubleCheck": 0.5295995668670065,
+   "xRayAttack": 0.2135355766180795,
+   "clearance": 0.2036132279475453,
+   "interference": 0.049101395349969386
+  },
+  "f1": {
+   "fork": 0.7844469611174028,
+   "pin": 0.5060435132957293,
+   "skewer": 0.8116591928251121,
+   "discoveredAttack": 0.7348790322580645,
+   "deflection": 0.6717737183264585,
+   "attraction": 0.8554216867469879,
+   "hangingPiece": 0.8038439796495195,
+   "sacrifice": 0.8273032450578143,
+   "quietMove": 0.5357142857142857,
+   "defensiveMove": 0.5230228471001758,
+   "trappedPiece": 0.4826325411334552,
+   "backRankMate": 0.9243085880640466,
+   "mate": 0.9544401544401544,
+   "advancedPawn": 0.9555249885373682,
+   "intermezzo": 0.6866197183098591,
+   "capturingDefender": 0.3037249283667622,
+   "doubleCheck": 0.5121951219512195,
+   "xRayAttack": 0.27419354838709675,
+   "clearance": 0.27427184466019416,
+   "interference": 0.09885931558935361
+  }
+ },
+ "test2": {
+  "model_claims": {
+   "n": 216,
+   "hit": 0.7870370370370371,
+   "hit_nonmate": 0.6428571428571429,
+   "precision": 0.746268656716418,
+   "claims_per_puzzle": 1.2407407407407407
+  },
+  "model_top1": {
+   "n": 216,
+   "hit": 0.8287037037037037,
+   "hit_nonmate": 0.7063492063492064,
+   "precision": 0.8287037037037037,
+   "claims_per_puzzle": 1.0
+  },
+  "detectors": {
+   "n": 216,
+   "hit": 0.7361111111111112,
+   "hit_nonmate": 0.5476190476190477,
+   "precision": 0.580327868852459,
+   "claims_per_puzzle": 1.412037037037037
+  },
+  "model_and_detectors": {
+   "n": 216,
+   "hit": 0.6481481481481481,
+   "hit_nonmate": 0.40476190476190477,
+   "precision": 0.9161676646706587,
+   "claims_per_puzzle": 0.7731481481481481
+  },
+  "model_or_detectors": {
+   "n": 216,
+   "hit": 0.8657407407407407,
+   "hit_nonmate": 0.7698412698412699,
+   "precision": 0.5517241379310345,
+   "claims_per_puzzle": 1.8796296296296295
+  },
+  "detectors_else_model_top1": {
+   "n": 216,
+   "hit": 0.8518518518518519,
+   "hit_nonmate": 0.746031746031746,
+   "precision": 0.5821325648414986,
+   "claims_per_puzzle": 1.6064814814814814
+  },
+  "by_band": {
+   "0-1200": {
+    "model_top1": 0.9666666666666667,
+    "model_claims": 0.9666666666666667,
+    "detectors": 0.9666666666666667,
+    "n": 100
+   },
+   "1200-1600": {
+    "model_top1": 0.8,
+    "model_claims": 0.7142857142857143,
+    "detectors": 0.8857142857142857,
+    "n": 50
+   },
+   "1600-2000": {
+    "model_top1": 0.90625,
+    "model_claims": 0.8125,
+    "detectors": 0.59375,
+    "n": 50
+   },
+   "2000-2400": {
+    "model_top1": 0.68,
+    "model_claims": 0.64,
+    "detectors": 0.56,
+    "n": 50
+   },
+   "2400-4000": {
+    "model_top1": 0.5294117647058824,
+    "model_claims": 0.47058823529411764,
+    "detectors": 0.23529411764705882,
+    "n": 50
+   }
+  }
+ },
+ "test": {
+  "model_claims": {
+   "n": 213,
+   "hit": 0.8309859154929577,
+   "hit_nonmate": 0.7391304347826086,
+   "precision": 0.8240343347639485,
+   "claims_per_puzzle": 1.0938967136150235
+  },
+  "model_top1": {
+   "n": 213,
+   "hit": 0.8356807511737089,
+   "hit_nonmate": 0.7463768115942029,
+   "precision": 0.8356807511737089,
+   "claims_per_puzzle": 1.0
+  },
+  "detectors": {
+   "n": 213,
+   "hit": 0.755868544600939,
+   "hit_nonmate": 0.6231884057971014,
+   "precision": 0.604982206405694,
+   "claims_per_puzzle": 1.3192488262910798
+  },
+  "model_and_detectors": {
+   "n": 213,
+   "hit": 0.6619718309859155,
+   "hit_nonmate": 0.4782608695652174,
+   "precision": 0.9803921568627451,
+   "claims_per_puzzle": 0.7183098591549296
+  },
+  "model_or_detectors": {
+   "n": 213,
+   "hit": 0.9014084507042254,
+   "hit_nonmate": 0.8478260869565217,
+   "precision": 0.5872576177285319,
+   "claims_per_puzzle": 1.6948356807511737
+  },
+  "detectors_else_model_top1": {
+   "n": 213,
+   "hit": 0.8873239436619719,
+   "hit_nonmate": 0.8260869565217391,
+   "precision": 0.6149068322981367,
+   "claims_per_puzzle": 1.511737089201878
+  },
+  "by_band": {
+   "0-1200": {
+    "model_top1": 0.9886363636363636,
+    "model_claims": 0.9772727272727273,
+    "detectors": 0.9545454545454546,
+    "n": 100
+   },
+   "1200-1600": {
+    "model_top1": 0.8918918918918919,
+    "model_claims": 0.918918918918919,
+    "detectors": 0.8648648648648649,
+    "n": 50
+   },
+   "1600-2000": {
+    "model_top1": 0.85,
+    "model_claims": 0.75,
+    "detectors": 0.6,
+    "n": 50
+   },
+   "2000-2400": {
+    "model_top1": 0.65625,
+    "model_claims": 0.625,
+    "detectors": 0.59375,
+    "n": 50
+   },
+   "2400-4000": {
+    "model_top1": 0.5555555555555556,
+    "model_claims": 0.6111111111111112,
+    "detectors": 0.3888888888888889,
+    "n": 50
+   }
+  }
+ }
+}

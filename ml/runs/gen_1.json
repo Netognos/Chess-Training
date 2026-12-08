@@ -1,0 +1,52 @@
+[
+ {
+  "name": "g1_mut0_g0_cnn_2slots",
+  "why": "random mutation of g0_cnn_2slots (fitness 0.5516)",
+  "fitness": 0.5264914853769362,
+  "top1": 0.81390478849644,
+  "top1_nm": 0.7234660925726588,
+  "f1": 0.5261387680093668,
+  "samples": 664320,
+  "params": 183629
+ },
+ {
+  "name": "g1_2s_guide1",
+  "why": "Guidelines helped in gen 0 (+0.03 AP). Does stronger guidance help more, or does it start to override the main task?",
+  "fitness": 0.5091071051506678,
+  "top1": 0.8108334496719252,
+  "top1_nm": 0.7181916038751346,
+  "f1": 0.5154920430399486,
+  "samples": 370432,
+  "params": 331853
+ },
+ {
+  "name": "g1_2s_lr2e3",
+  "why": "Every run is time-limited and still improving at the end: a higher learning rate may converge further in the same budget.",
+  "fitness": 0.5628028173228016,
+  "top1": 0.8358927823537624,
+  "top1_nm": 0.7561894510226049,
+  "f1": 0.5620138501320067,
+  "samples": 361216,
+  "params": 331853
+ },
+ {
+  "name": "g1_2s_4slots",
+  "why": "Middle ground: start plus the boards after the first two solution plies. Is the first reply's board worth the cost?",
+  "fitness": 0.5102614215886287,
+  "top1": 0.8109032528270278,
+  "top1_nm": 0.7176533907427342,
+  "f1": 0.5067637263795505,
+  "samples": 330752,
+  "params": 346829
+ },
+ {
+  "name": "g1_2s_b512",
+  "why": "Throughput: bigger batches use the 2 CPUs better (more puzzles per minute).",
+  "fitness": 0.45313749928422986,
+  "top1": 0.775722462655312,
+  "top1_nm": 0.6656620021528525,
+  "f1": 0.4652071610976667,
+  "samples": 350720,
+  "params": 331853
+ }
+]
