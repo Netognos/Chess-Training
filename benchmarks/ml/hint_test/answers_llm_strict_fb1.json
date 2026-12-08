@@ -1,0 +1,4 @@
+{"Q24":{"move":"Ne4","line":"16.Ne4 dxe4 17.Bxa5","reason":"The knight unmasks Bd2 on the queen while threatening Nd6+, so Black cannot parry both and dxe4 loses the queen to Bxa5."},
+ "Q29":{"move":"Ke6","line":"59.Ke6 Ra6+ 60.Ke7 Ra7+ 61.Ke8 ... d6-d7-d8","reason":"The king leaves the pinned fifth rank forward beside the d-pawn's path, freeing it and shielding it from rook checks while Black's king is too far."},
+ "Q31":{"move":"Qe3","line":"31.Qe3 (pins Rd4 to Qb6) ... 32.cxd4/Qxd4","reason":"Qe3 pins the rook to the queen on the b6-g1 diagonal from the only square the e4 knight does not cover, winning the rook."},
+ "Q34":{"move":"g6","line":"21...g6 22.any Qh7 23.any Rh1+ 24.Bxh1 Rxh1+ 25.Kxh1 Qh2#","reason":"Clearing g7 opens the seventh rank so the queen joins the h-file via h7, after which the double rook sacrifice on h1 mates."}}

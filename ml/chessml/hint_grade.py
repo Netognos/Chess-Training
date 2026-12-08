@@ -61,15 +61,28 @@ def main():
                             how = "wrong"
                 except Exception:  # noqa: BLE001
                     how = "illegal/unparsable" if given else "no answer"
+                # full line: every solver-side move of the solution must appear in order in the given line
+                full = None
+                line_txt = (ans.get(q) or {}).get("line") if isinstance(ans.get(q), dict) else None
+                if line_txt:
+                    sol_san, y = [], b.copy()
+                    for u in k["moves"][1:]:
+                        mm = chess.Move.from_uci(u)
+                        sol_san.append(y.san(mm).rstrip("+#"))
+                        y.push(mm)
+                    toks = [t.rstrip("+#!?") for t in line_txt.replace("...", " ").split() if not t.rstrip(".").isdigit()]
+                    mine = toks[0::2]
+                    full = mine[:len(sol_san[0::2])] == sol_san[0::2]
                 band = next(f"{lo}-{hi}" for lo, hi in BANDS if lo <= k["rating"] < hi)
-                rows.append(dict(q=q, given=given, solution=k["first_san"], ok=ok, how=how, band=band, rating=k["rating"]))
+                rows.append(dict(q=q, given=given, solution=k["first_san"], ok=ok, full_line=full, how=how, band=band, rating=k["rating"]))
             by = {}
             for lo, hi in BANDS:
                 rs = [r for r in rows if r["band"] == f"{lo}-{hi}"]
                 by[f"{lo}-{hi}"] = round(sum(r["ok"] for r in rs) / max(1, len(rs)), 3)
-            rep[name] = dict(correct=sum(r["ok"] for r in rows), n=len(rows), rate=round(sum(r["ok"] for r in rows) / len(rows), 3),
+            fl = [r["full_line"] for r in rows if r["full_line"] is not None]
+            rep[name] = dict(full_line_correct=sum(fl) if fl else None, correct=sum(r["ok"] for r in rows), n=len(rows), rate=round(sum(r["ok"] for r in rows) / len(rows), 3),
                              by_band=by, rows=rows)
-            print(name, rep[name]["correct"], "/", len(rows), by)
+            print(name, rep[name]["correct"], "/", len(rows), "full line:", rep[name]["full_line_correct"], by)
     json.dump(rep, open(a.out, "w"), indent=1)
 
 

@@ -89,6 +89,16 @@ def check_hint_l2(text: str, board: chess.Board, first: chess.Move) -> list[str]
     bad = check_hint(text, board, first)
     if L2_OWN.search(text):
         bad.append(f"names your own piece '{L2_OWN.search(text).group(0)}'")
+    side = "white" if board.turn == chess.WHITE else "black"
+    own = re.search(rf"\b{side}(?:'s)?\s+(?:own\s+)?(?:light-squared\s+|dark-squared\s+|[a-h]-)?"
+                    r"(queen|rook|bishop|knight|pawn|pieces?|rooks|knights|bishops|pawns)\b", text, re.I)
+    if own:
+        bad.append(f"names the solver's own piece by colour '{own.group(0)}'")
+    for q in SQ.findall(text):
+        sq = chess.parse_square(q)
+        if board.color_at(sq) == board.turn and board.piece_type_at(sq) != chess.KING:
+            bad.append(f"points at the solver's own unit on {q}")
+            break
     if L2_VERBS.search(text):
         bad.append(f"instruction / move description '{L2_VERBS.search(text).group(0)}'")
     return bad
@@ -248,3 +258,138 @@ if __name__ == "__main__":
         cli_check()
     else:
         main()
+
+
+# ----------------------------------------------------------------------------------------------- relational level 2
+def _u(b: chess.Board, sq: int) -> str:
+    p = b.piece_at(sq)
+    return f"the {C.NAME[p.piece_type]} on {chess.square_name(sq)}"
+
+
+def relations(start: chess.Board, sol: list[str], forb: set[int]) -> list[str]:
+    """Relational facts about the OPPONENT's position that the solution exploits (no own piece types, no moves).
+    Every sentence is computed from the board and the solution line."""
+    us, them = start.turn, not start.turn
+    out: list[str] = []
+    b = start
+    # squares the solution touches later (targets / landing squares), excluding the first move's squares
+    line_sq, x = [], start.copy()
+    targets = []
+    for k, u in enumerate(sol):
+        m = chess.Move.from_uci(u)
+        if k % 2 == 0 and k > 0 and m.to_square not in forb:
+            line_sq.append(m.to_square)
+        if k % 2 == 0 and x.is_capture(m) and x.piece_at(m.to_square) and m.to_square not in forb:
+            targets.append(m.to_square)
+        x.push(m)
+    end = x
+    # R1 the targets: how they are (under)defended
+    for t in targets[:2]:
+        if b.color_at(t) != them:
+            continue
+        defs = list(b.attackers(them, t))
+        if not defs:
+            out.append(f"{_u(b, t).capitalize()} has no defender at all.")
+        elif len(defs) == 1:
+            out.append(f"{_u(b, t).capitalize()} is defended only by {_u(b, defs[0])}.")
+    # R2 overloaded defenders: an enemy unit that guards two or more critical squares/targets
+    crit = set(targets) | set(line_sq)
+    for sq in chess.SquareSet(b.occupied_co[them]):
+        if b.piece_type_at(sq) == chess.KING:
+            continue
+        guards = [c for c in crit if c != sq and c in b.attacks(sq)]
+        if len(guards) >= 2:
+            out.append(f"{_u(b, sq).capitalize()} has to guard both {chess.square_name(guards[0])} and "
+                       f"{chess.square_name(guards[1])}: it cannot do both jobs.")
+            break
+    # R3 the enemy king
+    k = b.king(them)
+    if k is not None:
+        flights = [s for s in b.attacks(k) if b.color_at(s) != them and not b.is_attacked_by(us, s)]
+        if end.is_checkmate() or len(sol) >= 3:
+            if not flights:
+                out.append(f"The enemy king on {chess.square_name(k)} has no flight square at all.")
+            elif len(flights) == 1 and flights[0] not in forb:
+                out.append(f"The enemy king on {chess.square_name(k)} has only one flight square, {chess.square_name(flights[0])}.")
+        # back rank
+        rank = 0 if them == chess.WHITE else 7
+        if chess.square_rank(k) == rank and not flights:
+            out.append("Its back rank is its weakness: the king is shut in by its own units.")
+    # R4 pins and blocked lines on the enemy side (existing in the start position)
+    for sq in chess.SquareSet(b.occupied_co[them]):
+        if b.is_pinned(them, sq) and b.piece_type_at(sq) != chess.KING:
+            out.append(f"{_u(b, sq).capitalize()} is pinned to its king.")
+            break
+    for t in targets[:2]:
+        if b.color_at(t) != them:
+            continue
+        # an enemy unit standing between an enemy defender and the target (own blockade)
+        for sq in chess.SquareSet(b.occupied_co[them]):
+            if b.piece_type_at(sq) in (chess.ROOK, chess.QUEEN, chess.BISHOP) and t not in b.attacks(sq):
+                bt = chess.SquareSet(chess.between(sq, t))
+                blockers = [q for q in bt if b.piece_at(q)]
+                if len(blockers) == 1 and b.color_at(blockers[0]) == them and chess.SquareSet.ray(sq, t):
+                    probe = b.copy()
+                    probe.remove_piece_at(blockers[0])
+                    if t in probe.attacks(sq):
+                        out.append(f"{_u(b, blockers[0]).capitalize()} blocks {_u(b, sq)} from protecting "
+                                   f"{_u(b, t)}.")
+                        break
+    # R5 the result, in terms of the enemy units that fall
+    lost = [p for p in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT)
+            if len(end.pieces(p, them)) < len(start.pieces(p, them))]
+    if end.is_checkmate():
+        out.append(f"The king ends up mated where it stands or close to it (on {chess.square_name(end.king(them))}).")
+    elif lost:
+        out.append(f"In the end the enemy {C.NAME[lost[0]]} cannot be saved.")
+    # dedupe, drop any sentence that names a forbidden square
+    seen, res = set(), []
+    for s in out:
+        if s in seen or any(chess.square_name(f) in s for f in forb):
+            continue
+        seen.add(s)
+        res.append(s)
+    return res
+
+
+def relational_hint(model, voc, fen_before, moves) -> str:
+    b = chess.Board(fen_before)
+    b.push_uci(moves[0])
+    first = chess.Move.from_uci(moves[1])
+    forb = {first.from_square, first.to_square}
+    probs = idea_probs(model, voc, fen_before, moves)
+    ranked = sorted(probs.items(), key=lambda t: -t[1])
+    main = [t for t, p in ranked[:2] if p >= 0.35] or [ranked[0][0]]
+    rel = relations(b, moves[1:], forb)
+    head = f"The idea is {' combined with '.join(main)}: {MECH.get(main[0], '')}."
+    return " ".join([head] + rel[:5])
+
+
+def contrast_sentence(pool, start: chess.Board, wrong_san: str, forb: set[int]) -> str:
+    """Why the solver's wrong move fails, in idea terms (no move notation, no own piece type)."""
+    try:
+        w = start.parse_san(wrong_san)
+    except Exception:  # noqa: BLE001
+        return ""
+    a = start.copy()
+    a.push(w)
+    if a.is_game_over():
+        return ""
+    r = pool.analyse([a.fen()], nodes=600_000)[0].best
+    reply = chess.Move.from_uci(r.pv[0])
+    us = start.turn
+    if a.is_capture(reply) and a.color_at(reply.to_square) == us:
+        what = "the opponent simply wins material"
+    elif a.is_capture(reply):
+        what = f"the opponent simply takes on {chess.square_name(reply.to_square)}"
+    elif a.piece_type_at(reply.from_square) == chess.KING:
+        what = f"the king slips away to {chess.square_name(reply.to_square)}"
+    else:
+        what = f"the opponent has a good answer on {chess.square_name(reply.to_square)}"
+    if reply.to_square in forb:
+        what = "the opponent has a good answer"
+    gives = "check" if start.gives_check(w) else ("capture" if start.is_capture(w) else "quiet try")
+    sc = r.cp if r.mate is None else (10000 if r.mate > 0 else -10000)
+    verdict = "and the advantage is gone" if -sc < 150 else "and the win is much smaller"
+    return (f"Careful: the obvious {gives} here does not work, because {what} {verdict}. "
+            f"The right idea hits a different point.")

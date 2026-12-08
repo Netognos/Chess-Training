@@ -82,3 +82,64 @@ Per puzzle, against no description:
 * The solvers are LLM agents, not humans, and their strength without an engine is about club level: 65% unaided.
 * The level-2 checker is a word filter. A determined describer could still hint at the move indirectly. The LLM
   describer reported a few borderline cases itself (Q07, Q18, Q34: "a line blocked by your own unit").
+
+---
+
+# Round 2: relational descriptions, a stricter rule and feedback rounds
+
+## Changes
+
+* **Relational structure describer** (`relations()` in `ml/chessml/hint.py`). The structure now writes sentences
+  about the *opponent's* position, computed from the board and the solution line:
+  * "X is defended only by Y" / "X has no defender";
+  * "Y has to guard both A and B";
+  * "the king has no or only one flight square";
+  * "Z blocks W from protecting X";
+  * "X is pinned to its king";
+  * "in the end the enemy queen cannot be saved".
+* **A loophole closed (strict level 2).** The round-1 LLM idea-only hints named the solver's own pieces by colour
+  ("White's queen") or by square ("the bishop on d2"). This happened in **23 of 40** hints, so their 35/40 was partly
+  leakage. The checker now forbids any reference to the solver's own units (the solver's king excepted). Every
+  condition below obeys it. The structure's relational hints were already clean.
+* **Feedback rounds.** For every puzzle a solver missed, the describer learns the wrong move and rewrites its
+  description. A **fresh** solver, who never saw the earlier text, then tries again.
+  * The structure's rewrite adds an engine-computed sentence on why that try fails, in idea terms.
+  * The LLM rewrites freely, with the bridge available.
+
+## Results (first move; 40 puzzles; solver without an engine)
+
+| Describer | First try | After feedback 1 | After feedback 2 |
+|---|---|---|---|
+| No description | 26 (65%) | — | — |
+| Structure, label + targets (round 1) | 27 (68%) | — | — |
+| **Structure, relational** | **31 (78%)** | **35 (88%)**: 4 of 9 recovered | 35: 0 of 5 recovered |
+| **LLM via bridge, strict** | **36 (90%)** | **39 (98%)**: 3 of 4 recovered | — |
+
+## Reading
+
+1. **Relations are what carry the idea.** The same structure went from 27 to 31 by stating relations ("the bishop
+   on d5 blocks the rook on d8 from protecting the queen on d4") instead of a label ("pin").
+2. **Feedback helps, once.**
+   * The structure recovers 4 of its 9 misses after one rewrite.
+   * Its second rewrite recovers nothing, because the structure's feedback is formulaic ("the obvious capture fails;
+     the opponent takes on d5"). It rules out one try but adds no new information.
+   * The LLM's rewrites explain *why* the tempting idea fails and *which* condition the right one needs. They
+     recover 3 of 4.
+3. **The LLM's feedback rewrites get very close to pointing at the square.** Examples: "of the squares on that
+   diagonal, only the nearest is out of the knight's reach", or "the king must leave the rank going forward, right
+   beside the pawn's path". They pass the checker; whether they are still "idea only" is a judgement call. The
+   first-try number (36/40) is the clean comparison.
+4. **What remains hard for both: quiet moves in slow positions.** Q34 is a quiet clearance pawn move (both picked
+   the wrong pawn step). Q33 and Q29 are pawn and king endings decided by tempo. In these, the idea ("clear the
+   seventh rank", "win the tempo battle") admits several moves that fit it.
+5. **Gain over no description**, for the user's question:
+   * first try: +5 puzzles (structure) and +10 (LLM), out of 14 the solver could not find alone;
+   * after one feedback round: +9 and +13.
+
+## Limits and next step
+
+* These are mostly one-decision puzzles: grading is on the first move. The written "full line" check is unfair:
+  a solver who predicts a different (reasonable) reply, or stops one move early, counts as wrong. A real
+  multi-move test needs an **interactive** version, in which the solver gets the opponent's actual reply after each
+  move and the description has to carry the plan through the whole line.
+* 40 puzzles, one solver run per cell. The feedback rounds are small (9, 5 and 4 puzzles).

@@ -1,0 +1,11 @@
+{
+ "Q19": {"move": "Nd4", "line": "10...Nd4 11.Qd1 (11.Qe4 Bxd5 12.Nxd5 Nxc2+; 11.Bxe6 Nxf3+ 12.Nxf3 fxe6) Bxd5 12.Nxd5 Qxd5", "reason": "The knight forks the queen and c2, and then Black wins the d5 bishop; taking on d5 first lets White keep the extra material."},
+ "Q20": {"move": "fxe3", "line": "24.fxe3 Qxe3+ 25.Kh1 (or 25.Kh2) and Qb7 still guards g2, so White stays a rook up", "reason": "Qb7 already guards g2 along the long diagonal, so the hanging rook can simply be taken; quiet tries like g3 run into Ne2+."},
+ "Q27": {"move": "Qa1+", "line": "35...Qa1+ 36.Kd2 Qxh1 (36.Kc2 Qxa2+) with an attack on the exposed king", "reason": "This check opens the first rank toward the h1 rook and cuts off b1, unlike Qc3+ Kb1."},
+ "Q29": {"move": "Rd4", "line": "59.Rd4 (cutting the king off along the 4th rank and stopping h4) followed by Ke6 and d6", "reason": "The rook first stops the h-pawn and the king's route along the 4th rank, then the king unpins the d-pawn."},
+ "Q30": {"move": "c5", "line": "46...c5 47.dxc5 d4 48.Kg5 d3 49.Kf6 d2 50.Kxf7 d1=Q (47.Kg5 cxd4 48.Kf6 Ke8)", "reason": "The c5 break makes a passed d-pawn far from White's king, instead of king moves that allow g4."},
+ "Q33": {"move": "f4", "line": "48.f4 exf4 49.gxf4 h5 50.f5 h4 51.f6 h3 52.f7 h2 53.f8=Q", "reason": "Black's king is tied to the d3 pawn, so a passed f-pawn makes a threat it cannot stop."},
+ "Q34": {"move": "e3", "line": "21...e3 22.fxe3 Qxe3+ 23.Qxe3 Nxe3 (or 22.Qd3 exf2+ 23.Rxf2 Nxf2) winning material against the shut-in king", "reason": "The e-pawn clears the e-file for the queen and hits d2 and f2, which takes away White's f4 defence."},
+ "Q38": {"move": "g5", "line": "12.g5 Nd5 (12...Nh5/Nd7 13.Bxe4) 13.dxe4 winning the e4 pawn", "reason": "This chases away the only defender of e4, which the queen cannot defend because the e5 pawn is in the way."},
+ "Q40": {"move": "Qa3", "line": "26.Qa3 (threat Qxa7#) cxb5 27.Qf3+ Kb8/d5 and White's attack wins material", "reason": "It threatens mate on a7, and if Black takes on b5 the long diagonal opens for Qf3+."}
+}

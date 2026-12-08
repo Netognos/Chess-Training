@@ -1,0 +1,122 @@
+{
+ "Q01": {
+  "hint": "White's rook is busy on the sixth rank and White's king on d2 is far from the a1 corner. Nothing White has can control a1 or the squares in front of it in time. The game is a race to a1, and whatever material White collects in the meantime is irrelevant next to a new queen."
+ },
+ "Q02": {
+  "hint": "White's king on e3 and rook on e5 stand close together, and the rook is defended only by the d4 pawn. Both can be hit at the same moment by one forking check. The king has to answer the check, and the rook on e5 is lost for a minor piece."
+ },
+ "Q03": {
+  "hint": "Black's back rank is the real weakness: the eighth rank and the d-file are completely open, and Black's queen on e7 is the only piece able to cover the back rank. If that queen is forced to block on the eighth rank, it is pinned against its own king and can be attacked a second time. The pawn attack from b5 is only a distraction."
+ },
+ "Q04": {
+  "hint": "Black's king on g8 is walled in by its own pawns on e6, f6 and g6, and the h-file belongs to White. Once the king is forced off the back rank, its only square is f7. There the eighth rank and the seventh rank together form a mating net, because every flight square lies on one of those two lines or is blocked by its own pawns."
+ },
+ "Q05": {
+  "hint": "The white queen on a4 is completely undefended and stands on the fourth rank. The g3 pawn's attack can be ignored if White is kept busy with a check. White's king on g1 has a weak point right next to it, defended only by king and rook, and breaking in there while giving check opens the fourth rank toward a4."
+ },
+ "Q06": {
+  "hint": "White's kingside promotion threats are a tempo too slow. The bishop's diagonal toward a1 is blocked by White's own f6 pawn, and White's king on g1 is far from the corner. The race to the a1 corner decides the game."
+ },
+ "Q07": {
+  "hint": "Black's king on h8 is boxed in: the h7 pawn is its only cover, and the light diagonal that ends on h7 is the critical line. If g7 is also taken away from the king, h7 becomes a breaking point and the king is caught on the g- and h-files. Black's counterplay on the second rank is too slow."
+ },
+ "Q08": {
+  "hint": "This is a pure race. Black's bishop on e4 would normally guard the a8 corner along the long light diagonal, but Black's own pawn on d5 blocks it, and Black's king on d2 is far from the a-file. Black's counterplay on the kingside is too slow, so the queening square a8 decides everything."
+ },
+ "Q09": {
+  "hint": "Black's king on h8 has no air: g7 is its own pawn and h7 is covered along the light diagonal. The open e-file leads straight to Black's back rank, and only the rook on f7 can come back to cover the eighth rank. Once it does, that defender can be removed and the back rank collapses."
+ },
+ "Q10": {
+  "hint": "White's king on e1 is still uncastled and the rook on a1 sits undefended in the corner. Both lie on dark diagonals that meet on a single point on White's queenside, occupied by a pawn that nothing protects. Taking that pawn hits king and rook at once, and the rook on a1 falls."
+ },
+ "Q11": {
+  "hint": "Black's last pawn thrust weakened the light squares around Black's king: there is now a hole next to the king that no black pawn can ever cover. A check landing in that hole also hits the rook on f8, winning the exchange. After that, the knight on a5 is loose on the rim and can be picked up by a later check that also attacks it."
+ },
+ "Q12": {
+  "hint": "Black has just offered a bishop trade that the queen on c7 will recapture. Wherever Black's queen lands, it then shares the sixth rank with the knight on f6, with one empty square between them. That makes both of them targets for a pawn fork from the centre."
+ },
+ "Q13": {
+  "hint": "The kingside pawns are completely locked, so the only spare tempo White owns is the c3 pawn. If that pawn is frozen, White falls into zugzwang: the king on c2 must give way, and Black's king invades via b3 or d3 to win the c-pawn."
+ },
+ "Q14": {
+  "hint": "Black's queen on d4 is defended by nothing: the rook on d8 is cut off from it by Black's own bishop on d5. Whoever contests the d-file from below attacks that queen directly, and no capture Black makes in return can save it."
+ },
+ "Q15": {
+  "hint": "White wants to break open the kingside and create a passed pawn. White's king on g4 is the only white unit that can ever guard e1, the queening square on the e-file. If that king is dragged to the h-file rim by a capture that gives check, it is too far away, and the e-file passer cannot be stopped."
+ },
+ "Q16": {
+  "hint": "White's queen on f3 is unprotected and exposed along the long light diagonal. That makes the c3 pawn's guard duty fake: if it ever recaptures in the centre, the queen on f3 falls. White's central knight is therefore really defended by nothing."
+ },
+ "Q17": {
+  "hint": "Black's king on g8 has no pawns at all on the g- and h-files, so the open g-file leads straight to it. Black's pieces crowded on the back rank cannot cover g7 or the g-file in time. Black's capture in the centre does nothing against a check down the g-file that leads to mate."
+ },
+ "Q18": {
+  "hint": "Black's queen on e5 is short of safe squares. If it is attacked by a pawn, it has to stay near the centre, and the dark diagonal through f4 and g5 is where it can be hit a second time, with f4 also covered from the other side. Opening that dark diagonal with tempo is the whole idea."
+ },
+ "Q19": {
+  "hint": "White's bishop on d5 is hanging and White's queen on f3 stands exposed in the open. The c2 pawn is a weak point: a capture there would fork the king on e1 and the rook on a1. If an attack on the queen and the threat against c2 arrive together, White cannot cope with everything."
+ },
+ "Q20": {
+  "hint": "Black's rook has just grabbed material deep in White's camp and nothing defends it. Black hopes that removing it opens the way for a knight check near White's king, but White's king can simply walk out of that check. The rook that just captured is loose, and winning it is the point."
+ },
+ "Q21": {
+  "hint": "White's king is still on e1 and its queen on d3 stands on the d-file, screened from attack by a single unit. The white knight next to the king is defended only by the bishop on g2. A capture giving check that also opens the d-file overloads White: after the queens come off, the guard has gone and a piece drops."
+ },
+ "Q22": {
+  "hint": "Black's queen on f5 is attacked, but taking it at once allows Black's knight on c3 a counter-capture of equal value. The real target is Black's king on g8, whose only shield on the g-file is the bishop beside it. If the king itself is lured onto the g-file, capturing the queen on f5 comes with tempo against the king and Black never gets the counter-capture."
+ },
+ "Q23": {
+  "hint": "Black's king on a7 stands on the edge with no pawn cover, and Black's last capture left a knight diagonally in front of the king. Any recapture there gives check. If Black's rook on b8 takes back in turn, the next recapture is check again, and Black ends up a piece down."
+ },
+ "Q24": {
+  "hint": "Black's queen on a5 stands on the dark diagonal that runs toward White's first rank, and only one unit separates it from an attacker. If that diagonal opens, the queen is lost. It does not matter where the unmasking unit lands, even on a square where it can be captured, because the queen falls whatever Black does."
+ },
+ "Q25": {
+  "hint": "Black has just attacked on the seventh rank, but Black's own back rank is the real problem. The rook beside Black's king is attacked twice along the f-file and protected only by the king, so winning it comes with tempo against the king. After that, Black's only active piece is the queen on g5, and once it is exchanged Black has nothing."
+ },
+ "Q26": {
+  "hint": "Black's king on h7 has no g-pawn, so g6 is a gaping light-square hole right next to it. Black's only kingside defender on the seventh rank is a pawn guarded solely by the rook on f8. Eliminating that pawn lures the rook forward, and then a check landing in the g6 hole hits king and rook together."
+ },
+ "Q27": {
+  "hint": "White's king on c1 has no cover: the long dark diagonal toward White's queenside corner is wide open. The king can be chased up the board by a string of checks. White's knight on e8 and rook on h1 are both loose, and at the end of the chase a check that also hits one of them wins material."
+ },
+ "Q28": {
+  "hint": "The kings stand face to face in a pure tempo battle. White's queenside pawns on a3 and b2 are White's reserve of spare moves; if the b2 pawn is forced to commit now, that reserve is gone. After that, White's kingside pawns on f3, g2 and h4 can be undermined and White runs out of moves first."
+ },
+ "Q29": {
+  "hint": "Black's rook on a5 works along the fifth rank and Black's king on g5 is far from the d-file. The whole black defence relies on a pin along that rank, which only works while White's king stays on the fifth rank. Once the pin is broken with tempo, the passer on the d-file cannot be stopped."
+ },
+ "Q30": {
+  "hint": "White's king on h4 is far away on the kingside. White's d4 pawn is the only thing holding the centre together; if it is undermined and lured away, a black passed pawn appears on the d-file that the white king can never catch. White's queenside pawns on a3 and b2 are fixed and become targets for Black's king."
+ },
+ "Q31": {
+  "hint": "The black rook on d4 is attacked by a pawn and defended only by the black queen on b6 along the dark diagonal. Rook and queen stand on the same line, so if that line is used against them from the far side, the rook is pinned to the queen and cannot escape."
+ },
+ "Q32": {
+  "hint": "Black's rook on e4 stands right next to White's king and is defended only by Black's king on d5. If that king is driven away by a check, the rook falls. Black may win some material back afterwards, but the resulting king-and-pawn ending is lost for Black."
+ },
+ "Q33": {
+  "hint": "Black's pawn on d3 is lost the moment Black's king has to leave its post. Black's only spare moves are with the e- and h-pawns, and the e-pawn's route forward goes through e4, the key square. If e4 is controlled, Black runs out of tempi before White does."
+ },
+ "Q34": {
+  "hint": "White's king on g1 is exposed on the h-file: there is no h-pawn and only the bishop on g2 guards h1. White's centralised knight on d4 is White's main defensive resource, eyeing f5 and the h-file. Once that knight is blunted and the seventh rank is opened toward the h-file, the h-file becomes deadly and mate on h1 or h2 follows."
+ },
+ "Q35": {
+  "hint": "Black's bishop on f5 and queen on c6 both aim at the same white centre pawn, and the queen's pressure runs along the long light diagonal through one empty central square. No black pawn can ever attack that square, which makes it a perfect blocking post. Once that diagonal is cut, the bishop on f5 becomes a target with nowhere to hide."
+ },
+ "Q36": {
+  "hint": "White's king on g1 has no pawns on g2 or h2, and g2 is the weak spot, already hit along the long light diagonal. One more attack on g2 means mate. White's queen on h6 is White's only active piece; its checks run out quickly, and it can end up on a square where a forking check wins it."
+ },
+ "Q37": {
+  "hint": "White's king on g2 and the lone f-pawn are all White has on the kingside. If the kingside is liquidated while giving check so that White's king ends up on the rim, it is cut off from the centre. Then the f2 pawn and the defence against the d-pawn collapse, because the bishop on b4 cannot cover both."
+ },
+ "Q38": {
+  "hint": "Black's knight on f6 is Black's key attacker and defender: it guards e4 and harasses White's kingside pawns. It stands on the dark diagonal directly in front of Black's queen on e7, so it can be pinned, and then the e4 pawn loses its main support. Black's bishop check toward g1 is only a nuisance that White's king can sidestep."
+ },
+ "Q39": {
+  "hint": "Black's king on e8 is stuck in the centre without shelter, and the rook beside it is its only guard on the f-file. An exchange on that file drags the king onto the f-file, where it is exposed to checks, and Black's loose pieces on b7 and a8 become targets."
+ },
+ "Q40": {
+  "hint": "Black's king on a8 is boxed into the corner with a single pawn as its only shield, and the b-file is open toward it. Destroying that shield leaves the king naked. Black's rooks on d8 and h4 and the queen on h2 are too far away to help, and the a-file becomes a mating highway."
+ }
+}

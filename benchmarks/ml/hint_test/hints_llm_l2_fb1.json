@@ -1,0 +1,17 @@
+{
+ "Q24": {
+  "hint": "The black queen on a5 stands on the same diagonal as White's bishop on d2, with only a white knight in between, so the knight can unmask the bishop and win the queen. The crucial question is where the knight goes. Taking the d5 pawn fails: the black queen simply slides along the fifth rank, captures the knight there and has escaped. The knight must land on a square the queen cannot reach, and ideally one that eyes d6 in front of Black's uncastled king, so that if the queen runs away a knight check on d6 follows. Black can capture the knight with a pawn, but then the bishop takes the queen."
+ },
+ "Q28": {
+  "hint": "Pure king-and-pawn tempo battle. Black's king is the more active one, and the key unit is Black's c-pawn. Offering that pawn to White's b-pawn is the idea: if White captures it, the black king recaptures and marches into White's queenside pawns. So White's b-pawn must go past it, and then White's queenside tempi are fixed and spent. Only after that does Black break on the kingside with the g-pawn to create a passed pawn. A slow waiting idea on the a-file achieves nothing: White just shuffles the king and keeps all options."
+ },
+ "Q31": {
+  "hint": "Black's rook on d4 is attacked by the c3 pawn and defended only by Black's queen on b6, along the dark diagonal that runs through c5. A pin along that diagonal wins the rook. But the bishop cannot do the pinning: its square on that diagonal is covered by the black knight on e4, which captures it, and the white king and rook then face a knight fork. The pinning piece must be one the knight cannot touch and that keeps attacking the rook itself: White's queen. Then Black cannot hold the rook."
+ },
+ "Q33": {
+  "hint": "The black pawn on d3 falls as soon as the black king has to abandon it, so this is all about tempi. Black's spare tempi are the h-pawn and, more importantly, the e-pawn, which is still free to go forward. White must first take control of the square in front of the black e-pawn with a pawn, so that the e-pawn is frozen and Black is left with only the h-pawn. A king approach right now fails: the black e-pawn goes forward, gains time, and the black king reaches White's b-pawn."
+ },
+ "Q34": {
+  "hint": "Black's doubled rooks on the h-file aim at the white king, and the black queen wants to join on the h-file via the seventh rank, which Black's own g-pawn blocks. It matters how far that pawn goes. If it only goes as far as needed to clear the rank, White's queen reaches f4 and defends in time. The pawn has to take the f4 square away from White's queen while opening the rank; then the queen joins the rooks and the attack on the h-file breaks through, even if White grabs material with the knight."
+ }
+}

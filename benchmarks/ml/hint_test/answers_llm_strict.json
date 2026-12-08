@@ -1,0 +1,202 @@
+{
+ "Q01": {
+  "move": "a2",
+  "line": "a2 Rb1 axb1=Q",
+  "reason": "Pawn queens; Rb1 is met by axb1 and nothing else covers a1."
+ },
+ "Q02": {
+  "move": "Nc4+",
+  "line": "Nc4+ K moves Nxe5",
+  "reason": "Knight check forks king e3 and rook e5."
+ },
+ "Q03": {
+  "move": "Qc8+",
+  "line": "Qc8+ Qf8 Rd8 Qxd8 Qxd8+",
+  "reason": "Forces queen to block on 8th rank where it is pinned and attacked twice."
+ },
+ "Q04": {
+  "move": "Rh8+",
+  "line": "Rh8+ Kf7 R1h7#",
+  "reason": "Rook sac drives king to f7 where two rooks mate."
+ },
+ "Q05": {
+  "move": "Bxf2+",
+  "line": "Bxf2+ Rxf2 Qxa4",
+  "reason": "Check on f2 opens the 4th rank so the queen takes a4."
+ },
+ "Q06": {
+  "move": "a2",
+  "line": "a2 f7 Rxg7 Rxg7 a1=Q+",
+  "reason": "Bishop's long diagonal is blocked, a-pawn queens first."
+ },
+ "Q07": {
+  "move": "f6",
+  "line": "f6 ... Rxh7+ Kg8 Rg7+ Kh8 Rh7+ etc",
+  "reason": "Takes g7 from the king and opens the b1-h7 diagonal for the attack on h7."
+ },
+ "Q08": {
+  "move": "a5",
+  "line": "a5 Bd3 Kxd5 / a5 ... a6 a7 a8=Q",
+  "reason": "Bishop cannot reach a8 diagonal; if it leaves e4, d5 falls."
+ },
+ "Q09": {
+  "move": "Re8+",
+  "line": "Re8+ Rf8 Rxf8#",
+  "reason": "Back-rank mate; h7 covered by Bd3."
+ },
+ "Q10": {
+  "move": "Qxc3+",
+  "line": "Qxc3+ Kf1/Kd1/Qd2 Qxa1",
+  "reason": "Queen forks king and rook a1."
+ },
+ "Q11": {
+  "move": "Ng6+",
+  "line": "Ng6+ Kh7 Nxf8+",
+  "reason": "Knight check in the g6 hole forks king and rook f8."
+ },
+ "Q12": {
+  "move": "Bxd6",
+  "line": "Bxd6 Qxd6 e5",
+  "reason": "Pawn fork of queen d6 and knight f6."
+ },
+ "Q13": {
+  "move": "Kc4",
+  "line": "Kc4 Kd2 Kb3 and Kxc3",
+  "reason": "Blockades c3, White in zugzwang, king invades."
+ },
+ "Q14": {
+  "move": "Rd1",
+  "line": "Rd1 Bxf3 Rxd4 Rxd4 gxf3",
+  "reason": "Rook attacks the undefended queen on d4, bishop d5 also falls if queen moves."
+ },
+ "Q15": {
+  "move": "gxh5+",
+  "line": "gxh5+ Kxh5 e5 ... e1=Q",
+  "reason": "Drags white king to h5, e-pawn runs."
+ },
+ "Q16": {
+  "move": "Rxd4",
+  "line": "Rxd4 cxd4 Qxf3 / Qxd5 Rxd5",
+  "reason": "Knight is pseudo-defended because c3 recapture drops Qf3."
+ },
+ "Q17": {
+  "move": "Rf3",
+  "line": "Rf3 fxe5 Rg3+ Bg6 Rxg6+ ... Qg7#",
+  "reason": "Rook lift to g-file with mating attack."
+ },
+ "Q18": {
+  "move": "d4",
+  "line": "d4 Qe4/Qe6 ... Bf4/Bg5",
+  "reason": "Pawn hits queen and opens c1 bishop diagonal to trap it."
+ },
+ "Q19": {
+  "move": "Nd4",
+  "line": "Nd4 Qd1 Bxd5 (Nxc2+ threat)",
+  "reason": "Knight hits queen and c2 fork while d5 bishop hangs."
+ },
+ "Q20": {
+  "move": "fxe3",
+  "line": "fxe3 Ne2+ Kf2/Kf1",
+  "reason": "Wins the loose rook; knight check is harmless."
+ },
+ "Q21": {
+  "move": "Nxf3+",
+  "line": "Nxf3+ Bxf3 Qxd3 cxd3 Bxf3",
+  "reason": "Check opens d-file to trade queens and removes defender of f3."
+ },
+ "Q22": {
+  "move": "Rxg7+",
+  "line": "Rxg7+ Kxg7 Nxf5+",
+  "reason": "Lures king to g7 so Nxf5 comes with check, avoiding Nxe2."
+ },
+ "Q23": {
+  "move": "axb6+",
+  "line": "axb6+ Rxb6 cxb6+ Kxb6",
+  "reason": "Recaptures on b6 come with check, Black loses a piece."
+ },
+ "Q24": {
+  "move": "Nxd5",
+  "line": "Nxd5 Nxd5 Bxa5",
+  "reason": "Unmasks Bd2 on the a5 queen."
+ },
+ "Q25": {
+  "move": "Rxf8+",
+  "line": "Rxf8+ Kg7 Qxe7+",
+  "reason": "Wins f8 rook with check, then the e7 rook."
+ },
+ "Q26": {
+  "move": "Rxf7+",
+  "line": "Rxf7+ Rxf7 Qg6+ K Qxf7",
+  "reason": "Removes f7 pawn and forks K+R from g6."
+ },
+ "Q27": {
+  "move": "Qa1+",
+  "line": "Qa1+ Kd2 Qxh1",
+  "reason": "Check on long diagonal then wins the loose rook h1."
+ },
+ "Q28": {
+  "move": "c3",
+  "line": "c3 bxc3+ Kxc3 / b3 ...",
+  "reason": "Forces b-pawn to commit, White runs out of spare moves."
+ },
+ "Q29": {
+  "move": "f4+",
+  "line": "f4+ K moves Ke6/Kd6 d6-d7",
+  "reason": "Pawn check gains tempo and cuts the black king, then the d-pawn runs."
+ },
+ "Q30": {
+  "move": "c5",
+  "line": "c5 dxc5 d4",
+  "reason": "Undermines d4 to create a passed d-pawn."
+ },
+ "Q31": {
+  "move": "Bf2",
+  "line": "Bf2 ... cxd4",
+  "reason": "Pins rook d4 to queen b6 on the dark diagonal."
+ },
+ "Q32": {
+  "move": "Rd7+",
+  "line": "Rd7+ Kc6 Kxe4 Kxd7",
+  "reason": "Check drives king off the rook defence; won pawn ending."
+ },
+ "Q33": {
+  "move": "f3",
+  "line": "f3 h5 ... zugzwang",
+  "reason": "Controls e4 so Black runs out of tempi and must abandon d3."
+ },
+ "Q34": {
+  "move": "Rh1+",
+  "line": "Rh1+ Bxh1 Rxh1+ Kxh1 Qh4+ Kg2 Qh2#",
+  "reason": "h-file sacrifices then Qh4-h2 mate."
+ },
+ "Q35": {
+  "move": "Nd5",
+  "line": "Nd5 ... exf5",
+  "reason": "Knight blocks the long diagonal on unassailable d5, bishop f5 falls."
+ },
+ "Q36": {
+  "move": "Nf4",
+  "line": "Nf4 Qg5+ Ng6 / Qxf4 exf4",
+  "reason": "Threatens Qg2# and attacks the queen's checking squares."
+ },
+ "Q37": {
+  "move": "gxh3+",
+  "line": "gxh3+ Kxh3 f4",
+  "reason": "Liquidates with check, king stranded on the rim."
+ },
+ "Q38": {
+  "move": "Bg5",
+  "line": "Bg5 Bc5+ Kh1/Kh2 ... dxe4",
+  "reason": "Pins Nf6 to the queen, e4 pawn falls."
+ },
+ "Q39": {
+  "move": "Rxf8+",
+  "line": "Rxf8+ Kxf8 Qf3+/Rf1+",
+  "reason": "Exchange drags king to f8 into checks, picking up loose b7/a8 pieces."
+ },
+ "Q40": {
+  "move": "Nxa7",
+  "line": "Nxa7 Kxa7 Qa3+ Kb7 Rb2+",
+  "reason": "Destroys the a7 shield, king exposed on a/b-files."
+ }
+}

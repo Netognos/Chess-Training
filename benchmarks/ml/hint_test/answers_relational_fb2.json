@@ -1,0 +1,5 @@
+{"Q29":{"move":"f4+","line":"f4+ Kg4 Kd6 Rxd5+ Rxd5","reason":"Check first fixes the f5 pawn and cuts the black king off before the h-pawn can run, instead of a slow king move met by ...h4."},
+"Q33":{"move":"b3+","line":"b3+ Kd4 a4 bxa4 bxa4 Kc4 a5 Kb5 Kxd3","reason":"Driving the king away and then creating an a-pawn passer overloads the king that alone defends d3."},
+"Q34":{"move":"Qf7","line":"Qf7 ... Rh1+ Bxh1 Rxh1+ Kxh1 Qh5+ Kg1 Qh2#","reason":"The queen reroutes via g6-h5 to the h-file (also hitting f2), so the double-rook sacrifice on h1 ends in Qh2# with the shut-in king."},
+"Q38":{"move":"Be3","line":"Be3 ... g5 followed by dxe4/Bxe4","reason":"Blocking the c5-g1 diagonal first stops ...Bc5+, after which g5 removes the lone defender of e4."},
+"Q40":{"move":"Nd6","line":"Nd6 Rb4 Qxb4 (or Bxd6 cxd6)","reason":"The knight covers b7 threatening Qb7#, and the only defences cost Black material such as the h4 rook."}}

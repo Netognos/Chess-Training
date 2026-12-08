@@ -1,0 +1,14 @@
+{
+ "Q24": {
+  "hint": "Black's queen on a5 sits on the dark diagonal toward e1 with only one blocker in between, so opening that diagonal attacks her. But an attack alone is not enough: she has free squares such as b6, c7 and d8 and will simply escape. The opening of the line must therefore come with a second, bigger threat at the same time, aimed at the weak dark square d6 next to Black's king, a hole no black piece can guard well. Then Black cannot both save the queen and stop the threat against the king. Capturing the d5 pawn is the tempting version and it fails: the queen just takes back on d5 along the fifth rank, leaves the diagonal, and Black is a piece up. The right version is one where Black's only capture is by the d5 pawn on the unit that opened the line, and that still costs Black the queen."
+ },
+ "Q29": {
+  "hint": "The black rook on a5 works along the fifth rank, and that rank also holds White's king: this pin is the only thing stopping the d-file from running to d8. Everything depends on White's king leaving that rank. A pawn check on Black's king is useless: it does not break the pin, Black's king just goes to g4 and the position is only equal. White's king itself must leave the fifth rank, and the right direction is forward, onto the d-pawn's side of the board right next to its path, so that the king escorts the d-file runner toward d8 and shelters it from rook checks. Black's king on g5 is too far away to help, and any kingside material it collects comes too late."
+ },
+ "Q31": {
+  "hint": "The black rook on d4 is already under attack once and is defended only by the black queen on b6, and rook and queen stand on the same dark diagonal running from b6 through d4 toward g1. Pinning the rook against the queen from the far side of that diagonal wins it. The catch is the black knight on e4: it covers f2, so a pinning unit there is simply taken by the knight and White loses heavily. Of the squares on that diagonal beyond d4 toward g1, only the nearest is out of the knight's reach, and that is where the pin must come from. Then the rook is attacked twice and cannot leave; if Black's queen unpins by leaving the diagonal, the rook is captured anyway."
+ },
+ "Q34": {
+  "hint": "White's king on g1 has no h-pawn in front of it, and h1 is guarded only by the bishop on g2. The h-file attack needs three heavy attackers to break through, but right now only two are ready. That is why the immediate offer on h1 fails: White simply takes, and nothing else can reach the h-file in time, so Black just ends up a rook down. The missing attacker can reach h7 along the seventh rank, which is currently closed. Open that lateral route first, quietly. White's knight on d4 and bishop on g2 cannot cover h1, h2 and h3 all at once, so after the route is open the offers on h1 crash through."
+ }
+}

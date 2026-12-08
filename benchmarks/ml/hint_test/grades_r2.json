@@ -1,0 +1,1662 @@
+{
+ "answers_none": {
+  "full_line_correct": null,
+  "correct": 26,
+  "n": 40,
+  "rate": 0.65,
+  "by_band": {
+   "0-1200": 1.0,
+   "1200-1600": 0.875,
+   "1600-2000": 0.375,
+   "2000-2400": 0.75,
+   "2400-4000": 0.25
+  },
+  "rows": [
+   {
+    "q": "Q01",
+    "given": "a2",
+    "solution": "a2",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1166
+   },
+   {
+    "q": "Q02",
+    "given": "Nc4+",
+    "solution": "Nc4+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 927
+   },
+   {
+    "q": "Q03",
+    "given": "Qc8+",
+    "solution": "Qc8+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1100
+   },
+   {
+    "q": "Q04",
+    "given": "Rh8+",
+    "solution": "Rh8+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1001
+   },
+   {
+    "q": "Q05",
+    "given": "Bxf2+",
+    "solution": "Bxf2+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 968
+   },
+   {
+    "q": "Q06",
+    "given": "a2",
+    "solution": "a2",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 908
+   },
+   {
+    "q": "Q07",
+    "given": "f6",
+    "solution": "f6",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1188
+   },
+   {
+    "q": "Q08",
+    "given": "a5",
+    "solution": "a5",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 852
+   },
+   {
+    "q": "Q09",
+    "given": "Re8+",
+    "solution": "Re8+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1500
+   },
+   {
+    "q": "Q10",
+    "given": "Qxc3+",
+    "solution": "Qxc3+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1432
+   },
+   {
+    "q": "Q11",
+    "given": "Ng6+",
+    "solution": "Ng6+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1477
+   },
+   {
+    "q": "Q12",
+    "given": "Bxd6",
+    "solution": "Bxd6",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1321
+   },
+   {
+    "q": "Q13",
+    "given": "Kc4",
+    "solution": "Kc4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1357
+   },
+   {
+    "q": "Q14",
+    "given": "Qe7",
+    "solution": "Rd1",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "1200-1600",
+    "rating": 1469
+   },
+   {
+    "q": "Q15",
+    "given": "gxh5+",
+    "solution": "gxh5+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1307
+   },
+   {
+    "q": "Q16",
+    "given": "Rxd4",
+    "solution": "Rxd4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1516
+   },
+   {
+    "q": "Q17",
+    "given": "exf6",
+    "solution": "Rf3",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "1600-2000",
+    "rating": 1885
+   },
+   {
+    "q": "Q18",
+    "given": "d4",
+    "solution": "d4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1606
+   },
+   {
+    "q": "Q19",
+    "given": "Bxd5",
+    "solution": "Nd4",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "1600-2000",
+    "rating": 1738
+   },
+   {
+    "q": "Q20",
+    "given": "g3",
+    "solution": "fxe3",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "1600-2000",
+    "rating": 1868
+   },
+   {
+    "q": "Q21",
+    "given": "Nxf3+",
+    "solution": "Nxf3+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1688
+   },
+   {
+    "q": "Q22",
+    "given": "Rxg7+",
+    "solution": "Rxg7+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1874
+   },
+   {
+    "q": "Q23",
+    "given": "cxb6+",
+    "solution": "axb6+",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "1600-2000",
+    "rating": 1671
+   },
+   {
+    "q": "Q24",
+    "given": "Nxd5",
+    "solution": "Ne4",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "1600-2000",
+    "rating": 1762
+   },
+   {
+    "q": "Q25",
+    "given": "Rxf8+",
+    "solution": "Rxf8+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2094
+   },
+   {
+    "q": "Q26",
+    "given": "Rxf7+",
+    "solution": "Rxf7+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2237
+   },
+   {
+    "q": "Q27",
+    "given": "Qa1+",
+    "solution": "Qa1+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2159
+   },
+   {
+    "q": "Q28",
+    "given": "c3",
+    "solution": "c3",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2393
+   },
+   {
+    "q": "Q29",
+    "given": "f4+",
+    "solution": "Ke6",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2000-2400",
+    "rating": 2079
+   },
+   {
+    "q": "Q30",
+    "given": "c5",
+    "solution": "c5",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2345
+   },
+   {
+    "q": "Q31",
+    "given": "Qxd4",
+    "solution": "Qe3",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2000-2400",
+    "rating": 2055
+   },
+   {
+    "q": "Q32",
+    "given": "Rd7+",
+    "solution": "Rd7+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2064
+   },
+   {
+    "q": "Q33",
+    "given": "b3+",
+    "solution": "f3",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2524
+   },
+   {
+    "q": "Q34",
+    "given": "e3",
+    "solution": "g5",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2568
+   },
+   {
+    "q": "Q35",
+    "given": "Nd5",
+    "solution": "Nd5",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2471
+   },
+   {
+    "q": "Q36",
+    "given": "Qg4+",
+    "solution": "Nf4",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2525
+   },
+   {
+    "q": "Q37",
+    "given": "gxh3+",
+    "solution": "gxh3+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2792
+   },
+   {
+    "q": "Q38",
+    "given": "g5",
+    "solution": "Bg5",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2763
+   },
+   {
+    "q": "Q39",
+    "given": "Nd6+",
+    "solution": "Rxf8+",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2501
+   },
+   {
+    "q": "Q40",
+    "given": "Nc7+",
+    "solution": "Nxa7",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2454
+   }
+  ]
+ },
+ "answers_template_l2": {
+  "full_line_correct": null,
+  "correct": 27,
+  "n": 40,
+  "rate": 0.675,
+  "by_band": {
+   "0-1200": 0.75,
+   "1200-1600": 0.875,
+   "1600-2000": 0.875,
+   "2000-2400": 0.375,
+   "2400-4000": 0.5
+  },
+  "rows": [
+   {
+    "q": "Q01",
+    "given": "Nb4",
+    "solution": "a2",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "0-1200",
+    "rating": 1166
+   },
+   {
+    "q": "Q02",
+    "given": "Nc4+",
+    "solution": "Nc4+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 927
+   },
+   {
+    "q": "Q03",
+    "given": "Rd8+",
+    "solution": "Qc8+",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "0-1200",
+    "rating": 1100
+   },
+   {
+    "q": "Q04",
+    "given": "Rh8+",
+    "solution": "Rh8+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1001
+   },
+   {
+    "q": "Q05",
+    "given": "Bxf2+",
+    "solution": "Bxf2+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 968
+   },
+   {
+    "q": "Q06",
+    "given": "a2",
+    "solution": "a2",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 908
+   },
+   {
+    "q": "Q07",
+    "given": "f6",
+    "solution": "f6",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1188
+   },
+   {
+    "q": "Q08",
+    "given": "a5",
+    "solution": "a5",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 852
+   },
+   {
+    "q": "Q09",
+    "given": "Re8+",
+    "solution": "Re8+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1500
+   },
+   {
+    "q": "Q10",
+    "given": "Qxc3+",
+    "solution": "Qxc3+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1432
+   },
+   {
+    "q": "Q11",
+    "given": "Nf7+",
+    "solution": "Ng6+",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "1200-1600",
+    "rating": 1477
+   },
+   {
+    "q": "Q12",
+    "given": "Bxd6",
+    "solution": "Bxd6",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1321
+   },
+   {
+    "q": "Q13",
+    "given": "Kc4",
+    "solution": "Kc4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1357
+   },
+   {
+    "q": "Q14",
+    "given": "Rd1",
+    "solution": "Rd1",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1469
+   },
+   {
+    "q": "Q15",
+    "given": "gxh5+",
+    "solution": "gxh5+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1307
+   },
+   {
+    "q": "Q16",
+    "given": "Rxd4",
+    "solution": "Rxd4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1516
+   },
+   {
+    "q": "Q17",
+    "given": "Rf3",
+    "solution": "Rf3",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1885
+   },
+   {
+    "q": "Q18",
+    "given": "d4",
+    "solution": "d4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1606
+   },
+   {
+    "q": "Q19",
+    "given": "Nd4",
+    "solution": "Nd4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1738
+   },
+   {
+    "q": "Q20",
+    "given": "fxe3",
+    "solution": "fxe3",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1868
+   },
+   {
+    "q": "Q21",
+    "given": "Nxf3+",
+    "solution": "Nxf3+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1688
+   },
+   {
+    "q": "Q22",
+    "given": "Rxg7+",
+    "solution": "Rxg7+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1874
+   },
+   {
+    "q": "Q23",
+    "given": "axb6+",
+    "solution": "axb6+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1671
+   },
+   {
+    "q": "Q24",
+    "given": "Nxd5",
+    "solution": "Ne4",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "1600-2000",
+    "rating": 1762
+   },
+   {
+    "q": "Q25",
+    "given": "Qd8",
+    "solution": "Rxf8+",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2000-2400",
+    "rating": 2094
+   },
+   {
+    "q": "Q26",
+    "given": "Qg8+",
+    "solution": "Rxf7+",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2000-2400",
+    "rating": 2237
+   },
+   {
+    "q": "Q27",
+    "given": "Qc3+",
+    "solution": "Qa1+",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2000-2400",
+    "rating": 2159
+   },
+   {
+    "q": "Q28",
+    "given": "c3",
+    "solution": "c3",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2393
+   },
+   {
+    "q": "Q29",
+    "given": "Ke6",
+    "solution": "Ke6",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2079
+   },
+   {
+    "q": "Q30",
+    "given": "Ke6",
+    "solution": "c5",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2000-2400",
+    "rating": 2345
+   },
+   {
+    "q": "Q31",
+    "given": "cxd4",
+    "solution": "Qe3",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2000-2400",
+    "rating": 2055
+   },
+   {
+    "q": "Q32",
+    "given": "Rd7+",
+    "solution": "Rd7+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2064
+   },
+   {
+    "q": "Q33",
+    "given": "f4",
+    "solution": "f3",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2524
+   },
+   {
+    "q": "Q34",
+    "given": "g6",
+    "solution": "g5",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2568
+   },
+   {
+    "q": "Q35",
+    "given": "Nd5",
+    "solution": "Nd5",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2471
+   },
+   {
+    "q": "Q36",
+    "given": "Nf4",
+    "solution": "Nf4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2525
+   },
+   {
+    "q": "Q37",
+    "given": "gxh3+",
+    "solution": "gxh3+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2792
+   },
+   {
+    "q": "Q38",
+    "given": "g5",
+    "solution": "Bg5",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2763
+   },
+   {
+    "q": "Q39",
+    "given": "Rxf8+",
+    "solution": "Rxf8+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2501
+   },
+   {
+    "q": "Q40",
+    "given": "Nd6",
+    "solution": "Nxa7",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2454
+   }
+  ]
+ },
+ "answers_llm_l2": {
+  "full_line_correct": null,
+  "correct": 35,
+  "n": 40,
+  "rate": 0.875,
+  "by_band": {
+   "0-1200": 1.0,
+   "1200-1600": 1.0,
+   "1600-2000": 0.875,
+   "2000-2400": 0.75,
+   "2400-4000": 0.75
+  },
+  "rows": [
+   {
+    "q": "Q01",
+    "given": "a2",
+    "solution": "a2",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1166
+   },
+   {
+    "q": "Q02",
+    "given": "Nc4+",
+    "solution": "Nc4+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 927
+   },
+   {
+    "q": "Q03",
+    "given": "Qc8+",
+    "solution": "Qc8+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1100
+   },
+   {
+    "q": "Q04",
+    "given": "Rh8+",
+    "solution": "Rh8+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1001
+   },
+   {
+    "q": "Q05",
+    "given": "Bxf2+",
+    "solution": "Bxf2+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 968
+   },
+   {
+    "q": "Q06",
+    "given": "a2",
+    "solution": "a2",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 908
+   },
+   {
+    "q": "Q07",
+    "given": "f6",
+    "solution": "f6",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1188
+   },
+   {
+    "q": "Q08",
+    "given": "a5",
+    "solution": "a5",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 852
+   },
+   {
+    "q": "Q09",
+    "given": "Re8+",
+    "solution": "Re8+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1500
+   },
+   {
+    "q": "Q10",
+    "given": "Qxc3+",
+    "solution": "Qxc3+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1432
+   },
+   {
+    "q": "Q11",
+    "given": "Ng6+",
+    "solution": "Ng6+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1477
+   },
+   {
+    "q": "Q12",
+    "given": "Bxd6",
+    "solution": "Bxd6",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1321
+   },
+   {
+    "q": "Q13",
+    "given": "Kc4",
+    "solution": "Kc4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1357
+   },
+   {
+    "q": "Q14",
+    "given": "Rd1",
+    "solution": "Rd1",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1469
+   },
+   {
+    "q": "Q15",
+    "given": "gxh5+",
+    "solution": "gxh5+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1307
+   },
+   {
+    "q": "Q16",
+    "given": "Rxd4",
+    "solution": "Rxd4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1516
+   },
+   {
+    "q": "Q17",
+    "given": "Rf3",
+    "solution": "Rf3",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1885
+   },
+   {
+    "q": "Q18",
+    "given": "d4",
+    "solution": "d4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1606
+   },
+   {
+    "q": "Q19",
+    "given": "Nd4",
+    "solution": "Nd4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1738
+   },
+   {
+    "q": "Q20",
+    "given": "fxe3",
+    "solution": "fxe3",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1868
+   },
+   {
+    "q": "Q21",
+    "given": "Nxf3+",
+    "solution": "Nxf3+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1688
+   },
+   {
+    "q": "Q22",
+    "given": "Rxg7+",
+    "solution": "Rxg7+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1874
+   },
+   {
+    "q": "Q23",
+    "given": "axb6+",
+    "solution": "axb6+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1671
+   },
+   {
+    "q": "Q24",
+    "given": "Nxd5",
+    "solution": "Ne4",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "1600-2000",
+    "rating": 1762
+   },
+   {
+    "q": "Q25",
+    "given": "Rxf8+",
+    "solution": "Rxf8+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2094
+   },
+   {
+    "q": "Q26",
+    "given": "Rxf7+",
+    "solution": "Rxf7+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2237
+   },
+   {
+    "q": "Q27",
+    "given": "Qa1+",
+    "solution": "Qa1+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2159
+   },
+   {
+    "q": "Q28",
+    "given": "a4",
+    "solution": "c3",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2000-2400",
+    "rating": 2393
+   },
+   {
+    "q": "Q29",
+    "given": "Ke6",
+    "solution": "Ke6",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2079
+   },
+   {
+    "q": "Q30",
+    "given": "c5",
+    "solution": "c5",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2345
+   },
+   {
+    "q": "Q31",
+    "given": "Bf2",
+    "solution": "Qe3",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2000-2400",
+    "rating": 2055
+   },
+   {
+    "q": "Q32",
+    "given": "Rd7+",
+    "solution": "Rd7+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2064
+   },
+   {
+    "q": "Q33",
+    "given": "Ke3",
+    "solution": "f3",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2524
+   },
+   {
+    "q": "Q34",
+    "given": "g6",
+    "solution": "g5",
+    "ok": false,
+    "full_line": null,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2568
+   },
+   {
+    "q": "Q35",
+    "given": "Nd5",
+    "solution": "Nd5",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2471
+   },
+   {
+    "q": "Q36",
+    "given": "Nf4",
+    "solution": "Nf4",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2525
+   },
+   {
+    "q": "Q37",
+    "given": "gxh3+",
+    "solution": "gxh3+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2792
+   },
+   {
+    "q": "Q38",
+    "given": "Bg5",
+    "solution": "Bg5",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2763
+   },
+   {
+    "q": "Q39",
+    "given": "Rxf8+",
+    "solution": "Rxf8+",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2501
+   },
+   {
+    "q": "Q40",
+    "given": "Nxa7",
+    "solution": "Nxa7",
+    "ok": true,
+    "full_line": null,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2454
+   }
+  ]
+ },
+ "answers_relational": {
+  "full_line_correct": 15,
+  "correct": 31,
+  "n": 40,
+  "rate": 0.775,
+  "by_band": {
+   "0-1200": 1.0,
+   "1200-1600": 1.0,
+   "1600-2000": 0.75,
+   "2000-2400": 0.625,
+   "2400-4000": 0.5
+  },
+  "rows": [
+   {
+    "q": "Q01",
+    "given": "a2",
+    "solution": "a2",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1166
+   },
+   {
+    "q": "Q02",
+    "given": "Nc4+",
+    "solution": "Nc4+",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 927
+   },
+   {
+    "q": "Q03",
+    "given": "Qc8+",
+    "solution": "Qc8+",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1100
+   },
+   {
+    "q": "Q04",
+    "given": "Rh8+",
+    "solution": "Rh8+",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1001
+   },
+   {
+    "q": "Q05",
+    "given": "Bxf2+",
+    "solution": "Bxf2+",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 968
+   },
+   {
+    "q": "Q06",
+    "given": "a2",
+    "solution": "a2",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 908
+   },
+   {
+    "q": "Q07",
+    "given": "f6",
+    "solution": "f6",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 1188
+   },
+   {
+    "q": "Q08",
+    "given": "a5",
+    "solution": "a5",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "0-1200",
+    "rating": 852
+   },
+   {
+    "q": "Q09",
+    "given": "Re8+",
+    "solution": "Re8+",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1500
+   },
+   {
+    "q": "Q10",
+    "given": "Qxc3+",
+    "solution": "Qxc3+",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1432
+   },
+   {
+    "q": "Q11",
+    "given": "Ng6+",
+    "solution": "Ng6+",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1477
+   },
+   {
+    "q": "Q12",
+    "given": "Bxd6",
+    "solution": "Bxd6",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1321
+   },
+   {
+    "q": "Q13",
+    "given": "Kc4",
+    "solution": "Kc4",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1357
+   },
+   {
+    "q": "Q14",
+    "given": "Rd1",
+    "solution": "Rd1",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1469
+   },
+   {
+    "q": "Q15",
+    "given": "gxh5+",
+    "solution": "gxh5+",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1307
+   },
+   {
+    "q": "Q16",
+    "given": "Rxd4",
+    "solution": "Rxd4",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "1200-1600",
+    "rating": 1516
+   },
+   {
+    "q": "Q17",
+    "given": "Rf3",
+    "solution": "Rf3",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1885
+   },
+   {
+    "q": "Q18",
+    "given": "d4",
+    "solution": "d4",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1606
+   },
+   {
+    "q": "Q19",
+    "given": "Bxd5",
+    "solution": "Nd4",
+    "ok": false,
+    "full_line": false,
+    "how": "wrong",
+    "band": "1600-2000",
+    "rating": 1738
+   },
+   {
+    "q": "Q20",
+    "given": "g3",
+    "solution": "fxe3",
+    "ok": false,
+    "full_line": false,
+    "how": "wrong",
+    "band": "1600-2000",
+    "rating": 1868
+   },
+   {
+    "q": "Q21",
+    "given": "Nxf3+",
+    "solution": "Nxf3+",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1688
+   },
+   {
+    "q": "Q22",
+    "given": "Rxg7+",
+    "solution": "Rxg7+",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1874
+   },
+   {
+    "q": "Q23",
+    "given": "axb6+",
+    "solution": "axb6+",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1671
+   },
+   {
+    "q": "Q24",
+    "given": "Ne4",
+    "solution": "Ne4",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "1600-2000",
+    "rating": 1762
+   },
+   {
+    "q": "Q25",
+    "given": "Rxf8+",
+    "solution": "Rxf8+",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2094
+   },
+   {
+    "q": "Q26",
+    "given": "Rxf7+",
+    "solution": "Rxf7+",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2237
+   },
+   {
+    "q": "Q27",
+    "given": "Qc3+",
+    "solution": "Qa1+",
+    "ok": false,
+    "full_line": false,
+    "how": "wrong",
+    "band": "2000-2400",
+    "rating": 2159
+   },
+   {
+    "q": "Q28",
+    "given": "c3",
+    "solution": "c3",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2393
+   },
+   {
+    "q": "Q29",
+    "given": "Kd6",
+    "solution": "Ke6",
+    "ok": false,
+    "full_line": false,
+    "how": "wrong",
+    "band": "2000-2400",
+    "rating": 2079
+   },
+   {
+    "q": "Q30",
+    "given": "Ke6",
+    "solution": "c5",
+    "ok": false,
+    "full_line": false,
+    "how": "wrong",
+    "band": "2000-2400",
+    "rating": 2345
+   },
+   {
+    "q": "Q31",
+    "given": "Qe3",
+    "solution": "Qe3",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2055
+   },
+   {
+    "q": "Q32",
+    "given": "Rd7+",
+    "solution": "Rd7+",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "2000-2400",
+    "rating": 2064
+   },
+   {
+    "q": "Q33",
+    "given": "f4",
+    "solution": "f3",
+    "ok": false,
+    "full_line": false,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2524
+   },
+   {
+    "q": "Q34",
+    "given": "Ne5",
+    "solution": "g5",
+    "ok": false,
+    "full_line": false,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2568
+   },
+   {
+    "q": "Q35",
+    "given": "Nd5",
+    "solution": "Nd5",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2471
+   },
+   {
+    "q": "Q36",
+    "given": "Nf4",
+    "solution": "Nf4",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2525
+   },
+   {
+    "q": "Q37",
+    "given": "gxh3+",
+    "solution": "gxh3+",
+    "ok": true,
+    "full_line": true,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2792
+   },
+   {
+    "q": "Q38",
+    "given": "dxe4",
+    "solution": "Bg5",
+    "ok": false,
+    "full_line": false,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2763
+   },
+   {
+    "q": "Q39",
+    "given": "Rxf8+",
+    "solution": "Rxf8+",
+    "ok": true,
+    "full_line": false,
+    "how": "exact",
+    "band": "2400-4000",
+    "rating": 2501
+   },
+   {
+    "q": "Q40",
+    "given": "Qa3",
+    "solution": "Nxa7",
+    "ok": false,
+    "full_line": false,
+    "how": "wrong",
+    "band": "2400-4000",
+    "rating": 2454
+   }
+  ]
+ }
+}

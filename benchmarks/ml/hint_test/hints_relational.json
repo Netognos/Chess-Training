@@ -1,0 +1,162 @@
+{
+ "Q01": {
+  "hint": "The idea is advancedPawn: a far-advanced pawn is the key: promotion decides.",
+  "violations": []
+ },
+ "Q02": {
+  "hint": "The idea is fork: a single attacker hits two enemy units at once, and only one of them can be saved. The rook on e5 is defended only by the pawn on d4. The rook on e5 is pinned to its king. In the end the enemy rook cannot be saved.",
+  "violations": []
+ },
+ "Q03": {
+  "hint": "The idea is pin: an enemy piece is pinned: it is tied to something more valuable standing behind it. The pawn on f7 is pinned to its king. In the end the enemy queen cannot be saved.",
+  "violations": []
+ },
+ "Q04": {
+  "hint": "The idea is mate: the enemy king can be mated by force. The enemy king on g8 has only one flight square, f8. The king ends up mated where it stands or close to it (on f7).",
+  "violations": []
+ },
+ "Q05": {
+  "hint": "The idea is discoveredAttack: a line opens and unmasks an attack by a piece that was hidden behind another. The queen on a4 has no defender at all. In the end the enemy queen cannot be saved.",
+  "violations": []
+ },
+ "Q06": {
+  "hint": "The idea is advancedPawn: a far-advanced pawn is the key: promotion decides.",
+  "violations": []
+ },
+ "Q07": {
+  "hint": "The idea is discoveredAttack combined with quietMove: a line opens and unmasks an attack by a piece that was hidden behind another. The pawn on h7 is defended only by the king on h8. The pawn on h7 is pinned to its king.",
+  "violations": []
+ },
+ "Q08": {
+  "hint": "The idea is advancedPawn combined with quietMove: a far-advanced pawn is the key: promotion decides.",
+  "violations": []
+ },
+ "Q09": {
+  "hint": "The idea is mate: the enemy king can be mated by force. The enemy king on h8 has only one flight square, g8. The king ends up mated where it stands or close to it (on h8).",
+  "violations": []
+ },
+ "Q10": {
+  "hint": "The idea is fork: a single attacker hits two enemy units at once, and only one of them can be saved. The rook on a1 has no defender at all. The king on e1 blocks the rook on h1 from protecting the rook on a1. In the end the enemy rook cannot be saved.",
+  "violations": []
+ },
+ "Q11": {
+  "hint": "The idea is fork combined with doubleCheck: a single attacker hits two enemy units at once, and only one of them can be saved. The rook on f8 is defended only by the queen on c5. The knight on a5 is defended only by the queen on c5. The queen on c5 has to guard both a5 and f8: it cannot do both jobs. The enemy king on h8 has only one flight square, h7. The pawn on h6 is pinned to its king.",
+  "violations": []
+ },
+ "Q12": {
+  "hint": "The idea is fork: a single attacker hits two enemy units at once, and only one of them can be saved. In the end the enemy bishop cannot be saved.",
+  "violations": []
+ },
+ "Q13": {
+  "hint": "The idea is defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately.",
+  "violations": []
+ },
+ "Q14": {
+  "hint": "The idea is pin: an enemy piece is pinned: it is tied to something more valuable standing behind it. The queen on d4 has no defender at all. The bishop on d5 blocks the rook on d8 from protecting the queen on d4. In the end the enemy queen cannot be saved.",
+  "violations": []
+ },
+ "Q15": {
+  "hint": "The idea is defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately.",
+  "violations": []
+ },
+ "Q16": {
+  "hint": "The idea is pin: an enemy piece is pinned: it is tied to something more valuable standing behind it. In the end the enemy queen cannot be saved.",
+  "violations": []
+ },
+ "Q17": {
+  "hint": "The idea is quietMove combined with defensiveMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The enemy king on g8 has only one flight square, f7.",
+  "violations": []
+ },
+ "Q18": {
+  "hint": "The idea is trappedPiece combined with clearance: an enemy piece has no safe squares left and can be won. In the end the enemy queen cannot be saved.",
+  "violations": []
+ },
+ "Q19": {
+  "hint": "The idea is defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately.",
+  "violations": []
+ },
+ "Q20": {
+  "hint": "The idea is defensiveMove combined with hangingPiece: first neutralise the opponent's threat; the gain comes from defending accurately. The enemy king on g8 has only one flight square, h8. In the end the enemy rook cannot be saved.",
+  "violations": []
+ },
+ "Q21": {
+  "hint": "The idea is discoveredAttack combined with capturingDefender: a line opens and unmasks an attack by a piece that was hidden behind another. The queen on d3 is defended only by the pawn on c2. In the end the enemy queen cannot be saved.",
+  "violations": []
+ },
+ "Q22": {
+  "hint": "The idea is attraction: lure an enemy unit (often the king) onto a square where it gets hit. The queen on f5 is defended only by the rook on f8. In the end the enemy queen cannot be saved.",
+  "violations": []
+ },
+ "Q23": {
+  "hint": "The idea is fork: a single attacker hits two enemy units at once, and only one of them can be saved. In the end the enemy rook cannot be saved.",
+  "violations": []
+ },
+ "Q24": {
+  "hint": "The idea is discoveredAttack: a line opens and unmasks an attack by a piece that was hidden behind another. The queen on a5 has no defender at all. The enemy king on e8 has only one flight square, d8. The pawn on a6 blocks the rook on a8 from protecting the queen on a5. In the end the enemy queen cannot be saved.",
+  "violations": []
+ },
+ "Q25": {
+  "hint": "The idea is pin: an enemy piece is pinned: it is tied to something more valuable standing behind it. The enemy king on g8 has only one flight square, h8. In the end the enemy queen cannot be saved.",
+  "violations": []
+ },
+ "Q26": {
+  "hint": "The idea is sacrifice combined with attraction: material is given up first; the return comes a little later. The enemy king on h7 has only one flight square, h8. In the end the enemy queen cannot be saved.",
+  "violations": []
+ },
+ "Q27": {
+  "hint": "The idea is mate: the enemy king can be mated by force.",
+  "violations": []
+ },
+ "Q28": {
+  "hint": "The idea is defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately.",
+  "violations": []
+ },
+ "Q29": {
+  "hint": "The idea is defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately.",
+  "violations": []
+ },
+ "Q30": {
+  "hint": "The idea is quietMove combined with defensiveMove: the key is not a check or capture but a calm idea that creates an unstoppable threat.",
+  "violations": []
+ },
+ "Q31": {
+  "hint": "The idea is interference: a piece lands between an enemy piece and the square or piece it defends. The rook on d4 is defended only by the queen on b6. In the end the enemy rook cannot be saved.",
+  "violations": []
+ },
+ "Q32": {
+  "hint": "The idea is deflection combined with defensiveMove: force an enemy defender away from the square or piece it has to guard. The rook on e4 is defended only by the king on d5. In the end the enemy rook cannot be saved.",
+  "violations": []
+ },
+ "Q33": {
+  "hint": "The idea is quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The pawn on d3 is defended only by the king on c4.",
+  "violations": []
+ },
+ "Q34": {
+  "hint": "The idea is quietMove combined with clearance: the key is not a check or capture but a calm idea that creates an unstoppable threat. The enemy king on g1 has no flight square at all. Its back rank is its weakness: the king is shut in by its own units.",
+  "violations": []
+ },
+ "Q35": {
+  "hint": "The idea is defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. In the end the enemy bishop cannot be saved.",
+  "violations": []
+ },
+ "Q36": {
+  "hint": "The idea is fork combined with defensiveMove: a single attacker hits two enemy units at once, and only one of them can be saved. The queen on h6 has to guard both h7 and g5: it cannot do both jobs. In the end the enemy queen cannot be saved.",
+  "violations": []
+ },
+ "Q37": {
+  "hint": "The idea is defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately.",
+  "violations": []
+ },
+ "Q38": {
+  "hint": "The idea is interference combined with defensiveMove: a piece lands between an enemy piece and the square or piece it defends. The pawn on e4 is defended only by the knight on f6. The pawn on e5 blocks the queen on e7 from protecting the pawn on e4.",
+  "violations": []
+ },
+ "Q39": {
+  "hint": "The idea is attraction: lure an enemy unit (often the king) onto a square where it gets hit. In the end the enemy rook cannot be saved.",
+  "violations": []
+ },
+ "Q40": {
+  "hint": "The idea is quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The rook on h4 has to guard both a4 and d4: it cannot do both jobs. In the end the enemy rook cannot be saved.",
+  "violations": []
+ }
+}

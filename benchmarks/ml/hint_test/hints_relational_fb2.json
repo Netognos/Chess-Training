@@ -1,0 +1,27 @@
+{
+ "Q29": {
+  "hint": "The idea is defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. Careful: the obvious quiet try here does not work, because the opponent has a good answer on h4 and the advantage is gone. The right idea hits a different point. Careful: the obvious quiet try here does not work, because the opponent has a good answer on h4 and the advantage is gone. The right idea hits a different point.",
+  "violations": [],
+  "previous_wrong": "Rd4"
+ },
+ "Q33": {
+  "hint": "The idea is quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The pawn on d3 is defended only by the king on c4. Careful: the obvious quiet try here does not work, because the opponent simply wins material and the advantage is gone. The right idea hits a different point. Careful: the obvious quiet try here does not work, because the opponent simply wins material and the advantage is gone. The right idea hits a different point.",
+  "violations": [],
+  "previous_wrong": "f4"
+ },
+ "Q34": {
+  "hint": "The idea is quietMove combined with clearance: the key is not a check or capture but a calm idea that creates an unstoppable threat. The enemy king on g1 has no flight square at all. Its back rank is its weakness: the king is shut in by its own units. Careful: the obvious quiet try here does not work, because the opponent has a good answer on f4 and the advantage is gone. The right idea hits a different point. Careful: the obvious quiet try here does not work, because the opponent simply wins material and the advantage is gone. The right idea hits a different point.",
+  "violations": [],
+  "previous_wrong": "e3"
+ },
+ "Q38": {
+  "hint": "The idea is interference combined with defensiveMove: a piece lands between an enemy piece and the square or piece it defends. The pawn on e4 is defended only by the knight on f6. The pawn on e5 blocks the queen on e7 from protecting the pawn on e4. Careful: the obvious capture here does not work, because the opponent simply wins material and the advantage is gone. The right idea hits a different point. Careful: the obvious quiet try here does not work, because the opponent has a good answer on c5 and the advantage is gone. The right idea hits a different point.",
+  "violations": [],
+  "previous_wrong": "g5"
+ },
+ "Q40": {
+  "hint": "The idea is quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The rook on h4 has to guard both a4 and d4: it cannot do both jobs. In the end the enemy rook cannot be saved. Careful: the obvious quiet try here does not work, because the opponent has a good answer and the advantage is gone. The right idea hits a different point. Careful: the obvious quiet try here does not work, because the opponent has a good answer and the advantage is gone. The right idea hits a different point.",
+  "violations": [],
+  "previous_wrong": "Qa3"
+ }
+}
