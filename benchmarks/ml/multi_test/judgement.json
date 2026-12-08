@@ -1,0 +1,413 @@
+{
+ "P1": {
+  "A": {
+   "instruction_sentences": [
+    "The bishop belongs on a post that keeps it on the long dark diagonal, guarding the c3 pawn and the dark squares around the black a-pawn at the same time."
+   ],
+   "human_point": null,
+   "human_point_why": null,
+   "wrong": [
+    "Calls the a3 pawn a passed pawn; it is blocked by White's a2 pawn, so it is not passed."
+   ],
+   "usefulness": 4
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": null,
+   "human_point_why": null,
+   "wrong": [],
+   "usefulness": 2
+  }
+ },
+ "P2": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": null,
+   "human_point_why": null,
+   "wrong": [
+    "Says the h8 knight has an exit via f7; Nf7 is simply taken by the king (f7 undefended) and Ng6 by the queen, so the knight is effectively trapped."
+   ],
+   "usefulness": 3
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": null,
+   "human_point_why": null,
+   "wrong": [],
+   "usefulness": 2
+  }
+ },
+ "P3": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": null,
+   "human_point_why": null,
+   "wrong": [],
+   "usefulness": 1
+  },
+  "B": {
+   "instruction_sentences": [
+    "The good continuation solves several problems at once: getting the king to safety on the queenside, covering the b2 pawn, and bringing the rook from a1 onto the d-file to confront Black's queen and rook."
+   ],
+   "human_point": null,
+   "human_point_why": null,
+   "wrong": [
+    "Speaks of a 'pin' on the d2 bishop; it is only attacked on the d-file, nothing valuable stands behind it (king on e1)."
+   ],
+   "usefulness": 5
+  }
+ },
+ "P4": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": null,
+   "human_point_why": null,
+   "wrong": [],
+   "usefulness": 4
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": null,
+   "human_point_why": null,
+   "wrong": [],
+   "usefulness": 3
+  }
+ },
+ "P5": {
+  "A": {
+   "instruction_sentences": [
+    "The strongest idea is to cash in on the tension on the kingside right away, opening lines while White's pieces are still asleep."
+   ],
+   "human_point": null,
+   "human_point_why": null,
+   "wrong": [],
+   "usefulness": 4
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": null,
+   "human_point_why": null,
+   "wrong": [
+    "Internally contradictory: 'no direct threat' yet 'first neutralise the opponent's threat' (defensiveMove)."
+   ],
+   "usefulness": 1
+  }
+ },
+ "P6": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": null,
+   "human_point_why": null,
+   "wrong": [],
+   "usefulness": 2
+  },
+  "B": {
+   "instruction_sentences": [
+    "The only practical chance is the h-pawn racing down the board with the king staying active on the kingside, hoping White slips."
+   ],
+   "human_point": null,
+   "human_point_why": null,
+   "wrong": [],
+   "usefulness": 3
+  }
+ },
+ "G05": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Mentions developing the light bishop actively and hitting d4 with the c-pawn, but not 'before ...e6 locks it in' or the pin on f3.",
+   "wrong": [],
+   "usefulness": 4
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Only template facts (undefended Bf4, king flight square).",
+   "wrong": [
+    "'In the end the enemy bishop cannot be saved': nothing traps or wins the f4 bishop."
+   ],
+   "usefulness": 1
+  }
+ },
+ "G09": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Template text; nothing about offering the bishop trade or recapture structures.",
+   "wrong": [
+    "'In the end the enemy bishop cannot be saved': the f4 bishop is not lost.",
+    "'defensiveMove: neutralise the opponent's threat' - there is no white threat to neutralise."
+   ],
+   "usefulness": 1
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Names challenging the f4 bishop with the dark bishop, but not what each recapture does to the structure.",
+   "wrong": [],
+   "usefulness": 4
+  }
+ },
+ "G10": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Lists accepting the trade vs keeping the bishop on another square, but no tempo/castling cost discussion.",
+   "wrong": [],
+   "usefulness": 4
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Vague template; no mention of tempo cost of moving the bishop again.",
+   "wrong": [],
+   "usefulness": 1
+  }
+ },
+ "G12": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Says develop the f1 bishop and castle, but does not mention the f3 pin or where the bishop should go (Be2 vs Bd3).",
+   "wrong": [],
+   "usefulness": 3
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Template only.",
+   "wrong": [],
+   "usefulness": 1
+  }
+ },
+ "G14": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Template only.",
+   "wrong": [],
+   "usefulness": 1
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Warns against a sharp central pawn break while uncastled, but via a5-e1 checks, not ...dxc4 with tempo on d3 and a weak d4.",
+   "wrong": [],
+   "usefulness": 4
+  }
+ },
+ "G16": {
+  "A": {
+   "instruction_sentences": [
+    "The best version gains time by hitting Black's dark-squared bishop with a pawn."
+   ],
+   "human_point": "yes",
+   "human_point_why": "Explicitly: d4 falls because the pinned f3 knight cannot defend; castling is too slow.",
+   "wrong": [],
+   "usefulness": 5
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Mentions the threat against d4 and that passivity costs, but not the pin mechanism.",
+   "wrong": [],
+   "usefulness": 2
+  }
+ },
+ "G22": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Warns against the c-pawn advance past d-pawn, but for positional reasons, not the ...Qa5 refutation; no majority plan.",
+   "wrong": [],
+   "usefulness": 4
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Template only.",
+   "wrong": [],
+   "usefulness": 2
+  }
+ },
+ "G23": {
+  "A": {
+   "instruction_sentences": [
+    "Black is clearly better and can calmly increase the pressure: the queen can attack the loose c5 pawn and the knight on d2, a rook can join the e-file, and the central pawn break in the e-file is ready."
+   ],
+   "human_point": "yes",
+   "human_point_why": "Says cashing the d4 knight for the f3 knight trades the best piece for nothing; points to the queen hitting c5/d2.",
+   "wrong": [],
+   "usefulness": 5
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Its 'capturingDefender' idea points toward the very trade the human calls a mistake.",
+   "wrong": [],
+   "usefulness": 1
+  }
+ },
+ "G29": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "yes",
+   "human_point_why": "Lists undermining the b4-c5 chain with the a-pawn, with b4 guarded only by the queen.",
+   "wrong": [],
+   "usefulness": 5
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Notes b4 is defended only by the queen, but no lever idea.",
+   "wrong": [
+    "'In the end the enemy queen cannot be saved': the a4 queen has plenty of squares."
+   ],
+   "usefulness": 2
+  }
+ },
+ "G39": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Template only.",
+   "wrong": [],
+   "usefulness": 1
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Talks about the knight guarding the seventh rank, not ...Nd6 covering b5/c4.",
+   "wrong": [],
+   "usefulness": 3
+  }
+ },
+ "G40": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Mentions the b7 rook attacking e6 (i.e. the Rb6 idea), but not that it covers d6 against ...Nd6.",
+   "wrong": [],
+   "usefulness": 4
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Template only.",
+   "wrong": [],
+   "usefulness": 1
+  }
+ },
+ "G41": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Template only.",
+   "wrong": [],
+   "usefulness": 1
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Mentions a kingside pawn giving the bishop air (the ...g5 idea), nothing about Bb5-Bc6.",
+   "wrong": [],
+   "usefulness": 3
+  }
+ },
+ "G52": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Template only.",
+   "wrong": [],
+   "usefulness": 1
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Mentions a king move, but for the d-pawn, not to remove the back-rank check before Rb7.",
+   "wrong": [],
+   "usefulness": 3
+  }
+ },
+ "G55": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "yes",
+   "human_point_why": "Explains why ...Rxb7 is a mistake (axb7 on the 7th) and points to the d3 pawn as Black's trump.",
+   "wrong": [],
+   "usefulness": 5
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Highlights the advanced d-pawn but does not warn against ...Rxb7.",
+   "wrong": [],
+   "usefulness": 2
+  }
+ },
+ "G58": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Template only.",
+   "wrong": [],
+   "usefulness": 1
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "yes",
+   "human_point_why": "'the king can head toward it' to neutralise the d-pawn.",
+   "wrong": [],
+   "usefulness": 4
+  }
+ },
+ "G63": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Recommends keeping the rook on the 8th and dismisses the knight move; not the 'give rook, keep b8 blocked' idea.",
+   "wrong": [],
+   "usefulness": 3
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "no",
+   "human_point_why": "Template only.",
+   "wrong": [],
+   "usefulness": 2
+  }
+ },
+ "G70": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "yes",
+   "human_point_why": "Attack/overload the knight that covers b8, then cash in the b-pawn.",
+   "wrong": [],
+   "usefulness": 4
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Says threats against the undefended c6 knight and promotion decides, without linking them.",
+   "wrong": [],
+   "usefulness": 2
+  }
+ },
+ "G72": {
+  "A": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Mentions removing the knight so the pawn queens, but treats immediate promotion as equal; no queen-vs-rook explanation.",
+   "wrong": [],
+   "usefulness": 3
+  },
+  "B": {
+   "instruction_sentences": [],
+   "human_point": "partly",
+   "human_point_why": "Only 'knight cannot be saved' and 'promotion decides'.",
+   "wrong": [],
+   "usefulness": 2
+  }
+ }
+}

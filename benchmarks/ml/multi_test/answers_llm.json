@@ -1,0 +1,122 @@
+{
+ "P1": {
+  "move": "Bd4",
+  "plan": "Recentralise the bishop to d4 where it controls the long diagonal and the queenside dark squares instead of going passive.",
+  "description_helped": "yes"
+ },
+ "P2": {
+  "move": "Qa4",
+  "plan": "Pin the c6 knight to the king on e8 and bring the queen into play so the extra material decides.",
+  "description_helped": "yes"
+ },
+ "P3": {
+  "move": "Be3",
+  "plan": "Hit the dominant queen with tempo, unpinning d2 and covering g1 so White can castle.",
+  "description_helped": "yes"
+ },
+ "P4": {
+  "move": "Qf8",
+  "plan": "Keep the queen on guard of f7/e7 while offering a queen trade against White's attacking queen.",
+  "description_helped": "yes"
+ },
+ "P5": {
+  "move": "hxg4",
+  "plan": "Open the h-file toward h3 and White's cornered rook while White's kingside is undeveloped.",
+  "description_helped": "yes"
+ },
+ "P6": {
+  "move": "h3",
+  "plan": "Push the only free pawn; nothing saves the position.",
+  "description_helped": "partly"
+ },
+ "G05": {
+  "move": "e6",
+  "plan": "Solid centre freeing the f8 bishop and preparing kingside castling.",
+  "description_helped": "yes"
+ },
+ "G09": {
+  "move": "Bd6",
+  "plan": "Challenge White's f4 bishop with the dark-squared bishop and continue development.",
+  "description_helped": "yes"
+ },
+ "G10": {
+  "move": "Bxd6",
+  "plan": "Accept the trade of dark-squared bishops and finish development.",
+  "description_helped": "yes"
+ },
+ "G12": {
+  "move": "Bd3",
+  "plan": "Develop the last minor piece and prepare castling.",
+  "description_helped": "yes"
+ },
+ "G14": {
+  "move": "c3",
+  "plan": "Shore up d4 with a pawn chain while the king is still uncastled.",
+  "description_helped": "yes"
+ },
+ "G16": {
+  "move": "dxc5",
+  "plan": "Resolve the central tension on the queenside before Black wins the pinned d4 pawn.",
+  "description_helped": "yes"
+ },
+ "G22": {
+  "move": "Re1",
+  "plan": "Quietly improve with a rook to the e-file, keeping c4 tension on Black's centre.",
+  "description_helped": "yes"
+ },
+ "G23": {
+  "move": "Qc7",
+  "plan": "Target the unsupported c5 pawn while keeping the strong d4 knight.",
+  "description_helped": "yes"
+ },
+ "G29": {
+  "move": "a5",
+  "plan": "Undermine White's b4-c5 chain whose base is only guarded by the queen.",
+  "description_helped": "yes"
+ },
+ "G39": {
+  "move": "Ne8",
+  "plan": "Reroute the knight to guard the seventh-rank squares against the b7 rook.",
+  "description_helped": "yes"
+ },
+ "G40": {
+  "move": "Rb6",
+  "plan": "Activate the rook against the e6 pawn while staying flexible to defend a4.",
+  "description_helped": "yes"
+ },
+ "G41": {
+  "move": "Kf8",
+  "plan": "Bring the king toward the centre to improve the worst piece.",
+  "description_helped": "yes"
+ },
+ "G52": {
+  "move": "Ra3",
+  "plan": "Keep the a-file supported while covering the third rank against the d-pawn.",
+  "description_helped": "yes"
+ },
+ "G55": {
+  "move": "d2",
+  "plan": "Push the d-pawn as counterplay without exchanging on b7.",
+  "description_helped": "partly"
+ },
+ "G58": {
+  "move": "Rd1",
+  "plan": "Get the rook behind the d-pawn to neutralise Black's only counterplay.",
+  "description_helped": "yes"
+ },
+ "G63": {
+  "move": "Rd8",
+  "plan": "Keep the rook on the eighth rank covering b8 while hitting the d7 knight.",
+  "description_helped": "yes"
+ },
+ "G70": {
+  "move": "b8=Q",
+  "plan": "Promote and return material, leaving a winning rook-vs-pawn ending.",
+  "description_helped": "yes"
+ },
+ "G72": {
+  "move": "Rxc6",
+  "plan": "Remove the knight so the b-pawn queens.",
+  "description_helped": "yes"
+ }
+}

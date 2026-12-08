@@ -1,0 +1,268 @@
+{
+ "P1": {
+  "hint": "White is clearly worse. There is essentially one good way forward. The bishop on e5 is attacked by the pawn on f6; that has to be dealt with first. The idea is most likely quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. They also take away the threat against the bishop on e5. The tempting forcing option fails: on the tried square the enemy bishop simply captures; the right square is out of the bishop's reach.",
+  "violations": [],
+  "good_targets": [
+   "d4"
+  ]
+ },
+ "P2": {
+  "hint": "White is winning. Several continuations are about equally good, so the plan matters more than one exact choice. In the end the enemy knight cannot be saved. The good continuations create a threat against the pawn on b6. They also take away the opponent's idea with the king on e8. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy bishop simply captures; the right square is out of the bishop's reach.",
+  "violations": [],
+  "good_targets": [
+   "a4",
+   "b3",
+   "b4",
+   "e2",
+   "f3",
+   "g4"
+  ]
+ },
+ "P3": {
+  "hint": "White is about equal. There is essentially one good way forward. There is no direct threat, but the opponent has the initiative: doing nothing would cost a lot. The idea is most likely defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The good continuations create a threat. They also take away the opponent's idea with the bishop on f8. The tempting forcing option fails: on the tried square the enemy rook simply captures; the right square is out of the rook's reach.",
+  "violations": [],
+  "good_targets": [
+   "c1"
+  ]
+ },
+ "P4": {
+  "hint": "Black is losing. Several continuations are about equally good, so the plan matters more than one exact choice. The opponent threatens mate, so that comes first. The pawn on h6 is attacked and not defended. The good continuations create a threat against the queen on f6. They also take away the threat against the queen on g8. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy rook simply captures; the right square is out of the rook's reach.",
+  "violations": [],
+  "good_targets": [
+   "e6",
+   "f8",
+   "g1",
+   "g3",
+   "g5",
+   "g6"
+  ]
+ },
+ "P5": {
+  "hint": "Black is clearly better. There is no direct threat, but the opponent has the initiative: doing nothing would cost a lot. The pawn on e4 is defended only by the queen on g2. The enemy king on f1 has only one flight square, e2. The idea is most likely defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. They also take away the opponent's idea with the knight on g1. The tempting forcing option fails: on the tried square the enemy pawn simply captures.",
+  "violations": [],
+  "good_targets": [
+   "a6",
+   "g4"
+  ]
+ },
+ "P6": {
+  "hint": "Black gets mated by force. Several continuations are about equally good, so the plan matters more than one exact choice. The pawn on d4 is attacked and not defended. The idea is most likely advancedPawn: a far-advanced pawn is the key: promotion decides. Most good continuations are quiet: improving and preparing, not forcing.",
+  "violations": [],
+  "good_targets": [
+   "f4",
+   "f6",
+   "g6",
+   "h3",
+   "h5",
+   "h6"
+  ]
+ },
+ "G05": {
+  "hint": "Black is about equal. Several continuations are about equally good, so the plan matters more than one exact choice. The bishop on f4 has no defender at all. The enemy king on e1 has only one flight square, d2. In the end the enemy bishop cannot be saved. The idea is most likely quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. They also take away the opponent's idea with the pawn on c2. Most good continuations are quiet: improving and preparing, not forcing.",
+  "violations": [],
+  "good_targets": [
+   "a6",
+   "c5",
+   "d7",
+   "e6",
+   "f5",
+   "g6"
+  ]
+ },
+ "G09": {
+  "hint": "Black is about equal. Several continuations are about equally good, so the plan matters more than one exact choice. The enemy king on e1 has only one flight square, e2. In the end the enemy bishop cannot be saved. The idea is most likely defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. They also take away the opponent's idea with the pawn on c2. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy queen simply captures; the right square is out of the queen's reach.",
+  "violations": [],
+  "good_targets": [
+   "c5",
+   "c6",
+   "d6",
+   "d7",
+   "e7",
+   "h5"
+  ]
+ },
+ "G10": {
+  "hint": "White is about equal. Several continuations are about equally good, so the plan matters more than one exact choice. In the end the enemy bishop cannot be saved. The idea is most likely defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The good continuations create a threat against the bishop on g4. They also take away the threat against the bishop on f4. Most good continuations are quiet: improving and preparing, not forcing.",
+  "violations": [],
+  "good_targets": [
+   "b5",
+   "c3",
+   "d3",
+   "d6",
+   "g3",
+   "h3"
+  ]
+ },
+ "G12": {
+  "hint": "White is about equal. Several continuations are about equally good, so the plan matters more than one exact choice. The enemy king on g8 has only one flight square, h8. In the end the enemy bishop cannot be saved. They also take away the threat against the bishop on g3. Most good continuations are quiet: improving and preparing, not forcing.",
+  "violations": [],
+  "good_targets": [
+   "a3",
+   "c3",
+   "c4",
+   "d3",
+   "d6",
+   "e2"
+  ]
+ },
+ "G14": {
+  "hint": "White is about equal. Several continuations are about equally good, so the plan matters more than one exact choice. The enemy king on g8 has only one flight square, h8. In the end the enemy bishop cannot be saved. The idea is most likely defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The good continuations create a threat. They also take away the threat against the bishop on g3. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy knight simply captures; the right square is out of the knight's reach.",
+  "violations": [],
+  "good_targets": [
+   "a4",
+   "c3",
+   "c5",
+   "d6",
+   "e2",
+   "g1"
+  ]
+ },
+ "G16": {
+  "hint": "White is about equal. Several continuations are about equally good, so the plan matters more than one exact choice. There is no direct threat, but the opponent has the initiative: doing nothing would cost a lot. The enemy king on g8 has only one flight square, h8. In the end the enemy bishop cannot be saved. The good continuations create a threat. They also take away the threat against the pawn on d4. The tempting forcing option fails: on the tried square the enemy knight simply captures; the right square is out of the knight's reach.",
+  "violations": [],
+  "good_targets": [
+   "c5",
+   "d5",
+   "d6"
+  ]
+ },
+ "G22": {
+  "hint": "White is clearly worse. Several continuations are about equally good, so the plan matters more than one exact choice. The enemy king on g8 has only one flight square, h8. In the end the enemy bishop cannot be saved. The good continuations create a threat against the knight on d4. They also take away the threat against the pawn on c4. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: no check or capture is needed: a calm, preparing idea does more than the forcing try.",
+  "violations": [],
+  "good_targets": [
+   "a4",
+   "b3",
+   "c1",
+   "e1",
+   "e2"
+  ]
+ },
+ "G23": {
+  "hint": "Black is clearly better. Several continuations are about equally good, so the plan matters more than one exact choice. The knight on d4 is attacked and not defended. The queen on d1 has to guard both b3 and f3: it cannot do both jobs. The pawn on f2 blocks the rook on f1 from protecting the knight on f3. In the end the enemy knight cannot be saved. The idea is most likely capturingDefender: remove the piece that defends a target, then take the target. The good continuations create a threat. They also take away the opponent's idea with the pawn on b2. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy knight simply captures; the right square is out of the knight's reach.",
+  "violations": [],
+  "good_targets": [
+   "a5",
+   "a6",
+   "c6",
+   "c7",
+   "e5",
+   "e8"
+  ]
+ },
+ "G29": {
+  "hint": "Black is slightly better. Several continuations are about equally good, so the plan matters more than one exact choice. The pawn on b4 is defended only by the queen on a4. In the end the enemy queen cannot be saved. They also take away the opponent's idea with the rook on a1. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy pawn simply captures.",
+  "violations": [],
+  "good_targets": [
+   "a5",
+   "d7",
+   "e5",
+   "e8",
+   "g5",
+   "h6"
+  ]
+ },
+ "G39": {
+  "hint": "Black is about equal. Several continuations are about equally good, so the plan matters more than one exact choice. The idea is most likely quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The good continuations create a threat against the bishop on d3. They also take away the opponent's idea with the pawn on a4. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: no check or capture is needed: a calm, preparing idea does more than the forcing try.",
+  "violations": [],
+  "good_targets": [
+   "c3",
+   "e8",
+   "f8",
+   "g5"
+  ]
+ },
+ "G40": {
+  "hint": "White is about equal. Several continuations are about equally good, so the plan matters more than one exact choice. The good continuations create a threat against the rook on c5. They also take away the opponent's idea with the pawn on g7. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy bishop simply captures; the right square is out of the bishop's reach.",
+  "violations": [],
+  "good_targets": [
+   "b3",
+   "b4",
+   "b6",
+   "f1",
+   "f4",
+   "g2"
+  ]
+ },
+ "G41": {
+  "hint": "Black is about equal. Several continuations are about equally good, so the plan matters more than one exact choice. The idea is most likely quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. They also take away the opponent's idea with the pawn on g3. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy rook simply captures; the right square is out of the rook's reach.",
+  "violations": [],
+  "good_targets": [
+   "c7",
+   "f6",
+   "f8",
+   "g5",
+   "g6",
+   "h6"
+  ]
+ },
+ "G52": {
+  "hint": "White is about equal. Several continuations are about equally good, so the plan matters more than one exact choice. They also take away the opponent's idea with the knight on c7. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy knight simply captures; the right square is out of the knight's reach.",
+  "violations": [],
+  "good_targets": [
+   "a2",
+   "a3",
+   "a4",
+   "a5",
+   "g2",
+   "h2"
+  ]
+ },
+ "G55": {
+  "hint": "Black is about equal. Several continuations are about equally good, so the plan matters more than one exact choice. The pawn on d3 is attacked and not defended. The knight on c7 is attacked and not defended. The idea is most likely advancedPawn: a far-advanced pawn is the key: promotion decides. They also take away the opponent's idea with the rook on a1. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy pawn simply captures; the right square is out of the pawn's reach.",
+  "violations": [],
+  "good_targets": [
+   "a6",
+   "d2",
+   "e5",
+   "f6",
+   "f8",
+   "g5"
+  ]
+ },
+ "G58": {
+  "hint": "White is clearly better. Several continuations are about equally good, so the plan matters more than one exact choice. The idea is most likely defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The good continuations create a threat. They also take away the opponent's idea with the pawn on e6. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy pawn simply captures; the right square is out of the pawn's reach.",
+  "violations": [],
+  "good_targets": [
+   "a2",
+   "a3",
+   "b1",
+   "d1",
+   "f1",
+   "f4"
+  ]
+ },
+ "G63": {
+  "hint": "Black is clearly worse. Several continuations are about equally good, so the plan matters more than one exact choice. The rook on b8 is attacked by the knight on d7. The knight on d7 has no defender at all. In the end the enemy knight cannot be saved. The idea is most likely advancedPawn: a far-advanced pawn is the key: promotion decides. They also take away the threat against the rook on b8. Most good continuations are quiet: improving and preparing, not forcing.",
+  "violations": [],
+  "good_targets": [
+   "b7",
+   "d8",
+   "e8",
+   "g8",
+   "h8"
+  ]
+ },
+ "G70": {
+  "hint": "White is winning. Several continuations are about equally good, so the plan matters more than one exact choice. The knight on c6 has no defender at all. The pawn on d3 has no defender at all. In the end the enemy knight cannot be saved. The idea is most likely advancedPawn: a far-advanced pawn is the key: promotion decides. The good continuations create a threat against the knight on c6. They also take away the opponent's idea with the king on e7. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy king simply captures; the right square is out of the king's reach.",
+  "violations": [],
+  "good_targets": [
+   "b8",
+   "c8",
+   "e1",
+   "f4",
+   "g4",
+   "h8"
+  ]
+ },
+ "G72": {
+  "hint": "White is winning. Several continuations are about equally good, so the plan matters more than one exact choice. In the end the enemy knight cannot be saved. The idea is most likely advancedPawn: a far-advanced pawn is the key: promotion decides. The good continuations create a threat. They also take away the opponent's idea with the pawn on d3. Most good continuations are quiet: improving and preparing, not forcing. The tempting forcing option fails: on the tried square the enemy king simply captures.",
+  "violations": [],
+  "good_targets": [
+   "b8",
+   "c6",
+   "e1",
+   "f4",
+   "g4"
+  ]
+ }
+}

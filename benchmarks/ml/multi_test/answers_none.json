@@ -1,0 +1,98 @@
+{
+ "P1": {
+  "move": "Bxb5",
+  "plan": "Grab the b5 pawn with tempo on the a6 rook; if ...fxe5 then Bxa6 wins the exchange."
+ },
+ "P2": {
+  "move": "Qa4",
+  "plan": "Pin the c6 knight to the king and win it or force concessions while up big material."
+ },
+ "P3": {
+  "move": "O-O-O",
+  "plan": "Castle into safety behind the d2 bishop and contest the d-file before chasing the queen with Be3/Bc3."
+ },
+ "P4": {
+  "move": "Qf8",
+  "plan": "Rescue the queen from the g-file rook and offer a queen trade to blunt the f6 queen and e6 pawn threats."
+ },
+ "P5": {
+  "move": "hxg4",
+  "plan": "Open the h-file so that any queen move unleashes Rh8 against the h1 rook, winning material."
+ },
+ "P6": {
+  "move": "h3",
+  "plan": "Push the h-pawn to create a second distraction in a lost ending."
+ },
+ "G05": {
+  "move": "c5",
+  "plan": "Strike the center immediately against the London setup."
+ },
+ "G09": {
+  "move": "Bd6",
+  "plan": "Develop and challenge the f4 bishop, preparing to castle."
+ },
+ "G10": {
+  "move": "Bg3",
+  "plan": "Keep the bishop, avoid doubled pawns issues and maintain the London structure."
+ },
+ "G12": {
+  "move": "Bd3",
+  "plan": "Develop the kingside bishop and prepare to castle."
+ },
+ "G14": {
+  "move": "c3",
+  "plan": "Solidify d4 and keep the solid London structure before castling."
+ },
+ "G16": {
+  "move": "O-O",
+  "plan": "Castle the king to safety before resolving central tension."
+ },
+ "G22": {
+  "move": "Be2",
+  "plan": "Break the pin on f3 and challenge the strong d4 knight."
+ },
+ "G23": {
+  "move": "Nxf3+",
+  "plan": "Exchange into simplification, damaging the white kingside while keeping the extra pawn."
+ },
+ "G29": {
+  "move": "a5",
+  "plan": "Undermine the b4-c5 chain to break open queenside lines and regain the c5 pawn."
+ },
+ "G39": {
+  "move": "Rc3",
+  "plan": "Activate the rook to hit the undefended d3 bishop."
+ },
+ "G40": {
+  "move": "a5",
+  "plan": "Push the passed a-pawn, supported by the rooks."
+ },
+ "G41": {
+  "move": "Rc3",
+  "plan": "Activate the rook against the d3 bishop and white queenside."
+ },
+ "G52": {
+  "move": "Rd6",
+  "plan": "Attack and win the loose d4 pawn while the c5 knight guards a6."
+ },
+ "G55": {
+  "move": "Rxb7",
+  "plan": "Trade into a position where the d3 passer and Rb8 neutralize the b-pawn."
+ },
+ "G58": {
+  "move": "Nxd3",
+  "plan": "Eliminate the dangerous d3 passed pawn."
+ },
+ "G63": {
+  "move": "Na6",
+  "plan": "Guard b8 so the rook isn't lost to the knight fork/promotion, trading rook for knight and the b-pawn later."
+ },
+ "G70": {
+  "move": "Ke1",
+  "plan": "Bring the king to stop the d-pawn while the rook and b7 pawn tie Black down."
+ },
+ "G72": {
+  "move": "Rxc6",
+  "plan": "Remove the b8 guardian so the b-pawn promotes."
+ }
+}

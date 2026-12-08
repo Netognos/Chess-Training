@@ -53,6 +53,10 @@ TOOL_SPECS = [
     dict(name="why_not", description="Why a tempting move (SAN) is not the solution: what the right idea needs that "
          "this move lacks (tempo, a protected square, covering an escape square, hitting two targets, ...).",
          parameters=dict(type="object", properties=dict(move=dict(type="string")), required=["move"])),
+    dict(name="purpose", description="What a move (SAN) threatens next and what it takes away from the opponent.",
+         parameters=dict(type="object", properties=dict(move=dict(type="string")), required=["move"])),
+    dict(name="describe", description="The full structure description of the position (all components), "
+         "no moves named.", parameters=dict(type="object", properties={})),
     dict(name="after_moves", description="Play a sequence of SAN moves from the current position, then evaluate.",
          parameters=dict(type="object", properties=dict(moves=dict(type="array", items=dict(type="string"))),
                          required=["moves"])),
@@ -372,6 +376,26 @@ class Session:
         conds = why_not(pool, self.board, self.board.san(m), line)
         text = f"{self.board.san(m)} is not the solution. " + (" ".join(conds) if conds else "It is simply weaker.")
         return [self._add("why_not", dict(move=move), text, moves=[self.board.san(m)], tags=["why-not"])]
+
+    def t_purpose(self, pool, nodes, move: str):
+        from .idea_system import purpose
+        m = self._parse(move)
+        p = purpose(pool, self.board, m, nodes)
+        parts = []
+        if p["threat"] == "mate":
+            parts.append("it creates a mating threat")
+        elif p["threat"]:
+            parts.append("it creates a threat" + (f" against {p['threat'][1]}" if p["threat"][1] else "") +
+                         (f" ({p['threat'][2]} if ignored)" if p["threat"][2] else ""))
+        if p["prevents"]:
+            parts.append(f"it takes away {p['prevents']}")
+        text = f"{self.board.san(m)}: " + ("; ".join(parts) if parts else "no direct threat or prevention; a positional move") + "."
+        return [self._add("purpose", dict(move=move), text, moves=[self.board.san(m)], tags=["purpose"])]
+
+    def t_describe(self, pool, nodes):
+        from .idea_system import describe
+        d = describe(pool, self.board.fen(), nodes)
+        return [self._add("describe", {}, d["text"], moves=d["facts"]["good"], tags=["describe"])]
 
     def t_after_moves(self, pool, nodes, moves: list[str]):
         b = self.board.copy()

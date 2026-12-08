@@ -49,7 +49,7 @@ def main():
     if cmd == "ask":
         tool, args = rest[0], rest[1:]
         kw = {"try_move": lambda a: dict(move=a[0]), "compare": lambda a: dict(a=a[0], b=a[1]),
-              "remove_piece": lambda a: dict(square=a[0]), "why_not": lambda a: dict(move=a[0]), "piece_squares": lambda a: dict(square=a[0]),
+              "remove_piece": lambda a: dict(square=a[0]), "why_not": lambda a: dict(move=a[0]), "purpose": lambda a: dict(move=a[0]), "piece_squares": lambda a: dict(square=a[0]),
               "after_moves": lambda a: dict(moves=a)}.get(tool, lambda a: {})(args)
         from cu.engine import EnginePool
         with EnginePool(workers=2, cache_path=CACHE) as pool:

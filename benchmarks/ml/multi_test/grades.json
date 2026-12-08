@@ -1,0 +1,602 @@
+{
+ "answers_none": {
+  "good": 17,
+  "n": 24,
+  "mean_loss": 6.0,
+  "big_mistakes": 3,
+  "rows": [
+   {
+    "q": "P1",
+    "given": "Bxb5",
+    "good": false,
+    "loss": 20.9,
+    "n_good": 1,
+    "best": "Bd4"
+   },
+   {
+    "q": "P2",
+    "given": "Qa4",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "Qa4"
+   },
+   {
+    "q": "P3",
+    "given": "O-O-O",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 1,
+    "best": "O-O-O"
+   },
+   {
+    "q": "P4",
+    "given": "Qf8",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "Qf8"
+   },
+   {
+    "q": "P5",
+    "given": "hxg4",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 1,
+    "best": "hxg4"
+   },
+   {
+    "q": "P6",
+    "given": "h3",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "h3"
+   },
+   {
+    "q": "G05",
+    "given": "c5",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "c5"
+   },
+   {
+    "q": "G09",
+    "given": "Bd6",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "Bd6"
+   },
+   {
+    "q": "G10",
+    "given": "Bg3",
+    "good": true,
+    "loss": 3.9,
+    "n_good": 8,
+    "best": "h3"
+   },
+   {
+    "q": "G12",
+    "given": "Bd3",
+    "good": true,
+    "loss": 1.0,
+    "n_good": 8,
+    "best": "Be2"
+   },
+   {
+    "q": "G14",
+    "given": "c3",
+    "good": true,
+    "loss": 1.1,
+    "n_good": 8,
+    "best": "dxc5"
+   },
+   {
+    "q": "G16",
+    "given": "O-O",
+    "good": false,
+    "loss": 12.9,
+    "n_good": 3,
+    "best": "dxc5"
+   },
+   {
+    "q": "G22",
+    "given": "Be2",
+    "good": true,
+    "loss": 1.9,
+    "n_good": 8,
+    "best": "Qa4"
+   },
+   {
+    "q": "G23",
+    "given": "Nxf3+",
+    "good": false,
+    "loss": 10.8,
+    "n_good": 8,
+    "best": "Qa5"
+   },
+   {
+    "q": "G29",
+    "given": "a5",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "a5"
+   },
+   {
+    "q": "G39",
+    "given": "Rc3",
+    "good": true,
+    "loss": 3.5,
+    "n_good": 4,
+    "best": "Ne8"
+   },
+   {
+    "q": "G40",
+    "given": "a5",
+    "good": false,
+    "loss": 9.2,
+    "n_good": 8,
+    "best": "Rb6"
+   },
+   {
+    "q": "G41",
+    "given": "Rc3",
+    "good": true,
+    "loss": 3.6,
+    "n_good": 8,
+    "best": "g5"
+   },
+   {
+    "q": "G52",
+    "given": "Rd6",
+    "good": true,
+    "loss": 2.1,
+    "n_good": 8,
+    "best": "f4"
+   },
+   {
+    "q": "G55",
+    "given": "Rxb7",
+    "good": false,
+    "loss": 33.6,
+    "n_good": 7,
+    "best": "d2"
+   },
+   {
+    "q": "G58",
+    "given": "Nxd3",
+    "good": false,
+    "loss": 32.0,
+    "n_good": 7,
+    "best": "Kf1"
+   },
+   {
+    "q": "G63",
+    "given": "Na6",
+    "good": false,
+    "loss": 5.9,
+    "n_good": 6,
+    "best": "Re8"
+   },
+   {
+    "q": "G70",
+    "given": "Ke1",
+    "good": true,
+    "loss": 1.9,
+    "n_good": 8,
+    "best": "Rc8"
+   },
+   {
+    "q": "G72",
+    "given": "Rxc6",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 6,
+    "best": "Rxc6"
+   }
+  ]
+ },
+ "answers_structure": {
+  "good": 21,
+  "n": 24,
+  "mean_loss": 2.8,
+  "big_mistakes": 1,
+  "rows": [
+   {
+    "q": "P1",
+    "given": "Bd4",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 1,
+    "best": "Bd4"
+   },
+   {
+    "q": "P2",
+    "given": "Qa4",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "Qa4"
+   },
+   {
+    "q": "P3",
+    "given": "Bc3",
+    "good": false,
+    "loss": 27.4,
+    "n_good": 1,
+    "best": "O-O-O"
+   },
+   {
+    "q": "P4",
+    "given": "Qf8",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "Qf8"
+   },
+   {
+    "q": "P5",
+    "given": "Ba6+",
+    "good": false,
+    "loss": 5.7,
+    "n_good": 1,
+    "best": "hxg4"
+   },
+   {
+    "q": "P6",
+    "given": "h3",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "h3"
+   },
+   {
+    "q": "G05",
+    "given": "c5",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "c5"
+   },
+   {
+    "q": "G09",
+    "given": "Bd6",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "Bd6"
+   },
+   {
+    "q": "G10",
+    "given": "Bg3",
+    "good": true,
+    "loss": 3.9,
+    "n_good": 8,
+    "best": "h3"
+   },
+   {
+    "q": "G12",
+    "given": "Bd3",
+    "good": true,
+    "loss": 1.0,
+    "n_good": 8,
+    "best": "Be2"
+   },
+   {
+    "q": "G14",
+    "given": "c3",
+    "good": true,
+    "loss": 1.1,
+    "n_good": 8,
+    "best": "dxc5"
+   },
+   {
+    "q": "G16",
+    "given": "dxc5",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 3,
+    "best": "dxc5"
+   },
+   {
+    "q": "G22",
+    "given": "Nb3",
+    "good": false,
+    "loss": 9.2,
+    "n_good": 8,
+    "best": "Qa4"
+   },
+   {
+    "q": "G23",
+    "given": "e5",
+    "good": true,
+    "loss": 1.0,
+    "n_good": 8,
+    "best": "Qa5"
+   },
+   {
+    "q": "G29",
+    "given": "Bg6",
+    "good": true,
+    "loss": 0.6,
+    "n_good": 8,
+    "best": "a5"
+   },
+   {
+    "q": "G39",
+    "given": "Rc3",
+    "good": true,
+    "loss": 3.5,
+    "n_good": 4,
+    "best": "Ne8"
+   },
+   {
+    "q": "G40",
+    "given": "Nb3",
+    "good": true,
+    "loss": 1.9,
+    "n_good": 8,
+    "best": "Rb6"
+   },
+   {
+    "q": "G41",
+    "given": "Bg6",
+    "good": true,
+    "loss": 4.3,
+    "n_good": 8,
+    "best": "g5"
+   },
+   {
+    "q": "G52",
+    "given": "Kf1",
+    "good": true,
+    "loss": 0.7,
+    "n_good": 8,
+    "best": "f4"
+   },
+   {
+    "q": "G55",
+    "given": "d2",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 7,
+    "best": "d2"
+   },
+   {
+    "q": "G58",
+    "given": "Rb1",
+    "good": true,
+    "loss": 2.9,
+    "n_good": 7,
+    "best": "Kf1"
+   },
+   {
+    "q": "G63",
+    "given": "Rd8",
+    "good": true,
+    "loss": 0.4,
+    "n_good": 6,
+    "best": "Re8"
+   },
+   {
+    "q": "G70",
+    "given": "Ra6",
+    "good": true,
+    "loss": 2.7,
+    "n_good": 8,
+    "best": "Rc8"
+   },
+   {
+    "q": "G72",
+    "given": "Rxc6",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 6,
+    "best": "Rxc6"
+   }
+  ]
+ },
+ "answers_llm": {
+  "good": 23,
+  "n": 24,
+  "mean_loss": 1.3,
+  "big_mistakes": 1,
+  "rows": [
+   {
+    "q": "P1",
+    "given": "Bd4",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 1,
+    "best": "Bd4"
+   },
+   {
+    "q": "P2",
+    "given": "Qa4",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "Qa4"
+   },
+   {
+    "q": "P3",
+    "given": "Be3",
+    "good": false,
+    "loss": 15.4,
+    "n_good": 1,
+    "best": "O-O-O"
+   },
+   {
+    "q": "P4",
+    "given": "Qf8",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "Qf8"
+   },
+   {
+    "q": "P5",
+    "given": "hxg4",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 1,
+    "best": "hxg4"
+   },
+   {
+    "q": "P6",
+    "given": "h3",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "h3"
+   },
+   {
+    "q": "G05",
+    "given": "e6",
+    "good": true,
+    "loss": 0.6,
+    "n_good": 8,
+    "best": "c5"
+   },
+   {
+    "q": "G09",
+    "given": "Bd6",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "Bd6"
+   },
+   {
+    "q": "G10",
+    "given": "Bxd6",
+    "good": true,
+    "loss": 1.1,
+    "n_good": 8,
+    "best": "h3"
+   },
+   {
+    "q": "G12",
+    "given": "Bd3",
+    "good": true,
+    "loss": 1.0,
+    "n_good": 8,
+    "best": "Be2"
+   },
+   {
+    "q": "G14",
+    "given": "c3",
+    "good": true,
+    "loss": 1.1,
+    "n_good": 8,
+    "best": "dxc5"
+   },
+   {
+    "q": "G16",
+    "given": "dxc5",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 3,
+    "best": "dxc5"
+   },
+   {
+    "q": "G22",
+    "given": "Re1",
+    "good": true,
+    "loss": 3.3,
+    "n_good": 8,
+    "best": "Qa4"
+   },
+   {
+    "q": "G23",
+    "given": "Qc7",
+    "good": true,
+    "loss": 0.8,
+    "n_good": 8,
+    "best": "Qa5"
+   },
+   {
+    "q": "G29",
+    "given": "a5",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "a5"
+   },
+   {
+    "q": "G39",
+    "given": "Ne8",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 4,
+    "best": "Ne8"
+   },
+   {
+    "q": "G40",
+    "given": "Rb6",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 8,
+    "best": "Rb6"
+   },
+   {
+    "q": "G41",
+    "given": "Kf8",
+    "good": true,
+    "loss": 1.1,
+    "n_good": 8,
+    "best": "g5"
+   },
+   {
+    "q": "G52",
+    "given": "Ra3",
+    "good": true,
+    "loss": 0.6,
+    "n_good": 8,
+    "best": "f4"
+   },
+   {
+    "q": "G55",
+    "given": "d2",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 7,
+    "best": "d2"
+   },
+   {
+    "q": "G58",
+    "given": "Rd1",
+    "good": true,
+    "loss": 2.2,
+    "n_good": 7,
+    "best": "Kf1"
+   },
+   {
+    "q": "G63",
+    "given": "Rd8",
+    "good": true,
+    "loss": 0.4,
+    "n_good": 6,
+    "best": "Re8"
+   },
+   {
+    "q": "G70",
+    "given": "b8=Q",
+    "good": true,
+    "loss": 4.5,
+    "n_good": 8,
+    "best": "Rc8"
+   },
+   {
+    "q": "G72",
+    "given": "Rxc6",
+    "good": true,
+    "loss": 0.0,
+    "n_good": 6,
+    "best": "Rxc6"
+   }
+  ]
+ }
+}

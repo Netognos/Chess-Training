@@ -1,0 +1,146 @@
+[
+ {
+  "q": "P1",
+  "fen": "6r1/4bk2/r3ppp1/1p2B2p/1P3P1P/p1PB2P1/P4K2/4R3 w - - 2 42",
+  "to_move": "White",
+  "source": "review sheet"
+ },
+ {
+  "q": "P2",
+  "fen": "4k2N/4b1p1/1pn1pn1p/2pp1q2/2P2P2/P2PB2P/1P4P1/R2Q1RK1 w - - 3 20",
+  "to_move": "White",
+  "source": "review sheet"
+ },
+ {
+  "q": "P3",
+  "fen": "2kr1b1r/1p3pp1/p1n5/5p1p/P1Nq4/6P1/1PPBQ2P/R3K2R w KQ - 0 18",
+  "to_move": "White",
+  "source": "review sheet"
+ },
+ {
+  "q": "P4",
+  "fen": "2r1k1q1/pp5p/4PQ1p/2pp4/7P/2P2N2/PP1NPK2/6R1 b - - 1 22",
+  "to_move": "Black",
+  "source": "review sheet"
+ },
+ {
+  "q": "P5",
+  "fen": "rnb1kb1r/p2p1pp1/1pp5/4pP1p/4P1Pq/7P/PPPP2Q1/RNB2KNR b kq - 0 10",
+  "to_move": "Black",
+  "source": "review sheet"
+ },
+ {
+  "q": "P6",
+  "fen": "3R4/8/8/2P3k1/3p3p/pP1P4/P2K4/8 b - - 0 46",
+  "to_move": "Black",
+  "source": "review sheet"
+ },
+ {
+  "q": "G05",
+  "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/5N2/PPP1PPPP/RN1QKB1R b KQkq - 3 3",
+  "to_move": "Black",
+  "source": "user's game, before 3...Bg4"
+ },
+ {
+  "q": "G09",
+  "fen": "rn1qkb1r/ppp2ppp/4pn2/3p4/3P1Bb1/4PN2/PPPN1PPP/R2QKB1R b KQkq - 0 5",
+  "to_move": "Black",
+  "source": "user's game, before 5...Bd6"
+ },
+ {
+  "q": "G10",
+  "fen": "rn1qk2r/ppp2ppp/3bpn2/3p4/3P1Bb1/4PN2/PPPN1PPP/R2QKB1R w KQkq - 1 6",
+  "to_move": "White",
+  "source": "user's game, before 6.Bg3"
+ },
+ {
+  "q": "G12",
+  "fen": "rn1q1rk1/ppp2ppp/3bpn2/3p4/3P2b1/4PNB1/PPPN1PPP/R2QKB1R w KQ - 3 7",
+  "to_move": "White",
+  "source": "user's game, before 7.Bd3"
+ },
+ {
+  "q": "G14",
+  "fen": "rn1q1rk1/pp3ppp/3bpn2/2pp4/3P2b1/3BPNB1/PPPN1PPP/R2QK2R w KQ - 0 8",
+  "to_move": "White",
+  "source": "user's game, before 8.c4"
+ },
+ {
+  "q": "G16",
+  "fen": "r2q1rk1/pp3ppp/2nbpn2/2pp4/2PP2b1/3BPNB1/PP1N1PPP/R2QK2R w KQ - 1 9",
+  "to_move": "White",
+  "source": "user's game, before 9.O-O"
+ },
+ {
+  "q": "G22",
+  "fen": "r2q1rk1/pp3ppp/4pn2/3p4/2Pn2b1/3B1NP1/PP1N1PP1/R2Q1RK1 w - - 0 12",
+  "to_move": "White",
+  "source": "user's game, before 12.c5"
+ },
+ {
+  "q": "G23",
+  "fen": "r2q1rk1/pp3ppp/4pn2/2Pp4/3n2b1/3B1NP1/PP1N1PP1/R2Q1RK1 b - - 0 12",
+  "to_move": "Black",
+  "source": "user's game, before 12...Nxf3+"
+ },
+ {
+  "q": "G29",
+  "fen": "r4rk1/ppq2ppp/4pn2/2Pp3b/QP6/3B1PP1/P2N1P2/R4RK1 b - - 0 15",
+  "to_move": "Black",
+  "source": "user's game, before 15...a5"
+ },
+ {
+  "q": "G39",
+  "fen": "r5k1/1R3ppp/4pn2/2rp3b/P7/3B1PP1/3N1P2/R5K1 b - - 0 20",
+  "to_move": "Black",
+  "source": "user's game, before 20...Ne8"
+ },
+ {
+  "q": "G40",
+  "fen": "r3n1k1/1R3ppp/4p3/2rp3b/P7/3B1PP1/3N1P2/R5K1 w - - 1 21",
+  "to_move": "White",
+  "source": "user's game, before 21.Rb6"
+ },
+ {
+  "q": "G41",
+  "fen": "r3n1k1/5ppp/1R2p3/2rp3b/P7/3B1PP1/3N1P2/R5K1 b - - 2 21",
+  "to_move": "Black",
+  "source": "user's game, before 21...Bg6"
+ },
+ {
+  "q": "G52",
+  "fen": "r5k1/r1n2pp1/PR2p1p1/2N5/3p4/5PP1/5P2/R5K1 w - - 0 27",
+  "to_move": "White",
+  "source": "user's game, before 27.Kg2"
+ },
+ {
+  "q": "G55",
+  "fen": "r5k1/rRn2pp1/P3p1p1/2N5/8/3p1PP1/5PK1/R7 b - - 1 28",
+  "to_move": "Black",
+  "source": "user's game, before 28...Rxb7"
+ },
+ {
+  "q": "G58",
+  "fen": "1r4k1/1Pn2pp1/4p1p1/2N5/8/3p1PP1/5PK1/R7 w - - 1 30",
+  "to_move": "White",
+  "source": "user's game, before 30.Kf1"
+ },
+ {
+  "q": "G63",
+  "fen": "1r6/1PnN1kp1/4ppp1/8/8/3p1PP1/5P2/1R3K2 b - - 3 32",
+  "to_move": "Black",
+  "source": "user's game, before 32...Na6"
+ },
+ {
+  "q": "G70",
+  "fen": "R7/1P2k1p1/2n1ppp1/8/8/3p1PP1/5P2/5K2 w - - 4 36",
+  "to_move": "White",
+  "source": "user's game, before 36.Rc8"
+ },
+ {
+  "q": "G72",
+  "fen": "2R5/1P1k2p1/2n1ppp1/8/8/3p1PP1/5P2/5K2 w - - 6 37",
+  "to_move": "White",
+  "source": "user's game, before 37.Rxc6"
+ }
+]

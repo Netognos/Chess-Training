@@ -1,0 +1,122 @@
+{
+ "P1": {
+  "move": "Bd4",
+  "plan": "Retreat the attacked bishop to the safe central d4 square, out of the black bishop reach, keeping control of the long diagonal.",
+  "description_helped": "partly"
+ },
+ "P2": {
+  "move": "Qa4",
+  "plan": "Pin the c6 knight against the king and pile up on the queenside (b6/c6) while the h8 knight situation is resolved.",
+  "description_helped": "partly"
+ },
+ "P3": {
+  "move": "Bc3",
+  "plan": "Hit the centralised queen with tempo and take the b4 square away from the f8 bishop.",
+  "description_helped": "partly"
+ },
+ "P4": {
+  "move": "Qf8",
+  "plan": "Parry the mating threat by offering the queen trade on f8, attacking the f6 queen and getting the queen off the g-file.",
+  "description_helped": "partly"
+ },
+ "P5": {
+  "move": "Ba6+",
+  "plan": "Develop with check to keep the exposed white king boxed in before White can play Nf3.",
+  "description_helped": "partly"
+ },
+ "P6": {
+  "move": "h3",
+  "plan": "Push the far-advanced h-pawn toward promotion while the white rook is busy.",
+  "description_helped": "partly"
+ },
+ "G05": {
+  "move": "c5",
+  "plan": "Strike at d4 with a calm central break, targeting the undefended f4 bishop and the queenside via Qb6 ideas.",
+  "description_helped": "partly"
+ },
+ "G09": {
+  "move": "Bd6",
+  "plan": "Challenge the f4 bishop calmly to neutralise it and complete development.",
+  "description_helped": "partly"
+ },
+ "G10": {
+  "move": "Bg3",
+  "plan": "Keep the bishop by retreating to g3 so Bxf4 does not double pawns, and prepare h3 against the g4 bishop.",
+  "description_helped": "partly"
+ },
+ "G12": {
+  "move": "Bd3",
+  "plan": "Develop the bishop toward the black king and prepare castling and h3 against the pinning bishop.",
+  "description_helped": "partly"
+ },
+ "G14": {
+  "move": "c3",
+  "plan": "Solidify d4 and the centre so the c5 break has no effect, then castle.",
+  "description_helped": "partly"
+ },
+ "G16": {
+  "move": "dxc5",
+  "plan": "Release central tension by capturing on c5, removing the pressure against d4 and gaining time on the d6 bishop.",
+  "description_helped": "partly"
+ },
+ "G22": {
+  "move": "Nb3",
+  "plan": "Attack the strong d4 knight with the d2 knight so it must be exchanged or retreat.",
+  "description_helped": "partly"
+ },
+ "G23": {
+  "move": "e5",
+  "plan": "Support the d4 knight with a pawn and threaten e4, exploiting the overloaded queen on d1.",
+  "description_helped": "partly"
+ },
+ "G29": {
+  "move": "Bg6",
+  "plan": "Trade off the strong d3 bishop and then pressure the b4 pawn defended only by the queen.",
+  "description_helped": "partly"
+ },
+ "G39": {
+  "move": "Rc3",
+  "plan": "Attack the d3 bishop with the rook calmly, using the active rook on the c-file.",
+  "description_helped": "partly"
+ },
+ "G40": {
+  "move": "Nb3",
+  "plan": "Hit the c5 rook with the knight from a square the h5 bishop cannot reach.",
+  "description_helped": "partly"
+ },
+ "G41": {
+  "move": "Bg6",
+  "plan": "Exchange the d3 bishop to weaken White control of the light squares and the a4 pawn.",
+  "description_helped": "partly"
+ },
+ "G52": {
+  "move": "Kf1",
+  "plan": "Bring the king toward the centre to stop the d-pawn while the queenside pawns tie Black down.",
+  "description_helped": "partly"
+ },
+ "G55": {
+  "move": "d2",
+  "plan": "Advance the passed d-pawn to the seventh, forcing White to tie pieces to stopping it.",
+  "description_helped": "partly"
+ },
+ "G58": {
+  "move": "Rb1",
+  "plan": "Defend the b7 pawn with the rook so the b8 promotion threat stays alive.",
+  "description_helped": "partly"
+ },
+ "G63": {
+  "move": "Rd8",
+  "plan": "Save the rook while attacking the undefended d7 knight, then use the d3 pawn.",
+  "description_helped": "partly"
+ },
+ "G70": {
+  "move": "Ra6",
+  "plan": "Attack the undefended c6 knight from a square the king cannot reach, so b8=Q follows.",
+  "description_helped": "partly"
+ },
+ "G72": {
+  "move": "Rxc6",
+  "plan": "Eliminate the knight guarding b8; after Kxc6 b8=Q promotes and wins.",
+  "description_helped": "partly"
+ }
+}
