@@ -1,7 +1,7 @@
 # ML project: a network that learns the idea behind a puzzle
 
 Code: `ml/chessml/`. Lab notebook (every generation, every hypothesis and why): [lab-notebook.md](lab-notebook.md).
-Models: `ml/models/idea_net_g8.pt` (current best, attention pooling) and `ml/models/idea_net_g5.pt`. Results: `benchmarks/ml/`.
+Models: `ml/models/idea_net_g10.pt` (current best, v3), `idea_net_g8.pt` (v2), `idea_net_g5.pt` (v1). Results: `benchmarks/ml/`.
 
 ## The task
 
@@ -40,6 +40,8 @@ The network is not asked to copy them. They are side tasks with a small weight.
 | 6 | rare themes, pooling, a material guideline | attention pooling +0.026; re-weighting and focal help rare themes; **the material guideline hurts** |
 | 7 | do the gains stack? | attention + mild re-weighting 0.685, the best proxy |
 | 8 | final v2 | validation AP **0.825**, top-1 94%; test2 top guess 89.8% / non-mate 82.5% |
+| 9 | oversampling, the network's own concepts as rules, position-only | mild oversampling + re-weighting +0.023; its own concepts as guidelines add nothing (it already had them); **position only: 59% (non-mate 37%)** |
+| 10 | final v3 | validation AP **0.831**, held-out AP 0.840; rare themes +0.03 to +0.05; top-1 unchanged |
 
 ## Results on the untouched test2 set (300 puzzles, same ground truth as the earlier research)
 

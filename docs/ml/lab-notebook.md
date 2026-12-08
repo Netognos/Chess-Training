@@ -205,3 +205,26 @@ What the results show:
 ## Generation 10: final v3
 
 Final v2 plus mild oversampling (0.3), 1M puzzles.
+
+Result: validation fitness **0.831** (v2 0.825), held-out macro AP **0.840** (v2 0.831).
+
+* **Rare themes improved** (held-out AP, v2 → v3): interference 0.46 → 0.49, capturing defender 0.56 → 0.61,
+  clearance 0.66 → 0.70, quiet move 0.72 → 0.75. Pin, trapped piece, defensive move and x-ray are unchanged.
+* **Top-1 is unchanged** within noise:
+  * held-out: 94.0% / non-mate 91.1%;
+  * test2: 89.4% / 81.7% (v2: 89.8% / 82.5%, one puzzle apart);
+  * test2 by band: 99 · 91 · 91 · 80 · 68.
+* **Verdict:** v3 is the current best for *coverage* of ideas, and v2 and v3 tie on the single best guess.
+* **Diminishing returns at 1M puzzles.** The next real lever is more training (the full 1.2M and more epochs) or a
+  bigger model, which is CPU-bound here: about 2 hours per 1M puzzles.
+
+## Summary of the search so far (10 generations, 37 runs)
+
+| Step | Validation AP | test2 top-1 (non-mate) |
+|---|---|---|
+| gen 0 baseline (small CNN, 5 min) | 0.539 | — |
+| gen 5 final v1 | 0.777 | 88.9% (81.0%) |
+| gen 8 final v2 (+ attention pooling, re-weighting) | 0.825 | 89.8% (82.5%) |
+| gen 10 final v3 (+ mild oversampling) | **0.831** | 89.4% (81.7%) |
+| rule detectors | — | 73.6% (54.8%) |
+| position only (no solution), proxy | 0.305 | 59.3% (37.3%) |

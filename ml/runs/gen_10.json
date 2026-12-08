@@ -1,0 +1,12 @@
+[
+ {
+  "name": "g10_final3",
+  "why": "Final v3: final v2 plus mild oversampling of rare themes (gen 9: +0.023 on the proxy, no top-1 cost). Same 1M budget, directly comparable with v2 (0.825).",
+  "fitness": 0.830821224787921,
+  "top1": 0.9361301130811113,
+  "top1_nm": 0.9054897739504844,
+  "f1": 0.7906195514488894,
+  "samples": 1000064,
+  "params": 2596178
+ }
+]

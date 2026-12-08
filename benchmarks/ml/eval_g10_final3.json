@@ -1,0 +1,237 @@
+{
+ "run": "runs/g10_final3",
+ "cfg": {
+  "arch": "cnn",
+  "d": 128,
+  "layers": 8,
+  "heads": 4,
+  "ff": 2,
+  "dropout": 0.1,
+  "e": 16,
+  "lr": 0.0015,
+  "wd": 0.01,
+  "batch": 128,
+  "w_det": 0.25,
+  "w_sq": 0.75,
+  "w_meta": 0.2,
+  "mirror": true,
+  "slots": 10,
+  "label_smooth": 0.0,
+  "warmup": 300,
+  "seed": 0,
+  "loss": "bce",
+  "gamma": 2.0,
+  "pos_power": 0.25,
+  "w_mat": 0.0,
+  "pool": "attn",
+  "init_from": null,
+  "newdet": false,
+  "oversample": 0.3,
+  "position_only": false,
+  "name": "g10_final3",
+  "why": "Final v3: final v2 plus mild oversampling of rare themes (gen 9: +0.023 on the proxy, no top-1 cost). Same 1M budget, directly comparable with v2 (0.825)."
+ },
+ "hold": {
+  "macro_ap_motif": 0.8402807492156562,
+  "macro_ap_all": 0.8725376247961667,
+  "macro_f1_motif": 0.7905134418810886,
+  "top1_motif": 0.9402943626770341,
+  "top1_motif_nonmate": 0.9113543678901052,
+  "ap": {
+   "fork": 0.9051598836597523,
+   "pin": 0.7566205062564214,
+   "skewer": 0.9262741086993482,
+   "discoveredAttack": 0.9133254914900341,
+   "deflection": 0.8768741096099548,
+   "attraction": 0.971874121564307,
+   "hangingPiece": 0.9284670749511383,
+   "sacrifice": 0.9621311129278743,
+   "quietMove": 0.7452098389020337,
+   "defensiveMove": 0.711633257152694,
+   "trappedPiece": 0.709848536596442,
+   "backRankMate": 0.9792778878206669,
+   "mate": 0.977583899789477,
+   "advancedPawn": 0.9792457765096487,
+   "intermezzo": 0.8913714056119751,
+   "capturingDefender": 0.6089652658072457,
+   "doubleCheck": 0.8989972181026678,
+   "xRayAttack": 0.8733626245980705,
+   "clearance": 0.703747536859697,
+   "interference": 0.4856453274036748
+  },
+  "f1": {
+   "fork": 0.8386505317198386,
+   "pin": 0.6853980417198808,
+   "skewer": 0.8762322015334063,
+   "discoveredAttack": 0.8455125061304561,
+   "deflection": 0.8092345078979344,
+   "attraction": 0.930835734870317,
+   "hangingPiece": 0.870244919228765,
+   "sacrifice": 0.902072909220872,
+   "quietMove": 0.6714100905562742,
+   "defensiveMove": 0.6617526617526618,
+   "trappedPiece": 0.655786350148368,
+   "backRankMate": 0.9518796992481203,
+   "mate": 0.9640120283247647,
+   "advancedPawn": 0.9728506787330317,
+   "intermezzo": 0.8093645484949833,
+   "capturingDefender": 0.5633802816901409,
+   "doubleCheck": 0.8242424242424242,
+   "xRayAttack": 0.8413793103448276,
+   "clearance": 0.6360294117647058,
+   "interference": 0.5
+  }
+ },
+ "test2": {
+  "model_claims": {
+   "n": 216,
+   "hit": 0.8379629629629629,
+   "hit_nonmate": 0.7222222222222222,
+   "precision": 0.8866396761133604,
+   "claims_per_puzzle": 1.1435185185185186
+  },
+  "model_top1": {
+   "n": 216,
+   "hit": 0.8935185185185185,
+   "hit_nonmate": 0.8174603174603174,
+   "precision": 0.8935185185185185,
+   "claims_per_puzzle": 1.0
+  },
+  "detectors": {
+   "n": 216,
+   "hit": 0.7361111111111112,
+   "hit_nonmate": 0.5476190476190477,
+   "precision": 0.580327868852459,
+   "claims_per_puzzle": 1.412037037037037
+  },
+  "model_and_detectors": {
+   "n": 216,
+   "hit": 0.6712962962962963,
+   "hit_nonmate": 0.4365079365079365,
+   "precision": 0.9585798816568047,
+   "claims_per_puzzle": 0.7824074074074074
+  },
+  "model_or_detectors": {
+   "n": 216,
+   "hit": 0.8842592592592593,
+   "hit_nonmate": 0.8015873015873016,
+   "precision": 0.6109660574412533,
+   "claims_per_puzzle": 1.7731481481481481
+  },
+  "detectors_else_model_top1": {
+   "n": 216,
+   "hit": 0.8796296296296297,
+   "hit_nonmate": 0.7936507936507936,
+   "precision": 0.5994236311239193,
+   "claims_per_puzzle": 1.6064814814814814
+  },
+  "by_band": {
+   "0-1200": {
+    "model_top1": 0.9888888888888889,
+    "model_claims": 0.9777777777777777,
+    "detectors": 0.9666666666666667,
+    "n": 100
+   },
+   "1200-1600": {
+    "model_top1": 0.9142857142857143,
+    "model_claims": 0.8571428571428571,
+    "detectors": 0.8857142857142857,
+    "n": 50
+   },
+   "1600-2000": {
+    "model_top1": 0.90625,
+    "model_claims": 0.84375,
+    "detectors": 0.59375,
+    "n": 50
+   },
+   "2000-2400": {
+    "model_top1": 0.8,
+    "model_claims": 0.72,
+    "detectors": 0.56,
+    "n": 50
+   },
+   "2400-4000": {
+    "model_top1": 0.6764705882352942,
+    "model_claims": 0.5294117647058824,
+    "detectors": 0.23529411764705882,
+    "n": 50
+   }
+  }
+ },
+ "test": {
+  "model_claims": {
+   "n": 213,
+   "hit": 0.8873239436619719,
+   "hit_nonmate": 0.8260869565217391,
+   "precision": 0.8851063829787233,
+   "claims_per_puzzle": 1.1032863849765258
+  },
+  "model_top1": {
+   "n": 213,
+   "hit": 0.8967136150234741,
+   "hit_nonmate": 0.8405797101449275,
+   "precision": 0.8967136150234741,
+   "claims_per_puzzle": 1.0
+  },
+  "detectors": {
+   "n": 213,
+   "hit": 0.755868544600939,
+   "hit_nonmate": 0.6231884057971014,
+   "precision": 0.604982206405694,
+   "claims_per_puzzle": 1.3192488262910798
+  },
+  "model_and_detectors": {
+   "n": 213,
+   "hit": 0.6713615023474179,
+   "hit_nonmate": 0.4927536231884058,
+   "precision": 0.9805194805194806,
+   "claims_per_puzzle": 0.7230046948356808
+  },
+  "model_or_detectors": {
+   "n": 213,
+   "hit": 0.9436619718309859,
+   "hit_nonmate": 0.9130434782608695,
+   "precision": 0.6270718232044199,
+   "claims_per_puzzle": 1.699530516431925
+  },
+  "detectors_else_model_top1": {
+   "n": 213,
+   "hit": 0.9248826291079812,
+   "hit_nonmate": 0.8840579710144928,
+   "precision": 0.639751552795031,
+   "claims_per_puzzle": 1.511737089201878
+  },
+  "by_band": {
+   "0-1200": {
+    "model_top1": 1.0,
+    "model_claims": 1.0,
+    "detectors": 0.9545454545454546,
+    "n": 100
+   },
+   "1200-1600": {
+    "model_top1": 0.9459459459459459,
+    "model_claims": 0.918918918918919,
+    "detectors": 0.8648648648648649,
+    "n": 50
+   },
+   "1600-2000": {
+    "model_top1": 0.95,
+    "model_claims": 0.85,
+    "detectors": 0.6,
+    "n": 50
+   },
+   "2000-2400": {
+    "model_top1": 0.75,
+    "model_claims": 0.71875,
+    "detectors": 0.59375,
+    "n": 50
+   },
+   "2400-4000": {
+    "model_top1": 0.6944444444444444,
+    "model_claims": 0.75,
+    "detectors": 0.3888888888888889,
+    "n": 50
+   }
+  }
+ }
+}
