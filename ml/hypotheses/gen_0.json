@@ -1,0 +1,7 @@
+[
+ {"tag": "cnn_base", "cfg": {"arch": "cnn", "d": 64, "layers": 4}, "why": "Baseline: small residual CNN, all boards along the line, rule guidelines on (w_det 0.5, w_sq 0.5)."},
+ {"tag": "cnn_wide", "cfg": {"arch": "cnn", "d": 96, "layers": 6}, "why": "Capacity: is the baseline too small? Fewer samples in the same time, so this tests capacity against data seen."},
+ {"tag": "cnn_noguide", "cfg": {"arch": "cnn", "d": 64, "layers": 4, "w_det": 0.0, "w_sq": 0.0}, "why": "Key question: do the rule detectors as auxiliary targets help the network learn the ideas, or does it learn better on its own?"},
+ {"tag": "cnn_2slots", "cfg": {"arch": "cnn", "d": 64, "layers": 4, "slots": 2}, "why": "Does it need to see the board after every ply, or are the start position plus the move squares enough?"},
+ {"tag": "tf_small", "cfg": {"arch": "tf", "d": 64, "layers": 3, "heads": 4}, "why": "Square-token transformer: slower, but its attention can be inspected. Is it competitive at a small size?"}
+]

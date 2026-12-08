@@ -1,0 +1,6 @@
+[
+ {"tag": "2s_guide1", "base": "g0_cnn_2slots", "cfg": {"w_det": 1.0, "w_sq": 1.0}, "why": "Guidelines helped in gen 0 (+0.03 AP). Does stronger guidance help more, or does it start to override the main task?"},
+ {"tag": "2s_lr2e3", "base": "g0_cnn_2slots", "cfg": {"lr": 0.002}, "why": "Every run is time-limited and still improving at the end: a higher learning rate may converge further in the same budget."},
+ {"tag": "2s_4slots", "base": "g0_cnn_2slots", "cfg": {"slots": 4}, "why": "Middle ground: start plus the boards after the first two solution plies. Is the first reply's board worth the cost?"},
+ {"tag": "2s_b512", "base": "g0_cnn_2slots", "cfg": {"batch": 512, "lr": 0.0015}, "why": "Throughput: bigger batches use the 2 CPUs better (more puzzles per minute)."}
+]
