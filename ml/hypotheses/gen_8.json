@@ -1,0 +1,3 @@
+[
+ {"tag": "final2", "base": "g5_final", "cfg": {"pool": "attn", "pos_power": 0.25}, "why": "Final v2: the gen-5 final model plus the gen-6/7 winners (attention pooling, mild sqrt re-weighting), same 1M-puzzle budget so it is directly comparable with g5_final (0.777)."}
+]

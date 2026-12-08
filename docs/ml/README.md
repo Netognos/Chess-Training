@@ -1,7 +1,7 @@
 # ML project: a network that learns the idea behind a puzzle
 
 Code: `ml/chessml/`. Lab notebook (every generation, every hypothesis and why): [lab-notebook.md](lab-notebook.md).
-Model: `ml/models/idea_net_g5.pt` (2.56M parameters). Results: `benchmarks/ml/`.
+Models: `ml/models/idea_net_g8.pt` (current best, attention pooling) and `ml/models/idea_net_g5.pt`. Results: `benchmarks/ml/`.
 
 ## The task
 
@@ -37,13 +37,17 @@ The network is not asked to copy them. They are side tasks with a small weight.
 | 3 | which guideline matters; more capacity; boards along the line | **squares matter more than names**; d128 L8 is best; the bigger net can use every board |
 | 4 | batch size, guidance balance, augmentation | batch 128 helps (+0.017); squares-heavy guidance helps a little; mirroring is neutral |
 | 5 | final: all winners, 1M puzzles | validation AP 0.777, top-1 93% |
+| 6 | rare themes, pooling, a material guideline | attention pooling +0.026; re-weighting and focal help rare themes; **the material guideline hurts** |
+| 7 | do the gains stack? | attention + mild re-weighting 0.685, the best proxy |
+| 8 | final v2 | validation AP **0.825**, top-1 94%; test2 top guess 89.8% / non-mate 82.5% |
 
 ## Results on the untouched test2 set (300 puzzles, same ground truth as the earlier research)
 
 | | Idea right (any claim / top guess) | Non-mate | Precision of claims | Claims per puzzle |
 |---|---|---|---|---|
 | Rule detectors (`cu/concepts.py`) | 74% | 55% | 58% | 1.4 |
-| **Network, top guess** | **89%** | **81%** | **89%** | 1.0 |
+| **Network v2, top guess** | **90%** | **83%** | **90%** | 1.0 |
+| Network v1, top guess | 89% | 81% | 89% | 1.0 |
 | Network, all claims above threshold | 83% | 72% | 87% | 1.1 |
 | Network AND detectors agree | 67% | 44% | **95%** | 0.8 |
 | Detectors, else the network's guess | 88% | 79% | 60% | 1.6 |
@@ -53,6 +57,15 @@ By rating band (top guess vs detectors): 0–1200 99% vs 97%; 1200–1600 94% vs
 
 The old `test` set gives the same picture: 91% vs 76%, non-mate 86% vs 62%. The held-out 20k split uses Lichess's
 own tags: top-1 94%, non-mate 90%, macro AP 0.79.
+
+## Attention maps (v2)
+
+The 4 learned pooling maps took on roles by themselves:
+
+* the enemy king (69% of top squares next to it, random 10%);
+* two maps that follow the tactic (about 60% on the solution line, 33–36% on the detector evidence squares, random
+  3%);
+* a mixed map (the line plus the own king zone).
 
 ## Did it build its own understanding? (`benchmarks/ml/analysis_*.json`)
 

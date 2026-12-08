@@ -1,0 +1,234 @@
+{
+ "run": "runs/g8_final2",
+ "cfg": {
+  "arch": "cnn",
+  "d": 128,
+  "layers": 8,
+  "heads": 4,
+  "ff": 2,
+  "dropout": 0.1,
+  "e": 16,
+  "lr": 0.0015,
+  "wd": 0.01,
+  "batch": 128,
+  "w_det": 0.25,
+  "w_sq": 0.75,
+  "w_meta": 0.2,
+  "mirror": true,
+  "slots": 10,
+  "label_smooth": 0.0,
+  "warmup": 300,
+  "seed": 0,
+  "loss": "bce",
+  "gamma": 2.0,
+  "pos_power": 0.25,
+  "w_mat": 0.0,
+  "pool": "attn",
+  "init_from": null,
+  "name": "g8_final2",
+  "why": "Final v2: the gen-5 final model plus the gen-6/7 winners (attention pooling, mild sqrt re-weighting), same 1M-puzzle budget so it is directly comparable with g5_final (0.777)."
+ },
+ "hold": {
+  "macro_ap_motif": 0.8310616950591463,
+  "macro_ap_all": 0.856746891288316,
+  "macro_f1_motif": 0.7864531048026808,
+  "top1_motif": 0.9414745903915579,
+  "top1_motif_nonmate": 0.9118909637261214,
+  "ap": {
+   "fork": 0.9220440979078313,
+   "pin": 0.7700605835483046,
+   "skewer": 0.9350685643603621,
+   "discoveredAttack": 0.9117933396504724,
+   "deflection": 0.8790771587499397,
+   "attraction": 0.9658724045269246,
+   "hangingPiece": 0.9352233211294482,
+   "sacrifice": 0.9596252635407515,
+   "quietMove": 0.7200463323535558,
+   "defensiveMove": 0.7121861926806125,
+   "trappedPiece": 0.702083437985737,
+   "backRankMate": 0.9765423903123189,
+   "mate": 0.9749681313303176,
+   "advancedPawn": 0.9755834900520426,
+   "intermezzo": 0.8722127330661196,
+   "capturingDefender": 0.5605901771481341,
+   "doubleCheck": 0.8472706113756033,
+   "xRayAttack": 0.8793537146010962,
+   "clearance": 0.6615808554192378,
+   "interference": 0.46005110144411876
+  },
+  "f1": {
+   "fork": 0.857559198542805,
+   "pin": 0.7058823529411765,
+   "skewer": 0.88268156424581,
+   "discoveredAttack": 0.8436154949784792,
+   "deflection": 0.8077388149939541,
+   "attraction": 0.9251412429378532,
+   "hangingPiece": 0.8969239071775499,
+   "sacrifice": 0.9007524184879971,
+   "quietMove": 0.65,
+   "defensiveMove": 0.663220675944334,
+   "trappedPiece": 0.6578947368421053,
+   "backRankMate": 0.9461883408071748,
+   "mate": 0.9656174334140436,
+   "advancedPawn": 0.9717868338557993,
+   "intermezzo": 0.8096054888507719,
+   "capturingDefender": 0.5417867435158501,
+   "doubleCheck": 0.75,
+   "xRayAttack": 0.8472222222222222,
+   "clearance": 0.6121112929623568,
+   "interference": 0.49333333333333335
+  }
+ },
+ "test2": {
+  "model_claims": {
+   "n": 216,
+   "hit": 0.8425925925925926,
+   "hit_nonmate": 0.7301587301587301,
+   "precision": 0.8784313725490196,
+   "claims_per_puzzle": 1.1805555555555556
+  },
+  "model_top1": {
+   "n": 216,
+   "hit": 0.8981481481481481,
+   "hit_nonmate": 0.8253968253968254,
+   "precision": 0.8981481481481481,
+   "claims_per_puzzle": 1.0
+  },
+  "detectors": {
+   "n": 216,
+   "hit": 0.7361111111111112,
+   "hit_nonmate": 0.5476190476190477,
+   "precision": 0.580327868852459,
+   "claims_per_puzzle": 1.412037037037037
+  },
+  "model_and_detectors": {
+   "n": 216,
+   "hit": 0.6805555555555556,
+   "hit_nonmate": 0.4523809523809524,
+   "precision": 0.9590643274853801,
+   "claims_per_puzzle": 0.7916666666666666
+  },
+  "model_or_detectors": {
+   "n": 216,
+   "hit": 0.8842592592592593,
+   "hit_nonmate": 0.8015873015873016,
+   "precision": 0.609254498714653,
+   "claims_per_puzzle": 1.8009259259259258
+  },
+  "detectors_else_model_top1": {
+   "n": 216,
+   "hit": 0.8796296296296297,
+   "hit_nonmate": 0.7936507936507936,
+   "precision": 0.5994236311239193,
+   "claims_per_puzzle": 1.6064814814814814
+  },
+  "by_band": {
+   "0-1200": {
+    "model_top1": 0.9888888888888889,
+    "model_claims": 0.9888888888888889,
+    "detectors": 0.9666666666666667,
+    "n": 100
+   },
+   "1200-1600": {
+    "model_top1": 0.9142857142857143,
+    "model_claims": 0.8857142857142857,
+    "detectors": 0.8857142857142857,
+    "n": 50
+   },
+   "1600-2000": {
+    "model_top1": 0.90625,
+    "model_claims": 0.8125,
+    "detectors": 0.59375,
+    "n": 50
+   },
+   "2000-2400": {
+    "model_top1": 0.92,
+    "model_claims": 0.76,
+    "detectors": 0.56,
+    "n": 50
+   },
+   "2400-4000": {
+    "model_top1": 0.6176470588235294,
+    "model_claims": 0.5,
+    "detectors": 0.23529411764705882,
+    "n": 50
+   }
+  }
+ },
+ "test": {
+  "model_claims": {
+   "n": 213,
+   "hit": 0.8826291079812206,
+   "hit_nonmate": 0.8188405797101449,
+   "precision": 0.890295358649789,
+   "claims_per_puzzle": 1.1126760563380282
+  },
+  "model_top1": {
+   "n": 213,
+   "hit": 0.92018779342723,
+   "hit_nonmate": 0.8768115942028986,
+   "precision": 0.92018779342723,
+   "claims_per_puzzle": 1.0
+  },
+  "detectors": {
+   "n": 213,
+   "hit": 0.755868544600939,
+   "hit_nonmate": 0.6231884057971014,
+   "precision": 0.604982206405694,
+   "claims_per_puzzle": 1.3192488262910798
+  },
+  "model_and_detectors": {
+   "n": 213,
+   "hit": 0.6807511737089202,
+   "hit_nonmate": 0.5072463768115942,
+   "precision": 0.9745222929936306,
+   "claims_per_puzzle": 0.7370892018779343
+  },
+  "model_or_detectors": {
+   "n": 213,
+   "hit": 0.9342723004694836,
+   "hit_nonmate": 0.8985507246376812,
+   "precision": 0.631578947368421,
+   "claims_per_puzzle": 1.6948356807511737
+  },
+  "detectors_else_model_top1": {
+   "n": 213,
+   "hit": 0.9295774647887324,
+   "hit_nonmate": 0.8913043478260869,
+   "precision": 0.6428571428571429,
+   "claims_per_puzzle": 1.511737089201878
+  },
+  "by_band": {
+   "0-1200": {
+    "model_top1": 1.0,
+    "model_claims": 0.9886363636363636,
+    "detectors": 0.9545454545454546,
+    "n": 100
+   },
+   "1200-1600": {
+    "model_top1": 0.918918918918919,
+    "model_claims": 0.972972972972973,
+    "detectors": 0.8648648648648649,
+    "n": 50
+   },
+   "1600-2000": {
+    "model_top1": 0.95,
+    "model_claims": 0.85,
+    "detectors": 0.6,
+    "n": 50
+   },
+   "2000-2400": {
+    "model_top1": 0.90625,
+    "model_claims": 0.75,
+    "detectors": 0.59375,
+    "n": 50
+   },
+   "2400-4000": {
+    "model_top1": 0.7222222222222222,
+    "model_claims": 0.6666666666666666,
+    "detectors": 0.3888888888888889,
+    "n": 50
+   }
+  }
+ }
+}

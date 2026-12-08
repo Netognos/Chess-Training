@@ -25,7 +25,10 @@ MOTIFS = ["fork", "pin", "skewer", "discoveredAttack", "deflection", "attraction
           "quietMove", "defensiveMove", "trappedPiece", "backRankMate", "mate", "advancedPawn", "intermezzo",
           "capturingDefender", "doubleCheck", "xRayAttack", "clearance", "interference"]
 DEFAULT = dict(arch="tf", d=128, layers=4, heads=4, ff=2, dropout=0.1, e=16, lr=1e-3, wd=0.01, batch=256,
-               w_det=0.5, w_sq=0.5, w_meta=0.2, mirror=True, slots=10, label_smooth=0.0, warmup=300, seed=0)
+               w_det=0.5, w_sq=0.5, w_meta=0.2, mirror=True, slots=10, label_smooth=0.0, warmup=300, seed=0,
+               loss="bce", gamma=2.0, pos_power=0.0, w_mat=0.0, pool="meanmax", init_from=None)
+VAL = np.array([0, 1, 3, 3, 5, 9, 0, 1, 3, 3, 5, 9, 0], dtype=np.float32)   # code -> value (own 1..6, opp 7..12)
+SIGN = np.array([0, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1], dtype=np.float32)
 
 _cache: dict = {}
 
@@ -55,8 +58,11 @@ def batch_tensors(d: dict, idx: np.ndarray, mirror: bool = False, rng=None):
             moves[m] = FLIP[moves[m]]
             detsq[m] = detsq[m][:, FLIP[:64]]
     t = lambda x: torch.from_numpy(x)  # noqa: E731
+    bal = (VAL[boards] * SIGN[boards]).sum(-1)                                   # B, NB material balance
+    last = bal[np.arange(len(idx)), d["nply"][idx].astype(np.int64) + 1]
+    mat = ((last - bal[:, 1]) / 10.0).astype(np.float32)                         # material won along the line
     return (t(boards), t(moves), t(d["nply"][idx].astype(np.int64)), t(d["themes"][idx].astype(np.float32)),
-            t(d["meta"][idx].astype(np.float32)), t(d["det"][idx].astype(np.float32)), t(detsq))
+            t(d["meta"][idx].astype(np.float32)), t(d["det"][idx].astype(np.float32)), t(detsq), t(mat))
 
 
 @torch.no_grad()
@@ -66,7 +72,7 @@ def predict(model, d: dict, n: int | None = None, bs: int = 1024, reprs: bool = 
     outs = {"themes": [], "det": [], "detsq": [], "z": []}
     for i in range(0, N, bs):
         idx = np.arange(i, min(N, i + bs))
-        b, m, n_, *_ = batch_tensors(d, idx)
+        b, m, n_, *_ = batch_tensors(d, idx)  # noqa
         o = model(b, m, n_, return_repr=reprs)
         outs["themes"].append(torch.sigmoid(o["themes"]).numpy())
         outs["det"].append(torch.sigmoid(o["det"]).numpy())
@@ -114,6 +120,12 @@ def train(cfg: dict, minutes: float, eval_n: int = 20000, max_samples: int | Non
     voc = vocab()
     tr, va = load("train"), load("val")
     model = build(c, voc)
+    if c.get("init_from"):
+        ck = torch.load(os.path.join(RUNS, c["init_from"], "ckpt_final.pt"), weights_only=False)
+        missing = model.load_state_dict(ck["state"], strict=False)
+        print("warm start from", c["init_from"], "missing:", missing.missing_keys, flush=True)
+    freq = tr["themes"][:200000].mean(0) + 1e-4
+    posw = torch.from_numpy(((1 - freq) / freq) ** c["pos_power"]).float() if c["pos_power"] else None
     nparam = sum(p.numel() for p in model.parameters())
     opt = torch.optim.AdamW(model.parameters(), lr=c["lr"], weight_decay=c["wd"])
     budget = minutes * 60
@@ -132,11 +144,19 @@ def train(cfg: dict, minutes: float, eval_n: int = 20000, max_samples: int | Non
             perm, pos = rng.permutation(N), 0
         idx = np.sort(perm[pos:pos + c["batch"]])
         pos += c["batch"]
-        b, m, n, yt, ym, yd, ys = batch_tensors(tr, idx, c["mirror"], rng)
+        b, m, n, yt, ym, yd, ys, ymat = batch_tensors(tr, idx, c["mirror"], rng)
         if c["label_smooth"]:
             yt = yt * (1 - c["label_smooth"]) + 0.5 * c["label_smooth"]
         o = model(b, m, n)
-        loss = F.binary_cross_entropy_with_logits(o["themes"], yt)
+        if c["loss"] == "focal":
+            p = torch.sigmoid(o["themes"])
+            ce = F.binary_cross_entropy_with_logits(o["themes"], yt, reduction="none")
+            pt = p * yt + (1 - p) * (1 - yt)
+            loss = (ce * (1 - pt) ** c["gamma"]).mean() * 4.0
+        else:
+            loss = F.binary_cross_entropy_with_logits(o["themes"], yt, pos_weight=posw)
+        if c["w_mat"] and "mat" in o:
+            loss = loss + c["w_mat"] * F.smooth_l1_loss(o["mat"], ymat)
         if c["w_meta"]:
             loss = loss + c["w_meta"] * F.binary_cross_entropy_with_logits(o["meta"], ym)
         if c["w_det"]:

@@ -1,0 +1,1 @@
+{"name": "g8_final2", "why": "Final v2: the gen-5 final model plus the gen-6/7 winners (attention pooling, mild sqrt re-weighting), same 1M-puzzle budget so it is directly comparable with g5_final (0.777).", "fitness": 0.8246841201749154, "top1": 0.9416445623342176, "top1_nm": 0.9137782561894511, "f1": 0.7839616943168343, "samples": 1000064, "params": 2596178}

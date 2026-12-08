@@ -1,0 +1,5 @@
+[
+ {"tag": "attn_posw", "base": "g6_attnpool", "cfg": {"pos_power": 0.5}, "why": "Do the two gen-6 winners stack: attention pooling (+0.026) and sqrt re-weighting (+0.016)?"},
+ {"tag": "attn_posw25", "base": "g6_attnpool", "cfg": {"pos_power": 0.25}, "why": "Re-weighting cost some top-1 accuracy in gen 6; a milder weight may keep the rare-theme gain without that cost."},
+ {"tag": "attn_focal", "base": "g6_attnpool", "cfg": {"loss": "focal"}, "why": "Focal loss as the alternative rare-theme fix, on top of attention pooling."}
+]

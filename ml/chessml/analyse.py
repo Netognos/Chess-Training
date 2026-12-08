@@ -68,6 +68,9 @@ def saliency(model, d, idx, theme_idx):
         mp = torch.cat([mf[:, :, :64], mt[:, :, :64]], 1).reshape(B, -1, 8, 8)
         h = model.body(model.stem(torch.cat([x, mp], 1)))
         z = torch.cat([h.mean((2, 3)), h.amax((2, 3))], 1)
+        if getattr(model, "pool", None) == "attn":
+            a_ = torch.softmax(model.att(h).reshape(B, 4, 64), -1)
+            z = torch.cat([z, torch.einsum("bkq,bcq->bkc", a_, h.reshape(B, h.shape[1], 64)).reshape(B, -1)], 1)
         sel = model.h_theme(z).gather(1, theme_idx[:, None]).sum()
         sel.backward()
         g = (oh.grad * oh).abs().sum((1, 3))                           # B, 64
@@ -83,7 +86,7 @@ def main():
     voc = vocab()
     ck = torch.load(os.path.join(a.run, "ckpt_final.pt"), weights_only=False)
     model = build(ck["cfg"], voc)
-    model.load_state_dict(ck["state"])
+    model.load_state_dict(ck["state"], strict=False)
     torch.set_num_threads(2)
     va = load("val")
     N = min(a.n, len(va["nply"]))
@@ -123,6 +126,37 @@ def main():
     prec_moved = float(np.mean([moved[i, top[i]].mean() for i in np.where(keep)[0]]))
     rep["saliency"] = dict(k=k, precision_at_k_vs_detector_squares=round(prec, 3), random_baseline=round(base, 3),
                            share_of_top_squares_touched_by_the_line=round(prec_moved, 3), n=int(keep.sum()))
+
+    # 2b attention maps (attn-pooling models): do the learned "where to look" maps hit the evidence squares?
+    if getattr(model, "pool", None) == "attn":
+        maps = []
+        hk = model.att.register_forward_hook(lambda mod, i, o: maps.append(torch.softmax(o.reshape(o.shape[0], 4, 64), -1)))
+        with torch.no_grad():
+            for i in range(0, len(idx), 500):
+                b, m, n_, *_ = batch_tensors(va, idx[i:i + 500])
+                model(b, m, n_)
+        hk.remove()
+        A = torch.cat(maps).numpy()                                   # N, 4, 64
+        def near_king(i, sqs, code):
+            ks = np.where(va["boards"][idx[i], 1] == code)[0]
+            if not len(ks):
+                return 0.0
+            k = ks[0]
+            return float(np.mean([max(abs(q // 8 - k // 8), abs(q % 8 - k % 8)) <= 1 for q in sqs]))
+        rnd_near = float(np.mean([near_king(i, np.arange(64), 12) for i in range(len(idx))]))
+        att = {"random_share_near_enemy_king": round(rnd_near, 3)}
+        for h in range(4):
+            top = np.argsort(-A[:, h], 1)[:, :3]
+            att[f"map{h}"] = dict(
+                precision_at_3_vs_detector_squares=round(float(np.mean([ev[i, top[i]].mean() for i in np.where(keep)[0]])), 3),
+                share_on_line_squares=round(float(np.mean([moved[i, top[i]].mean() for i in range(len(idx))])), 3),
+                share_on_king_squares=round(float(np.mean([np.isin(va["boards"][idx[i], 1, top[i]], [6, 12]).mean()
+                                                           for i in range(len(idx))])), 3),
+                share_on_empty_squares=round(float(np.mean([(va["boards"][idx[i], 1, top[i]] == 0).mean()
+                                                            for i in range(len(idx))])), 3),
+                share_near_enemy_king=round(float(np.mean([near_king(i, top[i], 12) for i in range(len(idx))])), 3),
+                share_near_own_king=round(float(np.mean([near_king(i, top[i], 6) for i in range(len(idx))])), 3))
+        rep["attention_maps"] = att
 
     # 3 own concepts: NMF dictionary on the positive part of z
     Zpos = np.maximum(Z, 0)
@@ -170,7 +204,7 @@ def main():
     rep["representation"] = dict(knn10_same_primary=round(same, 3), random=round(rnd, 3), kmeans12_nmi=round(nmi, 3))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     json.dump(rep, open(a.out, "w"), indent=1)
-    print(json.dumps({k: rep[k] for k in ("saliency", "representation")}, indent=1))
+    print(json.dumps({k: rep[k] for k in ("saliency", "representation", "attention_maps") if k in rep}, indent=1))
     print({c: v["from_z"] for c, v in probes.items()})
     for f in rep["own_features"][:8]:
         print(f)

@@ -36,7 +36,7 @@ def main():
     voc = vocab()
     ck = torch.load(os.path.join(a.run, "ckpt_final.pt"), weights_only=False)
     model = build(ck["cfg"], voc)
-    model.load_state_dict(ck["state"])
+    model.load_state_dict(ck["state"], strict=False)
     torch.set_num_threads(2)
     va = load("val")
     Pv = predict(model, va)

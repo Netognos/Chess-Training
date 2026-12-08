@@ -1,0 +1,6 @@
+[
+ {"tag": "focal", "base": "g4_b128", "cfg": {"loss": "focal"}, "why": "Rare motifs (skewer, clearance, interference, x-ray) have the lowest AP. Focal loss puts weight on hard, rare cases."},
+ {"tag": "posw", "base": "g4_b128", "cfg": {"pos_power": 0.5}, "why": "Same goal by re-weighting positives by sqrt(inverse frequency): is plain re-balancing enough?"},
+ {"tag": "attnpool", "base": "g4_b128", "cfg": {"pool": "attn"}, "why": "Let the net learn 4 'where to look' maps and summarise those squares, instead of a flat average/max. Also gives inspectable maps."},
+ {"tag": "matguide", "base": "g4_b128", "cfg": {"w_mat": 0.3}, "why": "A new engine-free guideline: predict the material won along the line. Does knowing the outcome sharpen the idea (sacrifice vs. win material vs. mate)?"}
+]

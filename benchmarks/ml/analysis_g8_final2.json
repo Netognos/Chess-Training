@@ -1,0 +1,1299 @@
+{
+ "run": "runs/g8_final2",
+ "cfg": {
+  "arch": "cnn",
+  "d": 128,
+  "layers": 8,
+  "heads": 4,
+  "ff": 2,
+  "dropout": 0.1,
+  "e": 16,
+  "lr": 0.0015,
+  "wd": 0.01,
+  "batch": 128,
+  "w_det": 0.25,
+  "w_sq": 0.75,
+  "w_meta": 0.2,
+  "mirror": true,
+  "slots": 10,
+  "label_smooth": 0.0,
+  "warmup": 300,
+  "seed": 0,
+  "loss": "bce",
+  "gamma": 2.0,
+  "pos_power": 0.25,
+  "w_mat": 0.0,
+  "pool": "attn",
+  "init_from": null,
+  "name": "g8_final2",
+  "why": "Final v2: the gen-5 final model plus the gen-6/7 winners (attention pooling, mild sqrt re-weighting), same 1M-puzzle budget so it is directly comparable with g5_final (0.777)."
+ },
+ "n": 20000,
+ "probes_detector_concepts": {
+  "back-rank": {
+   "from_z": 1.0,
+   "from_raw_board": 0.944,
+   "positives": 901
+  },
+  "decoy": {
+   "from_z": 0.987,
+   "from_raw_board": 0.599,
+   "positives": 941
+  },
+  "deflection": {
+   "from_z": 0.939,
+   "from_raw_board": 0.62,
+   "positives": 745
+  },
+  "discovered-attack": {
+   "from_z": 0.932,
+   "from_raw_board": 0.646,
+   "positives": 1641
+  },
+  "double-check": {
+   "from_z": 0.963,
+   "from_raw_board": 0.694,
+   "positives": 83
+  },
+  "fork": {
+   "from_z": 0.99,
+   "from_raw_board": 0.725,
+   "positives": 2621
+  },
+  "hanging-piece": {
+   "from_z": 0.996,
+   "from_raw_board": 0.62,
+   "positives": 2166
+  },
+  "mating-attack": {
+   "from_z": 0.997,
+   "from_raw_board": 0.758,
+   "positives": 5111
+  },
+  "overloading": {
+   "from_z": 0.84,
+   "from_raw_board": 0.655,
+   "positives": 421
+  },
+  "pin": {
+   "from_z": 0.917,
+   "from_raw_board": 0.607,
+   "positives": 833
+  },
+  "promotion-tactic": {
+   "from_z": 1.0,
+   "from_raw_board": 0.928,
+   "positives": 342
+  },
+  "quiet-move": {
+   "from_z": 0.959,
+   "from_raw_board": 0.594,
+   "positives": 654
+  },
+  "sacrifice": {
+   "from_z": 0.995,
+   "from_raw_board": 0.652,
+   "positives": 1643
+  },
+  "skewer": {
+   "from_z": 0.994,
+   "from_raw_board": 0.696,
+   "positives": 683
+  },
+  "trapped-piece": {
+   "from_z": 0.971,
+   "from_raw_board": 0.659,
+   "positives": 573
+  },
+  "zwischenzug": {
+   "from_z": 0.995,
+   "from_raw_board": 0.612,
+   "positives": 381
+  }
+ },
+ "saliency": {
+  "k": 3,
+  "precision_at_k_vs_detector_squares": 0.417,
+  "random_baseline": 0.033,
+  "share_of_top_squares_touched_by_the_line": 0.648,
+  "n": 2025
+ },
+ "attention_maps": {
+  "random_share_near_enemy_king": 0.102,
+  "map0": {
+   "precision_at_3_vs_detector_squares": 0.239,
+   "share_on_line_squares": 0.336,
+   "share_on_king_squares": 0.309,
+   "share_on_empty_squares": 0.51,
+   "share_near_enemy_king": 0.687,
+   "share_near_own_king": 0.006
+  },
+  "map1": {
+   "precision_at_3_vs_detector_squares": 0.144,
+   "share_on_line_squares": 0.511,
+   "share_on_king_squares": 0.029,
+   "share_on_empty_squares": 0.275,
+   "share_near_enemy_king": 0.094,
+   "share_near_own_king": 0.14
+  },
+  "map2": {
+   "precision_at_3_vs_detector_squares": 0.356,
+   "share_on_line_squares": 0.669,
+   "share_on_king_squares": 0.078,
+   "share_on_empty_squares": 0.347,
+   "share_near_enemy_king": 0.401,
+   "share_near_own_king": 0.048
+  },
+  "map3": {
+   "precision_at_3_vs_detector_squares": 0.329,
+   "share_on_line_squares": 0.569,
+   "share_on_king_squares": 0.029,
+   "share_on_empty_squares": 0.182,
+   "share_near_enemy_king": 0.13,
+   "share_near_own_king": 0.031
+  }
+ },
+ "own_features": [
+  {
+   "feature": 13,
+   "best_match": "attackingF2F7",
+   "corr": 0.143,
+   "second": "rookEndgame",
+   "corr2": -0.122,
+   "top50_themes": [
+    [
+     "mate",
+     13
+    ],
+    [
+     "mateIn1",
+     10
+    ],
+    [
+     "fork",
+     10
+    ],
+    [
+     "pin",
+     6
+    ],
+    [
+     "hangingPiece",
+     5
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/tKLMa",
+    "https://lichess.org/training/e8nel",
+    "https://lichess.org/training/PxYpl",
+    "https://lichess.org/training/L1oUx",
+    "https://lichess.org/training/QG0pG"
+   ],
+   "stability": 0.997
+  },
+  {
+   "feature": 17,
+   "best_match": "quietMove",
+   "corr": 0.229,
+   "second": "mateIn4",
+   "corr2": 0.207,
+   "top50_themes": [
+    [
+     "sacrifice",
+     20
+    ],
+    [
+     "quietMove",
+     13
+    ],
+    [
+     "kingsideAttack",
+     11
+    ],
+    [
+     "advancedPawn",
+     10
+    ],
+    [
+     "rookEndgame",
+     8
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/lmixA",
+    "https://lichess.org/training/dNn8k",
+    "https://lichess.org/training/FTvyN",
+    "https://lichess.org/training/vTrEB",
+    "https://lichess.org/training/HYrpm"
+   ],
+   "stability": 0.996
+  },
+  {
+   "feature": 0,
+   "best_match": "rookEndgame",
+   "corr": -0.265,
+   "second": "kingsideAttack",
+   "corr2": 0.261,
+   "top50_themes": [
+    [
+     "mate",
+     31
+    ],
+    [
+     "mateIn2",
+     19
+    ],
+    [
+     "kingsideAttack",
+     17
+    ],
+    [
+     "mateIn1",
+     12
+    ],
+    [
+     "pin",
+     7
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/3NPIF",
+    "https://lichess.org/training/euaqk",
+    "https://lichess.org/training/NwWaT",
+    "https://lichess.org/training/AlDLT",
+    "https://lichess.org/training/vzUdi"
+   ],
+   "stability": 0.998
+  },
+  {
+   "feature": 24,
+   "best_match": "det:mating-attack",
+   "corr": -0.277,
+   "second": "mate",
+   "corr2": -0.275,
+   "top50_themes": [
+    [
+     "capturingDefender",
+     8
+    ],
+    [
+     "intermezzo",
+     7
+    ],
+    [
+     "kingsideAttack",
+     7
+    ],
+    [
+     "discoveredAttack",
+     7
+    ],
+    [
+     "advancedPawn",
+     2
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/YYYBJ",
+    "https://lichess.org/training/FyFWe",
+    "https://lichess.org/training/DwuCf",
+    "https://lichess.org/training/sfxYL",
+    "https://lichess.org/training/ZDfOV"
+   ],
+   "stability": 0.969
+  },
+  {
+   "feature": 9,
+   "best_match": "queenEndgame",
+   "corr": 0.279,
+   "second": "det:mating-attack",
+   "corr2": 0.199,
+   "top50_themes": [
+    [
+     "mate",
+     48
+    ],
+    [
+     "mateIn1",
+     28
+    ],
+    [
+     "queenEndgame",
+     27
+    ],
+    [
+     "mateIn2",
+     20
+    ],
+    [
+     "backRankMate",
+     7
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/5W6uy",
+    "https://lichess.org/training/gbFCu",
+    "https://lichess.org/training/ZLDB0",
+    "https://lichess.org/training/WJVm5",
+    "https://lichess.org/training/AUWqs"
+   ],
+   "stability": 0.997
+  },
+  {
+   "feature": 31,
+   "best_match": "kingsideAttack",
+   "corr": 0.281,
+   "second": "det:fork",
+   "corr2": -0.218,
+   "top50_themes": [
+    [
+     "fork",
+     19
+    ],
+    [
+     "kingsideAttack",
+     14
+    ],
+    [
+     "advancedPawn",
+     6
+    ],
+    [
+     "mate",
+     6
+    ],
+    [
+     "mateIn2",
+     6
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/lr8VU",
+    "https://lichess.org/training/TFw6u",
+    "https://lichess.org/training/gt8nA",
+    "https://lichess.org/training/KcgGg",
+    "https://lichess.org/training/TaaMh"
+   ],
+   "stability": 0.919
+  },
+  {
+   "feature": 25,
+   "best_match": "knightEndgame",
+   "corr": 0.297,
+   "second": "rookEndgame",
+   "corr2": -0.168,
+   "top50_themes": [
+    [
+     "knightEndgame",
+     30
+    ],
+    [
+     "mate",
+     11
+    ],
+    [
+     "advancedPawn",
+     11
+    ],
+    [
+     "mateIn1",
+     8
+    ],
+    [
+     "defensiveMove",
+     6
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/GWj97",
+    "https://lichess.org/training/vwzII",
+    "https://lichess.org/training/97vHy",
+    "https://lichess.org/training/20ayL",
+    "https://lichess.org/training/noBNa"
+   ],
+   "stability": 0.994
+  },
+  {
+   "feature": 16,
+   "best_match": "mateIn2",
+   "corr": 0.37,
+   "second": "mateIn1",
+   "corr2": -0.334,
+   "top50_themes": [
+    [
+     "mate",
+     27
+    ],
+    [
+     "mateIn2",
+     27
+    ],
+    [
+     "backRankMate",
+     11
+    ],
+    [
+     "kingsideAttack",
+     10
+    ],
+    [
+     "trappedPiece",
+     6
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/b54iX",
+    "https://lichess.org/training/T37pa",
+    "https://lichess.org/training/iEwz4",
+    "https://lichess.org/training/ShgaM",
+    "https://lichess.org/training/k4jZ5"
+   ],
+   "stability": 0.985
+  },
+  {
+   "feature": 18,
+   "best_match": "mateIn2",
+   "corr": 0.372,
+   "second": "deflection",
+   "corr2": 0.251,
+   "top50_themes": [
+    [
+     "mate",
+     29
+    ],
+    [
+     "mateIn2",
+     27
+    ],
+    [
+     "deflection",
+     20
+    ],
+    [
+     "exposedKing",
+     5
+    ],
+    [
+     "queensideAttack",
+     4
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/3fm7b",
+    "https://lichess.org/training/8QgGK",
+    "https://lichess.org/training/JdSwV",
+    "https://lichess.org/training/OdtxX",
+    "https://lichess.org/training/RFv2b"
+   ],
+   "stability": 0.62
+  },
+  {
+   "feature": 23,
+   "best_match": "bishopEndgame",
+   "corr": 0.373,
+   "second": "rookEndgame",
+   "corr2": -0.242,
+   "top50_themes": [
+    [
+     "bishopEndgame",
+     41
+    ],
+    [
+     "defensiveMove",
+     8
+    ],
+    [
+     "advancedPawn",
+     7
+    ],
+    [
+     "mate",
+     6
+    ],
+    [
+     "deflection",
+     5
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/QqyLV",
+    "https://lichess.org/training/UD0xE",
+    "https://lichess.org/training/idu4J",
+    "https://lichess.org/training/cWChA",
+    "https://lichess.org/training/dvCSm"
+   ],
+   "stability": 0.996
+  },
+  {
+   "feature": 7,
+   "best_match": "mateIn3",
+   "corr": 0.409,
+   "second": "exposedKing",
+   "corr2": 0.234,
+   "top50_themes": [
+    [
+     "mate",
+     48
+    ],
+    [
+     "mateIn3",
+     48
+    ],
+    [
+     "backRankMate",
+     19
+    ],
+    [
+     "exposedKing",
+     9
+    ],
+    [
+     "rookEndgame",
+     8
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/ZBy4H",
+    "https://lichess.org/training/WmNfQ",
+    "https://lichess.org/training/VbcoT",
+    "https://lichess.org/training/dB4eK",
+    "https://lichess.org/training/wAKO9"
+   ],
+   "stability": 0.995
+  },
+  {
+   "feature": 30,
+   "best_match": "det:mating-attack",
+   "corr": -0.41,
+   "second": "mate",
+   "corr2": -0.406,
+   "top50_themes": [
+    [
+     "trappedPiece",
+     26
+    ],
+    [
+     "quietMove",
+     3
+    ],
+    [
+     "defensiveMove",
+     2
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/ojzgy",
+    "https://lichess.org/training/cHD4k",
+    "https://lichess.org/training/QzNqR",
+    "https://lichess.org/training/kYGNH",
+    "https://lichess.org/training/uA6wT"
+   ],
+   "stability": 0.992
+  },
+  {
+   "feature": 29,
+   "best_match": "kingsideAttack",
+   "corr": 0.419,
+   "second": "det:sacrifice",
+   "corr2": 0.214,
+   "top50_themes": [
+    [
+     "kingsideAttack",
+     33
+    ],
+    [
+     "sacrifice",
+     21
+    ],
+    [
+     "pin",
+     21
+    ],
+    [
+     "mate",
+     17
+    ],
+    [
+     "attraction",
+     12
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/G3jqf",
+    "https://lichess.org/training/pOfSH",
+    "https://lichess.org/training/Igcry",
+    "https://lichess.org/training/kpjcO",
+    "https://lichess.org/training/AeylJ"
+   ],
+   "stability": 0.981
+  },
+  {
+   "feature": 28,
+   "best_match": "deflection",
+   "corr": 0.429,
+   "second": "det:deflection",
+   "corr2": 0.233,
+   "top50_themes": [
+    [
+     "deflection",
+     37
+    ],
+    [
+     "mate",
+     15
+    ],
+    [
+     "mateIn2",
+     15
+    ],
+    [
+     "kingsideAttack",
+     9
+    ],
+    [
+     "pin",
+     5
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/KTgIG",
+    "https://lichess.org/training/kjMEj",
+    "https://lichess.org/training/cV4hl",
+    "https://lichess.org/training/PKVRs",
+    "https://lichess.org/training/nGK6d"
+   ],
+   "stability": 0.99
+  },
+  {
+   "feature": 11,
+   "best_match": "defensiveMove",
+   "corr": 0.469,
+   "second": "det:mating-attack",
+   "corr2": -0.283,
+   "top50_themes": [
+    [
+     "defensiveMove",
+     34
+    ],
+    [
+     "quietMove",
+     15
+    ],
+    [
+     "rookEndgame",
+     10
+    ],
+    [
+     "bishopEndgame",
+     5
+    ],
+    [
+     "castling",
+     4
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/2M7Zn",
+    "https://lichess.org/training/N9l5H",
+    "https://lichess.org/training/o7RXX",
+    "https://lichess.org/training/6WScf",
+    "https://lichess.org/training/8Qf4q"
+   ],
+   "stability": 0.981
+  },
+  {
+   "feature": 14,
+   "best_match": "skewer",
+   "corr": 0.472,
+   "second": "det:skewer",
+   "corr2": 0.471,
+   "top50_themes": [
+    [
+     "pin",
+     31
+    ],
+    [
+     "skewer",
+     19
+    ],
+    [
+     "rookEndgame",
+     9
+    ],
+    [
+     "fork",
+     1
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/Qq3DQ",
+    "https://lichess.org/training/QT2Sz",
+    "https://lichess.org/training/1jX62",
+    "https://lichess.org/training/iv4E0",
+    "https://lichess.org/training/OynPM"
+   ],
+   "stability": 0.975
+  },
+  {
+   "feature": 6,
+   "best_match": "discoveredAttack",
+   "corr": 0.474,
+   "second": "det:discovered-attack",
+   "corr2": 0.325,
+   "top50_themes": [
+    [
+     "discoveredAttack",
+     47
+    ],
+    [
+     "kingsideAttack",
+     8
+    ],
+    [
+     "queenEndgame",
+     1
+    ],
+    [
+     "skewer",
+     1
+    ],
+    [
+     "attraction",
+     1
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/KuAkA",
+    "https://lichess.org/training/Z86Ru",
+    "https://lichess.org/training/Tq8Ba",
+    "https://lichess.org/training/boS88",
+    "https://lichess.org/training/3FcyM"
+   ],
+   "stability": 0.985
+  },
+  {
+   "feature": 27,
+   "best_match": "det:zwischenzug",
+   "corr": 0.596,
+   "second": "intermezzo",
+   "corr2": 0.508,
+   "top50_themes": [
+    [
+     "intermezzo",
+     45
+    ],
+    [
+     "hangingPiece",
+     10
+    ],
+    [
+     "kingsideAttack",
+     4
+    ],
+    [
+     "fork",
+     2
+    ],
+    [
+     "queenRookEndgame",
+     1
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/dfT12",
+    "https://lichess.org/training/9XcUb",
+    "https://lichess.org/training/uIdyu",
+    "https://lichess.org/training/b78ur",
+    "https://lichess.org/training/knlGL"
+   ],
+   "stability": 0.997
+  },
+  {
+   "feature": 10,
+   "best_match": "discoveredAttack",
+   "corr": 0.642,
+   "second": "det:discovered-attack",
+   "corr2": 0.626,
+   "top50_themes": [
+    [
+     "discoveredAttack",
+     50
+    ],
+    [
+     "kingsideAttack",
+     8
+    ],
+    [
+     "rookEndgame",
+     2
+    ],
+    [
+     "advancedPawn",
+     1
+    ],
+    [
+     "queensideAttack",
+     1
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/8FPrE",
+    "https://lichess.org/training/yEFJ7",
+    "https://lichess.org/training/7AEb8",
+    "https://lichess.org/training/crdm3",
+    "https://lichess.org/training/uyLUh"
+   ],
+   "stability": 0.998
+  },
+  {
+   "feature": 1,
+   "best_match": "det:mating-attack",
+   "corr": 0.649,
+   "second": "mate",
+   "corr2": 0.639,
+   "top50_themes": [
+    [
+     "mate",
+     48
+    ],
+    [
+     "mateIn1",
+     30
+    ],
+    [
+     "mateIn2",
+     18
+    ],
+    [
+     "kingsideAttack",
+     17
+    ],
+    [
+     "sacrifice",
+     9
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/WkViA",
+    "https://lichess.org/training/Ix9PG",
+    "https://lichess.org/training/FNTKa",
+    "https://lichess.org/training/6amlB",
+    "https://lichess.org/training/S0Sy1"
+   ],
+   "stability": 0.983
+  },
+  {
+   "feature": 22,
+   "best_match": "hangingPiece",
+   "corr": 0.656,
+   "second": "det:hanging-piece",
+   "corr2": 0.495,
+   "top50_themes": [
+    [
+     "hangingPiece",
+     48
+    ],
+    [
+     "mate",
+     44
+    ],
+    [
+     "mateIn1",
+     29
+    ],
+    [
+     "backRankMate",
+     18
+    ],
+    [
+     "mateIn2",
+     15
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/3dGn6",
+    "https://lichess.org/training/weVCg",
+    "https://lichess.org/training/OKr49",
+    "https://lichess.org/training/i3G0z",
+    "https://lichess.org/training/bm89N"
+   ],
+   "stability": 0.64
+  },
+  {
+   "feature": 26,
+   "best_match": "det:mating-attack",
+   "corr": 0.671,
+   "second": "mate",
+   "corr2": 0.662,
+   "top50_themes": [
+    [
+     "mate",
+     49
+    ],
+    [
+     "mateIn2",
+     43
+    ],
+    [
+     "queenEndgame",
+     6
+    ],
+    [
+     "mateIn1",
+     6
+    ],
+    [
+     "rookEndgame",
+     5
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/7RpkR",
+    "https://lichess.org/training/75OVZ",
+    "https://lichess.org/training/kUAFd",
+    "https://lichess.org/training/GGHGy",
+    "https://lichess.org/training/YapEO"
+   ],
+   "stability": 0.897
+  },
+  {
+   "feature": 12,
+   "best_match": "rookEndgame",
+   "corr": 0.676,
+   "second": "det:skewer",
+   "corr2": 0.181,
+   "top50_themes": [
+    [
+     "rookEndgame",
+     49
+    ],
+    [
+     "mate",
+     28
+    ],
+    [
+     "mateIn1",
+     16
+    ],
+    [
+     "mateIn2",
+     10
+    ],
+    [
+     "skewer",
+     7
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/ImQzr",
+    "https://lichess.org/training/EmiM5",
+    "https://lichess.org/training/Y0USH",
+    "https://lichess.org/training/BY4hi",
+    "https://lichess.org/training/bEZUK"
+   ],
+   "stability": 0.989
+  },
+  {
+   "feature": 19,
+   "best_match": "det:sacrifice",
+   "corr": 0.7,
+   "second": "sacrifice",
+   "corr2": 0.608,
+   "top50_themes": [
+    [
+     "sacrifice",
+     39
+    ],
+    [
+     "mate",
+     33
+    ],
+    [
+     "mateIn2",
+     28
+    ],
+    [
+     "kingsideAttack",
+     13
+    ],
+    [
+     "attraction",
+     13
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/pXkjw",
+    "https://lichess.org/training/W0Y18",
+    "https://lichess.org/training/qsQZM",
+    "https://lichess.org/training/l1u1n",
+    "https://lichess.org/training/ZMH3l"
+   ],
+   "stability": 0.993
+  },
+  {
+   "feature": 21,
+   "best_match": "det:fork",
+   "corr": 0.703,
+   "second": "fork",
+   "corr2": 0.652,
+   "top50_themes": [
+    [
+     "fork",
+     50
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/4UOMv",
+    "https://lichess.org/training/volyP",
+    "https://lichess.org/training/TTVxm",
+    "https://lichess.org/training/65Oq7",
+    "https://lichess.org/training/cjk89"
+   ],
+   "stability": 0.993
+  },
+  {
+   "feature": 8,
+   "best_match": "det:fork",
+   "corr": 0.71,
+   "second": "fork",
+   "corr2": 0.588,
+   "top50_themes": [
+    [
+     "fork",
+     47
+    ],
+    [
+     "pin",
+     2
+    ],
+    [
+     "defensiveMove",
+     1
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/CO4GH",
+    "https://lichess.org/training/RaBHr",
+    "https://lichess.org/training/qTlC4",
+    "https://lichess.org/training/GpZuQ",
+    "https://lichess.org/training/L2DHq"
+   ],
+   "stability": 0.996
+  },
+  {
+   "feature": 4,
+   "best_match": "attraction",
+   "corr": 0.713,
+   "second": "det:decoy",
+   "corr2": 0.686,
+   "top50_themes": [
+    [
+     "attraction",
+     50
+    ],
+    [
+     "sacrifice",
+     31
+    ],
+    [
+     "mate",
+     22
+    ],
+    [
+     "exposedKing",
+     12
+    ],
+    [
+     "mateIn2",
+     12
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/8OBXf",
+    "https://lichess.org/training/2xidr",
+    "https://lichess.org/training/1Fhj1",
+    "https://lichess.org/training/ZvwVy",
+    "https://lichess.org/training/A6stt"
+   ],
+   "stability": 0.989
+  },
+  {
+   "feature": 2,
+   "best_match": "pawnEndgame",
+   "corr": 0.755,
+   "second": "zugzwang",
+   "corr2": 0.376,
+   "top50_themes": [
+    [
+     "pawnEndgame",
+     49
+    ],
+    [
+     "zugzwang",
+     20
+    ],
+    [
+     "defensiveMove",
+     18
+    ],
+    [
+     "quietMove",
+     8
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/oapNR",
+    "https://lichess.org/training/xcGGk",
+    "https://lichess.org/training/aiPtg",
+    "https://lichess.org/training/GHSUj",
+    "https://lichess.org/training/ft6NG"
+   ],
+   "stability": 0.994
+  },
+  {
+   "feature": 15,
+   "best_match": "advancedPawn",
+   "corr": 0.864,
+   "second": "det:promotion-tactic",
+   "corr2": 0.734,
+   "top50_themes": [
+    [
+     "advancedPawn",
+     50
+    ],
+    [
+     "promotion",
+     50
+    ],
+    [
+     "rookEndgame",
+     15
+    ],
+    [
+     "pawnEndgame",
+     10
+    ],
+    [
+     "bishopEndgame",
+     6
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/GCcvt",
+    "https://lichess.org/training/zeNEF",
+    "https://lichess.org/training/LFtry",
+    "https://lichess.org/training/IJxSm",
+    "https://lichess.org/training/5YwtH"
+   ],
+   "stability": 0.988
+  },
+  {
+   "feature": 20,
+   "best_match": "det:back-rank",
+   "corr": 0.886,
+   "second": "backRankMate",
+   "corr2": 0.827,
+   "top50_themes": [
+    [
+     "mate",
+     50
+    ],
+    [
+     "backRankMate",
+     48
+    ],
+    [
+     "mateIn2",
+     44
+    ],
+    [
+     "rookEndgame",
+     19
+    ],
+    [
+     "sacrifice",
+     9
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/j15gM",
+    "https://lichess.org/training/zuCbf",
+    "https://lichess.org/training/J77GY",
+    "https://lichess.org/training/k3KDj",
+    "https://lichess.org/training/FmeDC"
+   ],
+   "stability": 0.995
+  },
+  {
+   "feature": 3,
+   "best_match": "det:hanging-piece",
+   "corr": 0.894,
+   "second": "hangingPiece",
+   "corr2": 0.486,
+   "top50_themes": [
+    [
+     "hangingPiece",
+     23
+    ],
+    [
+     "defensiveMove",
+     8
+    ],
+    [
+     "rookEndgame",
+     6
+    ],
+    [
+     "fork",
+     6
+    ],
+    [
+     "mate",
+     5
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/JAVoY",
+    "https://lichess.org/training/77sBH",
+    "https://lichess.org/training/ZNugI",
+    "https://lichess.org/training/5Ubzk",
+    "https://lichess.org/training/Gai8V"
+   ],
+   "stability": 0.966
+  },
+  {
+   "feature": 5,
+   "best_match": "mateIn1",
+   "corr": 0.949,
+   "second": "det:mating-attack",
+   "corr2": 0.564,
+   "top50_themes": [
+    [
+     "mate",
+     46
+    ],
+    [
+     "mateIn1",
+     46
+    ],
+    [
+     "smotheredMate",
+     7
+    ]
+   ],
+   "examples": [
+    "https://lichess.org/training/ui2Gm",
+    "https://lichess.org/training/xkcw2",
+    "https://lichess.org/training/jKSRG",
+    "https://lichess.org/training/Q5Rew",
+    "https://lichess.org/training/Im2A6"
+   ],
+   "stability": 0.962
+  }
+ ],
+ "representation": {
+  "knn10_same_primary": 0.631,
+  "random": 0.179,
+  "kmeans12_nmi": 0.34
+ }
+}

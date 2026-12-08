@@ -107,3 +107,70 @@ Result (91 minutes of training, 2.56M parameters): fitness **0.777** (was 0.639)
 The jump from training longer was large enough to check for leakage. No validation or held-out puzzle comes from a
 game that also appears in training. The held-out split (0.791 AP, top-1 0.936) and the untouched `test2` set (below)
 confirm the result.
+
+## Generation 6 (400k puzzles, proxy = d96 L6, all boards, batch 128; reference g4_b128 = 0.634)
+
+| Run | Hypothesis | Fitness | Top-1 | Top-1 non-mate |
+|---|---|---|---|---|
+| focal | focal loss for rare motifs | 0.641 | 0.874 | 0.813 |
+| posw | re-weight positives by sqrt(inverse frequency) | 0.650 | 0.867 | 0.804 |
+| **attnpool** | 4 learned "where to look" maps for pooling | **0.660** | **0.888** | **0.832** |
+| matguide | new guideline: material won along the line | 0.612 | 0.865 | 0.799 |
+
+What the results show:
+
+* **Attention pooling is the clearest gain** (+0.026, and better top-1 too). Summarising the squares the network
+  chooses beats a flat average or maximum over the board.
+* **Re-weighting and focal loss help the rare themes** (macro AP) but cost a little top-1 accuracy: a trade-off,
+  not a free gain.
+* **The material guideline hurts (−0.022).** Material says *what* is won, not *how*: a fork and a deflection can win
+  the same material, so this target pulls the representation away from the mechanism. This fits gen 3, where the
+  evidence squares (*where* the mechanism happens) were the useful guideline.
+
+## Generation 7 (400k puzzles, base = attnpool 0.660)
+
+| Run | Hypothesis | Fitness | Top-1 | Top-1 non-mate | F1 |
+|---|---|---|---|---|---|
+| attn_posw | do attention pooling and re-weighting (0.5) stack? | 0.671 | 0.876 | 0.821 | 0.656 |
+| **attn_posw25** | milder re-weighting (0.25): keep the gain without the top-1 cost | 0.685 | **0.891** | **0.840** | **0.669** |
+| attn_focal | focal loss instead | **0.687** | 0.890 | 0.836 | 0.658 |
+
+What the results show:
+
+* The gains stack. Mild re-weighting gives the rare-theme gain without hurting top-1, while 0.5 still costs a little.
+* Focal loss and mild re-weighting tie within noise. Re-weighting was kept because it is simpler and has better
+  non-mate top-1 and F1.
+
+## Generation 8: final v2
+
+g5_final plus attention pooling plus mild re-weighting (0.25), 1M puzzles.
+
+Result: validation fitness **0.825** (v1 0.777), top-1 0.942, non-mate 0.914. Held-out split: macro AP 0.831 (v1 0.791),
+top-1 0.941.
+
+**test2 (untouched)**
+
+* Top guess: right in 89.8% of puzzles, 82.5% non-mate (v1: 88.9% / 81.0%; detectors: 73.6% / 54.8%).
+* By band, model vs detectors: 99/97 · 91/89 · 91/59 · 92/56 · 62/24.
+* The 2400+ band (about 17 puzzles with a motif) dropped from 71% to 62%. That is within the noise for that sample
+  size.
+* Weakest themes on the held-out split (AP): interference 0.46, capturing defender 0.56, clearance 0.66, trapped
+  piece 0.70, defensive move 0.71, quiet move 0.72, pin 0.77.
+
+**Attention maps (final v2)**
+
+* The network split its 4 learned maps into roles by itself:
+  * map 0 is the **enemy king**: 69% of its top squares are next to the enemy king (random: 10%), and 31% are the
+    king itself;
+  * maps 2 and 3 follow **the tactic**: 57–67% on the solution line, and 33–36% on detector evidence squares
+    (random: 3%);
+  * map 1 is **mixed**: the line plus the own king's surroundings.
+* In the smaller gen-7 model, one map watched the **own king zone and empty squares off the line**, a kind of
+  "counter-chance check".
+
+**Own features that recur across both final models**
+
+* **"Counting on one square / take again with the second piece"**: v1 #27, v2 #31 (Bxf7+ Rxf7 Qxf7+, Ne7+ Rxe7 Rxe7).
+* **"Take the guard, then take what it guarded"**: v2 #24 (Nxd5 cxd5 Qxc7, Bxf3 Qxf3 Bxg5). This is what our
+  *experimental* `det_remove_defender` tries to catch. Lichess tags these puzzles inconsistently.
+* **"Queen check that picks up a loose piece"**: v2 #13 (Qa5+ Bd2 Qxe5).

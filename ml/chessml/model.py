@@ -80,14 +80,19 @@ class ResBlock(nn.Module):
 
 
 class CNN(nn.Module):
-    def __init__(self, n_themes, n_meta, n_det, d=96, layers=6, slots=NB, **_):
+    def __init__(self, n_themes, n_meta, n_det, d=96, layers=6, slots=NB, pool="meanmax", **_):
         super().__init__()
         self.slots = slots
+        self.pool = pool
+        if pool == "attn":
+            self.att = nn.Conv2d(d, 4, 1)          # 4 learned "where to look" maps
         self.stem = nn.Sequential(nn.Conv2d(13 * slots + 2 * NM, d, 3, padding=1), nn.BatchNorm2d(d), nn.ReLU())
         self.body = nn.Sequential(*[ResBlock(d) for _ in range(layers)])
-        self.h_theme = nn.Linear(2 * d, n_themes)
-        self.h_meta = nn.Linear(2 * d, n_meta)
-        self.h_det = nn.Linear(2 * d, n_det)
+        zd = 2 * d + (4 * d if pool == "attn" else 0)
+        self.h_theme = nn.Linear(zd, n_themes)
+        self.h_meta = nn.Linear(zd, n_meta)
+        self.h_det = nn.Linear(zd, n_det)
+        self.h_mat = nn.Linear(zd, 1)
         self.h_sq = nn.Conv2d(d, 1, 1)
 
     def forward(self, boards, moves, nply, return_repr=False):
@@ -101,7 +106,10 @@ class CNN(nn.Module):
         mp = torch.cat([mf[:, :, :64], mt[:, :, :64]], 1).reshape(B, -1, 8, 8)
         h = self.body(self.stem(torch.cat([oh, mp], 1)))
         z = torch.cat([h.mean((2, 3)), h.amax((2, 3))], 1)
-        out = dict(themes=self.h_theme(z), meta=self.h_meta(z), det=self.h_det(z),
+        if self.pool == "attn":
+            a = torch.softmax(self.att(h).reshape(B, 4, 64), -1)                      # B, 4, 64
+            z = torch.cat([z, torch.einsum("bkq,bcq->bkc", a, h.reshape(B, h.shape[1], 64)).reshape(B, -1)], 1)
+        out = dict(themes=self.h_theme(z), meta=self.h_meta(z), det=self.h_det(z), mat=self.h_mat(z).squeeze(-1),
                    detsq=self.h_sq(h).reshape(B, 64))
         if return_repr:
             out["z"], out["sq"] = z, h.reshape(B, h.shape[1], 64).permute(0, 2, 1)
@@ -113,4 +121,4 @@ def build(cfg: dict, vocab: dict) -> nn.Module:
     if cfg["arch"] == "tf":
         return TF(**kw, d=cfg["d"], layers=cfg["layers"], heads=cfg["heads"], ff=cfg.get("ff", 2),
                   dropout=cfg.get("dropout", 0.1), e=cfg.get("e", 16), slots=cfg.get("slots", NB))
-    return CNN(**kw, d=cfg["d"], layers=cfg["layers"], slots=cfg.get("slots", NB))
+    return CNN(**kw, d=cfg["d"], layers=cfg["layers"], slots=cfg.get("slots", NB), pool=cfg.get("pool", "meanmax"))
