@@ -1,0 +1,202 @@
+{
+ "Q01": {
+  "move": "a2",
+  "reason": "Pawn runs to a2 heading for a1.",
+  "description_helped": "yes"
+ },
+ "Q02": {
+  "move": "Nc4+",
+  "reason": "Knight check forks Ke3 and Re5.",
+  "description_helped": "yes"
+ },
+ "Q03": {
+  "move": "Qc8+",
+  "reason": "Queen check drives the black queen to f8 where Rd8 pins it.",
+  "description_helped": "yes"
+ },
+ "Q04": {
+  "move": "Rh8+",
+  "reason": "Rh8+ then R1h7 mate.",
+  "description_helped": "yes"
+ },
+ "Q05": {
+  "move": "Bxf2+",
+  "reason": "Bishop check unmasks Qh4 along the 4th rank to Qa4.",
+  "description_helped": "yes"
+ },
+ "Q06": {
+  "move": "a2",
+  "reason": "Pawn advances to a2 to promote on a1.",
+  "description_helped": "yes"
+ },
+ "Q07": {
+  "move": "f6",
+  "reason": "f6 unmasks Rh5 on Bb5 and threatens Rxh7+.",
+  "description_helped": "yes"
+ },
+ "Q08": {
+  "move": "a5",
+  "reason": "Outside a-pawn runs; bishop cannot cover a8 because of d5.",
+  "description_helped": "yes"
+ },
+ "Q09": {
+  "move": "Re8+",
+  "reason": "Re8+ Rf8 Rxf8 mate (h7 covered by Bd3).",
+  "description_helped": "yes"
+ },
+ "Q10": {
+  "move": "Qxc3+",
+  "reason": "Queen check forks Ke1, Ra1 and Bd3.",
+  "description_helped": "yes"
+ },
+ "Q11": {
+  "move": "Ng6+",
+  "reason": "Knight check forks Kh8 and Rf8.",
+  "description_helped": "partly"
+ },
+ "Q12": {
+  "move": "Bxd6",
+  "reason": "Bxd6 Qxd6 e5 forks queen and knight.",
+  "description_helped": "yes"
+ },
+ "Q13": {
+  "move": "Kc4",
+  "reason": "King takes the opposition and heads for c3/b3.",
+  "description_helped": "partly"
+ },
+ "Q14": {
+  "move": "Rd1",
+  "reason": "Rook to d1 piles on the d-file against the queen with Bd5 pinned.",
+  "description_helped": "partly"
+ },
+ "Q15": {
+  "move": "gxh5+",
+  "reason": "Pawn takes with check, removing the h-pawn threat.",
+  "description_helped": "yes"
+ },
+ "Q16": {
+  "move": "Rxd4",
+  "reason": "Rook takes the knight; recapture loses to the queen trade on f3.",
+  "description_helped": "yes"
+ },
+ "Q17": {
+  "move": "Rf3",
+  "reason": "Rook lift to f3 covers d3 and heads for g3.",
+  "description_helped": "partly"
+ },
+ "Q18": {
+  "move": "d4",
+  "reason": "d4 hits the queen and opens c1-f4 diagonal to trap it.",
+  "description_helped": "yes"
+ },
+ "Q19": {
+  "move": "Nd4",
+  "reason": "Knight hits the queen and c2 while opening the d-file on Bd5.",
+  "description_helped": "yes"
+ },
+ "Q20": {
+  "move": "fxe3",
+  "reason": "Pawn takes the rook; Ne2+ is no longer effective.",
+  "description_helped": "partly"
+ },
+ "Q21": {
+  "move": "Nxf3+",
+  "reason": "Knight check unmasks Qd8 on Qd3 and hits Bg5.",
+  "description_helped": "yes"
+ },
+ "Q22": {
+  "move": "Rxg7+",
+  "reason": "Rxg7+ deflects the king then Nxf5 wins the queen with check.",
+  "description_helped": "yes"
+ },
+ "Q23": {
+  "move": "axb6+",
+  "reason": "Pawn check on the king, rook recapture loses to the other pawn.",
+  "description_helped": "partly"
+ },
+ "Q24": {
+  "move": "Ne4",
+  "reason": "Knight move unmasks Bd2 on the queen and threatens Nd6+.",
+  "description_helped": "partly"
+ },
+ "Q25": {
+  "move": "Rg7+",
+  "reason": "Rg7+ Rxg7 Rxf8+ Kxf8 Qd8+ wins the queen on g5.",
+  "description_helped": "partly"
+ },
+ "Q26": {
+  "move": "Rxf7+",
+  "reason": "Rook sac on f7 draws the rook/king for a queen check combination.",
+  "description_helped": "partly"
+ },
+ "Q27": {
+  "move": "Qc3+",
+  "reason": "Queen check from the long diagonal with Bh5 covering d1.",
+  "description_helped": "partly"
+ },
+ "Q28": {
+  "move": "c3",
+  "reason": "c3 break creates a passer and opens b2 for the king.",
+  "description_helped": "partly"
+ },
+ "Q29": {
+  "move": "Ke6",
+  "reason": "King steps off the pinned 5th rank to free the d-pawn.",
+  "description_helped": "partly"
+ },
+ "Q30": {
+  "move": "b4",
+  "reason": "Queenside pawn break to create a passer.",
+  "description_helped": "partly"
+ },
+ "Q31": {
+  "move": "Qe3",
+  "reason": "Queen steps to e3 blocking the b6-g1 diagonal and hitting d4/e4.",
+  "description_helped": "partly"
+ },
+ "Q32": {
+  "move": "Rd7+",
+  "reason": "Rook check drives the king from the defence of Re4.",
+  "description_helped": "partly"
+ },
+ "Q33": {
+  "move": "f4",
+  "reason": "f4 break creating a kingside passer.",
+  "description_helped": "partly"
+ },
+ "Q34": {
+  "move": "e3",
+  "reason": "e3 clears e4 and hits f2/d2 toward the king.",
+  "description_helped": "partly"
+ },
+ "Q35": {
+  "move": "Nd5",
+  "reason": "Nd5 blocks the c6-g2 diagonal, unpinning e4 to win Bf5.",
+  "description_helped": "yes"
+ },
+ "Q36": {
+  "move": "Nf4",
+  "reason": "Nf4 threatens Qg2 mate and covers h3 fork against Qg5+.",
+  "description_helped": "yes"
+ },
+ "Q37": {
+  "move": "gxh3+",
+  "reason": "Pawn check removes h3 and drives the king.",
+  "description_helped": "yes"
+ },
+ "Q38": {
+  "move": "Bg5",
+  "reason": "Bishop pins Nf6 and defends against Nxg4.",
+  "description_helped": "partly"
+ },
+ "Q39": {
+  "move": "Rxf8+",
+  "reason": "Rook check lures the king to f8.",
+  "description_helped": "partly"
+ },
+ "Q40": {
+  "move": "Nxa7",
+  "reason": "Knight takes a7 winning a pawn with threats.",
+  "description_helped": "yes"
+ }
+}

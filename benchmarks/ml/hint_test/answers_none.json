@@ -1,0 +1,162 @@
+{
+ "Q01": {
+  "move": "a2",
+  "reason": "Pawn runs to a1; Rb1 is met by axb1=Q."
+ },
+ "Q02": {
+  "move": "Nc4+",
+  "reason": "Knight check forks the king and the Re5 rook."
+ },
+ "Q03": {
+  "move": "Qc8+",
+  "reason": "Qc8+ Kh7 Qh3+ wins the g2 rook; Qc8+ Qf8 Rd8 pins and wins the queen."
+ },
+ "Q04": {
+  "move": "Rh8+",
+  "reason": "Rh8+ K moves, R1h7 is mate."
+ },
+ "Q05": {
+  "move": "Bxf2+",
+  "reason": "Discovered attack: the h4 queen hits the a4 queen after the bishop check."
+ },
+ "Q06": {
+  "move": "a2",
+  "reason": "Pawn promotes; White's bishop and rook cannot cover a1."
+ },
+ "Q07": {
+  "move": "f6",
+  "reason": "Opens the 5th rank (Rxb5) and the b1-h7 diagonal for Rxh7 mating threats."
+ },
+ "Q08": {
+  "move": "a5",
+  "reason": "Runs the passed a-pawn while the d5 pawn blocks the bishop's long diagonal."
+ },
+ "Q09": {
+  "move": "Re8+",
+  "reason": "Re8+ Rf8 Rxf8# (Bd3 covers h7)."
+ },
+ "Q10": {
+  "move": "Qxc3+",
+  "reason": "Queen check forks the king and the a1 rook."
+ },
+ "Q11": {
+  "move": "Ng6+",
+  "reason": "Ng6+ Kh7 Nxf8+ wins the exchange."
+ },
+ "Q12": {
+  "move": "Bxd6",
+  "reason": "Bxd6 Qxd6 e5 forks the queen and the f6 knight."
+ },
+ "Q13": {
+  "move": "Kc4",
+  "reason": "Takes the opposition and gets into the queenside pawns."
+ },
+ "Q14": {
+  "move": "Qe7",
+  "reason": "Hits the loose d8 rook; then Rd1 wins the overloaded queen/bishop on the d-file."
+ },
+ "Q15": {
+  "move": "gxh5+",
+  "reason": "Recaptures with check, then the e-pawn and king win the race."
+ },
+ "Q16": {
+  "move": "Rxd4",
+  "reason": "Removes the knight; cxd4 Qxf3 and Qxd5 Rxd5 both leave Black a piece up."
+ },
+ "Q17": {
+  "move": "exf6",
+  "reason": "Threatens Qg7# and fxe7 at the same time."
+ },
+ "Q18": {
+  "move": "d4",
+  "reason": "Hits the queen; most squares it can go to run into Nc7+ or Nd6+ forks."
+ },
+ "Q19": {
+  "move": "Bxd5",
+  "reason": "Wins back the piece, then ...Nd4 forks the queen and c2."
+ },
+ "Q20": {
+  "move": "g3",
+  "reason": "Only defence to Qxg2#; it also hits the f4 knight while the e3 rook still hangs."
+ },
+ "Q21": {
+  "move": "Nxf3+",
+  "reason": "Check opens the d-file onto the d3 queen and wins material."
+ },
+ "Q22": {
+  "move": "Rxg7+",
+  "reason": "Removes the bishop with check, then Nxf5 takes the queen with check."
+ },
+ "Q23": {
+  "move": "cxb6+",
+  "reason": "Wins back the knight with check and boxes in the a7 king."
+ },
+ "Q24": {
+  "move": "Nxd5",
+  "reason": "Discovered attack by Bd2 on the a5 queen while the knight takes d5."
+ },
+ "Q25": {
+  "move": "Rxf8+",
+  "reason": "Rxf8+ Kg7 R1f7+ Rxf7 Qxf7+ Kh6 Qf4 pins and wins the queen."
+ },
+ "Q26": {
+  "move": "Rxf7+",
+  "reason": "Rxf7+ Rxf7 Qg6+ Kh8 Qxf7 with a mating net (Ng6+, Nf8+, Qh7#)."
+ },
+ "Q27": {
+  "move": "Qa1+",
+  "reason": "Queen check, then Qxh1 wins the rook."
+ },
+ "Q28": {
+  "move": "c3",
+  "reason": "Pawn break makes a passed pawn and lets the king in."
+ },
+ "Q29": {
+  "move": "f4+",
+  "reason": "Pawn check traps the black king on the edge for a mating net."
+ },
+ "Q30": {
+  "move": "c5",
+  "reason": "Breakthrough: dxc5 d4 makes a passed d-pawn that White cannot stop."
+ },
+ "Q31": {
+  "move": "Qxd4",
+  "reason": "Takes the rook; Qxd4+ cxd4 leaves White a rook up."
+ },
+ "Q32": {
+  "move": "Rd7+",
+  "reason": "Check drives the king away from e4, then the rook falls (skewer)."
+ },
+ "Q33": {
+  "move": "b3+",
+  "reason": "Deflects the black king from guarding the d3 pawn."
+ },
+ "Q34": {
+  "move": "e3",
+  "reason": "Pawn fork of the queen and f2; it opens lines for the knight and the queen."
+ },
+ "Q35": {
+  "move": "Nd5",
+  "reason": "Blocks the pin on e4 (exf5 next) and threatens the Ne7+ fork."
+ },
+ "Q36": {
+  "move": "Qg4+",
+  "reason": "Check first stops White's Qg5 checks; then ...Nf4 sets up mate on g2/e2."
+ },
+ "Q37": {
+  "move": "gxh3+",
+  "reason": "Opens the king's path; Ke2 picks up f2 while the d-pawn ties down the bishop."
+ },
+ "Q38": {
+  "move": "g5",
+  "reason": "Kicks the f6 knight, which guards e4, so the e4 pawn falls."
+ },
+ "Q39": {
+  "move": "Nd6+",
+  "reason": "Knight sacrifice opens the c-file and the e8 diagonal: cxd6 Qb5+ leads to mate threats."
+ },
+ "Q40": {
+  "move": "Nc7+",
+  "reason": "Forcing check opens the b-file for the queen against the a8 king."
+ }
+}

@@ -1,0 +1,162 @@
+{
+ "Q01": {
+  "hint": "The idea (advancedPawn): advancedPawn: a far-advanced pawn is the key: promotion decides. The goal: you come out a pawn or more ahead. It starts with a quiet move (no check, no capture) by your pawn. Key point: the pawn promotes on a1.",
+  "violations": []
+ },
+ "Q02": {
+  "hint": "The idea (fork): fork: one of your pieces attacks two enemy units at the same time, and only one can be saved. The goal: you win material (the opponent loses a rook). Targets: the king on e3, the rook on e5. It starts with a check by your knight.",
+  "violations": []
+ },
+ "Q03": {
+  "hint": "The idea (pin): pin: an enemy piece is pinned: it cannot move without exposing something more valuable behind it. The goal: you win material (the opponent loses a queen). Targets: the king on g8, the queen on f8. It starts with a check by your queen. Key point: rook on d8 pins the queen on f8 to the king on g8.",
+  "violations": []
+ },
+ "Q04": {
+  "hint": "The idea (mate): mate: the enemy king can be mated by force. The goal: force mate. Targets: the king on g8. It starts with a check by your rook. Key point: forced mate in 2.",
+  "violations": []
+ },
+ "Q05": {
+  "hint": "The idea (discoveredAttack): discoveredAttack: moving one piece out of the way unmasks an attack by the piece behind it. The goal: you win material (the opponent loses a queen). Targets: the king on g1, the rook on d1. It starts with a check by your bishop.",
+  "violations": []
+ },
+ "Q06": {
+  "hint": "The idea (advancedPawn): advancedPawn: a far-advanced pawn is the key: promotion decides. The goal: you come out a pawn or more ahead. It starts with a quiet move (no check, no capture) by your pawn. Key point: the pawn promotes on a1.",
+  "violations": []
+ },
+ "Q07": {
+  "hint": "The idea (discoveredAttack, quietMove): discoveredAttack: moving one piece out of the way unmasks an attack by the piece behind it; quietMove: the key move is not a check or capture: a calm move that creates an unstoppable threat. The goal: you come out a pawn or more ahead. Targets: the king on h8. It starts with a quiet move (no check, no capture) by your pawn.",
+  "violations": []
+ },
+ "Q08": {
+  "hint": "The idea (advancedPawn, quietMove): advancedPawn: a far-advanced pawn is the key: promotion decides; quietMove: the key move is not a check or capture: a calm move that creates an unstoppable threat. The goal: you come out a pawn or more ahead. It starts with a quiet move (no check, no capture) by your pawn. Key point: the pawn promotes on a8.",
+  "violations": []
+ },
+ "Q09": {
+  "hint": "The idea (mate): mate: the enemy king can be mated by force. The goal: force mate. Targets: the king on h8, the bishop on f6. It starts with a check by your rook. Key point: forced mate in 2.",
+  "violations": []
+ },
+ "Q10": {
+  "hint": "The idea (fork): fork: one of your pieces attacks two enemy units at the same time, and only one can be saved. The goal: you win material (the opponent loses a rook). Targets: the rook on a1, the king on e1, the bishop on d3. It starts with a check by your queen.",
+  "violations": []
+ },
+ "Q11": {
+  "hint": "The idea (fork, doubleCheck): fork: one of your pieces attacks two enemy units at the same time, and only one can be saved; doubleCheck: give check with two pieces at once, so the king must move. The goal: you win material (the opponent loses a rook). Targets: the rook on f8, the king on h8, the knight on a5. It starts with a check by your knight.",
+  "violations": []
+ },
+ "Q12": {
+  "hint": "The idea (fork): fork: one of your pieces attacks two enemy units at the same time, and only one can be saved. The goal: the position improves decisively even without winning material at once. Targets: the queen on c7, the rook on f8, the knight on f6. It starts with a capture by your bishop.",
+  "violations": []
+ },
+ "Q13": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. It starts with a quiet move (no check, no capture) by your king.",
+  "violations": []
+ },
+ "Q14": {
+  "hint": "The idea (pin): pin: an enemy piece is pinned: it cannot move without exposing something more valuable behind it. The goal: you win material (the opponent loses a queen). Targets: the queen on d4, the rook on d8. It starts with a quiet move (no check, no capture) by your rook.",
+  "violations": []
+ },
+ "Q15": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. Targets: the king on g4. It starts with a check by your pawn.",
+  "violations": []
+ },
+ "Q16": {
+  "hint": "The idea (pin): pin: an enemy piece is pinned: it cannot move without exposing something more valuable behind it. The goal: you win material (the opponent loses a queen). It starts with a capture by your rook.",
+  "violations": []
+ },
+ "Q17": {
+  "hint": "The idea (quietMove, defensiveMove): quietMove: the key move is not a check or capture: a calm move that creates an unstoppable threat; defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. Targets: the king on g8. It starts with a quiet move (no check, no capture) by your rook.",
+  "violations": []
+ },
+ "Q18": {
+  "hint": "The idea (trappedPiece, clearance): trappedPiece: an enemy piece has no safe squares left and can be won; clearance: clear a square or line so that another piece can use it. The goal: you win material (the opponent loses a queen). Targets: the queen on e5, the knight on f6. It starts with a quiet move (no check, no capture) by your pawn.",
+  "violations": []
+ },
+ "Q19": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. Targets: the queen on f3. It starts with a quiet move (no check, no capture) by your knight.",
+  "violations": []
+ },
+ "Q20": {
+  "hint": "The idea (defensiveMove, hangingPiece): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately; hangingPiece: an enemy unit is simply insufficiently protected and can be won. The goal: you win material (the opponent loses a rook). Targets: the knight on f4, the knight on e2. It starts with a capture by your pawn.",
+  "violations": []
+ },
+ "Q21": {
+  "hint": "The idea (discoveredAttack, capturingDefender): discoveredAttack: moving one piece out of the way unmasks an attack by the piece behind it; capturingDefender: remove the piece that defends a target, then take the target. The goal: you win material (the opponent loses a queen). Targets: the king on e1, the bishop on g5, the knight on c3. It starts with a check by your knight.",
+  "violations": []
+ },
+ "Q22": {
+  "hint": "The idea (attraction): attraction: lure an enemy unit (often the king) onto a square where it gets hit. The goal: you win material (the opponent loses a queen). Targets: the king on g8. It starts with a check by your rook.",
+  "violations": []
+ },
+ "Q23": {
+  "hint": "The idea (fork): fork: one of your pieces attacks two enemy units at the same time, and only one can be saved. The goal: you win material (the opponent loses a rook). Targets: the king on a7. It starts with a check by your pawn.",
+  "violations": []
+ },
+ "Q24": {
+  "hint": "The idea (discoveredAttack): discoveredAttack: moving one piece out of the way unmasks an attack by the piece behind it. The goal: you win material (the opponent loses a queen). It starts with a quiet move (no check, no capture) by your knight.",
+  "violations": []
+ },
+ "Q25": {
+  "hint": "The idea (pin): pin: an enemy piece is pinned: it cannot move without exposing something more valuable behind it. The goal: you win material (the opponent loses a queen). Targets: the king on g8, the queen on g5. It starts with a check by your rook.",
+  "violations": []
+ },
+ "Q26": {
+  "hint": "The idea (sacrifice, attraction): sacrifice: give up material first; the return comes a few moves later; attraction: lure an enemy unit (often the king) onto a square where it gets hit. The goal: you win material (the opponent loses a queen). Targets: the king on h7, the rook on f8. It starts with a check by your rook.",
+  "violations": []
+ },
+ "Q27": {
+  "hint": "The idea (mate): mate: the enemy king can be mated by force. The goal: the position improves decisively even without winning material at once. Targets: the king on c1, the knight on e8. It starts with a check by your queen.",
+  "violations": []
+ },
+ "Q28": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. It starts with a quiet move (no check, no capture) by your pawn.",
+  "violations": []
+ },
+ "Q29": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. It starts with a quiet move (no check, no capture) by your king.",
+  "violations": []
+ },
+ "Q30": {
+  "hint": "The idea (quietMove, defensiveMove): quietMove: the key move is not a check or capture: a calm move that creates an unstoppable threat; defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: you come out a pawn or more ahead. Targets: the king on f3. It starts with a quiet move (no check, no capture) by your pawn.",
+  "violations": []
+ },
+ "Q31": {
+  "hint": "The idea (interference): interference: put a piece between an enemy piece and the square or piece it defends. The goal: you win material (the opponent loses a rook). Targets: the rook on d4, the knight on e4. It starts with a quiet move (no check, no capture) by your queen.",
+  "violations": []
+ },
+ "Q32": {
+  "hint": "The idea (deflection, defensiveMove): deflection: force an enemy defender away from the square or piece it has to guard; defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: you win material (the opponent loses a rook). Targets: the king on d5. It starts with a check by your rook.",
+  "violations": []
+ },
+ "Q33": {
+  "hint": "The idea (quietMove): quietMove: the key move is not a check or capture: a calm move that creates an unstoppable threat. The goal: you come out a pawn or more ahead. It starts with a quiet move (no check, no capture) by your pawn.",
+  "violations": []
+ },
+ "Q34": {
+  "hint": "The idea (quietMove, clearance): quietMove: the key move is not a check or capture: a calm move that creates an unstoppable threat; clearance: clear a square or line so that another piece can use it. The goal: the position improves decisively even without winning material at once. Targets: the knight on f5, the king on g1. It starts with a quiet move (no check, no capture) by your pawn.",
+  "violations": []
+ },
+ "Q35": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: you win material (the opponent loses a bishop). Targets: the queen on e6. It starts with a quiet move (no check, no capture) by your knight.",
+  "violations": []
+ },
+ "Q36": {
+  "hint": "The idea (fork, defensiveMove): fork: one of your pieces attacks two enemy units at the same time, and only one can be saved; defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: you win material (the opponent loses a queen). Targets: the king on g1, the queen on g5. It starts with a quiet move (no check, no capture) by your knight. Key point: the knight on h3 attacks the king on g1 and the queen on g5.",
+  "violations": []
+ },
+ "Q37": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. Targets: the king on g2. It starts with a check by your pawn.",
+  "violations": []
+ },
+ "Q38": {
+  "hint": "The idea (interference, defensiveMove): interference: put a piece between an enemy piece and the square or piece it defends; defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. Targets: the knight on f6, the knight on c6. It starts with a quiet move (no check, no capture) by your bishop.",
+  "violations": []
+ },
+ "Q39": {
+  "hint": "The idea (attraction): attraction: lure an enemy unit (often the king) onto a square where it gets hit. The goal: the position improves decisively even without winning material at once. Targets: the king on e8. It starts with a check by your rook.",
+  "violations": []
+ },
+ "Q40": {
+  "hint": "The idea (quietMove): quietMove: the key move is not a check or capture: a calm move that creates an unstoppable threat. The goal: you come out a pawn or more ahead. Targets: the bishop on d4. It starts with a capture by your knight.",
+  "violations": []
+ }
+}

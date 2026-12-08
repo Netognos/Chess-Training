@@ -1,0 +1,162 @@
+{
+ "Q01": {
+  "hint": "Ignore both the attacked knight and the white rook next to your king. Your passed rook's pawn is only two steps from queening and the white king is too far away to catch it. Push the pawn now: if White grabs the knight, you simply promote next move.",
+  "bridge_questions": 0
+ },
+ "Q02": {
+  "hint": "Your knight, currently stranded deep in White's camp, can jump forward with check while at the same time attacking the white rook on e5. It is a royal fork of king and rook: after the king moves, you collect the rook.",
+  "bridge_questions": 0
+ },
+ "Q03": {
+  "hint": "Your queen is attacked by a pawn, but don't retreat it passively: use it to give check on Black's back rank, exploiting the weak back rank. Black's only answer is to block with the queen. Then your rook joins on the open file, attacking the blocking queen, which is pinned/overloaded and lost.",
+  "bridge_questions": 0
+ },
+ "Q04": {
+  "hint": "Your rooks are doubled on the open h-file and Black's king is short of defenders. Invade with the front rook, giving check on the back rank (it is protected by its partner behind). After the king steps up, the second rook checks along the seventh rank, and the rook on the eighth rank then picks off one of Black's undefended rooks on c8 or d8.",
+  "bridge_questions": 0
+ },
+ "Q05": {
+  "hint": "Your queen is attacked, but look along the fourth rank: your own bishop is the only thing standing between your queen and White's unprotected queen on a4. Move the bishop away with tempo by capturing the pawn next to White's king with check, so White has no time to save the queen. After White recaptures, your queen takes White's queen.",
+  "bridge_questions": 0
+ },
+ "Q06": {
+  "hint": "Don't worry about White's kingside pawns or pieces: this is a pure race. Your furthest advanced passed pawn on the queenside is far ahead and the white king is much too far away. Push it immediately; it promotes next move.",
+  "bridge_questions": 0
+ },
+ "Q07": {
+  "hint": "Black's king is boxed into the corner. Make a quiet pawn advance on the kingside that takes away the king's escape squares and cuts off the defence. Then your rook on the h-file crashes through on the h-pawn with check (backed by your light-squared bishop's diagonal) and swings to the g-file, leading to mate or decisive gain.",
+  "bridge_questions": 0
+ },
+ "Q08": {
+  "hint": "This is a race and your passed pawn on the queenside edge just runs. The black bishop would need the long light-square diagonal to stop it, but its own pawn on d5 blocks the way, and the black king is far away. Push the edge pawn immediately and keep pushing to promote.",
+  "bridge_questions": 0
+ },
+ "Q09": {
+  "hint": "Black's king is stuck on the back rank: its own g-pawn blocks one escape square and your light-squared bishop on d3 covers the other. Ignore the attack on your dark-squared bishop and invade the open e-file with a check from your front rook. Black can only interpose the rook, and you capture it with mate.",
+  "bridge_questions": 0
+ },
+ "Q10": {
+  "hint": "White's last queen move left the pawn in front of the queenside undefended. Your queen can grab that pawn with check, and from there it also attacks the rook in the corner: a queen fork of king and rook. After the king steps aside, take the rook.",
+  "bridge_questions": 0
+ },
+ "Q11": {
+  "hint": "Your knight can give a forking check next to the black king, hitting the king and the rook on f8 at the same time. After you win the rook and Black recaptures your knight with the queen, your queen follows with a check that also attacks the loose knight on a5: a second fork that wins more material.",
+  "bridge_questions": 0
+ },
+ "Q12": {
+  "hint": "Start by capturing the black bishop with your dark-squared bishop, trading bishops. After the black queen recaptures, it stands on a square where your central pawn can advance with tempo, forking the black queen and the knight on f6. Black must save the queen and you win the knight.",
+  "bridge_questions": 0
+ },
+ "Q13": {
+  "hint": "King and pawn ending: the kingside pawns are frozen, so it is all about the kings. Step your king forward towards the queenside and take the opposition against the white king. White must give way, and your king walks around the side to eat the white c-pawn and then the centre pawns.",
+  "bridge_questions": 0
+ },
+ "Q14": {
+  "hint": "Black's queen and bishop are lined up on the open d-file, with the rook behind. Put your rook on that file, attacking the queen. If the queen steps away, the bishop on d5 is attacked twice (rook and your light-squared bishop) and falls; if Black trades bishops first, your rook simply captures the queen.",
+  "bridge_questions": 2
+ },
+ "Q15": {
+  "hint": "Capture the pawn with check. This removes White's kingside pawn and drags the white king to the edge of the board, far from the centre. Then your centre pawn runs, while your king, already deep in White's camp, eats the queenside pawns: White's king is too far away to help.",
+  "bridge_questions": 0
+ },
+ "Q16": {
+  "hint": "The queens face each other on the diagonal, and White's centralised knight is defended only by a pawn. Grab the knight with your rook. If the pawn recaptures, you take White's queen; if White trades queens first, the rook recaptures the queen and you are simply a piece up.",
+  "bridge_questions": 0
+ },
+ "Q17": {
+  "hint": "Black's king has lost its pawn cover and your queen already sits on h6. Bring your rook from the back rank into the attack with a quiet rook lift up its own file, heading for the g-file. The threat of a rook check on the g-file next to your queen is decisive, whatever Black does in the centre.",
+  "bridge_questions": 0
+ },
+ "Q18": {
+  "hint": "The black queen in the centre is short of squares. Hit it with a central pawn push (the pawn is covered by your knight on b5, so taking it with the queen loses the queen). After Black captures with the pawn instead, your dark-squared bishop comes out with tempo, attacking the queen, which is trapped.",
+  "bridge_questions": 1
+ },
+ "Q19": {
+  "hint": "Don't recapture on d5 straight away. First jump your knight into the centre with tempo: it attacks White's queen and also threatens a fork on c2 against the king and rook. White must deal with that, and afterwards you still take the bishop on d5, ending up a piece ahead.",
+  "bridge_questions": 0
+ },
+ "Q20": {
+  "hint": "Simply capture the black rook that just landed in your camp, using your f-pawn. Black's knight check that follows is harmless as long as your king steps forward rather than into the corner. You remain a rook up.",
+  "bridge_questions": 0
+ },
+ "Q21": {
+  "hint": "Capture the knight next to White's king with your knight, giving check. After White's bishop recaptures, the d-file is open: your queen trades off White's queen, and after the pawn recaptures, your light-squared bishop takes White's bishop. Net result: you win a piece.",
+  "bridge_questions": 0
+ },
+ "Q22": {
+  "hint": "Ignore the knight that is attacking your queen. Sacrifice a rook on the bishop in front of Black's king, with check. When the king recaptures, your knight jumps out with check and captures the black queen on f5 at the same time.",
+  "bridge_questions": 0
+ },
+ "Q23": {
+  "hint": "Take the black knight with a pawn: the capture gives check to the black king. Use the edge (rook's) pawn for it, so that if the black rook recaptures, your other pawn can capture the rook. Either way you win a whole piece or more.",
+  "bridge_questions": 0
+ },
+ "Q24": {
+  "hint": "Your dark-squared bishop and the black queen are on the same diagonal, with only your knight in between. Move the knight out of the way to a central square, even though a black pawn can capture it there. This unveils an attack on the queen; after Black takes the knight, your bishop takes the queen.",
+  "bridge_questions": 0
+ },
+ "Q25": {
+  "hint": "Your queen is attacked by the rook, but first cash in: your rook on the seventh rank captures the black rook on the back rank with check (it is protected by your other rook down the file). After the black king steps aside, offer a queen trade on the g-file that Black must accept, leaving you the exchange up in a simple ending.",
+  "bridge_questions": 0
+ },
+ "Q26": {
+  "hint": "Sacrifice your rook on the pawn beside Black's king, with check. After the black rook recaptures, your queen checks on g6 (protected by your h-pawn) and then picks up the rook. Black's king is left exposed to a mating attack by your queen and knight.",
+  "bridge_questions": 0
+ },
+ "Q27": {
+  "hint": "Ignore the white knight on e8 and go for the white king, which has no shelter. Your queen goes all the way down the long diagonal to the corner with check, and keeps checking up the board on the dark squares. The white king is chased into the open and gets caught by a decisive queen check.",
+  "bridge_questions": 0
+ },
+ "Q28": {
+  "hint": "Pawn ending: undermine White's queenside pawns with a pawn advance. If White captures, your king walks in; if White bypasses it, you get a dangerous passed pawn deep in White's camp. Then the kingside pawn break creates a second passed pawn, and the white king can't stop both.",
+  "bridge_questions": 0
+ },
+ "Q29": {
+  "hint": "The black rook is pinning your passed pawn against your king along the fifth rank. Step the king straight forward, off that rank, to break the pin and escort the pawn. Then the pawn marches on with the rook supporting from behind.",
+  "bridge_questions": 0
+ },
+ "Q30": {
+  "hint": "Pawn breakthrough: offer a queenside pawn to open the path for your d-pawn. After White captures, your centre pawn becomes a passed pawn that the far-away white king can't catch, while your king can round up White's advanced pawn.",
+  "bridge_questions": 0
+ },
+ "Q31": {
+  "hint": "The black rook that just captured attacks your queen, but it stands on the same diagonal as the black queen behind it. Step your queen one square sideways so it attacks the rook along that diagonal: the rook is pinned to the black queen and can't be held. You win the rook next move.",
+  "bridge_questions": 0
+ },
+ "Q32": {
+  "hint": "The black rook is defended only by its king. Give a rook check along the file that drives the king away from its rook, then your king captures the rook. Even if Black takes your rook in return, the resulting king and pawn ending is winning because your king is so active.",
+  "bridge_questions": 0
+ },
+ "Q33": {
+  "hint": "A quiet kingside pawn move: Black's e-pawn wants to advance and support the passed pawn on d3. Advance your pawn one square to take that square away. Then your king can step forward and round up the pawn on d3.",
+  "bridge_questions": 0
+ },
+ "Q34": {
+  "hint": "Your rooks are doubled on the open h-file against White's king. The only thing stopping your queen from joining them is your own pawn in the way on the seventh rank. Push that pawn two squares (it also takes away a defensive square from White's queen); then the queen swings to the h-file with crushing mating threats.",
+  "bridge_questions": 2
+ },
+ "Q35": {
+  "hint": "Your centre pawn attacks the black bishop but can't capture because it is pinned to your king along the long diagonal by the black queen. Put your knight in the way to block the pin, on a strong central square. Now the bishop is attacked for real and Black loses material.",
+  "bridge_questions": 0
+ },
+ "Q36": {
+  "hint": "White's king is wide open with no pawn shield. Bring your knight forward to a square where it controls the squares next to the white king, threatening mate with the queen beside the king. White only has a few checks, after which your knight forks with check and wins White's queen.",
+  "bridge_questions": 0
+ },
+ "Q37": {
+  "hint": "Capture with the pawn with check, dragging the white king to the edge, far from the centre. Then your king marches into White's camp to support your passed d-pawn; White's bishop alone can't stop it.",
+  "bridge_questions": 0
+ },
+ "Q38": {
+  "hint": "Black's knight on f6 is already attacked by your rook down the open f-file. Develop your dark-squared bishop with a pin of that knight against the black queen. The knight is attacked twice and can't be adequately defended, so you'll win it (after first stepping out of a bishop check).",
+  "bridge_questions": 0
+ },
+ "Q39": {
+  "hint": "Trade rooks on the back rank with check. Then your queen checks on the f-file, so Black must block with the queen; after the queens come off with check, your other rook invades the seventh rank, capturing on c7 with check and then picking up the bishop on b7.",
+  "bridge_questions": 1
+ },
+ "Q40": {
+  "hint": "Sacrifice your knight on the pawn right next to the black king. If the king captures, your queen checks from b6 and then takes the rook on d8 with check. If Black declines, the knight and queen keep the cornered king under fire and White's attack wins.",
+  "bridge_questions": 2
+ }
+}

@@ -1,0 +1,162 @@
+{
+ "Q01": {
+  "hint": "The idea (advancedPawn): advancedPawn: a far-advanced pawn is the key: promotion decides. The goal: you come out a pawn or more ahead.",
+  "violations": []
+ },
+ "Q02": {
+  "hint": "The idea (fork): fork: a single attacker hits two enemy units at once, and only one of them can be saved. The goal: you win material (the opponent loses a rook). Targets: the king on e3, the rook on e5.",
+  "violations": []
+ },
+ "Q03": {
+  "hint": "The idea (pin): pin: an enemy piece is pinned: it is tied to something more valuable standing behind it. The goal: you win material (the opponent loses a queen). Targets: the king on g8, the queen on f8.",
+  "violations": []
+ },
+ "Q04": {
+  "hint": "The idea (mate): mate: the enemy king can be mated by force. The goal: force mate. Targets: the king on g8.",
+  "violations": []
+ },
+ "Q05": {
+  "hint": "The idea (discoveredAttack): discoveredAttack: a line opens and unmasks an attack by a piece that was hidden behind another. The goal: you win material (the opponent loses a queen). Targets: the king on g1, the rook on d1.",
+  "violations": []
+ },
+ "Q06": {
+  "hint": "The idea (advancedPawn): advancedPawn: a far-advanced pawn is the key: promotion decides. The goal: you come out a pawn or more ahead.",
+  "violations": []
+ },
+ "Q07": {
+  "hint": "The idea (discoveredAttack, quietMove): discoveredAttack: a line opens and unmasks an attack by a piece that was hidden behind another; quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The goal: you come out a pawn or more ahead. Targets: the king on h8.",
+  "violations": []
+ },
+ "Q08": {
+  "hint": "The idea (advancedPawn, quietMove): advancedPawn: a far-advanced pawn is the key: promotion decides; quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The goal: you come out a pawn or more ahead.",
+  "violations": []
+ },
+ "Q09": {
+  "hint": "The idea (mate): mate: the enemy king can be mated by force. The goal: force mate. Targets: the king on h8, the bishop on f6.",
+  "violations": []
+ },
+ "Q10": {
+  "hint": "The idea (fork): fork: a single attacker hits two enemy units at once, and only one of them can be saved. The goal: you win material (the opponent loses a rook). Targets: the rook on a1, the king on e1, the bishop on d3.",
+  "violations": []
+ },
+ "Q11": {
+  "hint": "The idea (fork, doubleCheck): fork: a single attacker hits two enemy units at once, and only one of them can be saved; doubleCheck: a double check: the king is attacked twice and has to go. The goal: you win material (the opponent loses a rook). Targets: the rook on f8, the king on h8, the knight on a5.",
+  "violations": []
+ },
+ "Q12": {
+  "hint": "The idea (fork): fork: a single attacker hits two enemy units at once, and only one of them can be saved. The goal: the position improves decisively even without winning material at once. Targets: the queen on c7, the rook on f8, the knight on f6.",
+  "violations": []
+ },
+ "Q13": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once.",
+  "violations": []
+ },
+ "Q14": {
+  "hint": "The idea (pin): pin: an enemy piece is pinned: it is tied to something more valuable standing behind it. The goal: you win material (the opponent loses a queen). Targets: the queen on d4, the rook on d8.",
+  "violations": []
+ },
+ "Q15": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. Targets: the king on g4.",
+  "violations": []
+ },
+ "Q16": {
+  "hint": "The idea (pin): pin: an enemy piece is pinned: it is tied to something more valuable standing behind it. The goal: you win material (the opponent loses a queen).",
+  "violations": []
+ },
+ "Q17": {
+  "hint": "The idea (quietMove, defensiveMove): quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat; defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. Targets: the king on g8.",
+  "violations": []
+ },
+ "Q18": {
+  "hint": "The idea (trappedPiece, clearance): trappedPiece: an enemy piece has no safe squares left and can be won; clearance: a square or line has to be cleared so that another piece can use it. The goal: you win material (the opponent loses a queen). Targets: the queen on e5, the knight on f6.",
+  "violations": []
+ },
+ "Q19": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. Targets: the queen on f3.",
+  "violations": []
+ },
+ "Q20": {
+  "hint": "The idea (defensiveMove, hangingPiece): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately; hangingPiece: an enemy unit is simply insufficiently protected and can be won. The goal: you win material (the opponent loses a rook). Targets: the knight on f4, the knight on e2.",
+  "violations": []
+ },
+ "Q21": {
+  "hint": "The idea (discoveredAttack, capturingDefender): discoveredAttack: a line opens and unmasks an attack by a piece that was hidden behind another; capturingDefender: remove the piece that defends a target, then take the target. The goal: you win material (the opponent loses a queen). Targets: the king on e1, the bishop on g5, the knight on c3.",
+  "violations": []
+ },
+ "Q22": {
+  "hint": "The idea (attraction): attraction: lure an enemy unit (often the king) onto a square where it gets hit. The goal: you win material (the opponent loses a queen). Targets: the king on g8.",
+  "violations": []
+ },
+ "Q23": {
+  "hint": "The idea (fork): fork: a single attacker hits two enemy units at once, and only one of them can be saved. The goal: you win material (the opponent loses a rook). Targets: the king on a7.",
+  "violations": []
+ },
+ "Q24": {
+  "hint": "The idea (discoveredAttack): discoveredAttack: a line opens and unmasks an attack by a piece that was hidden behind another. The goal: you win material (the opponent loses a queen).",
+  "violations": []
+ },
+ "Q25": {
+  "hint": "The idea (pin): pin: an enemy piece is pinned: it is tied to something more valuable standing behind it. The goal: you win material (the opponent loses a queen). Targets: the king on g8, the queen on g5.",
+  "violations": []
+ },
+ "Q26": {
+  "hint": "The idea (sacrifice, attraction): sacrifice: material is given up first; the return comes a little later; attraction: lure an enemy unit (often the king) onto a square where it gets hit. The goal: you win material (the opponent loses a queen). Targets: the king on h7, the rook on f8.",
+  "violations": []
+ },
+ "Q27": {
+  "hint": "The idea (mate): mate: the enemy king can be mated by force. The goal: the position improves decisively even without winning material at once. Targets: the king on c1, the knight on e8.",
+  "violations": []
+ },
+ "Q28": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once.",
+  "violations": []
+ },
+ "Q29": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once.",
+  "violations": []
+ },
+ "Q30": {
+  "hint": "The idea (quietMove, defensiveMove): quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat; defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: you come out a pawn or more ahead. Targets: the king on f3.",
+  "violations": []
+ },
+ "Q31": {
+  "hint": "The idea (interference): interference: a piece lands between an enemy piece and the square or piece it defends. The goal: you win material (the opponent loses a rook). Targets: the rook on d4, the knight on e4.",
+  "violations": []
+ },
+ "Q32": {
+  "hint": "The idea (deflection, defensiveMove): deflection: force an enemy defender away from the square or piece it has to guard; defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: you win material (the opponent loses a rook). Targets: the king on d5.",
+  "violations": []
+ },
+ "Q33": {
+  "hint": "The idea (quietMove): quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The goal: you come out a pawn or more ahead.",
+  "violations": []
+ },
+ "Q34": {
+  "hint": "The idea (quietMove, clearance): quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat; clearance: a square or line has to be cleared so that another piece can use it. The goal: the position improves decisively even without winning material at once. Targets: the knight on f5, the king on g1.",
+  "violations": []
+ },
+ "Q35": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: you win material (the opponent loses a bishop). Targets: the queen on e6.",
+  "violations": []
+ },
+ "Q36": {
+  "hint": "The idea (fork, defensiveMove): fork: a single attacker hits two enemy units at once, and only one of them can be saved; defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: you win material (the opponent loses a queen). Targets: the king on g1, the queen on g5.",
+  "violations": []
+ },
+ "Q37": {
+  "hint": "The idea (defensiveMove): defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. Targets: the king on g2.",
+  "violations": []
+ },
+ "Q38": {
+  "hint": "The idea (interference, defensiveMove): interference: a piece lands between an enemy piece and the square or piece it defends; defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. The goal: the position improves decisively even without winning material at once. Targets: the knight on f6, the knight on c6.",
+  "violations": []
+ },
+ "Q39": {
+  "hint": "The idea (attraction): attraction: lure an enemy unit (often the king) onto a square where it gets hit. The goal: the position improves decisively even without winning material at once. Targets: the king on e8.",
+  "violations": []
+ },
+ "Q40": {
+  "hint": "The idea (quietMove): quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The goal: you come out a pawn or more ahead. Targets: the bishop on d4.",
+  "violations": []
+ }
+}
