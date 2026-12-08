@@ -393,3 +393,85 @@ def contrast_sentence(pool, start: chess.Board, wrong_san: str, forb: set[int]) 
     verdict = "and the advantage is gone" if -sc < 150 else "and the win is much smaller"
     return (f"Careful: the obvious {gives} here does not work, because {what} {verdict}. "
             f"The right idea hits a different point.")
+
+
+# ----------------------------------------------------------------------------------------------- informative feedback
+def why_not(pool, start: chess.Board, wrong_san: str, sol: list[str]) -> list[str]:
+    """What the RIGHT idea needs that the solver's try lacks. Each condition is computed by comparing the try with the
+    solution (engine refutation, checks, captures, escape squares, targets). No moves, no own piece names."""
+    from .hint import VAL as _V  # noqa: F401
+    try:
+        w = start.parse_san(wrong_san)
+    except Exception:  # noqa: BLE001
+        return []
+    s = chess.Move.from_uci(sol[0])
+    us, them = start.turn, not start.turn
+    forb = {s.from_square, s.to_square}
+    out = []
+    a = start.copy()
+    a.push(w)
+    if a.is_game_over():
+        return []
+    r = pool.analyse([a.fen()], nodes=600_000)[0].best
+    reply = chess.Move.from_uci(r.pv[0])
+    # (a) tempo
+    if start.gives_check(s) and not start.gives_check(w):
+        out.append("The idea only works if the opponent gets no free move: it has to force the opponent's hand at once.")
+    # (b) the try's unit is simply captured; the right square is out of reach of that capturer
+    if a.is_capture(reply) and reply.to_square == w.to_square:
+        cap = C.NAME[a.piece_type_at(reply.from_square)]
+        z = start.copy()
+        z.push(s)
+        safe = not any(z.piece_type_at(x) == a.piece_type_at(reply.from_square) for x in z.attackers(them, s.to_square))
+        out.append(f"On the tried square the enemy {cap} simply captures" + (f"; the right square is out of the {cap}'s reach."
+                                                                               if safe else "."))
+    # (c) king escape
+    if a.piece_type_at(reply.from_square) == chess.KING and reply.to_square not in forb:
+        z = start.copy()
+        z.push(s)
+        esc = chess.square_name(reply.to_square)
+        if z.is_attacked_by(us, reply.to_square) or z.is_check():
+            out.append(f"The enemy king must not get the escape square {esc}; the right idea takes it away.")
+        else:
+            out.append(f"Against the try the enemy king simply escapes to {esc}.")
+    # (d) number of targets hit
+    def hits(m):
+        y = start.copy()
+        y.push(m)
+        mv = VAL[y.piece_type_at(m.to_square)] if y.piece_type_at(m.to_square) else 0
+        return [q for q in y.attacks(m.to_square) if y.color_at(q) == them and
+                (y.piece_type_at(q) == chess.KING or not y.is_attacked_by(them, q) or VAL[y.piece_type_at(q)] > mv)]
+    if len(hits(s)) >= 2 and len(hits(w)) < 2:
+        out.append("It has to hit two things at once; the try hits only one.")
+    # (e) quiet vs forcing
+    forcing = lambda m: start.gives_check(m) or start.is_capture(m)  # noqa: E731
+    if not forcing(s) and forcing(w):
+        out.append("No check or capture is needed: a calm, preparing idea does more than the forcing try.")
+    elif forcing(s) and not forcing(w):
+        out.append("Slow play gives the opponent time to regroup; the solution is forcing.")
+    # (f) a counter-threat that the solution meets
+    nb = start.copy()
+    nb.push(chess.Move.null())
+    if not nb.is_check() and not start.is_check():
+        rp = pool.analyse([nb.fen()], nodes=400_000)[0].best
+        r0 = pool.analyse([start.fen()], nodes=400_000)[0].best
+        if rp and r0 and r0.cp is not None and rp.cp is not None and r0.cp + rp.cp >= 300:
+            tsq = chess.Move.from_uci(rp.pv[0]).to_square
+            where = f" on {chess.square_name(tsq)}" if tsq not in forb else ""
+            out.append(f"Do not forget the opponent's own threat{where}: the right idea deals with it while attacking.")
+    # (g) which unit
+    if start.piece_type_at(w.from_square) != start.piece_type_at(s.from_square):
+        out.append("A different unit has to do the job than the one in the try.")
+    elif w.to_square != s.to_square:
+        out.append("The right unit was chosen, but it belongs on another square.")
+    return out[:3]
+
+
+def informative_rewrite(pool, start, base_hint: str, wrong_san: str, sol: list[str]) -> str:
+    first = chess.Move.from_uci(sol[0])
+    conds = why_not(pool, start, wrong_san, sol)
+    txt = base_hint + (" Feedback: " + " ".join(conds) if conds else "")
+    if check_hint_l2(txt, start, first):
+        ok = [c for c in conds if not check_hint_l2(base_hint + " " + c, start, first)]
+        txt = base_hint + (" Feedback: " + " ".join(ok) if ok else "")
+    return txt

@@ -26,6 +26,8 @@ from . import concepts as C
 from .engine import EnginePool
 from .scoring import win_pct
 from .solver import settle
+import sys as _sys
+_sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__file__), "..", "..", "ml"))
 from .understand import (attacked_by_reply, after, material_text, plan_step, problem_before, san_line, side)
 
 BUDGET = 8
@@ -43,6 +45,14 @@ TOOL_SPECS = [
          parameters=dict(type="object", properties=dict(square=dict(type="string")), required=["square"])),
     dict(name="piece_squares", description="Where can the unit on this square go, and which squares are safe?",
          parameters=dict(type="object", properties=dict(square=dict(type="string")), required=["square"])),
+    dict(name="relations", description="Relational facts about the opponent's position that the engine's best line "
+         "exploits: under-defended units, overloaded defenders, king flight squares, pins, blocked defences.",
+         parameters=dict(type="object", properties={})),
+    dict(name="idea", description="The idea network's estimate of the motif(s) behind the engine's best line, with "
+         "confidence (a learned estimate, not engine-verified).", parameters=dict(type="object", properties={})),
+    dict(name="why_not", description="Why a tempting move (SAN) is not the solution: what the right idea needs that "
+         "this move lacks (tempo, a protected square, covering an escape square, hitting two targets, ...).",
+         parameters=dict(type="object", properties=dict(move=dict(type="string")), required=["move"])),
     dict(name="after_moves", description="Play a sequence of SAN moves from the current position, then evaluate.",
          parameters=dict(type="object", properties=dict(moves=dict(type="array", items=dict(type="string"))),
                          required=["moves"])),
@@ -319,6 +329,49 @@ class Session:
              f"{', '.join(safe) if safe else 'none'}.")
         return [self._add("piece_squares", dict(square=square), t, squares=[square] + dests,
                           tags=["boxed-in"] if len(safe) <= 1 else [])]
+
+    # -------------------------------------------------------------- v2 tools (ML project): relations, idea, why_not
+    def _best_line(self, pool, nodes):
+        r = pool.analyse([self.board.fen()], nodes=nodes)[0].best
+        return settle(pool, self.board, r.pv[:8], nodes // 2) if r else []
+
+    def t_relations(self, pool, nodes):
+        from chessml.hint import relations
+        line = self._best_line(pool, nodes)
+        rel = relations(self.board, line, set())
+        if not rel:
+            return [self._add("relations", {}, "No special relation found in the opponent's position.", tags=["relations"])]
+        sq = [q for r_ in rel for q in __import__("re").findall(r"\b[a-h][1-8]\b", r_)]
+        return [self._add("relations", {}, " ".join(rel), squares=sq, tags=["relations"])]
+
+    def t_idea(self, pool, nodes):
+        import torch
+        from chessml.encode import encode_from_start
+        from chessml.hint import load_model
+        from chessml.train import MOTIFS
+        if not hasattr(Session, "_net"):
+            Session._net = load_model()
+        net, voc = Session._net
+        line = self._best_line(pool, nodes)
+        boards, mv, n = encode_from_start(self.board.fen(), line)
+        with torch.no_grad():
+            o = net(torch.from_numpy(boards[None].astype("int64")), torch.from_numpy(mv[None].astype("int64")),
+                    torch.tensor([n]))
+        p = torch.sigmoid(o["themes"])[0].numpy()
+        top = sorted(((t, float(p[voc["themes"].index(t)])) for t in MOTIFS if t in voc["themes"]), key=lambda t: -t[1])[:3]
+        words = ", ".join(f"{t} ({'likely' if v >= 0.6 else 'possible'})" for t, v in top if v >= 0.25) or "no clear motif"
+        return [self._add("idea", {}, f"Idea network estimate for the engine's best line: {words}.",
+                          tags=["idea"] + [t for t, v in top if v >= 0.25])]
+
+    def t_why_not(self, pool, nodes, move: str):
+        from chessml.hint import why_not
+        line = self._best_line(pool, nodes)
+        m = self._parse(move)
+        if line and chess.Move.from_uci(line[0]) == m:
+            return [self._add("why_not", dict(move=move), f"{self.board.san(m)} is the engine's choice.", moves=[self.board.san(m)])]
+        conds = why_not(pool, self.board, self.board.san(m), line)
+        text = f"{self.board.san(m)} is not the solution. " + (" ".join(conds) if conds else "It is simply weaker.")
+        return [self._add("why_not", dict(move=move), text, moves=[self.board.san(m)], tags=["why-not"])]
 
     def t_after_moves(self, pool, nodes, moves: list[str]):
         b = self.board.copy()

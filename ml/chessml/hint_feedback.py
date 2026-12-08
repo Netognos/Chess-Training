@@ -10,7 +10,7 @@ import os
 
 import chess
 
-from .hint import check_hint_l2, contrast_sentence
+from .hint import check_hint_l2, contrast_sentence, informative_rewrite
 
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "benchmarks", "ml", "hint_test")
 
@@ -22,6 +22,7 @@ def main():
     ap.add_argument("--hints", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--packet", required=True)
+    ap.add_argument("--informative", action="store_true", help="use why_not() conditions instead of the plain contrast")
     a = ap.parse_args()
     from cu.engine import EnginePool
     key = json.load(open("/tmp/hint_key.json"))
@@ -36,8 +37,12 @@ def main():
             b = chess.Board(k["fen_before"])
             b.push_uci(k["moves"][0])
             first = chess.Move.from_uci(k["moves"][1])
-            c = contrast_sentence(pool, b, r["given"], {first.from_square, first.to_square})
-            h = H[q]["hint"] + " " + c
+            if a.informative:
+                h = informative_rewrite(pool, b, H[q]["hint"], r["given"], k["moves"][1:])
+                c = h[len(H[q]["hint"]):]
+            else:
+                c = contrast_sentence(pool, b, r["given"], {first.from_square, first.to_square})
+                h = H[q]["hint"] + " " + c
             v = check_hint_l2(h, b, first)
             if v:
                 h = H[q]["hint"] + " Careful: the most natural try here does not work; the right idea hits a different point."

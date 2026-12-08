@@ -1,0 +1,1120 @@
+{
+ "test|P01": {
+  "status": "playing",
+  "played": [],
+  "replies": [],
+  "ply": 1
+ },
+ "e809bbf94087|P01": {
+  "status": "solved",
+  "played": [
+   "Rb8+",
+   "Rxc8+",
+   "Rxe8#"
+  ],
+  "replies": [
+   "Rc8",
+   "Ne8"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P01": {
+  "status": "solved",
+  "played": [
+   "Rb8+",
+   "Rxc8+",
+   "Rxe8#"
+  ],
+  "replies": [
+   "Rc8",
+   "Ne8"
+  ],
+  "ply": 6
+ },
+ "9a5fa209db74|P01": {
+  "status": "solved",
+  "played": [
+   "Rb8+",
+   "Rxc8+",
+   "Rxe8#"
+  ],
+  "replies": [
+   "Rc8",
+   "Ne8"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P02": {
+  "status": "solved",
+  "played": [
+   "Rf1+",
+   "Rxf1+",
+   "Qg1#"
+  ],
+  "replies": [
+   "Rxf1",
+   "Kh2"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P02": {
+  "status": "solved",
+  "played": [
+   "Rf1+",
+   "Rxf1+",
+   "Qg1#"
+  ],
+  "replies": [
+   "Rxf1",
+   "Kh2"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P03": {
+  "status": "solved",
+  "played": [
+   "h2",
+   "Ke8",
+   "Kxf7",
+   "h1=Q+"
+  ],
+  "replies": [
+   "Nf7+",
+   "d7+",
+   "d8=Q"
+  ],
+  "ply": 8
+ },
+ "9a5fa209db74|P02": {
+  "status": "solved",
+  "played": [
+   "Rf1+",
+   "Rxf1+",
+   "Qg1#"
+  ],
+  "replies": [
+   "Rxf1",
+   "Kh2"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P04": {
+  "status": "solved",
+  "played": [
+   "Nxd2",
+   "Nxf3+",
+   "Nxe1"
+  ],
+  "replies": [
+   "Bxc8",
+   "Kf1"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P03": {
+  "status": "solved",
+  "played": [
+   "h2",
+   "Ke8",
+   "Kxf7",
+   "h1=Q+"
+  ],
+  "replies": [
+   "Nf7+",
+   "d7+",
+   "d8=Q"
+  ],
+  "ply": 8
+ },
+ "9a5fa209db74|P03": {
+  "status": "solved",
+  "played": [
+   "h2",
+   "Ke8",
+   "Kxf7",
+   "h1=Q+"
+  ],
+  "replies": [
+   "Nf7+",
+   "d7+",
+   "d8=Q"
+  ],
+  "ply": 8
+ },
+ "e809bbf94087|P05": {
+  "status": "failed",
+  "played": [
+   "Qh5+",
+   "Nxd5"
+  ],
+  "replies": [
+   "g6"
+  ],
+  "ply": 3
+ },
+ "e809bbf94087|P06": {
+  "status": "solved",
+  "played": [
+   "Qxh3+",
+   "Ng4",
+   "Qxg4+"
+  ],
+  "replies": [
+   "Kg1",
+   "Qxg4"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P07": {
+  "status": "solved",
+  "played": [
+   "Qf7+",
+   "Qf8+",
+   "Rxf8#"
+  ],
+  "replies": [
+   "Kh8",
+   "Rxf8"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P04": {
+  "status": "solved",
+  "played": [
+   "Nxd2",
+   "Nxf3+",
+   "Nxe1"
+  ],
+  "replies": [
+   "Bxc8",
+   "Kf1"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P08": {
+  "status": "solved",
+  "played": [
+   "Bd4+",
+   "Bxe3+",
+   "Qxf1#"
+  ],
+  "replies": [
+   "Be3",
+   "Rxe3"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P09": {
+  "status": "solved",
+  "played": [
+   "Re8+",
+   "Rxe8+",
+   "Qa5+"
+  ],
+  "replies": [
+   "Rxe8",
+   "Kc7"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P05": {
+  "status": "solved",
+  "played": [
+   "Qh5+",
+   "Qxd5+",
+   "Nxd5"
+  ],
+  "replies": [
+   "g6",
+   "Qxd5"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P10": {
+  "status": "solved",
+  "played": [
+   "Nxf6+",
+   "Nxe8",
+   "fxe6",
+   "Kxf1"
+  ],
+  "replies": [
+   "Kh8",
+   "Rxe6",
+   "Rxf1+"
+  ],
+  "ply": 8
+ },
+ "87ce4ad2bbc9|P06": {
+  "status": "solved",
+  "played": [
+   "Qxh3+",
+   "Ng4",
+   "Qxg4+"
+  ],
+  "replies": [
+   "Kg1",
+   "Qxg4"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P11": {
+  "status": "solved",
+  "played": [
+   "Rxd4",
+   "Rd8",
+   "Rxd1+",
+   "bxc5"
+  ],
+  "replies": [
+   "Qxd4",
+   "Qxc5",
+   "Kf2"
+  ],
+  "ply": 8
+ },
+ "e809bbf94087|P12": {
+  "status": "solved",
+  "played": [
+   "Rg4+",
+   "Bc4+",
+   "Rg1+",
+   "Rxa1"
+  ],
+  "replies": [
+   "Kf1",
+   "Ke1",
+   "Kd2"
+  ],
+  "ply": 8
+ },
+ "e809bbf94087|P13": {
+  "status": "solved",
+  "played": [
+   "Nf2+",
+   "Qxf3+",
+   "Nxd1"
+  ],
+  "replies": [
+   "Kg2",
+   "Kxf3"
+  ],
+  "ply": 6
+ },
+ "9a5fa209db74|P04": {
+  "status": "solved",
+  "played": [
+   "Nxd2",
+   "Nxf3+",
+   "Nxe1"
+  ],
+  "replies": [
+   "Bxc8",
+   "Kf1"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P14": {
+  "status": "solved",
+  "played": [
+   "Qa8+",
+   "Bh6",
+   "Kh2"
+  ],
+  "replies": [
+   "Bf8",
+   "Qxd4+"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P07": {
+  "status": "solved",
+  "played": [
+   "Qf7+",
+   "Qf8+",
+   "Rxf8#"
+  ],
+  "replies": [
+   "Kh8",
+   "Rxf8"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P15": {
+  "status": "solved",
+  "played": [
+   "Rxe2",
+   "Qxf3+",
+   "Qxh1+"
+  ],
+  "replies": [
+   "Rxe2",
+   "Rf2"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P08": {
+  "status": "solved",
+  "played": [
+   "Bd4+",
+   "Bxe3+",
+   "Qxf1#"
+  ],
+  "replies": [
+   "Be3",
+   "Rxe3"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P16": {
+  "status": "solved",
+  "played": [
+   "Nc3",
+   "Rxd5+",
+   "Rxe5",
+   "Kf2"
+  ],
+  "replies": [
+   "Qb2",
+   "Kc6",
+   "Qc1+"
+  ],
+  "ply": 8
+ },
+ "87ce4ad2bbc9|P09": {
+  "status": "failed",
+  "played": [
+   "Re8+",
+   "Rxe8+",
+   "Rc8+"
+  ],
+  "replies": [
+   "Rxe8",
+   "Kc7"
+  ],
+  "ply": 5
+ },
+ "e809bbf94087|P17": {
+  "status": "solved",
+  "played": [
+   "Rfe8",
+   "Rxe3",
+   "Bd4",
+   "Rxd4",
+   "Rd8"
+  ],
+  "replies": [
+   "Qf4",
+   "Qxe3",
+   "Qxd4",
+   "Rb8+"
+  ],
+  "ply": 10
+ },
+ "9a5fa209db74|P05": {
+  "status": "failed",
+  "played": [
+   "Nxd5"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "e809bbf94087|P18": {
+  "status": "solved",
+  "played": [
+   "Rxh2+",
+   "Ng4+",
+   "Nxe5"
+  ],
+  "replies": [
+   "Kxh2",
+   "Kg2"
+  ],
+  "ply": 6
+ },
+ "9a5fa209db74|P06": {
+  "status": "solved",
+  "played": [
+   "Qxh3+",
+   "Ng4",
+   "Qxg4+"
+  ],
+  "replies": [
+   "Kg1",
+   "Qxg4"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P19": {
+  "status": "solved",
+  "played": [
+   "Bxd8",
+   "Be2",
+   "Bxf3"
+  ],
+  "replies": [
+   "Ng3",
+   "Nxh1"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P20": {
+  "status": "solved",
+  "played": [
+   "Re4+",
+   "e2",
+   "e1=Q+"
+  ],
+  "replies": [
+   "Kf5",
+   "Kxe4"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P21": {
+  "status": "solved",
+  "played": [
+   "Qxh4",
+   "Ke7",
+   "Bxg7",
+   "Rf7"
+  ],
+  "replies": [
+   "Qg8+",
+   "Rg7+",
+   "Qxg7+"
+  ],
+  "ply": 8
+ },
+ "e809bbf94087|P22": {
+  "status": "failed",
+  "played": [
+   "Rg5+",
+   "Qe5+"
+  ],
+  "replies": [
+   "Kh2"
+  ],
+  "ply": 3
+ },
+ "9a5fa209db74|P07": {
+  "status": "solved",
+  "played": [
+   "Qf7+",
+   "Qf8+",
+   "Rxf8#"
+  ],
+  "replies": [
+   "Kh8",
+   "Rxf8"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P23": {
+  "status": "solved",
+  "played": [
+   "Re8+",
+   "Qd5+",
+   "Re4",
+   "Qxe4"
+  ],
+  "replies": [
+   "Kd2",
+   "Kc3",
+   "Qxe4"
+  ],
+  "ply": 8
+ },
+ "87ce4ad2bbc9|P10": {
+  "status": "solved",
+  "played": [
+   "Nxf6+",
+   "Nxe8",
+   "fxe6",
+   "Kxf1"
+  ],
+  "replies": [
+   "Kh8",
+   "Rxe6",
+   "Rxf1+"
+  ],
+  "ply": 8
+ },
+ "9a5fa209db74|P08": {
+  "status": "solved",
+  "played": [
+   "Bd4+",
+   "Bxe3+",
+   "Qxf1#"
+  ],
+  "replies": [
+   "Be3",
+   "Rxe3"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P24": {
+  "status": "solved",
+  "played": [
+   "Rf5+",
+   "h7",
+   "Rh5",
+   "Rxh7"
+  ],
+  "replies": [
+   "Ke6",
+   "Rh6+",
+   "Rxh7"
+  ],
+  "ply": 8
+ },
+ "87ce4ad2bbc9|P11": {
+  "status": "solved",
+  "played": [
+   "Rxd4",
+   "Rd8",
+   "Rxd1+",
+   "bxc5"
+  ],
+  "replies": [
+   "Qxd4",
+   "Qxc5",
+   "Kf2"
+  ],
+  "ply": 8
+ },
+ "e809bbf94087|P25": {
+  "status": "solved",
+  "played": [
+   "e4",
+   "Qf8+",
+   "Qh8+"
+  ],
+  "replies": [
+   "Qd7",
+   "Kf6"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P12": {
+  "status": "solved",
+  "played": [
+   "Rg4+",
+   "Bc4+",
+   "Rg1+",
+   "Rxa1"
+  ],
+  "replies": [
+   "Kf1",
+   "Ke1",
+   "Kd2"
+  ],
+  "ply": 8
+ },
+ "e809bbf94087|P26": {
+  "status": "solved",
+  "played": [
+   "Qxg7+",
+   "Nxd5+",
+   "Nxe7"
+  ],
+  "replies": [
+   "Kxg7",
+   "Kh6"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P13": {
+  "status": "solved",
+  "played": [
+   "Nf2+",
+   "Qxf3+",
+   "Nxd1"
+  ],
+  "replies": [
+   "Kg2",
+   "Kxf3"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P27": {
+  "status": "solved",
+  "played": [
+   "Kg3",
+   "Kg2",
+   "Kg1"
+  ],
+  "replies": [
+   "Ke1",
+   "Bf1+"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P28": {
+  "status": "solved",
+  "played": [
+   "e5",
+   "e6",
+   "Qxg5",
+   "e7"
+  ],
+  "replies": [
+   "Qd2",
+   "Qxg5+",
+   "hxg5"
+  ],
+  "ply": 8
+ },
+ "87ce4ad2bbc9|P14": {
+  "status": "failed",
+  "played": [
+   "Qa8+",
+   "Be3"
+  ],
+  "replies": [
+   "Bf8"
+  ],
+  "ply": 3
+ },
+ "9a5fa209db74|P09": {
+  "status": "solved",
+  "played": [
+   "Re8+",
+   "Rxe8+",
+   "Qa5+"
+  ],
+  "replies": [
+   "Rxe8",
+   "Kc7"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P29": {
+  "status": "solved",
+  "played": [
+   "Kc8",
+   "Rg6",
+   "Qf5",
+   "Kc7"
+  ],
+  "replies": [
+   "Rg1",
+   "Qa7",
+   "Qa8+"
+  ],
+  "ply": 8
+ },
+ "87ce4ad2bbc9|P15": {
+  "status": "solved",
+  "played": [
+   "Rxe2",
+   "Qxf3+",
+   "Qxh1+"
+  ],
+  "replies": [
+   "Rxe2",
+   "Rf2"
+  ],
+  "ply": 6
+ },
+ "e809bbf94087|P30": {
+  "status": "solved",
+  "played": [
+   "Bd5",
+   "f3",
+   "fxg4",
+   "Rxe7"
+  ],
+  "replies": [
+   "Bg4",
+   "Qa6",
+   "Rxe7"
+  ],
+  "ply": 8
+ },
+ "87ce4ad2bbc9|P16": {
+  "status": "failed",
+  "played": [
+   "h3"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "9a5fa209db74|P10": {
+  "status": "failed",
+  "played": [
+   "Qxf6"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "87ce4ad2bbc9|P17": {
+  "status": "failed",
+  "played": [
+   "Bd4"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "87ce4ad2bbc9|P18": {
+  "status": "solved",
+  "played": [
+   "Rxh2+",
+   "Ng4+",
+   "Nxe5"
+  ],
+  "replies": [
+   "Kxh2",
+   "Kg2"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P19": {
+  "status": "failed",
+  "played": [
+   "Bxd8",
+   "Ne2"
+  ],
+  "replies": [
+   "Ng3"
+  ],
+  "ply": 3
+ },
+ "87ce4ad2bbc9|P20": {
+  "status": "solved",
+  "played": [
+   "Re4+",
+   "e2",
+   "e1=Q+"
+  ],
+  "replies": [
+   "Kf5",
+   "Kxe4"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P21": {
+  "status": "failed",
+  "played": [
+   "Rxh4"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "87ce4ad2bbc9|P22": {
+  "status": "failed",
+  "played": [
+   "Rg5+",
+   "Qe5+"
+  ],
+  "replies": [
+   "Kh2"
+  ],
+  "ply": 3
+ },
+ "87ce4ad2bbc9|P23": {
+  "status": "solved",
+  "played": [
+   "Re8+",
+   "Qd5+",
+   "Re4",
+   "Qxe4"
+  ],
+  "replies": [
+   "Kd2",
+   "Kc3",
+   "Qxe4"
+  ],
+  "ply": 8
+ },
+ "9a5fa209db74|P11": {
+  "status": "failed",
+  "played": [
+   "Rxd4",
+   "Qxd4+"
+  ],
+  "replies": [
+   "Qxd4"
+  ],
+  "ply": 3
+ },
+ "9a5fa209db74|P12": {
+  "status": "solved",
+  "played": [
+   "Rg4+",
+   "Bc4+",
+   "Rg1+",
+   "Rxa1"
+  ],
+  "replies": [
+   "Kf1",
+   "Ke1",
+   "Kd2"
+  ],
+  "ply": 8
+ },
+ "9a5fa209db74|P13": {
+  "status": "solved",
+  "played": [
+   "Nf2+",
+   "Qxf3+",
+   "Nxd1"
+  ],
+  "replies": [
+   "Kg2",
+   "Kxf3"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P24": {
+  "status": "solved",
+  "played": [
+   "Rf5+",
+   "h7",
+   "Rh5",
+   "Rxh7"
+  ],
+  "replies": [
+   "Ke6",
+   "Rh6+",
+   "Rxh7"
+  ],
+  "ply": 8
+ },
+ "9a5fa209db74|P14": {
+  "status": "solved",
+  "played": [
+   "Qa8+",
+   "Bh6",
+   "Kh2"
+  ],
+  "replies": [
+   "Bf8",
+   "Qxd4+"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P25": {
+  "status": "failed",
+  "played": [
+   "Kh2"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "87ce4ad2bbc9|P26": {
+  "status": "solved",
+  "played": [
+   "Qxg7+",
+   "Nxd5+",
+   "Nxe7"
+  ],
+  "replies": [
+   "Kxg7",
+   "Kh6"
+  ],
+  "ply": 6
+ },
+ "9a5fa209db74|P15": {
+  "status": "solved",
+  "played": [
+   "Rxe2",
+   "Qxf3+",
+   "Qxh1+"
+  ],
+  "replies": [
+   "Rxe2",
+   "Rf2"
+  ],
+  "ply": 6
+ },
+ "87ce4ad2bbc9|P27": {
+  "status": "failed",
+  "played": [
+   "e3"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "87ce4ad2bbc9|P28": {
+  "status": "failed",
+  "played": [
+   "f6"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "87ce4ad2bbc9|P29": {
+  "status": "failed",
+  "played": [
+   "Kc8",
+   "Ng6"
+  ],
+  "replies": [
+   "Rg1"
+  ],
+  "ply": 3
+ },
+ "9a5fa209db74|P16": {
+  "status": "failed",
+  "played": [
+   "Rxd5+"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "9a5fa209db74|P17": {
+  "status": "failed",
+  "played": [
+   "Bd4"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "9a5fa209db74|P18": {
+  "status": "solved",
+  "played": [
+   "Rxh2+",
+   "Ng4+",
+   "Nxe5"
+  ],
+  "replies": [
+   "Kxh2",
+   "Kg2"
+  ],
+  "ply": 6
+ },
+ "9a5fa209db74|P19": {
+  "status": "failed",
+  "played": [
+   "Bxd8",
+   "Bh4"
+  ],
+  "replies": [
+   "Ng3"
+  ],
+  "ply": 3
+ },
+ "87ce4ad2bbc9|P30": {
+  "status": "solved",
+  "played": [
+   "Bd5",
+   "f3",
+   "fxg4",
+   "Rxe7"
+  ],
+  "replies": [
+   "Bg4",
+   "Qa6",
+   "Rxe7"
+  ],
+  "ply": 8
+ },
+ "9a5fa209db74|P20": {
+  "status": "failed",
+  "played": [
+   "Rd2"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "9a5fa209db74|P21": {
+  "status": "failed",
+  "played": [
+   "Rg4"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "9a5fa209db74|P22": {
+  "status": "failed",
+  "played": [
+   "Rg5+",
+   "Qf3"
+  ],
+  "replies": [
+   "Kh2"
+  ],
+  "ply": 3
+ },
+ "9a5fa209db74|P23": {
+  "status": "failed",
+  "played": [
+   "Re8+",
+   "Qd5+",
+   "Re3+"
+  ],
+  "replies": [
+   "Kd2",
+   "Kc3"
+  ],
+  "ply": 5
+ },
+ "9a5fa209db74|P24": {
+  "status": "failed",
+  "played": [
+   "Rf5+",
+   "g5"
+  ],
+  "replies": [
+   "Ke6"
+  ],
+  "ply": 3
+ },
+ "9a5fa209db74|P25": {
+  "status": "failed",
+  "played": [
+   "Kxf2"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "9a5fa209db74|P26": {
+  "status": "solved",
+  "played": [
+   "Qxg7+",
+   "Nxd5+",
+   "Nxe7"
+  ],
+  "replies": [
+   "Kxg7",
+   "Kh6"
+  ],
+  "ply": 6
+ },
+ "9a5fa209db74|P27": {
+  "status": "failed",
+  "played": [
+   "f2"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "9a5fa209db74|P28": {
+  "status": "failed",
+  "played": [
+   "Qxf7+"
+  ],
+  "replies": [],
+  "ply": 1
+ },
+ "9a5fa209db74|P29": {
+  "status": "failed",
+  "played": [
+   "Kc8",
+   "Rxg1+"
+  ],
+  "replies": [
+   "Rg1"
+  ],
+  "ply": 3
+ },
+ "9a5fa209db74|P30": {
+  "status": "failed",
+  "played": [
+   "Qd8"
+  ],
+  "replies": [],
+  "ply": 1
+ }
+}

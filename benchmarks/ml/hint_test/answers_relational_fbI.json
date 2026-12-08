@@ -1,0 +1,9 @@
+{"Q19":{"move":"Nd4","reason":"The knight goes to d4, where the queen cannot reach it; it attacks the queen on f3 and forks c2, so Black gets the initiative instead of answering the threat."},
+"Q20":{"move":"Ra2","reason":"The rook covers e2, which stops Ne2+ and Re2, and keeps f2 defended, so fxe3 becomes a real threat; Re1 would instead lose to Rxe1+."},
+"Q27":{"move":"Qa1+","reason":"The check from a1 takes away b1, which Qc3+ would leave open; d1 is covered by the bishop on h5, so the king is driven into a mating net."},
+"Q29":{"move":"Rd4","reason":"From d4 the rook still defends d5 against Rxd5+ and controls f4 and h4 along the fourth rank, so Black's pawns cannot advance."},
+"Q30":{"move":"f6","reason":"The f-pawn covers g5, which stops Kg5 and the raid on f5, and it attacks e5."},
+"Q33":{"move":"f3","reason":"f3 stops ...e4 from defending d3, and the e-pawn cannot capture it as it could on f4, so Kxd3 follows."},
+"Q34":{"move":"e3","reason":"The quiet pawn push clears e4 (so Bxe4 is no longer possible), attacks the queen on d2 and f2, and opens the e-file against White's king, which is stuck on the back rank."},
+"Q38":{"move":"Qe3","reason":"The queen blocks the diagonal for Bc5+ and at the same time attacks e4, which only the knight defends, and a7."},
+"Q40":{"move":"Nd6","reason":"The knight escapes the ...cxb5 threat and covers b7, so Qb7# is threatened."}}

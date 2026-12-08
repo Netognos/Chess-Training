@@ -1,0 +1,92 @@
+{
+ "P01": {
+  "hint": "Black's king on g8 is locked in by its own three pawns, so the eighth rank is its weak point. The only Black units able to cover that rank are the rook on c1 and the knight on f6, and neither has any support once it blocks. Attack along the back rank giving check: Black has to interpose the rook first, and capturing it renews the check. Black's last resource is the knight dropping back to block; capturing that one as well is mate, because nothing is left to guard the rank."
+ },
+ "P02": {
+  "hint": "White's king on h1 is hemmed in by its own pawns on g2 and h3, and its first rank is guarded only by the rook on e1. The open f-file leads straight into that rank, and the dark squares next to White's king are already watched from the centre. Invade White's first rank along the f-file giving check, so that the e1 rook has to trade itself off; then renew the check on the same rank. White's king is forced out to h2, and a final dark-square check next to it is mate, since White's queen on g3 and rook on e6 cannot help."
+ },
+ "P03": {
+  "hint": "This is a pure promotion race, and White's knight on e5 is far too slow to stop anything on the h-file, so do not lose a single tempo there. White will try to distract with a knight check and then a d-pawn check. Answer the knight's check by heading toward the kingside, next to the knight, rather than toward the queenside; when the d-pawn then gives check, simply capture the knight instead of chasing the pawn. White does get a new queen, but Black promotes right after and it is check, leaving Black a full piece up in a queen ending."
+ },
+ "P04": {
+  "hint": "White's last attack on the c-file can be ignored, because White's own position is full of loose units. White's dark-squared bishop is unprotected and can be taken at once. After White grabs what it attacked, the pawn in front of White's king turns out to be unguarded, and White's king on g1 and the rook on the first rank are both within reach of it. Capturing that pawn is check and forks king and rook, and the rook falls next, so Black ends up a piece ahead."
+ },
+ "P05": {
+  "hint": "Black has just recaptured in the centre, but Black's king on f7 stands on two open diagonals and the knight that just captured sits on one of them. Do not settle for a plain recapture: first check the king from the kingside, so that Black has to block with the g-pawn. Now that knight can be captured and it is check along the light diagonal to the king, and Black's only reply is to offer the queen exchange. Take back, and the trade leaves White a clear piece up."
+ },
+ "P06": {
+  "hint": "White's king on h1 has just lost its pawn shield, and the doubled pawn on the h-file next to it is loose. Grab that pawn and it is check, forcing White's king back to g1. Then create an immediate mating threat on h2 by adding a second attacker on the kingside, on a square that White's queen on d1 can reach along its diagonal. White has to accept the offer to stop mate, but that lures White's queen onto the g-file, where it is captured and it is check against the king on g1, winning the queen for a minor piece."
+ },
+ "P07": {
+  "hint": "Black's king on g8 has weak light squares around it, the f-file is wide open right up to Black's back rank, and the pawns on g7 and h6 leave the king no air. The only Black defender of the eighth rank is the rook on a8. Check on the light square next to the king to drive it into the corner. Then a second check right next to it on the back rank is a decoy: when the a8 rook captures, the f-file recapture on the eighth rank is mate."
+ },
+ "P08": {
+  "hint": "White's king on g1 is boxed into the corner by its own rook on h1, and its only shelter is the bishop beside it. That bishop is already attacked twice and defended twice, by the king and by the rook on e1, so the plan is to overload that rook. Check along the long dark diagonal toward the king; White's only reasonable answer is to interpose the d2 bishop, and capturing it renews the check. When the e1 rook recaptures, it has abandoned the bishop next to the king, and taking that bishop is mate."
+ },
+ "P09": {
+  "hint": "Black's king on b8 is cramped and its back rank is held only by the rook on f8, while the e-file is wide open into Black's camp. Invade the eighth rank on the e-file giving check, so the f8 rook has to trade itself off, and then take over the rank again so that it is check once more. Black's king has to run out to c7, into the open. Keep hunting it from the queenside: a check on the a-file side exposes the loose pawns on a7 and b7, and Black loses heavy material."
+ },
+ "P10": {
+  "hint": "Black's rook on c6 is attacking, but Black has two bigger problems: the knight next to Black's king is defended only by the f7 rook, and Black's queen in the corner of the back rank is completely unprotected. Capturing that knight is check, and from there the capturing unit also hits Black's queen. After Black's king hides in the corner, collect the queen. Black's c6 rook will cash in on the sixth rank; recapturing there hits the f7 rook, and after the trade on the f-file White is a full piece ahead."
+ },
+ "P11": {
+  "hint": "White has three heavy pieces stacked on the open d-file: a rook in front, the queen in the middle, and a rook at the back that only the king protects. Make an even trade on the front rook in a way that keeps queens on the board, so that White's queen has to recapture and becomes the front piece on the file. Then contest the d-file at once from the back rank: White's queen is skewered against the rook behind it. If the queen grabs material, the rook at the back falls and it is check, and the queen's capture can be taken back afterwards, leaving Black ahead."
+ },
+ "P12": {
+  "hint": "White's king and the rook in the far corner share the first rank with an open line between them, and the king has no shelter. Drive White's king along the first rank toward the queenside with a chain of checks: first down the open g-file, then on the light-squared diagonal that leads to f1. Once the king has been chased past the centre, a check along the first rank on the kingside skewers it against the corner rook. The king must leave the rank, and the rook falls."
+ },
+ "P13": {
+  "hint": "White's queen stands on the long light diagonal and seems to pin the unit in front of it, while White's king sits exposed in the corner on h1. The pin is an illusion: that unit can leave and it is check on White's king, opening the diagonal against White's queen at the same time. After White's king sidesteps, trade off White's queen. When White's king recaptures, the same check-giver collects White's rook on the back rank, which it was already hitting, and Black is a rook up."
+ },
+ "P14": {
+  "hint": "Black's back rank is weak: the king on g8 has no escape square and only the bishop on g7 can block a check on the eighth rank. Check along the eighth rank, forcing the bishop to interpose on f8; that blocker is now pinned and guarded only by the king. Hit it a second time along the open dark diagonal, threatening mate on the back rank. Black's only try is a check against White's king along the dark diagonal through the centre; answer it by tucking the king into the kingside corner area, out of all further checks, and the mate cannot be stopped."
+ },
+ "P15": {
+  "hint": "White's last attack can be ignored, because White's king on f1 is far weaker. Its cover is the bishop next to it and the f-pawn in front of it; the bishop is the only defender of that pawn, and the rook in the kingside corner is unconnected and loose. Eliminate the bishop; after White recaptures, the f-pawn falls and it is check, and the capture also lines up on the rook in the corner. White can only block the check, and then the corner rook is taken, again with the king in check."
+ },
+ "P16": {
+  "hint": "Black's rook in the centre is pinned to the king on d6 along the dark diagonal and defended only once, and Black's queen in the corner of White's first rank is offside and shielded from White's heavy piece on that rank by a single unit. The key is calm: unblock White's first rank so that Black's queen is attacked, in a way that also adds control of the d-pawn in front of Black's king. Once Black's queen has gone, that d-pawn falls and it is check, and the king is driven off the pinning diagonal. That rook, now attacked twice and defended once, is collected; Black's last queen checks are met by the king heading to the second rank toward the centre, not into the corner."
+ },
+ "P17": {
+  "hint": "White's king on g1 sits on the long dark diagonal that runs toward the queenside, and the dark-squared bishop on the e-file in front of it is the only thing guarding that diagonal. Harass White's queen from the open e-file so that it has to stay tied to that bishop's defence. Then eliminate the bishop, and when White's queen recaptures, pin it to its king along the dark diagonal. White's queen is lost for a minor piece; White's final check on the back rank is simply blocked."
+ },
+ "P18": {
+  "hint": "White's queen in the centre is undefended, and White's king on h1 has only its h-pawn and the open h-file in front of it. Cash in on the h-pawn by force so that White's king has to take back and is lured one rank up. From there the king and the queen can be hit together by a single check on the kingside. After the king gets out of check, White's queen falls, and Black is well ahead."
+ },
+ "P19": {
+  "hint": "Black's rook on the d-file is undefended and can be collected right away. Black will counterattack with the knight from the h-file, aiming at material in White's kingside corner; do not try to save it. Instead go after the other Black knight, the one deep in White's camp next to White's king, which is defended only by its partner and has no safe squares. When Black takes in the corner, that intruder is captured, the knight in the corner is trapped, and White stays a piece up."
+ },
+ "P20": {
+  "hint": "White's king on e6 stands right on the file that leads to Black's promotion square, and White's only defender, the rook on c2, can guard the second and first ranks but nothing more. Use that file to check White's king off it, so that the line down the e-file stays controlled. Once the king has gone aside, the way to the first rank is free and protected from behind; White's rook cannot stop it. If White's king grabs the checking unit, the promotion arrives and it is check, leaving Black a queen up."
+ },
+ "P21": {
+  "hint": "White's king on h1 is boxed in behind its bishop on h3, and the pawn on the h-file is the only thing shielding that file. Grab that pawn: it opens the h-file against White's king and creates a mating threat that White cannot parry quietly. White's only counterplay is a series of checks: answer the queen check on the back rank by walking the king out toward the e-file, capture the rook that White throws in on the seventh rank, and block the last queen check on the seventh rank. White runs out of checks, and Black's threat on the h-file decides."
+ },
+ "P22": {
+  "hint": "White's king has lost its pawn cover and the g-file is open right down to it, while the rook on the seventh rank is unprotected. Check down the open g-file to drive the king toward the h-file. Then a check on the dark diagonal that points at the king also hits the loose rook on the seventh rank, a double attack. After the king escapes to the corner, the rook falls."
+ },
+ "P23": {
+  "hint": "White's king on e3 is stuck in the open centre, and the long light diagonal toward White's queenside is open. Chase the king with checks: first on the open e-file, then on the long light diagonal, driving it to the queenside. Then shut White's queen off from the defence with a defended blow on the fourth rank right next to it, so it is attacked and cannot stay. White's queen has to capture and is recaptured, and Black wins queen for rook."
+ },
+ "P24": {
+  "hint": "Black's rook on g6 is overloaded: it alone has to guard the h8 promotion square, and Black's king on d5 is far from the kingside. Gain a tempo with a check on Black's king along the fifth rank, which also prepares to cover the h-file from the side. Then make the promotion threat on h8 immediate, so Black's rook has to go to the h-file and check White's king. Block that check on the fifth rank, on a square protected from below; Black's rook must give itself up on the seventh rank, and White ends up a rook ahead."
+ },
+ "P25": {
+  "hint": "Black's queen has just given check on the long light diagonal, but the check can be blocked so that the blocker also attacks Black's queen. Once Black's queen has gone, Black's king on g7 is short of defenders on the dark squares, and White controls the whole eighth rank already. Check right next to the king on the back rank, which drives it out to f6, into the open. Then follow up with another eighth-rank check in the corner, which keeps the king on the run and wins decisive material."
+ },
+ "P26": {
+  "hint": "Black's king on g8 sits at the end of the long dark diagonal from White's corner, and the pawn in front of Black's king is defended only by the king. Black's queen, behind the e6 bishop, is completely unprotected. Hand over material on the pawn in front of Black's king and it is check, dragging the king onto the long diagonal. Then capturing the knight that just recaptured in the centre unmasks a discovered check along that diagonal, and the capturing unit also attacks Black's queen, which falls next."
+ },
+ "P27": {
+  "hint": "White's only hope is the bishop on c4 guarding f1 together with the king blockading from the first rank; f1 is the square that decides the game. Black's king should not stay in front but go around to the side, down the g-file, so it can support the second rank and fight for f1 from the side. White's king will try to reach e1; keep going toward the first rank along the g-file. When White's bishop gives a desperate check on f1, answer by keeping the king right next to the bishop on the back rank, still attacking it, rather than running away."
+ },
+ "P28": {
+  "hint": "Black's pieces are far from the e-file: the rook is on c6, the other rook on a2, and Black's king on g8 cannot reach e8 in time. The plan is a promotion run on the e-file, ignoring Black's threats, because each gain on the file creates a bigger threat than Black's. When Black's queen attacks on the second rank, keep going rather than defending; when Black offers a queen trade on the kingside, accept it and recapture. After the queens are gone, nothing can stop the run to e8."
+ },
+ "P29": {
+  "hint": "White's queen on b6 is a lone attacker, while Black has strong threats against White's king on h1 down the g-file and the long dark diagonals. Answer the check by going straight back toward the back rank, not to the corner and not to the centre, where the queen cannot keep checking. After White guards the g-file, cover the sixth rank against queen checks while keeping pressure on the g-file. When White's queen goes to the a-file side, cover the light diagonal leading to Black's king from the kingside, so that the check in the corner of the eighth rank is met by the king returning to its earlier square, and Black's attack remains decisive."
+ },
+ "P30": {
+  "hint": "Black's queen has grabbed a pawn far away on a2, leaving the kingside short of defenders: f7 is guarded only by the king, and the e8 rook is tied to the pressure on the e-file. Occupy the central light-square diagonal pointing at f7, threatening it. Black's light-squared bishop will come out to the kingside to harass; cut it off and attack it at the same time, after which it has no safe square. When Black's queen runs back to defend, collect the bishop; the e-file tension then resolves in White's favour because Black's e8 rook is lost in the exchange there."
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "Q19": {
+  "hint": "The idea is defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. Feedback: On the tried square the enemy queen simply captures; the right square is out of the queen's reach. It has to hit two things at once; the try hits only one. No check or capture is needed: a calm, preparing idea does more than the forcing try.",
+  "violations": [],
+  "previous_wrong": "Bxd5"
+ },
+ "Q20": {
+  "hint": "The idea is defensiveMove combined with hangingPiece: first neutralise the opponent's threat; the gain comes from defending accurately. The enemy king on g8 has only one flight square, h8. In the end the enemy rook cannot be saved. Feedback: Do not forget the opponent's own threat on e2: the right idea deals with it while attacking. The right unit was chosen, but it belongs on another square.",
+  "violations": [],
+  "previous_wrong": "g3"
+ },
+ "Q27": {
+  "hint": "The idea is mate: the enemy king can be mated by force. Feedback: The enemy king must not get the escape square b1; the right idea takes it away. The right unit was chosen, but it belongs on another square.",
+  "violations": [],
+  "previous_wrong": "Qc3+"
+ },
+ "Q29": {
+  "hint": "The idea is defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. Feedback: The right unit was chosen, but it belongs on another square.",
+  "violations": [],
+  "previous_wrong": "Kd6"
+ },
+ "Q30": {
+  "hint": "The idea is quietMove combined with defensiveMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. Feedback: Do not forget the opponent's own threat on g5: the right idea deals with it while attacking. A different unit has to do the job than the one in the try.",
+  "violations": [],
+  "previous_wrong": "Ke6"
+ },
+ "Q33": {
+  "hint": "The idea is quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The pawn on d3 is defended only by the king on c4. Feedback: On the tried square the enemy pawn simply captures; the right square is out of the pawn's reach. Do not forget the opponent's own threat on e4: the right idea deals with it while attacking. The right unit was chosen, but it belongs on another square.",
+  "violations": [],
+  "previous_wrong": "f4"
+ },
+ "Q34": {
+  "hint": "The idea is quietMove combined with clearance: the key is not a check or capture but a calm idea that creates an unstoppable threat. The enemy king on g1 has no flight square at all. Its back rank is its weakness: the king is shut in by its own units. Feedback: Do not forget the opponent's own threat on f4: the right idea deals with it while attacking. A different unit has to do the job than the one in the try.",
+  "violations": [],
+  "previous_wrong": "Ne5"
+ },
+ "Q38": {
+  "hint": "The idea is interference combined with defensiveMove: a piece lands between an enemy piece and the square or piece it defends. The pawn on e4 is defended only by the knight on f6. The pawn on e5 blocks the queen on e7 from protecting the pawn on e4. Feedback: No check or capture is needed: a calm, preparing idea does more than the forcing try. Do not forget the opponent's own threat on c5: the right idea deals with it while attacking. A different unit has to do the job than the one in the try.",
+  "violations": [],
+  "previous_wrong": "dxe4"
+ },
+ "Q40": {
+  "hint": "The idea is quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The rook on h4 has to guard both a4 and d4: it cannot do both jobs. In the end the enemy rook cannot be saved. Feedback: Do not forget the opponent's own threat: the right idea deals with it while attacking. A different unit has to do the job than the one in the try.",
+  "violations": [],
+  "previous_wrong": "Qa3"
+ }
+}

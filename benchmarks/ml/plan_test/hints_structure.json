@@ -1,0 +1,122 @@
+{
+ "P01": {
+  "hint": "The idea is mate combined with backRankMate: the enemy king can be mated by force. The king ends up mated where it stands or close to it (on g8). Stage 1: a check. Stage 2: a check that wins the enemy rook. Stage 3: a check that wins the enemy knight, and it is mate.",
+  "violations": []
+ },
+ "P02": {
+  "hint": "The idea is mate: the enemy king can be mated by force. The enemy king on h1 has only one flight square, h2. The king ends up mated where it stands or close to it (on h2). Stage 1: a check. Stage 2: a check that wins the enemy rook. The enemy king has to go to h2. Stage 3: a check, and it is mate.",
+  "violations": []
+ },
+ "P03": {
+  "hint": "The idea is advancedPawn combined with deflection: a far-advanced pawn is the key: promotion decides. In the end the enemy knight cannot be saved. Stage 1: a quiet preparing idea. Stage 2: a quiet preparing idea. Stage 3: a capture that wins the enemy knight. Stage 4: a check.",
+  "violations": []
+ },
+ "P04": {
+  "hint": "The idea is fork combined with doubleCheck: a single attacker hits two enemy units at once, and only one of them can be saved. In the end the enemy rook cannot be saved. Stage 1: a capture that wins the enemy bishop. Stage 2: a check that wins the enemy pawn. The enemy king has to go to f1. Stage 3: a capture that wins the enemy rook.",
+  "violations": []
+ },
+ "P05": {
+  "hint": "The idea is intermezzo combined with fork: before the expected recapture, an in-between threat changes everything. In the end the enemy queen cannot be saved. Stage 1: a check. Stage 2: a check that wins the enemy knight. Stage 3: a capture that wins the enemy queen.",
+  "violations": []
+ },
+ "P06": {
+  "hint": "The idea is fork: a single attacker hits two enemy units at once, and only one of them can be saved. In the end the enemy queen cannot be saved. Stage 1: a check that wins the enemy pawn. The enemy king has to go to g1. Stage 2: a quiet preparing idea. Stage 3: a check that wins the enemy queen.",
+  "violations": []
+ },
+ "P07": {
+  "hint": "The idea is sacrifice combined with mate: material is given up first; the return comes a little later. The enemy king on g8 has only one flight square, h8. The king ends up mated where it stands or close to it (on h8). Stage 1: a check. The enemy king has to go to h8. Stage 2: a check. Stage 3: a check that wins the enemy rook, and it is mate.",
+  "violations": []
+ },
+ "P08": {
+  "hint": "The idea is mate: the enemy king can be mated by force. The enemy king on g1 has no flight square at all. Its back rank is its weakness: the king is shut in by its own units. The king ends up mated where it stands or close to it (on g1). Stage 1: a check. Stage 2: a check that wins the enemy bishop. Stage 3: a check that wins the enemy bishop, and it is mate.",
+  "violations": []
+ },
+ "P09": {
+  "hint": "The idea is quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The pawn on b7 is pinned to its king. In the end the enemy rook cannot be saved. Stage 1: a check. Stage 2: a check that wins the enemy rook. The enemy king has to go to c7. Stage 3: a check.",
+  "violations": []
+ },
+ "P10": {
+  "hint": "The idea is pin: an enemy piece is pinned: it is tied to something more valuable standing behind it. The rook on f7 is pinned to its king. In the end the enemy queen cannot be saved. Stage 1: a check that wins the enemy knight. The enemy king has to go to h8. Stage 2: a capture that wins the enemy queen. Stage 3: a capture that wins the enemy rook. Stage 4: a capture that wins the enemy rook.",
+  "violations": []
+ },
+ "P11": {
+  "hint": "The idea is skewer combined with sacrifice: a valuable enemy unit is attacked so that, once it gets out of the way, the unit behind it falls. In the end the enemy queen cannot be saved. Stage 1: a capture that wins the enemy rook. Stage 2: a quiet preparing idea. Stage 3: a check that wins the enemy rook. The enemy king has to go to f2. Stage 4: a capture that wins the enemy queen.",
+  "violations": []
+ },
+ "P12": {
+  "hint": "The idea is skewer: a valuable enemy unit is attacked so that, once it gets out of the way, the unit behind it falls. In the end the enemy rook cannot be saved. Stage 1: a check. The enemy king has to go to f1. Stage 2: a check. The enemy king has to go to e1. Stage 3: a check. The enemy king has to go to d2. Stage 4: a capture that wins the enemy rook.",
+  "violations": []
+ },
+ "P13": {
+  "hint": "The idea is pin combined with discoveredAttack: an enemy piece is pinned: it is tied to something more valuable standing behind it. In the end the enemy queen cannot be saved. Stage 1: a check. The enemy king has to go to g2. Stage 2: a check that wins the enemy queen. Stage 3: a capture that wins the enemy rook.",
+  "violations": []
+ },
+ "P14": {
+  "hint": "The idea is pin combined with defensiveMove: an enemy piece is pinned: it is tied to something more valuable standing behind it. Stage 1: a check. Stage 2: a quiet preparing idea. Stage 3: a quiet preparing idea.",
+  "violations": []
+ },
+ "P15": {
+  "hint": "The idea is capturingDefender combined with fork: remove the piece that defends a target, then take the target. The enemy king on f1 has only one flight square, g2. In the end the enemy rook cannot be saved. Stage 1: a capture that wins the enemy bishop. Stage 2: a check that wins the enemy pawn. Stage 3: a check that wins the enemy rook.",
+  "violations": []
+ },
+ "P16": {
+  "hint": "The idea is discoveredAttack combined with pin: a line opens and unmasks an attack by a piece that was hidden behind another. In the end the enemy rook cannot be saved. Stage 1: a quiet preparing idea. Stage 2: a check that wins the enemy pawn. The enemy king has to go to c6. Stage 3: a capture that wins the enemy rook. Stage 4: a quiet preparing idea.",
+  "violations": []
+ },
+ "P17": {
+  "hint": "The idea is sacrifice combined with pin: material is given up first; the return comes a little later. In the end the enemy queen cannot be saved. Stage 1: a quiet preparing idea. Stage 2: a capture that wins the enemy bishop. Stage 3: a quiet preparing idea. Stage 4: a capture that wins the enemy queen. Stage 5: a quiet preparing idea.",
+  "violations": []
+ },
+ "P18": {
+  "hint": "The idea is sacrifice combined with attraction: material is given up first; the return comes a little later. In the end the enemy queen cannot be saved. Stage 1: a check that wins the enemy pawn. Stage 2: a check. The enemy king has to go to g2. Stage 3: a capture that wins the enemy queen.",
+  "violations": []
+ },
+ "P19": {
+  "hint": "The idea is pin: an enemy piece is pinned: it is tied to something more valuable standing behind it. In the end the enemy rook cannot be saved. Stage 1: a capture that wins the enemy rook. Stage 2: a quiet preparing idea. Stage 3: a capture that wins the enemy knight.",
+  "violations": []
+ },
+ "P20": {
+  "hint": "The idea is advancedPawn: a far-advanced pawn is the key: promotion decides. Stage 1: a check. The enemy king has to go to f5. Stage 2: a quiet preparing idea. Stage 3: a check.",
+  "violations": []
+ },
+ "P21": {
+  "hint": "The idea is pin: an enemy piece is pinned: it is tied to something more valuable standing behind it. In the end the enemy rook cannot be saved. Stage 1: a capture that wins the enemy pawn. Stage 2: a quiet preparing idea. Stage 3: a capture that wins the enemy rook. Stage 4: a quiet preparing idea.",
+  "violations": []
+ },
+ "P22": {
+  "hint": "The idea is fork: a single attacker hits two enemy units at once, and only one of them can be saved. In the end the enemy rook cannot be saved. Stage 1: a check. The enemy king has to go to h2. Stage 2: a check. The enemy king has to go to h1. Stage 3: a capture that wins the enemy rook.",
+  "violations": []
+ },
+ "P23": {
+  "hint": "The idea is fork combined with quietMove: a single attacker hits two enemy units at once, and only one of them can be saved. The enemy king on e3 has only one flight square, e2. In the end the enemy queen cannot be saved. Stage 1: a check. The enemy king has to go to d2. Stage 2: a check. The enemy king has to go to c3. Stage 3: a quiet preparing idea. Stage 4: a capture that wins the enemy queen.",
+  "violations": []
+ },
+ "P24": {
+  "hint": "The idea is advancedPawn: a far-advanced pawn is the key: promotion decides. In the end the enemy rook cannot be saved. Stage 1: a check. The enemy king has to go to e6. Stage 2: a quiet preparing idea. Stage 3: a quiet preparing idea. Stage 4: a capture that wins the enemy rook.",
+  "violations": []
+ },
+ "P25": {
+  "hint": "The idea is defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. Stage 1: a quiet preparing idea. Stage 2: a check. The enemy king has to go to f6. Stage 3: a check.",
+  "violations": []
+ },
+ "P26": {
+  "hint": "The idea is intermezzo combined with sacrifice: before the expected recapture, an in-between threat changes everything. The enemy king on g8 has only one flight square, h8. In the end the enemy queen cannot be saved. Stage 1: a check that wins the enemy pawn. Stage 2: a check that wins the enemy knight. The enemy king has to go to h6. Stage 3: a capture that wins the enemy queen.",
+  "violations": []
+ },
+ "P27": {
+  "hint": "The idea is defensiveMove: first neutralise the opponent's threat; the gain comes from defending accurately. Stage 1: a quiet preparing idea. The enemy king has to go to e1. Stage 2: a quiet preparing idea. Stage 3: a quiet preparing idea.",
+  "violations": []
+ },
+ "P28": {
+  "hint": "The idea is advancedPawn combined with quietMove: a far-advanced pawn is the key: promotion decides. In the end the enemy queen cannot be saved. Stage 1: a quiet preparing idea. Stage 2: a quiet preparing idea. Stage 3: a capture that wins the enemy queen. Stage 4: a quiet preparing idea.",
+  "violations": []
+ },
+ "P29": {
+  "hint": "The idea is defensiveMove combined with quietMove: first neutralise the opponent's threat; the gain comes from defending accurately. The enemy king on h1 has no flight square at all. Its back rank is its weakness: the king is shut in by its own units. Stage 1: a quiet preparing idea. Stage 2: a quiet preparing idea. Stage 3: a quiet preparing idea. Stage 4: a quiet preparing idea.",
+  "violations": []
+ },
+ "P30": {
+  "hint": "The idea is quietMove: the key is not a check or capture but a calm idea that creates an unstoppable threat. The enemy king on g8 has only one flight square, h8. In the end the enemy rook cannot be saved. Stage 1: a quiet preparing idea. Stage 2: a quiet preparing idea. Stage 3: a capture that wins the enemy bishop. Stage 4: a capture that wins the enemy rook.",
+  "violations": []
+ }
+}

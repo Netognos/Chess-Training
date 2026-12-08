@@ -1,0 +1,212 @@
+[
+ {
+  "q": "P01",
+  "fen": "6k1/5ppp/4pn2/8/3K3P/8/r4nP1/1Rr5 w - - 0 29",
+  "to_move": "White",
+  "last_move": "Rxc1",
+  "solver_moves": 3
+ },
+ {
+  "q": "P02",
+  "fen": "5rk1/pp5p/2p1R1p1/3p4/3q1r2/1P1P2QP/P1P3P1/4R2K b - - 0 29",
+  "to_move": "Black",
+  "last_move": "h3",
+  "solver_moves": 3
+ },
+ {
+  "q": "P03",
+  "fen": "3k4/8/2KP2p1/4Np2/8/7p/8/8 b - - 3 48",
+  "to_move": "Black",
+  "last_move": "Kc6",
+  "solver_moves": 4
+ },
+ {
+  "q": "P04",
+  "fen": "2r3k1/pp3ppp/3b4/5B2/2nP4/2P2P2/P2B3P/4R1K1 b - - 2 23",
+  "to_move": "Black",
+  "last_move": "Bf5",
+  "solver_moves": 3
+ },
+ {
+  "q": "P05",
+  "fen": "2b4r/1pN1bkpp/p1qp4/3n4/4nP2/4B3/PPP1Q1PP/R4RK1 w - - 0 18",
+  "to_move": "White",
+  "last_move": "Nxd5",
+  "solver_moves": 3
+ },
+ {
+  "q": "P06",
+  "fen": "r4rk1/2pq1pp1/p1pp1n1p/8/3NP3/P1NP3P/1PP2P2/R2Q1R1K b - - 0 15",
+  "to_move": "Black",
+  "last_move": "gxh3",
+  "solver_moves": 3
+ },
+ {
+  "q": "P07",
+  "fen": "r5k1/pbp3p1/1p1pp2p/6qQ/2PP4/2PB4/P5PP/5RK1 w - - 2 18",
+  "to_move": "White",
+  "last_move": "Qg5",
+  "solver_moves": 3
+ },
+ {
+  "q": "P08",
+  "fen": "N6Q/p2pnkpp/1p3b2/5q2/2b5/8/P2B2PP/4RBKR b - - 3 27",
+  "to_move": "Black",
+  "last_move": "Kg1",
+  "solver_moves": 3
+ },
+ {
+  "q": "P09",
+  "fen": "1k3r2/pp3q2/3p4/1Q1p1rpp/P2P4/2P2p2/1P2R1PP/4R1K1 w - - 0 26",
+  "to_move": "White",
+  "last_move": "exf3",
+  "solver_moves": 3
+ },
+ {
+  "q": "P10",
+  "fen": "4qbk1/pp2nr2/2r1Qn1p/5Pp1/4N1P1/2Pp4/PP5P/R1B2RK1 w - - 3 20",
+  "to_move": "White",
+  "last_move": "Rc6",
+  "solver_moves": 4
+ },
+ {
+  "q": "P11",
+  "fen": "3r1rk1/p4p1p/1p4p1/2q5/3R4/3Q2P1/PP4PP/3R2K1 b - - 2 25",
+  "to_move": "Black",
+  "last_move": "Rd1",
+  "solver_moves": 4
+ },
+ {
+  "q": "P12",
+  "fen": "8/5kp1/2P1b2p/8/B4r2/8/5P1P/R5K1 b - - 0 33",
+  "to_move": "Black",
+  "last_move": "c6",
+  "solver_moves": 4
+ },
+ {
+  "q": "P13",
+  "fen": "8/p6p/2q1k1p1/P4pP1/4n3/1p3Q1P/1P6/3RB2K b - - 9 43",
+  "to_move": "Black",
+  "last_move": "Qf3",
+  "solver_moves": 3
+ },
+ {
+  "q": "P14",
+  "fen": "6k1/4ppbp/1q4p1/3p4/3Pn3/Q4P1P/P5P1/2B3K1 w - - 0 28",
+  "to_move": "White",
+  "last_move": "Qxb6",
+  "solver_moves": 3
+ },
+ {
+  "q": "P15",
+  "fen": "6k1/5pp1/p1Q1p2p/7n/4P3/2p1qPP1/1r2B2P/4RK1R b - - 4 25",
+  "to_move": "Black",
+  "last_move": "Re1",
+  "solver_moves": 3
+ },
+ {
+  "q": "P16",
+  "fen": "4r3/pp4pp/3k4/3pr3/8/6Q1/P5PP/qN1R2K1 w - - 0 25",
+  "to_move": "White",
+  "last_move": "cxd5",
+  "solver_moves": 4
+ },
+ {
+  "q": "P17",
+  "fen": "3r1r1k/p5pp/5b2/q7/4Q3/4BP1P/P5P1/1R3RK1 b - - 4 25",
+  "to_move": "Black",
+  "last_move": "Qe4",
+  "solver_moves": 5
+ },
+ {
+  "q": "P18",
+  "fen": "r1bq1k1r/pp1p1pp1/3P1n2/4Q1p1/2B5/2P3P1/PP1N3P/R4R1K b - - 1 22",
+  "to_move": "Black",
+  "last_move": "Nd2",
+  "solver_moves": 3
+ },
+ {
+  "q": "P19",
+  "fen": "2kr1b1r/ppp2ppp/8/6Bn/4P3/2NB1n1P/PPP5/R2K3R w - - 2 13",
+  "to_move": "White",
+  "last_move": "Nh5",
+  "solver_moves": 3
+ },
+ {
+  "q": "P20",
+  "fen": "8/1p6/p1kPK3/2P5/3r3p/4p3/PPR4P/8 b - - 1 43",
+  "to_move": "Black",
+  "last_move": "Ke6",
+  "solver_moves": 3
+ },
+ {
+  "q": "P21",
+  "fen": "5k2/3bq3/pp1p2Qp/2pPb3/2PnNr1P/2N4B/PP6/6RK b - - 8 30",
+  "to_move": "Black",
+  "last_move": "Qg6",
+  "solver_moves": 4
+ },
+ {
+  "q": "P22",
+  "fen": "r5k1/2R2p1p/pp3qp1/4r3/8/PQ2P2P/BP3P2/5RK1 b - - 0 20",
+  "to_move": "Black",
+  "last_move": "gxh3",
+  "solver_moves": 3
+ },
+ {
+  "q": "P23",
+  "fen": "k2r4/pb3p2/8/7p/5QpB/4K3/5Pq1/1RR5 b - - 1 38",
+  "to_move": "Black",
+  "last_move": "Qf4",
+  "solver_moves": 4
+ },
+ {
+  "q": "P24",
+  "fen": "8/8/1p4rP/p2k4/2p2RP1/P7/7K/8 w - - 1 52",
+  "to_move": "White",
+  "last_move": "Rg6",
+  "solver_moves": 4
+ },
+ {
+  "q": "P25",
+  "fen": "2R5/5pk1/6p1/3q3p/1Q5P/2p1P3/5bK1/8 w - - 2 46",
+  "to_move": "White",
+  "last_move": "Qd5+",
+  "solver_moves": 3
+ },
+ {
+  "q": "P26",
+  "fen": "r4rk1/pp2qppp/4b3/2pn4/1b1Q4/1PN2P2/PBP3PP/2KR1B1R w - - 0 13",
+  "to_move": "White",
+  "last_move": "Nxd5",
+  "solver_moves": 3
+ },
+ {
+  "q": "P27",
+  "fen": "8/b7/P7/8/1PB1pk2/2P2p2/8/3K4 b - - 0 51",
+  "to_move": "Black",
+  "last_move": "b4",
+  "solver_moves": 3
+ },
+ {
+  "q": "P28",
+  "fen": "6k1/1p3pp1/1pr4p/2p2PPQ/3pP3/3q4/rP5P/4RRK1 w - - 1 31",
+  "to_move": "White",
+  "last_move": "Rc6",
+  "solver_moves": 4
+ },
+ {
+  "q": "P29",
+  "fen": "8/1pk3rp/1Qp5/2Pp4/4pq1n/PP5P/2P1PP2/R4R1K b - - 4 33",
+  "to_move": "Black",
+  "last_move": "Qb6+",
+  "solver_moves": 4
+ },
+ {
+  "q": "P30",
+  "fen": "r1b1r1k1/pp2Bpbp/6p1/2R5/8/5B2/q4PPP/3QR1K1 w - - 0 21",
+  "to_move": "White",
+  "last_move": "Qxa2",
+  "solver_moves": 4
+ }
+]

@@ -143,3 +143,74 @@ Per puzzle, against no description:
   multi-move test needs an **interactive** version, in which the solver gets the opponent's actual reply after each
   move and the description has to carry the plan through the whole line.
 * 40 puzzles, one solver run per cell. The feedback rounds are small (9, 5 and 4 puzzles).
+
+---
+
+# Round 3: optimizing the bridge, and an interactive multi-move test
+
+## Bridge upgrades (`research/cu/bridge.py`, available to any LLM through `scripts/investigate.py`)
+
+* **`relations`**: relational facts about the opponent's position along the engine's best line. These are
+  under-defended units, overloaded defenders, flight squares, pins and blocked defences. On defensive positions (P1)
+  it finds nothing, because it is built for attacking ideas.
+* **`idea`**: the idea network's motif estimate for the engine's best line, labelled "likely" or "possible". It is a
+  learned estimate, not engine-verified. It uses `encode_from_start` because the opponent's last move is unknown in
+  the bridge.
+* **`why_not <move>`**: what the right idea needs that a tempting move lacks: tempo, a square out of reach of the
+  capturer, covering an escape square, hitting two targets, quiet against forcing, the opponent's own threat, or
+  another unit or square. Example on P1: "`why_not Bc7`: do not forget the opponent's own threat; the right unit,
+  but another square".
+
+## Informative structure feedback (same 9 single-move misses as before)
+
+The structure's rewrite now uses `why_not` conditions instead of the plain "the obvious try fails".
+
+* Result: **3 of 9 recovered**, against 4 of 9 with the plain sentence. That is no improvement; with 9 puzzles the two
+  are equal.
+* It helped on Q33 ("the right square is out of the pawn's reach").
+* It **misled** on Q20: "don't forget the opponent's threat on e2" made the solver cover e2 instead of capturing.
+* Rule-derived conditions are true but not always *relevant*. Choosing the condition that matters is what the LLM
+  does better.
+
+## Interactive multi-move test (`ml/chessml/referee.py`, `ml/chessml/plan_test.py`)
+
+* **Puzzles.** 30 from the held-out split with 3–5 solver moves, 6 per rating band.
+* **Descriptions.** One per puzzle, for the whole plan, under a stricter rule: no square of *any* solver move, plus
+  the strict level-2 rules.
+* **Referee.** A local server holds the solutions in memory only, with the key file locked away. Each solver plays
+  move by move and gets the opponent's real reply. A wrong move ends the puzzle, and on the last move any mate is
+  accepted.
+* **Solvers.** Separate agents with random condition tokens, no engine, and engines and keys out of reach.
+
+| Condition | Fully solved | First move right | Moves right | By band (solved, out of 6: ≤1200 / 1200–1600 / 1600–2000 / 2000–2400 / 2400+) |
+|---|---|---|---|---|
+| No description | 14/30 (47%) | 20 | 51/103 | 5 / 4 / 4 / 0 / 1 |
+| Structure plan | 19/30 (63%) | 24 | 70/103 | 6 / 5 / 3 / 3 / 2 |
+| LLM plan (bridge) | **28/30 (93%)** | 30 | **99/103** | 5 / 6 / 6 / 5 / 6 |
+
+## Reading
+
+1. **Over a whole line, the plan helps more than on one move.** Without a description the solver loses half of the
+   puzzles, often in the middle of the line (7 of its 16 failures came after correct moves). The structure's plan
+   adds 5 full solutions, and the LLM's plan adds 14.
+2. **The structure's plan is a skeleton.** "Stage 1: a check. Stage 2: a check that wins the rook. The king has to go
+   to h2." It is very effective on forcing lines, and weak on quiet stages ("a quiet preparing idea" does not say
+   what it prepares). Almost all of its 11 failures were on a quiet stage or an ambiguous capture (two pieces can
+   take).
+3. **The LLM's plans are partly a recipe.** They obey the word rules, but read like instructions: "first check the
+   king from the kingside", "check down the open g-file", "take back", "keep going toward the first rank". They do
+   not name squares, but they come close to dictating the moves. The 28/30 therefore measures "a coach talking you
+   through the line" more than "an idea that lets you find it".
+   A fairer comparison needs a **semantic judge** (a separate agent that rejects instruction-style sentences) on top
+   of the word filter. That is the next rule to add.
+4. **What both lack** is the same as in the single-move test: what a **quiet** move prepares or prevents. That is the
+   one stage the structure cannot yet describe, and where the solver without a description fails most.
+
+## Next steps
+
+* A semantic rule check by a separate agent, so the LLM and the structure are held to the same idea-only standard.
+* Quiet-move purpose for the structure: compute what the quiet move threatens (null-move test after it) or prevents
+  (the opponent's best reply before against after it), and say that in words.
+* Relations for defensive positions.
+
+Files: `benchmarks/ml/plan_test/` (puzzles, both plan sets, answer key, referee log, summary).

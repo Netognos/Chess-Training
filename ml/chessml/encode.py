@@ -61,3 +61,22 @@ def squares_mask(names: list[str], solver: chess.Color) -> np.ndarray:
         except ValueError:
             pass
     return m
+
+
+def encode_from_start(fen: str, sol: list[str]):
+    """Like encode(), when the opponent's last move is unknown: slot 0 = the start position, no last move."""
+    b = chess.Board(fen)
+    solver = b.turn
+    flip = solver == chess.BLACK
+    sol = sol[:MAXPLY]
+    boards = np.zeros((NB, 64), dtype=np.uint8)
+    mv = np.full((NM, 2), NONE, dtype=np.uint8)
+    boards[0] = boards[1] = board_codes(b, solver)
+    for k, u in enumerate(sol):
+        m = chess.Move.from_uci(u)
+        mv[k + 1] = (_sq(m.from_square, flip), _sq(m.to_square, flip))
+        b.push(m)
+        boards[k + 2] = board_codes(b, solver)
+    for k in range(len(sol) + 2, NB):
+        boards[k] = boards[len(sol) + 1]
+    return boards, mv, len(sol)
