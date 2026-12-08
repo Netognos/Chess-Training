@@ -117,7 +117,7 @@ class CNN(nn.Module):
 
 
 def build(cfg: dict, vocab: dict) -> nn.Module:
-    kw = dict(n_themes=len(vocab["themes"]), n_meta=len(vocab["meta"]), n_det=len(vocab["det"]))
+    kw = dict(n_themes=len(vocab["themes"]), n_meta=len(vocab["meta"]), n_det=len(vocab["det"]) + cfg.get("extra_det", 0))
     if cfg["arch"] == "tf":
         return TF(**kw, d=cfg["d"], layers=cfg["layers"], heads=cfg["heads"], ff=cfg.get("ff", 2),
                   dropout=cfg.get("dropout", 0.1), e=cfg.get("e", 16), slots=cfg.get("slots", NB))

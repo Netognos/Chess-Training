@@ -1,0 +1,3 @@
+[
+ {"tag": "final3", "base": "g8_final2", "cfg": {"oversample": 0.3}, "why": "Final v3: final v2 plus mild oversampling of rare themes (gen 9: +0.023 on the proxy, no top-1 cost). Same 1M budget, directly comparable with v2 (0.825)."}
+]

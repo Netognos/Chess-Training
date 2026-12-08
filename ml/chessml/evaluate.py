@@ -35,7 +35,10 @@ def main():
     a = ap.parse_args()
     voc = vocab()
     ck = torch.load(os.path.join(a.run, "ckpt_final.pt"), weights_only=False)
-    model = build(ck["cfg"], voc)
+    from .train import OPTS
+    OPTS.clear()
+    OPTS.update(newdet=ck["cfg"].get("newdet", False), position_only=ck["cfg"].get("position_only", False))
+    model = build({**ck["cfg"], "extra_det": 2 if ck["cfg"].get("newdet") else 0}, voc)
     model.load_state_dict(ck["state"], strict=False)
     torch.set_num_threads(2)
     va = load("val")

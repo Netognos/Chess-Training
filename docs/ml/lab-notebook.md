@@ -174,3 +174,34 @@ top-1 0.941.
 * **"Take the guard, then take what it guarded"**: v2 #24 (Nxd5 cxd5 Qxc7, Bxf3 Qxf3 Bxg5). This is what our
   *experimental* `det_remove_defender` tries to catch. Lichess tags these puzzles inconsistently.
 * **"Queen check that picks up a loose piece"**: v2 #13 (Qa5+ Bd2 Qxe5).
+
+## Generation 9 (400k puzzles, base = attn + mild re-weighting, 0.685)
+
+Two new rules were written first, from the network's recurring features (`ml/chessml/newdet.py`):
+
+* **second recapture**: three captures on one square, the last by a second solver unit. It fires on 6.8% of
+  puzzles, and **62% of those carry no Lichess motif tag at all**.
+* **guard then target**: take the guard, then take what it guarded. It fires on 2.6%; Lichess's
+  "capturingDefender" is 33× more likely on these puzzles, but tags only 26% of them.
+
+| Run | Hypothesis | Fitness | Top-1 | Top-1 non-mate |
+|---|---|---|---|---|
+| oversample (0.5, no re-weighting) | show rare themes more often instead of weighting the loss | 0.690 | 0.885 | 0.827 |
+| **oversample_mild (0.3 + re-weighting 0.25)** | do both rare-theme fixes combine? | **0.708** | 0.888 | 0.834 |
+| newdet | teach it its own discoveries as guidelines | 0.687 | 0.889 | 0.836 |
+| position_only | name the idea WITHOUT the solution | 0.305 | 0.614 | 0.468 |
+
+What the results show:
+
+* **Mild oversampling plus mild re-weighting stack (+0.023).** Strong oversampling alone moves gains between rare
+  themes (x-ray +0.10, clearance −0.10); these rare themes have few validation examples, so that part is noisy.
+* **Teaching it its own concepts adds nothing**, which is consistent: it had already found them. The two rules are
+  still useful to us, as evidence the explanation layer can show.
+* **Without the solution the idea is much harder to name.**
+  * On test2 its top guess is right in 59% of puzzles (non-mate 37%). By rating band: 86% → 51% → 41% → 36% → 32%.
+  * Easy puzzles show their idea on the board; hard ones hide it until the line is seen.
+  * This is the "finding" side, and the gap is where the engine stays necessary.
+
+## Generation 10: final v3
+
+Final v2 plus mild oversampling (0.3), 1M puzzles.

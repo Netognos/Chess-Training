@@ -1,0 +1,6 @@
+[
+ {"tag": "oversample", "base": "g7_attn_posw25", "cfg": {"oversample": 0.5, "pos_power": 0.0}, "why": "Weak themes (interference, capturing defender, clearance, trapped piece, defensive/quiet move) are rare. Show them more often (sampling by sqrt inverse frequency) instead of re-weighting the loss."},
+ {"tag": "oversample_mild", "base": "g7_attn_posw25", "cfg": {"oversample": 0.3}, "why": "Milder oversampling on top of the mild re-weighting: do the two rare-theme fixes combine?"},
+ {"tag": "newdet", "base": "g7_attn_posw25", "cfg": {"newdet": true}, "why": "Feed back the network's own discoveries: two new rules (second recapture, take the guard then the target) as extra guidelines. Does teaching it its own concepts explicitly help?"},
+ {"tag": "position_only", "base": "g7_attn_posw25", "cfg": {"position_only": true}, "why": "A different task: name the idea from the position and the opponent's last move only, WITHOUT the solution. How much of the understanding survives when it has to find the idea itself?"}
+]

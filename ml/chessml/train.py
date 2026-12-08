@@ -26,7 +26,8 @@ MOTIFS = ["fork", "pin", "skewer", "discoveredAttack", "deflection", "attraction
           "capturingDefender", "doubleCheck", "xRayAttack", "clearance", "interference"]
 DEFAULT = dict(arch="tf", d=128, layers=4, heads=4, ff=2, dropout=0.1, e=16, lr=1e-3, wd=0.01, batch=256,
                w_det=0.5, w_sq=0.5, w_meta=0.2, mirror=True, slots=10, label_smooth=0.0, warmup=300, seed=0,
-               loss="bce", gamma=2.0, pos_power=0.0, w_mat=0.0, pool="meanmax", init_from=None)
+               loss="bce", gamma=2.0, pos_power=0.0, w_mat=0.0, pool="meanmax", init_from=None,
+               newdet=False, oversample=0.0, position_only=False)
 VAL = np.array([0, 1, 3, 3, 5, 9, 0, 1, 3, 3, 5, 9, 0], dtype=np.float32)   # code -> value (own 1..6, opp 7..12)
 SIGN = np.array([0, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1], dtype=np.float32)
 
@@ -37,6 +38,10 @@ def load(split: str) -> dict:
     if split not in _cache:
         z = np.load(os.path.join(DATA, f"{split}.npz"))
         _cache[split] = {k: z[k] for k in z.files}
+        nd = os.path.join(DATA, f"newdet_{split}.npz")
+        if os.path.exists(nd):
+            y = np.load(nd)
+            _cache[split]["det_new"], _cache[split]["detsq_new"] = y["det"], y["detsq"]
     return _cache[split]
 
 
@@ -47,10 +52,20 @@ def vocab() -> dict:
 FLIP = np.array([(s ^ 7) for s in range(64)] + [64])
 
 
+OPTS: dict = {}     # experiment switches set by train(): newdet, position_only
+
+
 def batch_tensors(d: dict, idx: np.ndarray, mirror: bool = False, rng=None):
     boards = d["boards"][idx].astype(np.int64)
     moves = d["moves"][idx].astype(np.int64)
     detsq = d["detsq"][idx].astype(np.float32)
+    det = d["det"][idx].astype(np.float32)
+    if OPTS.get("newdet") and "det_new" in d:
+        det = np.concatenate([det, d["det_new"][idx].astype(np.float32)], 1)
+        detsq = np.maximum(detsq, d["detsq_new"][idx].astype(np.float32))
+    if OPTS.get("position_only"):            # only the position and the opponent's last move: no solution
+        moves[:, 1:] = 64
+        boards[:, 2:] = boards[:, 1:2]
     if mirror:
         m = rng.rand(len(idx)) < 0.5
         if m.any():
@@ -62,7 +77,7 @@ def batch_tensors(d: dict, idx: np.ndarray, mirror: bool = False, rng=None):
     last = bal[np.arange(len(idx)), d["nply"][idx].astype(np.int64) + 1]
     mat = ((last - bal[:, 1]) / 10.0).astype(np.float32)                         # material won along the line
     return (t(boards), t(moves), t(d["nply"][idx].astype(np.int64)), t(d["themes"][idx].astype(np.float32)),
-            t(d["meta"][idx].astype(np.float32)), t(d["det"][idx].astype(np.float32)), t(detsq), t(mat))
+            t(d["meta"][idx].astype(np.float32)), t(det), t(detsq), t(mat))
 
 
 @torch.no_grad()
@@ -119,7 +134,9 @@ def train(cfg: dict, minutes: float, eval_n: int = 20000, max_samples: int | Non
     torch.set_num_threads(int(os.environ.get("THREADS", "2")))
     voc = vocab()
     tr, va = load("train"), load("val")
-    model = build(c, voc)
+    OPTS.clear()
+    OPTS.update(newdet=c["newdet"], position_only=c["position_only"])
+    model = build({**c, "extra_det": 2 if c["newdet"] else 0}, voc)
     if c.get("init_from"):
         ck = torch.load(os.path.join(RUNS, c["init_from"], "ckpt_final.pt"), weights_only=False)
         missing = model.load_state_dict(ck["state"], strict=False)
@@ -139,11 +156,20 @@ def train(cfg: dict, minutes: float, eval_n: int = 20000, max_samples: int | Non
     model.train()
     if max_samples:
         est_steps = max_samples // c["batch"]
+    if c["oversample"]:
+        fr = tr["themes"].mean(0) + 1e-4
+        wt = np.ones(N)
+        for j in range(tr["themes"].shape[1]):
+            wt = np.maximum(wt, tr["themes"][:, j] * (fr.max() / fr[j]) ** c["oversample"])
+        prob = wt / wt.sum()
     while time.time() - t0 < budget and (not max_samples or seen < max_samples):
-        if pos + c["batch"] > N:
-            perm, pos = rng.permutation(N), 0
-        idx = np.sort(perm[pos:pos + c["batch"]])
-        pos += c["batch"]
+        if c["oversample"]:
+            idx = np.sort(rng.choice(N, c["batch"], p=prob))
+        else:
+            if pos + c["batch"] > N:
+                perm, pos = rng.permutation(N), 0
+            idx = np.sort(perm[pos:pos + c["batch"]])
+            pos += c["batch"]
         b, m, n, yt, ym, yd, ys, ymat = batch_tensors(tr, idx, c["mirror"], rng)
         if c["label_smooth"]:
             yt = yt * (1 - c["label_smooth"]) + 0.5 * c["label_smooth"]
@@ -181,8 +207,9 @@ def train(cfg: dict, minutes: float, eval_n: int = 20000, max_samples: int | Non
     P = predict(model, va, eval_n)
     Y = va["themes"][:len(P["themes"])]
     s = score(P["themes"], Y, voc)
-    det_ap = float(np.mean([average_precision_score(va["det"][:len(Y), j], P["det"][:, j])
-                            for j in range(va["det"].shape[1]) if va["det"][:len(Y), j].sum() >= 5]))
+    Dv = np.concatenate([va["det"], va["det_new"]], 1) if c["newdet"] else va["det"]
+    det_ap = float(np.mean([average_precision_score(Dv[:len(Y), j], P["det"][:, j])
+                            for j in range(Dv.shape[1]) if Dv[:len(Y), j].sum() >= 5]))
     res = dict(name=c.get("name", "run"), cfg=c, params=nparam, steps=step, samples=seen, epochs=seen / N,
                train_s=round(train_s), samples_per_s=round(seen / train_s), final_loss=float(np.mean(losses[-200:])),
                fitness=s["macro_ap_motif"], val=s, det_ap=det_ap)
