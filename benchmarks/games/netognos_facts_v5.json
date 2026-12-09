@@ -1,0 +1,4357 @@
+[
+ {
+  "ply": 0,
+  "move_no": 1,
+  "mover": "White",
+  "san": "d4",
+  "wp_before": 53.8,
+  "wp_after": 53.2,
+  "loss": 0.5,
+  "best": [
+   {
+    "move": "e4",
+    "wp": 53.8,
+    "cp": 41,
+    "mate": null,
+    "line": "1. e4 e6 2. d4 d5 3. e5 c5 4. c3 Nc6"
+   },
+   {
+    "move": "Nf3",
+    "wp": 52.4,
+    "cp": 26,
+    "mate": null,
+    "line": "1. Nf3 Nf6"
+   },
+   {
+    "move": "d4",
+    "wp": 52.2,
+    "cp": 24,
+    "mate": null,
+    "line": "1. d4 Nf6 2. c4 e6 3. Nf3 d5 4. Nc3 Bb4"
+   }
+  ],
+  "line_after_played": "1... Nf6 2. c4",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on e7"
+  },
+  "defensive": [],
+  "attacking": [
+   "The enemy king on e8 has no flight square at all.",
+   "Its back rank is its weakness: the king is shut in by its own units."
+  ]
+ },
+ {
+  "ply": 1,
+  "move_no": 1,
+  "mover": "Black",
+  "san": "d5",
+  "wp_before": 47.7,
+  "wp_after": 47.8,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Nf6",
+    "wp": 47.7,
+    "cp": -25,
+    "mate": null,
+    "line": "1... Nf6 2. c4 e6 3. Nc3 Bb4 4. Nf3 b6 5. Qb3"
+   },
+   {
+    "move": "d5",
+    "wp": 47.6,
+    "cp": -26,
+    "mate": null,
+    "line": "1... d5 2. c4 e6 3. Nc3 Bb4 4. e3 Nf6 5. Bd2"
+   },
+   {
+    "move": "e6",
+    "wp": 47.1,
+    "cp": -32,
+    "mate": null,
+    "line": "1... e6 2. e4 d5 3. Nc3 Nf6 4. Bg5 h6 5. Bxf6"
+   }
+  ],
+  "line_after_played": "2. c4 e6",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on e2"
+  },
+  "defensive": [],
+  "attacking": [
+   "The enemy king on e1 has only one flight square, d2."
+  ]
+ },
+ {
+  "ply": 2,
+  "move_no": 2,
+  "mover": "White",
+  "san": "Bf4",
+  "wp_before": 52.5,
+  "wp_after": 51.8,
+  "loss": 0.6,
+  "best": [
+   {
+    "move": "c4",
+    "wp": 52.5,
+    "cp": 27,
+    "mate": null,
+    "line": "2. c4 e6 3. Nc3 Nf6 4. Bg5 c5 5. cxd5 cxd4"
+   },
+   {
+    "move": "Nf3",
+    "wp": 52.2,
+    "cp": 24,
+    "mate": null,
+    "line": "2. Nf3 Nf6 3. c4 e6 4. cxd5 exd5 5. Nc3 Bb4"
+   },
+   {
+    "move": "Bf4",
+    "wp": 50.9,
+    "cp": 10,
+    "mate": null,
+    "line": "2. Bf4 Nf6"
+   }
+  ],
+  "line_after_played": "2... e6 3. e3 Nf6 4. Nf3 Bd6 5. Bg3",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on c7"
+  },
+  "defensive": [],
+  "attacking": [
+   "The pawn on d5 is defended only by the queen on d8.",
+   "The enemy king on e8 has only one flight square, d7."
+  ]
+ },
+ {
+  "ply": 3,
+  "move_no": 2,
+  "mover": "Black",
+  "san": "Nf6",
+  "wp_before": 48.6,
+  "wp_after": 48.5,
+  "loss": 0.1,
+  "best": [
+   {
+    "move": "c5",
+    "wp": 48.6,
+    "cp": -15,
+    "mate": null,
+    "line": "2... c5"
+   },
+   {
+    "move": "Nf6",
+    "wp": 48.5,
+    "cp": -16,
+    "mate": null,
+    "line": "2... Nf6 3. e3 e6 4. Nf3 c5 5. Be2 Qb6 6. O-O"
+   },
+   {
+    "move": "e6",
+    "wp": 48.3,
+    "cp": -18,
+    "mate": null,
+    "line": "2... e6 3. Nf3 Nf6 4. e3 c5 5. Nbd2 Qb6 6. Rb1"
+   }
+  ],
+  "line_after_played": "3. e3",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on c2"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 4,
+  "move_no": 3,
+  "mover": "White",
+  "san": "Nf3",
+  "wp_before": 51.6,
+  "wp_after": 51.1,
+  "loss": 0.5,
+  "best": [
+   {
+    "move": "Nd2",
+    "wp": 51.6,
+    "cp": 17,
+    "mate": null,
+    "line": "3. Nd2"
+   },
+   {
+    "move": "e3",
+    "wp": 51.4,
+    "cp": 15,
+    "mate": null,
+    "line": "3. e3 c5 4. Nf3 Nc6 5. Bb5 Bd7 6. O-O e6"
+   },
+   {
+    "move": "Nf3",
+    "wp": 51.2,
+    "cp": 13,
+    "mate": null,
+    "line": "3. Nf3 c5 4. e3 Nc6 5. Bb5 Bd7 6. O-O e6"
+   }
+  ],
+  "line_after_played": "3... c5",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 5,
+  "move_no": 3,
+  "mover": "Black",
+  "san": "Bg4",
+  "wp_before": 48.2,
+  "wp_after": 45.0,
+  "loss": 3.1,
+  "best": [
+   {
+    "move": "c5",
+    "wp": 48.2,
+    "cp": -20,
+    "mate": null,
+    "line": "3... c5 4. e3"
+   },
+   {
+    "move": "e6",
+    "wp": 48.1,
+    "cp": -21,
+    "mate": null,
+    "line": "3... e6 4. e3 Bd6 5. Bg3 c5 6. dxc5 Bxc5 7. c4"
+   },
+   {
+    "move": "Bf5",
+    "wp": 47.4,
+    "cp": -28,
+    "mate": null,
+    "line": "3... Bf5 4. c4 e6 5. Qb3 Nbd7 6. e3 Bd6 7. Bxd6"
+   }
+  ],
+  "line_after_played": "4. Ne5 Bd7",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on c2"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 6,
+  "move_no": 4,
+  "mover": "White",
+  "san": "Nbd2",
+  "wp_before": 54.5,
+  "wp_after": 51.7,
+  "loss": 2.8,
+  "best": [
+   {
+    "move": "Ne5",
+    "wp": 54.5,
+    "cp": 49,
+    "mate": null,
+    "line": "4. Ne5"
+   },
+   {
+    "move": "Nc3",
+    "wp": 52.5,
+    "cp": 27,
+    "mate": null,
+    "line": "4. Nc3 e6 5. Ne5 Bf5 6. e3 h5 7. h3 c6"
+   },
+   {
+    "move": "Nbd2",
+    "wp": 51.9,
+    "cp": 21,
+    "mate": null,
+    "line": "4. Nbd2 e6 5. Ne5 Bh5 6. h4 c5 7. c3 cxd4"
+   }
+  ],
+  "line_after_played": "4... Bxf3 5. Nxf3",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on e7"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 7,
+  "move_no": 4,
+  "mover": "Black",
+  "san": "e6",
+  "wp_before": 48.1,
+  "wp_after": 48.4,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "e6",
+    "wp": 48.1,
+    "cp": -21,
+    "mate": null,
+    "line": "4... e6 5. e3 Bd6 6. h3 Bh5 7. Bxd6 Qxd6 8. c4"
+   },
+   {
+    "move": "Bxf3",
+    "wp": 47.7,
+    "cp": -25,
+    "mate": null,
+    "line": "4... Bxf3 5. Nxf3 e6 6. e3 Bd6 7. c3 O-O 8. Bd3"
+   },
+   {
+    "move": "Nbd7",
+    "wp": 48.0,
+    "cp": -22,
+    "mate": null,
+    "line": "4... Nbd7 5. e3 e6 6. h3 Bh5 7. c3 Bd6 8. Bxd6"
+   }
+  ],
+  "line_after_played": "5. e3 Bd6",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the knight on f3"
+  },
+  "defensive": [],
+  "attacking": [
+   "The enemy king on e1 has no flight square at all.",
+   "Its back rank is its weakness: the king is shut in by its own units.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 8,
+  "move_no": 5,
+  "mover": "White",
+  "san": "e3",
+  "wp_before": 52.8,
+  "wp_after": 51.8,
+  "loss": 0.9,
+  "best": [
+   {
+    "move": "Ne5",
+    "wp": 52.8,
+    "cp": 30,
+    "mate": null,
+    "line": "5. Ne5"
+   },
+   {
+    "move": "c3",
+    "wp": 52.1,
+    "cp": 23,
+    "mate": null,
+    "line": "5. c3 Bxf3 6. Nxf3 Bd6 7. e3 O-O 8. Bd3 c5"
+   },
+   {
+    "move": "e3",
+    "wp": 51.4,
+    "cp": 15,
+    "mate": null,
+    "line": "5. e3 Bd6 6. Bxd6 Qxd6 7. c4 Bxf3 8. Nxf3 dxc4"
+   }
+  ],
+  "line_after_played": "5... Bd6 6. h3 Bh5 7. Bxd6 Qxd6 8. c4",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 9,
+  "move_no": 5,
+  "mover": "Black",
+  "san": "Bd6",
+  "wp_before": 48.7,
+  "wp_after": 47.8,
+  "loss": 0.9,
+  "best": [
+   {
+    "move": "Bd6",
+    "wp": 48.7,
+    "cp": -14,
+    "mate": null,
+    "line": "5... Bd6 6. Bxd6 Qxd6 7. c4 Bxf3 8. Nxf3 Qb4+ 9. Qd2"
+   },
+   {
+    "move": "Nbd7",
+    "wp": 48.2,
+    "cp": -20,
+    "mate": null,
+    "line": "5... Nbd7 6. h3 Bh5 7. c4 dxc4 8. g4 Bg6 9. Bxc4"
+   },
+   {
+    "move": "c5",
+    "wp": 47.4,
+    "cp": -28,
+    "mate": null,
+    "line": "5... c5 6. c3"
+   }
+  ],
+  "line_after_played": "6. Bxd6",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on c2"
+  },
+  "defensive": [],
+  "attacking": [
+   "The enemy king on e1 has only one flight square, e2.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 10,
+  "move_no": 6,
+  "mover": "White",
+  "san": "Bg3",
+  "wp_before": 51.8,
+  "wp_after": 48.9,
+  "loss": 2.9,
+  "best": [
+   {
+    "move": "Bxd6",
+    "wp": 51.8,
+    "cp": 20,
+    "mate": null,
+    "line": "6. Bxd6 Qxd6 7. c4 O-O 8. Qb3 c5 9. Qa3 Nbd7"
+   },
+   {
+    "move": "h3",
+    "wp": 51.7,
+    "cp": 19,
+    "mate": null,
+    "line": "6. h3 Bxf3 7. Qxf3 O-O"
+   },
+   {
+    "move": "Bg3",
+    "wp": 50.7,
+    "cp": 8,
+    "mate": null,
+    "line": "6. Bg3 O-O 7. Be2 Nbd7 8. c4 Bxg3 9. hxg3 a5"
+   }
+  ],
+  "line_after_played": "6... Bxg3 7. hxg3",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the bishop on f4"
+  },
+  "defensive": [],
+  "attacking": [
+   "The bishop on d6 has to guard both c5 and a3: it cannot do both jobs.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 11,
+  "move_no": 6,
+  "mover": "Black",
+  "san": "O-O",
+  "wp_before": 50.7,
+  "wp_after": 50.3,
+  "loss": 0.5,
+  "best": [
+   {
+    "move": "Bxg3",
+    "wp": 50.7,
+    "cp": 8,
+    "mate": null,
+    "line": "6... Bxg3 7. hxg3 Nbd7 8. c4 O-O 9. Be2 c5 10. cxd5"
+   },
+   {
+    "move": "O-O",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "6... O-O 7. Be2 Bxf3 8. gxf3 c5 9. dxc5 Bxc5 10. c3"
+   },
+   {
+    "move": "Nbd7",
+    "wp": 49.6,
+    "cp": -4,
+    "mate": null,
+    "line": "6... Nbd7 7. Bxd6 cxd6 8. h3"
+   }
+  ],
+  "line_after_played": "7. Be2",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on c2"
+  },
+  "defensive": [],
+  "attacking": [
+   "The enemy king on e1 has only one flight square, e2.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 12,
+  "move_no": 7,
+  "mover": "White",
+  "san": "Bd3",
+  "wp_before": 50.6,
+  "wp_after": 47.5,
+  "loss": 3.0,
+  "best": [
+   {
+    "move": "Be2",
+    "wp": 50.6,
+    "cp": 6,
+    "mate": null,
+    "line": "7. Be2 Nbd7 8. c3 Rc8 9. Ne5 Bxe2 10. Qxe2 c5"
+   },
+   {
+    "move": "c4",
+    "wp": 49.7,
+    "cp": -3,
+    "mate": null,
+    "line": "7. c4 Bxf3 8. gxf3 c5 9. dxc5 Bxc5 10. a3"
+   },
+   {
+    "move": "c3",
+    "wp": 49.0,
+    "cp": -11,
+    "mate": null,
+    "line": "7. c3 c5 8. dxc5 Bxc5 9. Be2 Nc6 10. O-O Rc8"
+   }
+  ],
+  "line_after_played": "7... Bxg3 8. hxg3 Nbd7 9. c4 dxc4 10. Nxc4",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": [
+   "The enemy king on g8 has only one flight square, h8.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 13,
+  "move_no": 7,
+  "mover": "Black",
+  "san": "c5",
+  "wp_before": 51.1,
+  "wp_after": 50.3,
+  "loss": 0.8,
+  "best": [
+   {
+    "move": "h6",
+    "wp": 51.1,
+    "cp": 12,
+    "mate": null,
+    "line": "7... h6 8. h3 Bxf3 9. Qxf3 Bxg3 10. Qxg3 c5 11. c3"
+   },
+   {
+    "move": "Bxg3",
+    "wp": 50.8,
+    "cp": 9,
+    "mate": null,
+    "line": "7... Bxg3 8. hxg3 Nbd7"
+   },
+   {
+    "move": "c5",
+    "wp": 50.6,
+    "cp": 6,
+    "mate": null,
+    "line": "7... c5 8. dxc5 Bxc5 9. O-O Be7 10. h3 Bh5 11. Rc1"
+   }
+  ],
+  "line_after_played": "8. dxc5 Bxc5 9. O-O Nc6 10. c4 Rc8",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on c2"
+  },
+  "defensive": [],
+  "attacking": [
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 14,
+  "move_no": 8,
+  "mover": "White",
+  "san": "c4",
+  "wp_before": 48.7,
+  "wp_after": 37.1,
+  "loss": 11.6,
+  "best": [
+   {
+    "move": "dxc5",
+    "wp": 48.7,
+    "cp": -14,
+    "mate": null,
+    "line": "8. dxc5 Bxc5 9. O-O Bd6 10. Bxd6 Qxd6 11. c4 Nc6"
+   },
+   {
+    "move": "Bxd6",
+    "wp": 47.8,
+    "cp": -24,
+    "mate": null,
+    "line": "8. Bxd6 Qxd6 9. c3 c4 10. Bc2 Nbd7 11. O-O Bh5"
+   },
+   {
+    "move": "c3",
+    "wp": 47.5,
+    "cp": -27,
+    "mate": null,
+    "line": "8. c3 Bxg3 9. hxg3 Nbd7"
+   }
+  ],
+  "line_after_played": "8... cxd4 9. exd4 Nc6 10. Bxd6 Qxd6 11. c5",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on c5"
+  },
+  "why_not_played": [
+   "Slow play gives the opponent time to regroup; the solution is forcing.",
+   "The right unit was chosen, but it belongs on another square."
+  ],
+  "defensive": [],
+  "attacking": [
+   "The pawn on c5 is defended only by the bishop on d6.",
+   "The bishop on d6 is defended only by the queen on d8.",
+   "The enemy king on g8 has only one flight square, h8.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 15,
+  "move_no": 8,
+  "mover": "Black",
+  "san": "Nc6",
+  "wp_before": 61.2,
+  "wp_after": 50.5,
+  "loss": 10.8,
+  "best": [
+   {
+    "move": "cxd4",
+    "wp": 61.2,
+    "cp": 124,
+    "mate": null,
+    "line": "8... cxd4 9. exd4 dxc4 10. Nxc4 Bb4+ 11. Kf1"
+   },
+   {
+    "move": "Bxg3",
+    "wp": 59.8,
+    "cp": 108,
+    "mate": null,
+    "line": "8... Bxg3 9. hxg3 cxd4 10. Qc2 g6 11. exd4 Bxf3 12. Nxf3"
+   },
+   {
+    "move": "Bxf3",
+    "wp": 57.1,
+    "cp": 78,
+    "mate": null,
+    "line": "8... Bxf3 9. Nxf3 cxd4 10. cxd5 Bxg3 11. hxg3 Qxd5 12. Nxd4"
+   }
+  ],
+  "line_after_played": "9. dxc5",
+  "material": 0,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "9. dxc5 Bxc5"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "why_not_played": [
+   "Slow play gives the opponent time to regroup; the solution is forcing.",
+   "A different unit has to do the job than the one in the try."
+  ],
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 16,
+  "move_no": 9,
+  "mover": "White",
+  "san": "O-O",
+  "wp_before": 48.8,
+  "wp_after": 33.8,
+  "loss": 15.0,
+  "best": [
+   {
+    "move": "dxc5",
+    "wp": 48.8,
+    "cp": -13,
+    "mate": null,
+    "line": "9. dxc5 Bxf3 10. gxf3 Bxc5 11. Qe2 Be7 12. Rd1 Qb6"
+   },
+   {
+    "move": "Bxd6",
+    "wp": 47.1,
+    "cp": -32,
+    "mate": null,
+    "line": "9. Bxd6 Qxd6 10. dxc5 Qxc5 11. cxd5 Qxd5 12. Be2 Rad8"
+   },
+   {
+    "move": "cxd5",
+    "wp": 46.4,
+    "cp": -39,
+    "mate": null,
+    "line": "9. cxd5 Nb4"
+   }
+  ],
+  "line_after_played": "9... cxd4 10. exd4 Nxd4 11. Qa4 dxc4 12. Qxc4",
+  "material": 0,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "9... cxd4 10. exd4 Nxd4 11. O-O Rc8"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "why_not_played": [
+   "Slow play gives the opponent time to regroup; the solution is forcing.",
+   "A different unit has to do the job than the one in the try."
+  ],
+  "defensive": [],
+  "attacking": [
+   "The pawn on c5 is defended only by the bishop on d6.",
+   "The enemy king on g8 has only one flight square, h8.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 17,
+  "move_no": 9,
+  "mover": "Black",
+  "san": "Bxg3",
+  "wp_before": 66.2,
+  "wp_after": 66.3,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "cxd4",
+    "wp": 66.2,
+    "cp": 182,
+    "mate": null,
+    "line": "9... cxd4 10. exd4 Nxd4 11. Bxd6 Qxd6 12. h3 Bxf3 13. Nxf3"
+   },
+   {
+    "move": "Bxg3",
+    "wp": 65.2,
+    "cp": 170,
+    "mate": null,
+    "line": "9... Bxg3 10. hxg3 cxd4 11. exd4 Nxd4 12. Qa4 dxc4 13. Qxc4"
+   },
+   {
+    "move": "dxc4",
+    "wp": 60.3,
+    "cp": 113,
+    "mate": null,
+    "line": "9... dxc4 10. Bxd6 Qxd6 11. Nxc4 Qd5 12. Nce5 Nxe5 13. dxe5"
+   }
+  ],
+  "line_after_played": "10. hxg3 cxd4 11. exd4 Nxd4 12. Qa4 dxc4",
+  "material": 0,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "10. cxd5"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the pawn on d5"
+  },
+  "defensive": [],
+  "attacking": [
+   "The knight on d2 has to guard both f3 and c4: it cannot do both jobs.",
+   "The enemy king on g1 has only one flight square, h1.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 18,
+  "move_no": 10,
+  "mover": "White",
+  "san": "hxg3",
+  "wp_before": 34.8,
+  "wp_after": 34.5,
+  "loss": 0.3,
+  "best": [
+   {
+    "move": "hxg3",
+    "wp": 34.8,
+    "cp": -171,
+    "mate": null,
+    "line": "10. hxg3 cxd4 11. exd4 Nxd4 12. Qa4 dxc4 13. Qxc4 Bxf3"
+   },
+   {
+    "move": "fxg3",
+    "wp": 30.7,
+    "cp": -221,
+    "mate": null,
+    "line": "10. fxg3 cxd4 11. e4"
+   },
+   {
+    "move": "cxd5",
+    "wp": 22.9,
+    "cp": -330,
+    "mate": null,
+    "line": "10. cxd5 Nb4 11. hxg3 Nxd3 12. dxe6 Bxe6 13. Qc2 c4"
+   }
+  ],
+  "line_after_played": "10... cxd4 11. exd4 Nxd4 12. Qa4 dxc4 13. Qxc4",
+  "material": -3,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "10... Bd6 11. Rc1 cxd4 12. h3 Bxf3"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the bishop on g3"
+  },
+  "defensive": [],
+  "attacking": [
+   "The bishop on g3 has no defender at all.",
+   "The enemy king on g8 has only one flight square, h8.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 19,
+  "move_no": 10,
+  "mover": "Black",
+  "san": "cxd4",
+  "wp_before": 66.4,
+  "wp_after": 65.8,
+  "loss": 0.6,
+  "best": [
+   {
+    "move": "cxd4",
+    "wp": 66.4,
+    "cp": 185,
+    "mate": null,
+    "line": "10... cxd4 11. exd4 Nxd4 12. Qa4 dxc4 13. Qxc4 Bxf3 14. Nxf3"
+   },
+   {
+    "move": "dxc4",
+    "wp": 62.5,
+    "cp": 139,
+    "mate": null,
+    "line": "10... dxc4 11. Nxc4 cxd4 12. exd4 Bxf3 13. gxf3 Qxd4 14. Qe2"
+   },
+   {
+    "move": "Bxf3",
+    "wp": 56.0,
+    "cp": 66,
+    "mate": null,
+    "line": "10... Bxf3 11. Nxf3 cxd4 12. exd4 dxc4 13. Bxc4 Qb6 14. Qb3"
+   }
+  ],
+  "line_after_played": "11. exd4 Nxd4 12. Qa4 dxc4 13. Qxc4 Bxf3",
+  "material": 0,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "11. dxc5 d4"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the pawn on c5"
+  },
+  "defensive": [
+   "The pawn on c5 is attacked and not defended."
+  ],
+  "attacking": [
+   "The knight on d2 has to guard both f3 and c4: it cannot do both jobs.",
+   "In the end the enemy knight cannot be saved."
+  ]
+ },
+ {
+  "ply": 20,
+  "move_no": 11,
+  "mover": "White",
+  "san": "exd4",
+  "wp_before": 34.4,
+  "wp_after": 33.9,
+  "loss": 0.5,
+  "best": [
+   {
+    "move": "exd4",
+    "wp": 34.4,
+    "cp": -175,
+    "mate": null,
+    "line": "11. exd4 Nxd4 12. Qa4 dxc4 13. Qxc4 Bxf3 14. Nxf3 Nxf3+"
+   },
+   {
+    "move": "Re1",
+    "wp": 32.8,
+    "cp": -195,
+    "mate": null,
+    "line": "11. Re1 dxe3 12. Rxe3 dxc4 13. Bxc4 Bxf3 14. gxf3 h5"
+   },
+   {
+    "move": "cxd5",
+    "wp": 33.4,
+    "cp": -187,
+    "mate": null,
+    "line": "11. cxd5 dxe3 12. dxc6 Qxd3 13. cxb7 Rab8 14. Qb3 Qxb3"
+   }
+  ],
+  "line_after_played": "11... Nxd4 12. Qa4 dxc4 13. Qxc4 Bxf3 14. Nxf3",
+  "material": -1,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "11... dxe3 12. fxe3 Qb6 13. Qe1 Bxf3"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the pawn on e3"
+  },
+  "defensive": [],
+  "attacking": [
+   "The pawn on d4 is defended only by the knight on c6.",
+   "The enemy king on g8 has only one flight square, h8.",
+   "The pawn on d5 blocks the queen on d8 from protecting the pawn on d4.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 21,
+  "move_no": 11,
+  "mover": "Black",
+  "san": "Nxd4",
+  "wp_before": 65.2,
+  "wp_after": 66.2,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Nxd4",
+    "wp": 65.2,
+    "cp": 170,
+    "mate": null,
+    "line": "11... Nxd4 12. Qa4 dxc4 13. Qxc4 Bxf3 14. Nxf3 Nxf3+ 15. gxf3"
+   },
+   {
+    "move": "dxc4",
+    "wp": 60.5,
+    "cp": 116,
+    "mate": null,
+    "line": "11... dxc4 12. Nxc4 Bxf3 13. Qxf3 Qxd4 14. Rfd1 Qc5 15. a3"
+   },
+   {
+    "move": "Bxf3",
+    "wp": 57.8,
+    "cp": 85,
+    "mate": null,
+    "line": "11... Bxf3 12. Nxf3 dxc4 13. Bxc4 Qb6 14. Qb3 Nxd4 15. Qxb6"
+   }
+  ],
+  "line_after_played": "12. Qa4 dxc4 13. Qxc4 Bxf3 14. Nxf3 Nxf3+",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the queen on d1"
+  },
+  "defensive": [],
+  "attacking": [
+   "The pawn on d4 is defended only by the knight on f3.",
+   "The knight on d2 has to guard both f3 and c4: it cannot do both jobs.",
+   "In the end the enemy knight cannot be saved."
+  ]
+ },
+ {
+  "ply": 22,
+  "move_no": 12,
+  "mover": "White",
+  "san": "c5",
+  "wp_before": 34.8,
+  "wp_after": 33.1,
+  "loss": 1.7,
+  "best": [
+   {
+    "move": "Qa4",
+    "wp": 34.8,
+    "cp": -170,
+    "mate": null,
+    "line": "12. Qa4 dxc4 13. Qxc4 Bxf3 14. Nxf3 Nxf3+ 15. gxf3 Rc8"
+   },
+   {
+    "move": "Be2",
+    "wp": 32.4,
+    "cp": -200,
+    "mate": null,
+    "line": "12. Be2 Bxf3 13. Nxf3 Nxe2+ 14. Qxe2 dxc4 15. Qxc4 Rc8"
+   },
+   {
+    "move": "Rc1",
+    "wp": 33.1,
+    "cp": -191,
+    "mate": null,
+    "line": "12. Rc1 Rc8 13. Qa4 dxc4 14. Bxc4 a6 15. Qa3 h5"
+   }
+  ],
+  "line_after_played": "12... Nc6 13. Qc2 Qc7 14. Qc3 a5 15. a3",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the pawn on c4"
+  },
+  "defensive": [],
+  "attacking": [
+   "The enemy king on g8 has only one flight square, h8.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 23,
+  "move_no": 12,
+  "mover": "Black",
+  "san": "Nxf3+",
+  "wp_before": 68.5,
+  "wp_after": 57.0,
+  "loss": 11.6,
+  "best": [
+   {
+    "move": "Qa5",
+    "wp": 68.5,
+    "cp": 211,
+    "mate": null,
+    "line": "12... Qa5 13. Qc1 Bxf3 14. b4 Qxb4 15. Rb1"
+   },
+   {
+    "move": "Nc6",
+    "wp": 67.5,
+    "cp": 198,
+    "mate": null,
+    "line": "12... Nc6 13. Qc2 e5 14. Bb5 Re8 15. Rfe1 Qc7 16. Qc3"
+   },
+   {
+    "move": "e5",
+    "wp": 67.0,
+    "cp": 192,
+    "mate": null,
+    "line": "12... e5 13. Qe1 Nxf3+ 14. gxf3 Bh3 15. Qxe5 Bxf1 16. Bxf1"
+   }
+  ],
+  "line_after_played": "13. gxf3",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "why_not_played": [
+   "On the tried square the enemy pawn simply captures; the right square is out of the pawn's reach.",
+   "No check or capture is needed: a calm, preparing idea does more than the forcing try.",
+   "A different unit has to do the job than the one in the try."
+  ],
+  "defensive": [
+   "The knight on d4 is attacked and not defended."
+  ],
+  "attacking": [
+   "The pawn on f2 blocks the rook on f1 from protecting the knight on f3.",
+   "In the end the enemy knight cannot be saved."
+  ]
+ },
+ {
+  "ply": 24,
+  "move_no": 13,
+  "mover": "White",
+  "san": "gxf3",
+  "wp_before": 42.2,
+  "wp_after": 42.6,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "gxf3",
+    "wp": 42.2,
+    "cp": -85,
+    "mate": null,
+    "line": "13. gxf3 Bh5"
+   },
+   {
+    "move": "Nxf3",
+    "wp": 32.5,
+    "cp": -199,
+    "mate": null,
+    "line": "13. Nxf3 e5 14. Be2 Qc7 15. Nxe5 Bxe2 16. Qxe2 Rfe8"
+   },
+   {
+    "move": "Qxf3",
+    "wp": 10.2,
+    "cp": -591,
+    "mate": null,
+    "line": "13. Qxf3 Bxf3 14. gxf3 g6 15. Kg2 e5 16. a4 Kg7"
+   }
+  ],
+  "line_after_played": "13... Bh5 14. Qc2",
+  "material": -4,
+  "threat_if_pass": {
+   "kind": "check"
+  },
+  "purpose": {
+   "threat": [
+    "material",
+    "the bishop on g4",
+    "Black would lose a bishop"
+   ],
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": [
+   "The knight on f3 is defended only by the bishop on g4.",
+   "In the end the enemy knight cannot be saved."
+  ]
+ },
+ {
+  "ply": 25,
+  "move_no": 13,
+  "mover": "Black",
+  "san": "Bh5",
+  "wp_before": 57.3,
+  "wp_after": 57.7,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Bh5",
+    "wp": 57.3,
+    "cp": 80,
+    "mate": null,
+    "line": "13... Bh5 14. Kg2 e5 15. Qc2 Bg6 16. Bxg6 fxg6 17. b4"
+   },
+   {
+    "move": "Bh3",
+    "wp": 55.8,
+    "cp": 63,
+    "mate": null,
+    "line": "13... Bh3 14. Re1 Nd7 15. b4 Qf6 16. f4 a5 17. Qh5"
+   },
+   {
+    "move": "Bf5",
+    "wp": 55.5,
+    "cp": 60,
+    "mate": null,
+    "line": "13... Bf5 14. Bxf5 exf5 15. Qa4 d4 16. Rfd1 f4 17. Nf1"
+   }
+  ],
+  "line_after_played": "14. Qc2 e5 15. Kg2 Re8 16. Rh1 Bg6",
+  "material": -1,
+  "threat_if_pass": {
+   "kind": "threat",
+   "move": "fxg4",
+   "line": "14. fxg4 e5",
+   "loses": 3,
+   "mate": false,
+   "material": "Black would lose a bishop",
+   "by": "pawn on f3",
+   "target": "bishop on g4"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the bishop on g4"
+  },
+  "defensive": [
+   "The bishop on g4 is attacked by the pawn on f3."
+  ],
+  "attacking": [
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 26,
+  "move_no": 14,
+  "mover": "White",
+  "san": "Qa4",
+  "wp_before": 42.7,
+  "wp_after": 37.9,
+  "loss": 4.8,
+  "best": [
+   {
+    "move": "Kg2",
+    "wp": 42.7,
+    "cp": -80,
+    "mate": null,
+    "line": "14. Kg2 e5 15. b4 Qd7 16. Qc2 Rae8 17. Rfe1 Bg6"
+   },
+   {
+    "move": "Qc2",
+    "wp": 42.0,
+    "cp": -88,
+    "mate": null,
+    "line": "14. Qc2 e5 15. Kg2 Bg6 16. Bxg6 hxg6 17. b4 Re8"
+   },
+   {
+    "move": "b4",
+    "wp": 41.9,
+    "cp": -89,
+    "mate": null,
+    "line": "14. b4 e5"
+   }
+  ],
+  "line_after_played": "14... Nd7",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "why_not_played": [
+   "A different unit has to do the job than the one in the try."
+  ],
+  "defensive": [],
+  "attacking": [
+   "The enemy king on g8 has only one flight square, h8.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 27,
+  "move_no": 14,
+  "mover": "Black",
+  "san": "Qc7",
+  "wp_before": 61.6,
+  "wp_after": 58.0,
+  "loss": 3.5,
+  "best": [
+   {
+    "move": "Nd7",
+    "wp": 61.6,
+    "cp": 128,
+    "mate": null,
+    "line": "14... Nd7 15. Kg2 Nxc5 16. Bxh7+ Kxh7 17. Qc2+ Bg6 18. Qxc5"
+   },
+   {
+    "move": "Qe7",
+    "wp": 58.6,
+    "cp": 94,
+    "mate": null,
+    "line": "14... Qe7 15. Rac1 Nd7 16. Kg2 Ne5 17. Bb1 Bg6 18. Bxg6"
+   },
+   {
+    "move": "e5",
+    "wp": 58.4,
+    "cp": 92,
+    "mate": null,
+    "line": "14... e5 15. Rfe1 e4 16. Be2 Re8 17. Qd4 h6 18. Rad1"
+   }
+  ],
+  "line_after_played": "15. Rac1 e5",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the rook on f1"
+  },
+  "defensive": [],
+  "attacking": [
+   "The pawn on c5 has no defender at all.",
+   "The bishop on d3 has to guard both h7 and g6: it cannot do both jobs.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 28,
+  "move_no": 15,
+  "mover": "White",
+  "san": "b4",
+  "wp_before": 42.1,
+  "wp_after": 41.3,
+  "loss": 0.9,
+  "best": [
+   {
+    "move": "Rac1",
+    "wp": 42.1,
+    "cp": -86,
+    "mate": null,
+    "line": "15. Rac1 e5 16. Rfe1 a6 17. b4 Bg6 18. Bxg6 hxg6"
+   },
+   {
+    "move": "Rfc1",
+    "wp": 40.8,
+    "cp": -101,
+    "mate": null,
+    "line": "15. Rfc1 e5"
+   },
+   {
+    "move": "b4",
+    "wp": 40.3,
+    "cp": -107,
+    "mate": null,
+    "line": "15. b4 a5 16. Rfc1 axb4 17. Qxb4 Nd7 18. f4 Rfc8"
+   }
+  ],
+  "line_after_played": "15... a5",
+  "material": -1,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "15... Qxc5 16. Kg2 Qb6 17. Rac1 Rac8"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the pawn on c5"
+  },
+  "defensive": [
+   "The pawn on c5 is attacked and not defended."
+  ],
+  "attacking": [
+   "The enemy king on g8 has only one flight square, h8.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 29,
+  "move_no": 15,
+  "mover": "Black",
+  "san": "a5",
+  "wp_before": 59.1,
+  "wp_after": 59.4,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "a5",
+    "wp": 59.1,
+    "cp": 100,
+    "mate": null,
+    "line": "15... a5 16. Rfc1 axb4 17. Qxb4 Nd7 18. f4 Rfc8 19. Nb3"
+   },
+   {
+    "move": "a6",
+    "wp": 57.6,
+    "cp": 83,
+    "mate": null,
+    "line": "15... a6 16. Rac1"
+   },
+   {
+    "move": "Nd7",
+    "wp": 58.4,
+    "cp": 92,
+    "mate": null,
+    "line": "15... Nd7 16. Qc2 h6 17. Rfe1 Ne5 18. f4 Nxd3 19. Qxd3"
+   }
+  ],
+  "line_after_played": "16. Rfc1 axb4",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the rook on a1"
+  },
+  "defensive": [],
+  "attacking": [
+   "The pawn on b4 is defended only by the queen on a4.",
+   "The queen on a4 has to guard both b4 and d7: it cannot do both jobs."
+  ]
+ },
+ {
+  "ply": 30,
+  "move_no": 16,
+  "mover": "White",
+  "san": "Rfb1",
+  "wp_before": 41.3,
+  "wp_after": 35.9,
+  "loss": 5.5,
+  "best": [
+   {
+    "move": "Rfc1",
+    "wp": 41.3,
+    "cp": -95,
+    "mate": null,
+    "line": "16. Rfc1 Nd7 17. f4 Rfc8 18. Nb3 axb4 19. Qxb4 g5"
+   },
+   {
+    "move": "Kg2",
+    "wp": 40.0,
+    "cp": -110,
+    "mate": null,
+    "line": "16. Kg2"
+   },
+   {
+    "move": "f4",
+    "wp": 39.9,
+    "cp": -111,
+    "mate": null,
+    "line": "16. f4 Bg4 17. Rfc1 axb4 18. Qxb4 h5 19. a4 h4"
+   }
+  ],
+  "line_after_played": "16... Nd7 17. bxa5",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "why_not_played": [
+   "The right unit was chosen, but it belongs on another square."
+  ],
+  "defensive": [],
+  "attacking": [
+   "The enemy king on g8 has only one flight square, h8."
+  ]
+ },
+ {
+  "ply": 31,
+  "move_no": 16,
+  "mover": "Black",
+  "san": "axb4",
+  "wp_before": 64.6,
+  "wp_after": 61.8,
+  "loss": 2.7,
+  "best": [
+   {
+    "move": "Nd7",
+    "wp": 64.6,
+    "cp": 163,
+    "mate": null,
+    "line": "16... Nd7 17. bxa5 Ne5 18. Be2 Rxa5 19. Rxb7 Qxc5 20. Qd1"
+   },
+   {
+    "move": "axb4",
+    "wp": 62.9,
+    "cp": 143,
+    "mate": null,
+    "line": "16... axb4 17. Qxb4 Nd7 18. Qh4 Bg6 19. Bxg6 fxg6 20. Qb4"
+   },
+   {
+    "move": "Rfc8",
+    "wp": 62.3,
+    "cp": 136,
+    "mate": null,
+    "line": "16... Rfc8 17. a3 Nd7 18. Qc2 Qe5 19. Re1 Qf6 20. Rac1"
+   }
+  ],
+  "line_after_played": "17. Qxb4 Nd7",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": [
+    "material",
+    "the queen on a4",
+    "White would lose a queen and a pawn"
+   ],
+   "prevents": "the opponent's idea with the queen on a4"
+  },
+  "defensive": [],
+  "attacking": [
+   "The pawn on c5 is defended only by the pawn on b4.",
+   "The pawn on b4 has to guard both a5 and c5: it cannot do both jobs."
+  ]
+ },
+ {
+  "ply": 32,
+  "move_no": 17,
+  "mover": "White",
+  "san": "Qxb4",
+  "wp_before": 37.0,
+  "wp_after": 38.5,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Qxb4",
+    "wp": 37.0,
+    "cp": -144,
+    "mate": null,
+    "line": "17. Qxb4 Nd7"
+   },
+   {
+    "move": "Qb5",
+    "wp": 30.0,
+    "cp": -230,
+    "mate": null,
+    "line": "17. Qb5 Nd7 18. Rxb4 Nxc5 19. Rc1 Ra5 20. Bxh7+ Kxh7"
+   },
+   {
+    "move": "Qc2",
+    "wp": 27.3,
+    "cp": -266,
+    "mate": null,
+    "line": "17. Qc2 Qe5 18. Kg2 Qc3 19. a4 Rfc8 20. Nb3 Qxc2"
+   }
+  ],
+  "line_after_played": "17... Nd7 18. Qh4 Bg6 19. Bxg6 fxg6 20. Qb4",
+  "material": -2,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the queen on a4"
+  },
+  "defensive": [
+   "The queen on a4 is attacked by the rook on a8.",
+   "The pawn on c5 is attacked and not defended."
+  ],
+  "attacking": [
+   "The pawn on b4 has no defender at all."
+  ]
+ },
+ {
+  "ply": 33,
+  "move_no": 17,
+  "mover": "Black",
+  "san": "Rfc8",
+  "wp_before": 62.9,
+  "wp_after": 56.0,
+  "loss": 6.8,
+  "best": [
+   {
+    "move": "Nd7",
+    "wp": 62.9,
+    "cp": 143,
+    "mate": null,
+    "line": "17... Nd7 18. Qh4"
+   },
+   {
+    "move": "h6",
+    "wp": 60.7,
+    "cp": 118,
+    "mate": null,
+    "line": "17... h6 18. a4 Nd7 19. Bf1 Nxc5 20. a5 Qd6 21. Qd4"
+   },
+   {
+    "move": "Rfc8",
+    "wp": 57.2,
+    "cp": 79,
+    "mate": null,
+    "line": "17... Rfc8 18. Qxb7 Qxc5 19. a4 Qc3 20. Rc1 Qxc1+ 21. Rxc1"
+   }
+  ],
+  "line_after_played": "18. Qxb7",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on a2"
+  },
+  "why_not_played": [
+   "A different unit has to do the job than the one in the try."
+  ],
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 34,
+  "move_no": 18,
+  "mover": "White",
+  "san": "Qxb7",
+  "wp_before": 43.0,
+  "wp_after": 43.3,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Qxb7",
+    "wp": 43.0,
+    "cp": -76,
+    "mate": null,
+    "line": "18. Qxb7 Qxc5 19. a4"
+   },
+   {
+    "move": "a4",
+    "wp": 41.5,
+    "cp": -93,
+    "mate": null,
+    "line": "18. a4 Nd7 19. Qh4 Bg6 20. Bxg6 hxg6 21. Kg2 Qd8"
+   },
+   {
+    "move": "Kg2",
+    "wp": 38.0,
+    "cp": -133,
+    "mate": null,
+    "line": "18. Kg2 Qxc5 19. Qxc5 Rxc5 20. Rxb7 Rc3 21. Rab1 Rcc8"
+   }
+  ],
+  "line_after_played": "18... Qxc5 19. a4",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the knight on f6"
+  },
+  "defensive": [],
+  "attacking": [
+   "The pawn on b7 is defended only by the queen on c7."
+  ]
+ },
+ {
+  "ply": 35,
+  "move_no": 18,
+  "mover": "Black",
+  "san": "Qxb7",
+  "wp_before": 56.2,
+  "wp_after": 51.7,
+  "loss": 4.6,
+  "best": [
+   {
+    "move": "Qxc5",
+    "wp": 56.2,
+    "cp": 68,
+    "mate": null,
+    "line": "18... Qxc5 19. a4"
+   },
+   {
+    "move": "Nd7",
+    "wp": 54.4,
+    "cp": 48,
+    "mate": null,
+    "line": "18... Nd7 19. Qxc7 Rxc7 20. a4 g5 21. a5 Bg6 22. Bxg6"
+   },
+   {
+    "move": "Qa5",
+    "wp": 53.5,
+    "cp": 38,
+    "mate": null,
+    "line": "18... Qa5 19. Qb2 Nd7 20. Nb3 Qb4 21. Qe2 Qc3 22. Qe3"
+   }
+  ],
+  "line_after_played": "19. Rxb7 Rxc5 20. a4 Ne8 21. Rb6 g5",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the queen on c7"
+  },
+  "why_not_played": [
+   "On the tried square the enemy rook simply captures; the right square is out of the rook's reach.",
+   "The right unit was chosen, but it belongs on another square."
+  ],
+  "defensive": [],
+  "attacking": [
+   "The pawn on c5 has no defender at all."
+  ]
+ },
+ {
+  "ply": 36,
+  "move_no": 19,
+  "mover": "White",
+  "san": "Rxb7",
+  "wp_before": 48.5,
+  "wp_after": 48.6,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Rxb7",
+    "wp": 48.5,
+    "cp": -16,
+    "mate": null,
+    "line": "19. Rxb7 Rxc5 20. a4 Ne8 21. Rb6 g5 22. Nb3 Rc3"
+   },
+   {
+    "move": "Bxh7+",
+    "wp": 19.0,
+    "cp": -394,
+    "mate": null,
+    "line": "19. Bxh7+ Kxh7 20. Rxb7 Rxc5 21. a4 Rca5 22. Kg2 Rxa4"
+   },
+   {
+    "move": "Kg2",
+    "wp": 11.1,
+    "cp": -564,
+    "mate": null,
+    "line": "19. Kg2 Qc7 20. Rb5 Qxc5 21. Rxc5 Rxc5 22. a4 e5"
+   }
+  ],
+  "line_after_played": "19... Rxc5 20. a4",
+  "material": -9,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "19... Qa7 20. Kg2 Qxc5 21. Nb3 Qc3"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the queen on b7"
+  },
+  "defensive": [
+   "The pawn on c5 is attacked and not defended."
+  ],
+  "attacking": [
+   "The queen on b7 has no defender at all.",
+   "The queen on b7 has to guard both b3 and b6: it cannot do both jobs.",
+   "In the end the enemy queen cannot be saved."
+  ]
+ },
+ {
+  "ply": 37,
+  "move_no": 19,
+  "mover": "Black",
+  "san": "Rxc5",
+  "wp_before": 50.7,
+  "wp_after": 51.7,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Rxc5",
+    "wp": 50.7,
+    "cp": 8,
+    "mate": null,
+    "line": "19... Rxc5 20. a4"
+   },
+   {
+    "move": "g5",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "19... g5 20. a4 Rxc5 21. Nb3 Rc3 22. Be2 Bxf3 23. Bxf3"
+   },
+   {
+    "move": "Kf8",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "19... Kf8 20. g4 Bg6 21. Bxg6 hxg6 22. Nb3 Ra4 23. Kg2"
+   }
+  ],
+  "line_after_played": "20. a4",
+  "material": 0,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": [
+   "The pawn on c5 has no defender at all."
+  ]
+ },
+ {
+  "ply": 38,
+  "move_no": 20,
+  "mover": "White",
+  "san": "a4",
+  "wp_before": 48.8,
+  "wp_after": 48.5,
+  "loss": 0.3,
+  "best": [
+   {
+    "move": "a4",
+    "wp": 48.8,
+    "cp": -13,
+    "mate": null,
+    "line": "20. a4 Ne8 21. Rb6 g5 22. Nb3 Rc3 23. Be2 Nd6"
+   },
+   {
+    "move": "Nb3",
+    "wp": 45.2,
+    "cp": -52,
+    "mate": null,
+    "line": "20. Nb3 Rc3 21. Be2 Bxf3 22. Bxf3 Rxf3 23. a4 Rc3"
+   },
+   {
+    "move": "Bf1",
+    "wp": 45.0,
+    "cp": -55,
+    "mate": null,
+    "line": "20. Bf1 Rc2"
+   }
+  ],
+  "line_after_played": "20... Ne8 21. f4 Rca5 22. f5 exf5 23. Rb4",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the rook on c5"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 39,
+  "move_no": 20,
+  "mover": "Black",
+  "san": "Ne8",
+  "wp_before": 51.7,
+  "wp_after": 50.6,
+  "loss": 1.0,
+  "best": [
+   {
+    "move": "Ne8",
+    "wp": 51.7,
+    "cp": 18,
+    "mate": null,
+    "line": "20... Ne8 21. Rb6 g5 22. Nb3 Rc3 23. Bf1 Nd6 24. a5"
+   },
+   {
+    "move": "Kf8",
+    "wp": 50.6,
+    "cp": 6,
+    "mate": null,
+    "line": "20... Kf8 21. Nb3"
+   },
+   {
+    "move": "g5",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "20... g5 21. Bf1 Ne8 22. Nb3 Rc3 23. a5 Nd6 24. a6"
+   }
+  ],
+  "line_after_played": "21. Rb6",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on a4"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 40,
+  "move_no": 21,
+  "mover": "White",
+  "san": "Rb6",
+  "wp_before": 47.9,
+  "wp_after": 48.7,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Rb6",
+    "wp": 47.9,
+    "cp": -23,
+    "mate": null,
+    "line": "21. Rb6 g5 22. Nb3 Rc3 23. Bf1 Bxf3 24. a5 e5"
+   },
+   {
+    "move": "f4",
+    "wp": 47.4,
+    "cp": -28,
+    "mate": null,
+    "line": "21. f4 Rca5 22. Nb3 Rxa4 23. Rxa4 Rxa4 24. Rb8 f5"
+   },
+   {
+    "move": "Bf1",
+    "wp": 47.1,
+    "cp": -32,
+    "mate": null,
+    "line": "21. Bf1 Rc2"
+   }
+  ],
+  "line_after_played": "21... g5 22. Nb3 Rc3 23. Be2 Nd6 24. a5",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 41,
+  "move_no": 21,
+  "mover": "Black",
+  "san": "Bg6",
+  "wp_before": 51.7,
+  "wp_after": 47.9,
+  "loss": 3.9,
+  "best": [
+   {
+    "move": "g5",
+    "wp": 51.7,
+    "cp": 19,
+    "mate": null,
+    "line": "21... g5 22. Nb3"
+   },
+   {
+    "move": "Kf8",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "21... Kf8 22. Nb3 Rc3 23. Be2 Bxf3 24. Bxf3 Rxf3 25. a5"
+   },
+   {
+    "move": "h6",
+    "wp": 48.9,
+    "cp": -12,
+    "mate": null,
+    "line": "21... h6 22. g4 Rc3 23. Bf1 Bg6 24. a5 Bd3 25. a6"
+   }
+  ],
+  "line_after_played": "22. Nb3",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": [
+    "material",
+    "the bishop on d3",
+    "White would lose a bishop"
+   ],
+   "prevents": "the opponent's idea with the pawn on f3"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 42,
+  "move_no": 22,
+  "mover": "White",
+  "san": "Bxg6",
+  "wp_before": 52.3,
+  "wp_after": 50.0,
+  "loss": 2.3,
+  "best": [
+   {
+    "move": "Nb3",
+    "wp": 52.3,
+    "cp": 25,
+    "mate": null,
+    "line": "22. Nb3 Rc3"
+   },
+   {
+    "move": "Bxg6",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "22. Bxg6 hxg6 23. Nb3 Rc7 24. a5 Nf6 25. Nd4 Nd7"
+   },
+   {
+    "move": "Bb5",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "22. Bb5 Kf8 23. Nb3 Rc3 24. Bc6 Ra7 25. Nd4 Nc7"
+   }
+  ],
+  "line_after_played": "22... hxg6 23. Nb3 Rc7 24. a5 Nf6 25. Nd4",
+  "material": -1,
+  "threat_if_pass": {
+   "kind": "threat",
+   "move": "Bxd3",
+   "line": "22... Bxd3 23. Nb3",
+   "loses": 3,
+   "mate": false,
+   "material": "White would lose a bishop",
+   "by": "bishop on g6",
+   "target": "bishop on d3"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the bishop on d3"
+  },
+  "defensive": [
+   "The bishop on d3 is attacked and not defended."
+  ],
+  "attacking": []
+ },
+ {
+  "ply": 43,
+  "move_no": 22,
+  "mover": "Black",
+  "san": "hxg6",
+  "wp_before": 50.0,
+  "wp_after": 50.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "hxg6",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "22... hxg6 23. Nb3 Rc7 24. a5 g5 25. a6 Rca7 26. Nc5"
+   },
+   {
+    "move": "fxg6",
+    "wp": 43.2,
+    "cp": -74,
+    "mate": null,
+    "line": "22... fxg6 23. Nb3 Rc7 24. a5 e5 25. a6 Nf6 26. Ra5"
+   },
+   {
+    "move": "h5",
+    "wp": 19.4,
+    "cp": -387,
+    "mate": null,
+    "line": "22... h5"
+   }
+  ],
+  "line_after_played": "23. Nb3 Rc7 24. a5 Nf6 25. Nd4 Nd7",
+  "material": 2,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "23. Bd3 g5 24. Nb3 Rc3 25. Bf1"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the bishop on g6"
+  },
+  "defensive": [],
+  "attacking": [
+   "The bishop on g6 has no defender at all.",
+   "In the end the enemy bishop cannot be saved."
+  ]
+ },
+ {
+  "ply": 44,
+  "move_no": 23,
+  "mover": "White",
+  "san": "Nb3",
+  "wp_before": 50.0,
+  "wp_after": 50.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Nb3",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "23. Nb3 Rc7 24. a5 Nf6 25. Nd4 Nd7 26. Rd6 Nc5"
+   },
+   {
+    "move": "f4",
+    "wp": 45.3,
+    "cp": -51,
+    "mate": null,
+    "line": "23. f4 Rca5 24. Rb4 Kf8 25. Nf3 Nd6 26. Ne5 Ke8"
+   },
+   {
+    "move": "Kg2",
+    "wp": 41.3,
+    "cp": -96,
+    "mate": null,
+    "line": "23. Kg2 Rca5"
+   }
+  ],
+  "line_after_played": "23... Rc7 24. a5 Nf6 25. Nd4 Nd7 26. Rd6",
+  "material": -1,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "23... Rca5 24. Rb4 g5 25. Nb3 R5a6"
+  },
+  "purpose": {
+   "threat": [
+    "material",
+    "the rook on c5",
+    "Black would lose a rook"
+   ],
+   "prevents": "the opponent's idea with the rook on c5"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 45,
+  "move_no": 23,
+  "mover": "Black",
+  "san": "Rc7",
+  "wp_before": 50.0,
+  "wp_after": 50.1,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Rc7",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "23... Rc7 24. a5 Nf6 25. Nd4 Nd7 26. Rd6 Nc5 27. Rb6"
+   },
+   {
+    "move": "Rcc8",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "23... Rcc8 24. a5 Kf8 25. Nd4 Nf6 26. a6 Nd7 27. Rb7"
+   },
+   {
+    "move": "Rc3",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "23... Rc3 24. a5 Nd6 25. a6 Nc8 26. Rb7 Nd6"
+   }
+  ],
+  "line_after_played": "24. a5 Kf8 25. a6 Ke7 26. Nd4 Kd7",
+  "material": -1,
+  "threat_if_pass": {
+   "kind": "threat",
+   "move": "Nxc5",
+   "line": "24. Nxc5 Rc8",
+   "loses": 5,
+   "mate": false,
+   "material": "Black would lose a rook",
+   "by": "knight on b3",
+   "target": "rook on c5"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the rook on c5"
+  },
+  "defensive": [
+   "The rook on c5 is attacked by the knight on b3."
+  ],
+  "attacking": []
+ },
+ {
+  "ply": 46,
+  "move_no": 24,
+  "mover": "White",
+  "san": "a5",
+  "wp_before": 50.0,
+  "wp_after": 50.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "a5",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "24. a5 Nf6 25. Nd4 Nd7 26. Rd6 Nc5 27. Rb6"
+   },
+   {
+    "move": "f4",
+    "wp": 44.9,
+    "cp": -56,
+    "mate": null,
+    "line": "24. f4 Nf6 25. a5 Nd7 26. Rb5 Kf8 27. Nd4 Ra6"
+   },
+   {
+    "move": "Kg2",
+    "wp": 44.7,
+    "cp": -58,
+    "mate": null,
+    "line": "24. Kg2 Nf6 25. a5 Nd7 26. Rb5 Kf8 27. a6 Rca7"
+   }
+  ],
+  "line_after_played": "24... Nf6 25. Nd4 Nd7 26. Rd6 Nc5 27. Rb6",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 47,
+  "move_no": 24,
+  "mover": "Black",
+  "san": "Rca7",
+  "wp_before": 50.0,
+  "wp_after": 48.4,
+  "loss": 1.6,
+  "best": [
+   {
+    "move": "Nf6",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "24... Nf6 25. Nd4 Nd7 26. Rd6 Nc5 27. Rb6"
+   },
+   {
+    "move": "Kf8",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "24... Kf8 25. Nd4 Ke7 26. Nc6+ Kf6 27. a6 Nd6 28. Nb4"
+   },
+   {
+    "move": "g5",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "24... g5 25. a6 Rca7 26. f4 gxf4 27. gxf4 Nc7 28. Nc5"
+   }
+  ],
+  "line_after_played": "25. f4 Nc7",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on a5"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 48,
+  "move_no": 25,
+  "mover": "White",
+  "san": "a6",
+  "wp_before": 51.1,
+  "wp_after": 50.0,
+  "loss": 1.1,
+  "best": [
+   {
+    "move": "f4",
+    "wp": 51.1,
+    "cp": 12,
+    "mate": null,
+    "line": "25. f4"
+   },
+   {
+    "move": "Kg2",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "25. Kg2 g5 26. a6 Kf8 27. Nc5 Ke7 28. Nd3 Nd6"
+   },
+   {
+    "move": "a6",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "25. a6 g5 26. Kg2 Kf8 27. Nc5 Ke7 28. Nd3 Nd6"
+   }
+  ],
+  "line_after_played": "25... g5 26. Kg2 Kf8 27. Nc5 Ke7 28. Nd3",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the knight on e8"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 49,
+  "move_no": 25,
+  "mover": "Black",
+  "san": "Nc7",
+  "wp_before": 50.1,
+  "wp_after": 50.0,
+  "loss": 0.1,
+  "best": [
+   {
+    "move": "g5",
+    "wp": 50.1,
+    "cp": 1,
+    "mate": null,
+    "line": "25... g5 26. Kg2 Nc7 27. Nc5 Kf8 28. Kh3 Ke7 29. Kg4"
+   },
+   {
+    "move": "Nc7",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "25... Nc7 26. Nc5 g5 27. Ra5 Kf8 28. Rb7 Ke8 29. Kf1"
+   },
+   {
+    "move": "Nf6",
+    "wp": 48.6,
+    "cp": -15,
+    "mate": null,
+    "line": "25... Nf6 26. f4 d4 27. Nc5 Nd7 28. Nxd7 Rxd7 29. Kg2"
+   }
+  ],
+  "line_after_played": "26. Nc5 g5 27. Kg2 Kf8 28. Kh3 Ke7",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on f3"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 50,
+  "move_no": 26,
+  "mover": "White",
+  "san": "Nc5",
+  "wp_before": 50.0,
+  "wp_after": 50.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Nc5",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "26. Nc5 g5 27. Kg2 Kf8 28. Kh3 Ke7 29. Kg4 Ne8"
+   },
+   {
+    "move": "f4",
+    "wp": 35.8,
+    "cp": -159,
+    "mate": null,
+    "line": "26. f4 Rxa6 27. Raxa6 Nxa6 28. Nd4 Nc5 29. Rc6 Ne4"
+   },
+   {
+    "move": "Rc6",
+    "wp": 32.5,
+    "cp": -199,
+    "mate": null,
+    "line": "26. Rc6 Nxa6 27. Nd4"
+   }
+  ],
+  "line_after_played": "26... g5 27. Kf1 Kf8 28. Ke2 Ke7 29. Ke3",
+  "material": -1,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "26... Rxa6 27. Raxa6 Nxa6 28. f4 Kf8"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the pawn on a6"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 51,
+  "move_no": 26,
+  "mover": "Black",
+  "san": "d4",
+  "wp_before": 50.0,
+  "wp_after": 47.0,
+  "loss": 3.0,
+  "best": [
+   {
+    "move": "g5",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "26... g5 27. Kg2 Kf8 28. Kh3 Ne8 29. Rab1 Rc7 30. Nd3"
+   },
+   {
+    "move": "e5",
+    "wp": 47.3,
+    "cp": -29,
+    "mate": null,
+    "line": "26... e5 27. Kg2 g5 28. Kh3 d4 29. Kg4 d3 30. Rd6"
+   },
+   {
+    "move": "Kf8",
+    "wp": 47.1,
+    "cp": -32,
+    "mate": null,
+    "line": "26... Kf8 27. f4 Ke8 28. Kg2 Ke7 29. g4 d4 30. Kf3"
+   }
+  ],
+  "line_after_played": "27. Ra5 Kf8",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on f3"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 52,
+  "move_no": 27,
+  "mover": "White",
+  "san": "Kg2",
+  "wp_before": 53.3,
+  "wp_after": 53.2,
+  "loss": 0.1,
+  "best": [
+   {
+    "move": "Ra5",
+    "wp": 53.3,
+    "cp": 36,
+    "mate": null,
+    "line": "27. Ra5 Kf8 28. Kf1 Ke7 29. Ke2 Nd5 30. Rb3 Kd6"
+   },
+   {
+    "move": "Ra2",
+    "wp": 52.9,
+    "cp": 31,
+    "mate": null,
+    "line": "27. Ra2 d3 28. Rb7 Nxa6 29. Rxa7 Rxa7 30. Kf1 Nxc5"
+   },
+   {
+    "move": "Ra4",
+    "wp": 52.7,
+    "cp": 29,
+    "mate": null,
+    "line": "27. Ra4 Nd5 28. Rb7 d3 29. Kf1 d2 30. Rd4 g5"
+   }
+  ],
+  "line_after_played": "27... g5 28. Ra5 Kh7 29. Kf1 Kg6 30. Ra4",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the knight on c7"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 53,
+  "move_no": 27,
+  "mover": "Black",
+  "san": "d3",
+  "wp_before": 47.8,
+  "wp_after": 47.1,
+  "loss": 0.6,
+  "best": [
+   {
+    "move": "Nd5",
+    "wp": 47.8,
+    "cp": -24,
+    "mate": null,
+    "line": "27... Nd5 28. Rb7 g5 29. Kh3 Nc7 30. Kg4 f6 31. f4"
+   },
+   {
+    "move": "g5",
+    "wp": 47.2,
+    "cp": -30,
+    "mate": null,
+    "line": "27... g5 28. Ra5 Kh7 29. Kf1 e5 30. Ke2 Nd5 31. Rd6"
+   },
+   {
+    "move": "Kf8",
+    "wp": 47.1,
+    "cp": -31,
+    "mate": null,
+    "line": "27... Kf8 28. Ra5 g5 29. Kf1 Ke7 30. Ra4 Kf6 31. Ke1"
+   }
+  ],
+  "line_after_played": "28. Kf1",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on f3"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 54,
+  "move_no": 28,
+  "mover": "White",
+  "san": "Rb7",
+  "wp_before": 53.0,
+  "wp_after": 50.0,
+  "loss": 3.0,
+  "best": [
+   {
+    "move": "Kf1",
+    "wp": 53.0,
+    "cp": 33,
+    "mate": null,
+    "line": "28. Kf1 Nd5"
+   },
+   {
+    "move": "Rd6",
+    "wp": 51.8,
+    "cp": 20,
+    "mate": null,
+    "line": "28. Rd6 Nd5 29. Nxd3 Kf8 30. Ne5 Ke7 31. Rc6 Kf8"
+   },
+   {
+    "move": "Nxd3",
+    "wp": 49.5,
+    "cp": -5,
+    "mate": null,
+    "line": "28. Nxd3 Rxa6 29. Raxa6 Nxa6 30. f4 f6 31. Rxe6 Ra7"
+   }
+  ],
+  "line_after_played": "28... d2",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 55,
+  "move_no": 28,
+  "mover": "Black",
+  "san": "Rxb7",
+  "wp_before": 51.1,
+  "wp_after": 20.7,
+  "loss": 30.4,
+  "best": [
+   {
+    "move": "d2",
+    "wp": 51.1,
+    "cp": 12,
+    "mate": null,
+    "line": "28... d2 29. Ne4 e5 30. Nxd2 f6 31. Ne4 Rxa6 32. Rxa6"
+   },
+   {
+    "move": "Nxa6",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "line": "28... Nxa6 29. Rxa7 Rxa7 30. Nxd3 Ra8 31. f4 Nc7 32. Rb1"
+   },
+   {
+    "move": "g5",
+    "wp": 48.5,
+    "cp": -16,
+    "mate": null,
+    "line": "28... g5 29. Ra2 Kh7 30. Rxa7 Rxa7 31. Kf1 Kg6 32. Ke1"
+   }
+  ],
+  "line_after_played": "29. axb7 Rb8 30. Rd1 Na6 31. Nxa6 Rxb7",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the rook on a1"
+  },
+  "why_not_played": [
+   "On the tried square the enemy pawn simply captures; the right square is out of the pawn's reach.",
+   "No check or capture is needed: a calm, preparing idea does more than the forcing try.",
+   "A different unit has to do the job than the one in the try."
+  ],
+  "defensive": [
+   "The pawn on d3 is attacked and not defended.",
+   "The knight on c7 is attacked and not defended."
+  ],
+  "attacking": [
+   "In the end the enemy rook cannot be saved."
+  ]
+ },
+ {
+  "ply": 56,
+  "move_no": 29,
+  "mover": "White",
+  "san": "axb7",
+  "wp_before": 79.7,
+  "wp_after": 83.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "axb7",
+    "wp": 79.7,
+    "cp": 372,
+    "mate": null,
+    "line": "29. axb7 Rb8 30. Rd1 g5 31. Rxd3 Na6 32. Nxa6 Rxb7"
+   },
+   {
+    "move": "Nxb7",
+    "wp": 48.2,
+    "cp": -20,
+    "mate": null,
+    "line": "29. Nxb7 Rxa6 30. Rd1 g5 31. Rxd3 Ne8 32. Nc5 Rd6"
+   },
+   {
+    "move": "Nxd3",
+    "wp": 13.0,
+    "cp": -517,
+    "mate": null,
+    "line": "29. Nxd3 Nxa6 30. Ne5 Nc7 31. Rh1 f6 32. Nxg6 Kf7"
+   }
+  ],
+  "line_after_played": "29... Rb8 30. Kf1 g5 31. Ke1 g6 32. Kd2",
+  "material": -6,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "29... Rb5 30. Nxd3 Nxa6 31. Rc1 g5"
+  },
+  "purpose": {
+   "threat": [
+    "material",
+    "the rook on a8",
+    "Black would give a rook for a pawn"
+   ],
+   "prevents": "the opponent's idea with the rook on b7"
+  },
+  "defensive": [],
+  "attacking": [
+   "The rook on b7 has no defender at all.",
+   "The pawn on d3 has no defender at all.",
+   "In the end the enemy rook cannot be saved."
+  ]
+ },
+ {
+  "ply": 57,
+  "move_no": 29,
+  "mover": "Black",
+  "san": "Rb8",
+  "wp_before": 19.6,
+  "wp_after": 19.4,
+  "loss": 0.2,
+  "best": [
+   {
+    "move": "Rb8",
+    "wp": 19.6,
+    "cp": -383,
+    "mate": null,
+    "line": "29... Rb8 30. Rd1 g5 31. Rxd3 Na6 32. Nxa6 Rxb7 33. Rd8+"
+   },
+   {
+    "move": "Re8",
+    "wp": 13.6,
+    "cp": -501,
+    "mate": null,
+    "line": "29... Re8 30. Nxd3 Rb8"
+   },
+   {
+    "move": "Rd8",
+    "wp": 12.6,
+    "cp": -525,
+    "mate": null,
+    "line": "29... Rd8 30. Nxd3 Rb8 31. Nc5 g5 32. Rb1 Nd5 33. Nd7"
+   }
+  ],
+  "line_after_played": "30. Rd1 g5 31. Rxd3 Na6 32. Nxa6 Rxb7",
+  "material": -1,
+  "threat_if_pass": {
+   "kind": "threat",
+   "move": "Rxa8+",
+   "line": "30. Rxa8+ Kh7 31. Ra1 g5 32. b8=Q Nd5",
+   "loses": 13,
+   "mate": false,
+   "material": "Black would give a rook for a pawn",
+   "by": "rook on a1",
+   "target": "rook on a8"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the rook on a8"
+  },
+  "defensive": [
+   "The pawn on d3 is attacked and not defended.",
+   "The rook on a8 is attacked by the pawn on b7."
+  ],
+  "attacking": [
+   "The pawn on b7 is defended only by the knight on c5.",
+   "The knight on c5 has to guard both b7 and a6: it cannot do both jobs."
+  ]
+ },
+ {
+  "ply": 58,
+  "move_no": 30,
+  "mover": "White",
+  "san": "Kf1",
+  "wp_before": 80.6,
+  "wp_after": 83.3,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Kf1",
+    "wp": 80.6,
+    "cp": 387,
+    "mate": null,
+    "line": "30. Kf1 f6 31. Rb1 d2 32. Ke2 Rd8 33. Rd1 Rb8"
+   },
+   {
+    "move": "Rd1",
+    "wp": 79.0,
+    "cp": 360,
+    "mate": null,
+    "line": "30. Rd1 Na6 31. Nxa6 Rxb7 32. Rxd3 g5 33. Nc5 Rc7"
+   },
+   {
+    "move": "Ra3",
+    "wp": 78.9,
+    "cp": 358,
+    "mate": null,
+    "line": "30. Ra3 d2 31. Rd3 g5 32. Rxd2 Na6 33. Nxa6 Rxb7"
+   }
+  ],
+  "line_after_played": "30... f5 31. Rb1 d2 32. Ke2 Rd8 33. Kd1",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": [
+    "material",
+    null,
+    "Black would give a rook for a pawn"
+   ],
+   "prevents": "the opponent's idea with the pawn on g6"
+  },
+  "defensive": [],
+  "attacking": [
+   "In the end the enemy knight cannot be saved."
+  ]
+ },
+ {
+  "ply": 59,
+  "move_no": 30,
+  "mover": "Black",
+  "san": "f6",
+  "wp_before": 17.9,
+  "wp_after": 19.7,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "d2",
+    "wp": 17.9,
+    "cp": -414,
+    "mate": null,
+    "line": "30... d2 31. Ke2 Rd8 32. Rd1 Rb8 33. Rb1 Rd8 34. Kd1"
+   },
+   {
+    "move": "f5",
+    "wp": 17.7,
+    "cp": -418,
+    "mate": null,
+    "line": "30... f5 31. Rd1 g5 32. Rxd3 Na6 33. Nxa6 Rxb7 34. Nc5"
+   },
+   {
+    "move": "Rd8",
+    "wp": 17.6,
+    "cp": -420,
+    "mate": null,
+    "line": "30... Rd8 31. Rd1 Rb8 32. Rxd3 Na6 33. Nxa6 Rxb7 34. Nc5"
+   }
+  ],
+  "line_after_played": "31. Rd1 e5 32. Rxd3 Ne6 33. Nxe6 Rxb7",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the king on f1"
+  },
+  "defensive": [
+   "The pawn on d3 is attacked and not defended."
+  ],
+  "attacking": []
+ },
+ {
+  "ply": 60,
+  "move_no": 31,
+  "mover": "White",
+  "san": "Rb1",
+  "wp_before": 84.6,
+  "wp_after": 84.3,
+  "loss": 0.3,
+  "best": [
+   {
+    "move": "Rb1",
+    "wp": 84.6,
+    "cp": 463,
+    "mate": null,
+    "line": "31. Rb1 e5 32. Nd7 Rxb7 33. Rxb7 Ne6 34. Ke1 Ng5"
+   },
+   {
+    "move": "Rd1",
+    "wp": 80.6,
+    "cp": 386,
+    "mate": null,
+    "line": "31. Rd1 Na6 32. Nxa6 Rxb7 33. Nc5 Rb6 34. f4 Rc6"
+   },
+   {
+    "move": "Ra3",
+    "wp": 78.4,
+    "cp": 350,
+    "mate": null,
+    "line": "31. Ra3 e5 32. Rxd3 Na6 33. Nxa6 Rxb7 34. Rc3 Rb6"
+   }
+  ],
+  "line_after_played": "31... d2 32. Ke2 e5 33. Kxd2 Kf7 34. Nd7",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": [
+    "material",
+    null,
+    "Black would lose a rook"
+   ],
+   "prevents": "the opponent's idea with the king on g8"
+  },
+  "defensive": [],
+  "attacking": [
+   "In the end the enemy rook cannot be saved."
+  ]
+ },
+ {
+  "ply": 61,
+  "move_no": 31,
+  "mover": "Black",
+  "san": "Kf7",
+  "wp_before": 14.7,
+  "wp_after": 13.6,
+  "loss": 1.0,
+  "best": [
+   {
+    "move": "e5",
+    "wp": 14.7,
+    "cp": -478,
+    "mate": null,
+    "line": "31... e5 32. Nd7 Rxb7 33. Rxb7 Ne6 34. Rb1 Kf7 35. Rd1"
+   },
+   {
+    "move": "d2",
+    "wp": 14.9,
+    "cp": -473,
+    "mate": null,
+    "line": "31... d2 32. Ke2 Rd8 33. Kd1 Nd5 34. Rb3 e5 35. Na6"
+   },
+   {
+    "move": "g5",
+    "wp": 13.1,
+    "cp": -515,
+    "mate": null,
+    "line": "31... g5 32. Nd7 Rxb7 33. Rxb7 Nd5 34. Ke1 Nc3 35. Rb3"
+   }
+  ],
+  "line_after_played": "32. Nd7 Rh8 33. b8=Q Rxb8 34. Nxb8 Ke7",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [
+   "The pawn on d3 is attacked and not defended."
+  ],
+  "attacking": [
+   "The knight on c5 has to guard both b7 and e6: it cannot do both jobs."
+  ]
+ },
+ {
+  "ply": 62,
+  "move_no": 32,
+  "mover": "White",
+  "san": "Nd7",
+  "wp_before": 85.8,
+  "wp_after": 86.3,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Nd7",
+    "wp": 85.8,
+    "cp": 488,
+    "mate": null,
+    "line": "32. Nd7 Rd8 33. b8=Q Rxb8 34. Nxb8 Ke7 35. Ke1 e5"
+   },
+   {
+    "move": "Rb6",
+    "wp": 82.4,
+    "cp": 419,
+    "mate": null,
+    "line": "32. Rb6 Nd5 33. Rb3 Nc7 34. Ke1 Ke7 35. Rb6 Nd5"
+   },
+   {
+    "move": "f4",
+    "wp": 80.4,
+    "cp": 384,
+    "mate": null,
+    "line": "32. f4 Ke8 33. Ke1 e5 34. fxe5 fxe5 35. Rb6 e4"
+   }
+  ],
+  "line_after_played": "32... Rh8 33. b8=Q Rxb8 34. Nxb8 Nd5 35. Rb7+",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": [
+    "material",
+    "the rook on b8",
+    "Black would lose a rook and a pawn"
+   ],
+   "prevents": "the opponent's idea with the king on f7"
+  },
+  "defensive": [],
+  "attacking": [
+   "The rook on b8 has no defender at all.",
+   "In the end the enemy rook cannot be saved."
+  ]
+ },
+ {
+  "ply": 63,
+  "move_no": 32,
+  "mover": "Black",
+  "san": "Na6",
+  "wp_before": 14.0,
+  "wp_after": 9.9,
+  "loss": 4.1,
+  "best": [
+   {
+    "move": "Rh8",
+    "wp": 14.0,
+    "cp": -492,
+    "mate": null,
+    "line": "32... Rh8 33. b8=Q Rxb8 34. Nxb8 Nd5 35. Rb7+ Ke8 36. Ke1"
+   },
+   {
+    "move": "Rd8",
+    "wp": 14.0,
+    "cp": -493,
+    "mate": null,
+    "line": "32... Rd8 33. b8=Q Rxb8 34. Nxb8 Ke7 35. Rd1 Nd5 36. Rxd3"
+   },
+   {
+    "move": "Re8",
+    "wp": 13.7,
+    "cp": -500,
+    "mate": null,
+    "line": "32... Re8 33. b8=Q Rxb8 34. Nxb8 Ke7 35. Rd1 e5 36. Rxd3"
+   }
+  ],
+  "line_after_played": "33. Nxb8 Nxb8 34. Rd1 Ke7 35. Rxd3 e5",
+  "material": -1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "why_not_played": [
+   "A different unit has to do the job than the one in the try."
+  ],
+  "defensive": [
+   "The rook on b8 is attacked by the knight on d7."
+  ],
+  "attacking": []
+ },
+ {
+  "ply": 64,
+  "move_no": 33,
+  "mover": "White",
+  "san": "Nxb8",
+  "wp_before": 90.3,
+  "wp_after": 90.9,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Nxb8",
+    "wp": 90.3,
+    "cp": 605,
+    "mate": null,
+    "line": "33. Nxb8 Nxb8 34. Rd1 Ke7 35. Rxd3 e5 36. Kg2 g5"
+   },
+   {
+    "move": "Ke1",
+    "wp": 79.1,
+    "cp": 361,
+    "mate": null,
+    "line": "33. Ke1"
+   },
+   {
+    "move": "f4",
+    "wp": 51.7,
+    "cp": 19,
+    "mate": null,
+    "line": "33. f4 Rd8 34. Nb6 d2 35. Rd1 Rd4 36. Ke2 Re4+"
+   }
+  ],
+  "line_after_played": "33... Nxb8 34. Rc1 Ke7 35. Rc8 Kd6 36. Ke1",
+  "material": -1,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "33... Rh8"
+  },
+  "purpose": {
+   "threat": [
+    "material",
+    "the knight on a6",
+    "Black would lose a knight"
+   ],
+   "prevents": "the opponent's idea with the rook on b8"
+  },
+  "defensive": [],
+  "attacking": [
+   "The rook on b8 is defended only by the knight on a6.",
+   "The pawn on d3 has no defender at all.",
+   "In the end the enemy rook cannot be saved."
+  ]
+ },
+ {
+  "ply": 65,
+  "move_no": 33,
+  "mover": "Black",
+  "san": "Nxb8",
+  "wp_before": 9.1,
+  "wp_after": 9.7,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Nxb8",
+    "wp": 9.1,
+    "cp": -624,
+    "mate": null,
+    "line": "33... Nxb8 34. Rd1 Na6 35. Rxd3 Nc5 36. b8=Q Nxd3 37. Qc7+"
+   },
+   {
+    "move": "Nc5",
+    "wp": 7.6,
+    "cp": -678,
+    "mate": null,
+    "line": "33... Nc5 34. Nc6 Na6 35. Rd1 g5 36. Rxd3 Nc5 37. Rd8"
+   },
+   {
+    "move": "Nc7",
+    "wp": 7.1,
+    "cp": -698,
+    "mate": null,
+    "line": "33... Nc7 34. Rd1 g5 35. Rxd3 Kg6 36. Nc6 Na6 37. Rd8"
+   }
+  ],
+  "line_after_played": "34. Rd1 e5 35. Rxd3 Ke7 36. Rc3 Kd7",
+  "material": 4,
+  "threat_if_pass": {
+   "kind": "threat",
+   "move": "Nxa6",
+   "line": "34. Nxa6 g5 35. b8=Q d2 36. Qh8 d1=Q+ 37. Rxd1 e5",
+   "loses": 12,
+   "mate": false,
+   "material": "Black would lose a knight",
+   "by": "knight on b8",
+   "target": "knight on a6"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the knight on a6"
+  },
+  "defensive": [
+   "The knight on a6 is attacked and not defended."
+  ],
+  "attacking": [
+   "The knight on b8 has no defender at all.",
+   "The pawn on b7 blocks the rook on b1 from protecting the knight on b8.",
+   "In the end the enemy rook cannot be saved."
+  ]
+ },
+ {
+  "ply": 66,
+  "move_no": 34,
+  "mover": "White",
+  "san": "Ra1",
+  "wp_before": 90.4,
+  "wp_after": 90.5,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Rc1",
+    "wp": 90.4,
+    "cp": 609,
+    "mate": null,
+    "line": "34. Rc1 Ke7 35. Rc8 Kd6 36. Rxb8 Kc7 37. Re8 Kxb7"
+   },
+   {
+    "move": "Rb3",
+    "wp": 90.3,
+    "cp": 607,
+    "mate": null,
+    "line": "34. Rb3 e5 35. Rxd3 Ke7 36. Rc3 Kd6 37. Rc8 Na6"
+   },
+   {
+    "move": "Rd1",
+    "wp": 89.9,
+    "cp": 595,
+    "mate": null,
+    "line": "34. Rd1 Ke7 35. Rxd3 e5 36. Rc3 Kd6 37. Rc8 Na6"
+   }
+  ],
+  "line_after_played": "34... Ke7 35. Ke1 Kd6 36. Rc1 e5 37. Kd2",
+  "material": 1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the pawn on e6"
+  },
+  "defensive": [],
+  "attacking": [
+   "The knight on b8 has no defender at all.",
+   "The pawn on e6 is defended only by the king on f7.",
+   "In the end the enemy knight cannot be saved."
+  ]
+ },
+ {
+  "ply": 67,
+  "move_no": 34,
+  "mover": "Black",
+  "san": "Ke7",
+  "wp_before": 9.8,
+  "wp_after": 9.6,
+  "loss": 0.2,
+  "best": [
+   {
+    "move": "g5",
+    "wp": 9.8,
+    "cp": -603,
+    "mate": null,
+    "line": "34... g5 35. Rd1 Na6 36. Rxd3 Nc5 37. b8=Q Nxd3 38. Qc7+"
+   },
+   {
+    "move": "e5",
+    "wp": 9.6,
+    "cp": -608,
+    "mate": null,
+    "line": "34... e5 35. Rd1 Ke7 36. Rxd3 f5 37. Rc3 Kd6 38. Rc8"
+   },
+   {
+    "move": "f5",
+    "wp": 9.5,
+    "cp": -611,
+    "mate": null,
+    "line": "34... f5 35. Rd1 Ke7 36. Rxd3 e5 37. Rc3 Kd6 38. Rc8"
+   }
+  ],
+  "line_after_played": "35. Ra4 Kd6 36. Rc4 e5 37. Rc8 Na6",
+  "material": 1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the rook on a1"
+  },
+  "defensive": [],
+  "attacking": [
+   "In the end the enemy rook cannot be saved."
+  ]
+ },
+ {
+  "ply": 68,
+  "move_no": 35,
+  "mover": "White",
+  "san": "Ra8",
+  "wp_before": 90.7,
+  "wp_after": 90.8,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Ra8",
+    "wp": 90.7,
+    "cp": 620,
+    "mate": null,
+    "line": "35. Ra8 Nd7 36. Rc8 Kd6 37. Rd8 Kc6 38. Rxd7 Kxd7"
+   },
+   {
+    "move": "Ra4",
+    "wp": 90.4,
+    "cp": 609,
+    "mate": null,
+    "line": "35. Ra4 Kd6 36. Rc4 Na6 37. Rc8 f5 38. Ke1 e5"
+   },
+   {
+    "move": "Ra3",
+    "wp": 90.3,
+    "cp": 606,
+    "mate": null,
+    "line": "35. Ra3 Kd6 36. Rc3 e5 37. Rc8 Na6 38. Ke1 Kd5"
+   }
+  ],
+  "line_after_played": "35... Kd7 36. Rxb8 Kc7 37. Rg8 Kxb7 38. Ke1",
+  "material": 1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": [
+    "material",
+    "the knight on b8",
+    "Black would lose a knight"
+   ],
+   "prevents": "the opponent's idea with the king on e7"
+  },
+  "defensive": [],
+  "attacking": [
+   "In the end the enemy knight cannot be saved."
+  ]
+ },
+ {
+  "ply": 69,
+  "move_no": 35,
+  "mover": "Black",
+  "san": "Nc6",
+  "wp_before": 9.3,
+  "wp_after": 8.0,
+  "loss": 1.4,
+  "best": [
+   {
+    "move": "Kd7",
+    "wp": 9.3,
+    "cp": -618,
+    "mate": null,
+    "line": "35... Kd7 36. Rxb8 Kc7 37. Re8 Kxb7 38. Rxe6 Kc7 39. Re3"
+   },
+   {
+    "move": "Kd6",
+    "wp": 9.3,
+    "cp": -618,
+    "mate": null,
+    "line": "35... Kd6 36. Rxb8 Kc7 37. Re8 Kxb7 38. Rxe6 Kc7 39. Re3"
+   },
+   {
+    "move": "Nd7",
+    "wp": 9.2,
+    "cp": -621,
+    "mate": null,
+    "line": "35... Nd7 36. Ke1 f5 37. Rg8 Ne5 38. Kd2 Nxf3+ 39. Kxd3"
+   }
+  ],
+  "line_after_played": "36. Ke1 Kf7 37. Rc8 Nd4 38. Rc7+ Kg8",
+  "material": 1,
+  "threat_if_pass": {
+   "kind": "threat",
+   "move": "Rxb8",
+   "line": "36. Rxb8 d2",
+   "loses": 3,
+   "mate": false,
+   "material": "Black would lose a knight",
+   "by": "rook on a8",
+   "target": "knight on b8"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the knight on b8"
+  },
+  "defensive": [
+   "The knight on b8 is attacked and not defended."
+  ],
+  "attacking": [
+   "The pawn on b7 has no defender at all."
+  ]
+ },
+ {
+  "ply": 70,
+  "move_no": 36,
+  "mover": "White",
+  "san": "Rc8",
+  "wp_before": 93.1,
+  "wp_after": 93.7,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Rc8",
+    "wp": 93.1,
+    "cp": 706,
+    "mate": null,
+    "line": "36. Rc8 Kd7 37. Rxc6 Kxc6 38. b8=Q Kd7 39. Qf8 e5"
+   },
+   {
+    "move": "Ke1",
+    "wp": 90.7,
+    "cp": 617,
+    "mate": null,
+    "line": "36. Ke1 Kd6 37. Ra6 Kc7 38. Rxc6+ Kxb7 39. Rxe6 Kc7"
+   },
+   {
+    "move": "b8=Q",
+    "wp": 88.5,
+    "cp": 554,
+    "mate": null,
+    "line": "36. b8=Q Nxb8 37. Rxb8 f5 38. Ke1 Kf6 39. Kd2 g5"
+   }
+  ],
+  "line_after_played": "36... Kd6 37. Rxc6+ Kxc6 38. b8=Q Kd7 39. Qf8",
+  "material": 1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": [
+    "material",
+    "the knight on c6",
+    "Black would lose a knight and a pawn"
+   ],
+   "prevents": "the opponent's idea with the king on e7"
+  },
+  "defensive": [],
+  "attacking": [
+   "The knight on c6 has no defender at all.",
+   "In the end the enemy knight cannot be saved."
+  ]
+ },
+ {
+  "ply": 71,
+  "move_no": 36,
+  "mover": "Black",
+  "san": "Kd7",
+  "wp_before": 6.0,
+  "wp_after": 6.7,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Kd6",
+    "wp": 6.0,
+    "cp": -745,
+    "mate": null,
+    "line": "36... Kd6 37. Rxc6+ Kxc6 38. b8=Q e5 39. Ke1 e4 40. fxe4"
+   },
+   {
+    "move": "Kd7",
+    "wp": 6.7,
+    "cp": -716,
+    "mate": null,
+    "line": "36... Kd7 37. Rxc6 Kxc6 38. b8=Q e5 39. Ke1 g5 40. Kd2"
+   },
+   {
+    "move": "d2",
+    "wp": 5.9,
+    "cp": -750,
+    "mate": null,
+    "line": "36... d2 37. Ke2 Kd7 38. Rxc6 Kxc6 39. b8=Q d1=Q+ 40. Kxd1"
+   }
+  ],
+  "line_after_played": "37. Rxc6 Kxc6 38. b8=Q g5 39. Ke1 Kd7",
+  "material": 1,
+  "threat_if_pass": {
+   "kind": "threat",
+   "move": "Rxc6",
+   "line": "37. Rxc6 d2 38. Ke2 d1=Q+ 39. Kxd1 Kf7",
+   "loses": 4,
+   "mate": false,
+   "material": "Black would lose a knight and a pawn",
+   "by": "rook on c8",
+   "target": "knight on c6"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [
+   "The knight on c6 is attacked and not defended."
+  ],
+  "attacking": [
+   "In the end the enemy rook cannot be saved."
+  ]
+ },
+ {
+  "ply": 72,
+  "move_no": 37,
+  "mover": "White",
+  "san": "Rxc6",
+  "wp_before": 92.9,
+  "wp_after": 94.3,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Rxc6",
+    "wp": 92.9,
+    "cp": 697,
+    "mate": null,
+    "line": "37. Rxc6 Kxc6 38. b8=Q f5 39. Qd8 g5 40. Qxd3 g6"
+   },
+   {
+    "move": "f4",
+    "wp": 90.9,
+    "cp": 625,
+    "mate": null,
+    "line": "37. f4 Nb8 38. Rxb8 Kc7 39. Re8 Kxb7 40. Rxe6 Kc7"
+   },
+   {
+    "move": "Ke1",
+    "wp": 90.6,
+    "cp": 614,
+    "mate": null,
+    "line": "37. Ke1 Nb8 38. Rxb8 Kc7 39. Re8 Kxb7 40. Rxe6 Kc7"
+   }
+  ],
+  "line_after_played": "37... Kxc6 38. b8=Q g5 39. Ke1 g4 40. Kd2",
+  "material": 1,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": [
+    "material",
+    null,
+    ""
+   ],
+   "prevents": "the opponent's idea with the knight on c6"
+  },
+  "defensive": [],
+  "attacking": [
+   "The knight on c6 is defended only by the king on d7.",
+   "The pawn on d3 has no defender at all.",
+   "The knight on c6 has to guard both b8 and d8: it cannot do both jobs.",
+   "In the end the enemy knight cannot be saved."
+  ]
+ },
+ {
+  "ply": 73,
+  "move_no": 37,
+  "mover": "Black",
+  "san": "Kxc6",
+  "wp_before": 6.6,
+  "wp_after": 5.9,
+  "loss": 0.6,
+  "best": [
+   {
+    "move": "Kxc6",
+    "wp": 6.6,
+    "cp": -721,
+    "mate": null,
+    "line": "37... Kxc6 38. b8=Q g5 39. Qc8+ Kd5 40. Qd8+ Kc6 41. Ke1"
+   },
+   {
+    "move": "d2",
+    "wp": 6.1,
+    "cp": -743,
+    "mate": null,
+    "line": "37... d2 38. Ke2 Kxc6 39. b8=Q Kd7 40. Qa7+ Ke8 41. Qxg7"
+   },
+   {
+    "move": "e5",
+    "wp": 2.5,
+    "cp": -1005,
+    "mate": null,
+    "line": "37... e5 38. Rc3 e4 39. fxe4 d2 40. Ke2 d1=Q+ 41. Kxd1"
+   }
+  ],
+  "line_after_played": "38. b8=Q g5 39. Ke1 g4 40. Qe8+ Kd6",
+  "material": 4,
+  "threat_if_pass": {
+   "kind": "threat",
+   "move": "Rc3",
+   "line": "38. Rc3 d2 39. Ke2 e5 40. b8=Q d1=Q+ 41. Kxd1 Ke6",
+   "loses": 9,
+   "mate": false,
+   "material": "",
+   "by": "rook on c6",
+   "target": "pawn on d3"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the opponent's idea with the rook on c6"
+  },
+  "defensive": [],
+  "attacking": [
+   "The rook on c6 has no defender at all.",
+   "In the end the enemy rook cannot be saved."
+  ]
+ },
+ {
+  "ply": 74,
+  "move_no": 38,
+  "mover": "White",
+  "san": "b8=Q",
+  "wp_before": 93.7,
+  "wp_after": 94.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "b8=Q",
+    "wp": 93.7,
+    "cp": 733,
+    "mate": null,
+    "line": "38. b8=Q Kd5 39. Qd8+ Kc5 40. Qe7+ Kd5 41. Qd7+ Kc5"
+   },
+   {
+    "move": "b8=R",
+    "wp": 88.9,
+    "cp": 564,
+    "mate": null,
+    "line": "38. b8=R Kd5 39. Rd8+ Kc4 40. Ke1 Kc3 41. Rc8+ Kd4"
+   },
+   {
+    "move": "b8=B",
+    "wp": 77.8,
+    "cp": 340,
+    "mate": null,
+    "line": "38. b8=B Kd5 39. Ke1 g5 40. Ba7 e5 41. Kd2 e4"
+   }
+  ],
+  "line_after_played": "38... g5 39. Qc8+ Kd5 40. Ke1 g4 41. fxg4",
+  "material": -1,
+  "threat_if_pass": {
+   "kind": "pressure",
+   "line": "38... Kxb7 39. Ke1 Kc6 40. Kd2 Kd5"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the pawn on b7"
+  },
+  "defensive": [
+   "The pawn on b7 is attacked and not defended."
+  ],
+  "attacking": [
+   "The pawn on e6 has no defender at all."
+  ]
+ },
+ {
+  "ply": 75,
+  "move_no": 38,
+  "mover": "Black",
+  "san": "Kd5",
+  "wp_before": 6.6,
+  "wp_after": 4.9,
+  "loss": 1.7,
+  "best": [
+   {
+    "move": "e5",
+    "wp": 6.6,
+    "cp": -721,
+    "mate": null,
+    "line": "38... e5 39. Qd8 g5 40. Qxd3 g4 41. fxg4 e4 42. Qxe4+"
+   },
+   {
+    "move": "Kd7",
+    "wp": 6.5,
+    "cp": -723,
+    "mate": null,
+    "line": "38... Kd7 39. Qb7+ Kd6 40. Qxg7 f5 41. Ke1 g5 42. Kd2"
+   },
+   {
+    "move": "g5",
+    "wp": 6.2,
+    "cp": -736,
+    "mate": null,
+    "line": "38... g5 39. Qc8+ Kd6 40. Qd8+ Kc6 41. Qxd3 g4 42. fxg4"
+   }
+  ],
+  "line_after_played": "39. Qd8+ Kc5 40. Qc7+ Kb5 41. Ke1 g5",
+  "material": 7,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": "a dangerous check"
+  },
+  "defensive": [],
+  "attacking": [
+   "The pawn on f3 has to guard both e4 and g4: it cannot do both jobs."
+  ]
+ },
+ {
+  "ply": 76,
+  "move_no": 39,
+  "mover": "White",
+  "san": "Qb5+",
+  "wp_before": 94.1,
+  "wp_after": 93.8,
+  "loss": 0.3,
+  "best": [
+   {
+    "move": "Qd8+",
+    "wp": 94.1,
+    "cp": 754,
+    "mate": null,
+    "line": "39. Qd8+ Kc5 40. Qxd3 g5 41. Qd8 g4 42. Qe7+ Kd5"
+   },
+   {
+    "move": "Qa8+",
+    "wp": 94.1,
+    "cp": 752,
+    "mate": null,
+    "line": "39. Qa8+ Kc5 40. Qd8 Kc6 41. Ke1 g5 42. Kd2 g4"
+   },
+   {
+    "move": "Qc7",
+    "wp": 93.9,
+    "cp": 744,
+    "mate": null,
+    "line": "39. Qc7 e5 40. Qd7+ Kc5 41. Qe6 g5 42. Ke1 g4"
+   }
+  ],
+  "line_after_played": "39... Kd6 40. Qe8 g5 41. Qd8+ Ke5 42. Qxd3",
+  "material": 7,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": [
+   "The pawn on d3 has no defender at all."
+  ]
+ },
+ {
+  "ply": 77,
+  "move_no": 39,
+  "mover": "Black",
+  "san": "Kd4",
+  "wp_before": 6.3,
+  "wp_after": 4.8,
+  "loss": 1.5,
+  "best": [
+   {
+    "move": "Kd6",
+    "wp": 6.3,
+    "cp": -734,
+    "mate": null,
+    "line": "39... Kd6 40. Qe8 g5 41. Ke1 e5 42. Kd2 g4 43. fxg4"
+   },
+   {
+    "move": "Kd4",
+    "wp": 5.4,
+    "cp": -778,
+    "mate": null,
+    "line": "39... Kd4 40. Qd7+ Kc3 41. Ke1 d2+ 42. Ke2 e5 43. Qd5"
+   }
+  ],
+  "line_after_played": "40. Qc6 e5 41. Ke1 g5 42. Kd2 g4",
+  "material": 7,
+  "threat_if_pass": {
+   "kind": "check"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [
+   "The pawn on d3 is attacked and not defended."
+  ],
+  "attacking": [
+   "The pawn on f3 has to guard both g4 and e4: it cannot do both jobs."
+  ]
+ },
+ {
+  "ply": 78,
+  "move_no": 40,
+  "mover": "White",
+  "san": "Qd7+",
+  "wp_before": 94.6,
+  "wp_after": 97.1,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Qc6",
+    "wp": 94.6,
+    "cp": 778,
+    "mate": null,
+    "line": "40. Qc6 g5 41. Ke1 g4 42. Qd6+ Kc4 43. Qxe6+ Kc3"
+   },
+   {
+    "move": "Ke1",
+    "wp": 94.6,
+    "cp": 776,
+    "mate": null,
+    "line": "40. Ke1 g5 41. Qc6 g4 42. Qd6+ Kc4 43. Qxe6+ Kc5"
+   },
+   {
+    "move": "Qd7+",
+    "wp": 94.2,
+    "cp": 759,
+    "mate": null,
+    "line": "40. Qd7+ Ke5 41. f4+ Kf5 42. Qxd3+ Kg4 43. Qd1+ Kf5"
+   }
+  ],
+  "line_after_played": "40... Kc3 41. Ke1 e5 42. Qc6+ Kd4 43. Kd2",
+  "material": 7,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": [
+   "The pawn on e6 has no defender at all.",
+   "The enemy king on d4 has only one flight square, c3."
+  ]
+ },
+ {
+  "ply": 79,
+  "move_no": 40,
+  "mover": "Black",
+  "san": "Kc3",
+  "wp_before": 2.5,
+  "wp_after": 0.0,
+  "loss": 2.5,
+  "best": [
+   {
+    "move": "Ke5",
+    "wp": 2.5,
+    "cp": -1177,
+    "mate": null,
+    "line": "40... Ke5 41. f4+ Ke4 42. Qxe6+ Kd4"
+   },
+   {
+    "move": "Kc3",
+    "wp": 4.2,
+    "cp": -851,
+    "mate": null,
+    "line": "40... Kc3 41. Ke1 d2+ 42. Qxd2+ Kc4 43. Qd7 e5 44. Qc6+"
+   },
+   {
+    "move": "Kc5",
+    "wp": 3.4,
+    "cp": -909,
+    "mate": null,
+    "line": "40... Kc5 41. Qxe6 Kd4 42. Ke1 Kc3 43. Qd5 d2+ 44. Ke2"
+   }
+  ],
+  "line_after_played": "41. Ke1 g5 42. Qc6+ Kd4 43. Qd6+ Kc4",
+  "material": 7,
+  "threat_if_pass": {
+   "kind": "check"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [
+   "The pawn on e6 is attacked and not defended.",
+   "The pawn on g7 is attacked and not defended."
+  ],
+  "attacking": []
+ },
+ {
+  "ply": 80,
+  "move_no": 41,
+  "mover": "White",
+  "san": "Ke1",
+  "wp_before": 100.0,
+  "wp_after": 100.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Ke1",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 21,
+    "line": "41. Ke1 e5 42. Qd5 d2+ 43. Ke2 d1=Q+ 44. Kxd1 Kb4"
+   },
+   {
+    "move": "Qc8+",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 22,
+    "line": "41. Qc8+ Kb4 42. Qxe6 Kc3 43. Qc6+ Kd4 44. Qd6+ Kc3"
+   },
+   {
+    "move": "Qc6+",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 22,
+    "line": "41. Qc6+ Kd2 42. Qxe6 Kc3 43. Ke1 d2+ 44. Ke2 d1=Q+"
+   }
+  ],
+  "line_after_played": "41... g5 42. Qc6+ Kd4 43. Qd6+ Kc4 44. Qxe6+",
+  "material": 7,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": [
+    "material",
+    "the pawn on e6",
+    "Black would lose 2 pawns"
+   ],
+   "prevents": "the opponent's idea with the pawn on e6"
+  },
+  "defensive": [],
+  "attacking": []
+ },
+ {
+  "ply": 81,
+  "move_no": 41,
+  "mover": "Black",
+  "san": "Kc2",
+  "wp_before": 0.0,
+  "wp_after": 0.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "d2+",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -18,
+    "line": "41... d2+ 42. Qxd2+ Kc4 43. Qa2+ Kc3 44. Qxe6 f5 45. Qe5+"
+   },
+   {
+    "move": "g5",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -18,
+    "line": "41... g5 42. Qc6+ Kd4 43. Qxe6 g4 44. f4 Kc3 45. Qc6+"
+   },
+   {
+    "move": "f5",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -18,
+    "line": "41... f5 42. Qc6+ Kd4 43. Qxe6 Kc3 44. Qc6+ Kd4 45. Kd2"
+   }
+  ],
+  "line_after_played": "42. Qc7+ Kb2 43. Kd2 Kb3 44. Qc5 e5",
+  "material": 7,
+  "threat_if_pass": {
+   "kind": "threat",
+   "move": "Qxe6",
+   "line": "42. Qxe6 d2+ 43. Ke2 d1=Q+ 44. Kxd1 Kd4",
+   "loses": 2,
+   "mate": false,
+   "material": "Black would lose 2 pawns",
+   "by": "queen on d7",
+   "target": "pawn on e6"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "the threat against the pawn on e6"
+  },
+  "defensive": [
+   "The pawn on e6 is attacked and not defended.",
+   "The pawn on g7 is attacked and not defended."
+  ],
+  "attacking": []
+ },
+ {
+  "ply": 82,
+  "move_no": 42,
+  "mover": "White",
+  "san": "Qc6+",
+  "wp_before": 100.0,
+  "wp_after": 100.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Qc6+",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 6,
+    "line": "42. Qc6+ Kb3 43. Kd2 Kb4 44. Kxd3 e5 45. Qb6+ Ka3"
+   },
+   {
+    "move": "Qc7+",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 6,
+    "line": "42. Qc7+ Kb3 43. Qc5 d2+ 44. Kxd2 e5 45. Qb5+ Ka3"
+   },
+   {
+    "move": "Qc8+",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 6,
+    "line": "42. Qc8+ Kb3 43. Qc5 d2+ 44. Kxd2 e5 45. Qb5+ Ka3"
+   }
+  ],
+  "line_after_played": "42... Kb3 43. Kd2 Kb4 44. Kxd3 g5 45. Qb6+",
+  "material": 7,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": [
+   "The pawn on d3 is defended only by the king on c2."
+  ]
+ },
+ {
+  "ply": 83,
+  "move_no": 42,
+  "mover": "Black",
+  "san": "Kb2",
+  "wp_before": 0.0,
+  "wp_after": 0.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Kb3",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -5,
+    "line": "42... Kb3 43. Kd2 Kb4 44. Kxd3 e5 45. Qb6+ Ka3 46. Kc3"
+   },
+   {
+    "move": "Kb2",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -4,
+    "line": "42... Kb2 43. Kd2 f5 44. Qb5+ Ka1 45. Kc3 f4 46. Qb2#"
+   },
+   {
+    "move": "Kb1",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -4,
+    "line": "42... Kb1 43. Kd2 e5 44. Qb5+ Ka1 45. Kc3 e4 46. Qb2#"
+   }
+  ],
+  "line_after_played": "43. Kd2 f5 44. Qb5+ Ka2 45. Kc3 d2",
+  "material": 7,
+  "threat_if_pass": {
+   "kind": "check"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [
+   "The pawn on e6 is attacked and not defended."
+  ],
+  "attacking": [
+   "The enemy king on e1 has only one flight square, f1."
+  ]
+ },
+ {
+  "ply": 84,
+  "move_no": 43,
+  "mover": "White",
+  "san": "Kd2",
+  "wp_before": 100.0,
+  "wp_after": 100.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Kd2",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 4,
+    "line": "43. Kd2 g5 44. Qb5+ Ka1 45. Kc3 d2 46. Qb2#"
+   },
+   {
+    "move": "Qc4",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 5,
+    "line": "43. Qc4 e5 44. Kd2 e4 45. Qb4+ Ka1 46. Kc3 exf3"
+   },
+   {
+    "move": "Qc5",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 5,
+    "line": "43. Qc5 Kb3 44. Kd2 Kb2 45. Qb4+ Ka1 46. Kc3 d2"
+   }
+  ],
+  "line_after_played": "43... Ka1 44. Qb5 f5 45. Kc3 d2 46. Qb2#",
+  "material": 7,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": "mate",
+   "prevents": "the opponent's idea with the king on b2"
+  },
+  "defensive": [],
+  "attacking": [
+   "The king ends up mated where it stands or close to it (on a1)."
+  ]
+ },
+ {
+  "ply": 85,
+  "move_no": 43,
+  "mover": "Black",
+  "san": "e5",
+  "wp_before": 0.0,
+  "wp_after": 0.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "f5",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -3,
+    "line": "43... f5 44. Qb5+ Ka1 45. Kc3 f4 46. Qb2#"
+   },
+   {
+    "move": "Ka1",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -3,
+    "line": "43... Ka1 44. Qb6 g5 45. Kc3 g4 46. Qb2#"
+   },
+   {
+    "move": "g5",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -3,
+    "line": "43... g5 44. Qb5+ Ka1 45. Kc3 g4 46. Qb2#"
+   }
+  ],
+  "line_after_played": "44. Qb5+ Ka2 45. Kc3 d2 46. Qb2#",
+  "material": 7,
+  "threat_if_pass": {
+   "kind": "threat",
+   "move": "Qb5+",
+   "line": "44. Qb5+ Ka1 45. Kc3 e5 46. Qb2#",
+   "loses": 0,
+   "mate": true,
+   "material": "",
+   "by": "queen on c6",
+   "target": "pawn on d3"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [
+   "The pawn on d3 is attacked and not defended.",
+   "The pawn on e6 is attacked and not defended."
+  ],
+  "attacking": [
+   "The king ends up mated where it stands or close to it (on c3)."
+  ]
+ },
+ {
+  "ply": 86,
+  "move_no": 44,
+  "mover": "White",
+  "san": "Qc3+",
+  "wp_before": 100.0,
+  "wp_after": 100.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Qb5+",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 3,
+    "line": "44. Qb5+ Ka3 45. Kc3 g5 46. Qb3#"
+   },
+   {
+    "move": "Qb6+",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 3,
+    "line": "44. Qb6+ Ka3 45. Kc3 Ka4 46. Qb4#"
+   },
+   {
+    "move": "Qb7+",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 3,
+    "line": "44. Qb7+ Ka2 45. Kc3 Ka1 46. Qb2#"
+   }
+  ],
+  "line_after_played": "44... Ka2 45. Qb4 e4 46. Kc3 exf3 47. Qb2#",
+  "material": 7,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": [
+   "The king ends up mated where it stands or close to it (on a3)."
+  ]
+ },
+ {
+  "ply": 87,
+  "move_no": 44,
+  "mover": "Black",
+  "san": "Kb1",
+  "wp_before": 0.0,
+  "wp_after": 0.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Ka2",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -3,
+    "line": "44... Ka2 45. Qb4 e4 46. Kc3 d2 47. Qb2#"
+   },
+   {
+    "move": "Kb1",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -3,
+    "line": "44... Kb1 45. Qc1+ Ka2 46. Kc3 g5 47. Qb2#"
+   }
+  ],
+  "line_after_played": "45. Qb3+ Ka1 46. Kc3 g5 47. Qb2#",
+  "material": 7,
+  "threat_if_pass": {
+   "kind": "check"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [
+   "The pawn on d3 is attacked and not defended."
+  ],
+  "attacking": [
+   "The king ends up mated where it stands or close to it (on c3)."
+  ]
+ },
+ {
+  "ply": 88,
+  "move_no": 45,
+  "mover": "White",
+  "san": "Qxd3+",
+  "wp_before": 100.0,
+  "wp_after": 100.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Qb3+",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 3,
+    "line": "45. Qb3+ Ka1 46. Kc3 d2 47. Qb2#"
+   },
+   {
+    "move": "Qb4+",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 3,
+    "line": "45. Qb4+ Ka1 46. Kc3 d2 47. Qb2#"
+   },
+   {
+    "move": "Qc1+",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 3,
+    "line": "45. Qc1+ Ka2 46. Kc3 d2 47. Qb2#"
+   }
+  ],
+  "line_after_played": "45... Kb2 46. Qb5+ Ka1 47. Kc2 e4 48. Qb2#",
+  "material": 7,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": [
+   "The enemy king on b1 has only one flight square, a2.",
+   "The king ends up mated where it stands or close to it (on a1)."
+  ]
+ },
+ {
+  "ply": 89,
+  "move_no": 45,
+  "mover": "Black",
+  "san": "Ka1",
+  "wp_before": 0.0,
+  "wp_after": 0.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Kb2",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -3,
+    "line": "45... Kb2 46. Qc2+ Ka1 47. Kc3 g5 48. Qb2#"
+   },
+   {
+    "move": "Ka1",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -2,
+    "line": "45... Ka1 46. Kc2 Ka2 47. Qa6#"
+   },
+   {
+    "move": "Ka2",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -2,
+    "line": "45... Ka2 46. Kc2 e4 47. Qa6#"
+   }
+  ],
+  "line_after_played": "46. Kc2 e4 47. Qa6#",
+  "material": 8,
+  "threat_if_pass": {
+   "kind": "check"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [
+   "The pawn on g6 is attacked and not defended."
+  ],
+  "attacking": [
+   "The king ends up mated where it stands or close to it (on c3)."
+  ]
+ },
+ {
+  "ply": 90,
+  "move_no": 46,
+  "mover": "White",
+  "san": "Kc2",
+  "wp_before": 100.0,
+  "wp_after": 100.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Kc2",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 2,
+    "line": "46. Kc2 Ka2 47. Qa6#"
+   },
+   {
+    "move": "Qb5",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 3,
+    "line": "46. Qb5 g5 47. Kc2 g6 48. Qb1#"
+   },
+   {
+    "move": "Qb3",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 3,
+    "line": "46. Qb3 e4 47. Kc2 exf3 48. Qb1#"
+   }
+  ],
+  "line_after_played": "46... Ka2 47. Qa6#",
+  "material": 8,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": "mate",
+   "prevents": "the opponent's idea with the pawn on e5"
+  },
+  "defensive": [],
+  "attacking": [
+   "The king ends up mated where it stands or close to it (on a2)."
+  ]
+ },
+ {
+  "ply": 91,
+  "move_no": 46,
+  "mover": "Black",
+  "san": "Ka2",
+  "wp_before": 0.0,
+  "wp_after": 0.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Ka2",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -1,
+    "line": "46... Ka2 47. Qa6#"
+   },
+   {
+    "move": "e4",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -1,
+    "line": "46... e4 47. Qa3#"
+   },
+   {
+    "move": "f5",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -1,
+    "line": "46... f5 47. Qa3#"
+   }
+  ],
+  "line_after_played": "47. Qa6#",
+  "material": 8,
+  "threat_if_pass": {
+   "kind": "threat",
+   "move": "Qa3#",
+   "line": "47. Qa3#",
+   "loses": 0,
+   "mate": true,
+   "material": "",
+   "by": "queen on d3"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": "a dangerous check"
+  },
+  "defensive": [
+   "The pawn on g6 is attacked and not defended."
+  ],
+  "attacking": [
+   "The king ends up mated where it stands or close to it (on c2)."
+  ]
+ },
+ {
+  "ply": 92,
+  "move_no": 47,
+  "mover": "White",
+  "san": "Qb3+",
+  "wp_before": 100.0,
+  "wp_after": 100.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Qa6#",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 1,
+    "line": "47. Qa6#"
+   },
+   {
+    "move": "Qb5",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 2,
+    "line": "47. Qb5 Ka1 48. Qa6#"
+   },
+   {
+    "move": "Qe3",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 2,
+    "line": "47. Qe3 Ka1 48. Qa7#"
+   }
+  ],
+  "line_after_played": "47... Ka1 48. Qb1#",
+  "material": 8,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": [
+   "The enemy king on a2 has only one flight square, a1.",
+   "The king ends up mated where it stands or close to it (on a2)."
+  ]
+ },
+ {
+  "ply": 93,
+  "move_no": 47,
+  "mover": "Black",
+  "san": "Ka1",
+  "wp_before": 0.0,
+  "wp_after": 0.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Ka1",
+    "wp": 0.0,
+    "cp": null,
+    "mate": -1,
+    "line": "47... Ka1 48. Qb1#"
+   }
+  ],
+  "line_after_played": "48. Qb1#",
+  "material": 8,
+  "threat_if_pass": {
+   "kind": "check"
+  },
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": [
+   "The king ends up mated where it stands or close to it (on c2)."
+  ]
+ },
+ {
+  "ply": 94,
+  "move_no": 48,
+  "mover": "White",
+  "san": "Qb2#",
+  "wp_before": 100.0,
+  "wp_after": 100.0,
+  "loss": 0.0,
+  "best": [
+   {
+    "move": "Qb1#",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 1,
+    "line": "48. Qb1#"
+   },
+   {
+    "move": "Qb2#",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 1,
+    "line": "48. Qb2#"
+   },
+   {
+    "move": "Qa3#",
+    "wp": 100.0,
+    "cp": null,
+    "mate": 1,
+    "line": "48. Qa3#"
+   }
+  ],
+  "line_after_played": null,
+  "material": 8,
+  "threat_if_pass": null,
+  "purpose": {
+   "threat": null,
+   "prevents": null
+  },
+  "defensive": [],
+  "attacking": [
+   "The enemy king on a1 has no flight square at all.",
+   "The king ends up mated where it stands or close to it (on a1)."
+  ]
+ }
+]

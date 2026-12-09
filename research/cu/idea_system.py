@@ -112,6 +112,8 @@ def purpose(pool, b: chess.Board, mv: chess.Move, nodes: int) -> dict:
                                  material_text(a, end, them, would=True))
     # prevents: the opponent's best idea if we pass now, vs. after mv
     b0 = b.copy()
+    if b.is_check():          # passing while in check is illegal (the engine crashes on it)
+        return res
     b0.push(chess.Move.null())
     if not b0.is_check():
         p0 = pool.analyse([b0.fen()], nodes=nodes)[0].best
