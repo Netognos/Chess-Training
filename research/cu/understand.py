@@ -605,6 +605,12 @@ def explain_move(pool: EnginePool, kb: KnowledgeBase, game_moves: list[chess.Mov
     lever = C.det_pawn_lever(b, mv)
     if lever:
         facts["lever"] = lever.as_dict()
+    # 7 pawn structure: which plan the move serves (or not), what it changes; engine verdict decides the tone
+    from . import structures as ST
+    sv = ST.move_vs_plans(b, mv)
+    if sv["serves"] or sv["changes"] or sv["prevents_levers"]:
+        facts["structure"] = dict(named=sv["named"], serves=sv["serves"][:2], prevents=sv["prevents_levers"][:2],
+                                  changes=sv["changes"][:2], good=good)
     return facts
 
 
@@ -693,6 +699,19 @@ def render(f: dict) -> str:
     tk = f.get("task")
     if tk and tk["only_one"] and (f.get("reasons") or f.get("contrast") or f.get("prepares")):
         s.append(f"After it the opponent has only one good reply ({tk['good_replies'][0]}).")
+    stf = f.get("structure")
+    if stf:
+        if stf["named"] and not m:
+            s.append(f"Structure: {stf['named'][0]}.")
+        for x in stf["serves"][:1]:
+            if stf["good"]:
+                s.append(f"In plan terms, {f['san']} {x['why']}: {x['plan']}.")
+            else:
+                s.append(f"The idea fits the structure ({x['why']}: {x['plan']}), but the move fails concretely.")
+        for c in stf["changes"][:1]:
+            s.append(f"Structurally it {c}.")
+        if stf["prevents"] and stf["good"]:
+            s.append(f"It also stops the opponent's pawn lever {stf['prevents'][0]}.")
     if "missed_mate_in_one" in (f.get("reasons") or []):
         s.insert(0, f"Missed mate in one: {f.get('best_san')} was checkmate.")
     if "only_move" in (f.get("reasons") or []):

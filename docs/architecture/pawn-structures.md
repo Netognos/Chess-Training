@@ -1,0 +1,63 @@
+# Pawn structures and plans
+
+Pawn structure changes slowly, so it decides which plans make sense. This layer names the structure, attaches each
+side's standard plans and checks a move against them. It does not use the engine: the engine decides whether a move
+is good, the structure layer says which plan it belongs to.
+
+## Pieces
+
+| Part | File | What it does |
+|---|---|---|
+| Knowledge | `knowledge/structures/structures.yaml` | 14 named structures with pattern, summary, plans per side, endgame note, sources; 12 generic rules |
+| Detector | `research/cu/structures.py` | `named_structures`, generic features, `analyse` (plans per colour), `move_vs_plans`, `describe`, `explain_move` |
+| Explanations | `research/cu/understand.py` | `facts["structure"]`; `render` says which plan a good move serves, or that a bad move fits the plan but fails concretely |
+| Bridge | `research/cu/bridge.py` | tools `structure` (plans in this position) and `plan_fit` (one move against the plans) |
+| Game facts | `research/scripts/game_facts.py`, `add_structure.py` | `structure` field per ply; `add_structure.py` adds it to an existing facts file without the engine |
+| Tests | `research/tests/test_structures.py` | 44 tests: every structure in both colours, generic rules, move matching, false positives |
+
+## Named structures
+
+Carlsbad, IQP, hanging pawns, Caro-Kann/Rubinstein centre, French advance chain, King's Indian chain, Benoni,
+Maroczy bind, hedgehog, Scheveningen small centre, Boleslavsky hole (...d6/...e5), Stonewall, symmetric centre with
+an open e-file, Slav/Semi-Slav triangle. Patterns are written from White's side and also tested on the mirrored
+board, so each structure is found for either colour with the plan squares mirrored.
+
+Plan items have a kind: `break` (pawn lever, with preparatory squares), `outpost`, `file`, `target`, `attack`
+(wing), `trade`, `avoid`, plus an endgame note.
+
+## Generic rules (no name needed)
+
+Computed from the pawns: isolated, backward (only on a half-open file), doubled pawns; passed and protected passed
+pawns with the blockade square; majorities per half-board with the candidate pawn (only once the position is
+simplified: queens off or at most 40 points of pieces); locked chains with head, base and the wing they point to
+(supporting pawns on the first three ranks are not the base); open and half-open files; outposts (ranks 4-6, never
+attackable by an enemy pawn, supported by an own pawn); king-shelter holes; pawn levers available now.
+
+## Moves against plans
+
+`move_vs_plans(board, move)` returns:
+
+* `serves`: plan items the move serves, with the reason (plays/prepares the break, advances the majority, puts a
+  piece on the outpost, brings a heavy piece to the file, attacks or wins a weak pawn, trades a piece, ...).
+* `prevents_levers`: the opponent's pawn levers that are no longer available.
+* `changes`: new doubled/isolated/backward pawns, new passed pawns, weakened king shelter, newly opened files, a new
+  named structure.
+
+Guards against false positives (each has a test): a recapture is not "winning a weak pawn"; a capture that can
+still be recaptured reports no structure change until the recapture; a queen or king is not an outpost piece;
+castling does not "weaken the shelter"; doubled pawns are reported per file, not per square.
+
+## Checks
+
+* All 13 structures found in the Lichess opening list (2,409 lines of 8+ plies) land in the expected openings:
+  French chain 80/84 in the French, Benoni 36/36 in the Benoni, Scheveningen 60/60 and Boleslavsky 21/23 in the
+  Sicilian, King's Indian chain 19/22 in the King's Indian, Carlsbad 27/37 in the QGD, Stonewall 8/12 in the Dutch.
+  The hedgehog is found once because opening lines end before it forms.
+* Blind game test: see `docs/experiments/blind-game-structure.md`.
+
+## Limits
+
+* Plans are general knowledge attached by rule. Whether a plan works in a given position is the engine's call.
+* Majorities are ignored in the early middlegame to avoid noise; a queenside majority push with queens on is not
+  flagged as a plan unless a named structure lists it.
+* Piece-placement plans (which piece belongs where) are only covered through outposts and files.

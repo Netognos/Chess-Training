@@ -57,6 +57,12 @@ TOOL_SPECS = [
          parameters=dict(type="object", properties=dict(move=dict(type="string")), required=["move"])),
     dict(name="describe", description="The full structure description of the position (all components), "
          "no moves named.", parameters=dict(type="object", properties={})),
+    dict(name="structure", description="The pawn structure: named structure(s), each side's standard plans (pawn breaks, "
+         "outposts, files, targets, majorities, chain bases, king shelter). Knowledge, not engine-verified.",
+         parameters=dict(type="object", properties={})),
+    dict(name="plan_fit", description="How a move (SAN) relates to the pawn structure: which plan it serves, which "
+         "opponent pawn levers it stops, what it changes in the structure.",
+         parameters=dict(type="object", properties=dict(move=dict(type="string")), required=["move"])),
     dict(name="after_moves", description="Play a sequence of SAN moves from the current position, then evaluate.",
          parameters=dict(type="object", properties=dict(moves=dict(type="array", items=dict(type="string"))),
                          required=["moves"])),
@@ -396,6 +402,17 @@ class Session:
         from .idea_system import describe
         d = describe(pool, self.board.fen(), nodes)
         return [self._add("describe", {}, d["text"], moves=d["facts"]["good"], tags=["describe"])]
+
+    def t_structure(self, pool, nodes):
+        from . import structures as ST
+        text = ST.describe(self.board) or "No named structure and no clear structural plans."
+        return [self._add("structure", {}, text, moves=[], tags=["structure"])]
+
+    def t_plan_fit(self, pool, nodes, move: str):
+        from . import structures as ST
+        m = self._parse(move)
+        text = ST.explain_move(self.board, m) or f"{self.board.san(m)} does not follow a structural plan."
+        return [self._add("plan_fit", dict(move=move), text, moves=[self.board.san(m)], tags=["structure"])]
 
     def t_after_moves(self, pool, nodes, moves: list[str]):
         b = self.board.copy()

@@ -1,0 +1,314 @@
+# Named pawn structures and the plans that go with them.
+# Project content (GPL-3.0), written in our own words. Names and the grouping follow the literature cited per entry
+# (Soltis, Pawn Structure Chess, 1976; Kmoch, Pawn Power in Chess, 1959; Flores Rios, Chess Structures, 2015;
+# Nimzowitsch, My System, 1925). No text is copied from these books.
+#
+# Patterns are written from White's side. The detector also tests the mirrored board, so every structure is found
+# for either colour; the roles "white" and "black" below then mean "the side with these pawns".
+#   has:        squares that must hold an own pawn; "c6|c7" means one of them
+#   lacks:      files with no own pawn
+#   not:        squares that must NOT hold an own pawn
+# Plan items (kind):
+#   break    a pawn lever; to = square the pawn goes to, via = preparatory squares
+#   outpost  a square for a piece, usually a knight
+#   file     open or half-open files for the rooks
+#   target   enemy pawns or squares to attack
+#   attack   pawn storm / piece attack on a wing (kingside, queenside)
+#   trade    which exchanges help this side
+#   avoid    what this side should not do
+#   endgame  how the structure tends to play out when pieces come off
+
+- id: carlsbad
+  name: Carlsbad structure
+  openings: [Queen's Gambit Declined Exchange, Caro-Kann Exchange (colours reversed)]
+  match:
+    white: {has: [d4], lacks: [c], not: [e4]}
+    black: {has: [d5, "c6|c7"], lacks: [e]}
+  summary: White has a half-open c-file, Black a half-open e-file. Both sides have three pawns on the queenside against two, or the reverse, so the play splits by wing.
+  plans:
+    white:
+      - {kind: break, to: b5, via: [b4, a4], text: "minority attack: b4-b5 against c6, to leave Black a weak c-pawn or an isolated d-pawn"}
+      - {kind: file, files: [c, b], text: "rooks on the half-open c-file (and the b-file once it opens)"}
+      - {kind: target, squares: [c6, d5], text: "the c6 pawn after b5xc6, or the d5 pawn"}
+      - {kind: break, to: e4, via: [f3], text: "the central break f3 and e4, which needs good piece support"}
+      - {kind: outpost, squares: [e5], text: "a knight on e5"}
+    black:
+      - {kind: outpost, squares: [e4], text: "a knight on e4, supported by ...f5 if needed"}
+      - {kind: file, files: [e], text: "rooks on the half-open e-file"}
+      - {kind: attack, wing: kingside, text: "pieces towards White's king (Bd6, Qc7, Ne4, rook lift), sometimes ...f5-f4"}
+      - {kind: break, to: b5, via: [a6], text: "meet the minority attack early with ...b5 or answer b5 with ...cxb5 / ...c5"}
+    endgame: The minority attack keeps working in the endgame; a weak c6 pawn or isolated d-pawn is a lasting target.
+  sources: [Soltis 1976, Flores Rios 2015]
+
+- id: iqp
+  name: Isolated queen's pawn (IQP)
+  openings: [Queen's Gambit Tarrasch, Caro-Kann Panov, Nimzo-Indian, Alapin Sicilian]
+  match:
+    white: {has: [d4], lacks: [c, e], not: [d3, d2]}
+    black: {lacks: [d]}
+  summary: The side with the isolated d-pawn has space, open lines and outposts on e5 and c5; the other side has the square in front of the pawn (d5) and a static target.
+  plans:
+    white:
+      - {kind: break, to: d5, text: "the d4-d5 break to open lines when the pieces are ready"}
+      - {kind: outpost, squares: [e5, c5], text: "knights on e5 and c5"}
+      - {kind: attack, wing: kingside, text: "kingside attack: queen and bishop battery towards h7, rook lift via e3 or d3"}
+      - {kind: file, files: [c, e], text: "rooks on the half-open c- and e-files"}
+      - {kind: avoid, text: "avoid exchanges; every trade makes the d-pawn weaker"}
+    black:
+      - {kind: outpost, squares: [d5], text: "blockade on d5, best with a knight"}
+      - {kind: trade, text: "trade pieces, especially minor pieces, to head for an endgame"}
+      - {kind: target, squares: [d4], text: "pressure on d4 with rooks on the d-file and minor pieces"}
+      - {kind: file, files: [d], text: "rooks on the d-file against the pawn"}
+    endgame: With few pieces left the isolated pawn is usually a weakness; the blockade square becomes a strong king or knight post.
+  sources: [Nimzowitsch 1925, Soltis 1976, Flores Rios 2015]
+
+- id: hanging-pawns
+  name: Hanging pawns
+  openings: [Queen's Gambit Declined Tartakower, Queen's Indian]
+  match:
+    white: {has: [c4, d4], lacks: [b, e]}
+    black: {lacks: [c, d]}
+  summary: Two pawns side by side on c4 and d4 with no neighbours. They control a lot of space but cannot be defended by other pawns.
+  plans:
+    white:
+      - {kind: break, to: d5, text: "d4-d5 at the right moment to open lines for the pieces"}
+      - {kind: break, to: c5, text: "c4-c5 to gain queenside space, accepting a hole on d5 or d4"}
+      - {kind: file, files: [b, e], text: "rooks on the half-open b- and e-files"}
+      - {kind: attack, wing: kingside, text: "piece play on the kingside while the pawns hold the centre"}
+    black:
+      - {kind: target, squares: [c4, d4], text: "pressure the pawns with rooks on the c- and d-files"}
+      - {kind: break, to: b5, text: "the ...b5 or ...e5 lever to force one pawn to advance or be exchanged"}
+      - {kind: break, to: e5, text: "the ...e5 lever against d4"}
+      - {kind: outpost, squares: [d5, c5], text: "once a pawn advances, blockade the square in front of the other"}
+    endgame: Hanging pawns usually turn into an isolated pawn or a passed pawn; in the endgame they are often weak.
+  sources: [Kmoch 1959, Flores Rios 2015]
+
+- id: caro-kann-centre
+  name: Caro-Kann / Rubinstein French centre
+  openings: [Caro-Kann Classical and 4...Nf6/Nd7, French Rubinstein, French Burn]
+  match:
+    white: {has: [d4], lacks: [e]}
+    black: {has: ["c6|c7", e6], lacks: [d]}
+  summary: White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5.
+  plans:
+    white:
+      - {kind: outpost, squares: [e5], text: "a knight on e5, the natural outpost in front of Black's e6 pawn"}
+      - {kind: break, to: d5, text: "the d4-d5 break to open the centre when Black is behind in development"}
+      - {kind: attack, wing: kingside, text: "space on the kingside and an attack if Black castles there"}
+      - {kind: break, to: c4, text: "c2-c4 to take d5 away from Black's pieces"}
+    black:
+      - {kind: break, to: c5, text: "the ...c5 break against d4, Black's main freeing idea"}
+      - {kind: break, to: e5, text: "the ...e5 break when it can be prepared"}
+      - {kind: outpost, squares: [d5], text: "a knight on d5 while White has no c4 pawn"}
+      - {kind: trade, text: "trade pieces to reduce White's space advantage"}
+    endgame: Black's structure has no weaknesses and is often slightly better in endgames; White wants activity before the pieces come off.
+  sources: [Soltis 1976, Flores Rios 2015]
+
+- id: french-chain
+  name: French advance chain
+  openings: [French Advance, French Classical and Winawer main lines, Caro-Kann Advance]
+  match:
+    white: {has: [d4, e5]}
+    black: {has: [d5, "e6|c6"]}
+  summary: A locked pawn chain d4-e5 against d5 and e6 or c6. White has kingside space; Black attacks the base of the chain.
+  plans:
+    white:
+      - {kind: attack, wing: kingside, text: "kingside attack using the space behind e5, with f4-f5 as the pawn break"}
+      - {kind: break, to: f5, via: [f4], text: "f4-f5 against e6"}
+      - {kind: outpost, squares: [d4], text: "keep d4 supported with c3 and pieces, or a knight on d4 after an exchange"}
+    black:
+      - {kind: break, to: c5, text: "...c5 against d4, the base of the chain"}
+      - {kind: break, to: f6, text: "...f6 against e5, the head of the chain"}
+      - {kind: target, squares: [d4], text: "pressure on d4 with ...Nc6, ...Qb6 and ...Nge7-f5"}
+      - {kind: attack, wing: queenside, text: "queenside play, where the chain points"}
+      - {kind: trade, text: "trade the light-squared bishop that is blocked by its own pawns (...b6 and ...Ba6)"}
+    endgame: Black's light-squared bishop can stay bad; the side whose breaks have opened lines usually has the better endgame.
+  sources: [Nimzowitsch 1925, Soltis 1976]
+
+- id: kid-chain
+  name: King's Indian chain
+  openings: [King's Indian Classical, Old Indian, some Ruy Lopez lines]
+  match:
+    white: {has: [d5, e4]}
+    black: {has: [d6, e5]}
+  summary: A locked chain d5-e4 against d6-e5. White plays on the queenside, Black on the kingside, and the race decides.
+  plans:
+    white:
+      - {kind: break, to: c5, via: [c4, b4], text: "c4-c5 against d6, prepared with b4"}
+      - {kind: attack, wing: queenside, text: "queenside attack, where the chain points"}
+      - {kind: file, files: [c], text: "rooks on the c-file after the c5 break"}
+      - {kind: break, to: f3, text: "f3 to blunt Black's ...f5-f4 push"}
+    black:
+      - {kind: break, to: f5, text: "...f5 against e4"}
+      - {kind: attack, wing: kingside, text: "kingside pawn storm with ...f5-f4 and ...g5-g4"}
+      - {kind: break, to: c6, text: "...c6 against d5 to open the c-file before White uses it"}
+    endgame: Black's dark-squared bishop is often hemmed in by e5 and d6; the endgame tends to favour White.
+  sources: [Soltis 1976, Flores Rios 2015]
+
+- id: benoni
+  name: Benoni structure
+  openings: [Modern Benoni, Benko Gambit after exchanges, Czech Benoni without ...e5]
+  match:
+    white: {has: [d5], lacks: [c], not: [e5]}
+    black: {has: [c5, d6], lacks: [e]}
+  summary: White has a central majority and space; Black has a queenside majority, the half-open e-file and a long dark diagonal.
+  plans:
+    white:
+      - {kind: break, to: e5, via: [f4], text: "e4-e5 (often after f4), using the central majority"}
+      - {kind: target, squares: [d6], text: "the d6 pawn"}
+      - {kind: outpost, squares: [c4], text: "a knight on c4 hitting d6"}
+    black:
+      - {kind: break, to: b5, via: [a6], text: "...b5 (after ...a6), using the queenside majority"}
+      - {kind: file, files: [e], text: "rooks on the half-open e-file against e4"}
+      - {kind: outpost, squares: [e5], text: "a knight on e5"}
+    endgame: Black's queenside majority can give a passed pawn; the d6 pawn stays a target.
+  sources: [Soltis 1976, Flores Rios 2015]
+
+- id: maroczy
+  name: Maroczy bind
+  openings: [Accelerated Dragon, Sicilian Taimanov and Kan lines, English]
+  match:
+    white: {has: [c4, e4], lacks: [d]}
+    black: {has: [d6], lacks: [c], not: [b6]}
+  summary: Pawns on c4 and e4 control d5 and make Black's freeing breaks hard.
+  plans:
+    white:
+      - {kind: outpost, squares: [d5], text: "a knight on d5"}
+      - {kind: avoid, text: "keep ...b5 and ...d5 under control; do not allow them cheaply"}
+      - {kind: attack, wing: queenside, text: "queenside space with b4 and c5 when Black is passive"}
+    black:
+      - {kind: break, to: b5, via: [a6], text: "...b5 against c4"}
+      - {kind: break, to: f5, text: "...f5 against e4"}
+      - {kind: trade, text: "trade pieces; a cramped side suffers less with fewer pieces"}
+      - {kind: outpost, squares: [c5, e5], text: "dark squares c5 and e5 for the pieces"}
+    endgame: With pieces traded Black's structure is sound; the bind pays off for White mainly in the middlegame.
+  sources: [Kmoch 1959, Flores Rios 2015]
+
+- id: hedgehog
+  name: Hedgehog
+  openings: [English Hedgehog, Sicilian Kan, Queen's Indian]
+  match:
+    white: {has: [c4, e4], lacks: [d]}
+    black: {has: [b6, d6, e6], lacks: [c]}
+  summary: Black keeps pawns on the sixth rank and waits for the right moment for ...b5 or ...d5; White has space.
+  plans:
+    white:
+      - {kind: avoid, text: "do not let ...b5 or ...d5 come with tempo"}
+      - {kind: attack, wing: kingside, text: "kingside space with g4-g5 to push pieces back"}
+      - {kind: target, squares: [d6], text: "pressure on d6 along the d-file"}
+    black:
+      - {kind: break, to: d5, text: "...d5, the main freeing break"}
+      - {kind: break, to: b5, via: [a6], text: "...b5 against c4"}
+      - {kind: file, files: [c], text: "rooks on the c-file"}
+    endgame: The d6 pawn and the cramped position are weaknesses in an endgame without breaks.
+  sources: [Flores Rios 2015]
+
+- id: scheveningen
+  name: Scheveningen / small centre
+  openings: [Sicilian Scheveningen, Najdorf with ...e6, Taimanov]
+  match:
+    white: {has: [e4], lacks: [d], not: [c4]}
+    black: {has: [d6, e6], lacks: [c]}
+  summary: Black's small centre on d6 and e6 keeps d5 and e5 covered; Black plays on the c-file and the queenside, White often storms on the kingside.
+  plans:
+    white:
+      - {kind: attack, wing: kingside, text: "kingside pawn storm with f4, g4 and g5"}
+      - {kind: break, to: e5, via: [f4], text: "e4-e5 against d6"}
+      - {kind: break, to: f5, via: [f4], text: "f4-f5 against e6"}
+    black:
+      - {kind: file, files: [c], text: "rooks and queen on the half-open c-file"}
+      - {kind: break, to: d5, text: "...d5, the central break"}
+      - {kind: attack, wing: queenside, text: "queenside play with ...b5-b4"}
+    endgame: Black's extra central pawn is a long-term asset in the endgame.
+  sources: [Flores Rios 2015]
+
+- id: najdorf-e5
+  name: Boleslavsky hole (...d6 and ...e5)
+  openings: [Sicilian Najdorf ...e5, Sveshnikov, Boleslavsky]
+  match:
+    white: {has: [e4], lacks: [d]}
+    black: {has: [d6, e5], lacks: [c]}
+  summary: Black accepts a backward d6 pawn and a hole on d5 in exchange for central control and activity.
+  plans:
+    white:
+      - {kind: outpost, squares: [d5], text: "a knight on d5, the key square"}
+      - {kind: target, squares: [d6], text: "the backward d6 pawn on the half-open d-file"}
+      - {kind: trade, text: "trade the black pieces that can cover d5"}
+    black:
+      - {kind: break, to: d5, text: "...d5, which dissolves the weakness"}
+      - {kind: file, files: [c], text: "pressure on the c-file"}
+      - {kind: break, to: f5, text: "...f5 against e4 in some lines"}
+    endgame: A good knight on d5 against a bad bishop is White's dream endgame.
+  sources: [Flores Rios 2015]
+
+- id: stonewall
+  name: Stonewall
+  openings: [Dutch Stonewall, Stonewall Attack, Colle-Zukertort setups]
+  match:
+    white: {has: [d4, e3, f4]}
+    black: {}
+  summary: Pawns on d4, e3 and f4 give a firm grip on e5 but leave e4 to the opponent and a hole-filled dark-square complex.
+  plans:
+    white:
+      - {kind: outpost, squares: [e5], text: "a knight on e5"}
+      - {kind: attack, wing: kingside, text: "kingside attack with g4 or a rook lift via f3"}
+      - {kind: avoid, text: "do not lose the dark-squared bishop cheaply: the pawns are on dark squares"}
+    black:
+      - {kind: outpost, squares: [e4], text: "a knight on e4, which cannot be chased by a pawn"}
+      - {kind: break, to: c5, text: "...c5 against d4"}
+      - {kind: target, squares: [e3], text: "the backward e3 pawn"}
+    endgame: The holes on e4 (or e5) and the bad bishop matter more as pieces come off.
+  sources: [Soltis 1976]
+
+- id: open-e-file-symmetric
+  name: Symmetric centre with an open e-file
+  openings: [French Exchange, Petroff lines, Queen's Gambit Exchange after ...cxd5]
+  match:
+    white: {has: [d4], lacks: [e]}
+    black: {has: [d5], lacks: [e]}
+  summary: Both d-pawns face each other and the e-file is open. There are few pawn breaks, so piece activity and the open file decide.
+  plans:
+    white:
+      - {kind: file, files: [e], text: "take the open e-file with the rooks"}
+      - {kind: outpost, squares: [e5], text: "a knight on e5"}
+      - {kind: break, to: c5, via: [c4], text: "c4 or c5 for queenside space, the only real lever"}
+    black:
+      - {kind: file, files: [e], text: "contest the open e-file"}
+      - {kind: outpost, squares: [e4], text: "a knight on e4"}
+      - {kind: break, to: c5, text: "...c5 against d4"}
+    endgame: Symmetric and often drawish; the side with more active pieces presses.
+  sources: [Soltis 1976]
+
+- id: slav-triangle
+  name: Slav / Semi-Slav triangle
+  openings: [Semi-Slav, Slav with ...e6, Queen's Gambit Declined]
+  match:
+    white: {has: [c4, d4]}
+    black: {has: [c6, d5, e6]}
+  summary: The pawn tension on c4 and d5 is not resolved; Black's triangle c6-d5-e6 is solid but blocks the light-squared bishop.
+  plans:
+    white:
+      - {kind: break, to: e4, text: "e4 to take the centre"}
+      - {kind: break, to: d5, text: "cxd5 turns it into a Carlsbad structure with a minority attack"}
+      - {kind: outpost, squares: [e5], text: "a knight on e5"}
+    black:
+      - {kind: break, to: c5, text: "...dxc4 followed by ...b5 and ...c5"}
+      - {kind: break, to: e5, text: "...e5 to free the position"}
+      - {kind: trade, text: "free the light-squared bishop or trade it"}
+    endgame: If the tension is resolved by cxd5 exd5, the Carlsbad plans apply.
+  sources: [Flores Rios 2015]
+
+# Rules that hold for any structure. The detector computes these from the pawns; the text is the plan it attaches.
+- generic:
+    majority: Create a passed pawn with the majority. Push the candidate pawn (the one with no enemy pawn in front on its own file) first, supported by the others.
+    against-majority: Stop the majority with a pawn lever against it, keep a blockader in front of the candidate pawn, and bring the king close in the endgame.
+    chain-base: Attack a pawn chain at its base, the pawn that is not defended by another pawn.
+    chain-points: Play on the wing the pawn chain points to; the space behind the head of the chain is where the pieces attack.
+    passed-pawn: Push a passed pawn when it is safe and put a rook behind it.
+    blockade: Blockade a passed or isolated pawn on the square in front of it, ideally with a knight.
+    weak-pawn: Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.
+    open-file: Rooks belong on open files; the side that controls the file can enter on the seventh rank.
+    half-open-file: A half-open file points at an enemy pawn; put the rooks on it.
+    outpost: A square that no enemy pawn can ever attack is a home for a knight.
+    king-shelter: A broken or advanced pawn shelter invites an attack on that wing; the defender should keep pieces near the king and avoid opening more lines.
+    doubled-trade: Doubled pawns are a long-term weakness, but they open a half-open file for the owner.

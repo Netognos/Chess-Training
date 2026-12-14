@@ -24,6 +24,8 @@ Prompt: `docs/llm/investigator_prompt.md`. Experiment: `benchmarks/llm_bridge/`.
 * `remove_piece sq`: how much a unit matters, and whether the best move changes without it.
 * `piece_squares sq`: where a unit can go and which of those squares are safe.
 * `after_moves ...`: test a hypothetical plan.
+* `structure`: named pawn structure(s) and each side's standard plans (knowledge, not engine-verified).
+* `plan_fit MOVE`: which structural plan a move serves, which opponent levers it stops, what it changes.
 
 ## Checker rules
 

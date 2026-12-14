@@ -8,6 +8,7 @@
 | Syzygy tablebases (3–4 pieces) | verifying endgame claims | free to use (generated data) | python-chess test data, github.com/niklasf/python-chess `data/syzygy/regular` | no: downloaded by `research/scripts/fetch_data.sh` |
 | Stockfish 17.1 | engine checks | GPL-3.0 | official-stockfish/Stockfish tag sf_17.1 (+ research patch) | no (binary built locally) |
 | Chess Coach `openings.js`, `data.js` ENDGAMES | opening profiles, endgame positions | project content, GPL-3.0 | this repository | exported |
+| Pawn-structure literature | `structures/structures.yaml` (names, grouping, standard plans) | project content, GPL-3.0 | Soltis *Pawn Structure Chess* 1976; Kmoch *Pawn Power in Chess* 1959; Flores Rios *Chess Structures* 2015; Nimzowitsch *My System* 1925 | **no text copied**; plans written in our own words |
 | Classical literature | origin of named ideas (cited per concept) | public domain where stated | Philidor 1749/1777, Steinitz 1889, Capablanca 1921, Nimzowitsch 1925 (English 1929), Salvio 1634, Réti 1921 study, Vančura 1924 | **no text copied** |
 
 ## What was attempted and not possible here

@@ -19,6 +19,22 @@ from cu.engine import EnginePool  # noqa: E402
 from cu.idea_system import _wp, defensive_relations, purpose  # noqa: E402
 from cu.solver import settle  # noqa: E402
 from cu.understand import problem_before, san_line  # noqa: E402
+from cu import structures as ST  # noqa: E402
+
+
+def structure_record(b, mv):
+    """Pawn-structure facts for one ply: named structures, each side's top plans, how the move relates to them."""
+    st = ST.analyse(b)
+    sv = ST.move_vs_plans(b, mv)
+    cited = {x["plan"] for x in sv["serves"]}
+    def top(c):
+        ps = st["plans"][c]
+        ps = [p for p in ps if not p["source"].startswith("generic")] + [p for p in ps if p["source"].startswith("generic")]
+        keep = ps[:4] + [p for p in ps[4:] if p["text"] in cited]      # every plan a move is said to serve is listed
+        return [dict(kind=p["kind"], source=p["source"], text=p["text"]) for p in keep]
+    return dict(named=[dict(id=n["id"], name=n["name"], owner=n["owner"], summary=n["summary"]) for n in st["named"]],
+                plans_white=top(chess.WHITE), plans_black=top(chess.BLACK),
+                serves=sv["serves"][:3], prevents_levers=sv["prevents_levers"][:3], changes=sv["changes"][:3])
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "ml"))
 
@@ -80,6 +96,7 @@ def main():
                     rec["why_not_played"] = why_not(pool, b, san, bestline)
                 except Exception as e:  # noqa: BLE001
                     rec["why_not_played"] = f"err {e}"
+            rec["structure"] = structure_record(b, mv)
             rec["defensive"] = defensive_relations(b)
             try:
                 rec["attacking"] = relations(b, settle(pool, b, top[0].pv[:8], n // 3), set())
