@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import functools
 import os
+import re
 
 import chess
 import yaml
@@ -78,8 +79,18 @@ def _view(b: chess.Board, color: chess.Color) -> tuple[set[str], set[int]]:
     return {name(s) for s in ps}, {chess.square_file(s) for s in ps}
 
 
+def _mirror_text(s: str) -> str:
+    """Plan text written for White, rewritten for Black: squares mirrored, White/Black swapped, '...' dropped."""
+    s = re.sub(r"\b([a-h])([1-8])\b", lambda m: m.group(1) + str(9 - int(m.group(2))), s)
+    s = s.replace("White", "\0").replace("Black", "White").replace("\0", "Black")
+    s = s.replace("white", "\0").replace("black", "white").replace("\0", "black")
+    return s.replace("...", "")
+
+
 def _translate(item: dict, mirrored: bool) -> dict:
     out = dict(item)
+    if mirrored and "text" in out:
+        out["text"] = _mirror_text(out["text"])
     if mirrored:
         for k in ("to",):
             if k in out:
@@ -327,13 +338,16 @@ def _generic_plans(b: chess.Board, color: chess.Color, me: dict, opp: dict) -> l
     if not heavy:
         fl = dict(open=[], half_open=[])
     if fl["open"]:
-        P.append(dict(kind="file", files=fl["open"], source="generic:open-file", text=f"open file(s) {', '.join(fl['open'])}: " + g["open-file"]))
+        P.append(dict(kind="file", files=fl["open"], source="generic:open-file",
+                      text=f"open {'files' if len(fl['open']) > 1 else 'file'} {', '.join(fl['open'])}: " + g["open-file"]))
     if fl["half_open"]:
         P.append(dict(kind="file", files=fl["half_open"], source="generic:half-open-file",
-                      text=f"half-open file(s) {', '.join(fl['half_open'])}: " + g["half-open-file"]))
+                      text=f"half-open {'files' if len(fl['half_open']) > 1 else 'file'} {', '.join(fl['half_open'])}: "
+                           + g["half-open-file"]))
     if me["outposts"] and minor:
         P.append(dict(kind="outpost", squares=[name(s) for s in me["outposts"]], source="generic:outpost",
-                      text=f"outpost(s) {', '.join(name(s) for s in me['outposts'])}: " + g["outpost"]))
+                      text=f"{'outposts' if len(me['outposts']) > 1 else 'outpost'} {', '.join(name(s) for s in me['outposts'])}: "
+                           + g["outpost"]))
     if opp["shelter"] and (heavy or minor):
         P.append(dict(kind="attack", wing=opp["shelter"]["wing"], source="generic:king-shelter",
                       text=f"the enemy king's shelter has holes ({', '.join(opp['shelter']['holes'])}): " + g["king-shelter"]))
@@ -343,13 +357,34 @@ def _generic_plans(b: chess.Board, color: chess.Color, me: dict, opp: dict) -> l
     return P
 
 
+def _valid_item(b: chess.Board, c: chess.Color, p: dict, feats: dict) -> bool:
+    """A template plan must fit this board: an outpost square not holding an own pawn and safe from enemy pawns,
+    a break square a pawn of this side can still reach (own pawn behind it on that file, square not blocked by a pawn)."""
+    if p["kind"] == "outpost" and p.get("squares"):
+        ok = [s for s in p["squares"] if not (b.piece_type_at(chess.parse_square(s)) == chess.PAWN
+                                              and b.color_at(chess.parse_square(s)) == c)
+              and not (b.attackers_mask(not c, chess.parse_square(s)) & b.pieces_mask(chess.PAWN, not c))]
+        if not ok:
+            return False
+        p["squares"] = ok
+    if p["kind"] == "break" and p.get("to"):
+        to = chess.parse_square(p["to"])
+        if b.piece_type_at(to) == chess.PAWN:
+            return False
+        f = chess.square_file(to)
+        if not any(chess.square_file(s) == f and ahead(c, chess.square_rank(s), chess.square_rank(to))
+                   for s in b.pieces(chess.PAWN, c)):
+            return False
+    return True
+
+
 def analyse(b: chess.Board) -> dict:
     """Named structures, generic features and plan items for both colours."""
     feats = {c: features(b, c) for c in (chess.WHITE, chess.BLACK)}
     named = named_structures(b)
     plans = {}
     for c in (chess.WHITE, chess.BLACK):
-        ps = [p for s in named for p in s["plans"][c]]
+        ps = [p for s in named for p in s["plans"][c] if _valid_item(b, c, p, feats[c])]
         ps += _generic_plans(b, c, feats[c], feats[not c])
         plans[c] = ps
     return dict(named=named, features=feats, plans=plans)
@@ -394,7 +429,7 @@ def _match(b: chess.Board, mv: chess.Move, item: dict) -> str | None:
             return "blockades the passed pawn with the king"
         return None
     if k == "file":
-        if pt in (chess.ROOK, chess.QUEEN) and chess.FILE_NAMES[chess.square_file(to)] in item["files"] \
+        if pt == chess.ROOK and not b.is_capture(mv) and chess.FILE_NAMES[chess.square_file(to)] in item["files"] \
                 and chess.square_file(to) != chess.square_file(frm):
             return f"brings a heavy piece to the {chess.FILE_NAMES[chess.square_file(to)]}-file"
         return None
@@ -515,7 +550,7 @@ def move_vs_plans(b: chess.Board, mv: chess.Move) -> dict:
     nb.turn = not us
     before = {(lv["frm"], lv["to"]) for lv in levers(nb, not us)}
     after = {(lv["frm"], lv["to"]) for lv in levers(a, not us)}
-    stopped = sorted(before - after)
+    stopped = sorted(before - after) if not b.is_capture(mv) else []     # a capture changes structure, it is not prophylaxis
     prevents = [("..." if us == chess.WHITE else "") + name(t) for _, t in stopped]
     is_recapture = bool(b.move_stack) and b.move_stack[-1].to_square == mv.to_square
     pending = b.is_capture(mv) and not is_recapture and bool(a.attackers_mask(not us, mv.to_square))
@@ -573,6 +608,13 @@ def pawn_profile(b: chess.Board, color: chess.Color) -> dict:
     iso_files = {chess.square_file(s) for s in w["isolated"]}
     dbl_files = {chess.square_file(s) for s in w["doubled"]}
     passed = passed_pawns(b, color)
+    # a doubled passed pawn counts once: keep the front pawn of each file
+    front = {}
+    for p in passed:
+        f = chess.square_file(p["square"])
+        if f not in front or rel_rank(p["square"], color) > rel_rank(front[f]["square"], color):
+            front[f] = p
+    passed = list(front.values())
     pfiles = {chess.square_file(p["square"]) for p in passed}
     opp_files = set(files_of(b, not color))
     for p in passed:
@@ -645,7 +687,8 @@ def pawn_balance(b: chess.Board) -> dict:
                    ("connected " if p["connected"] else "")
             add(c, f"push the {kind}passed pawn on {p['square']} when it is safe, with a rook behind it",
                 f"{S} has a {kind}passed pawn on {p['square']}")
-            if p["protected"] or p["outside"]:
+            opp_best = max((x["rank"] for x in op["passed"]), default=0)
+            if (p["protected"] or p["outside"]) and p["rank"] >= opp_best:
                 want(c, "minor pieces", True, f"with fewer pieces the {kind.strip()} passed pawn on {p['square']} "
                      f"decides; the opponent's king is tied to it")
                 want(c, "queens", True, f"the {kind.strip()} passed pawn on {p['square']} is worth most in an endgame")
@@ -653,7 +696,7 @@ def pawn_balance(b: chess.Board) -> dict:
             if p["stop"]:
                 add(c, f"blockade the passed pawn on {p['square']} on {p['stop']}, ideally with a knight, and keep "
                        f"the blockader", f"{O}'s passed pawn on {p['square']} must be stopped")
-            if p["protected"] or p["outside"]:
+            if (p["protected"] or p["outside"]) and p["rank"] >= max((x["rank"] for x in me["passed"]), default=0):
                 want(c, "minor pieces", False, f"the opponent's passed pawn on {p['square']} gets stronger with every "
                      f"trade; keep the pieces that can blockade it")
         # majorities: candidate passed pawns

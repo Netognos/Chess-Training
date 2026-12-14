@@ -149,7 +149,8 @@ def model_view(b: chess.Board, move: chess.Move | None = None) -> dict | None:
     row = dict(fen=b.fen(), move=None, f=[f[k] for k in ck["fkeys"]], y=0.0)
     pk = predict(m, [row], ck["mu"], ck["sd"], "kinds")[0]
     pt = float(predict(m, [row], ck["mu"], ck["sd"], "tactic")[0, 0])
-    out = dict(p_tactic=round(pt, 2), plan_kinds=[(KINDS[j], round(float(pk[j]), 2)) for j in pk.argsort()[::-1][:3]])
+    out = dict(p_tactic=round(pt, 2), plan_kinds=[(KINDS[j], round(float(pk[j]), 2)) for j in pk.argsort()[::-1][:3]],
+               all_kinds=[(KINDS[j], round(float(pk[j]), 3)) for j in range(len(KINDS))])
     if move is not None:
         r2 = dict(fen=b.fen(), move=move.uci(), f=row["f"] + move_feats(b.fen(), move.uci()), y=0.0)
         out["p_move_allows_tactic"] = round(float(predict(m, [r2], ck["mu"], ck["sd"], "allows")[0, 0]), 2)

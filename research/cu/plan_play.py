@@ -140,9 +140,9 @@ def _candidates(b: chess.Board, item: dict) -> tuple[list[chess.Move], str | Non
         return [], "no piece can reach it within three moves"
     if k == "file":
         fs = {chess.FILE_NAMES.index(f) for f in item.get("files") or []}
-        ms = [m for m in legal if b.piece_type_at(m.from_square) in (chess.ROOK, chess.QUEEN)
+        ms = [m for m in legal if b.piece_type_at(m.from_square) == chess.ROOK and not b.is_capture(m)
               and chess.square_file(m.to_square) in fs and chess.square_file(m.from_square) not in fs]
-        return (ms, None) if ms else ([], "no heavy piece can reach the file now")
+        return (ms, None) if ms else ([], "no rook can reach the file now")
     if k == "target":
         sqs = {chess.parse_square(s) for s in item.get("squares") or []}
         ms = []
