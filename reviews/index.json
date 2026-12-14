@@ -1,0 +1,28 @@
+[
+ {
+  "file": "2026-12-09_Netognos_vs_SFJ1987.json",
+  "white": "Netognos",
+  "black": "SFJ1987",
+  "date": "2026-12-09",
+  "result": "1-0",
+  "event": "Netognos vs SFJ1987",
+  "moves": 129,
+  "accuracy": {
+   "white": 92.1,
+   "black": 90.0
+  }
+ },
+ {
+  "file": "2026-12-06_alvieupnext_vs_Netognos.json",
+  "white": "alvieupnext",
+  "black": "Netognos",
+  "date": "2026-12-06",
+  "result": "1-0",
+  "event": "?",
+  "moves": 95,
+  "accuracy": {
+   "white": 93.6,
+   "black": 91.3
+  }
+ }
+]

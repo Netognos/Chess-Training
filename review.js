@@ -1,0 +1,250 @@
+// Coach review: shows a game reviewed by research/scripts/review_game.py move by move.
+// The board shows the position BEFORE each move (the moment of decision) with arrows for the move played, the
+// better move, the threat and the plan; "Next" plays the move. Every line (better move, why the move fails, the
+// plan, the threat) can be stepped through on the board.
+//   mount(el, data, opts)   one review (also used by the self-contained .html files)
+//   reviewPage(root)        the app page: reviews in reviews/index.json, or open a review file
+import { Board } from "./board.js";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const CLS_TEXT = { best: "Best", good: "Good", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
+const LAYERS = [["played", "Move played"], ["best", "Better move"], ["threat", "Threat"], ["plan", "Plan"], ["steps", "Long-term steps"]];
+const LINE_NAMES = { best: "Better move", refutation: "Why it fails", plan: "The plan", threat: "The threat", alt: "Alternative" };
+
+function evalStr(e) {
+  if (!e) return "";
+  if (e.mate === 0) return "#";
+  if (e.mate !== null && e.mate !== undefined) return e.mate > 0 ? `#${e.mate}` : `#-${-e.mate}`;
+  return e.cp === null || e.cp === undefined ? "" : (e.cp >= 0 ? "+" : "") + (e.cp / 100).toFixed(1);
+}
+
+export function mount(el, data, opts = {}) {
+  const P = data.plies || [];
+  const N = P.length;
+  const H = data.headers || {};
+  const st = { k: 0, line: null, j: 0, step: null, layers: new Set(["played", "best", "threat", "plan"]), orient: opts.orientation || data.orientation || "w" };
+  el.classList.add("rv");
+  el.innerHTML = `
+    <div class="rv-head">
+      <div class="rv-players"><b>${esc(H.White || "White")}</b> – <b>${esc(H.Black || "Black")}</b> <span class="rv-res">${esc(data.result || H.Result || "")}</span></div>
+      <div class="rv-meta">${esc([H.Event, H.Date].filter((x) => x && x !== "?" && !/\?\?/.test(x)).join(" · "))}</div>
+      <div class="rv-sum">${["white", "black"].map((c) => { const s = data.summary?.[c] || {}; return `<span class="rv-side"><i class="rv-dot ${c}"></i>${c === "white" ? "White" : "Black"}: <b>${s.accuracy ?? "–"}%</b> accuracy · <span class="c-inaccuracy">${s.inaccuracies ?? 0} ?!</span> <span class="c-mistake">${s.mistakes ?? 0} ?</span> <span class="c-blunder">${s.blunders ?? 0} ??</span></span>`; }).join("")}</div>
+    </div>
+    <div class="rv-graph" title="Winning chances for White (click to jump)"></div>
+    <div class="rv-main">
+      <div class="rv-left">
+        <div class="rv-boardwrap"><div class="rv-evalbar"><div class="rv-evalfill"></div><span class="rv-evaltxt"></span></div><div class="rv-board"></div></div>
+        <div class="rv-ctrl">
+          <button class="rv-b" data-a="first" title="Start (Home)">⏮</button><button class="rv-b" data-a="prev" title="Back (←)">◀</button>
+          <button class="rv-b rv-next" data-a="next" title="Next (→)">▶</button><button class="rv-b" data-a="last" title="End (End)">⏭</button>
+          <button class="rv-b" data-a="flip" title="Flip the board (f)">⇅</button>
+        </div>
+        <div class="rv-layers">${LAYERS.map(([k, l]) => `<label class="rv-chip"><input type="checkbox" data-layer="${k}" ${st.layers.has(k) ? "checked" : ""}> <span class="rv-sw rv-sw-${k}"></span>${l}</label>`).join("")}</div>
+        <div class="rv-moves"></div>
+      </div>
+      <div class="rv-panel"></div>
+    </div>`;
+  const $ = (s) => el.querySelector(s);
+  const board = new Board($(".rv-board"), { orientation: st.orient, interactive: false });
+
+  // ---------- evaluation graph
+  function graph() {
+    const W = 600, Hh = 90;
+    const pts = [P.length ? P[0].eval : null, ...P.map((p) => p.eval_after)].map((e, i) => [i, e ? e.wp : 50]);
+    const x = (i) => (i / Math.max(1, pts.length - 1)) * W, y = (w) => Hh - (w / 100) * Hh;
+    const area = `M0,${Hh} ` + pts.map(([i, w]) => `L${x(i).toFixed(1)},${y(w).toFixed(1)}`).join(" ") + ` L${W},${Hh} Z`;
+    const marks = P.map((p, i) => ["mistake", "blunder", "inaccuracy"].includes(p.cls) ? `<circle cx="${x(i + 1).toFixed(1)}" cy="${y(p.eval_after?.wp ?? 50).toFixed(1)}" r="3.2" class="g-${p.cls}"/>` : "").join("");
+    const ph = ["middlegame", "endgame"].map((k) => data.phase_start?.[k] ? `<line x1="${x(data.phase_start[k] - 1)}" x2="${x(data.phase_start[k] - 1)}" y1="0" y2="${Hh}" class="g-phase"/><text x="${x(data.phase_start[k] - 1) + 3}" y="11" class="g-ptxt">${k}</text>` : "").join("");
+    $(".rv-graph").innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><rect width="${W}" height="${Hh}" class="g-bg"/><path d="${area}" class="g-area"/><line x1="0" x2="${W}" y1="${Hh / 2}" y2="${Hh / 2}" class="g-mid"/>${ph}${marks}<line class="g-cur" x1="0" x2="0" y1="0" y2="${Hh}"/></svg>`;
+    $(".rv-graph svg").addEventListener("click", (e) => { const r = e.currentTarget.getBoundingClientRect(); go(Math.round(((e.clientX - r.left) / r.width) * N)); });
+  }
+  function graphCursor() { const c = el.querySelector(".g-cur"); if (c) { const xx = (st.k / Math.max(1, N)) * 600; c.setAttribute("x1", xx); c.setAttribute("x2", xx); } }
+
+  // ---------- move list
+  function moves() {
+    let h = "";
+    P.forEach((p, i) => {
+      if (p.color === "w" || i === 0) h += `<span class="rv-num">${p.num.replace("...", "…")}</span>`;
+      h += `<button class="rv-mv c-${p.cls}${p.coach ? " has-coach" : ""}" data-k="${i}" title="${esc(CLS_TEXT[p.cls])}${p.loss ? ` (−${p.loss}%)` : ""}">${esc(p.san)}${p.symbol ? `<sup>${p.symbol}</sup>` : ""}</button>`;
+    });
+    h += `<span class="rv-result">${esc(data.result || "")}</span>`;
+    $(".rv-moves").innerHTML = h;
+    $(".rv-moves").onclick = (e) => { const b = e.target.closest(".rv-mv"); if (b) go(+b.dataset.k); };
+  }
+
+  // ---------- board for the current state
+  function evalBar(e) {
+    const w = e ? e.wp : 50;
+    $(".rv-evalfill").style.height = `${w}%`;
+    $(".rv-evaltxt").textContent = evalStr(e);
+    $(".rv-evalbar").classList.toggle("flip", st.orient === "b");
+  }
+  function draw() {
+    if (st.line) {
+      const L = st.line, mv = L.moves;
+      const fen = st.j === 0 ? L.start : mv[st.j - 1].fen;
+      const last = st.j > 0 ? [mv[st.j - 1].uci.slice(0, 2), mv[st.j - 1].uci.slice(2, 4)] : null;
+      board.setFen(fen, { last });
+      const nx = mv[st.j];
+      board.setArrows(nx ? [{ from: nx.uci.slice(0, 2), to: nx.uci.slice(2, 4), color: L.kind === "refutation" ? "#c0392b" : L.kind === "threat" ? "#e67e22" : L.kind === "plan" ? "#1f6fd1" : "#15781B", opacity: 0.85 }] : []);
+      board.setMarks(null);
+      return;
+    }
+    const p = P[st.k];
+    const prev = P[st.k - 1];
+    const fen = p ? p.fen : data.end_fen || (prev && prev.fen_after);
+    board.setFen(fen, { last: prev ? [prev.uci.slice(0, 2), prev.uci.slice(2, 4)] : null });
+    evalBar(p ? p.eval : prev?.eval_after);
+    if (!p) { board.setArrows([]); board.setMarks(null); return; }
+    if (st.step !== null && p.steps?.[st.step]) {
+      const s = p.steps[st.step];
+      board.setArrows(s.arrows || []); board.setMarks(s.marks || null); return;
+    }
+    const arrows = (p.arrows || []).filter((a) => st.layers.has(a.layer)).map((a) => (a.layer === "threat" ? { ...a, dash: true } : a));
+    if (st.layers.has("steps")) for (const s of p.steps || []) for (const a of s.arrows || []) arrows.push({ ...a, opacity: 0.55, dash: true });
+    board.setArrows(arrows);
+    board.setMarks(st.layers.has("steps") && p.marks && Object.keys(p.marks).length ? p.marks : null);
+  }
+
+  // ---------- the explanation panel
+  function linesButtons(p) {
+    const ls = p.lines || [];
+    if (!ls.length) return "";
+    return `<div class="rv-lines">${ls.map((l, i) => `<button class="btn small secondary rv-line l-${l.kind}" data-line="${i}">▶ ${esc(l.name)}</button>`).join("")}</div>`;
+  }
+  function panel() {
+    const pn = $(".rv-panel");
+    if (st.line) {
+      const L = st.line;
+      pn.innerHTML = `<div class="rv-card rv-linecard">
+        <div class="rv-lhead"><span class="rv-tag l-${L.kind}">${esc(LINE_NAMES[L.kind] || "Line")}</span> ${esc(L.name)}</div>
+        <div class="rv-lmoves">${L.moves.map((m, i) => `<button class="rv-lm${i < st.j ? " done" : ""}${i === st.j - 1 ? " cur" : ""}" data-j="${i + 1}">${esc(m.san)}</button>`).join(" ")}</div>
+        <div class="rv-row"><button class="btn small secondary" data-a="lprev">◀ Back</button><button class="btn small" data-a="lnext" ${st.j >= L.moves.length ? "disabled" : ""}>Next move ▶</button><button class="btn small secondary" data-a="lexit">✕ Back to the game</button></div>
+        ${L.kind === "threat" ? `<p class="small">The board is the position now, but with the opponent to move: this is what they would do if your move ignored it.</p>` : L.kind === "refutation" ? `<p class="small">First the move played, then the opponent's best answer and how it goes on.</p>` : ""}
+        <p class="small muted">The arrow shows the next move of the line. Use ← → to step, Esc to go back.</p></div>`;
+      return;
+    }
+    const p = P[st.k];
+    if (!p) {
+      pn.innerHTML = `<div class="rv-card"><h3>Final position: ${esc(data.result || "")}</h3>
+        ${data.key_moments?.length ? `<p>Turning points:</p><div class="rv-keys">${data.key_moments.map((ply) => { const q = P[ply - 1]; return q ? `<button class="btn small secondary" data-k="${ply - 1}">${esc(q.num + q.san + q.symbol)} <span class="muted">−${q.loss}%</span></button>` : ""; }).join("")}</div>` : ""}
+        <p class="small muted">Reviewed with Stockfish (${(data.engine?.nodes || 0).toLocaleString()} nodes per position) and the Chess Coach plan layer${data.seconds ? ` in ${data.seconds} s` : ""}.</p></div>`;
+      return;
+    }
+    const side = p.color === "w" ? "White" : "Black";
+    const coach = p.coach || [];
+    const lt = coach.find((c) => c.title === "Long-term plan");
+    const other = coach.filter((c) => c.title !== "Long-term plan" && c.title !== "The move played");
+    pn.innerHTML = `
+      <div class="rv-card">
+        <div class="rv-mhead"><span class="rv-big c-${p.cls}">${esc(p.num.replace("...", "…"))} ${esc(p.san)}${esc(p.symbol)}</span>
+          <span class="rv-badge b-${p.cls}">${CLS_TEXT[p.cls]}</span><span class="rv-ev">${esc(evalStr(p.eval))} → ${esc(evalStr(p.eval_after))}</span></div>
+        <div class="rv-sub">${side} to move · ${esc(p.phase)}${p.loss ? ` · gives away ${p.loss}% winning chances` : ""}</div>
+        <p class="rv-text">${esc(p.text)}</p>
+        ${(() => { const mp = coach.find((c) => c.title === "The move played"); return mp && /hands the opponent|pawn break|strong square|rook to a file|weak pawn|wing|useful trade|passed pawn/.test(mp.text) ? `<p class="rv-text small"><b>Coach:</b> ${esc(mp.text)}</p>` : ""; })()}
+        ${linesButtons(p)}
+        <div class="rv-row"><button class="btn" data-a="next">Play ${esc(p.num.replace("...", "…"))} ${esc(p.san)} ▶</button></div>
+      </div>
+      ${p.steps?.length ? `<div class="rv-card"><h3>Long-term plan for ${side}</h3><ol class="rv-steps">${p.steps.map((s, i) => `<li><button class="rv-step${st.step === i ? " on" : ""}" data-step="${i}">${esc(s.text[0].toUpperCase() + s.text.slice(1))}</button></li>`).join("")}</ol><p class="small muted">Tap a step to show it on the board${p.steps.some((s) => s.step === "idea") ? "; steps marked as an idea are not yet backed by the engine" : ""}.</p></div>`
+        : lt ? `<div class="rv-card"><h3>Long-term plan for ${side}</h3><p>${esc(lt.text)}</p></div>` : ""}
+      ${other.length ? `<div class="rv-card"><h3>The position</h3>${other.map((c) => `<div class="rv-sec"><b>${esc(c.title)}.</b> ${esc(c.text)}</div>`).join("")}</div>` : ""}
+      ${p.alternatives?.length ? `<div class="rv-card"><h3>Engine's top moves</h3><table class="rv-alt">${p.alternatives.map((a, i) => `<tr data-alt="${i}"><td><b>${esc(a.san)}</b></td><td class="rv-ev">${esc(evalStr(a.eval))}</td><td class="small muted">${esc(a.line)}</td></tr>`).join("")}</table></div>` : ""}`;
+  }
+
+  // ---------- navigation
+  function render() {
+    draw(); panel(); graphCursor();
+    el.querySelectorAll(".rv-mv").forEach((b) => b.classList.toggle("cur", +b.dataset.k === st.k && !st.line));
+    const cur = el.querySelector(".rv-mv.cur");
+    if (cur && opts.scrollMoves !== false) { const box = $(".rv-moves"); const r = cur.offsetTop - box.offsetTop; if (r < box.scrollTop || r > box.scrollTop + box.clientHeight - 30) box.scrollTop = r - 40; }
+  }
+  function go(k) { st.k = Math.max(0, Math.min(N, k)); st.line = null; st.step = null; render(); }
+  function openLine(L) { st.line = L; st.j = 0; render(); }
+  function act(a) {
+    if (a === "next") { if (st.line) { st.j = Math.min(st.line.moves.length, st.j + 1); render(); } else go(st.k + 1); }
+    else if (a === "prev") { if (st.line) { if (st.j === 0) { st.line = null; render(); } else { st.j--; render(); } } else go(st.k - 1); }
+    else if (a === "first") go(0);
+    else if (a === "last") go(N);
+    else if (a === "flip") { st.orient = st.orient === "w" ? "b" : "w"; board.setOrientation(st.orient); render(); }
+    else if (a === "lnext") act("next");
+    else if (a === "lprev") act("prev");
+    else if (a === "lexit") { st.line = null; render(); }
+  }
+  el.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-a],[data-line],[data-step],[data-j],[data-k],[data-alt]");
+    if (!t || !el.contains(t) || t.closest(".rv-moves")) return;
+    const p = P[st.k];
+    if (t.dataset.a) act(t.dataset.a);
+    else if (t.dataset.line !== undefined) openLine(p.lines[+t.dataset.line]);
+    else if (t.dataset.step !== undefined) { st.step = st.step === +t.dataset.step ? null : +t.dataset.step; render(); }
+    else if (t.dataset.j !== undefined) { st.j = +t.dataset.j; render(); }
+    else if (t.dataset.k !== undefined) go(+t.dataset.k);
+    else if (t.dataset.alt !== undefined) {
+      const a = p.alternatives[+t.dataset.alt];
+      openLine({ name: `${a.san}: ${a.line}`, kind: "alt", start: p.fen, moves: a.moves || altMoves(p.fen, a.line) });
+    }
+  });
+  el.querySelectorAll("[data-layer]").forEach((c) => (c.onchange = () => { c.checked ? st.layers.add(c.dataset.layer) : st.layers.delete(c.dataset.layer); draw(); }));
+  const key = (e) => {
+    if (!document.body.contains(el)) { document.removeEventListener("keydown", key); return; }
+    if (e.target.closest && e.target.closest("input,textarea,select")) return;
+    if (e.key === "ArrowRight") { act("next"); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { act("prev"); e.preventDefault(); }
+    else if (e.key === "Home") act("first");
+    else if (e.key === "End") act("last");
+    else if (e.key === "Escape" && st.line) act("lexit");
+    else if (e.key === "f") act("flip");
+  };
+  document.addEventListener("keydown", key);
+  // swipe on the board: left = next, right = back
+  let sx = null;
+  $(".rv-board").addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  $(".rv-board").addEventListener("touchend", (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) act(dx < 0 ? "next" : "prev"); sx = null; });
+
+  // the SAN of an alternative line is replayed with the board's chess.js
+  function altMoves(fen, san) {
+    const b = new Board(document.createElement("div"), { interactive: false });
+    b.setFen(fen);
+    const out = [];
+    for (const tok of san.split(/\s+/)) {
+      if (!tok || /^\d+\.+$/.test(tok) || /^\d+\./.test(tok) && !/[a-zA-Z]/.test(tok)) continue;
+      const m = tok.replace(/^\d+\.+/, "");
+      if (!m) continue;
+      let r = null; try { r = b.chess.move(m); } catch { r = null; }
+      if (!r) break;
+      out.push({ san: r.san, uci: r.from + r.to + (r.promotion || ""), fen: b.chess.fen() });
+    }
+    return out;
+  }
+
+  graph(); moves(); render();
+  return { go, state: st };
+}
+
+// ---------------------------------------------------------------------------------------- the app page
+export async function reviewPage(root, { names = [] } = {}) {
+  const mine = names.filter(Boolean).map((x) => String(x).toLowerCase());
+  const orient = (d) => d.orientation || (mine.includes(String(d.headers?.Black || "").toLowerCase()) ? "b" : "w");
+  root.innerHTML = `<div class="card"><h2>Coach review</h2>
+    <p>Every move of a game explained: what was better, why a move fails (step through the punishing line), the threats, and the plans with arrows on the board.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn secondary" style="cursor:pointer">Open a review file<input type="file" id="rvFile" accept=".json,application/json" hidden></label></div>
+    <p class="small muted" style="margin-top:8px">Reviews are made on a computer with <code>python research/scripts/review_game.py game.pgn</code> (about a minute per game). Reviews saved in the <code>reviews/</code> folder of the app appear below.</p>
+    <div id="rvList"></div></div><div id="rvView"></div>`;
+  const list = root.querySelector("#rvList"), view = root.querySelector("#rvView");
+  const show = (data) => { root.querySelector(".card").classList.add("rv-collapsed"); view.innerHTML = ""; const d = document.createElement("div"); view.appendChild(d); mount(d, data, { orientation: orient(data) }); d.scrollIntoView({ block: "start" }); };
+  root.querySelector("#rvFile").onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { show(JSON.parse(await f.text())); } catch (err) { list.innerHTML = `<p style="color:var(--bad)">This is not a review file (${esc(err.message)}).</p>`; }
+  };
+  try {
+    const r = await fetch("reviews/index.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error();
+    const idx = await r.json();
+    if (!idx.length) throw new Error();
+    list.innerHTML = `<table class="rv-index"><tr><th>Game</th><th>Date</th><th>Result</th><th>Accuracy</th></tr>${idx.map((x, i) => `<tr data-i="${i}" tabindex="0"><td><b>${esc(x.white)}</b> – <b>${esc(x.black)}</b><div class="small muted">${esc(x.event || "")}</div></td><td>${esc(x.date || "")}</td><td>${esc(x.result || "")}</td><td class="small">${x.accuracy ? `${x.accuracy.white ?? "–"} / ${x.accuracy.black ?? "–"}` : ""}</td></tr>`).join("")}</table>`;
+    list.querySelectorAll("tr[data-i]").forEach((tr) => {
+      const open = async () => { const x = idx[+tr.dataset.i]; const rr = await fetch("reviews/" + x.file); show(await rr.json()); };
+      tr.onclick = open; tr.onkeydown = (e) => { if (e.key === "Enter") open(); };
+    });
+  } catch { list.innerHTML = `<p class="small muted">No reviews in the app's reviews/ folder yet.</p>`; }
+}

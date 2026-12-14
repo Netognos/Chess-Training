@@ -1,3 +1,4 @@
+import { reviewPage } from "./review.js";
 import { Chess } from "./vendor/chess.js";
 import { Engine, lineToCp, winPct, fmtScore } from "./engine.js";
 import { Board } from "./board.js";
@@ -101,16 +102,16 @@ const ICONS = {
 const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 const SECTIONS = {
   home: { label: "Home", tabs: [["home", "Overview"], ["account", "Profile"], ["log", "Log & backup"]] },
-  analyse: { label: "Analyse", tabs: [["games", "Load games"], ["mygames", "My games"], ["report", "Report"], ["compare", "Compare"]] },
+  analyse: { label: "Analyse", tabs: [["games", "Load games"], ["mygames", "My games"], ["review", "Coach review"], ["report", "Report"], ["compare", "Compare"]] },
   train: { label: "Train", tabs: [["learn", "Learn"], ["training", "Plan"], ["weak", "Weak points"], ["puzzles", "Puzzles"], ["practice", "Modules"], ["endgames", "Endgames"], ["board", "Board"], ["notebook", "Notebook"]] },
   test: { label: "Test", tabs: [["test", "Test"], ["results", "Results"], ["profile", "Player profile"]] },
   openings: { label: "Openings", tabs: [["openings", "Library"], ["repertoire", "My repertoire"]] },
 };
-const TITLES = { home: "", account: "Profile", log: "Log & backup", games: "Load games", mygames: "My games", report: "Report", compare: "Compare players", players: "Players", weak: "Weak points in depth", learn: "Learn chess", training: "Training plan", puzzles: "Puzzles from your games", endgames: "Endgames",
+const TITLES = { home: "", account: "Profile", log: "Log & backup", games: "Load games", mygames: "My games", review: "Coach review", report: "Report", compare: "Compare players", players: "Players", weak: "Weak points in depth", learn: "Learn chess", training: "Training plan", puzzles: "Puzzles from your games", endgames: "Endgames",
   board: "Analysis board", notebook: "Notebook", test: "Thinking test", results: "Test results", profile: "Player profile", practice: "Training modules", openings: "Opening library", repertoire: "My repertoire" };
 const OC = () => ({ ...C, style: () => currentStyle(P(), C), Board, icon });
 const C = { gen: () => viewGen, P: () => P(), save: () => save(), go: (t, a) => go(t, a), esc, toast, today, logEvent, copy: (t) => copy(t), gradeMove: (...a) => gradeMove(...a), aggregate, engine: () => getEngine(), analysePgn: (pgn, name) => analysePgnNow(pgn, name) };
-const views = { home, account, players: playersView, games, mygames, report, compare, weak, training, puzzles, endgames, board, notebook, log,
+const views = { home, account, players: playersView, games, mygames, review: (root) => reviewPage(root, { names: [P()?.lichess, P()?.chesscom, P()?.pgnName, P()?.name] }), report, compare, weak, training, puzzles, endgames, board, notebook, log,
   openings: (v, arg) => openingsView(v, arg, OC()), repertoire: (v) => repertoireView(v, OC()),
   learn: (v, arg) => learnView(v, arg, C), test: (v) => testView(v, C), results: (v, a) => resultsView(v, C, a), profile: (v) => profileView(v, C), practice: (v, arg) => practiceView(v, arg, C) };
 let tab = "home";
@@ -146,7 +147,7 @@ function go(t, arg) {
   document.querySelectorAll("img.ghost").forEach((x) => x.remove());
   tab = t;
   const v = $("#view"); v.innerHTML = "";
-  if (!P() && t !== "home" && t !== "openings") { tab = "home"; renderNav(); home(v); return renderPicker(); }
+  if (!P() && t !== "home" && t !== "openings" && t !== "review") { tab = "home"; renderNav(); home(v); return renderPicker(); }
   renderNav();
   viewGen++;
   if (engine) engine.cancel(); // drop engine work that belonged to the previous page

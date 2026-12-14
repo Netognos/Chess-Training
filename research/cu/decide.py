@@ -936,7 +936,7 @@ def _setup_engine(d, cl, c, sb, us, steps, add, plans, heavy):
             if in_line:
                 n0 = len(steps)
                 t2 = text.replace("then the break ", "later, the break ").replace("then advance the ", "later, advance the ")
-                t2 = re.sub(r" \(against (?:the pawn on )?([a-h][1-8])\)", r" against \1", t2)
+                t2 = re.sub(r" \(against (?:the pawns? on )?([^)]*)\)", r" against \1", t2)
                 add("break", t2 + " (it comes further along the engine's line)", k)
                 if len(steps) > n0:
                     steps[-1].update(tgt)
@@ -983,14 +983,16 @@ def _clean(s: str) -> str:
 VERDICT = ["as good as the best move", "good", "an inaccuracy", "a mistake", "a blunder"]
 
 
-def render(d: dict, cl: list[dict], cfg: dict | None = None) -> str:
-    lines = []
+def render(d: dict, cl: list[dict], cfg: dict | None = None, sections: bool = False):
+    """The coach's text. sections=True returns [(title, text), ...] instead of one numbered string."""
+    lines, secs = [], []
     b = chess.Board(d["fen"])
     side = d["turn"].capitalize()
     root = _root(d, "base")
 
     def sec(title, text):
         lines.append(f"{len(lines) + 1}. {title}: {_clean(text)}")
+        secs.append((title, _clean(text)))
     # 1 the evaluation, then forcing moves, threats, tactics
     tac = next(x for x in cl if x["type"] == "tactic")
     th = next((x for x in cl if x["type"] == "threat"), None)
@@ -1126,7 +1128,7 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None) -> str:
         if ks:
             txt += "; it is " + " and ".join(names[k] for k in ks)
         sec("The move played", txt + ".")
-    return "\n".join(lines)
+    return secs if sections else "\n".join(lines)
 
 
 def ref_sequences(d: dict, us: chess.Color, horizon: int = 10) -> tuple[list, list]:

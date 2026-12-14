@@ -84,7 +84,8 @@ export class Board {
     for (const a of this.arrows) {
       const [x1, y1] = this._xy(a.from), [x2, y2] = this._xy(a.to);
       const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      Object.entries({ x1, y1, x2, y2, stroke: a.color || "#15781B", "stroke-width": 0.16, "stroke-linecap": "round", opacity: a.opacity ?? 0.8, "marker-end": "url(#ah)" }).forEach(([k, v]) => l.setAttribute(k, v));
+      Object.entries({ x1, y1, x2, y2, stroke: a.color || "#15781B", "stroke-width": a.width || 0.16, "stroke-linecap": "round", opacity: a.opacity ?? 0.8, "marker-end": "url(#ah)" }).forEach(([k, v]) => l.setAttribute(k, v));
+      if (a.dash) l.setAttribute("stroke-dasharray", "0.25 0.2"); // dashed: an idea or a threat, not a move
       this.svg.appendChild(l);
       if (a.label) { // small move number at the arrow head
         const t = document.createElementNS("http://www.w3.org/2000/svg", "text");

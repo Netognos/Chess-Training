@@ -1,75 +1,108 @@
-"""Fast game review: Lichess-style engine pass, then explanations for the critical moves only.
+"""Review a game (or every game in a PGN file) for the Chess Coach app.
 
-usage: python scripts/review_game.py GAME.pgn --out OUT.json [--md OUT.md] [--nodes 300000] [--cache cache.sqlite]
+usage: python research/scripts/review_game.py GAME.pgn [--out reviews/] [--nodes 150000] [--coach middlegame|all|none]
+                                              [--side white|black] [--workers N] [--html]
+
+Writes one JSON per game into the output folder (default: reviews/ at the repo root), updates reviews/index.json
+(the list the app shows under Analyse -> Coach review), and with --html also a single self-contained .html file per
+game that opens in any browser, offline.
 """
 import argparse
 import json
 import os
+import re
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import chess  # noqa: E402
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.dirname(HERE))
 
-from cu.engine import EnginePool  # noqa: E402
-from cu.gameanalysis import Settings, analyse_game, game_positions  # noqa: E402
-from cu.knowledge import KnowledgeBase  # noqa: E402
-from cu.understand import explain_move, render  # noqa: E402
+from cu.review import DEFAULT_CACHE, review_pgn  # noqa: E402
+
+
+def slug(h: dict) -> str:
+    s = f"{h.get('Date', '')}_{h.get('White', 'white')}_vs_{h.get('Black', 'black')}"
+    s = re.sub(r"[^A-Za-z0-9._-]+", "_", s.replace("?", "")).strip("_.")
+    return s or "game"
+
+
+def standalone(data: dict) -> str:
+    bundle = os.path.join(REPO, "review.bundle.js")
+    if not os.path.exists(bundle):
+        raise SystemExit("review.bundle.js is missing: run `sh tools/build_review.sh` once (needs Node)")
+    css = open(os.path.join(REPO, "review.css")).read()
+    js = open(bundle).read()
+    payload = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
+    title = f"{data['headers'].get('White', '?')} - {data['headers'].get('Black', '?')}"
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} · Coach review</title>
+<style>{css}</style></head><body class="review-standalone"><div id="review"></div>
+<script id="review-data" type="application/json">{payload}</script>
+<script>{js}</script>
+<script>ChessCoachReview.mount(document.getElementById("review"), JSON.parse(document.getElementById("review-data").textContent));</script>
+</body></html>"""
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pgn")
-    ap.add_argument("--out", required=True)
-    ap.add_argument("--md")
-    ap.add_argument("--nodes", type=int, default=300_000)
-    ap.add_argument("--explain-nodes", type=int, default=300_000)
-    ap.add_argument("--cache")
-    ap.add_argument("--workers", type=int, default=os.cpu_count())
-    ap.add_argument("--polyglot", help="optional polyglot opening book (e.g. a GM-games book)")
-    ap.add_argument("--deep", action="store_true", help="run the explanation steps on every non-forced move, not only critical ones")
+    ap.add_argument("--out", default=os.path.join(REPO, "reviews"))
+    ap.add_argument("--nodes", type=int, default=150_000, help="engine nodes per position (150k ≈ depth 16-18)")
+    ap.add_argument("--coach", default="middlegame", choices=["middlegame", "all", "none"],
+                    help="where the full coach runs (the engine part runs on every move)")
+    ap.add_argument("--side", default=None, help="run the full coach only for this side's moves (faster)")
+    ap.add_argument("--workers", type=int, default=None, help="Stockfish processes (default: one per core)")
+    ap.add_argument("--cache", default=DEFAULT_CACHE)
+    ap.add_argument("--html", action="store_true", help="also write a self-contained .html per game")
+    ap.add_argument("--me", default=None, help="your name(s) in the PGN, comma-separated: the board is shown from your side")
+    ap.add_argument("--skip-existing", action="store_true", help="skip games that already have a review")
     a = ap.parse_args()
-    txt = open(a.pgn).read()
-    t0 = time.perf_counter()
-    kb = KnowledgeBase.load()
-    book = kb.book_index()
-    t_kb = time.perf_counter() - t0
-    with EnginePool(workers=a.workers, cache_path=a.cache) as pool:
-        t1 = time.perf_counter()
-        res = analyse_game(pool, txt, Settings(nodes=a.nodes))
-        t2 = time.perf_counter()
-        game, fens, moves = game_positions(txt)
-        mvs = list(game.mainline_moves())
-        notes = []
-        shown = {"white": [], "black": []}
-        for p in res["plies"]:
-            f = explain_move(pool, kb, mvs, p["ply"], p, nodes=a.explain_nodes, opening_book=book,
-                             polyglot=a.polyglot, deep=a.deep)
-            # do not repeat the same "why not X?" for the same side within 8 plies (noise found in the game test)
-            if f.get("contrast"):
-                f["contrast"] = [c for c in f["contrast"] if c["alt"] not in shown[p["mover"]][-4:]]
-                shown[p["mover"]] += [c["alt"] for c in f["contrast"]]
-            notes.append(dict(facts=f, text=render(f)))
-        t3 = time.perf_counter()
-    name = kb.opening_name([m.uci() for m in mvs])
-    res["opening"] = name
-    res["notes"] = notes
-    res["timing"].update(knowledge_s=round(t_kb, 1), engine_s=round(t2 - t1, 1), explain_s=round(t3 - t2, 1),
-                         wall_s=round(t3 - t0, 1))
-    json.dump(res, open(a.out, "w"), indent=1, default=str)
-    if a.md:
-        L = [f"# {game.headers.get('White')} - {game.headers.get('Black')}", "",
-             f"Opening: {name['eco']} {name['name']}" if name else "", "",
-             f"Accuracy White {res['summary']['white']['accuracy_mean']} / Black {res['summary']['black']['accuracy_mean']}. "
-             f"Time: {res['timing']['wall_s']} s ({res['timing']['searched']} positions searched, {res['timing']['cached']} from the cache).", ""]
-        for p, n in zip(res["plies"], notes):
-            num = f"{p['ply'] // 2 + 1}{'.' if p['mover'] == 'white' else '...'}"
-            mark = {"blunder": "??", "mistake": "?", "inaccuracy": "?!"}.get(p["cls"], "")
-            if n["text"]:
-                L.append(f"**{num} {p['san']}{mark}** {n['text']}")
-                L.append("")
-        open(a.md, "w").write("\n".join(L))
-    print(res["timing"])
+    os.makedirs(a.out, exist_ok=True)
+    t = time.time()
+    if a.skip_existing:
+        import io
+        import chess.pgn
+        text, keep = open(a.pgn, encoding="utf-8", errors="replace").read(), []
+        f = io.StringIO(text)
+        while True:
+            g = chess.pgn.read_game(f)
+            if g is None:
+                break
+            if not os.path.exists(os.path.join(a.out, slug(dict(g.headers)) + ".json")):
+                keep.append(str(g))
+        if not keep:
+            print("nothing new to review")
+            return
+        src = "\n\n".join(keep)
+    else:
+        src = open(a.pgn, encoding="utf-8", errors="replace").read()
+    data = review_pgn(src, nodes=a.nodes, workers=a.workers,
+                      cache_path=a.cache, coach=a.coach, side=a.side, progress=lambda m: print(m, flush=True))
+    idx_path = os.path.join(a.out, "index.json")
+    idx = json.load(open(idx_path)) if os.path.exists(idx_path) else []
+    me = [x.strip().lower() for x in (a.me or "").split(",") if x.strip()]
+    for g in data:
+        name = slug(g["headers"])
+        if me and (g["headers"].get("Black") or "").lower() in me:
+            g["orientation"] = "b"
+        elif me:
+            g["orientation"] = "w"
+        path = os.path.join(a.out, name + ".json")
+        json.dump(g, open(path, "w"), separators=(",", ":"))
+        h = g["headers"]
+        entry = dict(file=name + ".json", white=h.get("White"), black=h.get("Black"), date=h.get("Date"),
+                     result=h.get("Result"), event=h.get("Event"), moves=len(g["plies"]),
+                     accuracy={k: v["accuracy"] for k, v in g["summary"].items()})
+        idx = [x for x in idx if x["file"] != entry["file"]] + [entry]
+        print(f"wrote {path}  ({g['seconds']} s)")
+        if a.html:
+            hp = os.path.join(a.out, name + ".html")
+            open(hp, "w").write(standalone(g))
+            print(f"wrote {hp}")
+    idx.sort(key=lambda x: (x.get("date") or ""), reverse=True)
+    json.dump(idx, open(idx_path, "w"), indent=1)
+    print(f"{len(data)} game(s) in {time.time() - t:.0f} s")
 
 
 if __name__ == "__main__":

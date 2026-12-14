@@ -1,0 +1,59 @@
+# Upload a PGN into games/ (on github.com: Add file -> Upload files, also from a phone) and this workflow reviews
+# every new game with Stockfish and the Chess Coach plan layer, then commits the reviews to reviews/. The app shows
+# them under Analyse -> Coach review. Set a repository variable CHESS_ME (Settings -> Secrets and variables ->
+# Actions -> Variables) to your username(s), comma-separated, to see the board from your side.
+name: Review games
+on:
+  push:
+    paths: ["games/**.pgn"]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Review every game again"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: review-games
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "chess>=1.10" pyyaml
+      - name: Stockfish
+        run: |
+          set -e
+          curl -sL -o sf.tar https://github.com/official-stockfish/Stockfish/releases/download/sf_17.1/stockfish-ubuntu-x86-64-avx2.tar
+          tar xf sf.tar
+          echo "STOCKFISH=$PWD/$(find stockfish -maxdepth 1 -type f -name 'stockfish*' | head -1)" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/chess-coach
+          key: engine-cache-${{ github.run_id }}
+          restore-keys: engine-cache-
+      - name: Review
+        env:
+          ME: ${{ vars.CHESS_ME }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -e
+          for f in games/*.pgn; do
+            [ -e "$f" ] || continue
+            echo "::group::$f"
+            if [ "$FORCE" = "true" ]; then SKIP=""; else SKIP="--skip-existing"; fi
+            python research/scripts/review_game.py "$f" --html $SKIP ${ME:+--me "$ME"}
+            echo "::endgroup::"
+          done
+      - name: Commit reviews
+        run: |
+          git config user.name "chess-coach-bot"
+          git config user.email "chess-coach-bot@users.noreply.github.com"
+          git add reviews
+          git diff --cached --quiet && echo "no new reviews" || (git commit -m "Coach reviews for new games" && git push)
