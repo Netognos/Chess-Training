@@ -297,6 +297,11 @@ def _generic_plans(b: chess.Board, color: chess.Color, me: dict, opp: dict) -> l
                       source="generic:chain-base",
                       text=f"the opponent's chain {'-'.join(name(s) for s in reversed(ch['members']))}: " + g["chain-base"]
                       + f" Base: {name(ch['base'])}."))
+    for lv in me["levers"]:
+        P.append(dict(kind="break", to=name(lv["to"]), source="generic:lever",
+                      text=f"pawn lever {name(lv['frm'])}-{name(lv['to'])} against "
+                           f"{', '.join(name(s) for s in lv['attacks'])}: a pawn break opens lines; play it when the "
+                           f"pieces are ready for the lines it opens"))
     for ch in me["chains"]:
         P.append(dict(kind="attack", wing=ch["points"], source="generic:chain-points",
                       text=f"own chain points to the {ch['points']}: " + g["chain-points"]))
@@ -462,7 +467,7 @@ def move_vs_plans(b: chess.Board, mv: chess.Move) -> dict:
         why = _match(b, mv, item)
         if why and (why, item["source"]) not in seen:
             seen.add((why, item["source"]))
-            serves.append(dict(why=why, source=item["source"], plan=item["text"]))
+            serves.append(dict(why=why, source=item["source"], plan=item["text"], kind=item["kind"]))
     a = b.copy(stack=False)
     a.push(mv)
     # opponent's levers: compare with the opponent to move in both positions

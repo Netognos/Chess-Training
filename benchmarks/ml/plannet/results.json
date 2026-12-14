@@ -1,0 +1,699 @@
+{
+ "sizes": {
+  "kinds": {
+   "train": 168066,
+   "val": 16589,
+   "test": 25602
+  },
+  "tactic": {
+   "train": 1780,
+   "val": 129,
+   "test": 219
+  },
+  "prem": {
+   "train": 4681,
+   "val": 323,
+   "test": 663
+  },
+  "allows": {
+   "train": 3940,
+   "val": 267,
+   "test": 487
+  }
+ },
+ "rules": {
+  "kinds_prior": {
+   "n": 25602,
+   "macro_ap": 0.141,
+   "macro_auc": 0.5,
+   "per_kind": {
+    "break": {
+     "rate": 0.12,
+     "ap": 0.12,
+     "auc": 0.5
+    },
+    "passed": {
+     "rate": 0.066,
+     "ap": 0.066,
+     "auc": 0.5
+    },
+    "outpost": {
+     "rate": 0.074,
+     "ap": 0.074,
+     "auc": 0.5
+    },
+    "file": {
+     "rate": 0.295,
+     "ap": 0.295,
+     "auc": 0.5
+    },
+    "target": {
+     "rate": 0.247,
+     "ap": 0.247,
+     "auc": 0.5
+    },
+    "attack": {
+     "rate": 0.083,
+     "ap": 0.083,
+     "auc": 0.5
+    },
+    "trade": {
+     "rate": 0.009,
+     "ap": 0.009,
+     "auc": 0.5
+    },
+    "prophylaxis": {
+     "rate": 0.233,
+     "ap": 0.233,
+     "auc": 0.5
+    }
+   }
+  },
+  "kinds_knowledge_base": {
+   "n": 25602,
+   "macro_ap": 0.207,
+   "macro_auc": 0.681,
+   "per_kind": {
+    "break": {
+     "rate": 0.12,
+     "ap": 0.136,
+     "auc": 0.564
+    },
+    "passed": {
+     "rate": 0.066,
+     "ap": 0.234,
+     "auc": 0.852
+    },
+    "outpost": {
+     "rate": 0.074,
+     "ap": 0.104,
+     "auc": 0.652
+    },
+    "file": {
+     "rate": 0.295,
+     "ap": 0.316,
+     "auc": 0.546
+    },
+    "target": {
+     "rate": 0.247,
+     "ap": 0.392,
+     "auc": 0.73
+    },
+    "attack": {
+     "rate": 0.083,
+     "ap": 0.127,
+     "auc": 0.684
+    },
+    "trade": {
+     "rate": 0.009,
+     "ap": 0.115,
+     "auc": 0.917
+    },
+    "prophylaxis": {
+     "rate": 0.233,
+     "ap": 0.233,
+     "auc": 0.5
+    }
+   }
+  }
+ },
+ "gbm": {
+  "kinds": {
+   "n": 25602,
+   "macro_ap": 0.335,
+   "macro_auc": 0.79,
+   "per_kind": {
+    "break": {
+     "rate": 0.12,
+     "ap": 0.29,
+     "auc": 0.739
+    },
+    "passed": {
+     "rate": 0.066,
+     "ap": 0.337,
+     "auc": 0.895
+    },
+    "outpost": {
+     "rate": 0.074,
+     "ap": 0.178,
+     "auc": 0.744
+    },
+    "file": {
+     "rate": 0.295,
+     "ap": 0.455,
+     "auc": 0.693
+    },
+    "target": {
+     "rate": 0.247,
+     "ap": 0.576,
+     "auc": 0.8
+    },
+    "attack": {
+     "rate": 0.083,
+     "ap": 0.221,
+     "auc": 0.769
+    },
+    "trade": {
+     "rate": 0.009,
+     "ap": 0.17,
+     "auc": 0.935
+    },
+    "prophylaxis": {
+     "rate": 0.233,
+     "ap": 0.455,
+     "auc": 0.745
+    }
+   }
+  },
+  "tactic": {
+   "n": 219,
+   "pos_rate": 0.16,
+   "auc": 0.798,
+   "ap": 0.517,
+   "acc": 0.854
+  },
+  "prem": {
+   "n": 663,
+   "pos_rate": 0.857,
+   "auc": 0.722,
+   "ap": 0.937,
+   "acc": 0.858
+  },
+  "allows": {
+   "n": 487,
+   "pos_rate": 0.072,
+   "auc": 0.83,
+   "ap": 0.414,
+   "acc": 0.936
+  }
+ },
+ "net_history": [
+  {
+   "step": 878,
+   "minutes": 2.0,
+   "kinds": 0.312,
+   "tactic": 0.529,
+   "prem": 0.951,
+   "allows": 0.634
+  },
+  {
+   "step": 1770,
+   "minutes": 4.0,
+   "kinds": 0.293,
+   "tactic": 0.401,
+   "prem": 0.942,
+   "allows": 0.213
+  },
+  {
+   "step": 2704,
+   "minutes": 6.0,
+   "kinds": 0.31,
+   "tactic": 0.361,
+   "prem": 0.951,
+   "allows": 0.33
+  },
+  {
+   "step": 3637,
+   "minutes": 8.0,
+   "kinds": 0.327,
+   "tactic": 0.582,
+   "prem": 0.948,
+   "allows": 0.202
+  },
+  {
+   "step": 4465,
+   "minutes": 10.0,
+   "kinds": 0.33,
+   "tactic": 0.617,
+   "prem": 0.95,
+   "allows": 0.214
+  },
+  {
+   "step": 5316,
+   "minutes": 12.0,
+   "kinds": 0.318,
+   "tactic": 0.832,
+   "prem": 0.953,
+   "allows": 0.416
+  },
+  {
+   "step": 6160,
+   "minutes": 14.0,
+   "kinds": 0.333,
+   "tactic": 0.71,
+   "prem": 0.959,
+   "allows": 0.232
+  },
+  {
+   "step": 7047,
+   "minutes": 16.0,
+   "kinds": 0.341,
+   "tactic": 0.734,
+   "prem": 0.952,
+   "allows": 0.288
+  },
+  {
+   "step": 7906,
+   "minutes": 18.0,
+   "kinds": 0.336,
+   "tactic": 0.85,
+   "prem": 0.953,
+   "allows": 0.304
+  },
+  {
+   "step": 8727,
+   "minutes": 20.0,
+   "kinds": 0.332,
+   "tactic": 0.722,
+   "prem": 0.943,
+   "allows": 0.383
+  },
+  {
+   "step": 9531,
+   "minutes": 22.0,
+   "kinds": 0.335,
+   "tactic": 0.825,
+   "prem": 0.943,
+   "allows": 0.285
+  },
+  {
+   "step": 10331,
+   "minutes": 24.0,
+   "kinds": 0.347,
+   "tactic": 0.807,
+   "prem": 0.957,
+   "allows": 0.284
+  },
+  {
+   "step": 11181,
+   "minutes": 26.0,
+   "kinds": 0.342,
+   "tactic": 0.736,
+   "prem": 0.962,
+   "allows": 0.259
+  },
+  {
+   "step": 12018,
+   "minutes": 28.0,
+   "kinds": 0.341,
+   "tactic": 0.81,
+   "prem": 0.942,
+   "allows": 0.253
+  },
+  {
+   "step": 12877,
+   "minutes": 30.0,
+   "kinds": 0.341,
+   "tactic": 0.713,
+   "prem": 0.944,
+   "allows": 0.165
+  }
+ ],
+ "net": {
+  "kinds": {
+   "n": 25602,
+   "macro_ap": 0.333,
+   "macro_auc": 0.791,
+   "per_kind": {
+    "break": {
+     "rate": 0.12,
+     "ap": 0.276,
+     "auc": 0.738
+    },
+    "passed": {
+     "rate": 0.066,
+     "ap": 0.333,
+     "auc": 0.89
+    },
+    "outpost": {
+     "rate": 0.074,
+     "ap": 0.171,
+     "auc": 0.744
+    },
+    "file": {
+     "rate": 0.295,
+     "ap": 0.462,
+     "auc": 0.698
+    },
+    "target": {
+     "rate": 0.247,
+     "ap": 0.581,
+     "auc": 0.801
+    },
+    "attack": {
+     "rate": 0.083,
+     "ap": 0.213,
+     "auc": 0.77
+    },
+    "trade": {
+     "rate": 0.009,
+     "ap": 0.16,
+     "auc": 0.933
+    },
+    "prophylaxis": {
+     "rate": 0.233,
+     "ap": 0.468,
+     "auc": 0.753
+    }
+   }
+  },
+  "tactic": {
+   "n": 219,
+   "pos_rate": 0.16,
+   "auc": 0.838,
+   "ap": 0.563,
+   "acc": 0.858
+  },
+  "prem": {
+   "n": 663,
+   "pos_rate": 0.857,
+   "auc": 0.761,
+   "ap": 0.95,
+   "acc": 0.854
+  },
+  "allows": {
+   "n": 487,
+   "pos_rate": 0.072,
+   "auc": 0.812,
+   "ap": 0.469,
+   "acc": 0.928
+  }
+ },
+ "prem_refuted_by_tactic_share": 0.808,
+ "allows_rate_planless_vs_plan": {
+  "planless": 0.086,
+  "plan": 0.043,
+  "n_planless": 325,
+  "n_plan": 162
+ },
+ "moments": [
+  {
+   "id": "72g6_20w",
+   "san": "e4",
+   "type": "plan",
+   "kind": "break",
+   "p_tactic": 0.003,
+   "top_kinds": [
+    "target",
+    "file",
+    "prophylaxis"
+   ],
+   "kind_hit": false,
+   "p_allows_tactic": 0.383
+  },
+  {
+   "id": "72g6_21w",
+   "san": "f4",
+   "type": "plan",
+   "kind": "attack",
+   "p_tactic": 0.001,
+   "top_kinds": [
+    "file",
+    "target",
+    "attack"
+   ],
+   "kind_hit": true,
+   "p_allows_tactic": 0.038
+  },
+  {
+   "id": "72g6_26w",
+   "san": "f5",
+   "type": "plan",
+   "kind": "attack",
+   "p_tactic": 0.002,
+   "top_kinds": [
+    "target",
+    "file",
+    "prophylaxis"
+   ],
+   "kind_hit": false,
+   "p_allows_tactic": 0.589
+  },
+  {
+   "id": "72g10_26w",
+   "san": "Bb3",
+   "type": "plan",
+   "kind": "attack",
+   "p_tactic": 0.405,
+   "top_kinds": [
+    "target",
+    "file",
+    "prophylaxis"
+   ],
+   "kind_hit": false,
+   "p_allows_tactic": 0.656
+  },
+  {
+   "id": "85g16_16b",
+   "san": "Nd3",
+   "type": "plan",
+   "kind": "outpost",
+   "p_tactic": 0.351,
+   "top_kinds": [
+    "target",
+    "file",
+    "outpost"
+   ],
+   "kind_hit": true,
+   "p_allows_tactic": 0.001
+  },
+  {
+   "id": "85g16_19b",
+   "san": "Bd6",
+   "type": "plan",
+   "kind": "outpost",
+   "p_tactic": 0.135,
+   "top_kinds": [
+    "target",
+    "file",
+    "outpost"
+   ],
+   "kind_hit": true,
+   "p_allows_tactic": 0.0
+  },
+  {
+   "id": "85g16_34w",
+   "san": "Qxd3",
+   "type": "tactic",
+   "kind": "tactic",
+   "p_tactic": 0.007,
+   "top_kinds": [
+    "file",
+    "target",
+    "prophylaxis"
+   ],
+   "kind_hit": null,
+   "p_allows_tactic": 0.957
+  },
+  {
+   "id": "85g16_40b",
+   "san": "Re1+",
+   "type": "tactic",
+   "kind": "tactic",
+   "p_tactic": 0.9,
+   "top_kinds": [
+    "target",
+    "file",
+    "prophylaxis"
+   ],
+   "kind_hit": null,
+   "p_allows_tactic": 0.0
+  },
+  {
+   "id": "85g11_22b",
+   "san": "Rcd8",
+   "type": "tactic",
+   "kind": "blunder",
+   "p_tactic": 0.029,
+   "top_kinds": [
+    "file",
+    "target",
+    "attack"
+   ],
+   "kind_hit": null,
+   "p_allows_tactic": 0.002
+  },
+  {
+   "id": "60g1_29w",
+   "san": "c4",
+   "type": "tactic",
+   "kind": "tactic",
+   "p_tactic": 0.0,
+   "top_kinds": [
+    "target",
+    "prophylaxis",
+    "file"
+   ],
+   "kind_hit": null,
+   "p_allows_tactic": 0.001
+  },
+  {
+   "id": "60g6_21b",
+   "san": "Nf4",
+   "type": "tactic",
+   "kind": "sacrifice",
+   "p_tactic": 0.003,
+   "top_kinds": [
+    "target",
+    "file",
+    "outpost"
+   ],
+   "kind_hit": null,
+   "p_allows_tactic": 0.837
+  },
+  {
+   "id": "60g17_12w",
+   "san": "f4",
+   "type": "plan",
+   "kind": "break",
+   "p_tactic": 0.008,
+   "top_kinds": [
+    "target",
+    "file",
+    "prophylaxis"
+   ],
+   "kind_hit": false,
+   "p_allows_tactic": 0.0
+  },
+  {
+   "id": "06g9_7w",
+   "san": "Nxg6",
+   "type": "plan",
+   "kind": "trade",
+   "p_tactic": 0.0,
+   "top_kinds": [
+    "prophylaxis",
+    "break",
+    "target"
+   ],
+   "kind_hit": false,
+   "p_allows_tactic": 0.001
+  },
+  {
+   "id": "06g9_10w",
+   "san": "f4",
+   "type": "plan",
+   "kind": "attack",
+   "p_tactic": 0.017,
+   "top_kinds": [
+    "target",
+    "prophylaxis",
+    "break"
+   ],
+   "kind_hit": false,
+   "p_allows_tactic": 0.0
+  },
+  {
+   "id": "06g9_30b",
+   "san": "Bxc3",
+   "type": "tactic",
+   "kind": "blunder",
+   "p_tactic": 0.003,
+   "top_kinds": [
+    "target",
+    "prophylaxis",
+    "file"
+   ],
+   "kind_hit": null,
+   "p_allows_tactic": 0.804
+  },
+  {
+   "id": "06g9_38w",
+   "san": "Rxf7",
+   "type": "tactic",
+   "kind": "tactic",
+   "p_tactic": 0.062,
+   "top_kinds": [
+    "target",
+    "file",
+    "prophylaxis"
+   ],
+   "kind_hit": null,
+   "p_allows_tactic": 0.045
+  },
+  {
+   "id": "06g10_24b",
+   "san": "f6",
+   "type": "tactic",
+   "kind": "blunder",
+   "p_tactic": 0.005,
+   "top_kinds": [
+    "target",
+    "file",
+    "prophylaxis"
+   ],
+   "kind_hit": null,
+   "p_allows_tactic": 0.014
+  },
+  {
+   "id": "06g15_33w",
+   "san": "g4",
+   "type": "plan",
+   "kind": "attack",
+   "p_tactic": 0.0,
+   "top_kinds": [
+    "target",
+    "file",
+    "passed"
+   ],
+   "kind_hit": false,
+   "p_allows_tactic": 0.002
+  },
+  {
+   "id": "06g16_21w",
+   "san": "Rab1",
+   "type": "plan",
+   "kind": "file",
+   "p_tactic": 0.004,
+   "top_kinds": [
+    "target",
+    "passed",
+    "file"
+   ],
+   "kind_hit": true,
+   "p_allows_tactic": 0.917
+  },
+  {
+   "id": "06g16_44b",
+   "san": "Rxc5",
+   "type": "tactic",
+   "kind": "blunder",
+   "p_tactic": 0.134,
+   "top_kinds": [
+    "target",
+    "file",
+    "passed"
+   ],
+   "kind_hit": null,
+   "p_allows_tactic": 0.53
+  },
+  {
+   "id": "06g1_26b",
+   "san": "Bf3",
+   "type": "plan",
+   "kind": "wedge",
+   "p_tactic": 0.026,
+   "top_kinds": [
+    "file",
+    "prophylaxis",
+    "passed"
+   ],
+   "kind_hit": false,
+   "p_allows_tactic": 0.005
+  },
+  {
+   "id": "06g1_57b",
+   "san": "f5",
+   "type": "tactic",
+   "kind": "blunder",
+   "p_tactic": 0.023,
+   "top_kinds": [
+    "file",
+    "target",
+    "outpost"
+   ],
+   "kind_hit": null,
+   "p_allows_tactic": 0.03
+  }
+ ]
+}

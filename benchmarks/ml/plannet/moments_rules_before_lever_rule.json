@@ -1,0 +1,301 @@
+[
+ {
+  "id": "72g6_20w",
+  "san": "e4",
+  "type": "plan",
+  "kind": "break",
+  "engine_type_before": "mixed",
+  "best": "e4",
+  "gap": 2.7,
+  "rule_kinds": [
+   "prophylaxis"
+  ],
+  "rule_kind_hit": false,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "72g6_21w",
+  "san": "f4",
+  "type": "plan",
+  "kind": "attack",
+  "engine_type_before": "mixed",
+  "best": "f4",
+  "gap": 6.5,
+  "rule_kinds": [
+   "attack"
+  ],
+  "rule_kind_hit": true,
+  "opponent_type_after": "quiet"
+ },
+ {
+  "id": "72g6_26w",
+  "san": "f5",
+  "type": "plan",
+  "kind": "attack",
+  "engine_type_before": "mixed",
+  "best": "a4",
+  "gap": 1.2,
+  "rule_kinds": [
+   "prophylaxis"
+  ],
+  "rule_kind_hit": false,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "72g10_26w",
+  "san": "Bb3",
+  "type": "plan",
+  "kind": "attack",
+  "engine_type_before": "mixed",
+  "best": "Ng5",
+  "gap": 0.6,
+  "rule_kinds": [],
+  "rule_kind_hit": false,
+  "opponent_type_after": "tactic"
+ },
+ {
+  "id": "85g16_16b",
+  "san": "Nd3",
+  "type": "plan",
+  "kind": "outpost",
+  "engine_type_before": "mixed",
+  "best": "Qd6",
+  "gap": 0.3,
+  "rule_kinds": [],
+  "rule_kind_hit": false,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "85g16_19b",
+  "san": "Bd6",
+  "type": "plan",
+  "kind": "outpost",
+  "engine_type_before": "mixed",
+  "best": "Ba7",
+  "gap": -0.3,
+  "rule_kinds": [
+   "outpost"
+  ],
+  "rule_kind_hit": true,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "85g16_34w",
+  "san": "Qxd3",
+  "type": "tactic",
+  "kind": "tactic",
+  "engine_type_before": "mixed",
+  "best": "Qxd3",
+  "gap": 3.1,
+  "rule_kinds": [],
+  "rule_kind_hit": null,
+  "opponent_type_after": "tactic"
+ },
+ {
+  "id": "85g16_40b",
+  "san": "Re1+",
+  "type": "tactic",
+  "kind": "tactic",
+  "engine_type_before": "tactic",
+  "best": "Re1+",
+  "gap": 16.4,
+  "rule_kinds": [],
+  "rule_kind_hit": null,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "85g11_22b",
+  "san": "Rcd8",
+  "type": "tactic",
+  "kind": "blunder",
+  "engine_type_before": "quiet",
+  "best": "Rdc7",
+  "gap": -0.2,
+  "rule_kinds": [
+   "file"
+  ],
+  "rule_kind_hit": null,
+  "opponent_type_after": "tactic"
+ },
+ {
+  "id": "60g1_29w",
+  "san": "c4",
+  "type": "tactic",
+  "kind": "tactic",
+  "engine_type_before": "mixed",
+  "best": "c4",
+  "gap": 7.4,
+  "rule_kinds": [
+   "attack",
+   "break",
+   "target"
+  ],
+  "rule_kind_hit": null,
+  "opponent_type_after": "quiet"
+ },
+ {
+  "id": "60g6_21b",
+  "san": "Nf4",
+  "type": "tactic",
+  "kind": "sacrifice",
+  "engine_type_before": "mixed",
+  "best": "Nf4",
+  "gap": 0.9,
+  "rule_kinds": [
+   "prophylaxis",
+   "target"
+  ],
+  "rule_kind_hit": null,
+  "opponent_type_after": "tactic"
+ },
+ {
+  "id": "60g17_12w",
+  "san": "f4",
+  "type": "plan",
+  "kind": "break",
+  "engine_type_before": "quiet",
+  "best": "Qd2",
+  "gap": -0.1,
+  "rule_kinds": [
+   "attack"
+  ],
+  "rule_kind_hit": false,
+  "opponent_type_after": "quiet"
+ },
+ {
+  "id": "06g9_7w",
+  "san": "Nxg6",
+  "type": "plan",
+  "kind": "trade",
+  "engine_type_before": "mixed",
+  "best": "Nxg6",
+  "gap": 0.1,
+  "rule_kinds": [],
+  "rule_kind_hit": false,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "06g9_10w",
+  "san": "f4",
+  "type": "plan",
+  "kind": "attack",
+  "engine_type_before": "quiet",
+  "best": "Qe2",
+  "gap": 0.0,
+  "rule_kinds": [],
+  "rule_kind_hit": false,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "06g9_30b",
+  "san": "Bxc3",
+  "type": "tactic",
+  "kind": "blunder",
+  "engine_type_before": "mixed",
+  "best": "Bxc3",
+  "gap": 2.1,
+  "rule_kinds": [
+   "target"
+  ],
+  "rule_kind_hit": null,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "06g9_38w",
+  "san": "Rxf7",
+  "type": "tactic",
+  "kind": "tactic",
+  "engine_type_before": "quiet",
+  "best": "h5",
+  "gap": 0.1,
+  "rule_kinds": [
+   "prophylaxis",
+   "target"
+  ],
+  "rule_kind_hit": null,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "06g10_24b",
+  "san": "f6",
+  "type": "tactic",
+  "kind": "blunder",
+  "engine_type_before": "mixed",
+  "best": "Bxb5",
+  "gap": 0.9,
+  "rule_kinds": [],
+  "rule_kind_hit": null,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "06g15_33w",
+  "san": "g4",
+  "type": "plan",
+  "kind": "attack",
+  "engine_type_before": "mixed",
+  "best": "g4",
+  "gap": 1.9,
+  "rule_kinds": [
+   "attack"
+  ],
+  "rule_kind_hit": true,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "06g16_21w",
+  "san": "Rab1",
+  "type": "plan",
+  "kind": "file",
+  "engine_type_before": "mixed",
+  "best": "Rab1",
+  "gap": 0.5,
+  "rule_kinds": [
+   "file"
+  ],
+  "rule_kind_hit": true,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "06g16_44b",
+  "san": "Rxc5",
+  "type": "tactic",
+  "kind": "blunder",
+  "engine_type_before": "quiet",
+  "best": "e5",
+  "gap": 2.8,
+  "rule_kinds": [
+   "target"
+  ],
+  "rule_kind_hit": null,
+  "opponent_type_after": "tactic"
+ },
+ {
+  "id": "06g1_26b",
+  "san": "Bf3",
+  "type": "plan",
+  "kind": "wedge",
+  "engine_type_before": "quiet",
+  "best": "Bf3",
+  "gap": 1.3,
+  "rule_kinds": [
+   "outpost",
+   "prophylaxis"
+  ],
+  "rule_kind_hit": true,
+  "opponent_type_after": "mixed"
+ },
+ {
+  "id": "06g1_57b",
+  "san": "f5",
+  "type": "tactic",
+  "kind": "blunder",
+  "engine_type_before": "mixed",
+  "best": "Nxf2",
+  "gap": 0.0,
+  "rule_kinds": [
+   "attack"
+  ],
+  "rule_kind_hit": null,
+  "opponent_type_after": "tactic"
+ }
+]
