@@ -1,0 +1,144 @@
+[
+ {
+  "report": 1,
+  "step": "(2)",
+  "severity": 3,
+  "problem": "'An idea for later, not yet in the engine's plans: the break f4 against e5' is false: f4 is move 12 of the engine main line (11. Ng5 f5 12. f4), and after 11...f5 Stockfish still rates 12. f4 clearly best (+0.33 vs a4 -0.10). The break is real (f2-f4 is legal once the knight leaves f3 and hits e5), but it is the engine's next step, not a later idea.",
+  "fix": "Before labelling a step 'not yet in the engine's plans', search the full main line, all top-N candidate moves and the short lines after them for that move. If it appears anywhere, present it as an engine step in the right order."
+ },
+ {
+  "report": 2,
+  "step": "(3)",
+  "severity": 3,
+  "problem": "'Not yet in the engine's plans: the break c4-c5' contradicts the report itself: c5 is the engine's 2nd candidate (40%), and section 4 says it is 'playable now with c5'. After 25. Rh3 h5 it is also bad (26. c5 = -2.63 vs Ng6 -0.41).",
+  "fix": "A move that is in the top-N candidate list or is called 'playable now' can never also be called 'not yet in the engine's plans'. Check every step against the other sections of the same report."
+ },
+ {
+  "report": 2,
+  "step": "(2)",
+  "severity": 2,
+  "problem": "'Bring the knight from e5 to f3 (the engine's best lines aim for it)': Nf3 is only the 3rd candidate now, and it is not in the main line (25. Rh3 h5). After 25. Rh3 h5, 26. Nf3 loses a lot (-1.81 vs 26. Ng6 -0.41). The engine's knight goes to g6 to trade itself for the bishop, which also matches step (4). Retreating to f3 works against step (4) 'trade minor pieces'.",
+  "fix": "Only claim 'the engine's best lines aim for it' if the manoeuvre is in the main line, or is still among the best moves in the position after the first step of the plan. Re-check the step's square in the position after the earlier steps, not only in the starting position."
+ },
+ {
+  "report": 4,
+  "step": "(2)",
+  "severity": 2,
+  "problem": "The break c7-c5 against d4 is real (legal, and it hits the d4 pawn). But 'not yet in the engine's plans' is misleading: c5 is the engine's 2nd candidate (42%), and after the main line (queen trade, Bf8 exchange) Stockfish's line has ...c5 at once (19. g4 Rad8 20. Kf2 c5).",
+  "fix": "Same as report 1: compare the 'later idea' against the top-N candidates and the continuation of the main line, not only the moves printed."
+ },
+ {
+  "report": 5,
+  "step": "(3)",
+  "severity": 2,
+  "problem": "'Rooks to the a-file': Black has only one rook (e8). Step (1) already places that rook behind the b-pawn (on the b-file), so the steps contradict each other. After 33...Qxa5 the a-file holds no target (the a5 pawn is gone and Black's own queen stands on a5). Ra8 is the engine's 2nd move, 11% worse than Qxa5, and no rook goes to the a-file in the engine lines (the rook goes to b8/b1 instead).",
+  "fix": "Count the side's rooks before writing 'rooks' (plural) or giving a rook two jobs. Check file plans in the position after the move played or the main-line capture. Drop a file plan when the target on it has already been taken."
+ },
+ {
+  "report": 6,
+  "step": "(2)",
+  "severity": 3,
+  "problem": "Step (2) repeats step (1) (advance the queenside majority) and contradicts it: once (1) plays c2-c4, the pawn can never go to c3. 'Not yet in the engine's plans' is also false: c3 is the engine's 3rd candidate (52%).",
+  "fix": "Remove a step that names the same plan as an earlier step. Play the earlier steps on a board and reject any later step whose move is no longer legal or possible (a pawn cannot go back). Never call a top-N candidate a 'later idea'."
+ },
+ {
+  "report": 7,
+  "step": "(1)",
+  "severity": 2,
+  "problem": "The weaknesses are real: a7, c7 and c4 are isolated, and c4 and c7 are doubled. But 'starting with Qxa8' describes winning a whole rook as 'pressure on pawn weaknesses'. In the main line (15. Qxa8 Nd3 16. Bxd3 cxd3) the c4 pawn leaves the c-file at once, so 'isolated/doubled c4' no longer applies. Only the pressure on a7 (17. Qxa7) holds.",
+  "fix": "When the first move of a plan is a capture of a piece, name it as winning material, not as the plan's theme. List pawn weaknesses from the position after the forcing sequence of the main line."
+ },
+ {
+  "report": 10,
+  "step": "(2)",
+  "severity": 2,
+  "problem": "'Bring the king towards the centre: without queens it is a strong piece' is not supported. After 18. Nxd2 the queens are off, but 2 rooks + 3 minor pieces per side remain. None of Stockfish's top 3 moves after 18...b5 is a king move (a4 +0.92, g4 +0.85, f4 +0.78), and the main line is a kingside pawn advance (g4, h4).",
+  "fix": "Recommend king centralisation only in a real endgame (for example at most one rook plus one minor piece each, or low total material) or when the engine's lines contain king moves. 'Queens are off' alone is not enough."
+ },
+ {
+  "report": 12,
+  "step": "(2)",
+  "severity": 3,
+  "problem": "'Bring the bishop from f1 to e2 (the engine's best lines aim for it)' contradicts the engine's choice and main line, 10. Bd3, which is also the move played and praised in section 4. The f1 bishop cannot go to both squares. After Bd3, 'from f1' is impossible.",
+  "fix": "A plan step must agree with the engine's first move. If the best move puts the piece on another square, do not propose moving that same piece elsewhere. Drop alternative manoeuvres taken from lower-ranked candidates."
+ },
+ {
+  "report": 12,
+  "step": "(3)",
+  "severity": 2,
+  "problem": "The break d4-d5 'against e6' is real in the current position. But in the engine main line Black plays 11...e5 (the e6 pawn moves to e5), so there is no e6 pawn for d5 to attack.",
+  "fix": "Check the named target of a pawn break in the position at the end of the main line. If the target pawn moves or is exchanged there, rename or drop the break."
+ },
+ {
+  "report": 12,
+  "step": "(1)",
+  "severity": 1,
+  "problem": "...c7-c5 against d4 is a real lever. But Stockfish does not rate it: after 10. Bd3 Nd7 11. O-O, ...c5 is Black's 3rd choice (+0.20 for White vs Nxc3 -0.09), and the main line goes ...e5. 'Prevent c5' as the first long-term step is weakly founded.",
+  "fix": "Present an opponent lever as 'their plan' only if it is in the opponent's engine top candidates or in the main line. Otherwise mention their real main-line plan (here ...e5/...f5)."
+ },
+ {
+  "report": 3,
+  "step": "(1)",
+  "severity": 1,
+  "problem": "'Aim to trade queens' cannot be checked against the board, and the engine does not support it: after 16...cxd5 17. Re1 Black's best moves retreat the queen (Qd8, Qf8) and do not offer a trade. No factual error, but the step is not backed by the lines.",
+  "fix": "Back a 'trade queens' step with a concrete way to offer the trade that appears in the engine lines. Otherwise phrase it as a condition ('if the queens come off, ...')."
+ },
+ {
+  "report": 8,
+  "step": "(1)",
+  "severity": 1,
+  "problem": "No real long-term plan, only the note that defence comes first. That is correct (Black's queen on a4 is en prise and Black is losing). Nothing to check.",
+  "fix": "OK as is."
+ },
+ {
+  "report": 1,
+  "score": 6
+ },
+ {
+  "report": 2,
+  "score": 5
+ },
+ {
+  "report": 3,
+  "score": 9
+ },
+ {
+  "report": 4,
+  "score": 8
+ },
+ {
+  "report": 5,
+  "score": 7
+ },
+ {
+  "report": 6,
+  "score": 5
+ },
+ {
+  "report": 7,
+  "score": 7
+ },
+ {
+  "report": 8,
+  "score": 10,
+  "note": "only a placeholder (critical position), no plan to check"
+ },
+ {
+  "report": 9,
+  "score": 10,
+  "note": "no long-term plan section"
+ },
+ {
+  "report": 10,
+  "score": 7
+ },
+ {
+  "report": 11,
+  "score": 10,
+  "note": "no long-term plan section"
+ },
+ {
+  "report": 12,
+  "score": 5
+ }
+]

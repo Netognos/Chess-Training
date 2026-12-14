@@ -30,7 +30,19 @@ DEFAULT = dict(
     plan_pv_moves=3,         # ... and how many own moves of each line
     plan_ml_weight=0.3,      # hybrid pick: model probability + weight * share of engine lines voting for the kind
     setup_rank="knowledge",  # knowledge | engine: rank setup squares/files/breaks by support in the engine's lines
-    setup_min=0,             # engine ranking: minimum support to state a step (0 none, 1 playable move, 2 in a top line)
+    setup_min=0,             # engine ranking: minimum support to state a step (0 none, 1 playable move, 2 in one top
+                             # line, 3 in two top lines, ...)
+    setup_lines=3,           # engine ranking: how many of the base engine's top lines count as support ...
+    setup_plies=10,          # ... and how many plies of each
+    setup_tol=3.0,           # ... only lines within this many win% of the best ("the engine's best lines")
+    setup_source="templates",  # templates | both: also offer squares/files the engine's lines aim for (consensus)
+    setup_consensus=2,       # engine-sourced squares/files/levers must appear in this many top lines
+    setup_min_break=None,    # minimum support for a pawn break (None: setup_min)
+    plan_tol=None,           # the_plan: lines within this many win% of the best vote (None: ready_loss + 1)
+    setup_break_idea=False,  # a break below the support threshold is offered as a labelled idea for later (scored apart)
+    setup_fallback=False,    # with no other plan step, offer the best structural idea, labelled "a typical plan"
+    setup_fallback_min=0,    # ... if its support is at least this
+    plan_skip_forced=False,  # the_plan: read the plan after the forced part of each line (captures, checks)
     tactic_abstain_ml=1.01,  # abstain ("sharp, check deeper") when the learned model's tactic probability >= this
     tactic_grey=None,        # abstain when the base gap is between this and tactic_gap with a concrete line
 )
@@ -179,6 +191,11 @@ def forcing_facts(b: chess.Board) -> list[str]:
     return out[:3]
 
 
+def _forced_len(fen: str, pv: list[str], max_plies: int = 6) -> int:
+    """Number of plies at the start of a line that are forced (as in settled)."""
+    return len(settled(fen, pv, max_plies).move_stack)
+
+
 def settled(fen: str, pv: list[str], max_plies: int = 6) -> chess.Board:
     """The position after the forced part of a line: captures, checks and recaptures are played out."""
     b = chess.Board(fen)
@@ -207,6 +224,16 @@ def kinds_of(fen: str, u: str) -> frozenset:
     if m["prevents_levers"]:
         ks.add("prophylaxis")
     return frozenset(ks)
+
+
+def _wing_text(b: chess.Board, m: chess.Move) -> str:
+    """'an attack on the king' when the move is on the wing of the enemy king, else 'space on the queenside/kingside'."""
+    f = chess.square_file(m.to_square)
+    wing = "queenside" if f <= 3 else "kingside"
+    k = b.king(not b.turn)
+    if k is not None and (chess.square_file(k) <= 3) == (f <= 3) and abs(chess.square_file(k) - f) <= 3:
+        return f"an attack on the {wing}, where the enemy king is"
+    return f"play on the {wing}"
 
 
 # ------------------------------------------------------------------------------------------------ claims
@@ -313,13 +340,16 @@ def claims(d: dict, cfg: dict | None = None) -> list[dict]:
     ready = [x for x in out if x["type"] == "plan_ready"]
     if c["plan_pick"] in ("pv_line", "pv_consensus", "ml_top", "hybrid", "prior"):
         votes = {}
+        tol = c["plan_tol"] if c.get("plan_tol") is not None else c["ready_loss"] + 1
+        us0 = chess.Board(d["fen"]).turn
         for ln in root[:c["plan_pv_lines"]]:
-            if best["wp"] - ln["wp"] > c["ready_loss"] + 1:
+            if best["wp"] - ln["wp"] > tol:
                 continue
             b = chess.Board(d["fen"])
             seen = set()
-            for i, u in enumerate(ln["pv"][:2 * c["plan_pv_moves"]]):
-                if i % 2 == 0:
+            st = _forced_len(d["fen"], ln["pv"]) if c.get("plan_skip_forced") else 0
+            for i, u in enumerate(ln["pv"][:st + 2 * c["plan_pv_moves"]]):
+                if i >= st and b.turn == us0:
                     seen |= kinds_of(b.fen(), u)
                 b.push(chess.Move.from_uci(u))
             for k in seen:
@@ -346,16 +376,23 @@ def claims(d: dict, cfg: dict | None = None) -> list[dict]:
             else:
                 carrier, prep = None, []
                 bb = chess.Board(d["fen"])
-                for i, u in enumerate(root[0]["pv"][:2 * c["plan_pv_moves"]]):
+                st = _forced_len(d["fen"], root[0]["pv"]) if c.get("plan_skip_forced") else 0
+                for i, u in enumerate(root[0]["pv"][:st + 2 * c["plan_pv_moves"]]):
                     mm = chess.Move.from_uci(u)
-                    if i % 2 == 0 and k in kinds_of(bb.fen(), u):
+                    if bb.turn == us0 and k in kinds_of(bb.fen(), u):
                         carrier = (bb.san(mm), u)
                         break
-                    if i % 2 == 0 and not bb.is_capture(mm):
+                    if bb.turn == us0 and not bb.is_capture(mm):
                         prep.append(bb.san(mm))
                     bb.push(mm)
                 if carrier:
-                    txt = KIND_TEXT[k] + (f": prepare it with {', '.join(prep)}, then {carrier[0]}" if prep
+                    head = KIND_TEXT[k]
+                    if k == "passed" and not ST.pawn_balance(chess.Board(d["fen"]))["profile"][
+                            "white" if us0 == chess.WHITE else "black"]["passed"]:
+                        head = "advance the pawn majority"
+                    if k == "attack":
+                        head = _wing_text(chess.Board(d["fen"]), chess.Move.from_uci(carrier[1]))
+                    txt = head + (f": prepare it with {', '.join(prep)}, then {carrier[0]}" if prep
                                           else f" with {carrier[0]}")
                     out.append(dict(type="the_plan", kind=k, text=txt, move=carrier[1], san=carrier[0],
                                     votes=cands[0][0], from_line=True, prep=prep))
@@ -448,6 +485,11 @@ def verify(cl: list[dict], d: dict) -> list[dict]:
             kg = seq_kinds([d["game_move"]] + d["game_next"])
             kp = seq_kinds(dbest["pv"])
             out.append(dict(x, type="the_plan_engine", verdict="right" if x["kind"] in kp else "wrong"))
+            if d.get("refs"):
+                kr = set(kg)
+                for ln in d["refs"]:
+                    kr |= seq_kinds(ln["pv"])
+                out.append(dict(x, type="the_plan_fair", verdict="right" if x["kind"] in kr else "wrong"))
             v = "right" if x["kind"] in kg else "wrong"
         out.append(dict(x, verdict=v))
     return out
@@ -524,6 +566,9 @@ def setup_plan(d: dict, cl: list[dict], cfg: dict | None = None) -> list[dict]:
             + b0.variation_san([chess.Move.from_uci(u) for u in root[0]["pv"][:4]]) + " goes for it; keep the queens on")
     elif att == "them":
         add("defend-king", "defend the king first: the opponent's pieces are aiming at it; trade the attackers if you can")
+    if root and root[0]["wp"] < 15 and root[0]["mate"] is None:
+        add("critical", "the position is critical: concrete defensive moves come first; a long-term plan only after that")
+        return steps
     me = bal["profile"]["white" if us else "black"]
     for p in me["passed"]:
         if p["rank"] >= 4:
@@ -531,35 +576,67 @@ def setup_plan(d: dict, cl: list[dict], cfg: dict | None = None) -> list[dict]:
             break
     for p in op["passed"]:
         if p["rank"] >= 4 and p["stop"]:
-            add("blockade", f"stop the enemy passed pawn on {p['square']}: blockade it on {p['stop']} and keep the "
-                            f"blockader", "outpost")
+            stop = chess.parse_square(p["stop"])
+            occ, occ0 = sb.piece_at(stop), b0.piece_at(stop)
+            held = occ is not None and occ.color == us and occ0 is not None and occ0.color == us
+            if not held and b0.is_attacked_by(not us, stop) and not b0.is_attacked_by(us, stop):
+                continue                              # the blockade square cannot be held now
+            n0 = len(steps)
+            add("blockade", f"stop the enemy passed pawn on {p['square']}: "
+                + (f"keep the blockader on {p['stop']}" if held else f"blockade it on {p['stop']} and keep the blockader"),
+                None if held else "outpost")
+            if len(steps) > n0 and not held:
+                steps[-1]["square"] = p["stop"]
     if not (sb.pieces(chess.QUEEN, chess.WHITE) or sb.pieces(chess.QUEEN, chess.BLACK)):
         k = sb.king(us)
-        if k is not None and chess.square_file(k) in (0, 1, 6, 7):
+        heavy_left = sum(len(sb.pieces(pt, c_)) * v for pt, v in ((chess.ROOK, 5), (chess.KNIGHT, 3), (chess.BISHOP, 3))
+                         for c_ in (chess.WHITE, chess.BLACK))
+        king_in_line = any(chess.Board(f).piece_type_at(chess.Move.from_uci(u).from_square) == chess.KING
+                           for f, u in _pv_own_moves(d, 3, 10))
+        if k is not None and chess.square_file(k) in (0, 1, 6, 7) and (heavy_left <= 16 or king_in_line):
             add("king", "bring the king towards the centre: without queens it is a strong piece")
-    for x in [x for x in cl if x["type"] == "opp_ready"][:1]:
+    opp_in_line = set(root[0]["pv"][1:8:2]) if root else set()
+    threat_moves = {x.get("move") for x in th} | {x.get("san") for x in th}
+    for x in [x for x in cl if x["type"] == "opp_ready" and x["move"] not in opp_in_line
+              and x["move"] not in threat_moves and x["san"] not in threat_moves][:1]:
         dest = chess.square_name(chess.Move.from_uci(x["move"]).to_square)
         goal = x["text"].split(":")[0]
-        add("prevent", f"prevent the opponent's {goal} (they want {x['san']}"
+        for pre in ("opponent's ", "the opponent's "):
+            if goal.startswith(pre):
+                goal = goal[len(pre):]
+        add("prevent", f"prevent {x['san']} (the opponent's plan: {goal}"
             + (f", heading for {goal.split()[-1]}" if x["kind"] == "outpost" and dest not in goal else "") + ")")
     tp = [x for x in cl if x["type"] == "the_plan"]
     if tp and steps and steps[0]["step"] == "defend" and root and tp[0]["move"] == root[0]["move"]:
         tp = []                                       # the plan move is the answer to the threat: said once
     if tp:
         x = tp[0]
-        if x.get("from_line"):
+        if x.get("from_line") and steps and steps[0]["step"] == "defend" and x.get("prep") and root \
+                and x["prep"][0] == root[0]["san"]:
+            rest = x["prep"][1:]
+            head = _clean(x["text"]).split(":")[0]
+            add("now", f"{head}: after that, " + (f"{', '.join(rest)}, then {x['san']}" if rest else x["san"]), x["kind"])
+        elif x.get("from_line"):
             add("now", _clean(x["text"]), x["kind"])
         else:
             pr = next((y for y in cl if y["type"] == "plan_premature" and y["move"] == x["move"]), None)
-            add("now", f"{_clean(x['text'].split(':')[0])}, starting with {x['san']}"
-                + (f" (not yet: {pr['refutation']} refutes it now)" if pr else ""), x["kind"])
+            mm = chess.Move.from_uci(x["move"])
+            cap = b0.piece_type_at(mm.to_square)
+            if cap and cap != chess.PAWN:
+                add("now", f"first win material with {x['san']} (it takes the {chess.piece_name(cap)}); after that, "
+                    f"{_clean(x['text'].split(':')[0])}", x["kind"])
+            else:
+              add("now", f"{_clean(x['text'].split(':')[0])}, starting with {x['san']}"
+                  + (f" (not yet: {pr['refutation']} refutes it now)" if pr else ""), x["kind"])
+    if tp and steps and steps[-1]["step"] == "now":
+        steps[-1]["move"] = tp[0]["move"]
     plans = ST.analyse(sb)["plans"][us]
     named = [p for p in plans if not p["source"].startswith("generic")]
     heavy = bool(sb.pieces(chess.ROOK, us))
     bad_routes = {x["move"] for x in cl if x["type"] == "plan_premature"}
     c = dict(DEFAULT, **(cfg or {}))
     if c["setup_rank"] == "engine":
-        return _setup_engine(d, cl, c, sb, us, steps, add, named + plans, heavy)
+        return _order(d, _setup_engine(d, cl, c, sb, us, steps, add, named + plans, heavy))
     have_n = bool(sb.pieces(chess.KNIGHT, us))
     for p in named + plans:
         if p["kind"] in ("outpost", "blockade") and p.get("squares"):
@@ -586,9 +663,12 @@ def setup_plan(d: dict, cl: list[dict], cfg: dict | None = None) -> list[dict]:
     for t_ in [x for x in cl if x["type"] == "trade" and x["side"] == d["turn"]][:1]:
         if any(s["step"] == "attack" for s in steps) and t_["what"] == "queens" and t_["wants"]:
             continue
+        bal_ = _material(chess.Board(d["fen"]), us)
+        if (t_["wants"] and bal_ <= -2) or (not t_["wants"] and bal_ >= 2):
+            continue                              # material first: no trades when behind, keep pieces only when ahead
         add("follow-up", f"{'aim to trade' if t_['wants'] else 'avoid trading'} {t_['what']}")
     _ = bad_routes
-    return steps[:5]
+    return _order(d, steps)
 
 
 # ------------------------------------------------------------------------------------------------ text
@@ -606,9 +686,129 @@ def _pv_own_moves(d: dict, lines: int = 3, plies: int = 10) -> list[tuple[str, s
     return out
 
 
+def _pv_lines_own(d: dict, lines: int, plies: int, c: dict) -> list[list[tuple[str, str]]]:
+    out = []
+    root = _root(d, "base")
+    best = root[0]["wp"] if root else 50.0
+    for ln in root[:lines]:
+        if best - ln["wp"] > c.get("setup_tol", 100.0):
+            continue                                  # only lines the engine considers close to best
+        b, s_ = chess.Board(d["fen"]), []
+        for i, u in enumerate(ln["pv"][:plies]):
+            if i % 2 == 0:
+                s_.append((b.fen(), u))
+            try:
+                b.push(chess.Move.from_uci(u))
+            except Exception:    # noqa: BLE001
+                break
+        out.append(s_)
+    return out
+
+
+def _replay(d: dict, steps: list[dict]) -> chess.Board:
+    """The board after the moves that earlier steps name (the plan's own moves, opponent passing)."""
+    b = chess.Board(d["fen"])
+    for s_ in steps:
+        if s_.get("move"):
+            try:
+                m = chess.Move.from_uci(s_["move"])
+                if m in b.legal_moves:
+                    b.push(m)
+                    b.push(chess.Move.null())
+            except Exception:    # noqa: BLE001
+                pass
+    return b
+
+
+def _pawn_can_reach(b: chess.Board, to: str, us: chess.Color) -> bool:
+    """An own pawn stands behind the square on its file with a free path (or the square is reachable by a capture)."""
+    t = chess.parse_square(to)
+    if b.piece_at(t) and b.color_at(t) == us:
+        return False
+    f, r = chess.square_file(t), chess.square_rank(t)
+    step = -1 if us == chess.WHITE else 1
+    rr = r + step
+    while 0 <= rr <= 7:
+        sq = chess.square(f, rr)
+        p = b.piece_at(sq)
+        if p:
+            return p.piece_type == chess.PAWN and p.color == us and b.piece_at(t) is None
+        rr += step
+    return any(b.piece_type_at(x) == chess.PAWN and b.color_at(x) == us for x in b.attackers(us, t)) and \
+        b.piece_at(t) is not None
+
+
+def _material(b: chess.Board, us: chess.Color) -> int:
+    v = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9}
+    return sum(n * (len(b.pieces(pt, us)) - len(b.pieces(pt, not us))) for pt, n in v.items())
+
+
+def _order(d: dict, steps: list[dict]) -> list[dict]:
+    """The step the engine's best move carries out comes first (after a threat, a king attack or defence); one rook is
+    'the rook' and gets one job."""
+    b0 = chess.Board(d["fen"])
+    if len(b0.pieces(chess.ROOK, b0.turn)) == 1:
+        out, job = [], any("with a rook behind it" in s_["text"] for s_ in steps)
+        for s_ in steps:
+            if s_.get("file") or s_["text"].startswith("rooks to the"):
+                if job:
+                    continue
+                job = True
+                s_ = dict(s_, text=s_["text"].replace("rooks to the", "the rook to the"))
+            out.append(s_)
+        steps = out
+    root = _root(d, "base")
+    if not root:
+        return steps[:5]
+    seq = [(d["fen"], root[0]["move"])]
+    urgent = [s_ for s_ in steps if s_["step"] in ("defend", "attack", "defend-king", "critical")]
+    rest = [s_ for s_ in steps if s_ not in urgent]
+    first = [s_ for s_ in rest if (s_.get("move") == root[0]["move"]) or
+             (s_.get("kind") and (s_.get("square") or s_.get("file") or s_.get("to")) and step_hit(s_, seq))]
+    if urgent and urgent[0]["step"] == "defend":
+        first = []                                # the best move is the answer to the threat, already step (1)
+    return (urgent + first + [s_ for s_ in rest if s_ not in first])[:5]
+
+
+def _pawn_safe(b: chess.Board, sq: int, us: chess.Color) -> bool:
+    """No enemy pawn attacks the square now or can ever attack it by advancing (no enemy pawn on an adjacent file
+    in front of it, seen from our side)."""
+    f, r = chess.square_file(sq), chess.square_rank(sq)
+    for p in b.pieces(chess.PAWN, not us):
+        pf, pr = chess.square_file(p), chess.square_rank(p)
+        if abs(pf - f) == 1 and ((us == chess.WHITE and pr > r) or (us == chess.BLACK and pr < r)):
+            return False
+    return True
+
+
+def _square_reason(b: chess.Board, sq: int, us: chess.Color, name: str) -> str:
+    """Why the engine's lines bring a piece to this square, from the board (after the forced part of the line)."""
+    if name == "knight" and _pawn_safe(b, sq, us):
+        return "no enemy pawn can drive it away"
+    a = b.copy(stack=False)
+    a.remove_piece_at(sq)
+    a.set_piece_at(sq, chess.Piece(chess.KNIGHT if name == "knight" else chess.BISHOP, us))
+    hit = [t for t in a.attacks(sq) if a.color_at(t) == (not us) and a.piece_type_at(t) not in (None, chess.PAWN)]
+    for t in hit:
+        if a.piece_type_at(t) == (chess.KNIGHT if name == "knight" else chess.BISHOP):
+            return f"to challenge the {chess.piece_name(a.piece_type_at(t))} on {chess.square_name(t)}"
+    k = b.king(not us)
+    if k is not None and chess.square_distance(sq, k) <= 2:
+        return "close to the enemy king"
+    if hit:
+        t = max(hit, key=lambda t: a.piece_type_at(t))
+        return f"aiming at the {chess.piece_name(a.piece_type_at(t))} on {chess.square_name(t)}"
+    weak = [t for t in a.attacks(sq) if a.color_at(t) == (not us) and a.piece_type_at(t) == chess.PAWN]
+    if weak:
+        return f"pressing the pawn on {chess.square_name(weak[0])}"
+    return "the engine's best lines aim for it"
+
+
 def _setup_engine(d, cl, c, sb, us, steps, add, plans, heavy):
-    """Setup steps ranked by support in the engine's own top lines (2) or a playable plan move now (1)."""
-    pvm = _pv_own_moves(d)
+    """Setup steps ranked by support: 1 + the number of the engine's close top lines that carry them out, 1 for a
+    playable plan move now, 0 otherwise."""
+    by_line = _pv_lines_own(d, c["setup_lines"], c["setup_plies"], c)
+    pvm = [x for ln in by_line for x in ln]
     root = _root(d, "base")
     playable = {x["move"] for x in cl if x["type"] == "plan_ready"}
     for p in d.get("plans") or []:
@@ -618,8 +818,9 @@ def _setup_engine(d, cl, c, sb, us, steps, add, plans, heavy):
                 playable.add(u)
 
     def support(test):
-        if any(test(chess.Board(f), chess.Move.from_uci(u)) for f, u in pvm):
-            return 2
+        n = sum(any(test(chess.Board(f), chess.Move.from_uci(u)) for f, u in ln) for ln in by_line)
+        if n:
+            return 1 + n
         b0 = chess.Board(d["fen"])
         if any(test(b0, chess.Move.from_uci(u)) for u in playable):
             return 1
@@ -644,31 +845,125 @@ def _setup_engine(d, cl, c, sb, us, steps, add, plans, heavy):
             s = support(lambda b, m, to=to: b.piece_type_at(m.from_square) == chess.PAWN
                         and chess.square_name(m.to_square) == to)
             head = p["text"].split(":")[0]
+            if p["kind"] == "majority" and "majority" in head:
+                cands.append((s, "break", f"then advance the {head}, starting with the pawn to {to}", "break", dict(to=to)))
+                continue
             if head.startswith("pawn lever "):
                 mv_, _, tgt_ = head[len("pawn lever "):].partition(" against ")
                 head = f"{mv_} (against {tgt_})"
             cands.append((s, "break", f"then the break {head}", "break", dict(to=to)))
+    if c["setup_source"] == "both":
+        have = {(x[3], x[4].get("square") or x[4].get("file")) for x in cands}
+        have |= {("break", x[4].get("to")) for x in cands if x[3] == "break"}
+        said = set()
+        if steps and steps[0]["step"] == "defend" and root:
+            m0 = chess.Move.from_uci(root[0]["move"])
+            said.add((chess.square_name(m0.from_square), chess.square_name(m0.to_square)))
+        sq_n, fl_n, who, br_n, br_txt = {}, {}, {}, {}, {}
+        for ln in by_line:
+            sqs, fls, brs = set(), set(), set()
+            for f, u in ln:
+                b = chess.Board(f)
+                m = chess.Move.from_uci(u)
+                pt = b.piece_type_at(m.from_square)
+                if pt == chess.PAWN and not b.is_capture(m) and m.promotion is None:
+                    a = b.copy(stack=False)
+                    a.push(m)
+                    hit = [t for t in a.attacks(m.to_square) if a.piece_type_at(t) == chess.PAWN
+                           and a.color_at(t) != us]
+                    if hit:                           # a pawn lever: the pawn now attacks an enemy pawn
+                        to = chess.square_name(m.to_square)
+                        brs.add(to)
+                        br_txt[to] = (f"...{b.san(m)}" if us == chess.BLACK else b.san(m)) + \
+                            f" (against the pawn on {chess.square_name(hit[0])})"
+                if b.is_capture(m) or pt is None:
+                    continue
+                if pt in (chess.KNIGHT, chess.BISHOP):
+                    sq = chess.square_name(m.to_square)
+                    sqs.add(sq)
+                    who.setdefault(sq, (chess.piece_name(pt), chess.square_name(m.from_square)))
+                elif pt == chess.ROOK and heavy:
+                    fls.add(chess.FILE_NAMES[chess.square_file(m.to_square)])
+            for x in sqs:
+                sq_n[x] = sq_n.get(x, 0) + 1
+            for x in fls:
+                fl_n[x] = fl_n.get(x, 0) + 1
+            for x in brs:
+                br_n[x] = br_n.get(x, 0) + 1
+        for to, n in br_n.items():
+            if n >= c["setup_consensus"] and ("break", to) not in have:
+                cands.append((1 + n, "break", f"then the break {br_txt[to]}", "break", dict(to=to, engine=True)))
+        for sq, n in sq_n.items():
+            if n >= c["setup_consensus"] and ("outpost", sq) not in have and sq not in failed_sq:
+                name, frm = who[sq]
+                if (frm, sq) in said:
+                    continue                              # the same move is already the answer to the threat
+                why = _square_reason(sb, chess.parse_square(sq), us, name)
+                cands.append((1 + n, "setup", f"bring the {name} from {frm} to {sq} ({why})",
+                              "outpost", dict(square=sq, engine=True)))
+        for fl, n in fl_n.items():
+            if n >= c["setup_consensus"] and ("file", fl) not in have:
+                cands.append((1 + n, "setup", f"rooks to the {fl}-file", "file", dict(file=fl, engine=True)))
     now_kinds = {s.get("kind") for s in steps if s["step"] == "now"}
     for kind in ("outpost", "file", "break"):
         if kind in now_kinds:
             continue                                  # the plan for now already is this kind
-        best = sorted([x for x in cands if x[3] == kind], key=lambda x: -x[0])
-        if best and best[0][0] >= c["setup_min"]:
+        best = sorted([x for x in cands if x[3] == kind], key=lambda x: -x[0])   # stable: templates first on ties
+        need = c["setup_min"] if kind != "break" or c.get("setup_min_break") is None else c["setup_min_break"]
+        if best and best[0][0] >= need:
             s, step, text, k, tgt = best[0]
+            if tgt.get("to") and not _pawn_can_reach(_replay(d, steps), tgt["to"], us):
+                continue
             if tgt.get("file") and any(chess.FILE_NAMES[chess.square_file(r)] == tgt["file"] for r in sb.pieces(chess.ROOK, us)):
                 continue                                  # a rook is already on that file
             if tgt.get("square"):
                 occ = sb.piece_at(chess.parse_square(tgt["square"]))
+                if occ and occ.piece_type in (chess.PAWN, chess.KING):
+                    continue                              # a pawn or the king stands there after the forced line
                 if occ and occ.color == us:
                     text = f"keep the {chess.piece_name(occ.piece_type)} on {tgt['square']} (a strong square)"
             n0 = len(steps)
             add(step, text, k)
             if len(steps) > n0:
                 steps[-1].update(tgt)
+        elif kind == "break" and best and c.get("setup_break_idea") and best[0][0] >= 1:
+            _, _, text, k, tgt = best[0]
+            if not _pawn_can_reach(_replay(d, steps), tgt["to"], us):
+                continue
+            in_line = any(chess.square_name(chess.Move.from_uci(u).to_square) == tgt["to"]
+                          and chess.Board(f).piece_type_at(chess.Move.from_uci(u).from_square) == chess.PAWN
+                          for f, u in _pv_own_moves(d, 5, 24))
+            if in_line:
+                n0 = len(steps)
+                t2 = text.replace("then the break ", "later, the break ").replace("then advance the ", "later, advance the ")
+                t2 = re.sub(r" \(against (?:the pawn on )?([a-h][1-8])\)", r" against \1", t2)
+                add("break", t2 + " (it comes further along the engine's line)", k)
+                if len(steps) > n0:
+                    steps[-1].update(tgt)
+                continue
+            idea = text.replace("then the break ", "").replace("then advance the ", "advancing the ")
+            n0 = len(steps)
+            add("idea", f"an idea for later, not yet in the engine's plans: the break {idea}"
+                if not idea.startswith("advancing") else f"an idea for later, not yet in the engine's plans: {idea}", k)
+            if len(steps) > n0:
+                steps[-1].update(tgt)
+    if c.get("setup_fallback") and not any(s_["step"] in ("now", "setup", "break", "passer", "blockade") for s_ in steps):
+        pool = [x for x in cands if x[0] >= c.get("setup_fallback_min", 0) and not x[4].get("engine")]
+        if pool:
+            s_, step, text, k, tgt = sorted(pool, key=lambda x: -x[0])[0]
+            occ = sb.piece_at(chess.parse_square(tgt["square"])) if tgt.get("square") else None
+            if not (occ and occ.piece_type in (chess.PAWN, chess.KING)):
+                n0 = len(steps)
+                add("typical", "a typical plan in this structure: " + text.replace("then the break", "the break"), k)
+                if len(steps) > n0:
+                    steps[-1].update(tgt)
     attacking = any(s["step"] == "attack" for s in steps)
     for t_ in [x for x in cl if x["type"] == "trade" and x["side"] == d["turn"]][:1]:
         if attacking and t_["what"] == "queens" and t_["wants"]:
             continue
+        bal_ = _material(chess.Board(d["fen"]), us)
+        if (t_["wants"] and bal_ <= -2) or (not t_["wants"] and bal_ >= 2):
+            continue                              # material first: no trades when behind, keep pieces only when ahead
         add("follow-up", f"{'aim to trade' if t_['wants'] else 'avoid trading'} {t_['what']}")
     return steps[:5]
 
@@ -681,6 +976,7 @@ def _clean(s: str) -> str:
     s = re.sub(r"(open|half-open) file\(s\) ([a-h])(?![,a-h])", r"\1 \2-file", s)
     s = re.sub(r"(open|half-open) file\(s\) ", r"\1 files ", s)
     s = re.sub(r"outpost\(s\) ([a-h][1-8])(?!,)", r"outpost \1", s)
+    s = re.sub(r"^enemy pawn weaknesses", "pressure on the enemy pawn weaknesses", s)
     return s.replace("outpost(s)", "outposts").replace("file(s)", "files")
 
 
@@ -796,6 +1092,9 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None) -> str:
     if sp:
         sec("Long-term plan", " -> ".join(f"({i + 1}) {x['text'][5:] if i == 0 and x['text'].startswith('then ') else x['text']}"
                                          for i, x in enumerate(sp)) + ".")
+    elif d.get("phase", "middlegame") == "middlegame" and root:
+        sec("Long-term plan", "none stands out: the engine's top lines do not agree on one, and no structural plan is "
+            "backed by them; play the best move and look again after the reply.")
     # 5 trades (one sentence)
     tr = sorted([x for x in cl if x["type"] == "trade"], key=lambda x: x["side"] != d["turn"])
     if tr:
@@ -830,32 +1129,61 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None) -> str:
     return "\n".join(lines)
 
 
-def verify_setup(d: dict, cl: list[dict], cfg: dict | None = None, horizon: int = 10) -> list[dict]:
-    """Long-term setup steps checked against the next `horizon` own moves of the game (independent of the engine):
-    a piece lands on the named square, a rook reaches the named file, the named pawn break is played, or (for the
-    plan 'now') the plan kind comes back."""
-    steps = [s for s in setup_plan(d, cl, cfg) if s.get("kind")]
+def ref_sequences(d: dict, us: chess.Color, horizon: int = 10) -> tuple[list, list]:
+    """Own moves (fen, uci) of the side to move: the game continuation, and each near-equal deep engine line
+    (d['refs'], extended to about 20 plies). Used by the fair referee for long-term claims."""
     cont = d.get("game_cont") or []
-    if not steps or len(cont) < 2:
+    game = [(f, u) for f, u in cont if chess.Board(f).turn == us][:horizon]
+    eng = []
+    for ln in d.get("refs") or []:
+        b, s = chess.Board(d["fen"]), []
+        for u in ln["pv"]:
+            if b.turn == us:
+                s.append((b.fen(), u))
+            try:
+                b.push_uci(u)
+            except Exception:    # noqa: BLE001
+                break
+        eng.append(s[:horizon])
+    return game, eng
+
+
+def step_hit(s: dict, seq: list) -> bool:
+    """Does a sequence of own moves carry out a long-term step: a piece lands on the named square, a rook reaches the
+    named file, the named pawn break is played, or (no target) a move of the step's plan kind is played."""
+    for f, u in seq:
+        b = chess.Board(f)
+        m = chess.Move.from_uci(u)
+        pt = b.piece_type_at(m.from_square)
+        if s.get("square"):
+            if chess.square_name(m.to_square) == s["square"] and pt not in (chess.PAWN, chess.KING):
+                return True
+        elif s.get("file"):
+            if pt == chess.ROOK and chess.FILE_NAMES[chess.square_file(m.to_square)] == s["file"]:
+                return True
+        elif s.get("to"):
+            if pt == chess.PAWN and chess.square_name(m.to_square) == s["to"]:
+                return True
+        elif s["kind"] in kinds_of(f, u):
+            return True
+    return False
+
+
+def verify_setup(d: dict, cl: list[dict], cfg: dict | None = None, horizon: int = 10, steps: list | None = None) -> list[dict]:
+    """Long-term setup steps checked against the next `horizon` own moves:
+    setup_step:*  strict, the game only (what the champion did; independent of the engine);
+    setup_fair:*  right if the champion or any near-equal deep engine line carries the step out (needs d['refs'])."""
+    steps = [s for s in (steps if steps is not None else setup_plan(d, cl, cfg)) if s.get("kind")]
+    if not steps or len(d.get("game_cont") or []) < 2:
         return []
     us = chess.Board(d["fen"]).turn
-    own = [(f, u) for f, u in cont if chess.Board(f).turn == us][:horizon]
+    game, eng = ref_sequences(d, us, horizon)
     out = []
     for s in steps:
-        ok = False
-        for f, u in own:
-            b = chess.Board(f)
-            m = chess.Move.from_uci(u)
-            pt = b.piece_type_at(m.from_square)
-            if s.get("square") and chess.square_name(m.to_square) == s["square"] and pt not in (chess.PAWN, chess.KING):
-                ok = True
-            elif s.get("file") and pt == chess.ROOK and chess.FILE_NAMES[chess.square_file(m.to_square)] == s["file"]:
-                ok = True
-            elif s.get("to") and pt == chess.PAWN and chess.square_name(m.to_square) == s["to"]:
-                ok = True
-            elif not (s.get("square") or s.get("file") or s.get("to")) and s["kind"] in kinds_of(f, u):
-                ok = True
-            if ok:
-                break
-        out.append(dict(type="setup_step:" + s["step"], verdict="right" if ok else "wrong", kind=s["kind"]))
+        g = step_hit(s, game)
+        out.append(dict(type="setup_step:" + s["step"], verdict="right" if g else "wrong", kind=s["kind"]))
+        if d.get("refs"):
+            e = any(step_hit(s, q) for q in eng)
+            out.append(dict(type="setup_fair:" + s["step"], verdict="right" if (g or e) else "wrong", kind=s["kind"],
+                            by_game=g, by_engine=e))
     return out

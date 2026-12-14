@@ -1,0 +1,225 @@
+[
+ {
+  "report": 1,
+  "step": "(1)",
+  "severity": 2,
+  "problem": "'Pressing the pawn on f7' is a weak reason: f7 is defended and the engine line answers at once with ...f5. The real gains of Ng5 go unsaid: it opens the g2 bishop's diagonal onto the d5 knight, and it prepares f4.",
+  "fix": "Every step needs a 'so that...' clause in chess terms: the square, file, diagonal, target pawn or enemy piece it affects. 'The engine's best lines aim for it' is a source, not a purpose. Give the gain that lasts, not a target that one pawn move takes away."
+ },
+ {
+  "report": 1,
+  "step": "(2)",
+  "severity": 2,
+  "problem": "The f4 break is labelled 'not yet in the engine's plans', but 12. f4 is the 2nd White move of the engine's main line. The step also gives no purpose (open the e-file for Re1? meet the opponent's ...e4 idea from section 3?), and the plan stops after it.",
+  "fix": "Use the 'idea for later, not yet in the engine's plans' label only when the move is in neither the engine's top moves nor its main line. If it is there, say 'the engine's 2nd choice' or 'comes in the main line at move N' instead. A label that the Facts line contradicts makes the reader stop trusting the whole plan."
+ },
+ {
+  "report": 1,
+  "step": "(2)",
+  "severity": 1,
+  "problem": "The opponent's ...e5-e4 idea (section 3) never comes back in the plan, so the reader can't see that f4 is also the answer to it.",
+  "fix": "When the report names an opponent idea, at least one plan step should say which step meets it ('f4 also stops ...e4 for good')."
+ },
+ {
+  "report": 1,
+  "score": 5
+ },
+ {
+  "report": 2,
+  "step": "(1)",
+  "severity": 2,
+  "problem": "'Meet the threat fxe5 with Rh3' does not say how a rook move saves a hanging knight. The point (the rook plus the d3 queen create Qxh7+, so ...fxe5 costs Black his king's safety) is left for the reader to find.",
+  "fix": "When a step parries a threat, name how it works (blocks, covers, trades off the attacker, makes a bigger counter-threat). When the move also wins material, say that first: 'win the queen with Nxd2 (this also ends the threat)'."
+ },
+ {
+  "report": 2,
+  "step": "(2)",
+  "severity": 2,
+  "problem": "'Bring the knight from e5 to f3 (the engine's best lines aim for it)' gives a source, not a reason. Why f3? To take the knight away from ...f6 and to defend d4, the weaker of the hanging pawns.",
+  "fix": "Every step needs a 'so that...' clause in chess terms: the square, file, diagonal, target pawn or enemy piece it affects. 'The engine's best lines aim for it' is a source, not a purpose."
+ },
+ {
+  "report": 2,
+  "step": "(3)",
+  "severity": 2,
+  "problem": "c4-c5 is the engine's 2nd move (40%) and is 'playable now' in section 4, yet it is labelled 'not yet in the engine's plans'. 'Accepting a hole on d5 or d4' is template text: after c5 only d5 matters, and nothing says what White gains (tempo on the d6 queen? a protected passed d-pawn later?).",
+  "fix": "Use the 'idea for later, not yet in the engine's plans' label only when the move is in neither the engine's top moves nor its main line. If it is there, say 'the engine's 2nd choice' or 'comes in the main line at move N' instead. A label that the Facts line contradicts makes the reader stop trusting the whole plan. Copy no structure-catalogue phrase without fitting it to the board ('after c5 the d5 square becomes a home for Black's pieces')."
+ },
+ {
+  "report": 2,
+  "step": "(4)",
+  "severity": 2,
+  "problem": "'Aim to trade minor pieces' is vague: White has only one minor piece left (the knight), so the step means 'trade the knight for the e8 bishop', and it doesn't say how. It also goes against the usual hanging-pawn advice (keep pieces on for dynamic play) without explaining why.",
+  "fix": "Name the exact pieces in a trade step ('trade your knight for the e8 bishop via Nf3-e5/g5'). When the advice goes against a well-known rule, say in one clause why this position is an exception."
+ },
+ {
+  "report": 2,
+  "score": 4
+ },
+ {
+  "report": 3,
+  "step": "(1)",
+  "severity": 3,
+  "problem": "The whole plan is 'aim to trade queens'. There is no route to the trade (the engine's queen goes d8-b6, not to an exchange), nothing on what the extra pawn after cxd5 is for, and no jobs for the c8 bishop or the a8 rook. 'Black is 1 point down' while cxd5 regains the pawn also blurs why simplifying is good.",
+  "fix": "A one-step plan is not a plan: give 3-4 steps that end in a concrete goal (for example 'trade queens, then use the extra d-pawn in the endgame'). Say how the trade will be offered and what happens after it. State the material balance after the forcing move, not before it."
+ },
+ {
+  "report": 3,
+  "score": 3
+ },
+ {
+  "report": 4,
+  "step": "(1)",
+  "severity": 2,
+  "problem": "'Meet the threat Qg3 with Qg4': the threat is described only as 'cut your winning chances by about 11%', so the reader doesn't know what Qg3 attacks (g6/e5 with h5-h6 coming). Nor does the step say that Qg4 works by offering a queen trade that takes out White's main attacker.",
+  "fix": "When a step parries a threat, name how it works (blocks, covers, trades off the attacker, makes a bigger counter-threat). When the move also wins material, say that first: 'win the queen with Nxd2 (this also ends the threat)'. Describe a threat by what it attacks, not by a win-% drop."
+ },
+ {
+  "report": 4,
+  "step": "(2)",
+  "severity": 2,
+  "problem": "c7-c5 is the engine's 2nd move (42%), so the 'not yet in the engine's plans' label is wrong. There is no purpose (hit d4, free the g7 bishop's diagonal, bring the a5 knight back via c6/b7), and the stranded a5 knight gets no step at all.",
+  "fix": "Use the 'idea for later, not yet in the engine's plans' label only when the move is in neither the engine's top moves nor its main line. If it is there, say 'the engine's 2nd choice' or 'comes in the main line at move N' instead. A label that the Facts line contradicts makes the reader stop trusting the whole plan. Every step needs a 'so that...' clause in chess terms: the square, file, diagonal, target pawn or enemy piece it affects. 'The engine's best lines aim for it' is a source, not a purpose."
+ },
+ {
+  "report": 4,
+  "score": 5
+ },
+ {
+  "report": 5,
+  "step": "(1)",
+  "severity": 2,
+  "problem": "'Push the passed pawn on b5 when it is safe' gives no trigger, while section 3 says b4 is premature now. The reader can't tell when it becomes safe.",
+  "fix": "Conditional steps need a checkable trigger ('once the e8 rook is on b8 and e6 is stopped'), not 'when it is safe'."
+ },
+ {
+  "report": 5,
+  "step": "(3)",
+  "severity": 3,
+  "problem": "'Rooks to the a-file' contradicts step (1) ('a rook behind the b-pawn', which means the b-file) and talks about rooks in the plural when Black has only one rook (e8). The reader can't follow both steps.",
+  "fix": "Check each step against the pieces really on the board (one rook means 'the rook') and against the other steps: no two steps may send the same piece to different places."
+ },
+ {
+  "report": 5,
+  "step": "(2)",
+  "severity": 1,
+  "problem": "'Prevent e6' does not say with what (the e8 rook stays on e8? the e4 bishop? ...Qa1-e1?). It is also the most urgent item, so it should probably come before the b-pawn push.",
+  "fix": "Order steps by urgency: stop the opponent's plan before starting your own, unless your own is faster, and then say so. Name the piece that does the preventing."
+ },
+ {
+  "report": 5,
+  "score": 5
+ },
+ {
+  "report": 6,
+  "step": "(2)",
+  "severity": 3,
+  "problem": "Step (2) repeats step (1) ('advance the majority') and then asks for the pawn to go to c3 after it has already gone to c4 in step (1), which can't be done. The 'not in the engine's plans' label is also wrong: c3 is the engine's 3rd move.",
+  "fix": "Never list the same plan twice under two labels. Drop a later step that a previous step has already made impossible. Use the 'idea for later, not yet in the engine's plans' label only when the move is in neither the engine's top moves nor its main line. If it is there, say 'the engine's 2nd choice' or 'comes in the main line at move N' instead. A label that the Facts line contradicts makes the reader stop trusting the whole plan."
+ },
+ {
+  "report": 6,
+  "step": "(1)",
+  "severity": 2,
+  "problem": "'Advance the pawn majority with c4' gives no goal (a passed pawn on the queenside? which pawns go where: b4-c5?). It also leaves out that c4 first rescues the attacked c2 pawn.",
+  "fix": "A pawn-majority step must name the end point ('...to create a passed c-pawn with b4 and c5'). If the first move also solves an immediate problem, say so."
+ },
+ {
+  "report": 6,
+  "step": "(3)",
+  "severity": 1,
+  "problem": "'Aim to trade queens' gives no route (which square offers the trade: Qe3? Qb4?), though the link to the majority is sound.",
+  "fix": "For a trade step, name the square or the move that offers the trade."
+ },
+ {
+  "report": 6,
+  "score": 3
+ },
+ {
+  "report": 7,
+  "step": "(1)",
+  "severity": 3,
+  "problem": "Qxa8 wins a whole rook, yet the plan calls it 'pressure on the enemy pawn weaknesses' and dumps a jargon list ('isolated c4, c7, a7; doubled c4, c7'). With 'White is 3 points down' it is confusing. Nothing comes after the capture: how does the queen get out after Qxa7, and how do you meet ...f5 (section 3)? The structure line is also written as if Qxa8 had already been played.",
+  "fix": "Describe winning material as winning material, not as a positional theme. Keep weakness lists to the one or two pawns the plan really targets, in plain words ('the doubled c-pawns'). After a capture, give the next 2-3 steps: get the queen back to safety and meet the opponent's counterplay."
+ },
+ {
+  "report": 7,
+  "score": 2
+ },
+ {
+  "report": 8,
+  "step": "(1)",
+  "severity": 2,
+  "problem": "'Concrete defensive moves come first; a long-term plan only after that' is a non-plan dressed up as step (1). A losing player still needs a practical goal over the next 10 moves, and the report already has the ingredients: keep the queens (section 5 says the queen trade loses), stop the d6 pawn, look for checks against the h1 king.",
+  "fix": "In a losing position, give a short practical defensive plan (what to keep on the board, which pawn to blockade, where the counter-chances are) instead of a placeholder. Never number a non-step as '(1)'."
+ },
+ {
+  "report": 8,
+  "score": 3
+ },
+ {
+  "report": 9,
+  "step": "missing",
+  "severity": 3,
+  "problem": "There is no long-term plan section at all, although White is clearly better and the report already names a clear attacking theme: rooks to the h-file, pressure on h7, the f4 break premature for now, the engine's Rxh7+ idea. A club player has nothing to follow after Rh1.",
+  "fix": "Whenever one side is clearly better and there is a playable plan in 'Plans now', write a 3-4 step plan that ends in a goal (for example 'double on the h-file, then break with g4/f4 once the pieces are ready'). Never leave the section out."
+ },
+ {
+  "report": 9,
+  "score": 1
+ },
+ {
+  "report": 10,
+  "step": "(1)",
+  "severity": 2,
+  "problem": "'Meet the threat Qxe3+ with Nxd2' undersells the move: Nxd2 wins the queen. It also hides that the e2 bishop is still hanging and the c-file fight (Rxc1) comes next.",
+  "fix": "When a step parries a threat, name how it works (blocks, covers, trades off the attacker, makes a bigger counter-threat). When the move also wins material, say that first: 'win the queen with Nxd2 (this also ends the threat)'."
+ },
+ {
+  "report": 10,
+  "step": "(2)",
+  "severity": 2,
+  "problem": "'Bring the king towards the centre' is sound but is the only idea. It leaves out the c-file (doubled black rooks against Rc1) and the kingside pawn advance g4-h4-g5 that the engine's main line plays. With rooks, knights and bishops still on, the king walk also needs a 'when' (after the rook trades).",
+  "fix": "After the forcing move, plan for the position that follows: name the open-file fight and the pawn advance the main line shows, and attach a trigger to the king march ('once the rooks are traded')."
+ },
+ {
+  "report": 10,
+  "score": 5
+ },
+ {
+  "report": 11,
+  "step": "missing",
+  "severity": 3,
+  "problem": "There is no long-term plan, only the first look and the verdict. The position is clearly plan-driven: Black's queen sits exposed on d4, White should develop with tempo against it (e3, Nb5, Be3), castle and decide whether to defend or give up c4. The reader learns nothing to follow.",
+  "fix": "Every report where the position is not forced needs a plan section. In opening-like positions the default plan is 'develop with gain of time against the exposed piece, castle, then ...', and the report should name the moves."
+ },
+ {
+  "report": 11,
+  "score": 1
+ },
+ {
+  "report": 12,
+  "step": "(1)",
+  "severity": 2,
+  "problem": "'Prevent c5' names no means (b4, the engine's 3rd move? Bd3 and castling to meet it?), and the engine line shows Black going for ...e5 instead, so the step looks off-target.",
+  "fix": "A prevention step must name the move or piece that does the preventing, and should match what the opponent really plays in the main line."
+ },
+ {
+  "report": 12,
+  "step": "(2)",
+  "severity": 2,
+  "problem": "'Bring the bishop from f1 to e2 (the engine's best lines aim for it)' contradicts the move played: Bd3 is the engine's choice, and Be2 is only equal. It gives no purpose, and castling (11. O-O in the main line, with the king still on e1) is missing from the plan.",
+  "fix": "Every step needs a 'so that...' clause in chess terms: the square, file, diagonal, target pawn or enemy piece it affects. 'The engine's best lines aim for it' is a source, not a purpose. Make sure a step does not tell the player to do the opposite of the engine's choice that the report just praised, and include castling when the king is still in the centre."
+ },
+ {
+  "report": 12,
+  "step": "(3)",
+  "severity": 1,
+  "problem": "'The break d4-d5 (against e6)' has no purpose. The obvious one, shutting the b7 bishop's long diagonal and cramping Black, is not stated.",
+  "fix": "Every step needs a 'so that...' clause in chess terms: the square, file, diagonal, target pawn or enemy piece it affects. 'The engine's best lines aim for it' is a source, not a purpose."
+ },
+ {
+  "report": 12,
+  "score": 4
+ }
+]

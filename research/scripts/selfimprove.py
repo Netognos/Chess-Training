@@ -73,8 +73,110 @@ def collect(split, n):
             print(split, i, p["game"][:40], p["ply"], flush=True)
 
 
+# ------------------------------------------------------------------------------------------------ cycle 2
+# Fair referee for the long-term claims, fixed before any cycle-2 tuning: a step is right when the champion carries it
+# out within HORIZON own moves, or when any near-equal deep engine line does (loss <= 2 win% and <= 30 cp against the
+# deep best line), each line extended to 20 plies with further deep searches.
+NEAR = dict(wp=2.0, cp=30, plies=20, ext_nodes=1_000_000)
+
+
+def near_lines(d):
+    deep = d["root"][str(d["deep"])]
+    if not deep:
+        return []
+    best, out = deep[0], [deep[0]]
+    for x in deep[1:]:
+        if best["mate"] is not None or x["mate"] is not None:
+            if best["mate"] is not None and x["mate"] is not None and (best["mate"] > 0) == (x["mate"] > 0):
+                out.append(x)
+            continue
+        if best["wp"] - x["wp"] <= NEAR["wp"] and best["cp"] - x["cp"] <= NEAR["cp"]:
+            out.append(x)
+    return out
+
+
+def extend(split):
+    """Reference lines for the fair referee: near-equal deep lines, extended to NEAR['plies'] plies."""
+    from cu.engine import EnginePool
+    path = f"{DIR}/refs_{split}.json"
+    refs = json.load(open(path)) if os.path.exists(path) else {}
+    for line in open(f"{DIR}/dossiers_{split}.jsonl"):
+        d = json.loads(line)
+        if d["fen"] not in refs:
+            refs[d["fen"]] = [dict(move=x["move"], wp=x["wp"], cp=x["cp"], mate=x["mate"], pv=list(x["pv"]))
+                              for x in near_lines(d)]
+    with EnginePool(workers=2, cache_path=f"/tmp/selfimprove_ext_{split}.sqlite") as pool:
+        for rnd in range(8):
+            need = []
+            for f, ls in refs.items():
+                for ln in ls:
+                    if len(ln["pv"]) >= NEAR["plies"] or ln.get("end"):
+                        continue
+                    b = chess.Board(f)
+                    for u in ln["pv"]:
+                        b.push_uci(u)
+                    if b.is_game_over():
+                        ln["end"] = True
+                        continue
+                    need.append((ln, b.fen()))
+            print(split, "round", rnd, "lines to extend", len(need), flush=True)
+            if not need:
+                break
+            res = pool.analyse([x[1] for x in need], nodes=NEAR["ext_nodes"])
+            for (ln, _), r in zip(need, res):
+                if r and r.best and r.best.pv:
+                    ln["pv"] += r.best.pv[:NEAR["plies"] - len(ln["pv"])]
+                else:
+                    ln["end"] = True
+            json.dump(refs, open(path, "w"))
+
+
+def sample2(seed=11, h2_games=110):
+    """More tuning positions from the A and B games (other moves of the same games), and a fresh holdout H2 from the
+    planset 'val' games, which this loop has never used."""
+    rng = random.Random(seed)
+    used = {}
+    for k in "ABH":
+        for p in json.load(open(f"{DIR}/positions_{k}.json")):
+            used.setdefault(p["game"], set()).add(p["ply"])
+    games = {}
+    for line in open(PLANS):
+        r = json.loads(line)
+        if r["split"] in ("test", "val"):
+            games.setdefault((r["split"], r["game"]), []).append(r)
+    out = {"A2": [], "B2": [], "H2": []}
+    val = sorted(g for sp, g in games if sp == "val")
+    h2 = set(rng.sample(val, min(h2_games, len(val))))
+    for (sp, g), recs in sorted(games.items()):
+        if sp == "test":
+            k = subset(g) + "2"
+            if k == "H2":
+                continue
+        elif g in h2:
+            k = "H2"
+        else:
+            continue
+        byply = {r["ply"]: r for r in recs}
+        cand = [r for r in recs if r["ply"] + 6 in byply and all(abs(r["ply"] - u) >= 8 for u in used.get(g, ()))]
+        for r in rng.sample(cand, min(1, len(cand))):
+            nxt = [byply[r["ply"] + j]["move"] for j in range(1, 7) if r["ply"] + j in byply]
+            out[k].append(dict(game=g, ply=r["ply"], fen=r["fen"], move=r["move"], next=nxt))
+    for k, v in out.items():
+        rng.shuffle(v)
+        json.dump(v, open(f"{DIR}/positions_{k}.json", "w"))
+        print(k, len(v), "positions from", len({x["game"] for x in v}), "games")
+
+
+def loads(*splits):
+    return [d for s in splits if os.path.exists(f"{DIR}/dossiers_{s}.jsonl") for d in load(s)]
+
+
 def load(split):
     ds = [json.loads(line) for line in open(f"{DIR}/dossiers_{split}.jsonl")]
+    rp = f"{DIR}/refs_{split}.json"
+    refs = json.load(open(rp)) if os.path.exists(rp) else {}
+    for d in ds:
+        d["refs"] = refs.get(d["fen"])
     cache = f"{DIR}/ml2_{split}.json"
     ml = json.load(open(cache)) if os.path.exists(cache) else {}
     miss = [d for d in ds if d["fen"] not in ml]
@@ -115,6 +217,71 @@ def evaluate(ds, cfg, types=None):
             v += decide.verify_setup(d, decide.claims(d, cfg), cfg)
         ver.append(v)
     return decide.score(ver, len(ds))
+
+
+def chance(ds, cfg):
+    """What a guess would score under the same referees, for the long-term claims the coach actually makes:
+    the_plan   a random plan kind among the kinds of all legal moves (strict = game, fair = game or engine);
+    setup      a random target of the same kind among the structure-template candidates (square / file / break)."""
+    from cu import structures as ST
+    acc = {}
+
+    def add(key, strict, fair):
+        a = acc.setdefault(key, [0.0, 0.0, 0])
+        a[0] += strict
+        a[1] += fair
+        a[2] += 1
+    for d in ds:
+        b = chess.Board(d["fen"])
+        us = b.turn
+        cl = decide.claims(d, cfg)
+        game, eng = decide.ref_sequences(d, us, 10)
+        if any(x["type"] == "the_plan" for x in cl):
+            uni = set()
+            for m in b.legal_moves:
+                uni |= decide.kinds_of(d["fen"], m.uci())
+            uni.discard("prophylaxis")
+            def first3(pv):
+                x, ks = chess.Board(d["fen"]), set()
+                for i, u in enumerate(pv[:6]):
+                    if i % 2 == 0:
+                        ks |= decide.kinds_of(x.fen(), u)
+                    x.push_uci(u)
+                return ks
+            kg = first3([d["game_move"]] + d["game_next"])
+            kr = set(kg)
+            for ln in d.get("refs") or []:
+                kr |= first3(ln["pv"])
+            if uni:
+                add("the_plan", len(uni & kg) / len(uni), len(uni & kr) / len(uni))
+        steps = [s_ for s_ in decide.setup_plan(d, cl, cfg) if s_.get("kind")]
+        if not steps:
+            continue
+        root = decide._root(d, "base")
+        sb = decide.settled(d["fen"], root[0]["pv"]) if root else b
+        plans = ST.analyse(sb)["plans"][us]
+        cand = {"square": set(), "file": set(), "to": set()}
+        for p in plans:
+            if p["kind"] in ("outpost", "blockade"):
+                cand["square"] |= set(p.get("squares") or [])
+            if p["kind"] == "file":
+                cand["file"] |= set(p.get("files") or [])
+            if p["kind"] in ("break", "majority") and p.get("to"):
+                cand["to"].add(p["to"])
+        for s_ in steps:
+            key = next((k for k in ("square", "file", "to") if s_.get(k)), None)
+            if not key or not cand[key]:
+                continue
+            hs = hf = 0
+            for t in cand[key]:
+                st = dict(kind=s_["kind"], **{key: t})
+                g = decide.step_hit(st, game)
+                hs += g
+                hf += g or any(decide.step_hit(st, q) for q in eng)
+            n = len(cand[key])
+            add("setup:" + s_["step"], hs / n, hf / n)
+    return {k: dict(n=a[2], chance_err_strict=round(1 - a[0] / a[2], 3), chance_err_fair=round(1 - a[1] / a[2], 3))
+            for k, a in acc.items()}
 
 
 def objective(sc, ref_cov):
@@ -194,6 +361,103 @@ def tune(base_cfg=None, min_cov=0.7):
     return cfg, log
 
 
+# cycle 2: the long-term claims, tuned on A+A2 and confirmed on B+B2, against the fair referee (champion or a
+# near-equal deep line) with the strict referee (champion only) as a guard against engine circularity.
+TUNE2, CONF2 = ("A", "A2"), ("B", "B2")
+SETUP_GRID = dict(setup_lines=[1, 3, 5], setup_plies=[6, 10, 12], setup_min=[1, 2, 3], setup_source=["templates", "both"],
+                  setup_consensus=[1, 2], setup_min_break=[None, 1, 2, 3])
+PLAN_GRID = dict(plan_pick=["pv_consensus", "pv_line"], plan_pv_lines=[1, 3, 5], plan_pv_moves=[2, 3, 4],
+                 plan_tol=[None, 2, 3, 5, 8], plan_skip_forced=[False, True])
+
+
+def _setup_rates(P, cfg):
+    acc = {}
+    for d, cl in P:
+        for v in decide.verify_setup(d, cl, cfg):
+            a = acc.setdefault(v["type"], [0, 0])
+            a[0] += v["verdict"] == "wrong"
+            a[1] += 1
+    return {k: (a[0] / a[1], a[1]) for k, a in acc.items()}
+
+
+def _setup_obj(r, base):
+    """Mean over placement and break of (fair error + 0.5 strict error), plus the coverage penalty of cycle 1."""
+    tot, pen = 0.0, 0.0
+    for k in ("setup", "break"):
+        ef, nf = r.get("setup_fair:" + k, (None, 0))
+        es, _ = r.get("setup_step:" + k, (None, 0))
+        nb = base.get("setup_fair:" + k, (None, 1))[1]
+        tot += (ef + 0.5 * es) if nf else 1.5
+        if nf < 0.7 * nb:
+            pen += (0.7 * nb - nf) / nb
+    return tot / 2 + pen
+
+
+def _plan_rates(ds, cfg):
+    r = evaluate(ds, cfg, ("the_plan",))
+    return {k: (r[k]["error"], r[k]["n"]) for k in ("the_plan_fair", "the_plan") if k in r}
+
+
+def tune2(cfg0):
+    import itertools
+    A, B = loads(*TUNE2), loads(*CONF2)
+    log, cfg = [], dict(cfg0)
+    # main plan: the most coverage whose fair and strict errors on A are no worse than now; kept if B agrees
+    a0, b0 = _plan_rates(A, cfg), _plan_rates(B, cfg)
+    best = None
+    for vals in itertools.product(*PLAN_GRID.values()):
+        g = dict(zip(PLAN_GRID, vals))
+        if g["plan_pick"] == "pv_consensus" and g["plan_pv_lines"] == 1:
+            continue
+        r = _plan_rates(A, dict(cfg, **g))
+        if "the_plan_fair" not in r:
+            continue
+        if r["the_plan_fair"][0] <= a0["the_plan_fair"][0] + 0.005 and r["the_plan"][0] <= a0["the_plan"][0] + 0.005:
+            key = (r["the_plan_fair"][1], -r["the_plan_fair"][0])
+            if best is None or key > best[0]:
+                best = (key, g, r)
+    if best:
+        rb = _plan_rates(B, dict(cfg, **best[1]))
+        ok = (rb["the_plan_fair"][1] >= b0["the_plan_fair"][1] and rb["the_plan_fair"][0] <= b0["the_plan_fair"][0] + 0.02
+              and rb["the_plan"][0] <= b0["the_plan"][0] + 0.02)
+        log.append(dict(group="the_plan", change=best[1], A_before=a0, A_after=best[2], B_before=b0, B_after=rb, accepted=ok))
+        print(log[-1], flush=True)
+        if ok:
+            cfg = dict(cfg, **best[1])
+    # placement and breaks
+    PA = [(d, decide.claims(d, cfg)) for d in A]
+    PB = [(d, decide.claims(d, cfg)) for d in B]
+    ba, bb = _setup_rates(PA, cfg), _setup_rates(PB, cfg)
+    best = None
+    for vals in itertools.product(*SETUP_GRID.values()):
+        g = dict(zip(SETUP_GRID, vals))
+        if g["setup_source"] == "templates" and g["setup_consensus"] != 2:
+            continue
+        o = _setup_obj(_setup_rates(PA, dict(cfg, **g)), ba)
+        if best is None or o < best[0] - 0.005:
+            best = (o, g)
+    rb = _setup_rates(PB, dict(cfg, **best[1]))
+    ok = _setup_obj(rb, bb) < _setup_obj(bb, bb) and all(
+        rb.get("setup_step:" + k, (1, 0))[0] <= bb.get("setup_step:" + k, (1, 0))[0] + 0.03 for k in ("setup", "break"))
+    log.append(dict(group="setup", change=best[1], A_obj=(_setup_obj(ba, ba), best[0]), B_obj=(_setup_obj(bb, bb),
+                    _setup_obj(rb, bb)), A_before=ba, A_after=_setup_rates(PA, dict(cfg, **best[1])), B_before=bb,
+                    B_after=rb, accepted=ok))
+    print({k: v for k, v in log[-1].items() if k in ("group", "change", "A_obj", "B_obj", "accepted")}, flush=True)
+    if ok:
+        cfg = dict(cfg, **best[1])
+    # the labelled fallback ("a typical plan in this structure") is kept only if it is right often enough on both sets
+    fb = dict(cfg, setup_fallback=True)
+    ra, rb = _setup_rates(PA, fb), _setup_rates(PB, fb)
+    ea, eb = ra.get("setup_fair:typical", (None, 0)), rb.get("setup_fair:typical", (None, 0))
+    ok = ea[1] > 0 and eb[1] > 0 and ea[0] <= 0.25 and eb[0] <= 0.25
+    log.append(dict(group="fallback", A=ea, B=eb, strict_A=ra.get("setup_step:typical"), strict_B=rb.get("setup_step:typical"),
+                    accepted=ok))
+    print(log[-1], flush=True)
+    if ok:
+        cfg = fb
+    return cfg, log
+
+
 def render_sample(split, k, out, cfg=None, seed=0):
     ds = load(split)
     rng = random.Random(seed)
@@ -202,9 +466,12 @@ def render_sample(split, k, out, cfg=None, seed=0):
     for i, d in enumerate(pick):
         cl = decide.claims(d, cfg)
         b = chess.Board(d["fen"])
-        lines += [f"## Report {i + 1}", "", f"FEN: `{d['fen']}`  (move played: {b.san(chess.Move.from_uci(d['game_move']))})",
-                  "", decide.render(d, cl, cfg), "", "Facts (engine, base depth): best moves "
-                  + ", ".join(f"{x['san']} {x['wp']:.0f}%" for x in sorted(d['root'][str(d['base'])], key=lambda y: -y['wp'])[:3]), ""]
+        root = sorted(d['root'][str(d['base'])], key=lambda y: -y['wp'])
+        main = b.variation_san([chess.Move.from_uci(u) for u in root[0]["pv"][:8]]) if root else ""
+        lines += [f"## Report {i + 1}", "", f"FEN: `{d['fen']}`  (side to move: {d['turn']}; move played: "
+                  f"{b.san(chess.Move.from_uci(d['game_move']))})",
+                  "", decide.render(d, cl, cfg), "", "Facts (engine top moves, win% for the side to move): "
+                  + ", ".join(f"{x['san']} {x['wp']:.0f}%" for x in root[:3]) + f"; engine main line: {main}", ""]
     open(out, "w").write("\n".join(lines))
     json.dump([dict(fen=d["fen"], claims=decide.claims(d, cfg), plans=d["plans"], root=d["root"][str(d["base"])][:3],
                     game_move=d["game_move"]) for d in pick], open(out.replace(".md", "_facts.json"), "w"), indent=1)
@@ -214,6 +481,30 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "sample":
         sample()
+    elif cmd == "final2":
+        H = load("H2")
+        out = {}
+        for name, path in (("start", sys.argv[2]), ("final", sys.argv[3])):
+            c = json.load(open(path))
+            out[name] = dict(score=evaluate(H, c), chance=chance(H, c))
+        json.dump(out, open(f"{DIR}/final2_holdout.json", "w"), indent=1)
+        for k in sorted(set(out["start"]["score"]) | set(out["final"]["score"])):
+            a, b = out["start"]["score"].get(k, {}), out["final"]["score"].get(k, {})
+            print(f"{k:28s} start n={a.get('n')} err={a.get('error')}   final n={b.get('n')} err={b.get('error')}")
+        print("chance start", out["start"]["chance"])
+        print("chance final", out["final"]["chance"])
+    elif cmd == "tune2":
+        cfg, log = tune2(json.load(open(sys.argv[2])))
+        json.dump(cfg, open(f"{DIR}/cfg_c2_tuned.json", "w"), indent=1)
+        json.dump(log, open(f"{DIR}/tune2_log.json", "w"), indent=1, default=str)
+    elif cmd == "chance":
+        cfg = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {}
+        print(json.dumps(chance(loads(*sys.argv[2].split(",")), cfg), indent=1))
+    elif cmd == "sample2":
+        sample2()
+    elif cmd == "extend":
+        for sp in sys.argv[2:]:
+            extend(sp)
     elif cmd == "collect":
         collect(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 10 ** 6)
     elif cmd == "score":

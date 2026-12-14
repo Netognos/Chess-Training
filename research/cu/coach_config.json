@@ -13,7 +13,15 @@
  "plan_pv_moves": 2,
  "plan_ml_weight": 0.3,
  "setup_rank": "engine",
- "setup_min": 1,
+ "setup_min": 3,
  "tactic_abstain_ml": 1.01,
- "tactic_grey": null
+ "tactic_grey": null,
+ "plan_tol": null,
+ "plan_skip_forced": false,
+ "setup_lines": 3,
+ "setup_plies": 6,
+ "setup_source": "both",
+ "setup_consensus": 1,
+ "setup_min_break": 3,
+ "setup_break_idea": true
 }
