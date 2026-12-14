@@ -607,8 +607,9 @@ def explain_move(pool: EnginePool, kb: KnowledgeBase, game_moves: list[chess.Mov
         facts["lever"] = lever.as_dict()
     # 7 pawn structure: which plan the move serves (or not), what it changes; engine verdict decides the tone
     from . import structures as ST
+    from .plan_play import phase
     sv = ST.move_vs_plans(b, mv)
-    if sv["serves"] or sv["changes"] or sv["prevents_levers"]:
+    if phase(b) == "middlegame" and (sv["serves"] or sv["changes"] or sv["prevents_levers"]):
         facts["structure"] = dict(named=sv["named"], serves=sv["serves"][:2], prevents=sv["prevents_levers"][:2],
                                   changes=sv["changes"][:2], good=good)
     return facts

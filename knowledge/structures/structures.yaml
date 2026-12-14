@@ -280,6 +280,7 @@
   sources: [Soltis 1976]
 
 - id: slav-triangle
+  suppresses: [colle-triangle@Black]
   name: Slav / Semi-Slav triangle
   openings: [Semi-Slav, Slav with ...e6, Queen's Gambit Declined]
   match:
@@ -299,6 +300,395 @@
   sources: [Flores Rios 2015]
 
 # Rules that hold for any structure. The detector computes these from the pawns; the text is the plan it attaches.
+- id: slav-formation
+  name: Slav formation
+  openings: [Slav after ...dxc4, Queen's Gambit Accepted lines]
+  match:
+    white: {has: [d4, e3], lacks: [c]}
+    black: {has: [c6, e6], lacks: [d]}
+  summary: White keeps d4 and e3 with a half-open c-file towards c6; Black is solid and waits for ...c5 or ...e5.
+  plans:
+    white:
+      - {kind: file, files: [c], text: "rooks on the half-open c-file against c6"}
+      - {kind: target, squares: [c6], text: "the c6 pawn, especially after b4-b5"}
+      - {kind: break, to: e4, text: "e3-e4 to take the centre"}
+      - {kind: break, to: d5, text: "d4-d5 to open lines when Black is undeveloped"}
+    black:
+      - {kind: break, to: e5, text: "...e5 against d4"}
+      - {kind: break, to: c5, text: "...c5 against d4"}
+      - {kind: outpost, squares: [d5], text: "a knight on d5"}
+  sources: [Flores Rios 2015, Wikipedia "Pawn structure"]
+
+- id: grunfeld-centre
+  name: Grünfeld centre
+  openings: [Grünfeld Exchange, some Catalan and English lines]
+  match:
+    white: {has: [d4, e4], not: [d5, e5]}
+    black: {lacks: [d], has: ["c5|c7", e7]}
+  summary: White has a big pawn centre on d4 and e4; Black has no central pawns and attacks the centre with pieces and ...c5.
+  plans:
+    white:
+      - {kind: break, to: d5, text: "d4-d5 to gain space and cut the long diagonal"}
+      - {kind: break, to: e5, text: "e4-e5 in some lines, though it gives d5 away"}
+      - {kind: attack, wing: kingside, text: "kingside attack with f4-f5 when the centre holds"}
+      - {kind: avoid, text: "do not let the centre become a target without support"}
+    black:
+      - {kind: break, to: c5, text: "...c5 against d4, the key lever"}
+      - {kind: target, squares: [d4], text: "pressure on d4 with the long-diagonal bishop, ...Nc6 and ...Qb6 or ...Qa5"}
+      - {kind: break, to: f5, text: "...f5 against e4 in some lines"}
+      - {kind: attack, wing: queenside, text: "queenside majority play once the centre is traded"}
+  sources: [Flores Rios 2015]
+
+- id: dragon
+  name: Dragon formation
+  openings: [Sicilian Dragon, Accelerated Dragon without c4]
+  match:
+    white: {has: [e4], lacks: [d], not: [c4]}
+    black: {has: [d6, g6, e7], lacks: [c]}
+  summary: Black's fianchettoed bishop on the long diagonal and the half-open c-file face White's e4 pawn and the d5 hole.
+  plans:
+    white:
+      - {kind: attack, wing: kingside, text: "kingside attack with h4-h5 and Bh6 to trade the long-diagonal bishop"}
+      - {kind: break, to: h5, via: [h4], text: "h4-h5 to open the h-file"}
+      - {kind: outpost, squares: [d5], text: "a knight on d5"}
+    black:
+      - {kind: file, files: [c], text: "the half-open c-file, with the exchange sacrifice on c3 as a standing idea"}
+      - {kind: break, to: d5, text: "...d5 to free the centre"}
+      - {kind: break, to: b5, text: "queenside pawn storm with ...b5-b4"}
+  sources: [Flores Rios 2015, Wikipedia "Pawn structure"]
+
+- id: open-kid
+  name: Open King's Indian (...exd4)
+  openings: [King's Indian lines with ...exd4]
+  match:
+    white: {has: [c4, e4], lacks: [d]}
+    black: {has: [d6], lacks: [e], not: [c5]}
+  summary: Black has given up the centre with ...exd4 and gets the half-open e-file and the long diagonal; d6 is the weak point.
+  plans:
+    white:
+      - {kind: target, squares: [d6], text: "the d6 pawn on the half-open d-file"}
+      - {kind: outpost, squares: [d4, d5], text: "a knight on d4, later d5"}
+      - {kind: break, to: e5, via: [f4], text: "e4-e5 to exchange the d6 pawn and open lines"}
+    black:
+      - {kind: file, files: [e], text: "rooks on the e-file against e4"}
+      - {kind: break, to: d5, via: [c6], text: "...c6 and ...d5 to dissolve the weak pawn"}
+      - {kind: break, to: f5, text: "...f5 against e4"}
+      - {kind: break, to: a4, via: [a5], text: "...a5-a4 for queenside space"}
+  sources: [Flores Rios 2015]
+
+- id: kid-exchange
+  name: King's Indian exchange centre (e4 vs e5)
+  openings: [King's Indian exchange variation, Philidor and Ruy lines with dxe5 dxe5]
+  match:
+    white: {has: [e4], lacks: [d]}
+    black: {has: [e5], lacks: [d]}
+  summary: Symmetric centre after the d-pawns are traded. The d-file and the holes on d4 and d5 decide the play.
+  plans:
+    white:
+      - {kind: outpost, squares: [d5], text: "a knight on d5"}
+      - {kind: file, files: [d], text: "the open d-file"}
+      - {kind: break, to: c5, via: [c4], text: "c4-c5 to gain queenside space and take d6"}
+      - {kind: break, to: f4, text: "f4 against e5"}
+    black:
+      - {kind: outpost, squares: [d4], text: "a knight on d4"}
+      - {kind: file, files: [d], text: "contest the d-file"}
+      - {kind: break, to: f5, text: "...f5 against e4"}
+      - {kind: break, to: c6, text: "...c6 to take d5 away"}
+  sources: [Flores Rios 2015]
+
+- id: czech-benoni
+  suppresses: [kid-chain, botvinnik]
+  name: Czech (symmetric) Benoni
+  openings: [Czech Benoni, King's Indian with ...c5 and ...e5]
+  match:
+    white: {has: [c4, d5, e4]}
+    black: {has: [c5, d6, e5]}
+  summary: Everything is locked in the centre. Play goes to the wings with b4 for White and ...f5 for Black.
+  plans:
+    white:
+      - {kind: break, to: b4, via: [a3], text: "b4 (after a3 and Rb1) to open the queenside"}
+      - {kind: break, to: f4, text: "f4 against e5 when the kingside is safe"}
+      - {kind: outpost, squares: [b5], text: "a knight on b5 after a3 and b4"}
+    black:
+      - {kind: break, to: f5, text: "...f5 against e4, Black's main lever"}
+      - {kind: break, to: b5, via: [a6], text: "...b5 (after ...a6) against c4"}
+      - {kind: outpost, squares: [f4], text: "a knight on f4"}
+  sources: [Flores Rios 2015]
+
+- id: benko
+  name: Benko structure
+  openings: [Benko Gambit]
+  match:
+    white: {has: [d5], lacks: [c]}
+    black: {has: [c5, d6], lacks: [a, b]}
+  summary: Black is a pawn down but has the half-open a- and b-files and the long diagonal; White has an extra queenside pawn.
+  plans:
+    white:
+      - {kind: break, to: e5, via: [f4], text: "e4-e5 to activate the centre and blunt the long diagonal"}
+      - {kind: passed, squares: [a2], text: "a healthy queenside: the extra a-pawn becomes a passed pawn as pieces come off"}
+      - {kind: trade, text: "trade pieces to reach an endgame with the extra pawn"}
+    black:
+      - {kind: file, files: [a, b], text: "rooks and queen on the half-open a- and b-files"}
+      - {kind: target, squares: [a2, b2], text: "pressure on the a2 and b2 pawns"}
+      - {kind: avoid, text: "avoid trades of active pieces; the compensation is dynamic"}
+  sources: [Flores Rios 2015]
+
+- id: french-f-file
+  name: French with ...f6 exf6 (backward e6)
+  openings: [French Advance and Tarrasch after ...f6]
+  match:
+    white: {has: [d4], lacks: [e]}
+    black: {has: [d5, e6], lacks: [f]}
+  summary: Black has opened the f-file but has a backward e6 pawn and a hole on e5.
+  plans:
+    white:
+      - {kind: outpost, squares: [e5], text: "a knight or bishop on e5"}
+      - {kind: target, squares: [e6], text: "the backward e6 pawn on the half-open e-file"}
+      - {kind: file, files: [e], text: "rooks on the e-file"}
+    black:
+      - {kind: break, to: e5, text: "...e5 to get rid of the weak pawn, Black's main aim"}
+      - {kind: file, files: [f], text: "rooks on the half-open f-file against f2"}
+      - {kind: attack, wing: kingside, text: "piece play on the kingside along the f-file"}
+  sources: [Flores Rios 2015]
+
+- id: french-open-c
+  suppresses: [open-c-file-symmetric]
+  name: French chain with the c-file open
+  openings: [French Advance and Winawer after ...cxd4 cxd4]
+  match:
+    white: {has: [d4, e5], lacks: [c]}
+    black: {has: [d5, e6], lacks: [c]}
+  summary: The chain stays but the c-files are open. Black uses the c-file; White plays on the kingside and holds d4.
+  plans:
+    white:
+      - {kind: attack, wing: kingside, text: "kingside attack with f4-f5 or pieces"}
+      - {kind: outpost, squares: [d4], text: "keep d4 supported; a knight on d4 if the pawn goes"}
+      - {kind: break, to: f5, via: [f4], text: "f4-f5 against e6"}
+    black:
+      - {kind: file, files: [c], text: "rooks on the c-file"}
+      - {kind: break, to: f6, text: "...f6 against the head of the chain"}
+      - {kind: target, squares: [d4], text: "pressure on d4 with ...Nc6, ...Qb6 and ...Nf5"}
+  sources: [Flores Rios 2015]
+
+- id: winawer-doubled
+  name: Winawer doubled c-pawns
+  openings: [French Winawer]
+  match:
+    white: {has: [c2, c3, d4, e5]}
+    black: {has: [d5, e6]}
+  summary: White has doubled c-pawns and the bishop pair; Black has the better structure and attacks the c-pawns.
+  plans:
+    white:
+      - {kind: attack, wing: kingside, text: "kingside attack on the dark squares Black has weakened"}
+      - {kind: break, to: a4, text: "a4 and Ba3 to activate the dark-squared bishop"}
+      - {kind: avoid, text: "keep the bishop pair; open lines suit it"}
+    black:
+      - {kind: target, squares: [c3, c2], text: "the doubled c-pawns, especially after ...c5 and ...Qa5"}
+      - {kind: break, to: c5, text: "...c5 against d4"}
+      - {kind: trade, text: "trade the light-squared bishop (...b6 and ...Ba6) and keep the position closed"}
+  sources: [Soltis 1976]
+
+- id: samisch-doubled
+  name: Sämisch doubled c-pawns (c3 and c4)
+  openings: [Nimzo-Indian Sämisch and Rubinstein lines]
+  match:
+    white: {has: [c3, c4, d4]}
+    black: {}
+  summary: White has doubled c-pawns, a big centre and the bishop pair; Black blockades and targets c4.
+  plans:
+    white:
+      - {kind: break, to: e4, via: [f3, e3], text: "f3 and e4 to build the centre and open lines for the bishops"}
+      - {kind: attack, wing: kingside, text: "kingside attack with f4-f5"}
+    black:
+      - {kind: target, squares: [c4], text: "the c4 pawn with ...b6, ...Ba6, ...Na5 and ...Rc8"}
+      - {kind: break, to: c5, text: "...c5 to fix the doubled pawns"}
+      - {kind: avoid, text: "keep the position closed against the bishop pair"}
+  sources: [Kmoch 1959]
+
+- id: panov-c5
+  name: Panov / c4-c5 queenside majority
+  openings: [Caro-Kann Panov with c5, Queen's Gambit and Slav lines with c4-c5]
+  match:
+    white: {has: [c5, d4], lacks: [e]}
+    black: {has: [d5, e6], lacks: [c]}
+  summary: White has pushed c4-c5 for a queenside majority and the d6 square; Black gets e4 and plays for ...e5 or ...b6.
+  plans:
+    white:
+      - {kind: break, to: b5, via: [b4], text: "b4-b5 to advance the queenside majority and make a passed pawn"}
+      - {kind: outpost, squares: [d6, e5], text: "dark squares, especially d6 and e5"}
+      - {kind: avoid, text: "do not let ...b6 or ...e5 come with tempo"}
+    black:
+      - {kind: break, to: e5, text: "...e5 against d4, using the central majority"}
+      - {kind: break, to: b6, text: "...b6 against c5, to undermine the head of the majority"}
+      - {kind: outpost, squares: [e4], text: "a knight on e4"}
+      - {kind: attack, wing: kingside, text: "kingside attack while White plays on the queenside"}
+  sources: [Flores Rios 2015, Wikipedia "Pawn structure"]
+
+- id: three-three-four-two
+  name: 3-3 against 4-2 majorities
+  openings: [Sicilian and Scotch lines after central exchanges, Exchange Ruy Lopez type positions]
+  match:
+    white: {lacks: [d, e], has: ["c2|c3|c4"]}
+    black: {lacks: [c, d], has: ["e5|e6|e7"]}
+  summary: Both central files are half-open. White has a queenside majority, Black a central-kingside majority with the e-pawn as candidate.
+  plans:
+    white:
+      - {kind: break, to: c5, via: [c4, b4], text: "advance the queenside majority with b4 and c5"}
+      - {kind: file, files: [d, e], text: "rooks on the d- and e-files"}
+      - {kind: target, squares: [e5, e6], text: "block and target the e-pawn"}
+    black:
+      - {kind: break, to: e4, via: [e5, f5], text: "...e5, ...f5 and ...e4 with the central majority"}
+      - {kind: attack, wing: kingside, text: "kingside space and attack with the extra central pawn"}
+      - {kind: file, files: [d, c], text: "rooks on the d- and c-files"}
+  sources: [Flores Rios 2015]
+
+- id: closed-ruy
+  suppresses: [botvinnik]
+  name: Closed Ruy Lopez centre
+  openings: [Closed Ruy Lopez (Chigorin, Breyer, Zaitsev), Italian with c3 and d4]
+  match:
+    white: {has: [c3, d4, e4]}
+    black: {has: [d6, e5]}
+  summary: Central tension d4 against e5; White chooses when to close it with d5 or open it with dxe5.
+  plans:
+    white:
+      - {kind: break, to: d5, text: "d4-d5 to close the centre and play on the wings"}
+      - {kind: break, to: b4, via: [a4], text: "a4 and b4 on the queenside"}
+      - {kind: attack, wing: kingside, text: "knight manoeuvre to g3 or f5 and kingside play"}
+    black:
+      - {kind: break, to: c4, via: [c5], text: "...c5 and ...cxd4 to open the c-file, or ...c4 for space"}
+      - {kind: break, to: d5, text: "...d5 in one move when the tactics allow"}
+      - {kind: break, to: f5, text: "...f5 once the centre is closed"}
+  sources: [Flores Rios 2015]
+
+- id: closed-sicilian
+  name: Closed Sicilian
+  openings: [Closed Sicilian, Grand Prix Attack, King's Indian Attack against the Sicilian]
+  match:
+    white: {has: [d3, e4], not: [c4, d4]}
+    black: {has: [c5, d6], not: [e5]}
+  summary: A closed centre where White plays on the kingside and Black on the queenside and the long diagonal.
+  plans:
+    white:
+      - {kind: attack, wing: kingside, text: "kingside pawn storm with f4-f5 and g4"}
+      - {kind: break, to: f5, via: [f4], text: "f4-f5 against Black's kingside"}
+      - {kind: break, to: d4, via: [c3], text: "c3 and d4 to open the centre"}
+    black:
+      - {kind: break, to: b4, via: [b5], text: "queenside pawn storm with ...b5-b4"}
+      - {kind: break, to: f5, text: "...f5 to meet the kingside play"}
+      - {kind: break, to: d5, via: [e6], text: "...e6 and ...d5 in the centre"}
+  sources: [Wikipedia "Pawn structure"]
+
+- id: botvinnik
+  name: Botvinnik system
+  openings: [English Botvinnik, closed Sicilian with c4]
+  match:
+    white: {has: [c4, d3, e4], lacks: [], not: [d4]}
+    black: {}
+  summary: Pawns on c4, d3 and e4 control d5 for good; the play goes to the wings with b4 and f4.
+  plans:
+    white:
+      - {kind: outpost, squares: [d5], text: "a knight on d5"}
+      - {kind: break, to: b4, via: [a3], text: "b4 to open the queenside"}
+      - {kind: break, to: f4, text: "f4 to open the f-file"}
+      - {kind: trade, text: "trade the bad light-squared bishop"}
+    black:
+      - {kind: outpost, squares: [d4], text: "a knight on d4"}
+      - {kind: break, to: f5, text: "...f5 against e4"}
+      - {kind: break, to: b5, via: [a6], text: "...b5 against c4"}
+  sources: [Wikipedia "Pawn structure"]
+
+- id: leningrad
+  name: Leningrad Dutch structure
+  openings: [Leningrad Dutch]
+  match:
+    white: {has: [c4, d4]}
+    black: {has: [d6, f5, g6], not: [e5]}
+  summary: Black has pawns on d6, f5 and g6 with the long-diagonal bishop and aims for ...e5; White has queenside space.
+  plans:
+    white:
+      - {kind: break, to: d5, text: "d4-d5 to gain space and take e6 and c6"}
+      - {kind: break, to: c5, via: [b4], text: "b4 and c5 against d6"}
+      - {kind: break, to: e4, text: "e4 to open the centre"}
+    black:
+      - {kind: break, to: e5, text: "...e5, Black's main central break"}
+      - {kind: attack, wing: kingside, text: "kingside attack with ...f4 or pieces"}
+      - {kind: break, to: c6, text: "...c6 against a d5 pawn"}
+  sources: [Soltis 1976]
+
+- id: qgd-tension
+  name: Queen's Gambit Declined tension
+  openings: [Queen's Gambit Declined, Catalan, Ragozin]
+  match:
+    white: {has: [c4, d4]}
+    black: {has: [c7, d5, e6]}
+  summary: Central tension on c4 and d5. Black frees with ...c5 or ...dxc4 and ...e5; White can exchange into a Carlsbad.
+  plans:
+    white:
+      - {kind: break, to: d5, text: "cxd5 to fix the structure as a Carlsbad"}
+      - {kind: break, to: e4, text: "e4 to take the centre"}
+      - {kind: outpost, squares: [e5], text: "a knight on e5"}
+    black:
+      - {kind: break, to: c5, text: "...c5 against d4, often leading to an IQP or hanging pawns"}
+      - {kind: break, to: e5, text: "...dxc4 and ...e5"}
+      - {kind: outpost, squares: [e4], text: "a knight on e4 to trade pieces"}
+  sources: [Soltis 1976, Flores Rios 2015]
+
+- id: colle-triangle
+  suppresses: [slav-triangle@Black]
+  name: Colle / London triangle (c3, d4, e3)
+  openings: [Colle, London System, Slav reversed]
+  match:
+    white: {has: [c3, d4, e3]}
+    black: {has: [d5]}
+  summary: White's c3-d4-e3 triangle is solid; White plays e3-e4 or a kingside attack, Black plays on the queenside.
+  plans:
+    white:
+      - {kind: break, to: e4, text: "e3-e4, the main central break"}
+      - {kind: outpost, squares: [e5], text: "a knight on e5"}
+      - {kind: attack, wing: kingside, text: "kingside attack with the bishop on d3 and the queen"}
+    black:
+      - {kind: break, to: c5, text: "...c5 against d4"}
+      - {kind: break, to: b4, via: [b5], text: "minority-style ...b5-b4 against c3"}
+      - {kind: outpost, squares: [e4], text: "a knight on e4"}
+  sources: [Soltis 1976]
+
+- id: open-c-file-symmetric
+  name: Symmetric centre with an open c-file
+  openings: [Exchange Slav, Exchange Caro-Kann]
+  match:
+    white: {has: [d4], lacks: [c]}
+    black: {has: [d5], lacks: [c]}
+  summary: Symmetric d-pawns and an open c-file. The fight is for the c-file and for e5 and e4.
+  plans:
+    white:
+      - {kind: file, files: [c], text: "take the open c-file"}
+      - {kind: outpost, squares: [e5, c5], text: "a knight on e5 or c5"}
+      - {kind: break, to: b5, via: [b4], text: "a minority-style b4-b5 against Black's queenside"}
+    black:
+      - {kind: file, files: [c], text: "contest the c-file"}
+      - {kind: outpost, squares: [e4, c4], text: "a knight on e4 or c4"}
+      - {kind: break, to: e5, text: "...e5 when it can be prepared"}
+  sources: [Soltis 1976]
+
+- id: philidor-strongpoint
+  name: Philidor strongpoint (d6 and e5 against d4 and e4)
+  openings: [Philidor, Old Indian, Hanham]
+  match:
+    white: {has: [d4, e4], not: [c3]}
+    black: {has: [d6, e5]}
+  summary: Black holds the e5 strongpoint with d6 behind it while White keeps the tension; White has more space.
+  plans:
+    white:
+      - {kind: break, to: f4, text: "f4 against e5 once the pieces are ready"}
+      - {kind: attack, wing: kingside, text: "pressure on f7 and kingside play with the extra space"}
+      - {kind: avoid, text: "releasing the tension with dxe5 too early frees Black's game"}
+    black:
+      - {kind: break, to: d5, via: [c6], text: "...c6 and ...d5 to free the position"}
+      - {kind: break, to: f5, text: "...f5 against e4"}
+      - {kind: break, to: b5, via: [a6, c6], text: "...a6, ...c6 and ...b5 for queenside space"}
+  sources: [Soltis 1976]
+
 - generic:
     majority: Create a passed pawn with the majority. Push the candidate pawn (the one with no enemy pawn in front on its own file) first, supported by the others.
     against-majority: Stop the majority with a pawn lever against it, keep a blockader in front of the candidate pawn, and bring the king close in the endgame.

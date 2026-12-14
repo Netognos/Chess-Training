@@ -103,8 +103,12 @@ def named_structures(b: chess.Board) -> list[dict]:
                 plans = {owner: [dict(_translate(p, mirrored), source=s["id"]) for p in s["plans"]["white"]],
                          not owner: [dict(_translate(p, mirrored), source=s["id"]) for p in s["plans"]["black"]]}
                 found.append(dict(id=s["id"], name=s["name"], owner=SIDE[owner], summary=s["summary"],
+                                  suppresses=s.get("suppresses", []),
                                   endgame=s["plans"].get("endgame"), plans=plans, sources=s.get("sources", [])))
     # a symmetric structure matches from both sides; keep one
+    # the more specific structure wins; "id@Black" only suppresses that structure when Black owns it
+    gone = {x for f in found for x in f["suppresses"]}
+    found = [f for f in found if f["id"] not in gone and f"{f['id']}@{f['owner']}" not in gone]
     seen, uniq = set(), []
     for f in found:
         if f["id"] not in seen:

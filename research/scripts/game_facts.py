@@ -24,6 +24,10 @@ from cu import structures as ST  # noqa: E402
 
 def structure_record(b, mv):
     """Pawn-structure facts for one ply: named structures, each side's top plans, how the move relates to them."""
+    from cu.plan_play import phase
+    ph = phase(b)
+    if ph != "middlegame":
+        return dict(phase=ph, note="structure plans are for the middlegame; opening book / endgame tables cover this")
     st = ST.analyse(b)
     sv = ST.move_vs_plans(b, mv)
     cited = {x["plan"] for x in sv["serves"]}
@@ -32,7 +36,7 @@ def structure_record(b, mv):
         ps = [p for p in ps if not p["source"].startswith("generic")] + [p for p in ps if p["source"].startswith("generic")]
         keep = ps[:4] + [p for p in ps[4:] if p["text"] in cited]      # every plan a move is said to serve is listed
         return [dict(kind=p["kind"], source=p["source"], text=p["text"]) for p in keep]
-    return dict(named=[dict(id=n["id"], name=n["name"], owner=n["owner"], summary=n["summary"]) for n in st["named"]],
+    return dict(phase=ph, named=[dict(id=n["id"], name=n["name"], owner=n["owner"], summary=n["summary"]) for n in st["named"]],
                 plans_white=top(chess.WHITE), plans_black=top(chess.BLACK),
                 serves=sv["serves"][:3], prevents_levers=sv["prevents_levers"][:3], changes=sv["changes"][:3])
 

@@ -25,6 +25,8 @@ Prompt: `docs/llm/investigator_prompt.md`. Experiment: `benchmarks/llm_bridge/`.
 * `piece_squares sq`: where a unit can go and which of those squares are safe.
 * `after_moves ...`: test a hypothetical plan.
 * `structure`: named pawn structure(s) and each side's standard plans (knowledge, not engine-verified).
+* `plans_now`: middlegame plan check (static profile + every structural plan for both sides with the engine's verdict).
+* `piece_values`: contextual piece values, pairs that work together, wanted equal trades (slow).
 * `plan_fit MOVE`: which structural plan a move serves, which opponent levers it stops, what it changes.
 
 ## Checker rules

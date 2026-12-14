@@ -33,9 +33,10 @@ def test_named_structure_detected_mirrored(sid, fen):
     """Colours reversed: the same structure must be found, owned by the other side, with mirrored plan squares."""
     b = chess.Board(fen)
     orig = next(n for n in S.named_structures(b) if n["id"] == sid)
-    mir = next((n for n in S.named_structures(b.mirror()) if n["id"] == sid), None)
+    want = {"slav-triangle": "colle-triangle"}.get(sid, sid)      # Semi-Slav reversed is named the Colle
+    mir = next((n for n in S.named_structures(b.mirror()) if n["id"] == want), None)
     assert mir is not None
-    if sid != "open-e-file-symmetric":
+    if sid not in ("open-e-file-symmetric", "slav-triangle"):
         assert mir["owner"] != orig["owner"]
 
 

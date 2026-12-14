@@ -63,6 +63,12 @@ TOOL_SPECS = [
     dict(name="plan_fit", description="How a move (SAN) relates to the pawn structure: which plan it serves, which "
          "opponent pawn levers it stops, what it changes in the structure.",
          parameters=dict(type="object", properties=dict(move=dict(type="string")), required=["move"])),
+    dict(name="plans_now", description="Middlegame only: static profile (bad bishops, outposts, weak pawns, shelter) and "
+         "each structural plan for both sides checked by the engine: ready, playable, premature (with refutation) or "
+         "not yet (with the reason).", parameters=dict(type="object", properties={})),
+    dict(name="piece_values", description="Contextual piece values: which pieces are worth more or less than usual, "
+         "which pairs work together, which equal trades each side wants. Slow (many engine searches).",
+         parameters=dict(type="object", properties={})),
     dict(name="after_moves", description="Play a sequence of SAN moves from the current position, then evaluate.",
          parameters=dict(type="object", properties=dict(moves=dict(type="array", items=dict(type="string"))),
                          required=["moves"])),
@@ -282,21 +288,26 @@ class Session:
         assert x.is_valid() or not x.is_check(), "removing it leaves an illegal position"
         r0 = pool.analyse([b.fen()], nodes=nodes)[0].best
         r1 = pool.analyse([x.fen()], nodes=nodes)[0].best
-        w0 = win_pct(r0.cp) if r0.mate is None else (100 if r0.mate > 0 else 0)
-        w1 = win_pct(r1.cp) if r1.mate is None else (100 if r1.mate > 0 else 0)
+        # internal-pawn scale (additive in material); win% saturates in decided positions (see cu/piece_values.py)
+        from .piece_values import internal_pawns
+        v0 = internal_pawns(b, r0.cp, r0.mate)
+        v1 = internal_pawns(x, r1.cp, r1.mate)
         mine = pc.color == b.turn
-        d = (w0 - w1) if mine else (w1 - w0)   # how much the owner loses by not having it
+        d = (v0 - v1) if mine else (v1 - v0)   # how much the owner loses by not having it (internal pawns)
         unit = f"{C.NAME[pc.piece_type]} on {square}"
-        if d >= 25:
-            imp = "is essential to its side: without it the game changes completely"
-        elif d >= 10:
-            imp = "matters a lot to its side"
-        elif d >= 3:
-            imp = "matters a little"
-        elif d <= -3:
+        nominal = {1: 1, 2: 3, 3: 3, 4: 5, 5: 9}[pc.piece_type] * 2.5      # typical internal value of the unit
+        if d >= 1.6 * nominal:
+            imp = "is essential to its side: it is worth far more than its usual value here"
+        elif d >= 1.2 * nominal:
+            imp = "is worth more than its usual value here"
+        elif d >= 0.8 * nominal:
+            imp = "is worth about its usual value"
+        elif d >= 0.3 * nominal:
+            imp = "is worth less than usual here"
+        elif d <= -0.4:
             imp = "is in its own side's way: its side would be better off without it"
         else:
-            imp = "does not matter much right now"
+            imp = "does almost nothing right now"
         bm0 = b.san(chess.Move.from_uci(r0.pv[0]))
         bm1 = x.san(chess.Move.from_uci(r1.pv[0])) if r1.pv else None
         t = f"The {unit} {imp}."
@@ -413,6 +424,18 @@ class Session:
         m = self._parse(move)
         text = ST.explain_move(self.board, m) or f"{self.board.san(m)} does not follow a structural plan."
         return [self._add("plan_fit", dict(move=move), text, moves=[self.board.san(m)], tags=["structure"])]
+
+    def t_plans_now(self, pool, nodes):
+        from . import plan_play as PP
+        rep = PP.middlegame_report(pool, self.board, nodes)
+        moves = [r["move"] for d in (rep["plans"] or {}).values() if d for r in d["rows"] if r.get("move")]
+        return [self._add("plans_now", {}, PP.render(rep), moves=[], tags=["structure", "plan"])]
+
+    def t_piece_values(self, pool, nodes):
+        from .piece_values import Evaluator, PieceValues, describe
+        rep = PieceValues(Evaluator(pool, nodes=(nodes, nodes * 3)), self.board).report()
+        text = describe(rep) or "No piece is clearly worth more or less than usual, and no equal trade stands out."
+        return [self._add("piece_values", {}, text, tags=["importance"])]
 
     def t_after_moves(self, pool, nodes, moves: list[str]):
         b = self.board.copy()

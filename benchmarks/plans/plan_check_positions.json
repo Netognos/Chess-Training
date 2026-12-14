@@ -1,0 +1,1082 @@
+{
+ "carlsbad_mg": {
+  "fen": "r1bq1rk1/pp2bppp/2n2n2/2pp4/3P4/2NBPN2/PP3PPP/R2QK2R w KQ - 0 9",
+  "phase": "middlegame",
+  "named": [],
+  "static": {
+   "white": {
+    "material": 35,
+    "mobility": 33,
+    "bishop_pair": false,
+    "bad_bishops": [],
+    "bishops": {
+     "d3": {
+      "own_pawns_same_colour": 2,
+      "fixed": 0,
+      "mobility": 11,
+      "bad": false
+     }
+    },
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [],
+    "shelter": null
+   },
+   "black": {
+    "material": 38,
+    "mobility": 24,
+    "bishop_pair": true,
+    "bad_bishops": [],
+    "bishops": {
+     "e7": {
+      "own_pawns_same_colour": 3,
+      "fixed": 0,
+      "mobility": 1,
+      "bad": false
+     },
+     "c8": {
+      "own_pawns_same_colour": 4,
+      "fixed": 2,
+      "mobility": 5,
+      "bad": false
+     }
+    },
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [],
+    "shelter": null
+   }
+  },
+  "plans": {
+   "to_move": {
+    "side": "White",
+    "best": "O-O",
+    "rows": [
+     {
+      "plan": "half-open file(s) c: A half-open file points at an enemy pawn; put the rooks on it.",
+      "short": "half-open file(s) c",
+      "source": "generic:half-open-file",
+      "kind": "file",
+      "status": "ready",
+      "move": "Qc1",
+      "loss": 0.0,
+      "note": null
+     }
+    ]
+   },
+   "opponent": {
+    "side": "Black",
+    "best": "cxd4",
+    "rows": [
+     {
+      "plan": "the opponent's chain e3-d4: Attack a pawn chain at its base, the pawn that is not defended by another pawn. Base: e3.",
+      "short": "the opponent's chain e3-d4",
+      "source": "generic:chain-base",
+      "kind": "break",
+      "status": "not yet",
+      "reason": "no pawn lever against it is available"
+     },
+     {
+      "plan": "half-open file(s) e: A half-open file points at an enemy pawn; put the rooks on it.",
+      "short": "half-open file(s) e",
+      "source": "generic:half-open-file",
+      "kind": "file",
+      "status": "ready",
+      "move": "Re8",
+      "loss": 0.0,
+      "note": null
+     }
+    ]
+   }
+  }
+ },
+ "carlsbad_minority": {
+  "fen": "r1bq1rk1/pp1nbppp/2p2n2/3p2B1/3P4/2NBP3/PPQ1NPPP/R3K2R w KQ - 0 10",
+  "phase": "middlegame",
+  "named": [
+   {
+    "id": "carlsbad",
+    "name": "Carlsbad structure",
+    "owner": "White"
+   }
+  ],
+  "static": {
+   "white": {
+    "material": 38,
+    "mobility": 32,
+    "bishop_pair": false,
+    "bad_bishops": [],
+    "bishops": {
+     "d3": {
+      "own_pawns_same_colour": 2,
+      "fixed": 0,
+      "mobility": 7,
+      "bad": false
+     },
+     "g5": {
+      "own_pawns_same_colour": 5,
+      "fixed": 1,
+      "mobility": 4,
+      "bad": false
+     }
+    },
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [],
+    "shelter": null
+   },
+   "black": {
+    "material": 38,
+    "mobility": 18,
+    "bishop_pair": false,
+    "bad_bishops": [
+     "c8"
+    ],
+    "bishops": {
+     "e7": {
+      "own_pawns_same_colour": 2,
+      "fixed": 0,
+      "mobility": 4,
+      "bad": false
+     },
+     "c8": {
+      "own_pawns_same_colour": 5,
+      "fixed": 2,
+      "mobility": 0,
+      "bad": true
+     }
+    },
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [],
+    "shelter": null
+   }
+  },
+  "plans": {
+   "to_move": {
+    "side": "White",
+    "best": "f3",
+    "rows": [
+     {
+      "plan": "minority attack: b4-b5 against c6, to leave Black a weak c-pawn or an isolated d-pawn",
+      "short": "minority attack",
+      "source": "carlsbad",
+      "kind": "break",
+      "status": "preparation playable",
+      "move": "a4",
+      "loss": 4.9,
+      "note": "prepares it"
+     },
+     {
+      "plan": "rooks on the half-open c-file (and the b-file once it opens)",
+      "short": "rooks on the half-open c-file (and the b-file once it opens)",
+      "source": "carlsbad",
+      "kind": "file",
+      "status": "playable",
+      "move": "Rb1",
+      "loss": 2.8,
+      "note": null
+     },
+     {
+      "plan": "the c6 pawn after b5xc6, or the d5 pawn",
+      "short": "the c6 pawn after b5xc6, or the d5 pawn",
+      "source": "carlsbad",
+      "kind": "target",
+      "status": "premature",
+      "move": "Nf4",
+      "loss": 9.0,
+      "note": null,
+      "refutation": "10... h6"
+     },
+     {
+      "plan": "the central break f3 and e4, which needs good piece support",
+      "short": "the central break f3 and e4, which needs good piece support",
+      "source": "carlsbad",
+      "kind": "break",
+      "status": "premature",
+      "move": "e4",
+      "loss": 10.5,
+      "note": null,
+      "refutation": "10... dxe4 11. Bxe4 h6 12. Bh4 Nxe4"
+     },
+     {
+      "plan": "a knight on e5",
+      "short": "a knight on e5",
+      "source": "carlsbad",
+      "kind": "outpost",
+      "status": "preparation playable",
+      "move": "Ng1",
+      "loss": 4.9,
+      "note": "route e2-g1-f3-e5"
+     },
+     {
+      "plan": "the opponent's chain c6-d5: Attack a pawn chain at its base, the pawn that is not defended by another pawn. Base: c6.",
+      "short": "the opponent's chain c6-d5",
+      "source": "generic:chain-base",
+      "kind": "break",
+      "status": "not yet",
+      "reason": "no pawn lever against it is available"
+     }
+    ]
+   },
+   "opponent": {
+    "side": "Black",
+    "best": "h6",
+    "rows": [
+     {
+      "plan": "a knight on e4, supported by ...f5 if needed",
+      "short": "a knight on e4, supported by ...f5 if needed",
+      "source": "carlsbad",
+      "kind": "outpost",
+      "status": "premature",
+      "move": "Ne4",
+      "loss": 16.2,
+      "note": null,
+      "refutation": "11. Bxe7"
+     },
+     {
+      "plan": "rooks on the half-open e-file",
+      "short": "rooks on the half-open e-file",
+      "source": "carlsbad",
+      "kind": "file",
+      "status": "ready",
+      "move": "Re8",
+      "loss": 0.0,
+      "note": null
+     },
+     {
+      "plan": "meet the minority attack early with ...b5 or answer b5 with ...cxb5 / ...c5",
+      "short": "meet the minority attack early with ...b5 or answer b5 with ...cxb5 / ...c5",
+      "source": "carlsbad",
+      "kind": "break",
+      "status": "ready",
+      "move": "b5",
+      "loss": 0.6,
+      "note": null
+     },
+     {
+      "plan": "the opponent's chain e3-d4: Attack a pawn chain at its base, the pawn that is not defended by another pawn. Base: e3.",
+      "short": "the opponent's chain e3-d4",
+      "source": "generic:chain-base",
+      "kind": "break",
+      "status": "not yet",
+      "reason": "no pawn lever against it is available"
+     }
+    ]
+   }
+  }
+ },
+ "kid_chain": {
+  "fen": "r1bq1rk1/pppnn1bp/3p2p1/3Ppp2/2P1P3/2N2P2/PP2B1PP/R1BQNRK1 w - - 0 11",
+  "phase": "middlegame",
+  "named": [
+   {
+    "id": "kid-chain",
+    "name": "King's Indian chain",
+    "owner": "White"
+   }
+  ],
+  "static": {
+   "white": {
+    "material": 39,
+    "mobility": 19,
+    "bishop_pair": false,
+    "bad_bishops": [
+     "e2"
+    ],
+    "bishops": {
+     "c1": {
+      "own_pawns_same_colour": 2,
+      "fixed": 0,
+      "mobility": 5,
+      "bad": false
+     },
+     "e2": {
+      "own_pawns_same_colour": 6,
+      "fixed": 2,
+      "mobility": 1,
+      "bad": true
+     }
+    },
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 1,
+    "passed": [],
+    "weak": [],
+    "shelter": null
+   },
+   "black": {
+    "material": 39,
+    "mobility": 14,
+    "bishop_pair": false,
+    "bad_bishops": [
+     "g7"
+    ],
+    "bishops": {
+     "g7": {
+      "own_pawns_same_colour": 4,
+      "fixed": 2,
+      "mobility": 3,
+      "bad": true
+     },
+     "c8": {
+      "own_pawns_same_colour": 4,
+      "fixed": 0,
+      "mobility": 0,
+      "bad": false
+     }
+    },
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [],
+    "shelter": {
+     "wing": "kingside",
+     "holes": [
+      "f-file"
+     ]
+    }
+   }
+  },
+  "plans": {
+   "to_move": {
+    "side": "White",
+    "best": "Be3",
+    "rows": [
+     {
+      "plan": "c4-c5 against d6, prepared with b4",
+      "short": "c4-c5 against d6, prepared with b4",
+      "source": "kid-chain",
+      "kind": "break",
+      "status": "premature",
+      "move": "c5",
+      "loss": 10.4,
+      "note": null,
+      "refutation": "11... Nxc5"
+     },
+     {
+      "plan": "rooks on the c-file after the c5 break",
+      "short": "rooks on the c-file after the c5 break",
+      "source": "kid-chain",
+      "kind": "file",
+      "status": "playable",
+      "move": "Qc2",
+      "loss": 2.6,
+      "note": null
+     },
+     {
+      "plan": "f3 to blunt Black's ...f5-f4 push",
+      "short": "f3 to blunt Black's ...f5-f4 push",
+      "source": "kid-chain",
+      "kind": "break",
+      "status": "not yet",
+      "reason": "f3 is occupied by a pawn"
+     },
+     {
+      "plan": "the opponent's chain d6-e5: Attack a pawn chain at its base, the pawn that is not defended by another pawn. Base: d6.",
+      "short": "the opponent's chain d6-e5",
+      "source": "generic:chain-base",
+      "kind": "break",
+      "status": "premature",
+      "move": "c5",
+      "loss": 10.4,
+      "note": null,
+      "refutation": "11... Nxc5"
+     },
+     {
+      "plan": "outpost(s) e6: A square that no enemy pawn can ever attack is a home for a knight.",
+      "short": "outpost(s) e6",
+      "source": "generic:outpost",
+      "kind": "outpost",
+      "status": "preparation playable",
+      "move": "Nc2",
+      "loss": 3.7,
+      "note": "route e1-c2-d4-e6"
+     }
+    ]
+   },
+   "opponent": {
+    "side": "Black",
+    "best": "a5",
+    "rows": [
+     {
+      "plan": "...f5 against e4",
+      "short": "...f5 against e4",
+      "source": "kid-chain",
+      "kind": "break",
+      "status": "not yet",
+      "reason": "f5 is occupied by a pawn"
+     },
+     {
+      "plan": "...c6 against d5 to open the c-file before White uses it",
+      "short": "...c6 against d5 to open the c-file before White uses it",
+      "source": "kid-chain",
+      "kind": "break",
+      "status": "playable",
+      "move": "c6",
+      "loss": 3.6,
+      "note": null
+     },
+     {
+      "plan": "the opponent's chain c4-d5: Attack a pawn chain at its base, the pawn that is not defended by another pawn. Base: c4.",
+      "short": "the opponent's chain c4-d5",
+      "source": "generic:chain-base",
+      "kind": "break",
+      "status": "premature",
+      "move": "b5",
+      "loss": 12.2,
+      "note": null,
+      "refutation": "12. cxb5 f4 13. Nd3 g5 14. a4"
+     },
+     {
+      "plan": "the opponent's chain f3-e4: Attack a pawn chain at its base, the pawn that is not defended by another pawn. Base: f3.",
+      "short": "the opponent's chain f3-e4",
+      "source": "generic:chain-base",
+      "kind": "break",
+      "status": "not yet",
+      "reason": "no pawn lever against it is available"
+     },
+     {
+      "plan": "outpost(s) d4: A square that no enemy pawn can ever attack is a home for a knight.",
+      "short": "outpost(s) d4",
+      "source": "generic:outpost",
+      "kind": "outpost",
+      "status": "preparation playable",
+      "move": "Nc5",
+      "loss": 4.4,
+      "note": "route d7-c5-b3-d4"
+     }
+    ]
+   }
+  }
+ },
+ "iqp_white": {
+  "fen": "r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 9",
+  "phase": "middlegame",
+  "named": [
+   {
+    "id": "iqp",
+    "name": "Isolated queen's pawn (IQP)",
+    "owner": "White"
+   }
+  ],
+  "static": {
+   "white": {
+    "material": 37,
+    "mobility": 34,
+    "bishop_pair": false,
+    "bad_bishops": [],
+    "bishops": {
+     "c1": {
+      "own_pawns_same_colour": 4,
+      "fixed": 1,
+      "mobility": 5,
+      "bad": false
+     },
+     "d3": {
+      "own_pawns_same_colour": 2,
+      "fixed": 0,
+      "mobility": 10,
+      "bad": false
+     }
+    },
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [
+     "d4"
+    ],
+    "shelter": null
+   },
+   "black": {
+    "material": 37,
+    "mobility": 26,
+    "bishop_pair": false,
+    "bad_bishops": [],
+    "bishops": {
+     "e7": {
+      "own_pawns_same_colour": 2,
+      "fixed": 0,
+      "mobility": 4,
+      "bad": false
+     },
+     "c8": {
+      "own_pawns_same_colour": 4,
+      "fixed": 1,
+      "mobility": 1,
+      "bad": false
+     }
+    },
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [],
+    "shelter": null
+   }
+  },
+  "plans": {
+   "to_move": {
+    "side": "White",
+    "best": "Re1",
+    "rows": [
+     {
+      "plan": "the d4-d5 break to open lines when the pieces are ready",
+      "short": "the d4-d5 break to open lines when the pieces are ready",
+      "source": "iqp",
+      "kind": "break",
+      "status": "premature",
+      "move": "d5",
+      "loss": 9.1,
+      "note": null,
+      "refutation": "9... Nb4 10. Bc4 Nbxd5 11. Bxd5 Nxd5"
+     },
+     {
+      "plan": "knights on e5 and c5",
+      "short": "knights on e5 and c5",
+      "source": "iqp",
+      "kind": "outpost",
+      "status": "playable",
+      "move": "Ne5",
+      "loss": 4.6,
+      "note": null
+     },
+     {
+      "plan": "rooks on the half-open c- and e-files",
+      "short": "rooks on the half-open c- and e-files",
+      "source": "iqp",
+      "kind": "file",
+      "status": "ready",
+      "move": "Re1",
+      "loss": 0.1,
+      "note": null
+     },
+     {
+      "plan": "open file(s) c: Rooks belong on open files; the side that controls the file can enter on the seventh rank.",
+      "short": "open file(s) c",
+      "source": "generic:open-file",
+      "kind": "file",
+      "status": "premature",
+      "move": "Qc2",
+      "loss": 7.0,
+      "note": null,
+      "refutation": "9... Nxd4 10. Nxd4"
+     },
+     {
+      "plan": "half-open file(s) e: A half-open file points at an enemy pawn; put the rooks on it.",
+      "short": "half-open file(s) e",
+      "source": "generic:half-open-file",
+      "kind": "file",
+      "status": "ready",
+      "move": "Re1",
+      "loss": 0.1,
+      "note": null
+     }
+    ]
+   },
+   "opponent": {
+    "side": "Black",
+    "best": "a6",
+    "rows": [
+     {
+      "plan": "blockade on d5, best with a knight",
+      "short": "blockade on d5, best with a knight",
+      "source": "iqp",
+      "kind": "outpost",
+      "status": "playable",
+      "move": "Nd5",
+      "loss": 4.8,
+      "note": null
+     },
+     {
+      "plan": "pressure on d4 with rooks on the d-file and minor pieces",
+      "short": "pressure on d4 with rooks on the d-file and minor pieces",
+      "source": "iqp",
+      "kind": "target",
+      "status": "ready",
+      "move": "Qd6",
+      "loss": 2.0,
+      "note": null
+     },
+     {
+      "plan": "rooks on the d-file against the pawn",
+      "short": "rooks on the d-file against the pawn",
+      "source": "iqp",
+      "kind": "file",
+      "status": "not yet",
+      "reason": "no heavy piece can reach the file now"
+     },
+     {
+      "plan": "open file(s) c: Rooks belong on open files; the side that controls the file can enter on the seventh rank.",
+      "short": "open file(s) c",
+      "source": "generic:open-file",
+      "kind": "file",
+      "status": "ready",
+      "move": "Qc7",
+      "loss": 1.8,
+      "note": null
+     }
+    ]
+   }
+  }
+ },
+ "game2_move20_white": {
+  "fen": "r1b2rk1/pp4pp/1qp1p3/5p2/3P1Q2/3PKN2/P4PPP/R6R w - - 4 20",
+  "phase": "middlegame",
+  "named": [
+   {
+    "id": "caro-kann-centre",
+    "name": "Caro-Kann / Rubinstein French centre",
+    "owner": "White"
+   }
+  ],
+  "static": {
+   "white": {
+    "material": 28,
+    "mobility": 29,
+    "bishop_pair": false,
+    "bad_bishops": [],
+    "bishops": {},
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [
+     "a2",
+     "d3",
+     "d4"
+    ],
+    "shelter": null
+   },
+   "black": {
+    "material": 29,
+    "mobility": 17,
+    "bishop_pair": false,
+    "bad_bishops": [
+     "c8"
+    ],
+    "bishops": {
+     "c8": {
+      "own_pawns_same_colour": 5,
+      "fixed": 2,
+      "mobility": 1,
+      "bad": true
+     }
+    },
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [
+     "e6"
+    ],
+    "shelter": {
+     "wing": "kingside",
+     "holes": [
+      "f-file"
+     ]
+    }
+   }
+  },
+  "plans": {
+   "to_move": {
+    "side": "White",
+    "best": "Rhc1",
+    "rows": [
+     {
+      "plan": "a knight on e5, the natural outpost in front of Black's e6 pawn",
+      "short": "a knight on e5, the natural outpost in front of Black's e6 pawn",
+      "source": "caro-kann-centre",
+      "kind": "outpost",
+      "status": "ready",
+      "move": "Ne5",
+      "loss": 0.5,
+      "note": null
+     },
+     {
+      "plan": "the d4-d5 break to open the centre when Black is behind in development",
+      "short": "the d4-d5 break to open the centre when Black is behind in development",
+      "source": "caro-kann-centre",
+      "kind": "break",
+      "status": "not yet",
+      "reason": "the pawn cannot reach d5 yet (path blocked or too far)"
+     },
+     {
+      "plan": "c2-c4 to take d5 away from Black's pieces",
+      "short": "c2-c4 to take d5 away from Black's pieces",
+      "source": "caro-kann-centre",
+      "kind": "break",
+      "status": "not yet",
+      "reason": "no pawn on the c-file to play it"
+     },
+     {
+      "plan": "enemy pawn weaknesses (backward e6): Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.",
+      "short": "enemy pawn weaknesses (backward e6)",
+      "source": "generic:weak-pawn",
+      "kind": "target",
+      "status": "premature",
+      "move": "Qd6",
+      "loss": 13.3,
+      "note": null,
+      "refutation": "20... f4+ 21. Ke2 Qb2+ 22. Nd2 e5"
+     },
+     {
+      "plan": "half-open file(s) b, c, e: A half-open file points at an enemy pawn; put the rooks on it.",
+      "short": "half-open file(s) b, c, e",
+      "source": "generic:half-open-file",
+      "kind": "file",
+      "status": "premature",
+      "move": "Qe5",
+      "loss": 15.2,
+      "note": null,
+      "refutation": "20... f4+ 21. Ke2 Qb2+ 22. Nd2 Rf5"
+     }
+    ]
+   },
+   "opponent": {
+    "side": "Black",
+    "best": "h6",
+    "rows": [
+     {
+      "plan": "the ...c5 break against d4, Black's main freeing idea",
+      "short": "the ...c5 break against d4, Black's main freeing idea",
+      "source": "caro-kann-centre",
+      "kind": "break",
+      "status": "ready",
+      "move": "c5",
+      "loss": 1.0,
+      "note": null
+     },
+     {
+      "plan": "the ...e5 break when it can be prepared",
+      "short": "the ...e5 break when it can be prepared",
+      "source": "caro-kann-centre",
+      "kind": "break",
+      "status": "playable",
+      "move": "e5",
+      "loss": 2.5,
+      "note": null
+     },
+     {
+      "plan": "a knight on d5 while White has no c4 pawn",
+      "short": "a knight on d5 while White has no c4 pawn",
+      "source": "caro-kann-centre",
+      "kind": "outpost",
+      "status": "not yet",
+      "reason": "no piece can reach it within three moves"
+     },
+     {
+      "plan": "enemy pawn weaknesses (isolated a2, d3, d4; doubled d3, d4): Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.",
+      "short": "enemy pawn weaknesses (isolated a2, d3, d4; doubled d3, d4)",
+      "source": "generic:weak-pawn",
+      "kind": "target",
+      "status": "ready",
+      "move": "Qd8",
+      "loss": 0.1,
+      "note": null
+     },
+     {
+      "plan": "half-open file(s) d: A half-open file points at an enemy pawn; put the rooks on it.",
+      "short": "half-open file(s) d",
+      "source": "generic:half-open-file",
+      "kind": "file",
+      "status": "ready",
+      "move": "Qd8",
+      "loss": 0.1,
+      "note": null
+     }
+    ]
+   }
+  }
+ },
+ "game2_move20_black": {
+  "fen": "r1b2rk1/pp4pp/1qp1p3/4Np2/3P1Q2/3PK3/P4PPP/R6R b - - 5 20",
+  "phase": "middlegame",
+  "named": [
+   {
+    "id": "caro-kann-centre",
+    "name": "Caro-Kann / Rubinstein French centre",
+    "owner": "White"
+   }
+  ],
+  "static": {
+   "white": {
+    "material": 28,
+    "mobility": 27,
+    "bishop_pair": false,
+    "bad_bishops": [],
+    "bishops": {},
+    "knights_on_outposts": [
+     "e5"
+    ],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [
+     "a2",
+     "d3",
+     "d4"
+    ],
+    "shelter": null
+   },
+   "black": {
+    "material": 29,
+    "mobility": 17,
+    "bishop_pair": false,
+    "bad_bishops": [
+     "c8"
+    ],
+    "bishops": {
+     "c8": {
+      "own_pawns_same_colour": 5,
+      "fixed": 3,
+      "mobility": 1,
+      "bad": true
+     }
+    },
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [
+     "e6"
+    ],
+    "shelter": {
+     "wing": "kingside",
+     "holes": [
+      "f-file"
+     ]
+    }
+   }
+  },
+  "plans": {
+   "to_move": {
+    "side": "Black",
+    "best": "c5",
+    "rows": [
+     {
+      "plan": "the ...c5 break against d4, Black's main freeing idea",
+      "short": "the ...c5 break against d4, Black's main freeing idea",
+      "source": "caro-kann-centre",
+      "kind": "break",
+      "status": "ready",
+      "move": "c5",
+      "loss": 0.4,
+      "note": null
+     },
+     {
+      "plan": "the ...e5 break when it can be prepared",
+      "short": "the ...e5 break when it can be prepared",
+      "source": "caro-kann-centre",
+      "kind": "break",
+      "status": "not yet",
+      "reason": "e5 is occupied by a knight"
+     },
+     {
+      "plan": "a knight on d5 while White has no c4 pawn",
+      "short": "a knight on d5 while White has no c4 pawn",
+      "source": "caro-kann-centre",
+      "kind": "outpost",
+      "status": "not yet",
+      "reason": "no piece can reach it within three moves"
+     },
+     {
+      "plan": "enemy pawn weaknesses (isolated a2, d3, d4; doubled d3, d4): Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.",
+      "short": "enemy pawn weaknesses (isolated a2, d3, d4; doubled d3, d4)",
+      "source": "generic:weak-pawn",
+      "kind": "target",
+      "status": "ready",
+      "move": "Rd8",
+      "loss": 0.0,
+      "note": null
+     },
+     {
+      "plan": "half-open file(s) d: A half-open file points at an enemy pawn; put the rooks on it.",
+      "short": "half-open file(s) d",
+      "source": "generic:half-open-file",
+      "kind": "file",
+      "status": "ready",
+      "move": "Rd8",
+      "loss": 0.0,
+      "note": null
+     }
+    ]
+   },
+   "opponent": {
+    "side": "White",
+    "best": "h4",
+    "rows": [
+     {
+      "plan": "a knight on e5, the natural outpost in front of Black's e6 pawn",
+      "short": "a knight on e5, the natural outpost in front of Black's e6 pawn",
+      "source": "caro-kann-centre",
+      "kind": "outpost",
+      "status": "not yet",
+      "reason": "e5 is already occupied by an own piece"
+     },
+     {
+      "plan": "the d4-d5 break to open the centre when Black is behind in development",
+      "short": "the d4-d5 break to open the centre when Black is behind in development",
+      "source": "caro-kann-centre",
+      "kind": "break",
+      "status": "not yet",
+      "reason": "the pawn cannot reach d5 yet (path blocked or too far)"
+     },
+     {
+      "plan": "c2-c4 to take d5 away from Black's pieces",
+      "short": "c2-c4 to take d5 away from Black's pieces",
+      "source": "caro-kann-centre",
+      "kind": "break",
+      "status": "not yet",
+      "reason": "no pawn on the c-file to play it"
+     },
+     {
+      "plan": "enemy pawn weaknesses (backward e6): Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.",
+      "short": "enemy pawn weaknesses (backward e6)",
+      "source": "generic:weak-pawn",
+      "kind": "target",
+      "status": "premature",
+      "move": "Qh6",
+      "loss": 39.5,
+      "note": null,
+      "refutation": "21... f4+ 22. Kf3 gxh6 23. Rhg1 Qxd4"
+     },
+     {
+      "plan": "half-open file(s) b, c, e: A half-open file points at an enemy pawn; put the rooks on it.",
+      "short": "half-open file(s) b, c, e",
+      "source": "generic:half-open-file",
+      "kind": "file",
+      "status": "ready",
+      "move": "Rhc1",
+      "loss": 1.7,
+      "note": null
+     }
+    ]
+   }
+  }
+ },
+ "game1_move12_white": {
+  "fen": "r2q1rk1/pp3ppp/4pn2/3p4/2Pn2b1/3B1NP1/PP1N1PP1/R2Q1RK1 w - - 0 12",
+  "phase": "middlegame",
+  "named": [],
+  "static": {
+   "white": {
+    "material": 34,
+    "mobility": 26,
+    "bishop_pair": false,
+    "bad_bishops": [],
+    "bishops": {
+     "d3": {
+      "own_pawns_same_colour": 3,
+      "fixed": 1,
+      "mobility": 7,
+      "bad": false
+     }
+    },
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [
+     "g2",
+     "g3"
+    ],
+    "shelter": {
+     "wing": "kingside",
+     "holes": [
+      "g-file (doubled)",
+      "h-file"
+     ]
+    }
+   },
+   "black": {
+    "material": 35,
+    "mobility": 27,
+    "bishop_pair": false,
+    "bad_bishops": [],
+    "bishops": {
+     "g4": {
+      "own_pawns_same_colour": 5,
+      "fixed": 2,
+      "mobility": 4,
+      "bad": false
+     }
+    },
+    "knights_on_outposts": [],
+    "rooks_on_open_files": [],
+    "rooks_on_seventh": [],
+    "advanced_pawns": 0,
+    "passed": [],
+    "weak": [],
+    "shelter": null
+   }
+  },
+  "plans": {
+   "to_move": {
+    "side": "White",
+    "best": "Qa4",
+    "rows": [
+     {
+      "plan": "half-open file(s) d, e, h: A half-open file points at an enemy pawn; put the rooks on it.",
+      "short": "half-open file(s) d, e, h",
+      "source": "generic:half-open-file",
+      "kind": "file",
+      "status": "playable",
+      "move": "Re1",
+      "loss": 2.2,
+      "note": null
+     }
+    ]
+   },
+   "opponent": {
+    "side": "Black",
+    "best": "dxc4",
+    "rows": [
+     {
+      "plan": "enemy pawn weaknesses (doubled g2, g3): Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.",
+      "short": "enemy pawn weaknesses (doubled g2, g3)",
+      "source": "generic:weak-pawn",
+      "kind": "target",
+      "status": "playable",
+      "move": "Qd6",
+      "loss": 3.4,
+      "note": null
+     },
+     {
+      "plan": "half-open file(s) c: A half-open file points at an enemy pawn; put the rooks on it.",
+      "short": "half-open file(s) c",
+      "source": "generic:half-open-file",
+      "kind": "file",
+      "status": "ready",
+      "move": "Rc8",
+      "loss": 1.6,
+      "note": null
+     }
+    ]
+   }
+  }
+ }
+}
