@@ -372,8 +372,17 @@ def _valid_item(b: chess.Board, c: chess.Color, p: dict, feats: dict) -> bool:
         if b.piece_type_at(to) == chess.PAWN:
             return False
         f = chess.square_file(to)
-        if not any(chess.square_file(s) == f and ahead(c, chess.square_rank(s), chess.square_rank(to))
-                   for s in b.pieces(chess.PAWN, c)):
+        ok = False
+        for s in b.pieces(chess.PAWN, c):
+            if chess.square_file(s) != f or not ahead(c, chess.square_rank(s), chess.square_rank(to)):
+                continue
+            dist = abs(chess.square_rank(to) - chess.square_rank(s))
+            between = [chess.square(f, r) for r in range(min(chess.square_rank(s), chess.square_rank(to)) + 1,
+                                                          max(chess.square_rank(s), chess.square_rank(to)))]
+            limit = 3 if p.get("via") else 2              # a staged break (b4 then b5) may start further back
+            if dist <= limit and not any(b.piece_type_at(x) == chess.PAWN for x in between):
+                ok = True
+        if not ok:
             return False
     return True
 
@@ -629,6 +638,8 @@ def pawn_profile(b: chess.Board, color: chess.Color) -> dict:
                and f - 1 not in own and f + 2 not in own
                and chess.square_rank(own[f][0]) == chess.square_rank(own[f + 1][0])
                and f not in opp_files and f + 1 not in opp_files]
+    pass_sq = {name(x["square"]) if isinstance(x["square"], int) else x["square"] for x in passed}
+    hanging = [h for h in hanging if not ({f"{h[0]}{r}" for r in range(1, 9)} & pass_sq)]
     maj = majorities(b, color)
     return dict(
         count=len(pawns(b, color)), islands=islands(b, color),

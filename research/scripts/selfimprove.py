@@ -6,6 +6,8 @@ usage:
   python scripts/selfimprove.py score SPLIT [CFG.json]      # claims from base numbers checked against deep numbers
   python scripts/selfimprove.py tune                        # grid search on A, accepted only if B agrees
   python scripts/selfimprove.py render SPLIT K OUT.md [CFG] # reports for the reviewer swarm
+  python scripts/selfimprove.py round NAME [CFG.json]       # score A and B with a configuration, append to registry
+  python scripts/selfimprove.py final CFG0.json CFG1.json   # the holdout, once: starting vs final configuration
 
 Splits (by game, from the planset 'test' games only, so the plan network has seen none of them):
   A  tuning,  B  confirmation,  H  holdout: scored once at the end for the starting and the final configuration.
@@ -204,6 +206,22 @@ if __name__ == "__main__":
         cfg, log = tune(start)
         json.dump(cfg, open(f"{DIR}/cfg_tuned.json", "w"), indent=1)
         json.dump(log, open(f"{DIR}/tune_log.json", "w"), indent=1)
+    elif cmd == "round":
+        cfg = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {}
+        entry = dict(name=sys.argv[2], cfg=cfg, A=evaluate(load("A"), cfg), B=evaluate(load("B"), cfg)
+                     if os.path.exists(f"{DIR}/dossiers_B.jsonl") else None)
+        with open(f"{DIR}/registry.jsonl", "a") as fo:
+            fo.write(json.dumps(entry) + "\n")
+        print(json.dumps({k: (v["n"], v["error"]) for k, v in entry["A"].items()}))
+    elif cmd == "final":
+        H = load("H")
+        out = {}
+        for name, path in (("start", sys.argv[2]), ("final", sys.argv[3])):
+            out[name] = evaluate(H, json.load(open(path)))
+        json.dump(out, open(f"{DIR}/final_holdout.json", "w"), indent=1)
+        for k in sorted(set(out["start"]) | set(out["final"])):
+            a, b = out["start"].get(k, {}), out["final"].get(k, {})
+            print(f"{k:28s} start n={a.get('n')} err={a.get('error')}   final n={b.get('n')} err={b.get('error')}")
     elif cmd == "render":
         cfg = json.load(open(sys.argv[5])) if len(sys.argv) > 5 else None
         render_sample(sys.argv[2], int(sys.argv[3]), sys.argv[4], cfg)
