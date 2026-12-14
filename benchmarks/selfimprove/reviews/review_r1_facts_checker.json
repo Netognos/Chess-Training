@@ -1,0 +1,196 @@
+[
+ {
+  "report": 1,
+  "sentence": "5. Long-term plan: first meet the threat d5; then stop the opponent's pawn lever d4-d5 against c6 (they want d5); then ...",
+  "category": "fact",
+  "severity": 1,
+  "problem": "The same opponent move (d5) is listed as two separate steps. The 'threat' claim (gain 11.6) and the 'opp_ready' claim (loss 0.3) both refer to d4-d5, so step 2 repeats step 1.",
+  "fix": "Merge the two: 'first deal with White's d4-d5 (threat and lever); then f5-f4 against e3 once Bxe6 no longer works.'"
+ },
+ {
+  "report": 3,
+  "sentence": "1. Tactics first: nothing forcing stands out for Black.",
+  "category": "fact",
+  "severity": 2,
+  "problem": "On the board a white bishop stands on f6 with no defender (python-chess: no white attackers of f6), Black is a piece down and gxf6 is the engine's top move. The move played, Qc2+, is a check (only Ka1/Ka2 are legal). Saying nothing forcing stands out is misleading, even though the tactic claim (gap 1.9) is false.",
+  "fix": "'Black must first get the piece back: gxf6 recaptures the bishop on f6, and Qc2+ (forcing Ka1/Ka2) is an in-between check before the recapture.'"
+ },
+ {
+  "report": 3,
+  "sentence": "If Black did nothing, the opponent would play Bxa6: that must be met first.",
+  "category": "fact",
+  "severity": 2,
+  "problem": "The engine's top move, gxf6 (30.9%), does not meet Bxa6: it recaptures the hanging bishop on f6 and leaves the bishop on a6 undefended. Recapturing the piece matters far more than the Bxa6 threat (gain 12.6), so 'must be met first' gives the wrong priority.",
+  "fix": "'White also threatens Bxa6 (the a6 bishop has no defender), but first recapture on f6.'"
+ },
+ {
+  "report": 3,
+  "sentence": "3. Plans: half-open file(s) d: premature, Rfd8 fails to Bxa6 (a tactic).",
+  "category": "fact",
+  "severity": 3,
+  "problem": "This contradicts the engine's top 3 in the same report. Rfd8 is the engine's #3 at 28.2%, only about 2.7 points below gxf6 (30.9%), not a loss of 12.4. Its PV is Rd2 Bxe2 Qxe2, not Bxa6. The claim's loss and refutation disagree with the root data.",
+  "fix": "Drop the 'fails to Bxa6' verdict. Say 'Rfd8 is playable (engine #3, 28%) but gxf6 is better', or just leave the d-file plan out."
+ },
+ {
+  "report": 3,
+  "sentence": "6. The move played, Qc2+: best.",
+  "category": "fact",
+  "severity": 2,
+  "problem": "Qc2+ is not in the engine's top 3 (gxf6 31%, Bb7 29%, Rfd8 28%) shown right below the text. move_class says loss 0.0, but the root list does not include it, so the reader sees a contradiction. At most it is equal by transposition (Qc2+ Ka1 then gxf6).",
+  "fix": "'Qc2+: about as good as the top move gxf6 (it forces Ka1/Ka2 and the recapture on f6 still follows).' Or add Qc2+ with its win% to the facts line."
+ },
+ {
+  "report": 4,
+  "sentence": "2. Structure: Philidor strongpoint (d6 and e5 against d4 and e4) (White).",
+  "category": "fact",
+  "severity": 2,
+  "problem": "The strongpoint (d6/e5, supported by c6) is Black's structure, not White's, so the '(White)' label misattributes it. The claims list also has no structure claim; it comes only from the plan source 'philidor-strongpoint', whose plan (f4 against e5) is the engine's top move. The report never mentions it.",
+  "fix": "'Structure: Black's Philidor strongpoint (d6/e5 against White's d4/e4). White's plan against it is f4 against e5, and that is the engine's top move here (59%).'"
+ },
+ {
+  "report": 4,
+  "sentence": "6. The move played, b3: good; plan kind: prophylaxis.",
+  "category": "fact",
+  "severity": 1,
+  "problem": "No prophylaxis claim is in the facts (there is no opp_ready). On the board, b3 defends the a4 pawn, which Nb6 and Qa5 attack twice while only Ra1 defends it. That is direct defence of a pawn, not prophylaxis. The engine prefers f4 (loss 3.5).",
+  "fix": "'b3: good (it covers a4, attacked by Nb6 and Qa5), but f4 against e5 was a little better.'"
+ },
+ {
+  "report": 5,
+  "sentence": "6. The move played, Bxf6: best.",
+  "category": "fact",
+  "severity": 2,
+  "problem": "Bxf6 is not the engine's best. Bh4 (56.5%) and Be3 (55.8%) both score higher than Bxf6 (55.4%), and the tactic claim's gap is -1.1. The facts line lists Bxf6 first with a lower number than the moves after it, which looks contradictory.",
+  "fix": "'Bxf6: good, almost equal to the best move Bh4 (about 1 point less).' Sort the facts line by win%."
+ },
+ {
+  "report": 5,
+  "sentence": "Facts (engine, base depth): best moves Bxf6 55%, Bh4 56%, Be3 56%",
+  "category": "fact",
+  "severity": 1,
+  "problem": "56.5 is shown as 56 (round-half-to-even). It also ties Bh4 visually with Be3 (55.77), although Bh4 is the clear #1.",
+  "fix": "Round half up (57%) or show one decimal, and sort by win%: 'Bh4 56.5%, Be3 55.8%, Bxf6 55.4%'."
+ },
+ {
+  "report": 6,
+  "sentence": "4. Trades: White wants trading queens (the engine overrules the pawn rule here).",
+  "category": "fact",
+  "severity": 1,
+  "problem": "The trade claim rests on a gain of only 0.91 win% (and -0.91 for Black), which is within noise, yet it is stated as a firm 'wants'. The 'why' strings in the facts also argue the wrong way: they cite White's OWN doubled isolated b-pawns as a reason for White to want an endgame.",
+  "fix": "Leave out trade advice when the gain is under about 2%, or say 'a queen trade changes little (engine: +0.9%)'."
+ },
+ {
+  "report": 8,
+  "sentence": "1. Tactics first: nothing forcing stands out for White.",
+  "category": "fact",
+  "severity": 1,
+  "problem": "The tactic claim gives a gap of 9.0 win% between dxc5 and the next move (Bf2 36.9%), so dxc5 is effectively the only move. It is a capture that answers cxd4 against the pinned Nc3 (Bb4 pins it to Ke1) and forces Qxd1+. That is a forcing, only-move situation.",
+  "fix": "'One move stands out: dxc5 (9 points ahead of the rest) removes the c5 pawn before cxd4 hits the pinned Nc3.'"
+ },
+ {
+  "report": 8,
+  "sentence": "6. The move played, dxc5: best; plan kind: prophylaxis.",
+  "category": "fact",
+  "severity": 1,
+  "problem": "dxc5 is a capture that meets a direct threat (cxd4 against the pinned knight) and leads to a forced queen trade (PV dxc5 Qxd1+). It is not prophylaxis against a future plan.",
+  "fix": "'dxc5: best (it parries the threat cxd4 against the pinned Nc3).'"
+ },
+ {
+  "report": 9,
+  "sentence": "3. Plans: ... half-open file(s) c: premature, Qxc6 fails to bxc6 (a tactic).",
+  "category": "fact",
+  "severity": 3,
+  "problem": "Qxc6 just gives the queen away for a pawn (c6 is defended by b7; loss 48.9). That is not a 'premature' file plan refuted by a tactic, and presenting it as a candidate plan misleads. No rook can reach the c-file now: Bc1 blocks both rooks.",
+  "fix": "Drop the c-file plan here, or say 'the half-open c-file: no rook can reach it yet (Bc1 is in the way)'."
+ },
+ {
+  "report": 9,
+  "sentence": "5. Long-term plan: stop the opponent's pawn lever e7-e5 against d4 (they want e5); ...",
+  "category": "fact",
+  "severity": 2,
+  "problem": "None of the facts says e5 has to be stopped. The best move Rd1 allows ...e5 at once (PV Rd1 e5 d5), its hands_over reply is e5 with loss 0.0, and the #3 move a4 also allows e5. opp_ready's loss of -0.5 only says e5 is a good move for Black. It does not say White must prevent it.",
+  "fix": "'Black wants ...e5; White need not stop it, but should be ready to answer it with d5 (as in the engine line Rd1 e5 d5).'"
+ },
+ {
+  "report": 10,
+  "sentence": "6. The move played, Nxe5: best; plan kind: prophylaxis, target.",
+  "category": "fact",
+  "severity": 1,
+  "problem": "Nxe5 is a capture that removes the attacker of the pinned Nf6 (it parries the direct threat exf6). That is defence against an immediate threat, not prophylaxis.",
+  "fix": "'Nxe5: best; it removes the e5 pawn that threatened exf6 and hits the doubled e-pawns.'"
+ },
+ {
+  "report": 11,
+  "sentence": "White's pawns: doubled isolated a, passed a4, a5. Black's pawns: passed c3, c6.",
+  "category": "fact",
+  "severity": 1,
+  "problem": "a4 and c6 are the rear pawns of doubled pairs (a4 behind a5; c6 behind c3). Calling each 'passed' overstates it: each pair counts as one passer, the front pawn (a5 and c3). The same pawns c3/c6 are then called 'enemy pawn weaknesses' even though c3 is an advanced passer that the engine pushes at once (PV Rec1 c2).",
+  "fix": "'White: doubled, isolated a-pawns, the front one (a5) passed. Black: doubled c-pawns, but c3 is a dangerous advanced passed pawn.'"
+ },
+ {
+  "report": 11,
+  "sentence": "4. Trades: White wants trading minor pieces (with fewer pieces the outside passed pawn on a4 decides; the opponent's king is tied to it).",
+  "category": "fact",
+  "severity": 2,
+  "problem": "White is worse (best move 43%), and Black's c3 passer is one step from c2 (the engine's reply). The text says the a-pawn 'decides', and the front pawn is a5, not a4. a5 is actually hanging right now (Qc5 and Ra8 attack it; it has no defender). The black king on g8 is not tied to the a-pawn. The gain is only 1.75%.",
+  "fix": "'Trading the light-squared bishops helps White slightly (engine +1.8%): it brings White's a-pawns closer to mattering, but Black's c3 pawn is the bigger danger.'"
+ },
+ {
+  "report": 11,
+  "sentence": "4. Trades: Black should avoid trading minor pieces (the opponent's passed pawn on a4 gets stronger with every trade; keep the pieces that can blockade it).",
+  "category": "fact",
+  "severity": 1,
+  "problem": "Black has only one minor piece (Bf5), and it is not blockading the a-pawns. This also ignores Black's own advanced c3 passer. Same small gain (-1.75%). The pawn is a5/a4 (doubled).",
+  "fix": "'Black should keep the bishop (engine -1.8% for a trade): it supports ...c2 and can cover the a-pawns' queening squares.'"
+ },
+ {
+  "report": 11,
+  "sentence": "3. Plans: ... enemy pawn weaknesses (doubled c3, c6): premature, Qb6 fails to Qxa5 (a tactic).",
+  "category": "fact",
+  "severity": 1,
+  "problem": "The loss (12.1) does not match the root list: Qb6 is the engine's #3 at 33.9% against 43.4% for the best, a loss of about 9.5. Qxa5 is also available right now (a5 is undefended), so it is not a refutation specific to Qb6.",
+  "fix": "'Qb6 (engine #3, 34%) runs into Qxa5 and a queen trade; the a5 pawn is loose anyway.'"
+ },
+ {
+  "report": 11,
+  "sentence": "6. The move played, Rec1: good; plan kind: file, target.",
+  "category": "fact",
+  "severity": 2,
+  "problem": "Rec1 is the engine's #1 move (43.4%), as the facts line right below shows. move_class gives loss 4.1/cls 1, which contradicts the root list, and 'good' tells the reader it was not the best.",
+  "fix": "'Rec1: best (engine #1, 43%).' Fix the move_class/root inconsistency upstream."
+ },
+ {
+  "report": 12,
+  "sentence": "5. Long-term plan: outpost(s) c6 (route c3-a2-b4-c6); then pawn lever d5-d6 ...",
+  "category": "fact",
+  "severity": 3,
+  "problem": "The recommended route starts with Na2, which the facts mark as a premature plan with a loss of 42.0, refuted by Rxa2. On the board, a2 is attacked by Ra5 and nothing else defends it once the knight lands there. The report never mentions this and presents the route as the long-term plan.",
+  "fix": "Drop the a2 route or warn: 'c6 is a fine outpost (no black pawn can attack it, d5 supports it), but Na2? loses the knight to Rxa2; reach it via Nb5-d4-c6 or Ne2-d4-c6 later.'"
+ },
+ {
+  "report": 12,
+  "sentence": "3. Plans: queenside majority (2 against 1): premature, d6 fails to Nxd6 (a tactic); pawn lever d5-d6 against e7: premature, d6 fails to Nxd6 (a tactic).",
+  "category": "fact",
+  "severity": 1,
+  "problem": "The 'majority' is two isolated pawns (b2, d5) and its candidate move is the same d6 as the lever, so one fact is shown as two different plans. The b-pawn and d-pawn cannot support each other, so describing them as a 2-vs-1 majority is shaky.",
+  "fix": "Mention it once: 'd5-d6 (against e7) is premature: Nxd6 wins material.'"
+ },
+ {
+  "report": "summary",
+  "score_per_report": {
+   "1": 8,
+   "2": 10,
+   "3": 3,
+   "4": 6,
+   "5": 6,
+   "6": 8,
+   "7": 10,
+   "8": 8,
+   "9": 5,
+   "10": 8,
+   "11": 5,
+   "12": 4
+  },
+  "notes": "All moves, refutations and threats in the facts are legal in their positions (checked with python-chess). Engine top-3 numbers in the facts lines match the root data, apart from round-half-even on 56.5. Main problem families: (a) internal fact inconsistencies passed on to the text: move_class or claim loss disagreeing with the root list (R3 Qc2+ called best but not in the top 3; R3 Rfd8 'fails' at -12.4 though it is the engine's #3 only about 2.7 behind; R11 Rec1 called 'good' though it is #1; R5 Bxf6 called 'best' though Bh4/Be3 score higher, and the facts line is unsorted). (b) Plan candidates that are blunders presented as 'premature plans' (R9 Qxc6 hangs the queen; R12 long-term route via Na2 hangs the knight, loss 42). (c) Prophylaxis/'stop the lever' language not backed by the engine (R9 stop e5 while the PVs allow e5; R1 d5 listed twice; R4/R8/R10 'prophylaxis' for direct defence or captures). (d) Trade claims built on gains under 2% with wrong reasoning (R6, R11: the a4 'outside passer decides' while White is worse and Black's c3 passer is advancing). (e) 'Nothing forcing stands out' while a recapture or check is the point of the position (R3 hanging Bf6, R8 gap 9.0). Reports 2 and 7 have no factual errors."
+ }
+]

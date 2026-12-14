@@ -1,0 +1,300 @@
+[
+ {
+  "report": 1,
+  "sentence": "Long-term plan: (1) prevent the opponent's pawn lever a2-a4 against b5 (they want a4)",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "Picks a4 (opp loss 1.2) as the opponent's lever while d2-d4 (loss 0.0) is White's reply in ALL three engine PVs. 'Prevent a4' is also unactionable: the only direct way (b5-b4) is the very move the report says fails to cxb4, and c5 (the move played) does not stop a4.",
+  "fix": "Name the opponent's lever that appears in the engine PVs (lowest loss), and only say 'prevent X' when a concrete legal preventing move is given that is not itself refuted."
+ },
+ {
+  "report": 1,
+  "sentence": "The move played: c5 is the engine's choice.",
+  "category": "contradiction",
+  "severity": 1,
+  "problem": "Plan is built on ...d5, but the best/played move c5 is never connected to it (engine line c5 d4 cxd4 is a different, c-file plan).",
+  "fix": "When the best move is not the plan's first move, say how the move fits the plan or switch the plan to the one the best move starts."
+ },
+ {
+  "report": 2,
+  "sentence": "Structure: French advance chain; Colle / London triangle (c3, d4, e3); White: isolated h4.",
+  "category": "fact",
+  "severity": 2,
+  "problem": "White has no pawns on c3 or e3 (pawns a3,b2,c2,d4,e5,f2,f3,h4; e3 is a bishop). The triangle does not exist. The doubled f-pawns are not mentioned.",
+  "fix": "Only emit a structure label after checking every pawn square it names on the board."
+ },
+ {
+  "report": 2,
+  "sentence": "(2) put a knight on d4 (a strong square no pawn can attack)",
+  "category": "fact",
+  "severity": 3,
+  "problem": "d4 is occupied by White's own pawn (the base of the French chain). A knight cannot go there.",
+  "fix": "Never recommend an outpost square occupied by an own pawn; check occupancy and reachability before printing outposts."
+ },
+ {
+  "report": 2,
+  "sentence": "The move played: Bg5 is good; it is a piece to a strong square.",
+  "category": "overclaim",
+  "severity": 2,
+  "problem": "g5 can be hit by ...h6 and ...f6 (both legal now), and the engine line Bg5 h5 Bxe7 trades the bishop at once. It is not a strong square, and it is not the best move (Bd3 48% vs 45%).",
+  "fix": "Call a square 'strong' only if no enemy pawn can attack it now or later; otherwise describe the real point of the move from its PV."
+ },
+ {
+  "report": 2,
+  "sentence": "(1) break plan (from the engine's lines), starting with Bd3",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "Bd3's PV (Qc7 Bh6 Nf5 Bxf5 gxf5 Bg5) has no pawn break. The label is empty.",
+  "fix": "Do not print a plan-type label that the PV does not show; describe what the PV actually does (here: trade the dark-squared bishops / pressure g7)."
+ },
+ {
+  "report": 2,
+  "sentence": "c4 fails to dxc4 (it loses a pawn)",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "After c4 dxc4 Bxc4 White gets the pawn back; the real refutation is ...b5 forking Bc4 and Na4. The text gives only the first move, so it reads as if the pawn simply hangs. The idea also comes from a '...c5 against d4' (Black) template recast for White.",
+  "fix": "Give the refutation up to the move that decides it (dxc4 Bxc4 b5), and never recast an opponent's template as the side-to-move's plan."
+ },
+ {
+  "report": 3,
+  "sentence": "(2) file plan (from the engine's lines), starting with Bg3.",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "Bg3's PV is one move long. There is no file plan in it; Bg3 just saves the bishop and covers f2.",
+  "fix": "When the PV is too short to read a plan from, say so ('first save the bishop and cover f2, then castle') and do not invent a plan type."
+ },
+ {
+  "report": 4,
+  "sentence": "(2) put a knight on d6 (a strong square no pawn can attack)",
+  "category": "contradiction",
+  "severity": 2,
+  "problem": "The engine's main line (cxd5 c4 d6) puts White's passed pawn on d6, so the square is reserved for the pawn, not a knight.",
+  "fix": "Drop an outpost if the engine PV puts an own pawn on it; plans must agree with where the pawns are about to go."
+ },
+ {
+  "report": 4,
+  "sentence": "(4) avoid trading queens (White has the worse pawn structure). / Trades: White should avoid trading queens (White has the worse pawn structure).",
+  "category": "contradiction",
+  "severity": 2,
+  "problem": "After cxd5 White is a pawn up (+1.39) with a protected/passed d-pawn, which the report itself says ('passed d5'). The 'worse structure' verdict is from the position BEFORE the capture, and avoiding trades when a pawn up goes against the basic rule. The tiny gain (-0.67) does not support a firm rule. It is also printed twice.",
+  "fix": "Evaluate structure and trade advice in the position after the forcing exchange the report itself describes. If material changes, use the material rule first; print each trade verdict once."
+ },
+ {
+  "report": 4,
+  "sentence": "First look: cxd5 is a tactic that stands out; it comes before any plan.",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "Does not say what it wins: a clean pawn, because ...Nxd5 Nxd5 Qxd5 Qxd5 loses the queen along the open d-file.",
+  "fix": "Any 'tactic' line must name the gain and the key reason in one clause."
+ },
+ {
+  "report": 5,
+  "sentence": "(4) avoid trading queens (White has the worse pawn structure).",
+  "category": "fact",
+  "severity": 3,
+  "problem": "This is in BLACK's long-term plan (Black to move), but it is White's advice. The facts say Black WANTS the queen trade (gain +0.96). The plan tells Black the opposite of what helps Black.",
+  "fix": "Plan steps must be filtered to the side to move; trade advice in a plan must be the side-to-move's 'wants' value."
+ },
+ {
+  "report": 5,
+  "sentence": "Trades: White should avoid trading queens (White has the worse pawn structure).",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "For a Black-to-move report the useful line is 'Black should aim to trade queens (better structure vs the IQP)'. Only the opponent's view is shown.",
+  "fix": "Always state the trade verdict for the side to move first."
+ },
+ {
+  "report": 5,
+  "sentence": "(2) put a knight on d5 (a strong square no pawn can attack)",
+  "category": "fact",
+  "severity": 1,
+  "problem": "A black knight already stands on d5. It also blocks the d-file, so step (3) 'rooks to the d-file' does not hit d4 until it moves.",
+  "fix": "If the outpost is already occupied by an own piece, say 'keep the knight on d5' (or drop it), and check that plan steps do not block one another."
+ },
+ {
+  "report": 6,
+  "sentence": "The move played: Rad8 is good; it is a passed-pawn push.",
+  "category": "fact",
+  "severity": 3,
+  "problem": "Rad8 is a rook move, not a pawn push. Its concrete point is defending d5: after Rad8, Bxd5 Bxd5 Qxd5+ Rxd5 wins for Black, while without it Bxd5 Bxd5 Qxd5+ wins the pawn with check (by material count).",
+  "fix": "The move-class reason must match the moved piece type; derive it from what the move attacks or defends."
+ },
+ {
+  "report": 6,
+  "sentence": "First look: no tactic stands out for either side, so the plan decides.",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "d5 is attacked twice (Bb3, Qf3) and defended once (Be6), so White threatens Bxd5 Bxd5 Qxd5+ (pawn, with check). The report does not mention it, and the move played answers it.",
+  "fix": "Before 'no tactic', run an attacker/defender count on every piece and pawn of the side to move and report any under-defended unit."
+ },
+ {
+  "report": 6,
+  "sentence": "(5) then the break the d4-d5 break to open lines when the pieces are ready (not yet: now it fails to Ba5 ...)",
+  "category": "fact",
+  "severity": 2,
+  "problem": "Wrong side and wrong direction: White's IQP template ('d4-d5') is printed for Black, whose move is ...d5-d4. A passed-pawn advance is not a line-opening break. 'the break the' is also a duplicated phrase.",
+  "fix": "Mirror template text for the side to move and render the actual SAN of the move tested; templates must not be concatenated raw."
+ },
+ {
+  "report": 6,
+  "sentence": "(3) put a piece on e4 (a strong square no pawn can attack)",
+  "category": "fact",
+  "severity": 1,
+  "problem": "White's f2-pawn can later play f3 and attack e4 (it is only pinned by Bc5 for now). e4 is strong because ...f5 supports it, not because no pawn can ever attack it.",
+  "fix": "Outpost test must consider every enemy pawn that can still reach an attacking square, including temporarily pinned ones."
+ },
+ {
+  "report": 6,
+  "sentence": "Trades: White should avoid trading queens (piece activity and king safety outweigh the pawn rule here).",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "The reason is invented (facts only give a negative gain), and Black's own view (Black wants the trade, +1.68) is missing in a Black-to-move report.",
+  "fix": "Do not make up a reason the facts do not carry; give the side-to-move's verdict."
+ },
+ {
+  "report": 7,
+  "sentence": "Bc4 fails to Nxc4 (it loses two pawns).",
+  "category": "fact",
+  "severity": 3,
+  "problem": "Bc4 simply drops the bishop: c4 is attacked by Ne5 and defended by nothing (material check -3). Loss 51 points. 'Two pawns' is wrong.",
+  "fix": "Words for a refutation must come from the material balance after the shown capture sequence; a piece loss is never 'pawns'."
+ },
+ {
+  "report": 7,
+  "sentence": "(2) put a knight on c4 (a strong square no pawn can attack)",
+  "category": "overclaim",
+  "severity": 2,
+  "problem": "Black's b7-pawn can attack c4 with ...b5, and two of the three engine lines (Bh6 b5, Bg5 b5) show ...b5 is Black's live lever. Also, the claim was tested with Bc4 (a bishop), which says nothing about a knight there.",
+  "fix": "Test an outpost plan with a knight move that heads to the square, and treat squares a pawn lever can hit as 'good' squares, not 'no pawn can attack'."
+ },
+ {
+  "report": 7,
+  "sentence": "(1) attack plan (from the engine's lines), starting with h3",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "h3 is prophylaxis: it takes g4 from the knight so that f4 works (the report itself says f4 now fails to Neg4). The report misses this link and calls it an attack.",
+  "fix": "When the best move removes the refutation of a premature plan, say so explicitly."
+ },
+ {
+  "report": 8,
+  "sentence": "(3) put a knight on e5 (a strong square no pawn can attack)",
+  "category": "fact",
+  "severity": 2,
+  "problem": "The white knight is already on e5, and Black's f7-pawn can attack e5 with ...f6 once the f6-knight moves.",
+  "fix": "Same outpost check: occupied squares and later pawn attacks."
+ },
+ {
+  "report": 8,
+  "sentence": "(4) then the break c4 or c5 for queenside space, the only real lever.",
+  "category": "fact",
+  "severity": 2,
+  "problem": "c5 is Black's lever (...c7-c5); White's is c2-c4. The sentence mixes sides, and 'the only real lever' is an overclaim (f2-f4-f5 also exists).",
+  "fix": "Print only levers that the side to move's pawns can make; no 'only' claims without a check."
+ },
+ {
+  "report": 8,
+  "sentence": "(2) file plan (from the engine's lines), starting with Qxe2",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "The PV is just Qxe2 (a recapture); there is no file plan to read.",
+  "fix": "Do not attach a plan type to a one-move PV or a forced recapture."
+ },
+ {
+  "report": 9,
+  "sentence": "First look: the opponent threatens Bxc1 (it would win a pawn).",
+  "category": "fact",
+  "severity": 3,
+  "problem": "Bxc1 Bxc1 wins the EXCHANGE (rook for bishop, material -2), not a pawn. The facts file itself says 'it loses the exchange' for c4 and Ne1 against the same Bxc1.",
+  "fix": "Threat wording must come from the material of the threat line, consistent with refutation wording of the same capture."
+ },
+ {
+  "report": 9,
+  "sentence": "(3) put a knight on d4 (a strong square no pawn can attack)",
+  "category": "fact",
+  "severity": 3,
+  "problem": "d4 is occupied by White's own pawn. The facts give c5 (route f3-e1-d3-c5) as the outpost; the report swapped in a French-chain template square.",
+  "fix": "Use the outpost square that the facts verified; never take an outpost from a structure template without checking it on the board."
+ },
+ {
+  "report": 9,
+  "sentence": "(4) then the break f4-f5 against e6.",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "White's f-pawn is on f2 and a white knight sits on f4; this is far off and needs the knight to move first. The report does not say so.",
+  "fix": "When a break needs pieces moved out of the pawn's path, name that step."
+ },
+ {
+  "report": 10,
+  "sentence": "h4 fails to Nxg3 (it loses a rook and a pawn).",
+  "category": "fact",
+  "severity": 3,
+  "problem": "After h4 the g3-bishop loses its h2 defender and Nxg3 wins the BISHOP (material -3). The knight then hits Rh1 and e4, but the rook can step away (Rh2/Rh3). A rook is not lost.",
+  "fix": "Report the piece that is actually lost in the shown line; a forked piece that can move away is not lost."
+ },
+ {
+  "report": 10,
+  "sentence": "(3) aim to trade minor pieces (with fewer pieces the protected passed pawn on d5 decides). / Trades: White benefits from trading minor pieces (... decides).",
+  "category": "overclaim",
+  "severity": 2,
+  "problem": "The engine gives White 44% (-0.62): Black is better. 'Decides' contradicts the facts line. The king on e1 and Black's activity matter more right now.",
+  "fix": "Never use 'decides/wins' for a side the engine scores below 50%; temper the wording to the eval."
+ },
+ {
+  "report": 10,
+  "sentence": "(1) file plan (from the engine's lines), starting with Ne2",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "One-move PV; no file plan to read. Ne2 develops and prepares castling.",
+  "fix": "Same as above: no plan type from a one-move PV."
+ },
+ {
+  "report": 11,
+  "sentence": "(3) then the break c4-c5 to gain queenside space and take d6.",
+  "category": "fact",
+  "severity": 3,
+  "problem": "c5 is occupied by Black's c-pawn and White has no b- or d-pawn, so c4 is blocked for good. The break is impossible.",
+  "fix": "Before suggesting a pawn push, check that the square in front is empty or can be captured into."
+ },
+ {
+  "report": 11,
+  "sentence": "(1) file plan (from the engine's lines), starting with g4",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "g4 is a kingside pawn push that drives away Nh5 (PV g4 Nf6 Bg5 ... Ne3 ... Nd5), so it is about d5, not a file. Also, 'Be3 fails to Na7' is printed without saying which plan it tests (attacking the weak c5/a6).",
+  "fix": "Name the plan from what the PV achieves (here: win control of d5); always name the plan a 'fails to' line belongs to."
+ },
+ {
+  "report": 12,
+  "sentence": "(1) break plan (from the engine's lines), starting with Nd5",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "Nd5 is a knight move (PV: Nd5 Bb2), not a pawn break; the only break shown (...e5) is said to fail.",
+  "fix": "The plan label must match the move type; with a 2-ply PV, give the move's direct purpose instead of a plan label."
+ },
+ {
+  "report": "summary",
+  "score_per_report": {
+   "1": 6,
+   "2": 3,
+   "3": 8,
+   "4": 5,
+   "5": 4,
+   "6": 3,
+   "7": 5,
+   "8": 5,
+   "9": 4,
+   "10": 5,
+   "11": 5,
+   "12": 7
+  },
+  "mean_score": 5.0,
+  "severity3_count": 8,
+  "worst_patterns": [
+   "Material words are wrong when a piece is lost: 'loses two pawns' (R7, a bishop), 'loses a rook and a pawn' (R10, a bishop), 'win a pawn' (R9, the exchange). Words must be derived from the material count of the shown line.",
+   "Template squares and levers are printed without checking the board: knight to d4 onto an own pawn (R2, R9), knight to d5/e5 that is already there (R5, R8), c4-c5 into a Black pawn (R11), Colle triangle with no c3/e3 pawns (R2).",
+   "Wrong-side content: White's IQP 'd4-d5' and White's queen-trade advice in Black's plan (R6, R5), '...c5' given as a White lever (R8), Black's '...c5 against d4' recast as White's c4 (R2), trade lines only for the opponent (R5, R6).",
+   "'No pawn can attack' outpost claims that are false (...b5 vs c4 in R7, ...f6 vs e5 in R8, f3 vs e4 in R6, ...h6/...f6 vs g5 'strong square' in R2), and outposts that clash with engine pawn pushes (d6 in R4).",
+   "Empty plan labels '<kind> plan (from the engine's lines)' on one-move or unrelated PVs (R2,3,4,6,7,8,9,10,11,12), plus move explanations that do not match the moved piece (Rad8 = 'passed-pawn push', R6) and trade/eval verdicts against the facts ('decides' at 44% in R10; 'avoid queen trades' a pawn up in R4)."
+  ]
+ }
+]

@@ -1,0 +1,1855 @@
+[
+ {
+  "fen": "rn3rk1/pp3ppp/2pbb3/5p2/3P3q/1BN1PQ2/PP2NPPP/2KR3R b - - 5 11",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "b8d7",
+    "san": "Nd7",
+    "gap": 2.1
+   },
+   {
+    "type": "threat",
+    "value": true,
+    "san": "d5",
+    "gain": 11.6,
+    "line": [
+     "d4d5",
+     "e6d7",
+     "d5c6",
+     "d7c6"
+    ]
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever f5-f4 against e3: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "f5f4",
+    "san": "f4",
+    "loss": 7.3,
+    "refutation": "Bxe6",
+    "by_tactic": true
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever c6-c5 against d4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "c6c5",
+    "san": "c5",
+    "loss": 34.6,
+    "refutation": "Bxe6",
+    "by_tactic": true
+   },
+   {
+    "type": "opp_ready",
+    "kind": "break",
+    "text": "pawn lever d4-d5 against c6: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "d4d5",
+    "san": "d5",
+    "loss": 0.3
+   },
+   {
+    "type": "move_class",
+    "move": "b8d7",
+    "loss": 0.0,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.0,
+    "reply": "h3"
+   }
+  ],
+  "plans": [
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever f5-f4 against e3: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "f5f4"
+    ]
+   },
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever c6-c5 against d4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "c6c5"
+    ]
+   },
+   {
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) d, e: A half-open file points at an enemy pawn; put the rooks on it.",
+    "note": null,
+    "moves": [
+     "f8e8",
+     "f8d8",
+     "h4d8"
+    ]
+   }
+  ],
+  "root": [
+   {
+    "move": "b8d7",
+    "san": "Nd7",
+    "wp": 49.36,
+    "cp": -7,
+    "mate": null,
+    "pv": [
+     "b8d7",
+     "h2h3",
+     "a8d8",
+     "b3c2",
+     "g7g6",
+     "c1b1",
+     "d7f6",
+     "g2g3",
+     "h4g5",
+     "e2f4",
+     "d6f4",
+     "g3f4"
+    ]
+   },
+   {
+    "move": "b8a6",
+    "san": "Na6",
+    "wp": 47.24,
+    "cp": -30,
+    "mate": null,
+    "pv": [
+     "b8a6",
+     "h2h3"
+    ]
+   },
+   {
+    "move": "e6b3",
+    "san": "Bxb3",
+    "wp": 45.41,
+    "cp": -50,
+    "mate": null,
+    "pv": [
+     "e6b3",
+     "a2b3",
+     "h4g4",
+     "f3g4",
+     "f5g4",
+     "h2h3",
+     "f7f5",
+     "h3g4",
+     "f5g4",
+     "c3e4",
+     "d6e7",
+     "e2f4"
+    ]
+   }
+  ],
+  "game_move": "b8d7"
+ },
+ {
+  "fen": "r1bk1b1r/ppp2ppp/2p5/4Pn2/8/2N2N2/PPP2PPP/R1B2RK1 b - - 1 9",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "h7h6",
+    "san": "h6",
+    "gap": 0.3
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever f7-f6 against e5: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "f7f6",
+    "san": "f6",
+    "loss": 14.5,
+    "refutation": "Re1",
+    "by_tactic": false
+   },
+   {
+    "type": "move_class",
+    "move": "h7h6",
+    "loss": 0.4,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.4,
+    "reply": "Ne2"
+   }
+  ],
+  "plans": [
+   {
+    "kind": "majority",
+    "source": "generic:majority",
+    "text": "queenside majority (4 against 3): Create a passed pawn with the majority. Push the candidate pawn (the one with no enemy pawn in front on its own file) first, supported by the others.",
+    "note": null,
+    "moves": []
+   },
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever f7-f6 against e5: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "f7f6"
+    ]
+   },
+   {
+    "kind": "file",
+    "source": "generic:open-file",
+    "text": "open file(s) d: Rooks belong on open files; the side that controls the file can enter on the seventh rank.",
+    "note": "no heavy piece can reach the file now",
+    "moves": []
+   },
+   {
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) e: A half-open file points at an enemy pawn; put the rooks on it.",
+    "note": "no heavy piece can reach the file now",
+    "moves": []
+   }
+  ],
+  "root": [
+   {
+    "move": "h7h6",
+    "san": "h6",
+    "wp": 48.8,
+    "cp": -13,
+    "mate": null,
+    "pv": [
+     "h7h6"
+    ]
+   },
+   {
+    "move": "d8e8",
+    "san": "Ke8",
+    "wp": 48.53,
+    "cp": -16,
+    "mate": null,
+    "pv": [
+     "d8e8",
+     "h2h3",
+     "c8e6",
+     "f1d1",
+     "f8e7",
+     "c1g5",
+     "h7h6",
+     "g5e7",
+     "f5e7",
+     "f3d4",
+     "e7g6",
+     "d4e6"
+    ]
+   },
+   {
+    "move": "f8e7",
+    "san": "Be7",
+    "wp": 48.16,
+    "cp": -20,
+    "mate": null,
+    "pv": [
+     "f8e7",
+     "c1g5",
+     "e7g5",
+     "f3g5",
+     "d8e8",
+     "h2h3",
+     "h7h6",
+     "g5f3",
+     "a7a5"
+    ]
+   }
+  ],
+  "game_move": "h7h6"
+ },
+ {
+  "fen": "2r2rk1/p1q2pp1/bp2pB1p/3P4/n7/P3PP1N/1P2B1PP/1K1RQ2R b - - 0 18",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "g7f6",
+    "san": "gxf6",
+    "gap": 1.9
+   },
+   {
+    "type": "threat",
+    "value": true,
+    "san": "Bxa6",
+    "gain": 12.6,
+    "line": [
+     "e2a6",
+     "c7c2",
+     "b1a1",
+     "a4c5"
+    ]
+   },
+   {
+    "type": "plan_premature",
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) d: A half-open file points at an enemy pawn; put the rooks on it.",
+    "move": "f8d8",
+    "san": "Rfd8",
+    "loss": 12.4,
+    "refutation": "Bxa6",
+    "by_tactic": true
+   },
+   {
+    "type": "move_class",
+    "move": "c7c2",
+    "loss": 0.0,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.0,
+    "reply": "Ka1"
+   }
+  ],
+  "plans": [
+   {
+    "kind": "file",
+    "source": "generic:open-file",
+    "text": "open file(s) c: Rooks belong on open files; the side that controls the file can enter on the seventh rank.",
+    "note": "no heavy piece can reach the file now",
+    "moves": []
+   },
+   {
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) d: A half-open file points at an enemy pawn; put the rooks on it.",
+    "note": null,
+    "moves": [
+     "f8d8",
+     "c8d8",
+     "c7d8"
+    ]
+   }
+  ],
+  "root": [
+   {
+    "move": "g7f6",
+    "san": "gxf6",
+    "wp": 30.87,
+    "cp": -219,
+    "mate": null,
+    "pv": [
+     "g7f6",
+     "d1d2",
+     "a6c4",
+     "d5d6",
+     "c7d7",
+     "h3f4",
+     "d7b5",
+     "d6d7",
+     "b5b3",
+     "e2c4",
+     "c8c4",
+     "e1g3"
+    ]
+   },
+   {
+    "move": "a6b7",
+    "san": "Bb7",
+    "wp": 29.01,
+    "cp": -243,
+    "mate": null,
+    "pv": [
+     "a6b7",
+     "d1d2",
+     "g7f6",
+     "h3f4",
+     "f8d8",
+     "d5e6",
+     "f7e6",
+     "e1g3",
+     "g8f7"
+    ]
+   },
+   {
+    "move": "f8d8",
+    "san": "Rfd8",
+    "wp": 28.19,
+    "cp": -254,
+    "mate": null,
+    "pv": [
+     "f8d8",
+     "d1d2",
+     "a6e2",
+     "e1e2",
+     "d8d6",
+     "f6d4",
+     "e6e5",
+     "d4e5"
+    ]
+   }
+  ],
+  "game_move": "c7c2"
+ },
+ {
+  "fen": "r4r2/p4pkp/1nppbnp1/q3p3/Pp1PP3/3BNP2/1PPQN1PP/R4RK1 w - - 2 15",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "f3f4",
+    "san": "f4",
+    "gap": 0.4
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever d4-d5 against c6: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "d4d5",
+    "san": "d5",
+    "loss": 23.4,
+    "refutation": "cxd5",
+    "by_tactic": true
+   },
+   {
+    "type": "move_class",
+    "move": "b2b3",
+    "loss": 3.5,
+    "cls": 1
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 3.5,
+    "reply": "Nbd7"
+   }
+  ],
+  "plans": [
+   {
+    "kind": "break",
+    "source": "philidor-strongpoint",
+    "text": "f4 against e5 once the pieces are ready",
+    "note": null,
+    "moves": [
+     "f3f4"
+    ]
+   },
+   {
+    "kind": "break",
+    "source": "generic:chain-base",
+    "text": "the opponent's chain d6-e5: Attack a pawn chain at its base, the pawn that is not defended by another pawn. Base: d6.",
+    "note": "no pawn lever against it is available",
+    "moves": []
+   },
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever c2-c3 against b4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "c2c3"
+    ]
+   },
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever d4-d5 against c6: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "d4d5"
+    ]
+   }
+  ],
+  "root": [
+   {
+    "move": "f3f4",
+    "san": "f4",
+    "wp": 58.57,
+    "cp": 94,
+    "mate": null,
+    "pv": [
+     "f3f4",
+     "e5d4"
+    ]
+   },
+   {
+    "move": "g1h1",
+    "san": "Kh1",
+    "wp": 58.21,
+    "cp": 90,
+    "mate": null,
+    "pv": [
+     "g1h1",
+     "a8e8",
+     "a1e1",
+     "e6c8",
+     "b2b3",
+     "e5d4",
+     "e2d4",
+     "a5c5",
+     "e3f5",
+     "g7h8",
+     "d2h6"
+    ]
+   },
+   {
+    "move": "a1e1",
+    "san": "Rae1",
+    "wp": 57.85,
+    "cp": 86,
+    "mate": null,
+    "pv": [
+     "a1e1",
+     "a8e8",
+     "f3f4",
+     "e6c8",
+     "f4f5",
+     "e5d4",
+     "e2d4",
+     "b6a4",
+     "d4c6",
+     "a5c5",
+     "c6b4",
+     "f6e4"
+    ]
+   }
+  ],
+  "game_move": "b2b3"
+ },
+ {
+  "fen": "r1b1kb1r/1p1nppp1/p2p1n1p/q5B1/2BNP3/2N5/PPPQ1PPP/R3K2R w KQkq - 0 9",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "g5f6",
+    "san": "Bxf6",
+    "gap": -1.1
+   },
+   {
+    "type": "threat",
+    "value": true,
+    "san": "hxg5",
+    "gain": 39.4,
+    "line": [
+     "h6g5",
+     "b2b4",
+     "a5b6",
+     "c4f7"
+    ]
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever e4-e5 against d6: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "e4e5",
+    "san": "e5",
+    "loss": 22.1,
+    "refutation": "Nxe5",
+    "by_tactic": true
+   },
+   {
+    "type": "plan_premature",
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) d: A half-open file points at an enemy pawn; put the rooks on it.",
+    "move": "a1d1",
+    "san": "Rd1",
+    "loss": 39.1,
+    "refutation": "hxg5",
+    "by_tactic": true
+   },
+   {
+    "type": "move_class",
+    "move": "g5f6",
+    "loss": 0.3,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.3,
+    "reply": "Nxf6"
+   }
+  ],
+  "plans": [
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever e4-e5 against d6: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "e4e5"
+    ]
+   },
+   {
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) d: A half-open file points at an enemy pawn; put the rooks on it.",
+    "note": null,
+    "moves": [
+     "a1d1"
+    ]
+   }
+  ],
+  "root": [
+   {
+    "move": "g5f6",
+    "san": "Bxf6",
+    "wp": 55.41,
+    "cp": 59,
+    "mate": null,
+    "pv": [
+     "g5f6",
+     "d7f6"
+    ]
+   },
+   {
+    "move": "g5h4",
+    "san": "Bh4",
+    "wp": 56.5,
+    "cp": 71,
+    "mate": null,
+    "pv": [
+     "g5h4",
+     "e7e5",
+     "d4f5",
+     "d7b6",
+     "f5e3",
+     "b6c4",
+     "e3c4",
+     "a5c5",
+     "c4e3"
+    ]
+   },
+   {
+    "move": "g5e3",
+    "san": "Be3",
+    "wp": 55.77,
+    "cp": 63,
+    "mate": null,
+    "pv": [
+     "g5e3",
+     "e7e6",
+     "e1g1",
+     "a5c7",
+     "c4e6",
+     "f7e6",
+     "d4e6",
+     "c7c4",
+     "e6f8",
+     "d7f8",
+     "d2d6",
+     "c4c6"
+    ]
+   }
+  ],
+  "game_move": "g5f6"
+ },
+ {
+  "fen": "8/b2bB3/p2P2k1/1pq1p1p1/4Pp1p/1P3P1P/1P2B1P1/3Q3K w - - 2 41",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "e7d8",
+    "san": "Bd8",
+    "gap": 0.0
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever g2-g3 against f4, h4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "g2g3",
+    "san": "g3",
+    "loss": 45.0,
+    "refutation": "hxg3",
+    "by_tactic": true
+   },
+   {
+    "type": "plan_premature",
+    "kind": "file",
+    "source": "generic:open-file",
+    "text": "open file(s) c: Rooks belong on open files; the side that controls the file can enter on the seventh rank.",
+    "move": "d1c2",
+    "san": "Qc2",
+    "loss": 45.0,
+    "refutation": "Qg1#",
+    "by_tactic": true
+   },
+   {
+    "type": "move_class",
+    "move": "e7d8",
+    "loss": 1.5,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 1.5,
+    "reply": "Be6"
+   },
+   {
+    "type": "trade",
+    "side": "white",
+    "what": "queens",
+    "wants": true,
+    "why": "the endgame would expose the doubled isolated b-pawns",
+    "rule_want": false,
+    "gain": 0.91
+   },
+   {
+    "type": "trade",
+    "side": "black",
+    "what": "queens",
+    "wants": false,
+    "why": "every trade brings the endgame closer, where the doubled isolated b-pawns are hardest to defend",
+    "rule_want": true,
+    "gain": -0.91
+   }
+  ],
+  "plans": [
+   {
+    "kind": "majority",
+    "source": "generic:majority",
+    "text": "queenside majority (3 against 2): Create a passed pawn with the majority. Push the candidate pawn (the one with no enemy pawn in front on its own file) first, supported by the others. Candidate pawn: d6.",
+    "note": "d7 is occupied by a bishop",
+    "moves": []
+   },
+   {
+    "kind": "break",
+    "source": "generic:chain-base",
+    "text": "the opponent's chain e5-f4: Attack a pawn chain at its base, the pawn that is not defended by another pawn. Base: e5.",
+    "note": "no pawn lever against it is available",
+    "moves": []
+   },
+   {
+    "kind": "break",
+    "source": "generic:chain-base",
+    "text": "the opponent's chain g5-h4: Attack a pawn chain at its base, the pawn that is not defended by another pawn. Base: g5.",
+    "note": "no pawn lever against it is available",
+    "moves": []
+   },
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever g2-g3 against f4, h4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "g2g3"
+    ]
+   },
+   {
+    "kind": "passed",
+    "source": "generic:passed-pawn",
+    "text": "passed pawn on d6: Push a passed pawn when it is safe and put a rook behind it.",
+    "note": null,
+    "moves": []
+   },
+   {
+    "kind": "file",
+    "source": "generic:open-file",
+    "text": "open file(s) c: Rooks belong on open files; the side that controls the file can enter on the seventh rank.",
+    "note": null,
+    "moves": [
+     "d1c2",
+     "d1c1"
+    ]
+   },
+   {
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) a: A half-open file points at an enemy pawn; put the rooks on it.",
+    "note": null,
+    "moves": [
+     "d1a1"
+    ]
+   },
+   {
+    "kind": "outpost",
+    "source": "generic:outpost",
+    "text": "outpost(s) g4, d5, f5: A square that no enemy pawn can ever attack is a home for a knight.",
+    "note": "no piece can reach it within three moves",
+    "moves": []
+   }
+  ],
+  "root": [
+   {
+    "move": "e7d8",
+    "san": "Bd8",
+    "wp": 45.05,
+    "cp": -54,
+    "mate": null,
+    "pv": [
+     "e7d8",
+     "d7e6",
+     "d8e7",
+     "a7b6",
+     "e2d3",
+     "c5f2",
+     "d3c2",
+     "b6d4",
+     "b3b4",
+     "e6d7",
+     "c2b3",
+     "f2b2"
+    ]
+   },
+   {
+    "move": "d1b1",
+    "san": "Qb1",
+    "wp": 45.05,
+    "cp": -54,
+    "mate": null,
+    "pv": [
+     "d1b1",
+     "c5d4",
+     "e7d8",
+     "d7e6",
+     "b1d1",
+     "d4c5",
+     "d8e7",
+     "a7b6",
+     "e2d3",
+     "c5f2",
+     "d3c2",
+     "b6d4"
+    ]
+   },
+   {
+    "move": "h1h2",
+    "san": "Kh2",
+    "wp": 44.77,
+    "cp": -57,
+    "mate": null,
+    "pv": [
+     "h1h2",
+     "c5f2",
+     "h2h1",
+     "a7d4",
+     "e7d8",
+     "d7e6",
+     "b3b4",
+     "d4b2",
+     "d8g5",
+     "g6g5",
+     "d6d7",
+     "e6d7"
+    ]
+   }
+  ],
+  "game_move": "e7d8"
+ },
+ {
+  "fen": "r3k2r/pb1p1pb1/1pn1pqpp/8/2P4Q/5NP1/PP2PPBP/R1B2RK1 w kq - 0 12",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "h4f6",
+    "san": "Qxf6",
+    "gap": 1.8
+   },
+   {
+    "type": "threat",
+    "value": true,
+    "san": "Qxh4",
+    "gain": 22.0,
+    "line": [
+     "f6h4",
+     "g3h4",
+     "c6a5",
+     "c4c5"
+    ]
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever c4-c5 against b6: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "c4c5",
+    "san": "c5",
+    "loss": 21.4,
+    "refutation": "Qxh4",
+    "by_tactic": true
+   },
+   {
+    "type": "plan_premature",
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) d: A half-open file points at an enemy pawn; put the rooks on it.",
+    "move": "f1d1",
+    "san": "Rd1",
+    "loss": 15.5,
+    "refutation": "Qxh4",
+    "by_tactic": true
+   },
+   {
+    "type": "move_class",
+    "move": "h4f6",
+    "loss": 0.0,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.0,
+    "reply": "Bxf6"
+   }
+  ],
+  "plans": [
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever c4-c5 against b6: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "c4c5"
+    ]
+   },
+   {
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) d: A half-open file points at an enemy pawn; put the rooks on it.",
+    "note": null,
+    "moves": [
+     "h4d4",
+     "f1d1"
+    ]
+   }
+  ],
+  "root": [
+   {
+    "move": "h4f6",
+    "san": "Qxf6",
+    "wp": 51.2,
+    "cp": 13,
+    "mate": null,
+    "pv": [
+     "h4f6",
+     "g7f6"
+    ]
+   },
+   {
+    "move": "a1b1",
+    "san": "Rb1",
+    "wp": 49.36,
+    "cp": -7,
+    "mate": null,
+    "pv": [
+     "a1b1",
+     "f6h4",
+     "f3h4",
+     "b7a6",
+     "b2b3",
+     "a8c8",
+     "h4f3",
+     "g6g5",
+     "f3d2",
+     "f7f5"
+    ]
+   },
+   {
+    "move": "h4e4",
+    "san": "Qe4",
+    "wp": 45.68,
+    "cp": -47,
+    "mate": null,
+    "pv": [
+     "h4e4",
+     "c6a5",
+     "e4d3",
+     "f6f5",
+     "f1e1",
+     "f5d3",
+     "e2d3",
+     "g6g5",
+     "a1b1",
+     "g5g4"
+    ]
+   }
+  ],
+  "game_move": "h4f6"
+ },
+ {
+  "fen": "rn1q1rk1/pp3pp1/4pn1p/2p2b2/PbNP3B/2N2P2/1P2P1PP/R2QKB1R w KQ - 0 11",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "d4c5",
+    "san": "dxc5",
+    "gap": 9.0
+   },
+   {
+    "type": "threat",
+    "value": true,
+    "san": "cxd4",
+    "gain": 24.9,
+    "line": [
+     "c5d4",
+     "d1b3",
+     "b8c6",
+     "e1c1"
+    ]
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever d4-d5 against e6: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "d4d5",
+    "san": "d5",
+    "loss": 15.9,
+    "refutation": "g5",
+    "by_tactic": false
+   },
+   {
+    "type": "plan_premature",
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) c: A half-open file points at an enemy pawn; put the rooks on it.",
+    "move": "a1c1",
+    "san": "Rc1",
+    "loss": 20.2,
+    "refutation": "cxd4",
+    "by_tactic": true
+   },
+   {
+    "type": "move_class",
+    "move": "d4c5",
+    "loss": 0.3,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.3,
+    "reply": "Qxd1+"
+   }
+  ],
+  "plans": [
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever d4-d5 against e6: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "d4d5"
+    ]
+   },
+   {
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) c: A half-open file points at an enemy pawn; put the rooks on it.",
+    "note": null,
+    "moves": [
+     "d1c2",
+     "d1c1",
+     "a1c1"
+    ]
+   }
+  ],
+  "root": [
+   {
+    "move": "d4c5",
+    "san": "dxc5",
+    "wp": 45.87,
+    "cp": -45,
+    "mate": null,
+    "pv": [
+     "d4c5",
+     "d8d1"
+    ]
+   },
+   {
+    "move": "h4f2",
+    "san": "Bf2",
+    "wp": 36.87,
+    "cp": -146,
+    "mate": null,
+    "pv": [
+     "h4f2",
+     "f6d5",
+     "a1c1",
+     "c5d4",
+     "d1d4",
+     "b8c6",
+     "d4d2",
+     "d8e7",
+     "e2e4",
+     "f8d8",
+     "f1d3",
+     "f5h7"
+    ]
+   },
+   {
+    "move": "e2e4",
+    "san": "e4",
+    "wp": 32.22,
+    "cp": -202,
+    "mate": null,
+    "pv": [
+     "e2e4",
+     "c5d4",
+     "d1b3",
+     "b8c6",
+     "e1c1",
+     "f5h7",
+     "c3a2",
+     "b4e7",
+     "b3b7",
+     "d8e8",
+     "b7a6",
+     "a8c8"
+    ]
+   }
+  ],
+  "game_move": "d4c5"
+ },
+ {
+  "fen": "r2q1rk1/pp1nppbp/2p2np1/8/2BP4/2N1PQ1P/PP3PP1/R1B2RK1 w - - 1 11",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "f1d1",
+    "san": "Rd1",
+    "gap": 2.0
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever d4-d5 against c6: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "d4d5",
+    "san": "d5",
+    "loss": 19.8,
+    "refutation": "b5",
+    "by_tactic": false
+   },
+   {
+    "type": "plan_premature",
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) c: A half-open file points at an enemy pawn; put the rooks on it.",
+    "move": "f3c6",
+    "san": "Qxc6",
+    "loss": 48.9,
+    "refutation": "bxc6",
+    "by_tactic": true
+   },
+   {
+    "type": "opp_ready",
+    "kind": "break",
+    "text": "pawn lever e7-e5 against d4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "e7e5",
+    "san": "e5",
+    "loss": -0.5
+   },
+   {
+    "type": "move_class",
+    "move": "f1d1",
+    "loss": 0.0,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.0,
+    "reply": "e5"
+   }
+  ],
+  "plans": [
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever d4-d5 against c6: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "d4d5"
+    ]
+   },
+   {
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) c: A half-open file points at an enemy pawn; put the rooks on it.",
+    "note": null,
+    "moves": [
+     "f3c6"
+    ]
+   }
+  ],
+  "root": [
+   {
+    "move": "f1d1",
+    "san": "Rd1",
+    "wp": 56.05,
+    "cp": 66,
+    "mate": null,
+    "pv": [
+     "f1d1",
+     "e7e5",
+     "d4d5",
+     "e5e4",
+     "c3e4",
+     "c6d5",
+     "e4f6",
+     "d7f6"
+    ]
+   },
+   {
+    "move": "f3e2",
+    "san": "Qe2",
+    "wp": 54.04,
+    "cp": 44,
+    "mate": null,
+    "pv": [
+     "f3e2",
+     "b7b5",
+     "c4b3",
+     "a7a5",
+     "f1d1",
+     "a5a4",
+     "b3c2",
+     "d8a5"
+    ]
+   },
+   {
+    "move": "a2a4",
+    "san": "a4",
+    "wp": 53.95,
+    "cp": 43,
+    "mate": null,
+    "pv": [
+     "a2a4",
+     "e7e5",
+     "f1d1",
+     "e5d4",
+     "e3d4",
+     "d7b6",
+     "c4b3",
+     "a7a5",
+     "c1g5",
+     "d8d6",
+     "d4d5"
+    ]
+   }
+  ],
+  "game_move": "f1d1"
+ },
+ {
+  "fen": "r1bq1rk1/ppp2pb1/2np1npp/4P3/4P2B/2PB1N2/PP3PPP/RN1Q1RK1 b - - 0 9",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "c6e5",
+    "san": "Nxe5",
+    "gap": 1.2
+   },
+   {
+    "type": "threat",
+    "value": true,
+    "san": "exf6",
+    "gain": 40.9,
+    "line": [
+     "e5f6",
+     "g7h8",
+     "h4g3",
+     "f8e8"
+    ]
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever d6-d5 against e4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "d6d5",
+    "san": "d5",
+    "loss": 39.0,
+    "refutation": "exf6",
+    "by_tactic": true
+   },
+   {
+    "type": "plan_premature",
+    "kind": "target",
+    "source": "generic:weak-pawn",
+    "text": "enemy pawn weaknesses (doubled e4, e5): Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.",
+    "move": "f8e8",
+    "san": "Re8",
+    "loss": 37.4,
+    "refutation": "exf6",
+    "by_tactic": true
+   },
+   {
+    "type": "plan_premature",
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) e: A half-open file points at an enemy pawn; put the rooks on it.",
+    "move": "f8e8",
+    "san": "Re8",
+    "loss": 37.4,
+    "refutation": "exf6",
+    "by_tactic": true
+   },
+   {
+    "type": "move_class",
+    "move": "c6e5",
+    "loss": 1.3,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 1.3,
+    "reply": "Nxe5"
+   }
+  ],
+  "plans": [
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever d6-d5 against e4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "d6d5"
+    ]
+   },
+   {
+    "kind": "target",
+    "source": "generic:weak-pawn",
+    "text": "enemy pawn weaknesses (doubled e4, e5): Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.",
+    "note": null,
+    "moves": [
+     "f8e8",
+     "d8e8",
+     "d8e7"
+    ]
+   },
+   {
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) e: A half-open file points at an enemy pawn; put the rooks on it.",
+    "note": null,
+    "moves": [
+     "f8e8",
+     "d8e8",
+     "d8e7"
+    ]
+   }
+  ],
+  "root": [
+   {
+    "move": "c6e5",
+    "san": "Nxe5",
+    "wp": 51.2,
+    "cp": 13,
+    "mate": null,
+    "pv": [
+     "c6e5",
+     "f3e5"
+    ]
+   },
+   {
+    "move": "d6e5",
+    "san": "dxe5",
+    "wp": 50.0,
+    "cp": 0,
+    "mate": null,
+    "pv": [
+     "d6e5",
+     "d1c2",
+     "g6g5",
+     "h4g3",
+     "f6h5",
+     "b1d2",
+     "h5f4",
+     "d3c4",
+     "d8f6",
+     "f1e1",
+     "c6e7",
+     "g3f4"
+    ]
+   },
+   {
+    "move": "g6g5",
+    "san": "g5",
+    "wp": 14.4,
+    "cp": -484,
+    "mate": null,
+    "pv": [
+     "g6g5",
+     "e5f6",
+     "d8f6",
+     "h4g3",
+     "h6h5",
+     "h2h4",
+     "c8g4",
+     "d3e2",
+     "g4f3",
+     "e2f3",
+     "c6e5",
+     "g3e5"
+    ]
+   }
+  ],
+  "game_move": "c6e5"
+ },
+ {
+  "fen": "r3r1k1/5p1p/2p3p1/P1qp1b2/P7/1Qp1P3/5PPP/R3RBK1 w - - 0 25",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "e1c1",
+    "san": "Rec1",
+    "gap": 2.2
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever e3-e4 against d5: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "e3e4",
+    "san": "e4",
+    "loss": 20.5,
+    "refutation": "Rab8",
+    "by_tactic": false
+   },
+   {
+    "type": "plan_premature",
+    "kind": "target",
+    "source": "generic:weak-pawn",
+    "text": "enemy pawn weaknesses (doubled c3, c6): Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.",
+    "move": "b3b6",
+    "san": "Qb6",
+    "loss": 12.1,
+    "refutation": "Qxa5",
+    "by_tactic": true
+   },
+   {
+    "type": "plan_premature",
+    "kind": "file",
+    "source": "generic:open-file",
+    "text": "open file(s) b: Rooks belong on open files; the side that controls the file can enter on the seventh rank.",
+    "move": "e1b1",
+    "san": "Reb1",
+    "loss": 25.7,
+    "refutation": "Bxb1",
+    "by_tactic": true
+   },
+   {
+    "type": "plan_premature",
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) c, d: A half-open file points at an enemy pawn; put the rooks on it.",
+    "move": "b3c3",
+    "san": "Qxc3",
+    "loss": 35.2,
+    "refutation": "Qxc3",
+    "by_tactic": true
+   },
+   {
+    "type": "move_class",
+    "move": "e1c1",
+    "loss": 4.1,
+    "cls": 1
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 4.1,
+    "reply": "c2"
+   },
+   {
+    "type": "trade",
+    "side": "white",
+    "what": "minor pieces",
+    "wants": true,
+    "why": "with fewer pieces the outside passed pawn on a4 decides; the opponent's king is tied to it",
+    "rule_want": true,
+    "gain": 1.75
+   },
+   {
+    "type": "trade",
+    "side": "black",
+    "what": "minor pieces",
+    "wants": false,
+    "why": "the opponent's passed pawn on a4 gets stronger with every trade; keep the pieces that can blockade it",
+    "rule_want": false,
+    "gain": -1.75
+   }
+  ],
+  "plans": [
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever e3-e4 against d5: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "e3e4"
+    ]
+   },
+   {
+    "kind": "passed",
+    "source": "generic:passed-pawn",
+    "text": "passed pawn on a4: Push a passed pawn when it is safe and put a rook behind it.",
+    "note": null,
+    "moves": []
+   },
+   {
+    "kind": "passed",
+    "source": "generic:passed-pawn",
+    "text": "passed pawn on a5: Push a passed pawn when it is safe and put a rook behind it.",
+    "note": null,
+    "moves": []
+   },
+   {
+    "kind": "blockade",
+    "source": "generic:blockade",
+    "text": "enemy passed pawn on c3: Blockade a passed or isolated pawn on the square in front of it, ideally with a knight.",
+    "note": "no piece can reach it within three moves",
+    "moves": []
+   },
+   {
+    "kind": "blockade",
+    "source": "generic:blockade",
+    "text": "enemy passed pawn on c6: Blockade a passed or isolated pawn on the square in front of it, ideally with a knight.",
+    "note": "no piece can reach it within three moves",
+    "moves": []
+   },
+   {
+    "kind": "target",
+    "source": "generic:weak-pawn",
+    "text": "enemy pawn weaknesses (doubled c3, c6): Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.",
+    "note": null,
+    "moves": [
+     "b3b7",
+     "b3b6",
+     "b3d5"
+    ]
+   },
+   {
+    "kind": "file",
+    "source": "generic:open-file",
+    "text": "open file(s) b: Rooks belong on open files; the side that controls the file can enter on the seventh rank.",
+    "note": null,
+    "moves": [
+     "e1b1",
+     "a1b1"
+    ]
+   },
+   {
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) c, d: A half-open file points at an enemy pawn; put the rooks on it.",
+    "note": null,
+    "moves": [
+     "b3d5",
+     "b3c4",
+     "b3c3"
+    ]
+   },
+   {
+    "kind": "outpost",
+    "source": "generic:outpost",
+    "text": "outpost(s) b6: A square that no enemy pawn can ever attack is a home for a knight.",
+    "note": "no piece can reach it within three moves",
+    "moves": []
+   }
+  ],
+  "root": [
+   {
+    "move": "e1c1",
+    "san": "Rec1",
+    "wp": 43.41,
+    "cp": -72,
+    "mate": null,
+    "pv": [
+     "e1c1",
+     "c3c2",
+     "f1d3",
+     "e8e3",
+     "b3c2",
+     "c5c2",
+     "d3c2",
+     "e3e6",
+     "c2f5",
+     "g6f5",
+     "a1b1",
+     "a8a5"
+    ]
+   },
+   {
+    "move": "a1c1",
+    "san": "Rac1",
+    "wp": 41.25,
+    "cp": -96,
+    "mate": null,
+    "pv": [
+     "a1c1",
+     "c5a5",
+     "b3c3",
+     "a5c3",
+     "c1c3",
+     "f5d7",
+     "e1a1",
+     "a8a5",
+     "c3b3",
+     "e8a8",
+     "b3b7",
+     "d7e8"
+    ]
+   },
+   {
+    "move": "b3b6",
+    "san": "Qb6",
+    "wp": 33.85,
+    "cp": -182,
+    "mate": null,
+    "pv": [
+     "b3b6",
+     "c5a5",
+     "b6a5",
+     "a8a5",
+     "e1c1",
+     "c3c2",
+     "h2h3",
+     "e8b8",
+     "g2g4",
+     "f5e4",
+     "f2f3",
+     "e4f3"
+    ]
+   }
+  ],
+  "game_move": "e1c1"
+ },
+ {
+  "fen": "5rk1/pR2ppbp/6p1/r2P1n2/5B2/2N5/1P3PPP/3R2K1 w - - 0 24",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "g2g4",
+    "san": "g4",
+    "gap": 4.4
+   },
+   {
+    "type": "plan_premature",
+    "kind": "majority",
+    "source": "generic:majority",
+    "text": "queenside majority (2 against 1): Create a passed pawn with the majority. Push the candidate pawn (the one with no enemy pawn in front on its own file) first, supported by the others. Candidate pawn: d5.",
+    "move": "d5d6",
+    "san": "d6",
+    "loss": 15.3,
+    "refutation": "Nxd6",
+    "by_tactic": true
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever d5-d6 against e7: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "d5d6",
+    "san": "d6",
+    "loss": 15.3,
+    "refutation": "Nxd6",
+    "by_tactic": true
+   },
+   {
+    "type": "plan_premature",
+    "kind": "target",
+    "source": "generic:weak-pawn",
+    "text": "enemy pawn weaknesses (isolated a7): Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.",
+    "move": "b7c7",
+    "san": "Rc7",
+    "loss": 13.6,
+    "refutation": "h5",
+    "by_tactic": false
+   },
+   {
+    "type": "plan_premature",
+    "kind": "file",
+    "source": "generic:open-file",
+    "text": "open file(s) c: Rooks belong on open files; the side that controls the file can enter on the seventh rank.",
+    "move": "b7c7",
+    "san": "Rc7",
+    "loss": 13.6,
+    "refutation": "h5",
+    "by_tactic": false
+   },
+   {
+    "type": "plan_premature",
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) a, e: A half-open file points at an enemy pawn; put the rooks on it.",
+    "move": "d1e1",
+    "san": "Re1",
+    "loss": 16.0,
+    "refutation": "h5",
+    "by_tactic": false
+   },
+   {
+    "type": "plan_premature",
+    "kind": "outpost",
+    "source": "generic:outpost",
+    "text": "outpost(s) c6: A square that no enemy pawn can ever attack is a home for a knight.",
+    "move": "c3a2",
+    "san": "Na2",
+    "loss": 42.0,
+    "refutation": "Rxa2",
+    "by_tactic": true
+   },
+   {
+    "type": "move_class",
+    "move": "g2g4",
+    "loss": 0.0,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.0,
+    "reply": "Bh6"
+   }
+  ],
+  "plans": [
+   {
+    "kind": "majority",
+    "source": "generic:majority",
+    "text": "queenside majority (2 against 1): Create a passed pawn with the majority. Push the candidate pawn (the one with no enemy pawn in front on its own file) first, supported by the others. Candidate pawn: d5.",
+    "note": null,
+    "moves": [
+     "d5d6"
+    ]
+   },
+   {
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever d5-d6 against e7: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "note": null,
+    "moves": [
+     "d5d6"
+    ]
+   },
+   {
+    "kind": "target",
+    "source": "generic:weak-pawn",
+    "text": "enemy pawn weaknesses (isolated a7): Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.",
+    "note": null,
+    "moves": [
+     "b7e7",
+     "b7d7",
+     "b7c7"
+    ]
+   },
+   {
+    "kind": "file",
+    "source": "generic:open-file",
+    "text": "open file(s) c: Rooks belong on open files; the side that controls the file can enter on the seventh rank.",
+    "note": null,
+    "moves": [
+     "b7c7",
+     "d1c1"
+    ]
+   },
+   {
+    "kind": "file",
+    "source": "generic:half-open-file",
+    "text": "half-open file(s) a, e: A half-open file points at an enemy pawn; put the rooks on it.",
+    "note": null,
+    "moves": [
+     "b7e7",
+     "b7a7",
+     "d1e1"
+    ]
+   },
+   {
+    "kind": "outpost",
+    "source": "generic:outpost",
+    "text": "outpost(s) c6: A square that no enemy pawn can ever attack is a home for a knight.",
+    "note": "route c3-a2-b4-c6",
+    "moves": [
+     "c3a2"
+    ]
+   }
+  ],
+  "root": [
+   {
+    "move": "g2g4",
+    "san": "g4",
+    "wp": 65.49,
+    "cp": 174,
+    "mate": null,
+    "pv": [
+     "g2g4",
+     "g7h6",
+     "f4e5",
+     "h6g7",
+     "e5g7",
+     "f5g7",
+     "b7e7",
+     "f8d8",
+     "c3e4",
+     "g8f8",
+     "d5d6",
+     "g7e8"
+    ]
+   },
+   {
+    "move": "h2h3",
+    "san": "h3",
+    "wp": 61.13,
+    "cp": 123,
+    "mate": null,
+    "pv": [
+     "h2h3",
+     "f8e8",
+     "b2b4",
+     "a5a6",
+     "c3b5",
+     "a6b6",
+     "b7b6",
+     "a7b6",
+     "g2g4",
+     "f5h4",
+     "b5a7",
+     "e8a8"
+    ]
+   },
+   {
+    "move": "b2b4",
+    "san": "b4",
+    "wp": 59.1,
+    "cp": 100,
+    "mate": null,
+    "pv": [
+     "b2b4",
+     "a5a6",
+     "c3b5",
+     "a6b6",
+     "b7b6",
+     "a7b6",
+     "g2g4",
+     "f5h4",
+     "b5a7",
+     "f8a8",
+     "a7c6",
+     "g7f6"
+    ]
+   }
+  ],
+  "game_move": "g2g4"
+ }
+]

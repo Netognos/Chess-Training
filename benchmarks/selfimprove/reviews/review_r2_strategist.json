@@ -1,0 +1,330 @@
+[
+ {
+  "report": 1,
+  "sentence": "Long-term plan: (1) prevent the opponent's pawn lever a2-a4 against b5 (they want a4) -> (2) pawn lever d6-d5 against e4, starting with d5.",
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "This is a closed Ruy Lopez (Chigorin type, ...Na5 already in, White's d-pawn still on d2). The plan Black actually uses here is the one the game and engine chose: ...c5 to gain queenside space and fight for d4, then ...Nc6/...Qc7/...Re8-Bf8 and, after d4, ...cxd4 to open the c-file. The report never says what c5 is for, even though it was the move played and the top engine move.",
+  "fix": "When the played move or the engine's first choice is a known structural plan move (c5 in the Chigorin, f5 in the KID, b4 in the Carlsbad), the long-term plan has to start from that move and say what it does. Don't put a generic lever in its place."
+ },
+ {
+  "report": 1,
+  "sentence": "Long-term plan: (1) prevent the opponent's pawn lever a2-a4 against b5 (they want a4) -> (2) pawn lever d6-d5 against e4",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "The order is backwards and step 1 has no means. If d5 is ready now, 'prevent a4' should not come first, and nothing explains how a4 is prevented (...Bb7/...c5 meet a4 rather than stop it). White's main plan, d2-d4 (the facts score it 0.0 loss, so it is ready), is not mentioned at all, but a4 is.",
+  "fix": "A prophylaxis step has to name the move that carries it out. Always name the opponent's most natural ready plan (the one with the smallest loss), not a side lever. A plan that is ready now comes before a prevention step unless the prevention is urgent."
+ },
+ {
+  "report": 1,
+  "sentence": "b4 fails to cxb4 (it loses a pawn).",
+  "category": "strategy",
+  "severity": 1,
+  "problem": "...b4 hangs a pawn and no strong player would consider it here. Listing it as a 'plan' is noise.",
+  "fix": "Only list a failing plan if a strong player would really be tempted by it. Drop levers that just give away a pawn with no structural point."
+ },
+ {
+  "report": 2,
+  "sentence": "(2) put a knight on d4 (a strong square no pawn can attack)",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "d4 holds White's own pawn, so this step is impossible. The real outpost-type square for White is c5 (the knight is already on a4 and looks at it), although ...b6 can challenge it.",
+  "fix": "Never propose an outpost on a square occupied by your own pawn or piece. Check that the square is empty (or can be cleared) and that a friendly piece can reach it."
+ },
+ {
+  "report": 2,
+  "sentence": "Structure: French advance chain; Colle / London triangle (c3, d4, e3); White: isolated h4.",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "White has no pawns on c3 or e3. The c6-d5-e6 triangle belongs to Black. The important structural fact is missed: White has doubled f-pawns and no g-pawn (half-open g-file), and Black's king is still in the centre.",
+  "fix": "Only name a structure template if the pawns it describes are actually on the board for the side named. Say which side owns which feature."
+ },
+ {
+  "report": 2,
+  "sentence": "The move played: Bg5 is good; it is a piece to a strong square.",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "The idea is the bishop trade, not a 'strong square'. White's Be3 is the bad bishop (d4/e5 on dark squares) and Black's Be7 is the good one (c6/d5/e6 on light squares). Bg5 offers to swap them. The engine's Bd3 followed by Bh6/Bg5 pursues the same trade plus pressure on g6/Ng7.",
+  "fix": "When a move offers a bishop trade, judge it as good bishop against bad bishop (pawns on the bishop's colour) and say so."
+ },
+ {
+  "report": 2,
+  "sentence": "Long-term plan: (1) break plan (from the engine's lines), starting with Bd3 -> ... -> (4) then the break f4-f5 against e6.",
+  "category": "missing-plan",
+  "severity": 2,
+  "problem": "Black's main counterplan, ...c5 against d4 (the facts even record it under 'colle-triangle'), is missing. So are White's king placement (O-O-O is natural) and the dark-square trade.",
+  "fix": "Every report should name the opponent's main lever (here ...c5 against the d4 base of the chain) and one prophylactic idea against it."
+ },
+ {
+  "report": 3,
+  "sentence": "(2) file plan (from the engine's lines), starting with Bg3.",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "This placeholder says nothing. The real plan after Bg3 is O-O, then Rd1 gaining a tempo on the queen on d4, with play on the open d-file and a symmetrical, slightly better-developed position (Nb5/Nd5 ideas).",
+  "fix": "Never output '<kind> plan (from the engine's lines)'. Turn the engine line into named piece moves and a target (which file, which piece goes there, what it attacks). If you can't, say the position is equal and give the development plan."
+ },
+ {
+  "report": 4,
+  "sentence": "(2) put a knight on d6 (a strong square no pawn can attack)",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "d6 is exactly where the passed d-pawn is going (the engine line is cxd5 c4 d6!). Parking a knight there blocks your own passed pawn. Here the protected passed pawn advances supported by e5, and the pieces (Nf3, Bf4, Be2, O-O) support it.",
+  "fix": "Never put a piece on the square in front of your own passed pawn. With a passed pawn the plan is to push it, support the advance with pieces, and blockade the opponent's counterplay."
+ },
+ {
+  "report": 4,
+  "sentence": "Trades: White should avoid trading queens (White has the worse pawn structure).",
+  "category": "strategy",
+  "severity": 3,
+  "problem": "This is strategically wrong. White has a protected passed d-pawn and a mobile d5/e5 duo, and White's king on e1 is exposed (no f-pawn, ...Qh4+ ideas), so a queen trade favours White. A pawn-island count should not override passed pawns and king safety.",
+  "fix": "Rank trade criteria: (1) king safety, (2) passed pawns (the side with the stronger passed pawn wants trades), (3) activity, then (4) island counts. Never advise avoiding trades when you own the best passed pawn and the less safe king."
+ },
+ {
+  "report": 4,
+  "sentence": "(1) target plan (from the engine's lines), starting with cxd5 -> ... (3) rooks to the c-file",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "This is a placeholder plus a generic rook file. The c-file only matters if it is aimed at the c4 pawn that will be left there after ...c4. That should be said, or the d-file should be used behind the passed pawn.",
+  "fix": "A rook-to-file step must name its target (the pawn or entry square), or it should be dropped. Rooks go behind passed pawns."
+ },
+ {
+  "report": 4,
+  "sentence": "e6 fails to Bxe6 (it loses two pawns).",
+  "category": "strategy",
+  "severity": 1,
+  "problem": "e5-e6 is a sacrifice, not a lever. Listing it as a plan adds nothing.",
+  "fix": "Don't list pawn sacrifices as plans unless they have a clear follow-up."
+ },
+ {
+  "report": 5,
+  "sentence": "(2) put a knight on d5 (a strong square no pawn can attack) -> (3) rooks to the d-file",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "A knight is already on d5, so the step has to say 'keep the blockade' and add what is actually missing. That is developing the c8 bishop (...Bd7-c6 is the engine's top move, controlling d5/e4, or ...b6/...Bb7) and trading off White's attacking minor pieces.",
+  "fix": "If the target square is already occupied by your piece, the step becomes 'maintain', and the plan moves on to the undeveloped pieces. A plan for an IQP defender should include the specific trades it wants (Bd3, Nf3 and other attackers)."
+ },
+ {
+  "report": 5,
+  "sentence": "Trades: White should avoid trading queens (White has the worse pawn structure).",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "Black is the side to move, but the trade advice is phrased for White. From Black's side the IQP rule is: trade pieces, especially White's attacking minor pieces and the queens. Bf6 and ...Bd7-c6 also cover the kingside against White's attacking setup (Bd3, Qc2/Qd3, Ng5, Re3-h3, d4-d5 break), and that setup is not mentioned.",
+  "fix": "Give trade advice for the side to move first. For IQP positions always mention White's kingside attack and the d4-d5 break as the opponent's plan."
+ },
+ {
+  "report": 5,
+  "sentence": "The move played: Bf6 is as good as the best move; it is pressure on a weak pawn.",
+  "category": "strategy",
+  "severity": 1,
+  "problem": "Half right. Bf6 also guards the kingside (h8-a1 diagonal, e5) and keeps White's Bd3 from building a battery. The report also doesn't mention that the c8 bishop is still the problem piece.",
+  "fix": "When explaining a move, give its defensive role too, not only the target it hits."
+ },
+ {
+  "report": 6,
+  "sentence": "(2) passed plan (from the engine's lines), starting with Kh8",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "The key idea goes unexplained. Kh8 takes the king off the a2-g8 diagonal (Bb3-d5-e6-g8), so that ...d4 stops allowing Bxe6+ tactics. That is why the engine plays Kh8 and then ...d4 at once. The report also says ...d4 is 'not yet', but that is because of this pin-like issue, not because the pieces are unprepared.",
+  "fix": "When the engine's top move is a quiet king or prophylactic move followed by a pawn advance in its line, say which tactic the quiet move removes. That is the setup step of the plan."
+ },
+ {
+  "report": 6,
+  "sentence": "(5) then the break the d4-d5 break to open lines when the pieces are ready",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "This is the wrong template. Black's isolated pawn is on d5 and it is passed, so the move is ...d4, a passed-pawn advance, not an IQP 'd4-d5 break'. The sentence is also garbled ('the break the').",
+  "fix": "Mirror IQP templates for the side and square (for Black: ...d5-d4). A passed pawn is pushed, not 'broken'. Proofread the template insertions."
+ },
+ {
+  "report": 6,
+  "sentence": "(3) put a piece on e4 (a strong square no pawn can attack) -> (4) rooks to the c-file",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "e4 can be hit by f2-f3, so it is not a permanent outpost. The five-step plan mixes blockade, push, outpost and file without one goal. The coherent plan is: blockade e5 with Be6 → Kh8 → ...d4 → rooks behind the d-pawn / ...Rac8 → ...d3.",
+  "fix": "Limit the plan to 3-4 steps that serve one goal. Check outposts against every enemy pawn that could still advance (f2-f3 counts)."
+ },
+ {
+  "report": 6,
+  "sentence": "6. The move played: Rad8 is good; it is a passed-pawn push.",
+  "category": "strategy",
+  "severity": 3,
+  "problem": "Rad8 is a rook move. Its point is putting the rook behind the passed d-pawn.",
+  "fix": "Base the move-played description on the piece that moves. 'Rook behind the passed pawn' is its own category."
+ },
+ {
+  "report": 6,
+  "sentence": "Trades: White should avoid trading queens (piece activity and king safety outweigh the pawn rule here).",
+  "category": "strategy",
+  "severity": 1,
+  "problem": "The advice is given for the side not to move. Black (to move) is the one with the advanced passed d-pawn and should be told what it wants.",
+  "fix": "Give trade advice from the side to move's point of view first."
+ },
+ {
+  "report": 7,
+  "sentence": "Long-term plan: (1) attack plan (from the engine's lines), starting with h3",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "h3 is not an 'attack'. It is prophylaxis against ...Neg4/...Ng4 (exactly the reply that refutes f4 now), so it is the setup move for f4 → e5. The plan should read: h3 (stop ...Ng4) → f4 (kick Ne5) → e4-e5 break.",
+  "fix": "If plan X fails now to reply R, and the engine's best move takes away R, present that move as the setup step of X."
+ },
+ {
+  "report": 7,
+  "sentence": "(2) put a knight on c4 (a strong square no pawn can attack) -> (3) rooks to the c-file -> (4) then the break e4-e5",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "This mixes queenside and centre plans with no link. It doesn't say which knight reaches c4 or how (Nf2-d3/d1-e3-c4, or after f4 driving off Ne5). The c-file is half-open but c5 is defended by d6, so the rook has no target. Meanwhile the game move Rfb1 (preparing b2-b4 against c5) is not explained at all.",
+  "fix": "Pick one main plan (centre: h3-f4-e5, or queenside: Rfb1-b4) and give the other as a secondary option. Always explain the played move's plan when it is equal to the best."
+ },
+ {
+  "report": 7,
+  "sentence": "2. Structure: Benoni structure.",
+  "category": "missing-plan",
+  "severity": 2,
+  "problem": "Black's counterplay is missing: ...b5 (in the Bh6/Bg5 lines), ...Nh7/...h4, the strong Ne5. A Benoni plan without ...b5 doesn't teach the structure.",
+  "fix": "For named structures, state each side's standard lever (Benoni: White e5/f4 and b4, Black ...b5 and ...f5)."
+ },
+ {
+  "report": 8,
+  "sentence": "(3) put a knight on e5 (a strong square no pawn can attack)",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "The knight is already on e5, and ...f6 (once Nf6 moves) can attack it, so it is not an outpost. The real plans are castling, f2-f4 to support Ne5, Nxc6 to give Black doubled c-pawns (engine line Nxe2 ... Nxc6 bxc6), and meeting ...Bb4.",
+  "fix": "If the piece already stands there, say 'support/keep it' and name the supporting pawn move (f4). Count possible pawn advances (f7-f6) before calling a square an outpost."
+ },
+ {
+  "report": 8,
+  "sentence": "(4) then the break c4 or c5 for queenside space, the only real lever.",
+  "category": "long-term",
+  "severity": 1,
+  "problem": "White's c-pawn is on c2, so 'c5' is not a lever, and c4 hitting d5 would create an IQP for White. That is a real trade-off and the report doesn't mention it.",
+  "fix": "Name breaks by the exact pawn move from its current square, and state the structural cost (for example, it creates an isolated pawn)."
+ },
+ {
+  "report": 8,
+  "sentence": "(2) file plan (from the engine's lines), starting with Qxe2",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "Placeholder. The real content is O-O/O-O-O, Rhe1/Rae1 on the open e-file, and Black's ...Bb4 pin as the opponent's immediate idea.",
+  "fix": "Replace placeholders with the concrete file and the rooks that go there, and name the opponent's immediate reply idea (the hands_over reply)."
+ },
+ {
+  "report": 9,
+  "sentence": "(3) put a knight on d4 (a strong square no pawn can attack) -> (4) then the break f4-f5 against e6.",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "Both steps are impossible. d4 holds White's own pawn, and f4 holds White's own knight (the f-pawn is on f2). The facts already contain the right plan: c5 is a real outpost (Black's b- and d-pawns are past it), reached by Nf3-e1-d3-c5 or Nf4-d3-c5, and that is also the engine line (Rb1 ... c3, Qe2, Nd3).",
+  "fix": "Template plans must be checked against the board (pawn on the source square, path squares free). If a plan generator proposes an outpost found on the board (c5 here), prefer it over a structure template."
+ },
+ {
+  "report": 9,
+  "sentence": "1. First look: the opponent threatens Bxc1 (it would win a pawn).",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "Bxc1 wins the exchange (bishop for rook), as the facts' own wording elsewhere says ('it loses the exchange'). Calling it 'a pawn' understates it.",
+  "fix": "Describe material threats by the piece trade (exchange, piece), not by a rounded pawn count."
+ },
+ {
+  "report": 9,
+  "sentence": "4. Long-term plan: (1) meet the threat Bxc1 ... -> (2) break plan (from the engine's lines), starting with Rb1",
+  "category": "missing-plan",
+  "severity": 2,
+  "problem": "Missing: Black is uncastled and has no light-squared bishop, so White has a4 against b5 to open lines and pressure on the light squares (c6, e6, h5). The weak h5 pawn (Nxh5 in the Ra1 line) is also not mentioned.",
+  "fix": "Name the opponent's weaknesses (king in centre, missing bishop colour, loose pawns) as targets in the plan."
+ },
+ {
+  "report": 10,
+  "sentence": "Long-term plan: (1) file plan (from the engine's lines), starting with Ne2 -> (2) put a knight on f5 ... -> (3) aim to trade minor pieces",
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "King safety and development come first. White's king is on e1 with Ng1 and Nd1 undeveloped, and Black has Qa5, ...Nf4 and a strong Bg7. Ne2 is there to cover f4 (stopping ...Nf4 hitting d3/g2) and defend g3, preparing O-O. The plan should be Ne2 → O-O → Ne3-f5/c4 → trades. The report gives Ne2 no reason.",
+  "fix": "If your king is uncastled and you are worse, the plan must start with development and castling. Explain a quiet move by the enemy square it controls."
+ },
+ {
+  "report": 10,
+  "sentence": "Trades: White benefits from trading minor pieces (with fewer pieces the protected passed pawn on d5 decides).",
+  "category": "missing-plan",
+  "severity": 2,
+  "problem": "The idea is right, but Black's counterplan is missing: ...f5 to undermine e4 (the support of d5), blockading on d6 (...Nd7-c5/...Nd6 ideas), and ...Nf4. White's light-squared bishop d3 is bad (pawns d5/e4), so it is the minor piece White should trade first (the engine line has Nf3 ... Bc4/Nxd3).",
+  "fix": "With a passed pawn, say which pieces to trade (your bad bishop, the enemy blockader) and name the opponent's lever against its support (...f5 against e4)."
+ },
+ {
+  "report": 10,
+  "sentence": "a3 fails to Nf4 (it costs about 6 points of winning chance); h4 fails to Nxg3",
+  "category": "strategy",
+  "severity": 1,
+  "problem": "Neither move is a plan a strong player would consider here (h4 drops the g3 bishop).",
+  "fix": "Filter out 'plans' that hang a piece outright, and levers that have no follow-up."
+ },
+ {
+  "report": 11,
+  "sentence": "(3) then the break c4-c5 to gain queenside space and take d6.",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "Impossible: Black's pawn is on c5, so White's c4 pawn is blocked. A template was pasted without checking the board.",
+  "fix": "Before naming a pawn break, check that the square in front is empty and that the push attacks an enemy pawn."
+ },
+ {
+  "report": 11,
+  "sentence": "Long-term plan: (1) file plan (from the engine's lines), starting with g4 -> (2) put a knight on d5",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "The engine line contains the textbook plan, but the report leaves it out. g4 kicks Nh5 to f6, Bg5xf6 removes the defender of d5, then Ne3-d5 gives a knight against the bad bishop on d6. The open d-file (Red1/Rad1 are engine moves 2 and 3) is missing.",
+  "fix": "When the engine line trades a piece that controls the outpost before the knight lands, state it as 'eliminate the defender of X, then occupy X'. Mention open files that the engine's alternative moves use."
+ },
+ {
+  "report": 11,
+  "sentence": "5. The move played: Ba4 is an inaccuracy; g4 was better.",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "No reason is given. Ba4 offers to trade White's bad light bishop (c4/e4 on light squares) for Black's good Bd7. In principle that is sensible, so the report should say why it is still worse: it loses time, lets Black untangle (Na7/Nf4), and makes no progress toward d5.",
+  "fix": "When a played move follows a sound principle but scores worse, name the principle and the concrete reason it doesn't work here."
+ },
+ {
+  "report": 11,
+  "sentence": "2. Structure: King's Indian exchange centre (e4 vs e5); White: isolated c4, a5; Black: isolated c5, a6.",
+  "category": "missing-plan",
+  "severity": 1,
+  "problem": "The structure's main features are missing: a d5 hole for White against a d4 hole for Black, good and bad bishops, and the open d-file. Black's plan (...Ne7-c6-d4 or ...Nf4) is absent.",
+  "fix": "For symmetrical blocked centres, list the holes for both sides and who wins the race to occupy them."
+ },
+ {
+  "report": 12,
+  "sentence": "Long-term plan: (1) break plan (from the engine's lines), starting with Nd5 -> (2) rooks to the d-file.",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "Nd5 is centralization or a blockade, not a break. The real plan is: Bd6 (played) + O-O → ...Qe7/...Re8 → ...e5 break (the report says e5 fails now to Nxe5, and Bd6 is exactly what prepares it), with ...Bxf3 as an option to weaken White's control of e5. Black's king is uncastled and the plan doesn't say to castle.",
+  "fix": "If a natural break fails now, the plan should be the preparation that makes it work (cover the square, castle, bring a rook), and it should end with that break."
+ },
+ {
+  "report": 12,
+  "sentence": "4. The move played: Bd6 is as good as the best move.",
+  "category": "missing-plan",
+  "severity": 2,
+  "problem": "It doesn't explain that Bd6 supports ...e5 and prepares castling. It also misses White's plans: Bb2, Nbd2-c4 (engine line), e3-e4 with the central majority against Black's queenside majority.",
+  "fix": "Always tie the played move to the plan step it serves, and state each side's majority and lever in pawn-majority structures."
+ },
+ {
+  "report": "summary",
+  "score_per_report": {
+   "1": 4,
+   "2": 3,
+   "3": 4,
+   "4": 3,
+   "5": 5,
+   "6": 3,
+   "7": 4,
+   "8": 3,
+   "9": 3,
+   "10": 4,
+   "11": 3,
+   "12": 3
+  },
+  "top_general_fixes": [
+   "Check every plan step against the board before printing it: an outpost square must be empty (not your own pawn or piece) and immune to every enemy pawn that can still advance; a pawn break must have an empty square in front and hit an enemy pawn; a piece must have a route there. (Errors: knight on d4 with own pawn on d4 in reports 2 and 9, c4-c5 into a blocked c5 pawn in 11, f4-f5 with own knight on f4 in 9, knight on d6 in front of own passed pawn in 4.)",
+   "Ban the placeholder '<kind> plan (from the engine's lines), starting with M'. Translate the engine PV into named steps: what M prevents or prepares, which piece goes where, which break follows (h3 stops ...Ng4 so f4 works; Kh8 leaves the Bb3 diagonal so ...d4 works; g4 → Bxf6 → Nd5; Bd6 + O-O prepares ...e5).",
+   "Link 'fails now' to the setup move. If plan X fails to reply R and the engine's top move removes R, present that move as step 1 of X. Order: safety/development (castle if the king is in the centre) → setup → break → follow-up.",
+   "Always state the opponent's main lever and plan (White's d4 in the Ruy, ...c5 against the French chain, ...f5 against the d5/e4 duo, ...b5 in the Benoni, e3-e4 against the QGA structure), plus one prophylactic answer.",
+   "Rank trade advice by king safety and passed pawns before pawn-island counts, give it for the side to move, and describe the played move by the piece that moved and its real idea (a bishop trade judged as good against bad bishop, a rook behind the passed pawn), never a mismatched label like 'passed-pawn push' for a rook move."
+  ]
+ }
+]

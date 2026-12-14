@@ -1,0 +1,194 @@
+[
+ {
+  "report": 1,
+  "sentence": "(1) push the passed pawn on a4 when it is safe, with a rook behind it",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "a4 is attacked 3 times (Ra1, Nc3, Qb4) and defended once (Ra8); the engine line 24.Ra3 adds a fourth attacker. The rook is already behind the pawn. The report says 'no forcing moves' and never mentions that a4 is under fire.",
+  "fix": "Before a plan uses a pawn, count attackers and defenders on it after the engine main line. If it is attacked more often than defended, say so and make 'keep the pawn' the first step instead of 'push it'."
+ },
+ {
+  "report": 1,
+  "sentence": "Black clearly benefits from trading queens; the reason is piece activity and king safety, not the pawns.",
+  "category": "contradiction",
+  "severity": 2,
+  "problem": "Black is a pawn up (34 v 33) and the eval is 50%. 'Clearly' is too strong at equal, and 'not the pawns' goes against the report's own material count: the extra pawn is the obvious reason to trade.",
+  "fix": "Scale the trade verdict to the eval ('clearly' only at about 65% or more). When the side is up material, give material as the reason."
+ },
+ {
+  "report": 2,
+  "sentence": "(1) prevent the opponent's outpost d6 (they want Rd6)",
+  "category": "contradiction",
+  "severity": 3,
+  "problem": "No Black piece or pawn attacks d6 (verified), and Black has no dark-squared bishop. The engine's best line 20...h5 21.Rd6 gives White d6 at once. The real point of h5 (...h4 driving away Ng3, then ...Qxe4) is not mentioned.",
+  "fix": "Only advise 'prevent X' if the side can already control X or can do so within 1-2 moves. Never advise preventing a move that the engine main line allows on the next move. Take the plan from what the main line actually does."
+ },
+ {
+  "report": 3,
+  "sentence": "Long-term plan: (1) meet the threat Bxe4 with Qe3.",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "This is a single defensive move, not a long-term plan. The queen on e4 is simply en prise (0 defenders). The threat line '30... Bxe4 31. Ng5 Qf4' has White play meaningless moves after already losing the queen.",
+  "fix": "If a piece is simply hanging, say 'your queen is en prise' and do not show a pseudo-line. Leave out the long-term plan section, or still give the plan for after the threat is met."
+ },
+ {
+  "report": 4,
+  "sentence": "the opponent threatens Bxd4 (24... Bxd4 25. Qxd4 Rc4; it would cut your winning chances by about 14%)",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "Bxd4 is an even bishop trade. Bxd4 is still legal after 24.Bxe4 dxe4 25.Qc2 (verified), so Bxe4 does not 'meet' it. In the main line White trades bishops itself with 26.Bxc5. Calling it a threat that Bxe4 answers is wrong.",
+  "fix": "Label an enemy move a 'threat' only if the material balance after its best continuation changes in the opponent's favour. Say a move 'meets' a threat only if the threat is illegal or harmless after the move."
+ },
+ {
+  "report": 4,
+  "sentence": "Bxe4 is an exchange that keeps the balance (24. Bxe4 dxe4 25. Qc2).",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "White is at 64% and stays better. 'Keeps the balance' suggests equality.",
+  "fix": "Say 'keeps the advantage' when the side to move is above 55%."
+ },
+ {
+  "report": 5,
+  "sentence": "Qxe5 wins a piece (20... Qxe5 21. Bc2 Be6); it comes before any plan.",
+  "category": "overclaim",
+  "severity": 2,
+  "problem": "Black is 3 points down because White has just captured, and Qxe5 only recaptures: material becomes level, 31 v 31 (verified). 'Wins a piece' suggests Black ends up a piece ahead.",
+  "fix": "When a capture brings material back to level, call it 'recaptures/regains the piece'. Compute the material after the capture and state the result."
+ },
+ {
+  "report": 5,
+  "sentence": "Long-term plan: (1) meet the threat Bxh2 with Qxe5 -> (2) put a piece on e4 (a strong square).",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "e4 is controlled 3:3 (White Nc3, Bd3, Qf3 against Black d5, Qe5, Nf6), and f2-f3 can later attack it. Step 1 is a forced recapture, not a plan step.",
+  "fix": "Leave the forced tactical move out of the long-term plan. Call a square 'strong' only if the side controls it at least as often as the opponent and no enemy pawn can attack it."
+ },
+ {
+  "report": 6,
+  "sentence": "(2) then the break c4-c3 (against b2)",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "After the engine line 17...Qb6 18.Na3, the c4 pawn is attacked by Na3 and has no defender (verified). The plan's break depends on a pawn that may be lost on the next move.",
+  "fix": "Check that every pawn a plan relies on is still safe at the end of the engine main line. If it is hanging there, first give the step that defends it."
+ },
+ {
+  "report": 7,
+  "sentence": "(2) put a piece on c5 (a strong square no pawn can attack)",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "It is true that no Black pawn can attack c5. But Black controls c5 twice (Nd7, Bf8) against White's once (d4), and Black's c6 pawn can move onto c5 (the typical Meran ...c5 break).",
+  "fix": "For outposts, also check how many times each side controls the square, and whether an enemy pawn can occupy it, not only attack it."
+ },
+ {
+  "report": 8,
+  "sentence": "(1) stop the enemy passed pawn on f5: blockade it on f6 and keep the blockader",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "The engine's idea is to attack and win f5 (29...Qf7 adds an attacker, making it 2:2, then ...Rf8), not to blockade it. f6 is covered by Qh4.",
+  "fix": "If the engine main line piles up attackers on an enemy passed pawn, say 'attack the pawn' rather than 'blockade it'."
+ },
+ {
+  "report": 8,
+  "sentence": "Black clearly benefits from trading queens; the reason is the pawn structure.",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "Black is 3 points up in material. Material is the main reason to trade queens, not the pawn structure.",
+  "fix": "If the material difference is 2 or more, give material as the first reason for trades."
+ },
+ {
+  "report": 9,
+  "sentence": "Structure after the exchanges 14. Bb5+ Bc6: Black: doubled isolated pawns on the b-file.",
+  "category": "fact",
+  "severity": 2,
+  "problem": "Bb5+ Bc6 exchanges nothing. The b-pawns were already doubled. After Bc6 the bishop on b5 is attacked and undefended (verified), so Bxc6+ bxc6 is likely next, and then the b-pawns are no longer doubled. The structure claim rests on pawns that are about to change.",
+  "fix": "Use 'after the exchanges' only when captures happened. Judge the structure after the engine main line has settled (no pieces left en prise), not in the middle of a sequence."
+ },
+ {
+  "report": 10,
+  "sentence": "Structure: White: hanging pawns bc.",
+  "category": "misleading",
+  "severity": 3,
+  "problem": "b4 is attacked twice and defended once. The engine's main line trades it at once (15.bxa5), and after 15...Nxa5 c4 is attacked twice with no defender (verified). The move played, b5, also breaks up the pair. The whole plan (c4-c5 lever, step 3) is built on a pawn pair that is about to disappear.",
+  "fix": "Do not build plans on a structure that the engine's main line changes within 2 moves. Recompute the structure at the end of the main line and use that."
+ },
+ {
+  "report": 10,
+  "sentence": "the engine's line 14. Nd4 Qc8 15. bxa5 Nxa5 gives up the exchange for activity",
+  "category": "fact",
+  "severity": 2,
+  "problem": "The quoted moves contain no exchange sacrifice. The rook-for-bishop trade happens later, at 16.Rxb7 Nxb7. In the quoted segment material is level (36 v 36).",
+  "fix": "When describing a sacrifice in a line, quote the line up to and including the sacrificing move."
+ },
+ {
+  "report": 10,
+  "sentence": "White clearly benefits from trading minor pieces; the reason is piece activity and king safety, not the pawns.",
+  "category": "overclaim",
+  "severity": 2,
+  "problem": "The eval is 53% ('about equal'), so 'clearly' is not justified. The engine line actually gives up a rook for a minor piece.",
+  "fix": "Scale the strength of the trade verdict to the eval, and check that it agrees with the trades in the engine main line."
+ },
+ {
+  "report": 11,
+  "sentence": "(2) then the opponent's chain f4-e5.",
+  "category": "fact",
+  "severity": 2,
+  "problem": "The plan step has no verb or action. The natural way to attack this chain, ...f6, is said one line earlier to fail ('f6 fails to Bxg6+').",
+  "fix": "Every plan step must contain a concrete action. Do not recommend attacking a chain with a lever that the same report says fails, unless you give the preparation it needs."
+ },
+ {
+  "report": 11,
+  "sentence": "Bb4 is good (56% against 59% for Qb6); it is a piece to a strong square.",
+  "category": "overclaim",
+  "severity": 2,
+  "problem": "b4 can be attacked at once by a2-a3 (verified legal; the bishop is then attacked). The point of Bb4 is the pin of Nc3 against Ke1, not the square.",
+  "fix": "Call a square 'strong' only if no enemy pawn can attack it. Otherwise name the real tactical point (here, the pin)."
+ },
+ {
+  "report": 12,
+  "sentence": "Plans now: knights on e5 and c5 is playable now with Be5.",
+  "category": "fact",
+  "severity": 2,
+  "problem": "The plan is about knights, but the move given is a bishop move. Be5 would also take the e5 square that the knight plan wants.",
+  "fix": "The move given for a plan must move the piece type the plan names, and must not block the plan's own target squares."
+ },
+ {
+  "report": 12,
+  "sentence": "(1) prevent the opponent's blockade on d5, best with a knight (they want Nfd5)",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "Black controls d5 four times (Nb6, Nf6, e6, Qd8) against White's once (Nc3) (verified). The engine line allows 23...Nbd5 (not Nfd5) and trades on d5. The move played, Ne4, takes away White's only control of d5, yet it is called 'as good as the best move' with no comment.",
+  "fix": "Before telling a side to prevent a square, count control of it. If the opponent controls it overwhelmingly, give a different aim (trade the blockader, prepare d5). Point out when the played move goes against the stated plan."
+ },
+ {
+  "report": 12,
+  "sentence": "Ne4 is as good as the best move (48% against 50% for Qf3).",
+  "category": "overclaim",
+  "severity": 1,
+  "problem": "A 2% gap is called 'as good as', while report 11 calls a 3% gap only 'good'. The thresholds are inconsistent.",
+  "fix": "Use one fixed threshold (for example 1% or less = 'as good as best')."
+ },
+ {
+  "report": "summary",
+  "score_per_report": {
+   "1": 6,
+   "2": 5,
+   "3": 7,
+   "4": 6,
+   "5": 7,
+   "6": 7,
+   "7": 8,
+   "8": 7,
+   "9": 6,
+   "10": 4,
+   "11": 5,
+   "12": 5
+  },
+  "worst_patterns": [
+   "Structural labels and plans built on pawns that the engine main line removes or leaves hanging within 1-2 moves (R10 hanging pawns b4/c4, R9 doubled b-pawns, R6 c4, R1 a4)",
+   "Plan steps that contradict the engine main line ('prevent Rd6' while best line 21.Rd6; 'prevent d5 blockade' while 23...Nbd5; 'blockade f5' while the engine attacks f5; Bxd4 'threat' while White itself plays Bxc5)",
+   "Threat handling: even trades labelled as threats, 'meet the threat' moves that leave the threat legal (R4), 'wins a piece' for a recapture that only restores equality (R5), pseudo-lines after a queen is simply en prise (R3)",
+   "Trade verdicts that overclaim ('clearly' at 50-53%) and give reasons that ignore the material count (R1, R8, R10)",
+   "Template text that does not fit: wrong piece type for the plan (R12 Be5 for a knight plan), plan step with no verb (R11), single forced move given as the 'long-term plan' (R3, R5), 'strong square' where a pawn can kick the piece (R11 Bb4 vs a3)"
+  ]
+ }
+]

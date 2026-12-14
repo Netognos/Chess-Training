@@ -1,0 +1,195 @@
+[
+ {
+  "report": 1,
+  "sentence": "Long-term plan: (1) meet the threat Bxd4 first -> (2) play with the passed pawn: prepare it with Qf4, then d6 -> (3) then the break pawn lever e5-e6 against f7.",
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "Qf4 leaves Rg1 to Bxg1: White gives up the exchange on purpose (the engine line goes 17...Bxg1 18.d6). The report doesn't mention this at all. The real plan is compensation for the exchange: the d6/e5 wedge cuts Black's position in two, then O-O-O/Rd2 and an attack on the dark squares around g7 (Bf6, Qh6). Treating this as quiet passed-pawn play misses what is going on.",
+  "fix": "When the engine line gives up material (the opponent's next move captures something), say so first and frame the plan as 'compensation for X: ...'. Check the material balance before and after the main line."
+ },
+ {
+  "report": 1,
+  "sentence": "Structure: White: isolated h2, passed d5.",
+  "category": "strategy",
+  "severity": 1,
+  "problem": "'Isolated h2' doesn't matter here. The key asset is the advanced d5/e5 pawn pair, which cramps Black.",
+  "fix": "Report only the structural features that drive the plan (central duo, passed pawn, weak king cover). Leave out minor isolated wing pawns unless they are actually targets."
+ },
+ {
+  "report": 2,
+  "sentence": "The opponent's idea: c4-c5 against d6, prepared with b4; keep it in mind when choosing a plan.",
+  "category": "strategy",
+  "severity": 3,
+  "problem": "White's c-pawn is on c2 behind Nc3, so c4-c5 is unrealistic. This is a Philidor/Pirc-type closed centre, not a classical KID with c4. White's real ideas are Bh6 (Qd2+Be3 battery) to trade off the g7 bishop, and a4/queenside space.",
+  "fix": "Before naming a standard pawn-structure plan, check that the pawns it needs are on the right squares. Fall back to piece-based ideas, such as trading the opponent's key bishop, when the template pawn is missing."
+ },
+ {
+  "report": 2,
+  "sentence": "Long-term plan: (1) meet the threat dxc6 first -> (2) an attack on the king's wing: prepare it with Ne7, Bd7, then Ng4 -> (3) then the break ...f5 against e4.",
+  "category": "long-term",
+  "severity": 1,
+  "problem": "Mostly sound. But it doesn't explain why Ng4: it clears f6 for the f-pawn and hits Be3. It also doesn't say why Bd7 and not Bxf3: Black keeps the light-squared bishop for the kingside attack. Without that, the steps look arbitrary.",
+  "fix": "For each preparatory move in a plan, give a one-clause reason tied to the break (for example 'Ng4 clears the f-pawn')."
+ },
+ {
+  "report": 3,
+  "sentence": "Long-term plan: (1) meet the threat exd4 first -> (2) enemy pawn weaknesses (doubled c6, c7), starting with Nxe5 -> (3) rooks to the e-file -> (4) then the break pawn lever d4-d5 against c6.",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "This contradicts itself: d4-d5 against c6 lets Black play ...cxd5 and undouble the pawns that step (2) wants to exploit. The real Exchange-Ruy logic is White's healthy kingside majority against Black's crippled queenside, with simplification towards an endgame. Black has the bishop pair. Also, Nxe5 just wins back a pawn (Black was a pawn up) and the knight is kicked by ...f6 straight away.",
+  "fix": "If the plan targets doubled pawns, don't recommend a lever that lets them undouble. Name the majority/minority balance and the bishop-pair trade-off in structures with doubled pawns."
+ },
+ {
+  "report": 3,
+  "sentence": "it is a piece to a strong square and pressure on a weak pawn.",
+  "category": "strategy",
+  "severity": 1,
+  "problem": "e5 is not an outpost: ...f6 kicks the knight at once (it is the engine's reply). The point of Nxe5 is to win back material.",
+  "fix": "Only call a square 'strong' if no enemy pawn can attack it in one move. Describe a recapture as winning back material."
+ },
+ {
+  "report": 4,
+  "sentence": "Long-term plan: (1) prevent the opponent's pawn lever h4-h5 against g6 (they want h5) -> (2) a rook to an open file: prepare it with Ke7, Bd7, then Rhc8 -> (3) put a piece on d5 (a strong square no pawn can attack) -> (4) rooks to the c-file.",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "Step (1) names no move and nobody plays it. ...g5 or simply ignoring h5 is fine. Step (4) repeats step (2). What's missing: it is queenless, so the king goes to e7 to connect the rooks (that's why Ke7 is top), and the targets are d4 (backward on the half-open d-file) and a2.",
+  "fix": "Every plan step must name a concrete move or target. Remove duplicate steps. In queenless middlegames say 'king to the centre' and name the enemy weak pawns the pieces aim at."
+ },
+ {
+  "report": 5,
+  "sentence": "Long-term plan: (1) meet the threat Qxd5+ first -> (2) pressure on a weak pawn: prepare it with Kg1, Be4, then Qxe4 -> (3) put a piece on e4 (the blockade square) -> (4) rooks to the f-file -> (5) aim to trade queens.",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "This is a sharp position with both kings exposed. Bb7 is pinning against Kh1 down the long diagonal, and White has an aggressive Rf6 and Nh6. Kg1 steps off the diagonal and Be4 blocks it. The 'plan' mixes in a recapture (Qxe4) and a step already done (the rook is on f6). It also recommends a queen trade that would end White's own attack. With White at 35%, the honest message is to defend the king on the long diagonal and keep tactical chances (Nf7+, Rf8+).",
+  "fix": "When win% for the side to move is below 40% or the kings are exposed, switch to 'defend/king safety' mode instead of a five-step long-term plan. Never list recaptures or moves already made as plan steps."
+ },
+ {
+  "report": 5,
+  "sentence": "Trades: White benefits from trading queens (the engine: about 8.4 pawns gained; the reason is the pawn structure).",
+  "category": "strategy",
+  "severity": 3,
+  "problem": "A queen trade that 'gains 8.4 pawns' is a tactical artefact (a specific line that wins material), not a strategic judgement. 'Because of the pawn structure' is wrong.",
+  "fix": "If a trade evaluation swings by more than about 2 pawns, report it as a tactic in that line and don't present it as strategic advice. Only give a structural reason when the swing is small and the structure actually changes."
+ },
+ {
+  "report": 6,
+  "sentence": "Long-term plan: (1) open d-file, starting with Rd8 -> (2) rooks to the d-file.",
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "The plan is trivial and says the same thing twice. It ignores Black's own weaknesses (c6 on the long diagonal under Bg2, a7) and the real strategic idea in the engine line: castle, trade dark-squared bishops, then ...Bxc4 bxc4 to give White doubled/isolated c4 and a2 pawns for the knight (b4) and rooks (Rac8) to hit. That balances out Black's own weak pawns.",
+  "fix": "In queenless positions with weaknesses on both sides, the plan must say: (a) how to protect or trade off your weaknesses, and (b) how to create targets in the opponent's camp (for example a bishop-for-knight trade that damages their pawns). 'Rooks to the open file' alone is not a plan."
+ },
+ {
+  "report": 7,
+  "sentence": "Structure after the forced 17... Rxc4: Black: isolated a5, hanging cd, passed d6.",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "'Hanging' pawns means c5/d5 side by side on half-open files. Here Black gets two connected central passed pawns (c6 and d6) after winning the c4 pawn. That is a big asset.",
+  "fix": "Use structure labels exactly. Connected passed pawns must be identified as such, with the plan 'blockaders away, pawns forward'."
+ },
+ {
+  "report": 7,
+  "sentence": "Long-term plan: (1) meet the threat Bxe5 first -> (2) a rook to an open file: prepare it with Rxc4, Bf8, then Rb4 -> (3) rooks to the e-file.",
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "Black has just won a pawn and has connected c/d passed pawns. The obvious long-term plan is to consolidate (Bf8, Rb4 back defending, neutralise Bg2 against c6), then advance ...d5/...c5 with rooks behind the pawns. Rooks to the e-file has no target since there is no white e-pawn.",
+  "fix": "When the side to move has connected passed pawns, the default plan is: secure them, then push with piece support. Rook files should point at targets or support passers."
+ },
+ {
+  "report": 8,
+  "sentence": "Structure: Isolated queen's pawn (IQP); White: isolated d4. / First look: no tactic stands out for either side",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "d4 is attacked by Qd8 and defended zero times. Rd1 (the engine move) is mainly a defence of d4, but the report says nothing is hanging.",
+  "fix": "In IQP positions, always count attackers and defenders of the isolani first. Explain the move played in those terms."
+ },
+ {
+  "report": 8,
+  "sentence": "Long-term plan: (1) rooks on the half-open c- and e-files, starting with Re1 -> (2) rooks to the e-file -> (3) avoid trading queens.",
+  "category": "missing-plan",
+  "severity": 2,
+  "problem": "The c-file is fully open, not half-open. The step repeats itself, and it contradicts the move played (Rd1). The core IQP plans are missing: the d4-d5 break, a4-a5 to kick Nb6 off the d5 blockade (in the engine line), and the kingside attack (Bh6/Bg5 against the fianchetto). Black's counter-plan, blockading on d5 (Nbd5), is not mentioned.",
+  "fix": "For an IQP the template is: active pieces + d4-d5 break or kingside attack for the IQP side; blockade on d5 + piece trades for the other. Name both sides and how the moves fight over d5."
+ },
+ {
+  "report": 9,
+  "sentence": "Long-term plan: (1) prevent the opponent's the opponent's chain e4-d5 (they want f5) -> (2) rooks to the b-file -> (3) aim to trade queens.",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "The sentence is garbled ('opponent's the opponent's chain'). White doesn't actually prevent ...f5: in the engine line White allows it and answers exf5/Bh6 to trade off Black's Benoni bishop. a5 (the move played) fixes a6 and takes b6. The passed c5 pawn needs a blockader on c4 (a strong square for a minor piece). Trading queens for 0.6 pawns is a side note, not a plan step.",
+  "fix": "Templates must not produce duplicated wording. In Benoni structures the plan for White is: blockade c4 or use the queenside squares (b6), meet ...f5 by exf5 and trade the g7 bishop. An enemy passer always needs a blockade step."
+ },
+ {
+  "report": 9,
+  "sentence": "Structure: Benoni structure; White: isolated a4; Black: isolated a6, passed c5.",
+  "category": "strategy",
+  "severity": 1,
+  "problem": "It lists a passed c5 pawn but the plan never deals with it.",
+  "fix": "Every passed pawn named in the structure must show up in the plan (push your own, blockade the opponent's)."
+ },
+ {
+  "report": 10,
+  "sentence": "Long-term plan: (1) meet the threat Rxf2 first -> (2) bring the king towards the centre: without queens it is a strong piece -> (3) rooks to the f-file -> (4) avoid trading minor pieces.",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "The material balance is never stated: after the sequence White has two rooks against rook and two minors, with a rook on the 7th. 'Avoid trading minor pieces' contradicts the engine line (Bh3 Bxh3 trades bishops). With rooks and four enemy minors on the board, bringing the king to the centre is premature. The real plan is to double rooks on the f-file/7th rank against g8/h7, trade Black's useful minor pieces (Bh3 against Bc8), and use the d5 passer.",
+  "fix": "After any forcing sequence, state the material balance (for example 'two rooks against rook and two minor pieces') and pick trades by it. The rook side wants minor pieces traded and open lines; the minor-piece side wants to coordinate and blockade. Don't advise the king to the centre while several enemy minor pieces and rooks remain."
+ },
+ {
+  "report": 10,
+  "sentence": "Trades: White should avoid trading minor pieces (the engine: about 3.5 pawns lost; the reason is piece activity and king safety, not the pawns).",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "A 3.5-pawn swing comes from a specific bad trade (tactics), not a general rule. As a general rule it is backwards for the side with the rooks.",
+  "fix": "Treat large trade swings as tactics in a specific line and don't turn them into strategic rules."
+ },
+ {
+  "report": 11,
+  "sentence": "Long-term plan: (1) meet the threat Rxh7 first -> (2) put a piece on f6 (a strong square no pawn can attack) -> (3) aim to trade queens.",
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "It misses the whole point: Black's king on c8 has weakened cover (b5, c6, a7). The engine line Qa5, Bxb5 cxb5, Qxb5+ is a queenside attack on the king. Trading queens (and 'gaining 9.6 pawns' from it) is the opposite of what White should do while attacking, and White is a pawn down. An outpost on f6 is a reasonable secondary idea, but Be7 controls it.",
+  "fix": "Look at where the enemy king is and what is covering it before choosing a plan. If it is exposed, the plan is an attack (bring queen + bishops, look for sacrifices on the pawn cover) and queen trades are to be avoided. Never recommend trading the main attacking piece."
+ },
+ {
+  "report": 12,
+  "sentence": "Long-term plan: (1) put a piece on e5 (a strong square) -> (2) rooks to the e-file -> (3) aim to trade queens.",
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "White's king on f1 is exposed and Bh3 pins Ng2. The engine plays Qf6+, Bxg2, Rf8, Qf2+: an attack on the king down the f-file. The plan sends the rooks to the e-file (blocked, no target) and wants to trade queens, which kills the attack. Also, e5 is not a 'strong square' for a piece in a Benoni-like structure where White can play e3-e4 and f4.",
+  "fix": "When the enemy king is uncastled/exposed and you have checks and pins, the plan is the attack: open the file towards the king (f-file), bring the queen and rook, and keep queens on. Strategic steps come only after the attack fizzles out."
+ },
+ {
+  "report": 12,
+  "sentence": "The opponent's idea: e4-e5 (often after f4), using the central majority",
+  "category": "strategy",
+  "severity": 1,
+  "problem": "White's e-pawns are doubled (e2/e3) and White's king is under fire. A central e4-e5 push is far off and not the opponent's real idea (that would be consolidating with Kg1/e4 and holding d5).",
+  "fix": "Derive the opponent's idea from the actual position (king safety first, then the structure). Don't copy the textbook template of a structure name."
+ },
+ {
+  "report": "summary",
+  "score_per_report": {
+   "1": 5,
+   "2": 6,
+   "3": 5,
+   "4": 6,
+   "5": 3,
+   "6": 4,
+   "7": 4,
+   "8": 4,
+   "9": 4,
+   "10": 4,
+   "11": 3,
+   "12": 3
+  },
+  "mean_score": 4.25,
+  "top_general_fixes": [
+   "King safety comes first in strategy: if either king is exposed (uncastled, pinned pieces, missing pawn cover, open file at it), the plan must be the attack or the defence. Recommend keeping queens on for the attacker, and never trading the main attacking piece (reports 5, 11, 12, also 1).",
+   "State the material balance before and after the engine main line (exchange sacrifice, rook vs two minors, extra pawn) and build the plan on it: 'compensation for...', 'consolidate the extra pawn', 'trade minors when you have the rooks' (reports 1, 3, 7, 10).",
+   "Treat trade evaluations with a swing above about 2 pawns as tactics in a specific line, not strategic advice, and give the real reason. Never give 'pawn structure' as the reason for an 8-pawn swing (reports 5, 10, 11, 12).",
+   "Plan steps must be concrete, non-redundant and causally ordered: name a move/target for each step, remove duplicates ('rook to open file' then 'rooks to the c-file'), and leave out recaptures and moves already made. Give a one-clause reason for each preparatory move (reports 4, 5, 6, 8, 9).",
+   "Check templates against the board: structure labels must be exact (hanging vs connected passed pawns, open vs half-open file, a standard break needs its pawn on the right square). Every passed pawn and weakness named in the structure must show up in the plan: push your own passer, blockade the opponent's, target or protect weak pawns (reports 2, 7, 8, 9, 6)."
+  ]
+ }
+]

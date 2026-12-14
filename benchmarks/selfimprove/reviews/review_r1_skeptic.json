@@ -1,0 +1,291 @@
+[
+ {
+  "report": 1,
+  "sentence": "first meet the threat d5; then stop the opponent's pawn lever d4-d5 against c6 (they want d5)",
+  "category": "contradiction",
+  "severity": 2,
+  "problem": "The threat d5 and the opponent's lever d4-d5 are the same move, listed as two separate plan steps. The facts also disagree with each other: the threat claim gives d5 a gain of 11.6, while opp_ready gives it a loss of only 0.3.",
+  "fix": "Merge an opponent's threat and the same move seen as their plan into one item. Use one number for how dangerous it is."
+ },
+ {
+  "report": 1,
+  "sentence": "pawn lever f5-f4 against e3: premature, f4 fails to Bxe6 (a tactic); pawn lever c6-c5 against d4: premature, c5 fails to Bxe6 (a tactic)",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "On the board, Bxe6 fxe6 is a plain trade: e6 is covered by f7. The coach never shows what White gains afterwards (for c5 it is probably Qxb7 down the opened long diagonal; for f4 nothing is visible). The same 'refutation' given for two different breaks reads like a copy.",
+  "fix": "When the 'refutation' is a capture the opponent can simply recapture, show the follow-up that wins something, or drop the word 'tactic'."
+ },
+ {
+  "report": 1,
+  "sentence": "6. The move played, Nd7: best.",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "The report demands that d5 be met first, but never says whether Nd7 meets it or how.",
+  "fix": "If a threat 'must be met first', the verdict on the move must say whether the move meets it."
+ },
+ {
+  "report": 2,
+  "sentence": "pawn lever f7-f6 against e5: premature, f6 fails to Re1.",
+  "category": "overclaim",
+  "severity": 2,
+  "problem": "Re1 is a quiet developing move (by_tactic=false), not a refutation. 'Fails to Re1' sounds tactical and tells the student nothing about why f6 is bad (after exf6 White gets the e-file and Black's pawns are weakened).",
+  "fix": "Use 'fails to' only when the reply wins material or mates. For quiet replies, say what positional problem follows."
+ },
+ {
+  "report": 2,
+  "sentence": "5. Long-term plan: pawn lever f7-f6 against e5: not yet, f6 now fails to Re1.",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "The only 'long-term plan' is a move that should not be played. There is no positive plan for Black. White's main asset (the healthy kingside majority, Berlin-type ending) is not mentioned, and neither is why h6 is useful (it takes g5 from the pieces).",
+  "fix": "A long-term plan must contain at least one constructive goal and the opponent's main plan. A list of 'not yet' moves is not a plan."
+ },
+ {
+  "report": 3,
+  "sentence": "1. Tactics first: nothing forcing stands out for Black.",
+  "category": "contradiction",
+  "severity": 3,
+  "problem": "White's bishop has just landed on f6. It is attacked only by g7, Black is down 4 points before recapturing, and the engine's best move is the recapture gxf6. Saying 'nothing forcing' while a piece must be recaptured would make a strong player laugh.",
+  "fix": "Before printing 'nothing forcing', check for pieces en prise and recaptures. A material imbalance on the board must be mentioned."
+ },
+ {
+  "report": 3,
+  "sentence": "6. The move played, Qc2+: best.",
+  "category": "contradiction",
+  "severity": 3,
+  "problem": "Qc2+ is not among the engine's top 3 (gxf6 30.9%, Bb7 29.0%, Rfd8 28.2%), yet move_class gives it loss 0.0. The 'best' verdict has no support in the facts shown. If it is an in-between check that recaptures later, the coach should say so.",
+  "fix": "The verdict 'best' requires the played move to be the top root move, or within the margin of one. Otherwise show its evaluation. Do not mix numbers from different depths."
+ },
+ {
+  "report": 3,
+  "sentence": "half-open file(s) d: premature, Rfd8 fails to Bxa6 (a tactic).",
+  "category": "contradiction",
+  "severity": 3,
+  "problem": "Rfd8 is the engine's 3rd-best move, only 2.7 points below the best, but it is called premature with a loss of 12.4 that 'fails to Bxa6'. The engine PV after Rfd8 does not even play Bxa6.",
+  "fix": "Do not call a move 'premature/fails' when it is in the engine top list within a small margin. Check plan losses against the root evaluations."
+ },
+ {
+  "report": 3,
+  "sentence": "5. Long-term plan: first meet the threat Bxa6.",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "The plan ignores the material situation (a piece to recapture, and Black is worse at about -2.2). The 'threat' is listed but the most urgent fact (the piece on f6) is missing.",
+  "fix": "Rank immediate issues (hanging pieces, recaptures) above threats, and both above long-term plans."
+ },
+ {
+  "report": 4,
+  "sentence": "2. Structure: Philidor strongpoint (d6 and e5 against d4 and e4) (White).",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "The strongpoint belongs to Black. '(White)' is confusing. The structure's own plan in the facts ('f4 against e5 once the pieces are ready') is the engine's best move (f4, 58.6%), yet the report never mentions it.",
+  "fix": "Name whose structure it is and what each side does. If a structure plan is ready and is the engine's top move, it must appear as the recommended plan."
+ },
+ {
+  "report": 4,
+  "sentence": "pawn lever d4-d5 against c6: premature, d5 fails to cxd5 (a tactic).",
+  "category": "overclaim",
+  "severity": 2,
+  "problem": "cxd5 is a simple recapture, and d5 just loses a pawn to counting (Nb6, Nf6 and Be6 hit d5). Calling a recapture 'a tactic' overstates it.",
+  "fix": "Reserve 'tactic' for double attacks, pins, deflection, mate and the like. Call simple material loss 'loses a pawn'."
+ },
+ {
+  "report": 4,
+  "sentence": "6. The move played, b3: good; plan kind: prophylaxis.",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "The prophylaxis is not said to be against anything. The report never tells the student that the engine wanted f4 (the structure's break), so it cannot explain why b3 was second-rate.",
+  "fix": "Name what a prophylactic move prevents. When the move is not best, say which plan the best move carries out."
+ },
+ {
+  "report": 5,
+  "sentence": "6. The move played, Bxf6: best.",
+  "category": "contradiction",
+  "severity": 2,
+  "problem": "In the facts, Bh4 (56.5) and Be3 (55.8) have a higher win% than Bxf6 (55.4). The tactic gap is -1.1. 'Best' is false as written, although the difference is small.",
+  "fix": "Sort root moves by evaluation before choosing 'best'. When the gap is under the noise threshold, say 'one of several equal moves'."
+ },
+ {
+  "report": 5,
+  "sentence": "half-open file(s) d: premature, Rd1 fails to hxg5 (a tactic)",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "Rd1 does not 'fail': the bishop on g5 is simply hanging to the h6 pawn. Every non-bishop move loses to hxg5. Presenting this as a refutation of the d-file plan is noise and teaches the wrong cause.",
+  "fix": "When an unmet threat exists, do not test plans against it. Say 'first solve the threat' and evaluate plans after the threat is met."
+ },
+ {
+  "report": 5,
+  "sentence": "1. Tactics first: nothing forcing stands out for White. If White did nothing, the opponent would play hxg5",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "A bishop attacked by a pawn is described as an abstract 'threat'. The plain fact ('your bishop on g5 is attacked') is clearer.",
+  "fix": "Describe a threat that wins a piece as 'X is attacked and must move or be traded'."
+ },
+ {
+  "report": 6,
+  "sentence": "open file(s) c: premature, Qc2 fails to Qg1# (a tactic).",
+  "category": "misleading",
+  "severity": 3,
+  "problem": "There are no rooks on the board, yet a 'rooks belong on open files' plan is applied to the queen. The real lesson, that White's queen must guard g1 against ...Qg1# (verified: Qc2 Qg1# is mate), appears only as a footnote to an absurd plan.",
+  "fix": "Do not create file plans when the side has no rooks. Report a back-rank or mating duty as a defensive constraint in the tactics/threat section."
+ },
+ {
+  "report": 6,
+  "sentence": "Trades: White wants trading queens (the engine overrules the pawn rule here). 4. Trades: Black should avoid trading queens (the engine overrules the pawn rule here).",
+  "category": "overclaim",
+  "severity": 3,
+  "problem": "The engine 'gain' is only 0.91%, which is noise, yet the report overrides the rule. The suppressed reason in the facts ('the endgame would expose the doubled isolated b-pawns') argues against White trading, so it contradicts the advice itself. The student gets no reason at all.",
+  "fix": "Only override a principle when the engine difference is clearly above noise, and give a concrete reason that agrees with the advice. Never print 'the engine overrules' as the explanation."
+ },
+ {
+  "report": 6,
+  "sentence": "5. Long-term plan: pawn lever g2-g3 against f4, h4: not yet, g3 now fails to hxg3 (a tactic).",
+  "category": "misleading",
+  "severity": 3,
+  "problem": "The plan ignores the two main features: White's passed d6-pawn (the real winning try) and Black's attack on the dark squares f2/g1 (engine PV ...Qf2, ...Bd4). The g3 'refutation' hxg3 is a plain capture, and the mating idea behind it is not shown.",
+  "fix": "The long-term plan must start with the biggest assets (passed pawns) and the opponent's threats against the king before any lever."
+ },
+ {
+  "report": 7,
+  "sentence": "If White did nothing, the opponent would play Qxh4: that must be met first. 3. Plans: pawn lever c4-c5 against b6: premature, c5 fails to Qxh4 (a tactic)",
+  "category": "overclaim",
+  "severity": 2,
+  "problem": "Qxh4 gxh4 is a queen trade that leaves White with doubled h-pawns. It is not a tactic, and c5 or Rd1 do not 'fail' to it in any plan-specific sense: the queens simply stand en prise to each other.",
+  "fix": "Call a mutual queen offer 'decide the queen trade first', not a tactic, and do not reuse it as the refutation of every plan."
+ },
+ {
+  "report": 8,
+  "sentence": "1. Tactics first: nothing forcing stands out for White.",
+  "category": "contradiction",
+  "severity": 3,
+  "problem": "The Nc3 is pinned to Ke1 by Bb4 (verified) and ...cxd4 hits it. dxc5 is a capture with a 9-point gap to the next move (an only move), and every alternative is far worse (Bf2 36.9, e4 32.2). That is forcing by any definition.",
+  "fix": "If the best move's gap to the second move is large (for example over 5%), call it an only move. Mention pins on the side to move's pieces."
+ },
+ {
+  "report": 8,
+  "sentence": "5. Long-term plan: first meet the threat cxd4; then pawn lever d4-d5 against e6",
+  "category": "contradiction",
+  "severity": 3,
+  "problem": "The move that meets the threat, and is both best and played, is dxc5. It removes the d4-pawn, so the 'then d4-d5' plan is impossible after the recommended move.",
+  "fix": "Re-derive the long-term plan from the position after the recommended or played move (and the expected reply). Drop plans whose pawns or pieces no longer exist."
+ },
+ {
+  "report": 8,
+  "sentence": "6. The move played, dxc5: best; plan kind: prophylaxis.",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "dxc5 is a capture that allows Qxd1+ and costs White castling rights. Labelling it 'prophylaxis' misdescribes it, and the report says nothing about the forced queen trade or that White stays worse (-0.45).",
+  "fix": "Do not label captures that answer a direct threat as 'prophylaxis'. Say 'defends against X by capturing' and describe the forced continuation."
+ },
+ {
+  "report": 9,
+  "sentence": "half-open file(s) c: premature, Qxc6 fails to bxc6 (a tactic).",
+  "category": "misleading",
+  "severity": 3,
+  "problem": "Qxc6 gives the queen for a pawn. Offering it as a candidate move for a 'half-open file' plan and then 'refuting' it is laughable to any player.",
+  "fix": "Filter plan candidate moves for being legal and sane (SEE >= 0). Never present a piece sacrifice for a pawn as a plan attempt."
+ },
+ {
+  "report": 9,
+  "sentence": "5. Long-term plan: stop the opponent's pawn lever e7-e5 against d4 (they want e5)",
+  "category": "contradiction",
+  "severity": 2,
+  "problem": "The best and played move, Rd1, does not stop e5. The engine PV is Rd1 e5 d5, and opp_ready gives e5 a loss of -0.5, so e5 is not even a good idea for Black. The plan says 'stop it' while the best move allows it and prepares to meet it.",
+  "fix": "When the engine's best move lets the opponent's lever happen, say 'prepare to meet e5 (Rd1, then d5)', not 'stop e5'. Check prophylaxis claims against the engine PV."
+ },
+ {
+  "report": 10,
+  "sentence": "1. Tactics first: nothing forcing stands out for Black.",
+  "category": "contradiction",
+  "severity": 3,
+  "problem": "Nf6 is pinned to Qd8 by Bh4 and attacked by the e5 pawn. Both top moves are captures (Nxe5, dxe5), and the 3rd move g5 loses (14%). This is about as forcing as positions get.",
+  "fix": "Detect relative pins and attacked pinned pieces. When the top moves are all captures that answer a threat, never print 'nothing forcing'."
+ },
+ {
+  "report": 10,
+  "sentence": "5. Long-term plan: first meet the threat exf6; then pawn lever d6-d5 against e4",
+  "category": "contradiction",
+  "severity": 3,
+  "problem": "After the recommended Nxe5 Nxe5 the only recapture is dxe5. The d6-pawn is gone and White's doubled e-pawns are undoubled, so both the d5 lever and the 'enemy doubled e4, e5' target disappear with the best move.",
+  "fix": "Recompute structure-based plans after the recommended move sequence."
+ },
+ {
+  "report": 10,
+  "sentence": "6. The move played, Nxe5: best; plan kind: prophylaxis, target.",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "Nxe5 is a capture that removes the attacking pawn. Calling it 'prophylaxis, target' attaches plan labels that no longer apply after the exchange.",
+  "fix": "Label moves by what they do: capture, defence, plan move. Use plan labels only for quiet moves that advance a plan that still exists afterwards."
+ },
+ {
+  "report": 11,
+  "sentence": "Trades: White wants trading minor pieces (with fewer pieces the outside passed pawn on a4 decides; the opponent's king is tied to it).",
+  "category": "overclaim",
+  "severity": 3,
+  "problem": "a4 is the rear pawn of doubled, isolated a-pawns. Black's c3-passer is two squares from promotion, Black is better (-0.72), and the engine PV after Rec1 trades the bishops and then wins a5 (...Rxa5). 'Decides' and 'king is tied to it' (Kg8 is nowhere near) are false certainty, based on a gain of only 1.75%.",
+  "fix": "Make trade advice weigh both sides' passed pawns and their advancement, follow the evaluation sign, and use hedged language when the engine gain is small."
+ },
+ {
+  "report": 11,
+  "sentence": "5. Long-term plan: pawn lever e3-e4 against d5: not yet, e4 now fails to Rab8.",
+  "category": "misleading",
+  "severity": 3,
+  "problem": "The plan ignores Black's main asset and threat, the c3-pawn going to c2 (hands_over reply c2, engine PV starts ...c2). The move played, Rec1, is really a blockade or control of c1, but the report calls it 'file, target'.",
+  "fix": "The long-term plan must address the opponent's most advanced passed pawn first (blockade or control of the queening path) whenever one exists."
+ },
+ {
+  "report": 11,
+  "sentence": "e4 fails to Rab8",
+  "category": "overclaim",
+  "severity": 1,
+  "problem": "Rab8 is a quiet tempo on the queen (by_tactic=false). No reason is given why e4 then fails.",
+  "fix": "Give the concrete follow-up, or describe the positional cost."
+ },
+ {
+  "report": 12,
+  "sentence": "5. Long-term plan: outpost(s) c6 (route c3-a2-b4-c6)",
+  "category": "contradiction",
+  "severity": 3,
+  "problem": "The facts themselves mark Na2 as refuted by Rxa2 (loss 42%). The a-file is open and the rook on a5 simply takes the knight (verified). The coach recommends as its long-term plan a route whose first step loses a piece.",
+  "fix": "Never put a plan in the long-term plan whose first move is marked premature or refuted. Check every step of a piece route against hanging pieces (SEE)."
+ },
+ {
+  "report": 12,
+  "sentence": "queenside majority (2 against 1): premature, d6 fails to Nxd6 (a tactic); pawn lever d5-d6 against e7: premature, d6 fails to Nxd6 (a tactic).",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "The same move, d6, is reported twice under two labels. Calling the d5-pawn part of a 'queenside majority' is odd: it is a central passed or isolated pawn.",
+  "fix": "Merge plans that share the same candidate move. Classify d/e pawns as central."
+ },
+ {
+  "report": 12,
+  "sentence": "1. Tactics first: nothing forcing stands out for White.",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "The best move g4 attacks the knight on f5 and is 4.4 points ahead of the second move.",
+  "fix": "When the best move attacks a piece and leads clearly, mention it as the forcing idea."
+ },
+ {
+  "report": "summary",
+  "score_per_report": {
+   "1": 5,
+   "2": 5,
+   "3": 2,
+   "4": 4,
+   "5": 5,
+   "6": 3,
+   "7": 6,
+   "8": 2,
+   "9": 4,
+   "10": 3,
+   "11": 3,
+   "12": 3
+  },
+  "worst_patterns": [
+   "'Nothing forcing stands out' is printed in all 12 reports, including when a piece must be recaptured (R3), a pinned piece is attacked (R8, R10), queens are en prise (R7), or the best move is an only move with a gap of 9 points (R8). The 'tactic' check uses the gap only and ignores captures, pins and hanging pieces.",
+   "The long-term plan is not recomputed after the recommended or played move: it recommends levers with pawns the best move removes (R8 d4-d5 after dxc5, R10 d6-d5 after Nxe5), and a knight route whose first step hangs the knight, refuted in its own facts (R12 Na2? Rxa2).",
+   "Generic plan candidates are not sanity-filtered: a queen sacrifice for a pawn as a 'half-open file' plan (R9 Qxc6), rook/file plans with no rooks on the board (R6 Qc2), and every plan 'refuted' by the same pending threat (R5, R7, R10). The result is noise that a strong player would laugh at.",
+   "'Fails to X (a tactic)' is used for plain recaptures, queen trades and quiet moves (R1 Bxe6, R2 Re1, R4 cxd5, R7 Qxh4, R11 Rab8), without the follow-up that shows the refutation.",
+   "Verdicts and trade advice overclaim beyond the facts: 'best' for moves not top-ranked (R3 Qc2+ not in the top 3, R5 Bxf6 below Bh4), premature losses that contradict the root list (R3 Rfd8 #3 vs 'loss 12.4'), and trade advice on 0.9-1.75% gains with a contradicting reason (R6) or that ignores the opponent's stronger passed pawn and the evaluation sign (R11).",
+   "Also: the opponent's plans are ignored in long-term plans (R11 c3-c2, R6 the g1/f2 mating ideas, R2 White's kingside majority); engine-best structure plans are omitted (R4 f4 vs the Philidor strongpoint); the same idea is listed twice as threat and opponent lever (R1); and captures are labelled 'prophylaxis' (R8, R10)."
+  ]
+ }
+]

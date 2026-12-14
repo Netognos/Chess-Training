@@ -1,0 +1,242 @@
+[
+ {
+  "report": 1,
+  "sentence": "Long-term plan: (1) meet the threat Bxd4 first -> (2) ... prepare it with Qf4, then d6",
+  "category": "misleading",
+  "severity": 3,
+  "problem": "Qd4 is the only defender of Rg1 (Bc5 x-rays g1 through d4). After 17.Qf4 the rook on g1 is undefended and the engine line goes 17...Bxg1. Qf4 gives up a whole rook for the attack. The report presents it as a quiet answer to the threat and never mentions the sacrifice.",
+  "fix": "When the move played or the engine move leaves a piece en prise, and the main line captures it, say so explicitly: 'X gives up the rook on g1 for ...'. Run an en-prise check on the position after the move."
+ },
+ {
+  "report": 2,
+  "sentence": "The opponent's idea: c4-c5 against d6, prepared with b4",
+  "category": "fact",
+  "severity": 3,
+  "problem": "White has no c4 pawn. The c-pawn is on c2 and Nc3 blocks it, so c2-c4 and c4-c5 are impossible in this position.",
+  "fix": "Only name a pawn lever if the pawn exists and its path is clear (or can be cleared within the plan). Template plans must be checked against the actual pawn squares."
+ },
+ {
+  "report": 3,
+  "sentence": "First look: the opponent threatens exd4 (it would win a pawn)",
+  "category": "fact",
+  "severity": 2,
+  "problem": "Two black pieces attack d4 (e5, Ne6) and two white pieces defend it (Nf3, Qd1). After 12...exd4 13.Nxd4 it is just a pawn trade. The real tactical fact is the opposite: e5 is attacked by Re1, Nf3 and d4 and defended by nothing, so White simply wins a pawn.",
+  "fix": "Run static exchange evaluation before calling a capture a threat that 'wins a pawn'. When the side to move can take a free pawn, report that first."
+ },
+ {
+  "report": 3,
+  "sentence": "it is a piece to a strong square and pressure on a weak pawn",
+  "category": "overclaim",
+  "severity": 1,
+  "problem": "e5 is not a strong square for the knight: the engine line kicks it at once with 12...f6 13.Nf3. Nxe5 simply wins a pawn.",
+  "fix": "Only call it a 'strong square/outpost' if no enemy pawn can attack it within one move. Here f7-f6 can."
+ },
+ {
+  "report": 3,
+  "sentence": "(3) rooks to the e-file",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "Re1 is already on the e-file. The step adds nothing.",
+  "fix": "Drop plan steps that the current position already satisfies."
+ },
+ {
+  "report": 5,
+  "sentence": "Long-term plan: (1) meet the threat Qxd5+ first -> (2) pressure on a weak pawn: prepare it with Kg1, Be4, then Qxe4",
+  "category": "contradiction",
+  "severity": 2,
+  "problem": "The engine's best move Kg1 does not meet the threat. It allows 39...Qxd5 and gives up the d5 pawn. Also 'Qxe4' is not a preparatory move: e4 is empty, and Qxe4 only happens as a recapture after Black's 40...Qxe4. The main-line moves of both sides are being spliced into a 'plan'.",
+  "fix": "Build 'prepare it with' lists only from the side-to-move's own non-capturing or plan moves that are legal in sequence. Never include recaptures that depend on opponent moves. If the best move concedes the threatened pawn, say 'the engine gives up d5 for activity' instead of 'meet the threat'."
+ },
+ {
+  "report": 5,
+  "sentence": "Trades: White benefits from trading queens (the engine: about 8.4 pawns gained; the reason is the pawn structure).",
+  "category": "overclaim",
+  "severity": 3,
+  "problem": "8.4 pawns is a decisive margin, but White's best win% is only 35%. In the main line queens come off (41.Qxe4 Bxe4) and White is still worse. The number is incompatible with the engine facts.",
+  "fix": "Sanity-check trade deltas against the position's win%. Cap or suppress values greater than about 3 pawns unless the eval actually swings to winning. Never report a 'gain' larger than the distance to a decisive eval."
+ },
+ {
+  "report": 5,
+  "sentence": "Structure: White: isolated a4, passed d5 ... (3) put a piece on e4 (the blockade square) -> (4) rooks to the f-file",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "The plan leans on the d5 passer, which the engine line gives up on move 39 (Kg1 Qxd5). 'Rooks to the f-file' is already done (Rf6).",
+  "fix": "Do not base plans on pawns that disappear in the first moves of the main line. Remove steps that are already accomplished."
+ },
+ {
+  "report": 6,
+  "sentence": "Long-term plan: (1) open d-file, starting with Rd8 -> (2) rooks to the d-file.",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "Rd8 is not in the engine top 3. In the main line Black's rooks go to c8/f8 and White takes the d-file (17.Rfd1). The plan also ignores the actual tension: Bd2 attacks Bb4 (defended only by Nd5), which explains both O-O and the played Bxd2+. Steps 1 and 2 are the same idea.",
+  "fix": "Plans should be consistent with the engine main line. When the line hands the file to the opponent, do not recommend it. Merge duplicate steps."
+ },
+ {
+  "report": 7,
+  "sentence": "First look: the opponent threatens Bxe5 (it would win a pawn)",
+  "category": "fact",
+  "severity": 3,
+  "problem": "e5 holds a black knight defended by d6. Bxe5 dxe5 is just bishop for knight, not a pawn win. The real facts are that c4 is undefended (Qc2 is blocked by Nc3) and attacked by Rb4 and Ne5, so 17...Rxc4 wins a pawn and then attacks the undefended Bd4.",
+  "fix": "Name threats by the piece actually captured, with SEE. Mention free material for the side to move (hanging c4, loose Bd4) before generic plans."
+ },
+ {
+  "report": 7,
+  "sentence": "Structure after the forced 17... Rxc4",
+  "category": "overclaim",
+  "severity": 1,
+  "problem": "Rxc4 is the best move (48% against 38%) but not forced. Black has legal alternatives.",
+  "fix": "Use 'forced' only for the only legal move or the only move that avoids a decisive loss. Otherwise say 'best'."
+ },
+ {
+  "report": 7,
+  "sentence": "a rook to an open file: prepare it with Rxc4, Bf8, then Rb4 -> (3) rooks to the e-file",
+  "category": "fact",
+  "severity": 2,
+  "problem": "The b-file is half-open (White b2), not open. Rxc4 followed by Rb4 just returns the rook to where it stood. Rxc4 is a capture, not 'preparation'. Re8 is already on the e-file.",
+  "fix": "Classify files from the actual pawns (open = no pawns of either side). Do not label captures as preparation. Drop steps that are already true."
+ },
+ {
+  "report": 8,
+  "sentence": "First look: no tactic stands out for either side, so the plan decides.",
+  "category": "fact",
+  "severity": 3,
+  "problem": "The d4 pawn is attacked by Qd8 (d7-d5 are empty) and defended by nothing, so ...Qxd4 is legal and available. The engine move 13.Rd1 is exactly the move that defends it. The recommended plan move Re1 leaves d4 en prise.",
+  "fix": "Before saying 'no tactic', list every unit of the side to move that is attacked more times than defended (or undefended). Any recommended plan move must be checked for leaving such a unit hanging."
+ },
+ {
+  "report": 8,
+  "sentence": "rooks on the half-open c- and e-files is playable now with Re1; half-open file e is playable now with Re1.",
+  "category": "fact",
+  "severity": 2,
+  "problem": "The c-file has no pawns of either colour, so it is open, not half-open. The two clauses repeat the same e-file idea. The engine prefers Rd1 (behind the IQP, with the d4-d5 idea) over Re1, and the plan never mentions this.",
+  "fix": "Compute file status from pawn presence. Deduplicate plan clauses. When the engine's move embodies a different plan (Rd1/d4-d5), include that plan."
+ },
+ {
+  "report": 9,
+  "sentence": "The opponent's idea: the opponent's chain e4-d5",
+  "category": "fact",
+  "severity": 3,
+  "problem": "White is to move, and e4-d5 is White's own pawn chain. The opponent's (Black's) idea is ...f5 against it. The wording is for the wrong side and garbled in step 5 ('prevent the opponent's the opponent's chain').",
+  "fix": "Resolve colour in templates. A chain belongs to the side whose pawns form it. Phrase the opponent's idea as their lever (...f5), and check the rendered text for duplicated template fragments."
+ },
+ {
+  "report": 9,
+  "sentence": "(1) prevent the opponent's ... (they want f5)",
+  "category": "contradiction",
+  "severity": 2,
+  "problem": "The engine's move 21.a5 does not prevent ...f5: the main line continues 21...f5 at once. 'Prevent f5' contradicts the engine's own choice. The engine allows the break and answers it with exf5 and Bh6.",
+  "fix": "Do not recommend 'prevent X' when the engine line allows X on the next move. Say 'meet ...f5 with exf5/Bh6' instead."
+ },
+ {
+  "report": 10,
+  "sentence": "the opponent threatens Rxf2 (it would win 7 points of material)",
+  "category": "fact",
+  "severity": 2,
+  "problem": "Rxf2 Rxf2 nets queen for rook = 4 points. The figure 7 lumps in the separate hanging Bh6 (attacked by Bf8, undefended).",
+  "fix": "Quote material gain of a threat from its own SEE line and list separate hanging pieces separately."
+ },
+ {
+  "report": 10,
+  "sentence": "Trades: White should avoid trading minor pieces (the engine: about 3.5 pawns lost ...)",
+  "category": "contradiction",
+  "severity": 3,
+  "problem": "The engine main line itself trades minor pieces: 28.Bh3 Bxh3. A rule claiming 3.5 pawns lost from minor trades contradicts the engine's preferred continuation.",
+  "fix": "Cross-check trade advice against the main line. If the main line contains the trade, suppress or reverse the advice."
+ },
+ {
+  "report": 10,
+  "sentence": "Plans now: Bf4 fails to Bg7",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "Bh6-f4 puts the bishop on a square attacked by the e5 pawn (exf4) and by Rf7. The natural refutation is ...exf4, not Bg7.",
+  "fix": "When naming the refutation of a candidate, prefer the simplest capture of the moved piece if it is en prise. Check whether the destination square is attacked by a pawn."
+ },
+ {
+  "report": 11,
+  "sentence": "Trades: White benefits from trading queens (the engine: about 9.6 pawns gained; the reason is piece activity and king safety, not the pawns).",
+  "category": "overclaim",
+  "severity": 3,
+  "problem": "White's best win% is 47%, so a 9.6-pawn gain is impossible. The engine main line keeps queens on and attacks the exposed black king (31.Qa5, 32.Bxb5 sac, 33.Qxb5+). Trading queens would relieve Black's king, so the 'king safety' reason points the wrong way.",
+  "fix": "Clamp trade deltas to be consistent with the root eval. If the main line is a queen attack on the king, never advise trading queens for 'king safety'."
+ },
+ {
+  "report": 12,
+  "sentence": "The opponent's idea: e4-e5 (often after f4), using the central majority",
+  "category": "fact",
+  "severity": 3,
+  "problem": "White has no f-pawn (pawns a2, b3, d5, e2, e3, g3, h2), so f4 is impossible. White has no e4 pawn either (doubled e2/e3). The central-majority template does not fit this doubled-pawn structure.",
+  "fix": "Generate lever ideas only from pawns that exist, with clear paths. Suppress Benoni template text that is not checked against the board."
+ },
+ {
+  "report": 12,
+  "sentence": "Structure after the forced 19... Qf6+ 20. Kg1 Bxg2 21. Kxg2",
+  "category": "overclaim",
+  "severity": 2,
+  "problem": "Qf6+ is the side-to-move's own optional choice (61% against 57% Qe7), not forced. The move actually played was Qg5, so structure claims after a line that did not happen are misleading.",
+  "fix": "Use 'forced' only for opponent replies that are truly forced or for the only non-losing move. Describe the structure of the actual game, or label it as 'if ...'."
+ },
+ {
+  "report": 12,
+  "sentence": "b5 fails to Kg1 (it costs about 14 points of winning chance); Be5 fails to Kg1",
+  "category": "misleading",
+  "severity": 2,
+  "problem": "Kg1 is a quiet king move, not a refutation. These candidates simply waste the tempo that Qf6+ uses. 'Fails to Kg1' teaches nothing.",
+  "fix": "When the best reply is a quiet move that only escapes, phrase it as 'too slow: it lets White play Kg1 and untangle', not 'fails to'."
+ },
+ {
+  "report": 12,
+  "sentence": "Long-term plan: (1) put a piece on e5 (a strong square)",
+  "category": "contradiction",
+  "severity": 2,
+  "problem": "The same report says 'Be5 fails ... costs about 16 points'. Recommending a piece on e5 as step 1 right after declaring Be5 a mistake is contradictory unless the timing is explained.",
+  "fix": "If a plan square was just rejected as an immediate move, mark the plan step as 'later, after Qf6+/Kg1' or drop it."
+ },
+ {
+  "report": 12,
+  "sentence": "Trades: Black benefits from trading queens (the engine: about 5.2 pawns gained ...)",
+  "category": "overclaim",
+  "severity": 2,
+  "problem": "A 5.2-pawn gain is inconsistent with a 61% best win%. The main line uses the queen actively (22...Qf2+) rather than trading it.",
+  "fix": "Clamp trade deltas to the root eval. Check that the main line does not rely on the queen for the attack."
+ },
+ {
+  "report": 4,
+  "sentence": "(1) prevent the opponent's pawn lever h4-h5 ... -> (2) a rook to an open file ... -> (4) rooks to the c-file",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "No move that prevents h5 is named (...h5 is legal and is the only direct way). Steps 2 and 4 are the same idea (c-file).",
+  "fix": "Each plan step should name a concrete move or mechanism. Merge duplicates."
+ },
+ {
+  "report": 6,
+  "sentence": "Structure: Black: isolated c6, a7.",
+  "category": "misleading",
+  "severity": 1,
+  "problem": "Correct but incomplete as orientation. The concrete issue on the board is the Bb4/Bd2 tension and Ba6 vs Nc4, which First look calls 'no tactic'.",
+  "fix": "Mention attacked-and-defended-once pieces in First look even when there is no winning tactic."
+ },
+ {
+  "report": "summary",
+  "score_per_report": {
+   "1": 6,
+   "2": 6,
+   "3": 6,
+   "4": 8,
+   "5": 3,
+   "6": 6,
+   "7": 4,
+   "8": 3,
+   "9": 4,
+   "10": 5,
+   "11": 5,
+   "12": 3
+  },
+  "worst_patterns": [
+   "Threat and en-prise detection is wrong or missing: false 'threats' (R3 exd4, R7 Bxe5 'wins a pawn'), 'no tactic' while a pawn hangs (R8 d4 to Qxd4), and silence about pieces the engine sacrifices (R1 Rg1 after Qf4). Needs SEE-based hanging-piece checks before First look.",
+   "Template plans built on nonexistent or impossible pawns: c4-c5 with the pawn on c2 behind Nc3 (R2), f4 with no f-pawn (R12), plans on the d5 pawn that is lost in move 1 of the line (R5).",
+   "Trade-advice magnitudes that contradict the root eval (8.4, 9.6, 5.2 pawns in 35-61% positions), and trade advice the main line itself violates (R10 'avoid minor trades' vs Bh3 Bxh3; R11 'trade queens for king safety' while the line attacks with the queen).",
+   "Wrong side or garbled colour handling: 'the opponent's chain e4-d5' for the side that owns it (R9), and 'forced' applied to the side-to-move's own choice (R12, R7).",
+   "Plan steps that contradict the engine line or are already satisfied: 'meet the threat' while the best move concedes it (R5 Kg1), 'prevent f5' while a5 allows f5 (R9), recaptures listed as preparation (R5 Qxe4, R7 Rxc4->Rb4), file mislabels (open vs half-open, R7/R8), rook-to-file steps where the rook already stands (R3, R5, R7)."
+  ]
+ }
+]

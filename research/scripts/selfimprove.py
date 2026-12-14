@@ -99,11 +99,21 @@ def load(split):
     return ds
 
 
-def evaluate(ds, cfg):
+def evaluate(ds, cfg, types=None):
+    """types: only these claim types (prefix match) are verified; the expensive long-term checks are skipped
+    when no long-term type is asked for."""
     ver = []
+    want_setup = types is None or any(t.startswith("setup_step") for t in types)
+    want_plan = types is None or any(t.startswith("the_plan") for t in types)
     for d in ds:
         cl = decide.claims(d, cfg)
-        ver.append(decide.verify(cl, d) + decide.verify_setup(d, cl, cfg))
+        if types is not None:
+            base = {t.split(":")[0] for t in types}
+            cl = [x for x in cl if x["type"] in base or (x["type"] == "the_plan" and want_plan)]
+        v = decide.verify(cl, d)
+        if want_setup:
+            v += decide.verify_setup(d, decide.claims(d, cfg), cfg)
+        ver.append(v)
     return decide.score(ver, len(ds))
 
 
@@ -121,21 +131,26 @@ def objective(sc, ref_cov):
 
 
 GROUPS = {   # parameter -> the claim types it affects, and the values tried
-    "tactic": (dict(tactic_gap=[6, 8, 10, 12, 15], tactic_plies=[2, 4, 6], tactic_abstain_ml=[1.01, 0.9, 0.7, 0.5],
-                    tactic_grey=[None, 3, 5]), ("tactic:True", "tactic:False")),
+    "tactic": (dict(tactic_gap=[6, 8, 10, 12, 15], tactic_plies=[2, 4], tactic_abstain_ml=[1.01, 0.9, 0.7],
+                    tactic_grey=[None, 5]), ("tactic:True", "tactic:False")),
     "plans": (dict(ready_loss=[1, 1.5, 2, 3], premature_loss=[6, 8, 10, 12, 15]), ("plan_ready", "plan_premature", "opp_ready")),
     "hands": (dict(hands_over_loss=[8, 10, 12, 15, 20], hands_over_gap=[3, 5, 8, 12]), ("hands_over:True", "hands_over:False")),
     "threat": (dict(threat_gain=[8, 10, 15, 20, 30]), ("threat",)),
     "trade": (dict(trade_noise=[0.3, 0.5, 0.8, 1.2, 2.0]), ("trade",)),
-    "setup": (dict(setup_rank=["knowledge", "engine"], setup_min=[0, 1, 2]), ("setup_step:setup", "setup_step:break")),
-    "plan_pick": (dict(plan_pick=["first_ready", "best_value", "named_first", "pv_line", "pv_consensus", "ml_top",
-                                  "hybrid"], plan_pv_lines=[1, 3, 5], plan_pv_moves=[2, 3, 4],
-                       plan_ml_weight=[0.1, 0.3, 0.6, 1.0]), ("the_plan",)),   # judged by the game continuation only
+    "plan_pick": ([dict(plan_pick=p) for p in ("first_ready", "best_value", "named_first", "ml_top")]
+                  + [dict(plan_pick=p, plan_pv_lines=l, plan_pv_moves=m) for p in ("pv_line", "pv_consensus")
+                     for l in (1, 3, 5) for m in (2, 3, 4)]
+                  + [dict(plan_pick="hybrid", plan_pv_lines=l, plan_pv_moves=m, plan_ml_weight=w)
+                     for l in (3, 5) for m in (3, 4) for w in (0.1, 0.3, 0.6, 1.0)], ("the_plan",)),
+    "setup": (dict(setup_rank=["knowledge", "engine"], setup_min=[0, 1, 2]), ("setup_step:setup", "setup_step:break")),   # judged by the game continuation only
 }
 
 
 def grid(space):
     import itertools
+    if isinstance(space, list):
+        yield from space
+        return
     keys = list(space)
     for vals in itertools.product(*[space[k] for k in keys]):
         yield dict(zip(keys, vals))
@@ -144,9 +159,9 @@ def grid(space):
 def tune(base_cfg=None, min_cov=0.7):
     A, B = load("A"), load("B")
     cfg = dict(decide.DEFAULT, **(base_cfg or {}))
-    s0A, s0B = evaluate(A, cfg), evaluate(B, cfg)
     log = []
     for name, (space, types) in GROUPS.items():
+        s0A, s0B = evaluate(A, cfg, types), evaluate(B, cfg, types)
         def err(sc):
             e = [sc[k]["error"] for k in types if k in sc and sc[k]["error"] is not None]
             return sum(e) / len(e) if e else None
@@ -157,7 +172,7 @@ def tune(base_cfg=None, min_cov=0.7):
         covA0 = cov(s0A)
         for g in grid(space):
             c = dict(cfg, **g)
-            sA = evaluate(A, c)
+            sA = evaluate(A, c, types)
             eA = err(sA)
             if eA is None or cov(sA) < min_cov * covA0:
                 continue
@@ -165,14 +180,17 @@ def tune(base_cfg=None, min_cov=0.7):
                 best, bestA = g, eA
         if best:
             c = dict(cfg, **best)
-            sB = evaluate(B, c)
+            sB = evaluate(B, c, types)
             ok = err(sB) is not None and err(s0B) is not None and err(sB) <= err(s0B) and cov(sB) >= min_cov * cov(s0B)
             log.append(dict(group=name, change=best, A_before=err(s0A), A_after=bestA, B_before=err(s0B),
-                            B_after=err(sB), coverage_A=(cov(s0A), cov(evaluate(A, c))), accepted=ok))
+                            B_after=err(sB), coverage_A=(cov(s0A), cov(evaluate(A, c, types))),
+                            coverage_B=(cov(s0B), cov(sB)), accepted=ok))
             print(log[-1], flush=True)
             if ok:
                 cfg = c
-                s0A, s0B = evaluate(A, cfg), evaluate(B, cfg)
+        else:
+            log.append(dict(group=name, change=None, A_before=err(s0A), B_before=err(s0B), accepted=False))
+            print(log[-1], flush=True)
     return cfg, log
 
 

@@ -1,0 +1,340 @@
+[
+ {
+  "report": 1,
+  "sentence": "5. Long-term plan: first meet the threat d5; then stop the opponent's pawn lever d4-d5 against c6 (they want d5); then pawn lever f5-f4 against e3",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "Steps 1 and 2 are the same idea stated twice (meeting the threat d5 and stopping d5). The plan has no setup in it: no piece placement (Nd7-f6 to control d5/e4, rooks to d8/e8 on the half-open files), and nothing about the Bb3 that pins along the a2-g8 diagonal at e6-f7-g8, which is what makes d5 a threat at all.",
+  "fix": "Remove duplicates from the long-term plan: a threat and the prophylaxis against the same move belong in one step. Every long-term plan must name at least one piece placement (piece -> square, and why), not only pawn moves."
+ },
+ {
+  "report": 1,
+  "sentence": null,
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "Opposite-side castling (White Kc1, Black Kg8) is not mentioned. Black's queenside pawns (a7, b7, c6) face the White king, so the main strategic theme is a race: Black's ...b5-b4 / ...a5-a4 storm (the c6-c5 lever belongs to it) against White's kingside play with g4 against f5. The facts already list the half-open d- and e-files for Black (Rad8 is in the engine PV), but the report leaves them out.",
+  "fix": "Find the king positions first. When the kings are castled on opposite sides, the plan section must begin with 'pawn storm against the enemy king' (the pawns that face the enemy king) and frame the position as a race; levers far from the enemy king come second."
+ },
+ {
+  "report": 1,
+  "sentence": null,
+  "category": "strategy",
+  "severity": 2,
+  "problem": "No structure is named. Black has doubled f-pawns (f5, f7) with no d/e pawns, and White has a d4+e3 central majority. That tells you who wants e3-e4 (White, as a lever against f5) and that f5 is Black's grip on e4. It also explains the Bxb3 option (trading off the bishop that pins on the a2-g8 diagonal).",
+  "fix": "Always name the pawn structure (central majority, doubled pawns and what they control) and derive the levers from it. Name a candidate exchange when a single enemy piece creates the threat (here Bb3 behind d5): 'trade the piece that makes their break work'."
+ },
+ {
+  "report": 2,
+  "sentence": null,
+  "category": "strategy",
+  "severity": 3,
+  "problem": "This is the Berlin endgame (queens off, Black Kd8, doubled c-pawns, bishop pair, White pawn on e5), one of the best-known structures in chess, and the report names nothing. The plans that come with it are missing: White's healthy kingside majority (f4-f5, h3/g4 to kick Nf5, Rd1+ with tempo against Kd8, Ne4/Bg5 to exploit d6/f6); Black's king walk to c8/e8, ...h6/...h5 to stop g4 and Bg5, ...Be6/...Be7, and the crippled queenside majority as a long-term asset only through ...c5/...b6/...Bb7.",
+  "fix": "Keep a library of named structures (Berlin endgame, Carlsbad, IQP, Hedgehog, Maroczy, KID chain, Najdorf/Scheveningen, French chain...) and check the position against it before generic plans. When a named structure matches, its standard plans for both sides come first."
+ },
+ {
+  "report": 2,
+  "sentence": "pawn lever f7-f6 against e5: premature, f6 fails to Re1.",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "...f6 in the Berlin is not mainly 'premature because of Re1'. Strategically it is a concession: after exf6 gxf6 the e6 square and the e-file become weak, and White's 4v3 kingside majority gets freer. Presenting it as Black's main plan is misleading.",
+  "fix": "Before offering a lever, check what it gives up (squares it stops guarding, files it opens toward one's own king). A lever that trades a doubled/crippled side's only active pawn or creates a hole in front of its own king is 'positionally dubious', not 'premature'."
+ },
+ {
+  "report": 2,
+  "sentence": "5. Long-term plan: pawn lever f7-f6 against e5: not yet, f6 now fails to Re1.",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "The whole long-term plan is one unrecommended pawn move. It has no setup, no king placement (the king is the main defender in this endgame), and no idea of what h6 (the move played) prepares.",
+  "fix": "In a queenless position the long-term plan must start with the king: where it belongs (centre or toward the enemy majority) and what it blockades. Never output a long-term plan consisting only of a 'not yet' lever."
+ },
+ {
+  "report": 2,
+  "sentence": "6. The move played, h6: best.",
+  "category": "strategy",
+  "severity": 1,
+  "problem": "The purpose of h6 is not explained: it takes g5 from the White bishop and knight and prepares ...Ke8/...Be6 without being harassed.",
+  "fix": "When the move played is a quiet move, state which squares it takes from the opponent or which follow-up it prepares."
+ },
+ {
+  "report": 3,
+  "sentence": "1. Tactics first: nothing forcing stands out for Black.",
+  "category": "strategy",
+  "severity": 3,
+  "problem": "A White bishop has just captured on f6 and can be taken (gxf6, the engine's top move), and the move played is a check (Qc2+). Saying 'nothing forcing' while material is hanging and the game move is a check is wrong. Every strategic statement after it rests on the wrong material count.",
+  "fix": "Before any plans, state the material balance and whether something is en prise (a pending recapture). A capture, recapture or check that the engine ranks first must never be summarised as 'nothing forcing'."
+ },
+ {
+  "report": 3,
+  "sentence": "3. Plans: half-open file(s) d: premature, Rfd8 fails to Bxa6 (a tactic). 5. Long-term plan: first meet the threat Bxa6.",
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "The real plan is not there: White's king on b1 is exposed on the open c-file (Rc8, Qc7, Na4 hitting b2, with ...Nc5/...Nc3+ ideas). Black should use the attack while dealing with Bxa6, for example by trading with ...Bxe2. Other points are missing too: the d5 pawn, which ...exd5 can open, and the damaged kingside after ...gxf6.",
+  "fix": "When the enemy king is on the side where your pieces already point (open/half-open file, knight within two moves of checks), 'attack the king' must be listed as plan 1. Meeting a threat by trading the threatening piece is preferred to a passive defence."
+ },
+ {
+  "report": 3,
+  "sentence": "5. Long-term plan: first meet the threat Bxa6.",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "A one-step long-term plan that is purely defensive does not count as a plan.",
+  "fix": "A long-term plan must have at least 2-3 ordered steps, and at least one of them must be active (improving a piece, a break, or attacking a target)."
+ },
+ {
+  "report": 4,
+  "sentence": "2. Structure: Philidor strongpoint (d6 and e5 against d4 and e4) (White).",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "The strongpoint belongs to Black (d6 supports e5). The '(White)' tag reads as if White owns it. The more important point is that the structure module's own plan for White, f3-f4 against e5 (also the engine's top move), was dropped from the report.",
+  "fix": "When naming a structure, say whose it is and what the other side does against it ('Black's e5 strongpoint; White undermines it with f4'). Never drop the plan the structure template produced in favour of a generic lever."
+ },
+ {
+  "report": 4,
+  "sentence": "3. Plans: pawn lever d4-d5 against c6: premature, d5 fails to cxd5 (a tactic).",
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "Several plans are missing. f4 hits the strongpoint and opens the f-file toward Kg7, which also makes Qh6 and Nf5+ ideas possible (the engine's Kh1 line ends with Qh6). The overextended b4 pawn can be a target (c3 lever, Qd2 already eyes it). And b3, the move played, takes c4 from Nb6. d4-d5 is the less relevant lever: it releases the central tension and gives Black the d5 or c5 squares.",
+  "fix": "Rank candidate levers by what they attack: a lever that undermines the opponent's central strongpoint and opens a file toward the enemy king comes before a lever that only releases tension on the wing. Show a plan that the engine plays among its top moves before plans the engine refutes."
+ },
+ {
+  "report": 4,
+  "sentence": "5. Long-term plan: pawn lever d4-d5 against c6: not yet, d5 now fails to cxd5 (a tactic).",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "The long-term plan is a single refuted move. A coherent version: Kh1 and Rae1 (or keep the queen on d2 for Qh6), then f4 when e5 is under pressure; after exchanges on f4, use the f-file and the e4-e5 push; deal with b4 via c3 later.",
+  "fix": "Build long-term plans as setup -> break -> follow-up (which file or square the break opens and which piece uses it). A refuted move can appear only as 'later, after X'."
+ },
+ {
+  "report": 5,
+  "sentence": "3. Plans: pawn lever e4-e5 against d6: premature, e5 fails to Nxe5 (a tactic); half-open file(s) d: premature, Rd1 fails to hxg5 (a tactic).",
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "This is an Open Sicilian (Najdorf type: ...a6, ...d6, ...Nbd7, Qa5, ...h6), and the standard plans are absent. White: O-O-O (the natural way to reach the d-file, so 'Rd1' is the wrong phrasing), f4/f3 with g4-g5 against the uncastled king, Bb3, and the d5 square (Bxf6 removes a defender of d5, then Nd5 or Nd5 sacrifices). Black: ...b5, the c-file, ...Ne5/...Nc5 hitting Bc4, ...e6 or ...e5 to cut off Nd4.",
+  "fix": "Detect Sicilian structures (c-pawn traded for d-pawn): White gets d5 and the kingside pawn storm; Black gets the c-file, ...b5 and the e5 or e6 setup. Rook-to-file ideas should be phrased as castling (long) when the king is still on e1 and the rook can arrive that way."
+ },
+ {
+  "report": 5,
+  "sentence": "5. Long-term plan: first meet the threat hxg5; then pawn lever e4-e5 against d6: not yet, e5 now fails to Nxe5 (a tactic).",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "In Sicilians e4-e5 is a tactical/attacking idea, not the long-term plan. The plan should be: Bxf6 (meeting hxg5 and gaining d5), O-O-O, Bb3, f4 then e5 or f5 depending on Black's setup.",
+  "fix": "Do not promote a lever to the long-term plan when the side's main strategic asset is a square (here d5) or an attack. The long-term plan should include the square or outpost when the structure gives one."
+ },
+ {
+  "report": 6,
+  "sentence": "pawn lever g2-g3 against f4, h4: premature, g3 fails to hxg3 (a tactic)",
+  "category": "strategy",
+  "severity": 3,
+  "problem": "The lever makes no strategic sense. Black's queen and Ba7 already aim at g1 (Qg1# is threatened if White's queen leaves the first rank, as the report itself shows). Opening g-lines in front of one's own king while the opponent's queen and bishop battery points at it is self-destructive.",
+  "fix": "Suppress levers that open lines against one's own king when enemy heavy pieces or bishops already aim at that king (count enemy attackers on the squares next to the king). King safety outranks a lever."
+ },
+ {
+  "report": 6,
+  "sentence": "open file(s) c: premature, Qc2 fails to Qg1# (a tactic)",
+  "category": "strategy",
+  "severity": 3,
+  "problem": "'Open file' is a rook plan, and there are no rooks on the board. A queen sidestep to c2 offered as an open-file plan is nonsense.",
+  "fix": "Offer file plans only when the side has a rook (or a queen + rook battery) that can use the file. Never list a queen move alone as a 'rook on open file' plan."
+ },
+ {
+  "report": 6,
+  "sentence": "4. Trades: White wants trading queens (the engine overrules the pawn rule here).",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "The trade advice is correct but the reason is not given. White wants queens off because of king safety (the Qc5+Ba7 battery against g1, Kh1 on dark squares) and the protected passed d6 pawn. The doubled b-pawns are not the reason.",
+  "fix": "When the engine overrules a trade rule, give the real driver: king safety, passed pawns or piece activity. Check these first: (1) is either king exposed, (2) is there a protected or advanced passed pawn, (3) only then pawn weaknesses."
+ },
+ {
+  "report": 6,
+  "sentence": "6. The move played, Bd8: best.",
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "Bd8 is heading for b6 to challenge or block Ba7 on the a7-g1 diagonal, which is Black's best piece and the source of the mating threats (the engine line has ...Bb6 appearing right after). The report never mentions the diagonal, the d6 passer (d7 push supported by Be7/Bd8) or White's king safety (Kh2, the queen tied to g1).",
+  "fix": "When the opponent has a piece aiming at the king (bishop on the long diagonal toward the king, queen + bishop battery), plan 1 is 'neutralise that piece by trade or block'. Explain the move played in those terms."
+ },
+ {
+  "report": 6,
+  "sentence": "5. Long-term plan: pawn lever g2-g3 against f4, h4: not yet, g3 now fails to hxg3 (a tactic).",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "The long-term plan is the harmful lever. A coherent plan: 1) block or trade the a7 bishop (Bd8-b6), 2) secure the king (Kh2 and the queen off the first-rank duty once g1 is covered), 3) offer a queen trade, 4) push the d-pawn with bishop support.",
+  "fix": "The long-term plan in an endgame-like position with a passed pawn must include the passer (support, push squares, blockade breaking). Any step that weakens your own king must be vetoed if the enemy pieces are aiming at it."
+ },
+ {
+  "report": 7,
+  "sentence": "3. Plans: pawn lever c4-c5 against b6: premature, c5 fails to Qxh4 (a tactic); half-open file(s) d: premature, Rd1 fails to Qxh4 (a tactic).",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "Calling these plans 'premature because Qxh4' just says the queen is attacked. The useful framing: after Qxf6 Bxf6 there is a queenless middlegame in which Black's d7 pawn is backward on the half-open d-file and d6 is a permanent hole (no Black c- or e-pawn can ever cover it).",
+  "fix": "When the move played is a queen trade, generate plans for the resulting position (after the forced recapture), not for the position with queens on. Mark plans as 'after the trade' rather than 'premature'."
+ },
+ {
+  "report": 7,
+  "sentence": null,
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "The hole and outpost on d6 (Nb5-d6+ or Ne4-d6+, Bf4/Ba3 to control it), the backward d7 pawn as a target (Rd1, Rd2, Rad1 doubling) and the long-diagonal fight (Bg2 vs Bb7) are all missing. The Black king staying in the centre after the trade (Ke7) is also relevant.",
+  "fix": "Run outpost detection on squares that no enemy pawn can ever attack. A square in front of a backward pawn on a half-open file is the classic case and should always be named, with a concrete knight route that does not pass through attacked squares."
+ },
+ {
+  "report": 7,
+  "sentence": "5. Long-term plan: first meet the threat Qxh4; then pawn lever c4-c5 against b6: not yet, c5 now fails to Qxh4 (a tactic).",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "'c5 now fails to Qxh4' is no longer true after the first step (the queens are gone), so the plan contradicts itself. c4-c5 to undermine b6 can be a later idea, but the order should be: Rd1 and pressure on d7, a knight toward d6, then c5 to open more lines.",
+  "fix": "Evaluate each later step of the long-term plan in the position after the earlier steps (at least after the played move and the forced reply). Never repeat a refutation that the earlier step removes."
+ },
+ {
+  "report": 8,
+  "sentence": "5. Long-term plan: first meet the threat cxd4; then pawn lever d4-d5 against e6: not yet, d5 now fails to g5.",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "The first step (dxc5, the move played) removes the d4 pawn, so 'then d4-d5' is impossible. After dxc5 Qxd1+ there is a queenless position where White's plans are e2-e4 (the point of f3, with tempo on Bf5), Kf2 or Kd1-centralisation, Nd6 (d6 is a hole: Black has no c- or e7-pawn to cover it), and holding the extra c5 pawn or getting the bishop pair.",
+  "fix": "After a structure-changing move (capture, pawn trade) recompute the pawn structure and plans. A plan step may not use a pawn that the previous step exchanges."
+ },
+ {
+  "report": 8,
+  "sentence": "6. The move played, dxc5: best; plan kind: prophylaxis.",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "dxc5 is not prophylaxis. It is a capture that changes the structure (resolving tension, forcing the queen trade). The label teaches the wrong concept.",
+  "fix": "Use 'prophylaxis' only for moves that stop an opponent's plan without changing the material or pawn structure. Captures that resolve tension are 'structure change / simplification'."
+ },
+ {
+  "report": 8,
+  "sentence": null,
+  "category": "missing-plan",
+  "severity": 2,
+  "problem": "The opening context is missing: White has played f3 to build e4 and is still uncastled, and the Bb4 pin on Nc3 together with ...c5 is Black's counterattack on the centre. The trade-off of dxc5 (giving up the centre to take the queens off while the king is uncastled) is the strategic lesson.",
+  "fix": "When a king is uncastled in the middlegame, say so. Recommend queen trades or early simplification as a way to handle it, and name the central plan (e4) that the previous pawn move (f3) prepared."
+ },
+ {
+  "report": 9,
+  "sentence": "half-open file(s) c: premature, Qxc6 fails to bxc6 (a tactic)",
+  "category": "strategy",
+  "severity": 3,
+  "problem": "Qxc6 (giving away the queen) is presented as the half-open c-file plan. A half-open file plan means rooks to c1 behind pressure on c6. This sentence is strategically meaningless.",
+  "fix": "File plans must be realised by rook moves (Rc1, doubling), never by captures with the queen. Drop any plan whose example move loses material outright instead of labelling it 'premature'."
+ },
+ {
+  "report": 9,
+  "sentence": "The opponent wants e5 (pawn lever e7-e5 against d4); prophylaxis belongs to the plan. 5. Long-term plan: stop the opponent's pawn lever e7-e5 against d4",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "Rd1 does not stop ...e5. It prepares to meet it (the engine line is Rd1 e5 d5!, with a central initiative thanks to the rook on the d-file). 'Stop e5' is the wrong idea: the point is to be ready for e5.",
+  "fix": "Tell apart 'prevent the break' from 'prepare to meet the break': when the engine allows the opponent's lever and answers it actively, describe the move as preparation (pieces behind the pawn that will be attacked), not prevention."
+ },
+ {
+  "report": 9,
+  "sentence": null,
+  "category": "missing-plan",
+  "severity": 2,
+  "problem": "Missing: White's central majority (d4+e3 vs c6+e7) with e3-e4 expansion (and d5 later); Black's queenside majority (a/b/c vs a/b) as its long-term endgame trump; Bb3 or a4 as prophylaxis against ...b5 (which is the very move refuting d5); Black's ...c5 lever along with ...e5.",
+  "fix": "Count pawn majorities by wing (queenside / centre / kingside) for both sides and state: the side with the central majority wants to advance it (e4, d5); the side with the queenside majority wants simplification. Link this to the trade advice."
+ },
+ {
+  "report": 10,
+  "sentence": "enemy pawn weaknesses (doubled e4, e5): premature, Re8 fails to exf6 (a tactic)",
+  "category": "strategy",
+  "severity": 3,
+  "problem": "The e5 pawn is attacking Nf6 and will be captured this move (Nxe5 or dxe5). The doubled e-pawns are a transient, mid-exchange artefact and not a weakness to 'fix and attack with rooks'.",
+  "fix": "Do not diagnose pawn weaknesses on a pawn that is attacked and about to be exchanged. Compute structural features on the position after the obvious recapture or exchange sequence (a quiescent position)."
+ },
+ {
+  "report": 10,
+  "sentence": "5. Long-term plan: first meet the threat exf6; then pawn lever d6-d5 against e4",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "After Nxe5 Nxe5 dxe5 (or dxe5) the d6 pawn is gone, so 'then d6-d5' cannot happen. The real long-term themes after the exchanges: the e5/e4 structure with a half-open d-file for both sides, the strong Bg7, breaking the Bh4 pin (...g5 when safe, or ...Qe7), and in the dxe5 line ...g5, ...Nh5-f4 (f4 outpost).",
+  "fix": "A long-term plan must be computed on the position after the move played and the forced replies. Steps that use pawns removed in that sequence are invalid."
+ },
+ {
+  "report": 10,
+  "sentence": "6. The move played, Nxe5: best; plan kind: prophylaxis, target.",
+  "category": "strategy",
+  "severity": 1,
+  "problem": "Nxe5 is a recapture of a pawn that attacks a knight, not prophylaxis or a target plan.",
+  "fix": "Label recaptures and responses to attacked pieces as 'recapture / material' before trying any strategic label."
+ },
+ {
+  "report": 11,
+  "sentence": "enemy pawn weaknesses (doubled c3, c6): premature, Qb6 fails to Qxa5 (a tactic).",
+  "category": "strategy",
+  "severity": 3,
+  "problem": "c3 is a dangerous passed pawn on the third rank, two steps from queening. It is Black's main trump (the engine already shows ...c2 in reply to Rec1), not a weakness. Calling c3+c6 'doubled weak pawns' misreads the position.",
+  "fix": "Classify an advanced passed pawn (rank 3 or deeper in enemy territory, or past the middle with piece support) as a strength of its owner first. Its 'doubled' or 'isolated' label is secondary. The opponent's plan is then 'blockade/stop it', not 'attack it as a weakness'."
+ },
+ {
+  "report": 11,
+  "sentence": "4. Trades: White wants trading minor pieces (with fewer pieces the outside passed pawn on a4 decides; the opponent's king is tied to it).",
+  "category": "strategy",
+  "severity": 3,
+  "problem": "The trade logic ignores Black's own passed pawn, c3, which is far more advanced than White's a-pawns (the outside passer is a5, with a4 doubled behind it). Kings are not 'tied' with queens and rooks on the board. Black is better per the facts (-0.72). The minor-piece trade question here really depends on who controls c2/c1 (Bf1-d3 covers c2).",
+  "fix": "Before applying the 'outside passed pawn' trade rule, compare both sides' passed pawns by how far each is from queening and how well it is supported. Apply the rule only when the side with the outside passer has no worse passer against it, and only with few pieces (no queens, or one rook each)."
+ },
+ {
+  "report": 11,
+  "sentence": "5. Long-term plan: pawn lever e3-e4 against d5: not yet, e4 now fails to Rab8.",
+  "category": "long-term",
+  "severity": 3,
+  "problem": "The long-term plan ignores the c3 passer completely. A coherent plan for White: 1) stop c3 (Rec1, Bd3 controlling c2, Rc1xc3 or Qxc3 when possible), 2) once c3 is gone or blockaded, use the a-pawns (Rb1, a6, Rb7) as the outside majority, 3) e4 later to activate the bishop.",
+  "fix": "When the opponent has a passed pawn on your half of the board, the first step of every long-term plan must be to blockade or eliminate it. Only then pursue your own passers or breaks."
+ },
+ {
+  "report": 12,
+  "sentence": "5. Long-term plan: outpost(s) c6 (route c3-a2-b4-c6)",
+  "category": "strategy",
+  "severity": 3,
+  "problem": "The route goes through a2, which the Ra5 attacks (the facts show Na2 loses to Rxa2). Recommending a knight route through an attacked square is nonsense. Usable routes exist (Nc3-e2-d4-c6, or Nc3-b5/e4 to reach d6/c5).",
+  "fix": "A piece route must pass only through squares that are not attacked by an enemy piece of lower or equal value (or are adequately defended). Check every intermediate square, and if none is safe, choose another route or drop the plan."
+ },
+ {
+  "report": 12,
+  "sentence": "3. Plans: queenside majority (2 against 1): premature, d6 fails to Nxd6 (a tactic)",
+  "category": "strategy",
+  "severity": 2,
+  "problem": "b2+d5 against a7 is not a queenside majority (the pawns are not on adjacent files and d5 is a central pawn). Neither b2 nor d5 is passed: a7 guards b6, e7 guards d6. The real theme is the d5 pawn supported by the Rb7 on the seventh, with d6 as the break once its defenders (Nf5, e7) are removed.",
+  "fix": "Count a majority only on a contiguous group of files (a-c, d-e, f-h, or any connected pawn group) and name the candidate inside that group. A lone central pawn is 'a central passer candidate', not part of a wing majority."
+ },
+ {
+  "report": 12,
+  "sentence": "6. The move played, g4: best.",
+  "category": "missing-plan",
+  "severity": 3,
+  "problem": "g4 is the key strategic idea and is not explained: it drives away Nf5, the piece that guards d6 and e7. After the knight leaves, d6 or Rxe7 comes (the engine line shows Rxe7 and d6). Also missing: b2-b4 kicking Ra5, the Rb7 on the seventh rank tying Black down, and Bf4 controlling d6.",
+  "fix": "Name the defender of the key square. When the side's plan is a break or a push to square X, list 'remove or deflect the piece that guards X' (pawn kick, trade) as the first step, and explain a pawn move that attacks that guard in those terms."
+ },
+ {
+  "report": 12,
+  "sentence": "5. Long-term plan: outpost(s) c6 (route c3-a2-b4-c6); then pawn lever d5-d6 against e7",
+  "category": "long-term",
+  "severity": 2,
+  "problem": "The order is wrong. In an active endgame with a rook on the seventh and a strong d-pawn, a slow four-move knight tour comes after the forcing plan: g4 to evict Nf5, b4 to kick Ra5, then d6 or Rxe7 to win e7 and create a passer.",
+  "fix": "Order long-term steps by tempo cost and forcing power: moves that gain tempo (kicking pieces) first, then the break, and slow piece tours last. Do not put a multi-move manoeuvre first when the opponent can consolidate meanwhile."
+ },
+ {
+  "report": "summary",
+  "score_per_report": {
+   "1": 4,
+   "2": 1,
+   "3": 2,
+   "4": 3,
+   "5": 3,
+   "6": 1,
+   "7": 3,
+   "8": 3,
+   "9": 4,
+   "10": 2,
+   "11": 2,
+   "12": 3
+  },
+  "top_general_fixes": [
+   "Compute plans on the quiescent position after the move played and its forced replies (recaptures, queen trades). Never propose a lever with a pawn the exchange removes (R8 d4-d5 after dxc5, R10 d6-d5 after Nxe5), call a pawn being exchanged a 'weakness' (R10), or call plans 'premature because the queen is attacked' (R7).",
+   "Name the structure from a library of known structures (Berlin endgame, Open Sicilian, Philidor/KID strongpoint, central vs wing majorities, opposite-side castling) and present its standard plans for BOTH sides first. Say whose structure it is and what the other side does against it (R2, R4, R5, R1). Never drop the plan the structure template produced (R4 f4).",
+   "King safety and passed pawns outrank generic levers and files. Veto levers that open lines toward one's own king when enemy pieces aim at it (R6 g3). Rank an advanced enemy passer as the opponent's trump to blockade, not a 'doubled weakness' (R11 c3). Compare both sides' passers before applying the outside-passer trade rule (R11), and give the real reason for trades (R6).",
+   "Plans must be realisable by the right pieces along safe routes: file plans need rooks (no 'open file: Qc2' or 'half-open file: Qxc6'), knight routes must not pass through attacked squares (R12 c3-a2), majorities must be contiguous pawn groups (R12), and a plan whose example move loses material should be dropped or replaced by its proper setup, not labelled 'premature'.",
+   "Long-term plans must follow setup -> break -> follow-up: at least 2-3 distinct steps, at least one piece-placement step (piece -> square, why) and one active step, ordered by tempo (moves that gain tempo, then the break, then slow manoeuvres). Remove duplicate steps (R1 'meet d5' + 'stop d5'), start queenless plans with the king (R2), and start with blockading an enemy passer when one exists (R11).",
+   "Explain the move played strategically: what it prevents, which defender it removes, or which piece it neutralises (R2 h6, R6 Bd8-b6 against the a7-g1 bishop, R12 g4 evicting Nf5, R9 Rd1 preparing to meet ...e5 with d5). Label captures and recaptures as structure change, not 'prophylaxis' (R8, R10).",
+   "Never say 'nothing forcing' when a piece is en prise, a recapture is pending or the game move is a check (R3). State the material balance and the king positions before plans, and when the enemy king is exposed to your lined-up pieces, list the attack as plan 1 (R3, R1 opposite-side castling)."
+  ]
+ }
+]

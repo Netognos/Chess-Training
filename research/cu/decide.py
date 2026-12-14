@@ -269,7 +269,10 @@ def claims(d: dict, cfg: dict | None = None) -> list[dict]:
                 if loss >= c.get("veto_loss", 25.0) and delta <= -3:
                     continue                       # a move that simply drops material is not a plan: say nothing
             th = next((x for x in out if x["type"] == "threat"), None)
-            out.append(dict(type="plan_" + st, kind=p["kind"], source=p["source"], text=p["text"], move=u,
+            ptxt = p["text"]
+            if p["kind"] == "file":
+                ptxt = f"rooks to the {chess.FILE_NAMES[chess.square_file(chess.Move.from_uci(u).to_square)]}-file"
+            out.append(dict(type="plan_" + st, kind=p["kind"], source=p["source"], text=ptxt, move=u,
                             san=chess.Board(d["fen"]).san(chess.Move.from_uci(u)), loss=round(loss, 1),
                             refutation=ref["san"] if ref and st == "premature" else None, words=words,
                             by_tactic=by_tac, threat_unmet=bool(th and ref and ref["san"] == th["san"]),
@@ -674,6 +677,7 @@ def _clean(s: str) -> str:
     s = re.sub(r"\bhalf-open file ([a-h])\b(?!-)", r"the half-open \1-file", s)
     s = re.sub(r"\bopen file ([a-h])\b(?!-)", r"the open \1-file", s)
     s = s.replace("the break the ", "the ").replace("the break pawn lever ", "the break ")
+    s = s.replace("the opponent's the ", "the opponent's ").replace("opponent's the ", "opponent's ")
     s = re.sub(r"(open|half-open) file\(s\) ([a-h])(?![,a-h])", r"\1 \2-file", s)
     s = re.sub(r"(open|half-open) file\(s\) ", r"\1 files ", s)
     s = re.sub(r"outpost\(s\) ([a-h][1-8])(?!,)", r"outpost \1", s)
@@ -773,7 +777,7 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None) -> str:
     # 3 plans now (merge plans failing to the same reply; unmet threat first)
     ready = [x for x in cl if x["type"] == "plan_ready"]
     prem = [x for x in cl if x["type"] == "plan_premature" and not x.get("threat_unmet")]
-    parts = [f"{x['text'].split(':')[0]} is playable now with {x['san']}" for x in ready[:2]]
+    parts = [f"{x['text'].split(':')[0]}: playable now with {x['san']}" for x in ready[:2]]
     byref = {}
     for x in prem:
         byref.setdefault((x["refutation"], x["words"]), []).append(x)

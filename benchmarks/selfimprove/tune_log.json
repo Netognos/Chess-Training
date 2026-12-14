@@ -1,0 +1,80 @@
+[
+ {
+  "group": "tactic",
+  "change": {
+   "tactic_gap": 8,
+   "tactic_plies": 4,
+   "tactic_abstain_ml": 1.01,
+   "tactic_grey": null
+  },
+  "A_before": 0.0155,
+  "A_after": 0.005,
+  "B_before": 0.0185,
+  "B_after": 0.0755,
+  "coverage_A": [
+   1.0,
+   1.0
+  ],
+  "coverage_B": [
+   1.0,
+   1.0
+  ],
+  "accepted": false
+ },
+ {
+  "group": "plans",
+  "change": null,
+  "A_before": 0.0016666666666666668,
+  "B_before": 0.017666666666666667,
+  "accepted": false
+ },
+ {
+  "group": "hands",
+  "change": null,
+  "A_before": 0.0135,
+  "B_before": 0.0115,
+  "accepted": false
+ },
+ {
+  "group": "threat",
+  "change": null,
+  "A_before": 0.0,
+  "B_before": 0.0,
+  "accepted": false
+ },
+ {
+  "group": "trade",
+  "change": null,
+  "A_before": 0.0,
+  "B_before": 0.0,
+  "accepted": false
+ },
+ {
+  "group": "plan_pick",
+  "change": {
+   "plan_pick": "pv_consensus",
+   "plan_pv_lines": 5,
+   "plan_pv_moves": 2
+  },
+  "A_before": 0.629,
+  "A_after": 0.29,
+  "B_before": 0.4,
+  "B_after": 0.32,
+  "coverage_A": [
+   0.294,
+   0.261
+  ],
+  "coverage_B": [
+   0.278,
+   0.278
+  ],
+  "accepted": true
+ },
+ {
+  "group": "setup",
+  "change": null,
+  "A_before": 0.785,
+  "B_before": 0.7669999999999999,
+  "accepted": false
+ }
+]

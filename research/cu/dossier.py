@@ -62,10 +62,12 @@ def _candidate_moves(b: chess.Board, max_items: int = 10) -> list[dict]:
 
 def collect(pool: EnginePool, b: chess.Board, game_move: str | None = None, game_next: list[str] | None = None,
             base: int = 150_000, deep: int = 1_500_000) -> dict:
+    deep = deep or base                    # production: no referee search, the deep entries equal the base ones
     d = dict(fen=b.fen(), turn="white" if b.turn else "black", phase=PP.phase(b), game_move=game_move,
              game_next=game_next or [], base=base, deep=deep)
+    depths = sorted({base, deep})
     # root: MultiPV 5 at both depths
-    r = {n: pool.analyse([b.fen()], nodes=n, multipv=5)[0] for n in (base, deep)}
+    r = {n: pool.analyse([b.fen()], nodes=n, multipv=5)[0] for n in depths}
     d["root"] = {str(n): _lines(r[n], b) for n in r}
     # null move: what the opponent would do with a free move (threat), and the opponent's plan moves
     nb = None
@@ -76,7 +78,7 @@ def collect(pool: EnginePool, b: chess.Board, game_move: str | None = None, game
         if not nb.is_valid():
             nb = None
     if nb is not None:
-        rn = {n: pool.analyse([nb.fen()], nodes=n, multipv=2)[0] for n in (base, deep)}
+        rn = {n: pool.analyse([nb.fen()], nodes=n, multipv=2)[0] for n in depths}
         d["null"] = dict(fen=nb.fen(), lines={str(n): _lines(rn[n], nb) for n in rn})
     # plan candidate moves for the side to move and (null move) for the opponent
     afters = {}
@@ -99,7 +101,7 @@ def collect(pool: EnginePool, b: chess.Board, game_move: str | None = None, game
     keys = list(afters)
     fens = [afters[k].fen() for k in keys]
     vals = {}
-    for n in (base, deep):
+    for n in depths:
         res = pool.analyse([f for f, k in zip(fens, keys) if not afters[k].is_game_over()], nodes=n, multipv=2)
         it = iter(res)
         for k in keys:

@@ -1,0 +1,294 @@
+{
+ "start": {
+  "tactic:False": {
+   "n": 85,
+   "right": 73,
+   "wrong": 1,
+   "unclear": 11,
+   "abstain": 0,
+   "error": 0.014,
+   "coverage": 0.944
+  },
+  "plan_premature": {
+   "n": 153,
+   "right": 134,
+   "wrong": 3,
+   "unclear": 16,
+   "abstain": 0,
+   "error": 0.022,
+   "coverage": 1.7
+  },
+  "plan_ready": {
+   "n": 36,
+   "right": 33,
+   "wrong": 0,
+   "unclear": 3,
+   "abstain": 0,
+   "error": 0.0,
+   "coverage": 0.4
+  },
+  "opp_ready": {
+   "n": 12,
+   "right": 12,
+   "wrong": 0,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.0,
+   "coverage": 0.133
+  },
+  "move_class": {
+   "n": 90,
+   "right": 72,
+   "wrong": 5,
+   "unclear": 13,
+   "abstain": 0,
+   "error": 0.065,
+   "coverage": 1.0
+  },
+  "hands_over:False": {
+   "n": 90,
+   "right": 80,
+   "wrong": 2,
+   "unclear": 8,
+   "abstain": 0,
+   "error": 0.024,
+   "coverage": 1.0
+  },
+  "trade": {
+   "n": 68,
+   "right": 68,
+   "wrong": 0,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.0,
+   "coverage": 0.756
+  },
+  "the_plan_engine": {
+   "n": 28,
+   "right": 16,
+   "wrong": 12,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.429,
+   "coverage": 0.311
+  },
+  "the_plan": {
+   "n": 28,
+   "right": 10,
+   "wrong": 18,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.643,
+   "coverage": 0.311
+  },
+  "setup_step:now": {
+   "n": 27,
+   "right": 18,
+   "wrong": 9,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.333,
+   "coverage": 0.3
+  },
+  "setup_step:setup": {
+   "n": 135,
+   "right": 51,
+   "wrong": 84,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.622,
+   "coverage": 1.5
+  },
+  "setup_step:break": {
+   "n": 43,
+   "right": 8,
+   "wrong": 35,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.814,
+   "coverage": 0.478
+  },
+  "threat": {
+   "n": 28,
+   "right": 28,
+   "wrong": 0,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.0,
+   "coverage": 0.311
+  },
+  "setup_step:blockade": {
+   "n": 11,
+   "right": 4,
+   "wrong": 7,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.636,
+   "coverage": 0.122
+  },
+  "tactic:True": {
+   "n": 5,
+   "right": 5,
+   "wrong": 0,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.0,
+   "coverage": 0.056
+  },
+  "setup_step:passer": {
+   "n": 6,
+   "right": 3,
+   "wrong": 3,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.5,
+   "coverage": 0.067
+  }
+ },
+ "final": {
+  "tactic:False": {
+   "n": 85,
+   "right": 73,
+   "wrong": 1,
+   "unclear": 11,
+   "abstain": 0,
+   "error": 0.014,
+   "coverage": 0.944
+  },
+  "plan_premature": {
+   "n": 153,
+   "right": 134,
+   "wrong": 3,
+   "unclear": 16,
+   "abstain": 0,
+   "error": 0.022,
+   "coverage": 1.7
+  },
+  "plan_ready": {
+   "n": 36,
+   "right": 33,
+   "wrong": 0,
+   "unclear": 3,
+   "abstain": 0,
+   "error": 0.0,
+   "coverage": 0.4
+  },
+  "opp_ready": {
+   "n": 12,
+   "right": 12,
+   "wrong": 0,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.0,
+   "coverage": 0.133
+  },
+  "move_class": {
+   "n": 90,
+   "right": 72,
+   "wrong": 5,
+   "unclear": 13,
+   "abstain": 0,
+   "error": 0.065,
+   "coverage": 1.0
+  },
+  "hands_over:False": {
+   "n": 90,
+   "right": 80,
+   "wrong": 2,
+   "unclear": 8,
+   "abstain": 0,
+   "error": 0.024,
+   "coverage": 1.0
+  },
+  "trade": {
+   "n": 68,
+   "right": 68,
+   "wrong": 0,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.0,
+   "coverage": 0.756
+  },
+  "the_plan_engine": {
+   "n": 18,
+   "right": 13,
+   "wrong": 5,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.278,
+   "coverage": 0.2
+  },
+  "the_plan": {
+   "n": 18,
+   "right": 10,
+   "wrong": 8,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.444,
+   "coverage": 0.2
+  },
+  "setup_step:now": {
+   "n": 17,
+   "right": 13,
+   "wrong": 4,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.235,
+   "coverage": 0.189
+  },
+  "setup_step:break": {
+   "n": 35,
+   "right": 9,
+   "wrong": 26,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.743,
+   "coverage": 0.389
+  },
+  "setup_step:setup": {
+   "n": 57,
+   "right": 27,
+   "wrong": 30,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.526,
+   "coverage": 0.633
+  },
+  "threat": {
+   "n": 28,
+   "right": 28,
+   "wrong": 0,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.0,
+   "coverage": 0.311
+  },
+  "setup_step:blockade": {
+   "n": 11,
+   "right": 4,
+   "wrong": 7,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.636,
+   "coverage": 0.122
+  },
+  "tactic:True": {
+   "n": 5,
+   "right": 5,
+   "wrong": 0,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.0,
+   "coverage": 0.056
+  },
+  "setup_step:passer": {
+   "n": 6,
+   "right": 3,
+   "wrong": 3,
+   "unclear": 0,
+   "abstain": 0,
+   "error": 0.5,
+   "coverage": 0.067
+  }
+ }
+}

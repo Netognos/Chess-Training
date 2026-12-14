@@ -1,0 +1,322 @@
+[
+  {
+    "report": 1,
+    "sentence": "1. Tactics first: ... 3. Plans: ... 5. Long-term plan: ... 6. The move played",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "Section numbers jump (1, 3, 5, 6). The reader wonders what sections 2 and 4 were and whether something is missing. This happens in every report.",
+    "fix": "Never print numbers for empty sections. Either renumber the sections that are shown (1, 2, 3...) or use fixed headings without numbers."
+  },
+  {
+    "report": 1,
+    "sentence": "Tactics first: nothing forcing stands out for Black. If Black did nothing, the opponent would play d5: that must be met first.",
+    "category": "clarity",
+    "severity": 3,
+    "problem": "It opens by saying nothing matters, then names an urgent threat in the next sentence. The most important fact (White threatens d5) is in second place, after a sentence that reads as 'relax'.",
+    "fix": "Start with the single most urgent fact. If there is an opponent threat, the first sentence is 'Threat: <move> - <what it does in plain words>'. Print 'nothing forcing' only when there is no threat either."
+  },
+  {
+    "report": 1,
+    "sentence": "The opponent wants d5 (pawn lever d4-d5 against c6); prophylaxis belongs to the plan.",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "This repeats the d5 threat from the opening line a third time, and 'prophylaxis belongs to the plan' is an internal note, not advice. It never says what d5 would do to Black (open the c-file? hit e6?).",
+    "fix": "Mention each opponent idea once, in the threat slot, with a plain-language consequence ('d5 opens lines against your king/bishop on e6'). Never print meta-statements about the plan's structure."
+  },
+  {
+    "report": 1,
+    "sentence": "Long-term plan: first meet the threat d5; then stop the opponent's pawn lever d4-d5 against c6 (they want d5); then pawn lever f5-f4 against e3: not yet, f4 now fails to Bxe6 (a tactic).",
+    "category": "clarity",
+    "severity": 3,
+    "problem": "Steps 1 and 2 are the same thing (stopping d5) said twice. Step 3 is a goal that is immediately cancelled ('not yet'), so the plan ends on a negative with no route to make f4 work. It reads as a list of fragments, not a sequence.",
+    "fix": "Deduplicate plan steps by underlying idea. Each step must be a positive goal plus the preparation that makes it possible (e.g. 'neutralise Bb3 (trade it or move the e6 bishop), then f4'). Never end a plan step with 'not yet' without saying what will make it possible."
+  },
+  {
+    "report": 1,
+    "sentence": "pawn lever f5-f4 against e3: premature, f4 fails to Bxe6 (a tactic); pawn lever c6-c5 against d4: premature, c5 fails to Bxe6 (a tactic).",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "Two levers both fail to the same move Bxe6. The real lesson (the Bb3 against e6 tension is the key problem) is hidden in repetition. '(a tactic)' adds no information.",
+    "fix": "When several plans fail to the same refutation, merge them: 'Both f4 and c5 drop the e6 bishop to Bxe6, so first deal with the Bb3 pin/pressure.' Replace '(a tactic)' with what the tactic wins (piece, pawn, mate)."
+  },
+  {
+    "report": 1,
+    "sentence": "6. The move played, Nd7: best.",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "No why. The reader cannot see how Nd7 fits the plan just described (does it stop d5? support c5? cover f6?).",
+    "fix": "Every verdict on the played move must include one clause tying it to the plan or threat: '<move>: best - it <does X> (step 1 of the plan)'."
+  },
+  {
+    "report": 1,
+    "sentence": "Facts (engine, base depth): best moves Nd7 49%, Na6 47%, Bxb3 45%",
+    "category": "clarity",
+    "severity": 1,
+    "problem": "'base depth' is internal jargon and the percentages are not explained (win chance? expected score? from whose side?).",
+    "fix": "Label the numbers once in plain words, e.g. 'Engine (expected score for Black): Nd7 49%, ...'. Drop internal terms like 'base depth'."
+  },
+  {
+    "report": 2,
+    "sentence": "3. Plans: pawn lever f7-f6 against e5: premature, f6 fails to Re1. 5. Long-term plan: pawn lever f7-f6 against e5: not yet, f6 now fails to Re1.",
+    "category": "clarity",
+    "severity": 3,
+    "problem": "The plans section and the long-term plan are the same sentence twice. The only plan is one that does not work, so the reader gets no plan at all. 'f6 fails to Re1' has no why (pin on the e-file against the uncastled king?).",
+    "fix": "Never print the long-term plan as a copy of the plans section. If the only candidate plan is premature, the long-term plan must say what to do first to enable it (e.g. 'connect the king to safety / finish development, then f6')."
+  },
+  {
+    "report": 2,
+    "sentence": "6. The move played, h6: best.",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "h6, Ke8 and Be7 are all equal (49/49/48). Calling h6 'best' suggests it is special, and it is not tied to anything in the text.",
+    "fix": "When the top moves are within ~2%, say 'several moves are equally good (h6, Ke8, Be7); the common idea is <X>' instead of 'best'."
+  },
+  {
+    "report": 3,
+    "sentence": "6. The move played, Qc2+: best.",
+    "category": "clarity",
+    "severity": 3,
+    "problem": "Directly contradicts the facts line: Qc2+ is not among the listed best moves (gxf6, Bb7, Rfd8). The reader cannot trust either statement.",
+    "fix": "Only print 'best' if the move is the engine's top move or within the stated tolerance AND appears in the facts line. Otherwise give the real verdict and the gap ('Qc2+ is playable, but gxf6 was stronger because ...')."
+  },
+  {
+    "report": 3,
+    "sentence": "Tactics first: nothing forcing stands out for Black.",
+    "category": "clarity",
+    "severity": 3,
+    "problem": "The engine's top move is gxf6, taking a white bishop. To a reader, a free piece capture is the most forcing thing on the board, so 'nothing forcing' sounds false.",
+    "fix": "If the top engine move is a capture or check, the tactics section must name it ('Your opponent's bishop on f6 can be taken: gxf6'). Never print 'nothing forcing' when a capture of material is the best move."
+  },
+  {
+    "report": 3,
+    "sentence": "3. Plans: half-open file(s) d: premature, Rfd8 fails to Bxa6 (a tactic). 5. Long-term plan: first meet the threat Bxa6.",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "'half-open file(s) d' is template residue (plural with one file, no verb). The long-term plan is only a defensive step, with no goal after it. Bxa6 is not explained (is the bishop on a6 undefended?).",
+    "fix": "Generate grammatical singular/plural ('the half-open d-file'). Describe threats in words ('Bxa6 wins your undefended a6 bishop'). A long-term plan needs at least one constructive goal after the defensive step."
+  },
+  {
+    "report": 4,
+    "sentence": "2. Structure: Philidor strongpoint (d6 and e5 against d4 and e4) (White).",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "The pawns on d6/e5 are Black's, but it is tagged '(White)'. It is unclear whose structure it is and what it means for White's play. The two sets of brackets make it hard to read.",
+    "fix": "Say who owns the structure and what it means for the side to move in one sentence: 'Black has a Philidor strongpoint (d6/e5); White's usual plan is f4 to challenge e5.'"
+  },
+  {
+    "report": 4,
+    "sentence": "pawn lever d4-d5 against c6: premature, d5 fails to cxd5 (a tactic).",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "cxd5 is just a recapture, not a tactic. The reader needs to know what goes wrong after it (which piece is lost, which square opens).",
+    "fix": "Name a refutation as a 'tactic' only if it wins material or mates. Always state the consequence of the refutation in a few words ('after cxd5 exd5 Nbxd5, the e4 pawn hangs')."
+  },
+  {
+    "report": 4,
+    "sentence": "5. Long-term plan: pawn lever d4-d5 against c6: not yet, d5 now fails to cxd5 (a tactic). 6. The move played, b3: good; plan kind: prophylaxis.",
+    "category": "clarity",
+    "severity": 3,
+    "problem": "The engine's top move f4 (the classic lever against a Philidor centre) is never mentioned. The plan is one lever that does not work, so the reader gets no usable plan. 'plan kind: prophylaxis' is jargon, and b3's prophylactic purpose is not explained (against ...b3 / ...Qa5 pressure?).",
+    "fix": "If the engine's top move belongs to a recognisable plan (a lever, a file, an outpost), that plan must appear in the plan section. Replace 'plan kind: X' with a sentence: 'b3 is a quiet defensive move: it stops ... '."
+  },
+  {
+    "report": 5,
+    "sentence": "6. The move played, Bxf6: best.",
+    "category": "clarity",
+    "severity": 3,
+    "problem": "The facts line shows Bxf6 55% below Bh4 56% and Be3 56%, yet calls it best and lists it first. This sounds contradictory.",
+    "fix": "Sort the facts line by score. Use 'best' only for the top move; within a tolerance use 'one of the equally good moves'."
+  },
+  {
+    "report": 5,
+    "sentence": "If White did nothing, the opponent would play hxg5: that must be met first. ... half-open file(s) d: premature, Rd1 fails to hxg5 (a tactic).",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "The 'threat' hxg5 is simply 'your bishop on g5 is attacked by the h6 pawn'. Calling it hxg5 and then 'a tactic' makes a simple point hard to understand.",
+    "fix": "When a threat is a simple attack on a piece, say so in words: 'Your bishop on g5 is attacked by h6 - move it, trade it or defend it.' Do not list plans as 'failing' to a piece that is simply hanging; just say 'first save the bishop'."
+  },
+  {
+    "report": 5,
+    "sentence": "5. Long-term plan: first meet the threat hxg5; then pawn lever e4-e5 against d6: not yet, e5 now fails to Nxe5 (a tactic).",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "Again the plan ends on 'not yet' with no preparation step (e.g. f4 or castling to support e5). Several notions are crammed into one sentence.",
+    "fix": "Write a plan as 2-3 short numbered goals, each with a purpose and the preparation needed: '1) Deal with the g5 bishop. 2) Prepare e5 with f4/0-0-0. 3) Then e5 to open the d-file.'"
+  },
+  {
+    "report": 6,
+    "sentence": "open file(s) c: premature, Qc2 fails to Qg1# (a tactic).",
+    "category": "clarity",
+    "severity": 3,
+    "problem": "A mate threat against White's own king is the most important fact in the position, and it is buried in the middle of a plan sub-clause as 'a tactic'. The opening line even says 'nothing forcing stands out'.",
+    "fix": "Any line in which the side to move gets mated if a piece leaves its post must go first: 'Danger: your queen must keep guarding g1 - if it leaves, ...Qg1 is mate.' Use the word 'mate', never '(a tactic)'."
+  },
+  {
+    "report": 6,
+    "sentence": "4. Trades: White wants trading queens (the engine overrules the pawn rule here). 4. Trades: Black should avoid trading queens (the engine overrules the pawn rule here).",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "There are two sections numbered 4 with the same bracket repeated. 'the engine overrules the pawn rule' is internal reasoning the reader cannot decode. There is no why for trading queens (is it the d6 passer? Black's attack on the king?).",
+    "fix": "Merge the two sides' trade advice into one sentence ('Trading queens helps White: it removes the mating threats and the d6 pawn becomes decisive'). Never refer to internal rules or which part of the system overruled which."
+  },
+  {
+    "report": 6,
+    "sentence": "White's pawns: doubled isolated b, passed d6. ... 5. Long-term plan: pawn lever g2-g3 against f4, h4: not yet, g3 now fails to hxg3 (a tactic).",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "The passed pawn on d6 is mentioned but plays no part in the plan. The plan is a kingside lever that 'fails'. A club player expects 'push or support the d-pawn, trade queens'.",
+    "fix": "If a passed pawn is listed among the structure facts, the plan must say what to do with it (push, support, or why not now). Build the long-term plan from the trade advice and structure facts, not only from the pawn levers."
+  },
+  {
+    "report": 7,
+    "sentence": "If White did nothing, the opponent would play Qxh4: that must be met first.",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "The queens attack each other. Calling the opponent's queen trade a 'threat that must be met first' overstates it, and the reader gets no clear choice (trade, retreat, or defend).",
+    "fix": "When the threat is a mutual attack or an offered trade, phrase it as a decision: 'The queens attack each other: decide whether to trade (Qxf6) or keep queens (Qe4).' Add one clause on which is better and why."
+  },
+  {
+    "report": 7,
+    "sentence": "pawn lever c4-c5 against b6: premature, c5 fails to Qxh4 (a tactic); half-open file(s) d: premature, Rd1 fails to Qxh4 (a tactic). 5. Long-term plan: first meet the threat Qxh4; then pawn lever c4-c5 against b6: not yet, c5 now fails to Qxh4 (a tactic).",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "'fails to Qxh4' appears three times. The reader learns nothing new after the first. Black's uncastled king and the g7 bishop's diagonal are never mentioned.",
+    "fix": "Once a threat is stated, do not repeat it as the refutation of every plan. Say once 'all plans wait until the queen question is settled', then describe the plans as if the threat were handled."
+  },
+  {
+    "report": 8,
+    "sentence": "pawn lever d4-d5 against e6: premature, d5 fails to g5; half-open file(s) c: premature, Rc1 fails to cxd4 (a tactic).",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "'d5 fails to g5' gives no why (g5 traps/attacks the h4 bishop?). Some refutations have '(a tactic)' and some do not, so the reader wonders if g5 is not a tactic.",
+    "fix": "Treat refutation labels the same way every time, and always add the consequence in words ('d5 fails to ...g5, winning the h4 bishop')."
+  },
+  {
+    "report": 8,
+    "sentence": "6. The move played, dxc5: best; plan kind: prophylaxis.",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "A pawn capture that removes the threat is labelled 'prophylaxis', which a club player understands as quiet prevention. 'plan kind' is a raw field name.",
+    "fix": "Use 'prophylaxis' only for quiet moves that stop an opponent idea before it is a threat. For moves that meet a direct threat say 'meets the threat by ...'. Never print raw field names."
+  },
+  {
+    "report": 9,
+    "sentence": "half-open file(s) c: premature, Qxc6 fails to bxc6 (a tactic).",
+    "category": "clarity",
+    "severity": 3,
+    "problem": "A queen capture on c6 that loses the queen to a pawn is listed as a candidate plan for the c-file. A 2000 player finds this absurd and starts to distrust the report.",
+    "fix": "Do not use a sample move that just hangs a piece to a pawn as the 'trial move' for a plan. Pick a sensible preparatory move (e.g. a rook to c1), or drop the plan."
+  },
+  {
+    "report": 9,
+    "sentence": "5. Long-term plan: stop the opponent's pawn lever e7-e5 against d4 (they want e5); then pawn lever d4-d5 against c6: not yet, d5 now fails to b5. 6. The move played, Rd1: best.",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "This plan is the best one in the set (prevent e5, then d5), but it does not link Rd1 to it (Rd1 supports d4 against e5). 'd5 fails to b5' has no why (b5 hits the c4 bishop?).",
+    "fix": "When the played move carries out plan step 1, say so explicitly: 'Rd1 does step 1: it backs up d4 against ...e5.' Explain each refutation in a few words."
+  },
+  {
+    "report": 10,
+    "sentence": "If Black did nothing, the opponent would play exf6: that must be met first.",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "In plain terms the knight on f6 is attacked by the e5 pawn and pinned by Bh4 to the queen. Saying 'the threat exf6' hides the pin, which is the reason g5 only scores 14%.",
+    "fix": "Describe threats by piece and square ('Your f6 knight is attacked by e5 and pinned to the queen by Bh4'). Mention pins and overloads by name when they cause the threat."
+  },
+  {
+    "report": 10,
+    "sentence": "6. The move played, Nxe5: best; plan kind: prophylaxis, target.",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "Capturing the attacking pawn is not prophylaxis. 'target' is unexplained. The raw tag list confuses the reader.",
+    "fix": "Replace tag lists with one explanatory clause ('Nxe5 removes the attacker and wins back the pawn')."
+  },
+  {
+    "report": 10,
+    "sentence": "Facts (engine, base depth): best moves Nxe5 51%, dxe5 50%, g5 14%",
+    "category": "clarity",
+    "severity": 1,
+    "problem": "g5 at 14% is a losing move but appears under 'best moves'.",
+    "fix": "Only list moves within a tolerance of the top move as 'best'. Show a big drop as a warning instead ('g5? loses: 14%')."
+  },
+  {
+    "report": 11,
+    "sentence": "White's pawns: doubled isolated a, passed a4, a5. Black's pawns: passed c3, c6. ... enemy pawn weaknesses (doubled c3, c6)",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "The same black pawns are called 'passed' and then 'weaknesses (doubled)'. This sounds contradictory. The c3 passer deep in White's camp is a major danger, but it is not flagged as such.",
+    "fix": "Give each pawn one main label based on what matters most (a passer on the 3rd/6th rank is a danger or asset first, a structural weakness second). If both apply, say how they combine: 'c3 is passed but cut off and can be won'."
+  },
+  {
+    "report": 11,
+    "sentence": "4. Trades: White wants trading minor pieces (with fewer pieces the outside passed pawn on a4 decides; the opponent's king is tied to it). 4. Trades: Black should avoid trading minor pieces (the opponent's passed pawn on a4 gets stronger with every trade; keep the pieces that can blockade it).",
+    "category": "clarity",
+    "severity": 1,
+    "problem": "This is good, clear reasoning, but it is said twice (once per side) under two '4.' headings, and it is long.",
+    "fix": "Merge both sides into one sentence from the mover's point of view, and keep the bracketed why."
+  },
+  {
+    "report": 11,
+    "sentence": "5. Long-term plan: pawn lever e3-e4 against d5: not yet, e4 now fails to Rab8.",
+    "category": "clarity",
+    "severity": 3,
+    "problem": "The only real plan in the report (trade minor pieces, then the a-pawns decide) is in the trades section, while the 'long-term plan' is one premature lever with no why (Rab8 attacks the queen?). The reader does not see the winning plan as a plan.",
+    "fix": "Build the long-term plan from the strongest strategic factor found (here: trades + outside passer) as a goal sequence: '1) deal with c3, 2) trade minor pieces, 3) push the a-pawns.' Levers that are not ready go under 'not yet' as a side note."
+  },
+  {
+    "report": 11,
+    "sentence": "6. The move played, Rec1: good; plan kind: file, target.",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "Rec1 is the engine's top move but called 'good', while weaker top moves elsewhere are called 'best'. The verdict scale is inconsistent. 'plan kind: file, target' is a raw tag list (presumably targeting c3 along the c-file, but never said).",
+    "fix": "Use the same verdict scale everywhere (top move = best). Replace tags with the concrete aim ('Rec1 puts a rook behind the c3 pawn to win it')."
+  },
+  {
+    "report": 12,
+    "sentence": "3. Plans: queenside majority (2 against 1): premature, d6 fails to Nxd6 (a tactic);",
+    "category": "clarity",
+    "severity": 2,
+    "problem": "The plan 'queenside majority' is tested with a d-pawn push, the same move as the next plan. The reader cannot tell how the majority relates to d6. '(2 against 1)' does not say which pawns.",
+    "fix": "The trial move for a plan must clearly belong to that plan (majority -> advance the majority pawns, e.g. b4-b5). Name the pawns ('b2+d5 against a7')."
+  },
+  {
+    "report": 12,
+    "sentence": "5. Long-term plan: outpost(s) c6 (route c3-a2-b4-c6); then pawn lever d5-d6 against e7: not yet, d6 now fails to Nxd6 (a tactic). 6. The move played, g4: best.",
+    "category": "clarity",
+    "severity": 3,
+    "problem": "The plan (knight to c6) appears only here, not in the plans section. The odd route via a2 is not explained. g4 (the best move, which kicks the f5 knight that controls d6) is not linked to the d6 push it enables. The reader cannot see that g4 is the first step of the plan.",
+    "fix": "Make the played or best move the first step of the plan whenever it removes the refutation of a listed plan ('g4 drives the knight from f5; then d6 works'). Every plan in the long-term plan must first appear, with its reason, in the plans section."
+  },
+  {
+    "report": 12,
+    "sentence": "White's pawns: isolated b2, d5. Black's pawns: isolated a7.",
+    "category": "clarity",
+    "severity": 1,
+    "problem": "The rook on b7 on the 7th rank (attacking a7/e7) is the most visible strategic plus and is not mentioned. The structure line lists weaknesses without saying who they favour.",
+    "fix": "After structure facts, add one 'so what' clause (who benefits, which piece should attack it). Include key piece factors (7th-rank rook, outposts) in the opening summary."
+  },
+  {
+    "report": "summary",
+    "score_per_report": {
+      "1": 4,
+      "2": 3,
+      "3": 2,
+      "4": 3,
+      "5": 4,
+      "6": 2,
+      "7": 4,
+      "8": 4,
+      "9": 4,
+      "10": 4,
+      "11": 4,
+      "12": 3
+    },
+    "top_general_fixes": [
+      "Lead with the single most urgent fact in plain words: mate danger > hanging/attacked piece or capturable material > opponent threat > plan. Never open with 'nothing forcing stands out' and then name a threat, a free capture, or a mate line.",
+      "Make the long-term plan a real goal sequence (2-3 numbered steps: goal + why + preparing move). Never copy the plans section into it, never end on 'not yet' without the step that enables it, and build it from the strongest factor found (trades, passed pawns, outposts), not only from pawn levers.",
+      "Explain every 'X fails to Y' with its consequence in a few words (what is lost or opened). Drop the empty tag '(a tactic)' and use it only when material or mate is involved; merge plans that fail to the same refutation into one sentence about the real problem.",
+      "Verdicts must agree with the facts line and give a why: 'best' only for the top or tied-top move listed in the facts; tie the played move to the threat or plan step it fulfils; sort the facts by score, label the percentages, and keep blunders out of 'best moves'.",
+      "Remove template residue and internal jargon: skipped or duplicate section numbers, 'file(s)/outpost(s)', 'plan kind: ...' tag lists, 'base depth', 'the engine overrules the pawn rule', 'prophylaxis belongs to the plan'. Merge White/Black versions of the same advice into one sentence, and break the single run-on paragraph into short lines per section."
+    ]
+  }
+]

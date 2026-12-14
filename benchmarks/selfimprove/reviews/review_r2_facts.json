@@ -1,0 +1,1514 @@
+[
+ {
+  "fen": "r1bq1rk1/2p1bppp/p2p1n2/np2p3/4P3/2P2N1P/PPBP1PP1/RNBQR1K1 b - - 2 10",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "c7c5",
+    "san": "c5",
+    "gap": 0.6
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever b5-b4 against c3: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "b5b4",
+    "san": "b4",
+    "loss": 11.0,
+    "refutation": "cxb4",
+    "words": "it loses a pawn",
+    "by_tactic": true,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "plan_ready",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever d6-d5 against e4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "d6d5",
+    "san": "d5",
+    "loss": 0.6,
+    "refutation": null,
+    "words": null,
+    "by_tactic": false,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "opp_ready",
+    "kind": "break",
+    "text": "pawn lever a2-a4 against b5: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "a2a4",
+    "san": "a4",
+    "loss": 1.2
+   },
+   {
+    "type": "opp_ready",
+    "kind": "break",
+    "text": "pawn lever d2-d4 against e5: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "d2d4",
+    "san": "d4",
+    "loss": 0.0
+   },
+   {
+    "type": "move_class",
+    "move": "c7c5",
+    "loss": 0.0,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.0,
+    "reply": "d4"
+   },
+   {
+    "type": "the_plan",
+    "kind": "break",
+    "text": "pawn lever d6-d5 against e4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "d6d5",
+    "san": "d5",
+    "votes": 1
+   }
+  ],
+  "root": [
+   {
+    "move": "c7c5",
+    "san": "c5",
+    "wp": 45.05,
+    "cp": -54,
+    "mate": null,
+    "pv": [
+     "c7c5",
+     "d2d4",
+     "c5d4",
+     "c3d4",
+     "e5d4",
+     "f3d4",
+     "c8d7",
+     "b1c3",
+     "a8c8",
+     "d1d3",
+     "a5c6",
+     "d4c6"
+    ]
+   },
+   {
+    "move": "d6d5",
+    "san": "d5",
+    "wp": 44.41,
+    "cp": -61,
+    "mate": null,
+    "pv": [
+     "d6d5",
+     "d2d4",
+     "f6e4",
+     "f3e5",
+     "e7h4",
+     "g2g3",
+     "h4f6",
+     "b1d2",
+     "f6e5",
+     "d4e5",
+     "f7f5",
+     "e5f6"
+    ]
+   },
+   {
+    "move": "c8b7",
+    "san": "Bb7",
+    "wp": 43.68,
+    "cp": -69,
+    "mate": null,
+    "pv": [
+     "c8b7",
+     "d2d4"
+    ]
+   }
+  ],
+  "game_move": "c7c5"
+ },
+ {
+  "fen": "r2qk2r/pp1nbpnp/2p1p1p1/3pP3/N2P3P/P3BP2/1PPQ1P2/R3KB1R w KQkq - 4 16",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "f1d3",
+    "san": "Bd3",
+    "gap": 2.7
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "french-chain",
+    "text": "f4-f5 against e6",
+    "move": "f3f4",
+    "san": "f4",
+    "loss": 7.5,
+    "refutation": "h5",
+    "words": "it costs about 8 points of winning chance",
+    "by_tactic": false,
+    "threat_unmet": false,
+    "note": "prep"
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "colle-triangle",
+    "text": "...c5 against d4",
+    "move": "c2c4",
+    "san": "c4",
+    "loss": 11.5,
+    "refutation": "dxc4",
+    "words": "it loses a pawn",
+    "by_tactic": true,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "move_class",
+    "move": "e3g5",
+    "loss": 2.7,
+    "cls": 1
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 2.7,
+    "reply": "a6"
+   },
+   {
+    "type": "the_plan",
+    "kind": "break",
+    "text": "break plan (from the engine's lines)",
+    "move": "f1d3",
+    "san": "Bd3",
+    "votes": 1
+   }
+  ],
+  "root": [
+   {
+    "move": "f1d3",
+    "san": "Bd3",
+    "wp": 47.7,
+    "cp": -25,
+    "mate": null,
+    "pv": [
+     "f1d3",
+     "d8c7",
+     "e3h6",
+     "g7f5",
+     "d3f5",
+     "g6f5",
+     "h6g5",
+     "h8g8",
+     "g5e7",
+     "e8e7"
+    ]
+   },
+   {
+    "move": "e3g5",
+    "san": "Bg5",
+    "wp": 45.05,
+    "cp": -54,
+    "mate": null,
+    "pv": [
+     "e3g5",
+     "h7h5",
+     "g5e7",
+     "d8e7",
+     "f1d3",
+     "b7b6",
+     "a4c3",
+     "c6c5",
+     "d3b5",
+     "e8g8"
+    ]
+   },
+   {
+    "move": "h4h5",
+    "san": "h5",
+    "wp": 43.5,
+    "cp": -71,
+    "mate": null,
+    "pv": [
+     "h4h5",
+     "g7h5",
+     "f1d3",
+     "d8c7",
+     "b2b4",
+     "h5g7",
+     "e3h6",
+     "d7e5",
+     "e1e2",
+     "e5d3",
+     "h6g7",
+     "d3f4"
+    ]
+   }
+  ],
+  "game_move": "e3g5"
+ },
+ {
+  "fen": "r1b2rk1/pp3ppp/5n2/2b5/3q1B2/2N5/PPQ1BPPP/R3K2R w KQ - 0 13",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "f4g3",
+    "san": "Bg3",
+    "gap": 0.6
+   },
+   {
+    "type": "threat",
+    "value": true,
+    "san": "Qxf2+",
+    "gain": 43.8,
+    "line": [
+     "d4f2",
+     "e1d1",
+     "f2f4",
+     "c2d2"
+    ],
+    "mate": false,
+    "words": "it would win a piece and a pawn"
+   },
+   {
+    "type": "move_class",
+    "move": "f4g3",
+    "loss": 0.0,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.0,
+    "reply": "Bb4"
+   },
+   {
+    "type": "the_plan",
+    "kind": "file",
+    "text": "file plan (from the engine's lines)",
+    "move": "f4g3",
+    "san": "Bg3",
+    "votes": 1
+   }
+  ],
+  "root": [
+   {
+    "move": "f4g3",
+    "san": "Bg3",
+    "wp": 51.29,
+    "cp": 14,
+    "mate": null,
+    "pv": [
+     "f4g3"
+    ]
+   },
+   {
+    "move": "f4e3",
+    "san": "Be3",
+    "wp": 50.64,
+    "cp": 7,
+    "mate": null,
+    "pv": [
+     "f4e3",
+     "d4e5",
+     "e3c5",
+     "e5c5",
+     "e1g1",
+     "c8f5",
+     "c2b3",
+     "a8b8",
+     "f1d1",
+     "f8c8",
+     "h2h3",
+     "f5e6"
+    ]
+   },
+   {
+    "move": "c3d1",
+    "san": "Nd1",
+    "wp": 29.17,
+    "cp": -241,
+    "mate": null,
+    "pv": [
+     "c3d1",
+     "f6d5",
+     "f4e3",
+     "c5b4",
+     "e1f1",
+     "d4f6",
+     "h2h4",
+     "c8e6",
+     "c2e4",
+     "f8e8"
+    ]
+   }
+  ],
+  "game_move": "f4g3"
+ },
+ {
+  "fen": "rnbqkb1r/pp3ppp/1n6/2ppP3/2P5/2N5/PP4PP/R1BQKBNR w KQkq - 0 9",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": true,
+    "move": "c4d5",
+    "san": "cxd5",
+    "gap": 15.7
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever b2-b4 against c5: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "b2b4",
+    "san": "b4",
+    "loss": 34.6,
+    "refutation": "cxb4",
+    "words": "it costs about 35 points of winning chance",
+    "by_tactic": false,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever e5-e6 against f7: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "e5e6",
+    "san": "e6",
+    "loss": 38.2,
+    "refutation": "Bxe6",
+    "words": "it loses two pawns",
+    "by_tactic": true,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "move_class",
+    "move": "c4d5",
+    "loss": 0.0,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.0,
+    "reply": "c4"
+   },
+   {
+    "type": "trade",
+    "side": "white",
+    "what": "queens",
+    "wants": false,
+    "why": "White has the worse pawn structure; it needs pieces and activity",
+    "rule_want": false,
+    "gain": -0.67
+   },
+   {
+    "type": "trade",
+    "side": "black",
+    "what": "queens",
+    "wants": true,
+    "why": "Black has the better pawn structure (-0.5 against -2.0); simplification makes it count",
+    "rule_want": true,
+    "gain": 0.67
+   },
+   {
+    "type": "the_plan",
+    "kind": "target",
+    "text": "target plan (from the engine's lines)",
+    "move": "c4d5",
+    "san": "cxd5",
+    "votes": 1
+   }
+  ],
+  "root": [
+   {
+    "move": "c4d5",
+    "san": "cxd5",
+    "wp": 62.52,
+    "cp": 139,
+    "mate": null,
+    "pv": [
+     "c4d5",
+     "c5c4",
+     "d5d6",
+     "b8c6",
+     "g1f3",
+     "c8g4",
+     "c1f4",
+     "g7g5",
+     "f4g3",
+     "f8g7",
+     "f1e2",
+     "e8g8"
+    ]
+   },
+   {
+    "move": "c3d5",
+    "san": "Nxd5",
+    "wp": 46.87,
+    "cp": -34,
+    "mate": null,
+    "pv": [
+     "c3d5",
+     "b6d5",
+     "c4d5",
+     "d8h4",
+     "g2g3",
+     "h4e4",
+     "e1f2",
+     "c5c4",
+     "g1f3",
+     "f8c5",
+     "f2g2",
+     "e8g8"
+    ]
+   },
+   {
+    "move": "g1f3",
+    "san": "Nf3",
+    "wp": 45.59,
+    "cp": -48,
+    "mate": null,
+    "pv": [
+     "g1f3",
+     "d5c4",
+     "d1d8",
+     "e8d8",
+     "c1f4",
+     "d8e8",
+     "a2a4",
+     "c8e6",
+     "a4a5",
+     "b6d7"
+    ]
+   }
+  ],
+  "game_move": "c4d5"
+ },
+ {
+  "fen": "r1bq1rk1/pp2bppp/2n1p3/3n4/3P4/2NB1N2/PP3PPP/R1BQR1K1 b - - 5 10",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "c8d7",
+    "san": "Bd7",
+    "gap": 0.1
+   },
+   {
+    "type": "plan_ready",
+    "kind": "target",
+    "source": "iqp",
+    "text": "pressure on d4 with rooks on the d-file and minor pieces",
+    "move": "e7f6",
+    "san": "Bf6",
+    "loss": 0.2,
+    "refutation": null,
+    "words": null,
+    "by_tactic": false,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever e6-e5 against d4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "e6e5",
+    "san": "e5",
+    "loss": 10.6,
+    "refutation": "Nxd5",
+    "words": "it costs about 11 points of winning chance",
+    "by_tactic": false,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "move_class",
+    "move": "e7f6",
+    "loss": 0.2,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.2,
+    "reply": "Be4"
+   },
+   {
+    "type": "trade",
+    "side": "white",
+    "what": "queens",
+    "wants": false,
+    "why": "White has the worse pawn structure; it needs pieces and activity",
+    "rule_want": false,
+    "gain": -0.96
+   },
+   {
+    "type": "trade",
+    "side": "black",
+    "what": "queens",
+    "wants": true,
+    "why": "Black has the better pawn structure (-0.5 against -2.0); simplification makes it count",
+    "rule_want": true,
+    "gain": 0.96
+   },
+   {
+    "type": "the_plan",
+    "kind": "target",
+    "text": "pressure on d4 with rooks on the d-file and minor pieces",
+    "move": "e7f6",
+    "san": "Bf6",
+    "votes": 1
+   }
+  ],
+  "root": [
+   {
+    "move": "c8d7",
+    "san": "Bd7",
+    "wp": 47.06,
+    "cp": -32,
+    "mate": null,
+    "pv": [
+     "c8d7",
+     "h2h3",
+     "c6b4",
+     "d3b1",
+     "a8c8",
+     "a2a3",
+     "d5c3",
+     "b2c3",
+     "b4d5",
+     "d1d3",
+     "g7g6"
+    ]
+   },
+   {
+    "move": "d5f6",
+    "san": "Nf6",
+    "wp": 46.97,
+    "cp": -33,
+    "mate": null,
+    "pv": [
+     "d5f6",
+     "a2a3",
+     "b7b6",
+     "d3b1",
+     "c8a6",
+     "c1g5",
+     "h7h6",
+     "g5f6",
+     "e7f6",
+     "d4d5",
+     "e6d5",
+     "c3d5"
+    ]
+   },
+   {
+    "move": "e7f6",
+    "san": "Bf6",
+    "wp": 46.87,
+    "cp": -34,
+    "mate": null,
+    "pv": [
+     "e7f6",
+     "d3e4",
+     "c6e7",
+     "h2h4",
+     "c8d7",
+     "h4h5",
+     "d7c6",
+     "h5h6",
+     "g7g6",
+     "c1d2"
+    ]
+   }
+  ],
+  "game_move": "e7f6"
+ },
+ {
+  "fen": "r4rk1/6pp/pq2b3/1pbpPp2/8/1B3Q2/PP1B1PPP/R4RK1 b - - 3 17",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "g8h8",
+    "san": "Kh8",
+    "gap": 0.4
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "iqp",
+    "text": "the d4-d5 break to open lines when the pieces are ready",
+    "move": "d5d4",
+    "san": "d4",
+    "loss": 9.5,
+    "refutation": "Ba5",
+    "words": "it costs about 9 points of winning chance",
+    "by_tactic": false,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "move_class",
+    "move": "a8d8",
+    "loss": 3.8,
+    "cls": 1
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 3.8,
+    "reply": "Rfd1"
+   },
+   {
+    "type": "trade",
+    "side": "white",
+    "what": "queens",
+    "wants": false,
+    "why": "White has the better pawn structure (+0.5 against -1.0); simplification makes it count",
+    "rule_want": true,
+    "gain": -1.68
+   },
+   {
+    "type": "trade",
+    "side": "black",
+    "what": "queens",
+    "wants": true,
+    "why": "Black has the worse pawn structure; it needs pieces and activity",
+    "rule_want": false,
+    "gain": 1.68
+   },
+   {
+    "type": "the_plan",
+    "kind": "passed",
+    "text": "passed plan (from the engine's lines)",
+    "move": "g8h8",
+    "san": "Kh8",
+    "votes": 1
+   }
+  ],
+  "root": [
+   {
+    "move": "g8h8",
+    "san": "Kh8",
+    "wp": 43.14,
+    "cp": -75,
+    "mate": null,
+    "pv": [
+     "g8h8",
+     "a1d1",
+     "d5d4",
+     "d1c1",
+     "e6b3",
+     "a2b3",
+     "d4d3",
+     "e5e6",
+     "b6d6",
+     "f1e1",
+     "a8c8",
+     "e6e7"
+    ]
+   },
+   {
+    "move": "h7h6",
+    "san": "h6",
+    "wp": 42.78,
+    "cp": -79,
+    "mate": null,
+    "pv": [
+     "h7h6"
+    ]
+   },
+   {
+    "move": "c5d4",
+    "san": "Bd4",
+    "wp": 40.19,
+    "cp": -108,
+    "mate": null,
+    "pv": [
+     "c5d4",
+     "a1d1",
+     "d4b2",
+     "b3d5",
+     "e6d5",
+     "f3d5",
+     "g8h8",
+     "e5e6",
+     "f8e8",
+     "f1e1"
+    ]
+   }
+  ],
+  "game_move": "a8d8"
+ },
+ {
+  "fen": "1rbqr1k1/1p3pb1/p2p1np1/2pPn2p/P3P3/2N1BP2/1P1QBNPP/R4RK1 w - - 1 16",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "h2h3",
+    "san": "h3",
+    "gap": 0.4
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "benoni",
+    "text": "e4-e5 (often after f4), using the central majority",
+    "move": "f3f4",
+    "san": "f4",
+    "loss": 14.2,
+    "refutation": "Neg4",
+    "words": "it costs about 14 points of winning chance",
+    "by_tactic": false,
+    "threat_unmet": false,
+    "note": "prep"
+   },
+   {
+    "type": "plan_premature",
+    "kind": "outpost",
+    "source": "benoni",
+    "text": "a knight on c4 hitting d6",
+    "move": "e2c4",
+    "san": "Bc4",
+    "loss": 51.3,
+    "refutation": "Nxc4",
+    "words": "it loses two pawns",
+    "by_tactic": true,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever b2-b4 against c5: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "b2b4",
+    "san": "b4",
+    "loss": 23.3,
+    "refutation": "cxb4",
+    "words": "it loses a pawn",
+    "by_tactic": true,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever g2-g4 against h5: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "g2g4",
+    "san": "g4",
+    "loss": 26.1,
+    "refutation": "hxg4",
+    "words": "it costs about 26 points of winning chance",
+    "by_tactic": false,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "move_class",
+    "move": "f1b1",
+    "loss": 1.0,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 1.0,
+    "reply": "Nfd7"
+   },
+   {
+    "type": "the_plan",
+    "kind": "attack",
+    "text": "attack plan (from the engine's lines)",
+    "move": "h2h3",
+    "san": "h3",
+    "votes": 1
+   }
+  ],
+  "root": [
+   {
+    "move": "h2h3",
+    "san": "h3",
+    "wp": 62.87,
+    "cp": 143,
+    "mate": null,
+    "pv": [
+     "h2h3",
+     "f6h7",
+     "f3f4",
+     "e5d7",
+     "e2d3",
+     "d7f8",
+     "d3c4",
+     "b7b6",
+     "f1e1",
+     "d8h4",
+     "c4f1",
+     "f7f5"
+    ]
+   },
+   {
+    "move": "e3h6",
+    "san": "Bh6",
+    "wp": 62.44,
+    "cp": 138,
+    "mate": null,
+    "pv": [
+     "e3h6",
+     "b7b5",
+     "h6g7",
+     "g8g7",
+     "a4b5",
+     "a6b5",
+     "c3b5",
+     "d8b6",
+     "f1b1",
+     "h5h4",
+     "f3f4"
+    ]
+   },
+   {
+    "move": "e3g5",
+    "san": "Bg5",
+    "wp": 60.96,
+    "cp": 121,
+    "mate": null,
+    "pv": [
+     "e3g5",
+     "b7b5",
+     "a4b5",
+     "a6b5",
+     "f3f4",
+     "e5g4",
+     "e2b5",
+     "c8d7",
+     "b5c6",
+     "g4f2",
+     "f1f2"
+    ]
+   }
+  ],
+  "game_move": "f1b1"
+ },
+ {
+  "fen": "r2qkb1r/ppp2ppp/2n2n2/3pN3/3P4/2N1B2P/PPP1bPP1/R2QK2R w KQkq - 0 10",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "d1e2",
+    "san": "Qxe2",
+    "gap": 1.9
+   },
+   {
+    "type": "threat",
+    "value": true,
+    "san": "Bxd1",
+    "gain": 46.4,
+    "line": [
+     "e2d1",
+     "a1d1",
+     "f8e7",
+     "e3g5"
+    ],
+    "mate": false,
+    "words": "it would win the queen for a bishop"
+   },
+   {
+    "type": "move_class",
+    "move": "d1e2",
+    "loss": 0.0,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.0,
+    "reply": "Bb4"
+   },
+   {
+    "type": "the_plan",
+    "kind": "file",
+    "text": "file plan (from the engine's lines)",
+    "move": "d1e2",
+    "san": "Qxe2",
+    "votes": 1
+   }
+  ],
+  "root": [
+   {
+    "move": "d1e2",
+    "san": "Qxe2",
+    "wp": 52.94,
+    "cp": 32,
+    "mate": null,
+    "pv": [
+     "d1e2"
+    ]
+   },
+   {
+    "move": "c3e2",
+    "san": "Nxe2",
+    "wp": 51.01,
+    "cp": 11,
+    "mate": null,
+    "pv": [
+     "c3e2",
+     "f8d6",
+     "e5c6",
+     "b7c6",
+     "e1g1",
+     "e8g8",
+     "b2b3",
+     "f8e8",
+     "d1d3",
+     "f6e4",
+     "f2f3",
+     "e4g3"
+    ]
+   },
+   {
+    "move": "e5c6",
+    "san": "Nxc6",
+    "wp": 48.62,
+    "cp": -15,
+    "mate": null,
+    "pv": [
+     "e5c6",
+     "e2d1",
+     "c6d8",
+     "a8d8",
+     "e1d1",
+     "e8d7",
+     "c3e2",
+     "f6e4",
+     "e2c1",
+     "d8e8",
+     "c1d3",
+     "f8d6"
+    ]
+   }
+  ],
+  "game_move": "d1e2"
+ },
+ {
+  "fen": "rn2k1nr/p1pq1pp1/4p3/1p1pP2p/3P1N2/bP3N2/P1PB1PPP/2RQ1RK1 w kq - 1 13",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "c1b1",
+    "san": "Rb1",
+    "gap": 0.8
+   },
+   {
+    "type": "threat",
+    "value": true,
+    "san": "Bxc1",
+    "gain": 13.6,
+    "line": [
+     "a3c1",
+     "d2c1",
+     "g8e7",
+     "f3g5"
+    ],
+    "mate": false,
+    "words": "it would win a pawn"
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever c2-c4 against b5, d5: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "c2c4",
+    "san": "c4",
+    "loss": 18.3,
+    "refutation": "Bxc1",
+    "words": "it loses the exchange",
+    "by_tactic": true,
+    "threat_unmet": true,
+    "note": null
+   },
+   {
+    "type": "plan_premature",
+    "kind": "outpost",
+    "source": "generic:outpost",
+    "text": "outpost(s) c5: A square that no enemy pawn can ever attack is a home for a knight.",
+    "move": "f3e1",
+    "san": "Ne1",
+    "loss": 8.5,
+    "refutation": "Bxc1",
+    "words": "it loses the exchange",
+    "by_tactic": true,
+    "threat_unmet": true,
+    "note": "route f3-e1-d3-c5"
+   },
+   {
+    "type": "move_class",
+    "move": "c1b1",
+    "loss": 0.0,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.0,
+    "reply": "a5"
+   },
+   {
+    "type": "the_plan",
+    "kind": "break",
+    "text": "break plan (from the engine's lines)",
+    "move": "c1b1",
+    "san": "Rb1",
+    "votes": 1
+   }
+  ],
+  "root": [
+   {
+    "move": "c1b1",
+    "san": "Rb1",
+    "wp": 65.32,
+    "cp": 172,
+    "mate": null,
+    "pv": [
+     "c1b1",
+     "a3e7",
+     "c2c3",
+     "b8c6",
+     "d1e2",
+     "g7g5",
+     "f4d3",
+     "g5g4",
+     "f3e1",
+     "g8h6",
+     "d2h6",
+     "h8h6"
+    ]
+   },
+   {
+    "move": "c1a1",
+    "san": "Ra1",
+    "wp": 64.49,
+    "cp": 162,
+    "mate": null,
+    "pv": [
+     "c1a1",
+     "g8e7",
+     "f3g5",
+     "c7c5",
+     "f4h5",
+     "e7f5",
+     "d4c5",
+     "a3c5",
+     "g2g4",
+     "h8h5",
+     "g4h5",
+     "b8c6"
+    ]
+   },
+   {
+    "move": "c2c3",
+    "san": "c3",
+    "wp": 57.22,
+    "cp": 79,
+    "mate": null,
+    "pv": [
+     "c2c3",
+     "a3c1",
+     "d2c1",
+     "a7a5",
+     "h2h3",
+     "h5h4",
+     "g2g4",
+     "h4g3",
+     "f2g3",
+     "c7c5",
+     "f3g5"
+    ]
+   }
+  ],
+  "game_move": "c1b1"
+ },
+ {
+  "fen": "rnb2rk1/p4pb1/7p/q2Pp1pn/1p2P3/3B2B1/PP1Q2PP/R2NK1NR w KQ - 2 16",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "g1e2",
+    "san": "Ne2",
+    "gap": 0.4
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever a2-a3 against b4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "a2a3",
+    "san": "a3",
+    "loss": 6.3,
+    "refutation": "Nf4",
+    "words": "it costs about 6 points of winning chance",
+    "by_tactic": false,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever h2-h4 against g5: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "h2h4",
+    "san": "h4",
+    "loss": 24.7,
+    "refutation": "Nxg3",
+    "words": "it loses a rook and a pawn",
+    "by_tactic": true,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "plan_ready",
+    "kind": "outpost",
+    "source": "generic:outpost",
+    "text": "outpost(s) f5, c6: A square that no enemy pawn can ever attack is a home for a knight.",
+    "move": "d1e3",
+    "san": "Ne3",
+    "loss": 2.0,
+    "refutation": null,
+    "words": null,
+    "by_tactic": false,
+    "threat_unmet": false,
+    "note": "route d1-e3-f5"
+   },
+   {
+    "type": "move_class",
+    "move": "g1e2",
+    "loss": 0.0,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.0,
+    "reply": "Nf4"
+   },
+   {
+    "type": "trade",
+    "side": "white",
+    "what": "minor pieces",
+    "wants": true,
+    "why": "with fewer pieces the protected passed pawn on d5 decides; the opponent's king is tied to it",
+    "rule_want": true,
+    "gain": 2.29
+   },
+   {
+    "type": "trade",
+    "side": "white",
+    "what": "queens",
+    "wants": true,
+    "why": "the protected passed pawn on d5 is worth most in an endgame",
+    "rule_want": true,
+    "gain": 0.8
+   },
+   {
+    "type": "trade",
+    "side": "black",
+    "what": "minor pieces",
+    "wants": false,
+    "why": "the opponent's passed pawn on d5 gets stronger with every trade; keep the pieces that can blockade it",
+    "rule_want": false,
+    "gain": -2.29
+   },
+   {
+    "type": "trade",
+    "side": "black",
+    "what": "queens",
+    "wants": false,
+    "why": "Black has the worse pawn structure; it needs pieces and activity",
+    "rule_want": false,
+    "gain": -0.8
+   },
+   {
+    "type": "the_plan",
+    "kind": "file",
+    "text": "file plan (from the engine's lines)",
+    "move": "g1e2",
+    "san": "Ne2",
+    "votes": 1
+   }
+  ],
+  "root": [
+   {
+    "move": "g1e2",
+    "san": "Ne2",
+    "wp": 44.32,
+    "cp": -62,
+    "mate": null,
+    "pv": [
+     "g1e2"
+    ]
+   },
+   {
+    "move": "g1f3",
+    "san": "Nf3",
+    "wp": 43.95,
+    "cp": -66,
+    "mate": null,
+    "pv": [
+     "g1f3",
+     "h5f4",
+     "d3c4",
+     "b8d7",
+     "e1g1",
+     "a5c5",
+     "d1e3",
+     "d7f6",
+     "c4d3",
+     "f4d3",
+     "d2d3",
+     "c8a6"
+    ]
+   },
+   {
+    "move": "d1e3",
+    "san": "Ne3",
+    "wp": 42.33,
+    "cp": -84,
+    "mate": null,
+    "pv": [
+     "d1e3",
+     "b8d7",
+     "g1f3",
+     "d7c5",
+     "g3e5",
+     "c5d3",
+     "d2d3",
+     "h5f4",
+     "e5f4",
+     "g5f4"
+    ]
+   }
+  ],
+  "game_move": "g1e2"
+ },
+ {
+  "fen": "1rn1r1k1/2qb1ppp/p2b4/P1p1p2n/2P1P3/5N1P/2BBQPP1/R3RNK1 w - - 1 22",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "g2g4",
+    "san": "g4",
+    "gap": 3.0
+   },
+   {
+    "type": "plan_premature",
+    "kind": "target",
+    "source": "generic:weak-pawn",
+    "text": "enemy pawn weaknesses (isolated c5, a6): Fix a weak pawn (isolated, backward or doubled) and attack it with pieces, rooks first on its file.",
+    "move": "d2e3",
+    "san": "Be3",
+    "loss": 7.3,
+    "refutation": "Na7",
+    "words": "it costs about 7 points of winning chance",
+    "by_tactic": false,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "move_class",
+    "move": "c2a4",
+    "loss": 10.0,
+    "cls": 2
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 10.0,
+    "reply": "Bxa4"
+   },
+   {
+    "type": "the_plan",
+    "kind": "file",
+    "text": "file plan (from the engine's lines)",
+    "move": "g2g4",
+    "san": "g4",
+    "votes": 1
+   }
+  ],
+  "root": [
+   {
+    "move": "g2g4",
+    "san": "g4",
+    "wp": 59.81,
+    "cp": 108,
+    "mate": null,
+    "pv": [
+     "g2g4",
+     "h5f6",
+     "d2g5",
+     "d6e7",
+     "f1e3",
+     "h7h6",
+     "g5f6",
+     "e7f6",
+     "e3d5",
+     "c7d8",
+     "e2e3",
+     "d7c6"
+    ]
+   },
+   {
+    "move": "e1d1",
+    "san": "Red1",
+    "wp": 56.86,
+    "cp": 75,
+    "mate": null,
+    "pv": [
+     "e1d1",
+     "d7c6",
+     "f1e3",
+     "h5f4",
+     "e2f1",
+     "c8e7"
+    ]
+   },
+   {
+    "move": "a1d1",
+    "san": "Rad1",
+    "wp": 55.68,
+    "cp": 62,
+    "mate": null,
+    "pv": [
+     "a1d1",
+     "c8e7",
+     "g2g4",
+     "h5f6",
+     "d2g5",
+     "e7g6",
+     "g5f6",
+     "g7f6"
+    ]
+   }
+  ],
+  "game_move": "c2a4"
+ },
+ {
+  "fen": "r2qkb1r/1pp2ppp/p1n1pn2/7b/3P4/1P2PN1P/P3BPP1/RNBQ1RK1 b kq - 0 9",
+  "claims": [
+   {
+    "type": "tactic",
+    "value": false,
+    "move": "f6d5",
+    "san": "Nd5",
+    "gap": 0.7
+   },
+   {
+    "type": "plan_premature",
+    "kind": "break",
+    "source": "generic:lever",
+    "text": "pawn lever e6-e5 against d4: a pawn break opens lines; play it when the pieces are ready for the lines it opens",
+    "move": "e6e5",
+    "san": "e5",
+    "loss": 15.5,
+    "refutation": "Nxe5",
+    "words": "it loses a pawn",
+    "by_tactic": true,
+    "threat_unmet": false,
+    "note": null
+   },
+   {
+    "type": "move_class",
+    "move": "f8d6",
+    "loss": 0.7,
+    "cls": 0
+   },
+   {
+    "type": "hands_over",
+    "value": false,
+    "loss": 0.7,
+    "reply": "Bb2"
+   },
+   {
+    "type": "the_plan",
+    "kind": "break",
+    "text": "break plan (from the engine's lines)",
+    "move": "f6d5",
+    "san": "Nd5",
+    "votes": 1
+   }
+  ],
+  "root": [
+   {
+    "move": "f6d5",
+    "san": "Nd5",
+    "wp": 45.96,
+    "cp": -44,
+    "mate": null,
+    "pv": [
+     "f6d5",
+     "c1b2"
+    ]
+   },
+   {
+    "move": "f8d6",
+    "san": "Bd6",
+    "wp": 45.23,
+    "cp": -52,
+    "mate": null,
+    "pv": [
+     "f8d6",
+     "c1b2",
+     "e8g8",
+     "b1d2",
+     "f6d5",
+     "a2a3",
+     "a6a5",
+     "a1c1",
+     "c6e7",
+     "d2c4",
+     "f7f5",
+     "c1c2"
+    ]
+   },
+   {
+    "move": "f6e4",
+    "san": "Ne4",
+    "wp": 45.05,
+    "cp": -54,
+    "mate": null,
+    "pv": [
+     "f6e4",
+     "c1b2",
+     "f8d6",
+     "b1d2",
+     "e4d2",
+     "f3d2",
+     "h5e2",
+     "d1e2",
+     "e8g8",
+     "d2c4",
+     "f7f5",
+     "e2f3"
+    ]
+   }
+  ],
+  "game_move": "f8d6"
+ }
+]
