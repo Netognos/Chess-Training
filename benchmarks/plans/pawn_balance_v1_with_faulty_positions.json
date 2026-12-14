@@ -1,0 +1,434 @@
+[
+ {
+  "id": "doubled_isolated_c_black",
+  "fen": "r2q1rk1/p4ppp/2p1bn2/2p1p3/4P3/4BN2/PPP2PPP/R2Q1RK1 w - - 0 1",
+  "text": "White: 2 pawn islands. Black: 3 pawn islands, doubled isolated pawns on the c-file, isolated a7. White: fix and win the doubled isolated c-pawns: blockade the square in front, put rooks on the half-open files next to them and attack them with pieces. White: fix the weak pawn on a7 and pile up on it; the square in front of it is an outpost. White wants trading queens: every trade brings the endgame closer, where the doubled isolated c-pawns are hardest to defend. Black: stay active: use the half-open files next to the doubled c-pawns and play for the initiative before the endgame. Black should avoid trading queens: the endgame would expose the doubled isolated c-pawns.",
+  "score": {
+   "white": -0.5,
+   "black": -3.5
+  },
+  "checks": [
+   {
+    "side": "white",
+    "what": "queens",
+    "want": true,
+    "why": "every trade brings the endgame closer, where the doubled isolated c-pawns are hardest to defend",
+    "engine_gain": -0.95,
+    "n_trades": 1,
+    "verdict": "disagrees",
+    "expected_score_gain": -2.2
+   },
+   {
+    "side": "black",
+    "what": "queens",
+    "want": false,
+    "why": "the endgame would expose the doubled isolated c-pawns",
+    "engine_gain": 0.95,
+    "n_trades": 1,
+    "verdict": "disagrees",
+    "expected_score_gain": 2.2
+   }
+  ]
+ },
+ {
+  "id": "doubled_isolated_c_black_mirrored",
+  "fen": "r2q1rk1/ppp2ppp/4bn2/4p3/2P1P3/2P1BN2/P4PPP/R2Q1RK1 b - - 0 1",
+  "text": "White: 3 pawn islands, doubled isolated pawns on the c-file, isolated a2. Black: 2 pawn islands. White: stay active: use the half-open files next to the doubled c-pawns and play for the initiative before the endgame. White should avoid trading queens: the endgame would expose the doubled isolated c-pawns. Black: fix and win the doubled isolated c-pawns: blockade the square in front, put rooks on the half-open files next to them and attack them with pieces. Black: fix the weak pawn on a2 and pile up on it; the square in front of it is an outpost. Black wants trading queens: every trade brings the endgame closer, where the doubled isolated c-pawns are hardest to defend.",
+  "score": {
+   "white": -3.5,
+   "black": -0.5
+  },
+  "checks": [
+   {
+    "side": "white",
+    "what": "queens",
+    "want": false,
+    "why": "the endgame would expose the doubled isolated c-pawns",
+    "engine_gain": 0.77,
+    "n_trades": 1,
+    "verdict": "disagrees",
+    "expected_score_gain": 1.7
+   },
+   {
+    "side": "black",
+    "what": "queens",
+    "want": true,
+    "why": "every trade brings the endgame closer, where the doubled isolated c-pawns are hardest to defend",
+    "engine_gain": -0.77,
+    "n_trades": 1,
+    "verdict": "disagrees",
+    "expected_score_gain": -1.7
+   }
+  ]
+ },
+ {
+  "id": "outside_passed_a4_white",
+  "fen": "3r2k1/3q1ppp/3ppn2/8/P7/4PN2/3Q1PPP/3R2K1 w - - 0 1",
+  "text": "White: 2 pawn islands, isolated a4, an outside passed pawn on a4. Black: 1 pawn island. White: push the outside passed pawn on a4 when it is safe, with a rook behind it. White wants trading minor pieces: with fewer pieces the outside passed pawn on a4 decides; the opponent's king is tied to it. White wants trading queens: the outside passed pawn on a4 is worth most in an endgame. Black: blockade the passed pawn on a4 on a5, ideally with a knight, and keep the blockader. Black should avoid trading minor pieces: the opponent's passed pawn on a4 gets stronger with every trade; keep the pieces that can blockade it.",
+  "score": {
+   "white": 0.0,
+   "black": 0.0
+  },
+  "checks": [
+   {
+    "side": "white",
+    "what": "minor pieces",
+    "want": true,
+    "why": "with fewer pieces the outside passed pawn on a4 decides; the opponent's king is tied to it",
+    "engine_gain": 0.13,
+    "n_trades": 1,
+    "verdict": "unclear",
+    "expected_score_gain": 0.2
+   },
+   {
+    "side": "white",
+    "what": "queens",
+    "want": true,
+    "why": "the outside passed pawn on a4 is worth most in an endgame",
+    "engine_gain": -0.3,
+    "n_trades": 1,
+    "verdict": "unclear",
+    "expected_score_gain": -0.4
+   },
+   {
+    "side": "black",
+    "what": "minor pieces",
+    "want": false,
+    "why": "the opponent's passed pawn on a4 gets stronger with every trade; keep the pieces that can blockade it",
+    "engine_gain": -0.13,
+    "n_trades": 1,
+    "verdict": "unclear",
+    "expected_score_gain": -0.2
+   }
+  ]
+ },
+ {
+  "id": "outside_passed_a4_white_mirrored",
+  "fen": "3r2k1/3q1ppp/4pn2/p7/8/3PPN2/3Q1PPP/3R2K1 b - - 0 1",
+  "text": "White: 1 pawn island. Black: 2 pawn islands, isolated a5, an outside passed pawn on a5. White: blockade the passed pawn on a5 on a4, ideally with a knight, and keep the blockader. White should avoid trading minor pieces: the opponent's passed pawn on a5 gets stronger with every trade; keep the pieces that can blockade it. Black: push the outside passed pawn on a5 when it is safe, with a rook behind it. Black wants trading minor pieces: with fewer pieces the outside passed pawn on a5 decides; the opponent's king is tied to it. Black wants trading queens: the outside passed pawn on a5 is worth most in an endgame.",
+  "score": {
+   "white": 0.0,
+   "black": 0.0
+  },
+  "checks": [
+   {
+    "side": "white",
+    "what": "minor pieces",
+    "want": false,
+    "why": "the opponent's passed pawn on a5 gets stronger with every trade; keep the pieces that can blockade it",
+    "engine_gain": 0.03,
+    "n_trades": 1,
+    "verdict": "unclear",
+    "expected_score_gain": 0.2
+   },
+   {
+    "side": "black",
+    "what": "minor pieces",
+    "want": true,
+    "why": "with fewer pieces the outside passed pawn on a5 decides; the opponent's king is tied to it",
+    "engine_gain": -0.03,
+    "n_trades": 1,
+    "verdict": "unclear",
+    "expected_score_gain": -0.2
+   },
+   {
+    "side": "black",
+    "what": "queens",
+    "want": true,
+    "why": "the outside passed pawn on a5 is worth most in an endgame",
+    "engine_gain": -0.32,
+    "n_trades": 1,
+    "verdict": "unclear",
+    "expected_score_gain": -0.6
+   }
+  ]
+ },
+ {
+  "id": "protected_passed_d5_white",
+  "fen": "3r2k1/pp2qppp/3n4/3P4/2P5/3B4/P3Q1PP/3R2K1 w - - 0 1",
+  "text": "White: 3 pawn islands, isolated a2, a protected passed pawn on d5, a queenside majority with d5 as the candidate. Black: 2 pawn islands, a kingside majority with f7 as the candidate. White: push the protected passed pawn on d5 when it is safe, with a rook behind it. White: advance the queenside majority (3 against 2) led by the d5 pawn to create a passed pawn. White wants trading minor pieces: with fewer pieces the protected passed pawn on d5 decides; the opponent's king is tied to it. White wants trading queens: the protected passed pawn on d5 is worth most in an endgame. Black: fix the weak pawn on a2 and pile up on it; the square in front of it is an outpost. Black: blockade the passed pawn on d5 on d6, ideally with a knight, and keep the blockader. Black: advance the kingside majority (3 against 2) led by the f7 pawn to create a passed pawn. Black should avoid trading minor pieces: the opponent's passed pawn on d5 gets stronger with every trade; keep the pieces that can blockade it.",
+  "score": {
+   "white": -0.5,
+   "black": -0.5
+  },
+  "checks": [
+   {
+    "side": "white",
+    "what": "minor pieces",
+    "want": true,
+    "why": "with fewer pieces the protected passed pawn on d5 decides; the opponent's king is tied to it",
+    "engine_gain": 2.24,
+    "n_trades": 1,
+    "verdict": "agrees",
+    "expected_score_gain": 0.0
+   },
+   {
+    "side": "white",
+    "what": "queens",
+    "want": true,
+    "why": "the protected passed pawn on d5 is worth most in an endgame",
+    "engine_gain": -11.46,
+    "n_trades": 1,
+    "verdict": "disagrees",
+    "expected_score_gain": 0.0
+   },
+   {
+    "side": "black",
+    "what": "minor pieces",
+    "want": false,
+    "why": "the opponent's passed pawn on d5 gets stronger with every trade; keep the pieces that can blockade it",
+    "engine_gain": -2.24,
+    "n_trades": 1,
+    "verdict": "agrees",
+    "expected_score_gain": 0.0
+   }
+  ]
+ },
+ {
+  "id": "protected_passed_d5_white_mirrored",
+  "fen": "3r2k1/p3q1pp/3b4/2p5/3p4/3N4/PP2QPPP/3R2K1 b - - 0 1",
+  "text": "White: 2 pawn islands, a kingside majority with f2 as the candidate. Black: 3 pawn islands, isolated a7, a protected passed pawn on d4, a queenside majority with d4 as the candidate. White: fix the weak pawn on a7 and pile up on it; the square in front of it is an outpost. White: blockade the passed pawn on d4 on d3, ideally with a knight, and keep the blockader. White: advance the kingside majority (3 against 2) led by the f2 pawn to create a passed pawn. White should avoid trading minor pieces: the opponent's passed pawn on d4 gets stronger with every trade; keep the pieces that can blockade it. Black: push the protected passed pawn on d4 when it is safe, with a rook behind it. Black: advance the queenside majority (3 against 2) led by the d4 pawn to create a passed pawn. Black wants trading minor pieces: with fewer pieces the protected passed pawn on d4 decides; the opponent's king is tied to it. Black wants trading queens: the protected passed pawn on d4 is worth most in an endgame.",
+  "score": {
+   "white": -0.5,
+   "black": -0.5
+  },
+  "checks": [
+   {
+    "side": "white",
+    "what": "minor pieces",
+    "want": false,
+    "why": "the opponent's passed pawn on d4 gets stronger with every trade; keep the pieces that can blockade it",
+    "engine_gain": -1.86,
+    "n_trades": 1,
+    "verdict": "agrees",
+    "expected_score_gain": 0.0
+   },
+   {
+    "side": "black",
+    "what": "minor pieces",
+    "want": true,
+    "why": "with fewer pieces the protected passed pawn on d4 decides; the opponent's king is tied to it",
+    "engine_gain": 1.86,
+    "n_trades": 1,
+    "verdict": "agrees",
+    "expected_score_gain": 0.0
+   },
+   {
+    "side": "black",
+    "what": "queens",
+    "want": true,
+    "why": "the protected passed pawn on d4 is worth most in an endgame",
+    "engine_gain": -11.42,
+    "n_trades": 1,
+    "verdict": "disagrees",
+    "expected_score_gain": 0.0
+   }
+  ]
+ },
+ {
+  "id": "hanging_pawns_black",
+  "fen": "r2q1rk1/p3bppp/4bn2/2pp4/8/2N1PN2/PP2BPPP/R2Q1RK1 w - - 0 1",
+  "text": "White: 2 pawn islands, a kingside majority with e3 as the candidate. Black: 3 pawn islands, isolated a7, hanging pawns cd, a queenside majority with c5 as the candidate. White: fix the weak pawn on a7 and pile up on it; the square in front of it is an outpost. White: advance the kingside majority (4 against 3) led by the e3 pawn to create a passed pawn. White: pressure the hanging pawns on the c- and d-files to force one forward, then blockade. White wants trading queens: White has the better pawn structure (-0.5 against -2.0); simplification makes it count. Black: advance the queenside majority (3 against 2) led by the c5 pawn to create a passed pawn. Black: keep the hanging c- and d-pawns side by side and use their space; advance one only to open lines. Black should avoid trading minor pieces: hanging pawns become targets when pieces are traded. Black should avoid trading queens: Black has the worse pawn structure; it needs pieces and activity.",
+  "score": {
+   "white": -0.5,
+   "black": -2.0
+  },
+  "checks": [
+   {
+    "side": "white",
+    "what": "queens",
+    "want": true,
+    "why": "White has the better pawn structure (-0.5 against -2.0); simplification makes it count",
+    "engine_gain": 0.45,
+    "n_trades": 1,
+    "verdict": "unclear",
+    "expected_score_gain": 2.7
+   },
+   {
+    "side": "black",
+    "what": "minor pieces",
+    "want": false,
+    "why": "hanging pawns become targets when pieces are traded",
+    "engine_gain": -0.39,
+    "n_trades": 9,
+    "verdict": "unclear",
+    "expected_score_gain": -1.9
+   },
+   {
+    "side": "black",
+    "what": "queens",
+    "want": false,
+    "why": "Black has the worse pawn structure; it needs pieces and activity",
+    "engine_gain": -0.45,
+    "n_trades": 1,
+    "verdict": "unclear",
+    "expected_score_gain": -2.7
+   }
+  ]
+ },
+ {
+  "id": "hanging_pawns_black_mirrored",
+  "fen": "r2q1rk1/pp2bppp/2n1pn2/8/2PP4/4BN2/P3BPPP/R2Q1RK1 b - - 0 1",
+  "text": "White: 3 pawn islands, isolated a2, hanging pawns cd, a queenside majority with c4 as the candidate. Black: 2 pawn islands, a kingside majority with e6 as the candidate. White: advance the queenside majority (3 against 2) led by the c4 pawn to create a passed pawn. White: keep the hanging c- and d-pawns side by side and use their space; advance one only to open lines. White should avoid trading minor pieces: hanging pawns become targets when pieces are traded. White should avoid trading queens: White has the worse pawn structure; it needs pieces and activity. Black: fix the weak pawn on a2 and pile up on it; the square in front of it is an outpost. Black: advance the kingside majority (4 against 3) led by the e6 pawn to create a passed pawn. Black: pressure the hanging pawns on the c- and d-files to force one forward, then blockade. Black wants trading queens: Black has the better pawn structure (-0.5 against -2.0); simplification makes it count.",
+  "score": {
+   "white": -2.0,
+   "black": -0.5
+  },
+  "checks": [
+   {
+    "side": "white",
+    "what": "minor pieces",
+    "want": false,
+    "why": "hanging pawns become targets when pieces are traded",
+    "engine_gain": -0.43,
+    "n_trades": 9,
+    "verdict": "unclear",
+    "expected_score_gain": -2.0
+   },
+   {
+    "side": "white",
+    "what": "queens",
+    "want": false,
+    "why": "White has the worse pawn structure; it needs pieces and activity",
+    "engine_gain": -0.52,
+    "n_trades": 1,
+    "verdict": "agrees",
+    "expected_score_gain": -2.7
+   },
+   {
+    "side": "black",
+    "what": "queens",
+    "want": true,
+    "why": "Black has the better pawn structure (-0.5 against -2.0); simplification makes it count",
+    "engine_gain": 0.52,
+    "n_trades": 1,
+    "verdict": "agrees",
+    "expected_score_gain": 2.7
+   }
+  ]
+ },
+ {
+  "id": "iqp_white",
+  "fen": "r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 9",
+  "text": "White: 3 pawn islands, isolated d4, a queenside majority with d4 as the candidate. Black: 2 pawn islands, a kingside majority with e6 as the candidate. White: advance the queenside majority (3 against 2) led by the d4 pawn to create a passed pawn. White should avoid trading queens: White has the worse pawn structure; it needs pieces and activity. Black: fix the weak pawn on d4 and pile up on it; the square in front of it is an outpost. Black: advance the kingside majority (4 against 3) led by the e6 pawn to create a passed pawn. Black wants trading queens: Black has the better pawn structure (-0.5 against -2.0); simplification makes it count.",
+  "score": {
+   "white": -2.0,
+   "black": -0.5
+  },
+  "checks": [
+   {
+    "side": "white",
+    "what": "queens",
+    "want": false,
+    "why": "White has the worse pawn structure; it needs pieces and activity",
+    "engine_gain": -0.64,
+    "n_trades": 1,
+    "verdict": "agrees",
+    "expected_score_gain": -2.5
+   },
+   {
+    "side": "black",
+    "what": "queens",
+    "want": true,
+    "why": "Black has the better pawn structure (-0.5 against -2.0); simplification makes it count",
+    "engine_gain": 0.64,
+    "n_trades": 1,
+    "verdict": "agrees",
+    "expected_score_gain": 2.5
+   }
+  ]
+ },
+ {
+  "id": "iqp_white_mirrored",
+  "fen": "r1bq1rk1/pp3ppp/2nb1n2/3p4/8/2N1PN2/PP2BPPP/R1BQ1RK1 b - - 0 9",
+  "text": "White: 2 pawn islands, a kingside majority with e3 as the candidate. Black: 3 pawn islands, isolated d5, a queenside majority with d5 as the candidate. White: fix the weak pawn on d5 and pile up on it; the square in front of it is an outpost. White: advance the kingside majority (4 against 3) led by the e3 pawn to create a passed pawn. White wants trading queens: White has the better pawn structure (-0.5 against -2.0); simplification makes it count. Black: advance the queenside majority (3 against 2) led by the d5 pawn to create a passed pawn. Black should avoid trading queens: Black has the worse pawn structure; it needs pieces and activity.",
+  "score": {
+   "white": -0.5,
+   "black": -2.0
+  },
+  "checks": [
+   {
+    "side": "white",
+    "what": "queens",
+    "want": true,
+    "why": "White has the better pawn structure (-0.5 against -2.0); simplification makes it count",
+    "engine_gain": 0.68,
+    "n_trades": 1,
+    "verdict": "agrees",
+    "expected_score_gain": 2.3
+   },
+   {
+    "side": "black",
+    "what": "queens",
+    "want": false,
+    "why": "Black has the worse pawn structure; it needs pieces and activity",
+    "engine_gain": -0.68,
+    "n_trades": 1,
+    "verdict": "agrees",
+    "expected_score_gain": -2.3
+   }
+  ]
+ },
+ {
+  "id": "game2_doubled_isolated_d_white",
+  "fen": "r1b2rk1/pp4pp/1qp1p3/5p2/3P1Q2/3PKN2/P4PPP/R6R w - - 4 20",
+  "text": "White: 3 pawn islands, doubled isolated pawns on the d-file, isolated a2. Black: 2 pawn islands, backward e6, a kingside majority with e6 as the candidate. White: stay active: use the half-open files next to the doubled d-pawns and play for the initiative before the endgame. White: fix the weak pawn on e6 and pile up on it; the square in front of it is an outpost. White should avoid trading queens: the endgame would expose the doubled isolated d-pawns. Black: fix and win the doubled isolated d-pawns: blockade the square in front, put rooks on the half-open files next to them and attack them with pieces. Black: fix the weak pawn on a2 and pile up on it; the square in front of it is an outpost. Black: advance the kingside majority (4 against 3) led by the e6 pawn to create a passed pawn. Black wants trading queens: every trade brings the endgame closer, where the doubled isolated d-pawns are hardest to defend.",
+  "score": {
+   "white": -3.5,
+   "black": -1.5
+  },
+  "checks": [
+   {
+    "side": "white",
+    "what": "queens",
+    "want": false,
+    "why": "the endgame would expose the doubled isolated d-pawns",
+    "engine_gain": 0.63,
+    "n_trades": 1,
+    "verdict": "disagrees",
+    "expected_score_gain": 1.8
+   },
+   {
+    "side": "black",
+    "what": "queens",
+    "want": true,
+    "why": "every trade brings the endgame closer, where the doubled isolated d-pawns are hardest to defend",
+    "engine_gain": -0.63,
+    "n_trades": 1,
+    "verdict": "disagrees",
+    "expected_score_gain": -1.8
+   }
+  ]
+ },
+ {
+  "id": "game2_doubled_isolated_d_white_mirrored",
+  "fen": "r6r/p4ppp/3pkn2/3p1q2/5P2/1QP1P3/PP4PP/R1B2RK1 b - - 4 20",
+  "text": "White: 2 pawn islands, backward e3, a kingside majority with e3 as the candidate. Black: 3 pawn islands, doubled isolated pawns on the d-file, isolated a7. White: fix and win the doubled isolated d-pawns: blockade the square in front, put rooks on the half-open files next to them and attack them with pieces. White: fix the weak pawn on a7 and pile up on it; the square in front of it is an outpost. White: advance the kingside majority (4 against 3) led by the e3 pawn to create a passed pawn. White wants trading queens: every trade brings the endgame closer, where the doubled isolated d-pawns are hardest to defend. Black: stay active: use the half-open files next to the doubled d-pawns and play for the initiative before the endgame. Black: fix the weak pawn on e3 and pile up on it; the square in front of it is an outpost. Black should avoid trading queens: the endgame would expose the doubled isolated d-pawns.",
+  "score": {
+   "white": -1.5,
+   "black": -3.5
+  },
+  "checks": [
+   {
+    "side": "white",
+    "what": "queens",
+    "want": true,
+    "why": "every trade brings the endgame closer, where the doubled isolated d-pawns are hardest to defend",
+    "engine_gain": -0.64,
+    "n_trades": 1,
+    "verdict": "disagrees",
+    "expected_score_gain": -2.2
+   },
+   {
+    "side": "black",
+    "what": "queens",
+    "want": false,
+    "why": "the endgame would expose the doubled isolated d-pawns",
+    "engine_gain": 0.64,
+    "n_trades": 1,
+    "verdict": "disagrees",
+    "expected_score_gain": 2.2
+   }
+  ]
+ }
+]

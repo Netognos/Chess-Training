@@ -224,7 +224,7 @@ def middlegame_report(pool: EnginePool, b: chess.Board, nodes: int = 400_000) ->
     ph = phase(b)
     st = ST.analyse(b)
     rep = dict(fen=b.fen(), phase=ph, named=[dict(id=n["id"], name=n["name"], owner=n["owner"]) for n in st["named"]],
-               static=static_profile(b))
+               static=static_profile(b), balance=ST.pawn_balance(b))
     if ph == "middlegame":
         rep["plans"] = check_plans(pool, b, nodes)
     else:
@@ -234,8 +234,43 @@ def middlegame_report(pool: EnginePool, b: chess.Board, nodes: int = 400_000) ->
     return rep
 
 
+def _gain(r: dict) -> str:
+    g = r["engine_gain"]
+    return f"the trade {'gains' if g > 0 else 'costs'} {r['side'].capitalize()} about {abs(g):.1f}"
+
+
+def render_trade_checks(rows: list[dict]) -> str:
+    """Sentences for check_trade_ideas results, resolving conflicts between rules by the engine."""
+    s, done = [], set()
+    for r in rows:
+        key = (r["side"], r["what"])
+        if key in done or r["verdict"] == "unclear":
+            continue
+        side = r["side"].capitalize()
+        if r["verdict"] == "tactical":
+            s.append(f"No trade verdict: a tactic is in progress ({r['tactic']}).")
+            break
+        if r["conflict"]:
+            done.add(key)
+            win = next(x for x in rows if (x["side"], x["what"]) == key and x["verdict"] == "agrees")
+            lose = next(x for x in rows if (x["side"], x["what"]) == key and x["verdict"] == "disagrees")
+            s.append(f"Two ideas pull {side} in different directions on trading {r['what']}: {lose['why']}, but "
+                     f"{win['why']}. The engine sides with the second: {_gain(win)}.")
+        elif r["verdict"] == "agrees":
+            done.add(key)
+            s.append(f"{side} {'wants' if r['want'] else 'should avoid'} trading {r['what']} ({r['why']}); "
+                     f"the engine agrees: {_gain(r)}.")
+        elif r["verdict"] == "disagrees":
+            done.add(key)
+            s.append(f"The rule says {side} {'wants' if r['want'] else 'should avoid'} trading {r['what']} "
+                     f"({r['why']}), but the engine disagrees: {_gain(r)}.")
+    return " ".join(s)
+
+
 def render(rep: dict) -> str:
     s = []
+    if rep.get("balance"):
+        s.append(ST.describe_balance(rep["balance"]))
     if rep["named"]:
         s.append("Structure: " + "; ".join(f"{n['name']} ({n['owner']})" for n in rep["named"]) + ".")
     for side in ("white", "black"):
@@ -285,3 +320,39 @@ def render(rep: dict) -> str:
             s.append(f"Prevention matters: with a free move the opponent would play {ready[0]['move']} "
                      f"({ready[0]['short']}).")
     return " ".join(s)
+
+
+# ------------------------------------------------------------------------------------------------ trade ideas vs engine
+def check_trade_ideas(pool: EnginePool, b: chess.Board, nodes=(300_000, 900_000), noise: float = 0.5) -> list[dict]:
+    """Test every trade preference from structures.pawn_balance with the engine (cu.piece_values).
+
+    queens        -> trade of the two queens
+    minor pieces  -> mean gain over every knight/bishop for knight/bishop trade
+    verdict: agrees / disagrees when the gain is beyond +-noise (internal pawns), unclear inside it.
+    """
+    from .piece_values import Evaluator, PieceValues
+    bal = ST.pawn_balance(b)
+    pv = PieceValues(Evaluator(pool, nodes=nodes), b)
+    pv.warm(max_removed=2)
+    tactic = pv.tactical()
+    out = []
+    for side, wishes in bal["trades"].items():
+        col = chess.WHITE if side == "white" else chess.BLACK
+        for w in wishes:
+            if w["what"] == "queens":
+                pairs = [(a, c) for a in b.pieces(chess.QUEEN, col) for c in b.pieces(chess.QUEEN, not col)]
+            else:
+                mins = (chess.KNIGHT, chess.BISHOP)
+                pairs = [(a, c) for pt in mins for a in b.pieces(pt, col) for pt2 in mins for c in b.pieces(pt2, not col)]
+            gains = [g for g in (pv.trade(a, c) for a, c in pairs) if g]
+            if not gains:
+                continue
+            g = sum(x["gain"] for x in gains) / len(gains)
+            verdict = "unclear" if abs(g) < noise else ("agrees" if (g > 0) == w["want"] else "disagrees")
+            if tactic:
+                verdict = "tactical"
+            out.append(dict(side=side, what=w["what"], want=w["want"], why=w["why"], engine_gain=round(g, 2),
+                            conflict=w.get("conflict", False), tactic=tactic,
+                            n_trades=len(gains), verdict=verdict,
+                            expected_score_gain=round(sum(x["gain_expected"] for x in gains) / len(gains), 1)))
+    return out

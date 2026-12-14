@@ -66,6 +66,9 @@ TOOL_SPECS = [
     dict(name="plans_now", description="Middlegame only: static profile (bad bishops, outposts, weak pawns, shelter) and "
          "each structural plan for both sides checked by the engine: ready, playable, premature (with refutation) or "
          "not yet (with the reason).", parameters=dict(type="object", properties={})),
+    dict(name="pawn_balance", description="Both sides' pawns compared: islands, isolated, doubled, doubled isolated, "
+         "backward, hanging, passed (protected/outside/connected), majorities; the plans and trade wishes that follow, "
+         "each trade wish checked by the engine.", parameters=dict(type="object", properties={})),
     dict(name="piece_values", description="Contextual piece values: which pieces are worth more or less than usual, "
          "which pairs work together, which equal trades each side wants. Slow (many engine searches).",
          parameters=dict(type="object", properties={})),
@@ -430,6 +433,14 @@ class Session:
         rep = PP.middlegame_report(pool, self.board, nodes)
         moves = [r["move"] for d in (rep["plans"] or {}).values() if d for r in d["rows"] if r.get("move")]
         return [self._add("plans_now", {}, PP.render(rep), moves=[], tags=["structure", "plan"])]
+
+    def t_pawn_balance(self, pool, nodes):
+        from . import plan_play as PP
+        from . import structures as ST
+        text = ST.describe_balance(ST.pawn_balance(self.board))
+        rows = PP.check_trade_ideas(pool, self.board, nodes=(nodes, nodes * 3))
+        tc = PP.render_trade_checks(rows)
+        return [self._add("pawn_balance", {}, text + (" " + tc if tc else ""), tags=["structure"])]
 
     def t_piece_values(self, pool, nodes):
         from .piece_values import Evaluator, PieceValues, describe

@@ -505,3 +505,186 @@ def explain_move(b: chess.Board, mv: chess.Move) -> str:
     for c in m["changes"][:2]:
         s.append(f"Structurally it {c}.")
     return " ".join(s)
+
+
+# ------------------------------------------------------------------------------------------------ pawn balance
+def islands(b: chess.Board, color: chess.Color) -> list[list[str]]:
+    fs = sorted(files_of(b, color))
+    out, cur = [], []
+    for f in fs:
+        if cur and f != cur[-1] + 1:
+            out.append(cur)
+            cur = []
+        cur.append(f)
+    if cur:
+        out.append(cur)
+    return [[chess.FILE_NAMES[f] for f in g] for g in out]
+
+
+def pawn_profile(b: chess.Board, color: chess.Color) -> dict:
+    """Everything about one side's pawns that decides long-term plans."""
+    own = files_of(b, color)
+    w = weak_pawns(b, color)
+    iso_files = {chess.square_file(s) for s in w["isolated"]}
+    dbl_files = {chess.square_file(s) for s in w["doubled"]}
+    passed = passed_pawns(b, color)
+    pfiles = {chess.square_file(p["square"]) for p in passed}
+    opp_files = set(files_of(b, not color))
+    for p in passed:
+        f = chess.square_file(p["square"])
+        p["connected"] = (f - 1 in pfiles) or (f + 1 in pfiles)
+        p["outside"] = bool(opp_files) and min(abs(f - g) for g in opp_files) >= 2 and \
+            (f <= 1 or f >= 6 or min(abs(f - g) for g in opp_files) >= 3)
+        p["square"] = name(p["square"])
+        p["stop"] = name(p["stop"]) if p["stop"] is not None else None
+    hanging = [chess.FILE_NAMES[f] + chess.FILE_NAMES[f + 1] for f in range(7)
+               if f in own and f + 1 in own and len(own[f]) == 1 and len(own[f + 1]) == 1
+               and f - 1 not in own and f + 2 not in own
+               and chess.square_rank(own[f][0]) == chess.square_rank(own[f + 1][0])
+               and f not in opp_files and f + 1 not in opp_files]
+    maj = majorities(b, color)
+    return dict(
+        count=len(pawns(b, color)), islands=islands(b, color),
+        isolated=[name(s) for s in w["isolated"] if chess.square_file(s) not in dbl_files],
+        doubled=[chess.FILE_NAMES[f] for f in sorted(dbl_files - iso_files)],
+        doubled_isolated=[chess.FILE_NAMES[f] for f in sorted(dbl_files & iso_files)],
+        backward=[name(s) for s in w["backward"]], hanging=hanging, passed=passed,
+        candidates=[dict(wing=m["wing"], pawn=name(m["candidate"]) if m["candidate"] is not None else None,
+                         own=m["own"], opp=m["opp"]) for m in maj])
+
+
+def _weakness_score(p: dict) -> float:
+    s = 0.5 * max(0, len(p["islands"]) - 1) + 1.0 * len(p["isolated"]) + 0.5 * len(p["doubled"]) \
+        + 1.5 * len(p["doubled_isolated"]) + 1.0 * len(p["backward"])
+    a = sum(1.0 + 0.5 * x["protected"] + 0.5 * x["outside"] + 0.25 * x["connected"] for x in p["passed"])
+    return round(a - s, 2)
+
+
+def pawn_balance(b: chess.Board) -> dict:
+    """Both sides' pawn profiles, the comparison, and the ideas and trade preferences that follow from it.
+
+    Trade preferences are general rules of strategy (who wants simplification and why). They are hypotheses:
+    `plan_play.check_trade_ideas` tests each one with the engine.
+    """
+    P = {c: pawn_profile(b, c) for c in (chess.WHITE, chess.BLACK)}
+    sc = {c: _weakness_score(P[c]) for c in P}
+    ideas = {chess.WHITE: [], chess.BLACK: []}
+    trades = {chess.WHITE: [], chess.BLACK: []}
+
+    def add(c, text, why):
+        ideas[c].append(dict(text=text, why=why))
+
+    def want(c, what, wanted, why):
+        trades[c].append(dict(what=what, want=wanted, why=why))
+
+    for c in (chess.WHITE, chess.BLACK):
+        me, op, S, O = P[c], P[not c], SIDE[c], SIDE[not c]
+        # doubled isolated pawns: the clearest long-term weakness
+        for f in op["doubled_isolated"]:
+            add(c, f"fix and win the doubled isolated {f}-pawns: blockade the square in front, put rooks on the "
+                   f"half-open files next to them and attack them with pieces", f"{O} has doubled isolated pawns on the {f}-file")
+            want(c, "queens", True, f"every trade brings the endgame closer, where the doubled isolated {f}-pawns are "
+                 f"hardest to defend")
+        for f in me["doubled_isolated"]:
+            add(c, f"stay active: use the half-open files next to the doubled {f}-pawns and play for the initiative "
+                   f"before the endgame", f"own doubled isolated pawns on the {f}-file are weak in an endgame")
+            want(c, "queens", False, f"the endgame would expose the doubled isolated {f}-pawns")
+        # single isolated / backward pawns
+        op_passed = {x["square"] for x in op["passed"]}
+        for s in [x for x in op["isolated"] + op["backward"] if x not in op_passed]:
+            add(c, f"fix the weak pawn on {s} and pile up on it; the square in front of it is an outpost",
+                f"{O}'s pawn on {s} cannot be defended by another pawn")
+        # passed pawns
+        for p in me["passed"]:
+            kind = ("protected " if p["protected"] else "") + ("outside " if p["outside"] else "") + \
+                   ("connected " if p["connected"] else "")
+            add(c, f"push the {kind}passed pawn on {p['square']} when it is safe, with a rook behind it",
+                f"{S} has a {kind}passed pawn on {p['square']}")
+            if p["protected"] or p["outside"]:
+                want(c, "minor pieces", True, f"with fewer pieces the {kind.strip()} passed pawn on {p['square']} "
+                     f"decides; the opponent's king is tied to it")
+                want(c, "queens", True, f"the {kind.strip()} passed pawn on {p['square']} is worth most in an endgame")
+        for p in op["passed"]:
+            if p["stop"]:
+                add(c, f"blockade the passed pawn on {p['square']} on {p['stop']}, ideally with a knight, and keep "
+                       f"the blockader", f"{O}'s passed pawn on {p['square']} must be stopped")
+            if p["protected"] or p["outside"]:
+                want(c, "minor pieces", False, f"the opponent's passed pawn on {p['square']} gets stronger with every "
+                     f"trade; keep the pieces that can blockade it")
+        # majorities: candidate passed pawns
+        for m in me["candidates"]:
+            if m["pawn"]:
+                add(c, f"advance the {m['wing']} majority ({m['own']} against {m['opp']}) led by the {m['pawn']} pawn "
+                       f"to create a passed pawn", f"{S} has a {m['wing']} majority")
+        # hanging pawns
+        for h in me["hanging"]:
+            add(c, f"keep the hanging {h[0]}- and {h[1]}-pawns side by side and use their space; advance one only "
+                   f"to open lines", "hanging pawns are strong while pieces are on the board")
+            want(c, "minor pieces", False, "hanging pawns become targets when pieces are traded")
+        for h in op["hanging"]:
+            add(c, f"pressure the hanging pawns on the {h[0]}- and {h[1]}-files to force one forward, then blockade",
+                "hanging pawns are weak once one has to advance")
+    # king exposure: with queens on, an exposed king wants the queens off whatever the pawns say
+    if b.pieces(chess.QUEEN, chess.WHITE) and b.pieces(chess.QUEEN, chess.BLACK):
+        for c in (chess.WHITE, chess.BLACK):
+            k = b.king(c)
+            sh = king_shelter(b, c)
+            walked = k is not None and rel_rank(k, c) >= 2
+            centre = k is not None and chess.square_file(k) in (3, 4) and not b.has_castling_rights(c) and \
+                not any(chess.square_file(p) in (3, 4) and rel_rank(p, c) <= 2 for p in pawns(b, c))
+            if walked or centre or (sh and len(sh["holes"]) >= 2):
+                why = ("its king has left the back ranks" if walked else
+                       "its king is stuck in an open centre" if centre else
+                       "its king's pawn shelter has holes (" + ", ".join(sh["holes"]) + ")")
+                want(c, "queens", True, f"{SIDE[c]}'s king is exposed: {why}; without queens it is safe")
+                want(not c, "queens", False, f"{SIDE[c]}'s king is exposed: {why}; the queen is the main attacker")
+    # overall structure: the better structure wants simplification
+    diff = sc[chess.WHITE] - sc[chess.BLACK]
+    if abs(diff) >= 1.0:
+        good = chess.WHITE if diff > 0 else chess.BLACK
+        want(good, "queens", True, f"{SIDE[good]} has the better pawn structure ({sc[good]:+.1f} against "
+             f"{sc[not good]:+.1f}); simplification makes it count")
+        want(not good, "queens", False, f"{SIDE[not good]} has the worse pawn structure; it needs pieces and activity")
+    # de-duplicate trade wishes per (what, want)
+    for c in trades:
+        seen, u = set(), []
+        for t in trades[c]:
+            if (t["what"], t["want"]) not in seen:
+                seen.add((t["what"], t["want"]))
+                t["conflict"] = (t["what"], not t["want"]) in {(x["what"], x["want"]) for x in trades[c]}
+                u.append(t)
+        trades[c] = u
+    return dict(profile={SIDE[c].lower(): P[c] for c in P}, score={SIDE[c].lower(): sc[c] for c in sc},
+                ideas={SIDE[c].lower(): ideas[c] for c in ideas}, trades={SIDE[c].lower(): trades[c] for c in trades})
+
+
+def describe_balance(bal: dict) -> str:
+    s = []
+    for side in ("white", "black"):
+        p = bal["profile"][side]
+        bits = [f"{len(p['islands'])} pawn island{'s' if len(p['islands']) != 1 else ''}"]
+        if p["doubled_isolated"]:
+            bits.append("doubled isolated pawns on the " + ", ".join(p["doubled_isolated"]) + "-file")
+        if p["doubled"]:
+            bits.append("doubled pawns on the " + ", ".join(p["doubled"]) + "-file")
+        if p["isolated"]:
+            bits.append("isolated " + ", ".join(p["isolated"]))
+        if p["backward"]:
+            bits.append("backward " + ", ".join(p["backward"]))
+        if p["hanging"]:
+            bits.append("hanging pawns " + ", ".join(p["hanging"]))
+        for x in p["passed"]:
+            kind = ("protected " if x["protected"] else "") + ("outside " if x["outside"] else "") + \
+                   ("connected " if x["connected"] else "")
+            art = "an" if (kind or "passed")[0] in "aeiou" else "a"
+            bits.append(f"{art} {kind}passed pawn on {x['square']}")
+        for m in p["candidates"]:
+            if m["pawn"]:
+                bits.append(f"a {m['wing']} majority with {m['pawn']} as the candidate")
+        s.append(f"{side.capitalize()}: " + ", ".join(bits) + ".")
+    for side in ("white", "black"):
+        for i in bal["ideas"][side][:3]:
+            s.append(f"{side.capitalize()}: {i['text']}.")
+        for t in bal["trades"][side][:2]:
+            s.append(f"{side.capitalize()} {'wants' if t['want'] else 'should avoid'} trading {t['what']}: {t['why']}.")
+    return " ".join(s)

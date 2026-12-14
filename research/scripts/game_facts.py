@@ -36,7 +36,9 @@ def structure_record(b, mv):
         ps = [p for p in ps if not p["source"].startswith("generic")] + [p for p in ps if p["source"].startswith("generic")]
         keep = ps[:4] + [p for p in ps[4:] if p["text"] in cited]      # every plan a move is said to serve is listed
         return [dict(kind=p["kind"], source=p["source"], text=p["text"]) for p in keep]
-    return dict(phase=ph, named=[dict(id=n["id"], name=n["name"], owner=n["owner"], summary=n["summary"]) for n in st["named"]],
+    bal = ST.pawn_balance(b)
+    return dict(phase=ph, balance=dict(profile=bal["profile"], ideas=bal["ideas"], trades=bal["trades"]),
+                named=[dict(id=n["id"], name=n["name"], owner=n["owner"], summary=n["summary"]) for n in st["named"]],
                 plans_white=top(chess.WHITE), plans_black=top(chess.BLACK),
                 serves=sv["serves"][:3], prevents_levers=sv["prevents_levers"][:3], changes=sv["changes"][:3])
 

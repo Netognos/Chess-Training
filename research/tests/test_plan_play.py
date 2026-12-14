@@ -124,3 +124,50 @@ def test_engine_plan_status_kid():
         rep = PP.check_plans(pool, b, nodes=300_000)
     c5 = [r for r in rep["to_move"]["rows"] if r["source"] == "kid-chain" and r["kind"] == "break" and r.get("move") == "c5"]
     assert c5 and c5[0]["status"] == "premature"          # c5 now drops to ...Nxc5
+
+
+# ------------------------------------------------------------------ pawn balance
+def test_pawn_profile_doubled_isolated_and_islands():
+    b = chess.Board("r2q1rk1/p2n1ppp/2p1b3/2p1p3/4P3/4BN2/PPP2PPP/R2Q1RK1 w - - 0 1")
+    bl = S.pawn_profile(b, chess.BLACK)
+    assert bl["doubled_isolated"] == ["c"] and len(bl["islands"]) == 3 and bl["isolated"] == ["a7"]
+    assert len(S.pawn_profile(b, chess.WHITE)["islands"]) == 2
+    bal = S.pawn_balance(b)
+    assert {"what": "queens", "want": True} in [{k: x[k] for k in ("what", "want")} for x in bal["trades"]["white"]]
+
+
+def test_passed_pawn_kinds():
+    b = chess.Board("3r2k1/ppq2ppp/3n4/3P4/2P5/3B4/P3Q1PP/2R3K1 w - - 0 1")
+    p = S.pawn_profile(b, chess.WHITE)["passed"]
+    assert [x["square"] for x in p] == ["d5"] and p[0]["protected"] and p[0]["stop"] == "d6"
+    b = chess.Board("3r2k1/3q1ppp/3ppn2/8/P7/4PN2/3Q1PPP/3R2K1 w - - 0 1")
+    p = S.pawn_profile(b, chess.WHITE)["passed"]
+    assert p[0]["square"] == "a4" and p[0]["outside"]
+
+
+def test_isolated_passed_pawn_is_blockaded_not_targeted():
+    b = chess.Board("3r2k1/3q1ppp/3ppn2/8/P7/4PN2/3Q1PPP/3R2K1 w - - 0 1")
+    ideas = " ".join(i["text"] for i in S.pawn_balance(b)["ideas"]["black"])
+    assert "blockade the passed pawn on a4" in ideas and "fix the weak pawn on a4" not in ideas
+
+
+def test_hanging_pawns():
+    b = chess.Board("r2q1rk1/p3bppp/4bn2/2pp4/8/2N1PN2/PP2BPPP/R2Q1RK1 w - - 0 1")
+    assert S.pawn_profile(b, chess.BLACK)["hanging"] == ["cd"]
+
+
+def test_exposed_king_wants_queens_off():
+    b = chess.Board("r1b2rk1/pp4pp/1qp1p3/5p2/3P1Q2/3PKN2/P4PPP/R6R w - - 4 20")     # game 2, king on e3
+    tr = S.pawn_balance(b)["trades"]
+    w = [x for x in tr["white"] if x["what"] == "queens"]
+    assert any(x["want"] and "king is exposed" in x["why"] for x in w)
+    assert any(x["conflict"] for x in w)                       # the structure rule says the opposite
+
+
+@pytest.mark.slow
+def test_engine_trade_rules_iqp():
+    from cu.engine import EnginePool
+    b = chess.Board("r1bq1rk1/pp2bppp/2n1pn2/8/3P4/2NB1N2/PP3PPP/R1BQ1RK1 w - - 0 9")
+    with EnginePool(workers=2, cache_path="/tmp/pb_pytest.sqlite") as pool:
+        rows = PP.check_trade_ideas(pool, b)
+    assert all(r["verdict"] == "agrees" for r in rows if r["what"] == "queens")
