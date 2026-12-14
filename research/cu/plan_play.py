@@ -332,8 +332,19 @@ def check_trade_ideas(pool: EnginePool, b: chess.Board, nodes=(300_000, 900_000)
     """
     from .piece_values import Evaluator, PieceValues
     bal = ST.pawn_balance(b)
+    from .piece_values import without
     pv = PieceValues(Evaluator(pool, nodes=nodes), b)
-    pv.warm(max_removed=2)
+    need = [b]
+    for side in bal["trades"]:
+        col = chess.WHITE if side == "white" else chess.BLACK
+        for w in bal["trades"][side]:
+            if w["what"] == "queens":
+                need += [without(b, [a, c]) for a in b.pieces(chess.QUEEN, col) for c in b.pieces(chess.QUEEN, not col)]
+            else:
+                mins = [s for pt in (chess.KNIGHT, chess.BISHOP) for s in b.pieces(pt, col)]
+                omins = [s for pt in (chess.KNIGHT, chess.BISHOP) for s in b.pieces(pt, not col)]
+                need += [without(b, [a, c]) for a in mins for c in omins]
+    pv.ev.prefetch(need)                       # only the boards the trade wishes need
     tactic = pv.tactical()
     out = []
     for side, wishes in bal["trades"].items():

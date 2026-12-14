@@ -458,6 +458,42 @@ def _changes(before: chess.Board, after: chess.Board, us: chess.Color, king_move
     return out
 
 
+def _king_zone(b: chess.Board, color: chess.Color) -> set[int]:
+    k = b.king(color)
+    return set(chess.SquareSet(chess.BB_KING_ATTACKS[k])) | {k} if k is not None else set()
+
+
+def _piece_plans(b: chess.Board, a: chess.Board, mv: chess.Move) -> list[tuple[str, str, str]]:
+    """Piece plans that do not come from the pawn structure: winning the bishop pair, bringing a piece into the
+    attack on the king, planting a piece on an advanced post that no enemy pawn can attack now."""
+    us, them = b.turn, not b.turn
+    pt = b.piece_type_at(mv.from_square)
+    out = []
+    if b.piece_type_at(mv.to_square) == chess.BISHOP and len(b.pieces(chess.BISHOP, them)) == 2 \
+            and len(a.pieces(chess.BISHOP, us)) == 2 and pt != chess.BISHOP:
+        out.append(("wins the bishop pair", "trade", "the bishop pair: two bishops against bishop and knight are "
+                    "worth more in an open position"))
+    if pt in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN) and not b.is_capture(mv):
+        zone = _king_zone(b, them)
+        before = len(set(b.attacks(mv.from_square)) & zone)
+        after = len(set(a.attacks(mv.to_square)) & zone)
+        if after - before >= 2 and ST_shelter_exposed(b, them):
+            out.append(("brings a piece into the attack on the king", "attack", "piece attack on the king: more "
+                        "pieces aimed at the king zone than the defender can cover"))
+    if pt in (chess.KNIGHT, chess.BISHOP) and rel_rank(mv.to_square, us) >= 4 \
+            and not (a.attackers_mask(them, mv.to_square) & a.pieces_mask(chess.PAWN, them)) \
+            and a.is_attacked_by(us, mv.to_square):
+        out.append(("plants a piece on an advanced post", "outpost", "an advanced post: a defended piece deep in "
+                    "the opponent's half that no enemy pawn can attack now"))
+    return out
+
+
+def ST_shelter_exposed(b: chess.Board, color: chess.Color) -> bool:
+    """The king is castled or on a wing (attack plans make sense) - not in the open centre with queens off."""
+    k = b.king(color)
+    return k is not None and chess.square_file(k) not in (3, 4) and rel_rank(k, color) <= 1
+
+
 def move_vs_plans(b: chess.Board, mv: chess.Move) -> dict:
     """How a move relates to the structure: plans it serves, opponent levers it stops, structural changes."""
     us = b.turn
@@ -470,6 +506,10 @@ def move_vs_plans(b: chess.Board, mv: chess.Move) -> dict:
             serves.append(dict(why=why, source=item["source"], plan=item["text"], kind=item["kind"]))
     a = b.copy(stack=False)
     a.push(mv)
+    for why, kind, plan in _piece_plans(b, a, mv):
+        if (why, "generic:piece") not in seen:
+            seen.add((why, "generic:piece"))
+            serves.append(dict(why=why, source="generic:piece", plan=plan, kind=kind))
     # opponent's levers: compare with the opponent to move in both positions
     nb = b.copy(stack=False)
     nb.turn = not us

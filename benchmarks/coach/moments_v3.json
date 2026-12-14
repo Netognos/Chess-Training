@@ -1,0 +1,390 @@
+[
+ {
+  "id": "72g6_20w",
+  "san": "e4",
+  "type": "plan",
+  "kind": "break",
+  "loss": 0.2,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "break"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for White stands out. 2. Structure. No named structure. White pawns: 2 islands. Black pawns: 3 islands, isolated a6. 3. Black has holes around the king. 4. White's plans: pawn lever b2-b4 against c5: premature, b4 fails to 20... c4 21. e4; pawn lever e3-e4 against d5: ready with e4. 5. Trades. No trade verdict: a tactic is in progress (the engine's line starts with dxe4). 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, file, prophylaxis. 7. The engine's move is e4: it plays the break (pawn lever e3-e4 against d5). In the game: e4 plays the break (pawn lever e3-e4 against d5).",
+  "hit": true,
+  "false_alarm": false
+ },
+ {
+  "id": "72g6_21w",
+  "san": "f4",
+  "type": "plan",
+  "kind": "attack",
+  "loss": 0.0,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "attack"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for White stands out. 2. Structure. No named structure. White pawns: 2 islands. Black pawns: 3 islands, isolated a6, passed d4. 3. Black has holes around the king. 4. White's plans: pawn lever b2-b4 against c5: premature, b4 fails to 21... cxb4 22. Qd3; first Bg4, then b4 works; enemy passed pawn on d4: premature, Bd3 fails to 21... Ne5 22. f4; enemy pawn weaknesses (isolated a6): premature, Qd3 fails to 21... e5 22. b3; half-open file(s) c, d: premature, Rfd1 fails to 21... Qd6 22. b4 e5 23. Qb3+ Kh8. 5. Trades. White should avoid trading minor pieces (the opponent's passed pawn on d4 gets stronger with every trade; keep the pieces that can blockade it); the engine agrees: the trade costs White about 2.2. Black wants trading minor pieces (with fewer pieces the protected passed pawn on d4 decides; the opponent's king is tied to it); the engine agrees: the trade gains Black about 2.2. Black wants trading queens (the protected passed pawn on d4 is worth most in an endgame); the engine agrees: the trade gains Black about 1.8. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds file, target, attack. 7. The engine's move is f4: it advances a pawn on the kingside (the enemy king's shelter has holes (f-file)). In the game: f4 advances a pawn on the kingside (the enemy king's shelter has holes (f-file)). Structurally it weakens the own king's shelter (f-file).",
+  "hit": true,
+  "false_alarm": false
+ },
+ {
+  "id": "72g6_26w",
+  "san": "f5",
+  "type": "plan",
+  "kind": "attack",
+  "loss": 2.6,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "break"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for White stands out; a4, Rce1 are about equal. 2. Structure. No named structure. White pawns: 2 islands. Black pawns: 3 islands, isolated a5, backward c5, passed d4. 3. White has holes around the king. 4. White's plans: pawn lever b3-b4 against a5, c5: premature, b4 fails to 26... cxb4 27. f5; pawn lever f4-f5 against e6: ready with f5; enemy passed pawn on d4: premature, Bd3 fails to 26... a4 27. Bc4 axb3 28. axb3 Re8; enemy pawn weaknesses (isolated a5; backward c5): premature, b4 fails to 26... cxb4 27. f5. The opponent's plan: with a free move they would play a4 (pawn lever a5-a4 against b3); prophylaxis against it belongs to the plan. 5. Trades. White should avoid trading minor pieces (the opponent's passed pawn on d4 gets stronger with every trade; keep the pieces that can blockade it); the engine agrees: the trade costs White about 4.3. The rule says White wants trading queens (White has the better pawn structure (-0.5 against -1.5); simplification makes it count), but the engine disagrees: the trade costs White about 2.0. Black wants trading minor pieces (with fewer pieces the protected passed pawn on d4 decides; the opponent's king is tied to it); the engine agrees: the trade gains Black about 4.3. Two ideas pull Black in different directions on trading queens: Black has the worse pawn structure; it needs pieces and activity, but the protected passed pawn on d4 is worth most in an endgame. The engine sides with the second: the trade gains Black about 2.0. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, file, prophylaxis. 7. The engine's move is a4: it advances a pawn on the queenside (own chain points to the queenside). In the game: f5 plays the break (pawn lever f4-f5 against e6).",
+  "hit": false,
+  "false_alarm": false
+ },
+ {
+  "id": "72g10_26w",
+  "san": "Bb3",
+  "type": "plan",
+  "kind": "attack",
+  "loss": 12.9,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": true,
+  "plan_kinds": [
+   "target"
+  ],
+  "plan_from": "model",
+  "text": "1. Tactics first. No tactic for White stands out; bxa6, b6, Ng5 are about equal. If White did nothing, the opponent would play 26... axb5 27. Qf4: that must be met first. 2. Structure. 3-3 against 4-2 majorities (Black): Both central files are half-open. White has a queenside majority, Black a central-kingside majority with the e-pawn as candidate. White pawns: 2 islands, isolated b5. Black pawns: 3 islands, isolated c5, a6, passed c5. 3. Black has the bishop pair. 4. White's plans: ...e5, ...f5 and ...e4 with the central majority: premature, e5 fails to 26... Bxf3 27. gxf3; first bxa6, then e5 works; rooks on the d- and c-files: premature, Rd1 fails to 26... axb5 27. Rxd8; enemy passed pawn on c5: premature, Nd2 fails to 26... Rxd2 27. bxa6 Rxa6 28. e5 Rxc2; enemy pawn weaknesses (isolated c5, a6): premature, Qe3 fails to 26... axb5. 6. The learned model (an estimate): tactic probability 40%; likely plan kinds target, file, prophylaxis. 7. The engine's move is bxa6: it wins the weak pawn on a6 (enemy pawn weaknesses (isolated c5, a6)). In the game: Bb3 hands the opponent a tactic. the reply 26... axb5 27. Qf4 Rd7 28. Ne5 Qc7 punishes it (costs 13 points of winning chance).",
+  "hit": false,
+  "false_alarm": true
+ },
+ {
+  "id": "85g16_16b",
+  "san": "Nd3",
+  "type": "plan",
+  "kind": "outpost",
+  "loss": 2.7,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "outpost"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for Black stands out; Qd6, Nd3 are about equal. If Black did nothing, the opponent would play 17. d6 Ra7 18. Qf4 Bg6 19. Ne4: that must be met first. 2. Structure. No named structure. White pawns: 3 islands, isolated d5, passed d5. Black pawns: 2 islands. 4. Black's plans: enemy pawn weaknesses (isolated d5): ready with Qd6. 6. The learned model (an estimate): tactic probability 35%; likely plan kinds target, file, outpost. 7. The engine's move is Qd6: it takes away the opponent's idea with the pawn on d5. In the game: Nd3 plants a piece on an advanced post (an advanced post).",
+  "hit": true,
+  "false_alarm": false
+ },
+ {
+  "id": "85g16_19b",
+  "san": "Bd6",
+  "type": "plan",
+  "kind": "outpost",
+  "loss": 1.0,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "outpost"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for Black stands out; Bd6, Ba7 are about equal. If Black did nothing, the opponent would play 20. Nxc5: that must be met first. 2. Structure. No named structure. White pawns: 3 islands, isolated d5, passed d5. Black pawns: 2 islands. 4. Black's plans: pawn lever b4-b3 against a2: premature, b3 fails to 20. axb3 Bd6; enemy passed pawn on d5: ready with Bd6; enemy pawn weaknesses (isolated d5): premature, Qd6 fails to 20. Nxc5; open file(s) c, e: ready with Rc8. 6. The learned model (an estimate): tactic probability 13%; likely plan kinds target, file, outpost. 7. The engine's move is Bd6: it blockades the passed pawn (enemy passed pawn on d5). In the game: Bd6 blockades the passed pawn (enemy passed pawn on d5).",
+  "hit": true,
+  "false_alarm": false
+ },
+ {
+  "id": "85g16_34w",
+  "san": "Qxd3",
+  "type": "tactic",
+  "kind": "tactic",
+  "loss": 0.6,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "file"
+  ],
+  "plan_from": "model",
+  "text": "1. Tactics first. No tactic for White stands out. If White did nothing, the opponent would play 34... Ndf2+ 35. Rxf2 Nxf2+ 36. Kg1: that must be met first. 2. Structure. No named structure. White pawns: 2 islands, doubled g, isolated b3. Black pawns: 3 islands, isolated b4, h6, f7. 3. White has holes around the king. 3. Black has holes around the king. 4. White's plans: enemy pawn weaknesses (isolated b4, h6, f7): premature, Rf6 fails to 34... Nxd2 35. Nxd2 Qxf6 36. Rf1 Rc1; outpost(s) c4, f4, f5: premature, Rf5 fails to 34... Bxf5 35. h3 Nxd2 36. Nxd2 Nf2+. 5. Trades. No trade verdict: a tactic is in progress (the engine's line starts with Qxd3). 6. The learned model (an estimate): tactic probability 1%; likely plan kinds file, target, prophylaxis. 7. The engine's move is Qxd3: it threatens to win material (the queen on d4). In the game: Qxd3 keeps the balance.",
+  "hit": false
+ },
+ {
+  "id": "85g16_40b",
+  "san": "Re1+",
+  "type": "tactic",
+  "kind": "tactic",
+  "loss": 0.0,
+  "position_type": "tactic",
+  "took_tactic": true,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "attack"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. Black has a tactic: Re1+ stands out (40... Re1+ 41. Nf1 Rxf1+ 42. Bxf1 Qxf1#). It comes before any plan. If Black did nothing, the opponent would play 41. Nxf2 Re2: that must be met first. 2. Structure. No named structure. White pawns: 2 islands, doubled g, isolated b3. Black pawns: 3 islands, isolated b4, h6, f7. 3. White has holes around the king. 3. Black has holes around the king. 4. Black's plans: pawn lever h6-h5 against g4: premature, h5 fails to 41. Nxf2 hxg4 42. Nxg4 f5 43. Ne3; pawn lever f7-f5 against g4: premature, f5 fails to 41. Rd7+ Kf6 42. Nxf2 Re1+ 43. Bf1; enemy pawn weaknesses (isolated b3; doubled g3, g4): premature, Qf5 fails to 41. gxf5 Re1+ 42. Nf1 h5 43. Kg1; open file(s) a, c, d, e: premature, Qc5 fails to 41. Nf3 Qc2 42. Bf1 Re2 43. Rd4. 6. The learned model (an estimate): tactic probability 90%; likely plan kinds target, file, prophylaxis. 7. The engine's move is Re1+: it brings a piece into the attack on the king (piece attack on the king). In the game: Re1+ takes the tactic.",
+  "hit": true
+ },
+ {
+  "id": "85g11_22b",
+  "san": "Rcd8",
+  "type": "tactic",
+  "kind": "blunder",
+  "loss": 34.2,
+  "position_type": "quiet",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": true,
+  "plan_kinds": [
+   "file"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for Black stands out; Rd6, Rdc7, Rdd8 are about equal. If Black did nothing, the opponent would play 23. Qxd7 Rb8 24. Re8+ Rxe8 25. Qxe8+ Kh7 26. Bxf7 Ne7: that must be met first. 2. Structure. No named structure. White pawns: 2 islands, doubled g. Black pawns: 2 islands. 3. White has holes around the king. 4. Black's plans: enemy pawn weaknesses (doubled g2, g3): premature, Qd6 fails to 23. Bxf7+ Rxf7 24. Rxd6 Rcf8 25. Rxh6; open file(s) c, d, e: premature, Qd8 fails to 23. Bxf7+ Rxf7 24. Rxd8+ Rxd8 25. b4. 5. Trades. The rule says White wants trading queens (White's king is exposed: its king's pawn shelter has holes (g-file (doubled), h-file); without queens it is safe), but the engine disagrees: the trade costs White about 0.7. The rule says Black should avoid trading queens (White's king is exposed: its king's pawn shelter has holes (g-file (doubled), h-file); the queen is the main attacker), but the engine disagrees: the trade gains Black about 0.7. 6. The learned model (an estimate): tactic probability 3%; likely plan kinds file, target, attack. 7. The engine's move is Rd6: it takes away the threat against the rook on d7. In the game: Rcd8 hands the opponent a tactic. It does follow a plan (brings a heavy piece to the d-file), but the reply 23. Qxd7 Rxd7 24. Re8+ Kh7 25. Be4+ punishes it (costs 34 points of winning chance).",
+  "hit": true
+ },
+ {
+  "id": "60g1_29w",
+  "san": "c4",
+  "type": "tactic",
+  "kind": "tactic",
+  "loss": 0.9,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "break",
+   "target"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for White stands out. 2. Structure. Isolated queen's pawn (IQP) (Black): The side with the isolated d-pawn has space, open lines and outposts on e5 and c5; the other side has the square in front of the pawn (d5) and a static target.; Caro-Kann / Rubinstein French centre (Black): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 4 islands, isolated a3, c3, e3, passed h4. Black pawns: 3 islands, isolated d5, f5. 3. White has the bishop pair. 3. Black has holes around the king. 4. White's plans: pressure on d4 with rooks on the d-file and minor pieces: premature, Qf3 fails to 29... Kb7 30. Bd3 Rf8 31. Be2 Rh8; the ...c5 break against d4, Black's main freeing idea: ready with c4; the ...e5 break when it can be prepared: premature, e4 fails to 29... fxe4. 5. Trades. The rule says White wants trading minor pieces (with fewer pieces the outside passed pawn on h4 decides; the opponent's king is tied to it), but the engine disagrees: the trade costs White about 1.4. Two ideas pull White in different directions on trading queens: Black's king is exposed: its king's pawn shelter has holes (c-file, d-file); the queen is the main attacker, but the outside passed pawn on h4 is worth most in an endgame. The engine sides with the second: the trade gains White about 1.0. The rule says Black should avoid trading minor pieces (the opponent's passed pawn on h4 gets stronger with every trade; keep the pieces that can blockade it), but the engine disagrees: the trade gains Black about 1.4. The rule says Black wants trading queens (Black's king is exposed: its king's pawn shelter has holes (c-file, d-file); without queens it is safe), but the engine disagrees: the trade costs Black about 1.0. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, prophylaxis, file. 7. The engine's move is c4: it attacks the weak pawn on d5 (pressure on d4 with rooks on the d-file and minor pieces). In the game: c4 attacks the weak pawn on d5 (pressure on d4 with rooks on the d-file and minor pieces). Structurally it creates own isolated pawn(s) on c4.",
+  "hit": false
+ },
+ {
+  "id": "60g6_21b",
+  "san": "Nf4",
+  "type": "tactic",
+  "kind": "sacrifice",
+  "loss": 2.4,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "target"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for Black stands out; Nf6, Nf4 are about equal. 2. Structure. No named structure. White pawns: 3 islands, isolated d5. Black pawns: 3 islands. 3. Black has holes around the king. 4. Black's plans: enemy pawn weaknesses (isolated d5): ready with Nf6; open file(s) c: premature, Qc5 fails to 22. Bxc5 R8xc5 23. Re1 Rb4 24. Ne4; half-open file(s) f: premature, Rf8 fails to 22. a3 Qb3 23. g4 Nf4 24. Bxf4; outpost(s) d4: premature, Rd4 fails to 22. a3 Qb6 23. Nb5 Rc5 24. a4. 5. Trades. White should avoid trading queens (White has the worse pawn structure; it needs pieces and activity); the engine agrees: the trade costs White about 1.6. Black wants trading queens (Black has the better pawn structure (-1.0 against -2.0); simplification makes it count); the engine agrees: the trade gains Black about 1.6. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, file, outpost. 7. The engine's move is Nf6: it attacks the weak pawn on d5 (enemy pawn weaknesses (isolated d5)). In the game: Nf4 attacks the weak pawn on d5 (enemy pawn weaknesses (isolated d5)).",
+  "hit": false
+ },
+ {
+  "id": "60g17_12w",
+  "san": "f4",
+  "type": "plan",
+  "kind": "break",
+  "loss": 5.2,
+  "position_type": "quiet",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "attack"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for White stands out; Qd2, Bd2, h4 are about equal. If White did nothing, the opponent would play 12... Qxg5 13. Qd3 Qh6 14. h3 O-O 15. Qb3 Bxg3 16. fxg3 b5 17. Bxe6 fxe6 18. a4: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands, doubled g. 3. White has the bishop pair. 4. White's plans: the d4-d5 break to open the centre when Black is behind in development: premature, d5 fails to 12... cxd5 13. Be2 Qb6 14. Be3 Qxb2; enemy pawn weaknesses (doubled g6, g7): premature, Bxf6 fails to 12... gxf6; half-open file(s) e: premature, Re1 fails to 12... Qxg5 13. Bxe6 O-O 14. Bxd7 Bxg3. 6. The learned model (an estimate): tactic probability 1%; likely plan kinds target, file, prophylaxis. 7. The engine's move is Qd2: it threatens to win material (the queen on a5). In the game: f4 costs 5 points of winning chance; Qd2 was better. Structurally it weakens the own king's shelter (f-file).",
+  "hit": false,
+  "false_alarm": false
+ },
+ {
+  "id": "06g9_7w",
+  "san": "Nxg6",
+  "type": "plan",
+  "kind": "trade",
+  "loss": 0.0,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "trade"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for White stands out; Bd2, Nxg6, a3 are about equal. Opening: the book and its plans apply. In the game: Nxg6 wins the bishop pair (the bishop pair).",
+  "hit": true,
+  "false_alarm": false
+ },
+ {
+  "id": "06g9_10w",
+  "san": "f4",
+  "type": "plan",
+  "kind": "attack",
+  "loss": 3.9,
+  "position_type": "quiet",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "target"
+  ],
+  "plan_from": "model",
+  "text": "1. Tactics first. No tactic for White stands out; Qe2, Bd2, Qd3 are about equal. 2. Structure. Slav / Semi-Slav triangle (White): The pawn tension on c4 and d5 is not resolved; Black's triangle c6-d5-e6 is solid but blocks the light-squared bishop. White pawns: 1 islands. Black pawns: 1 islands, doubled g. 3. White has the bishop pair. 4. White's plans: e4 to take the centre: premature, e4 fails to 10... Nxe4 11. Nxe4 dxe4 12. Be3 f5; cxd5 turns it into a Carlsbad structure with a minority attack: ready with cxd5; enemy pawn weaknesses (doubled g6, g7): ready with Bd3. 6. The learned model (an estimate): tactic probability 2%; likely plan kinds target, prophylaxis, break. 7. The engine's move is Qe2: it takes away the opponent's idea with the king on e8. In the game: f4 keeps the balance. Structurally it turns the position into a Stonewall.",
+  "hit": false,
+  "false_alarm": false
+ },
+ {
+  "id": "06g9_30b",
+  "san": "Bxc3",
+  "type": "tactic",
+  "kind": "blunder",
+  "loss": 0.0,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "target"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for Black stands out; Bxc3, a5, Qb7 are about equal. 2. Structure. No named structure. White pawns: 3 islands, isolated b2, backward d4. Black pawns: 3 islands, doubled g, isolated c6, a7. 3. White has the bishop pair, holes around the king. 3. Black has holes around the king. 4. Black's plans: pawn lever g6-g5 against h4: premature, g5 fails to 31. Be4 Qg4 32. Bf3 Qd7 33. Rcd1; pawn lever f7-f6 against e5: premature, f6 fails to 31. Nd5 Be7 32. Be4 f5 33. Nxe7+; half-open file(s) b, d, e, h: ready with Qb7; outpost(s) b5, d5: premature, Rd5 fails to 31. Nxd5 Ba5 32. b4 Bd8 33. Ne3. 5. Trades. No trade verdict: a tactic is in progress (the engine's line starts with Bxc3). 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, prophylaxis, file. 7. The engine's move is Bxc3: it attacks the weak pawn on b2, d4 (enemy pawn weaknesses (isolated b2; backward d4)). In the game: Bxc3 attacks the weak pawn on b2, d4 (enemy pawn weaknesses (isolated b2; backward d4)).",
+  "hit": false
+ },
+ {
+  "id": "06g9_38w",
+  "san": "Rxf7",
+  "type": "tactic",
+  "kind": "tactic",
+  "loss": 0.0,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "target"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for White stands out; Bc1, h5 are about equal. 2. Structure. No named structure. White pawns: 2 islands. Black pawns: 3 islands, doubled g, isolated c6, a7, passed a7. 3. White has the bishop pair, holes around the king. 3. Black has holes around the king. 4. White's plans: pawn lever d4-d5 against c6: premature, d5 fails to 38... cxd5 39. Qf2 Nc4 40. Bc5 Nxe5; pawn lever h4-h5 against g6: ready with h5; pawn lever e5-e6 against f7: premature, e6 fails to 38... f5; enemy pawn weaknesses (isolated c6, a7; doubled g6, g7): ready with Rxf7. 5. Trades. White should avoid trading minor pieces (the opponent's passed pawn on a7 gets stronger with every trade; keep the pieces that can blockade it); the engine agrees: the trade costs White about 2.6. Two ideas pull White in different directions on trading queens: White has the better pawn structure (-0.5 against -2.0); simplification makes it count, but Black's king is exposed: its king's pawn shelter has holes (g-file (doubled), h-file); the queen is the main attacker. The engine sides with the second: the trade costs White about 5.8. Black wants trading minor pieces (with fewer pieces the outside passed pawn on a7 decides; the opponent's king is tied to it); the engine agrees: the trade gains Black about 2.6. Two ideas pull Black in different directions on trading queens: Black has the worse pawn structure; it needs pieces and activity, but the outside passed pawn on a7 is worth most in an endgame. The engine sides with the second: the trade gains Black about 5.8. 6. The learned model (an estimate): tactic probability 6%; likely plan kinds target, file, prophylaxis. 7. The engine's move is Bc1: it threatens to win material. In the game: Rxf7 attacks the weak pawn on g7 (enemy pawn weaknesses (isolated c6, a7; doubled g6, g7)).",
+  "hit": false
+ },
+ {
+  "id": "06g10_24b",
+  "san": "f6",
+  "type": "tactic",
+  "kind": "blunder",
+  "loss": 11.3,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "target"
+  ],
+  "plan_from": "model",
+  "text": "1. Tactics first. No tactic for Black stands out; Bxb5, g5 are about equal. If Black did nothing, the opponent would play 25. Nd7 Qe7 26. f3 Rxb5 27. axb5 Bc8: that must be met first. 2. Structure. Symmetric centre with an open e-file (White): Both d-pawns face each other and the e-file is open. There are few pawn breaks, so piece activity and the open file decide.; Symmetric centre with an open c-file (White): Symmetric d-pawns and an open c-file. The fight is for the c-file and for e5 and e4. White pawns: 3 islands, isolated d4. Black pawns: 3 islands, isolated a5, d5. 3. White has a knight on an outpost (b5). 3. Black has the bishop pair. 4. Black's plans: contest the open e-file: premature, Re6 fails to 25. Be3; contest the c-file: premature, Rc6 fails to 25. Nxc6 Qxc6 26. Rc1 Qb6 27. Ra8. 5. Trades. No trade verdict: a tactic is in progress (the engine's line starts with Bxb5). 6. The learned model (an estimate): tactic probability 1%; likely plan kinds target, file, prophylaxis. 7. The engine's move is Bxb5: it threatens to win material (the queen on e2). In the game: f6 costs 11 points of winning chance; Bxb5 was better.",
+  "hit": true
+ },
+ {
+  "id": "06g15_33w",
+  "san": "g4",
+  "type": "plan",
+  "kind": "attack",
+  "loss": 0.0,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "attack",
+   "break"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for White stands out; g4, e6 are about equal. 2. Structure. No named structure. White pawns: 3 islands, isolated a2, c3, passed e5. Black pawns: 2 islands, doubled g. 3. White has the bishop pair, holes around the king. 3. Black has holes around the king. 4. White's plans: the opponent's chain g6-f5: premature, h5 fails to 33... gxh5 34. e6 Qe7 35. Re1 Kg8; pawn lever c3-c4 against b5: premature, c4 fails to 33... Nxc4 34. Qc2; pawn lever g3-g4 against f5: ready with g4; pawn lever h4-h5 against g6: premature, h5 fails to 33... gxh5 34. e6 Qe7 35. Re1 Kg8. 5. Trades. No trade verdict: a tactic is in progress (the engine's line starts with fxg4). 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, file, passed. 7. The engine's move is g4: it plays the break (pawn lever g3-g4 against f5). In the game: g4 plays the break (pawn lever g3-g4 against f5). Structurally it weakens the own king's shelter (f-file, g-file, h-file).",
+  "hit": true,
+  "false_alarm": false
+ },
+ {
+  "id": "06g16_21w",
+  "san": "Rab1",
+  "type": "plan",
+  "kind": "file",
+  "loss": 1.1,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "file"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for White stands out; Rab1, Rdb1, Bxe7+ are about equal. 2. Structure. 3-3 against 4-2 majorities (White): Both central files are half-open. White has a queenside majority, Black a central-kingside majority with the e-pawn as candidate. White pawns: 3 islands, isolated a2, c3, passed c3. Black pawns: 2 islands, isolated a6. 4. White's plans: advance the queenside majority with b4 and c5: premature, c4 fails to 21... Bxa3 22. Rab1 Be4 23. Bd3 Bxd3; first Rdb1, then c4 works; block and target the e-pawn: premature, Re1 fails to 21... Bxa3 22. Rab1 Bb2 23. h3 Bxc3; queenside majority (2 against 1): premature, c4 fails to 21... Bxa3 22. Rab1 Be4 23. Bd3 Bxd3; enemy pawn weaknesses (isolated a6): premature, Bd3 fails to 21... Bxa3 22. Rab1 Nxc3 23. Rxb7 Nxd1. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, passed, file. 7. The engine's move is Rab1: it brings a heavy piece to the b-file (open file(s) b, d). In the game: Rab1 brings a heavy piece to the b-file (open file(s) b, d).",
+  "hit": true,
+  "false_alarm": false
+ },
+ {
+  "id": "06g16_44b",
+  "san": "Rxc5",
+  "type": "tactic",
+  "kind": "blunder",
+  "loss": 15.1,
+  "position_type": "quiet",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": true,
+  "plan_kinds": [
+   "target"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for Black stands out; e5, h5, Rc1 are about equal. Endgame: tablebases and the endgame knowledge base apply. In the game: Rxc5 hands the opponent a tactic. It does follow a plan (wins the weak pawn on c5), but the reply 45. Rb7+ Kd6 46. Rxc5 Rxa6 47. Bxa6 punishes it (costs 15 points of winning chance).",
+  "hit": true
+ },
+ {
+  "id": "06g1_26b",
+  "san": "Bf3",
+  "type": "plan",
+  "kind": "wedge",
+  "loss": 0.2,
+  "position_type": "quiet",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": false,
+  "plan_kinds": [
+   "outpost"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for Black stands out; Bf3, h5, Bg6 are about equal. 2. Structure. No named structure. White pawns: 1 islands. Black pawns: 2 islands, isolated a5, passed a5. 3. Black has holes around the king. 4. Black's plans: pawn lever e6-e5 against d4: premature, e5 fails to 27. Nc5 Nxc5; open file(s) b, c: premature, Rab7 fails to 27. Nc3 Bf3 28. Nxb7 Rxb7 29. Rxa5; half-open file(s) d: premature, Rxd4 fails to 27. exd4 Bd5 28. Nc3 h5 29. Rcb1; outpost(s) f3, b4: ready with Bf3. 5. Trades. No trade verdict: a tactic is in progress (the engine's line starts with Bxf3). 6. The learned model (an estimate): tactic probability 3%; likely plan kinds file, prophylaxis, passed. 7. The engine's move is Bf3: it puts a piece on the outpost (outpost(s) f3, b4). In the game: Bf3 puts a piece on the outpost (outpost(s) f3, b4).",
+  "hit": true,
+  "false_alarm": false
+ },
+ {
+  "id": "06g1_57b",
+  "san": "f5",
+  "type": "tactic",
+  "kind": "blunder",
+  "loss": 22.8,
+  "position_type": "mixed",
+  "took_tactic": false,
+  "missed_tactic": false,
+  "hands_over_tactic": true,
+  "plan_kinds": [
+   "attack"
+  ],
+  "plan_from": "rules",
+  "text": "1. Tactics first. No tactic for Black stands out; Nxf2, Nd2, Nc3 are about equal. If Black did nothing, the opponent would play 58. Rxe4 Rg7: that must be met first. Endgame: tablebases and the endgame knowledge base apply. In the game: f5 hands the opponent a tactic. It does follow a plan (advances a pawn on the kingside), but the reply 58. Nxe5 Rb2 59. Nd3 Rb3 60. Rd4 punishes it (costs 23 points of winning chance).",
+  "hit": true
+ }
+]

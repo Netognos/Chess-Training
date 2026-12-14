@@ -1,0 +1,350 @@
+[
+ {
+  "ply": 16,
+  "move": "9.Qxe4",
+  "loss": 0.0,
+  "text": "1. Tactics first. White has a tactic: Qxe4 stands out (9. Qxe4 Qb4+). It comes before any plan. If White did nothing, the opponent would play 9... Nd6 10. O-O-O Na6 11. Qd2 f6: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands. 4. White's plans: a knight on e5, the natural outpost in front of Black's e6 pawn: premature, Ne5 fails to 9... Qb4+ 10. c3 Nxc3 11. a3 Nxe2+; the d4-d5 break to open the centre when Black is behind in development: premature, d5 fails to 9... cxd5 10. O-O-O Nc6 11. g4 O-O; c2-c4 to take d5 away from Black's pieces: premature, c4 fails to 9... Qb4+ 10. Kd1 f5 11. c5 O-O. 6. The learned model (an estimate): tactic probability 2%; likely plan kinds prophylaxis, file, break. The model does not see the tactic the engine finds. 7. The engine's move is Qxe4: it takes away the opponent's idea with the knight on e4. In the game: Qxe4 takes the tactic. It punishes the opponent's planless last move.",
+  "flags": {
+   "took_tactic": true,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": true
+  }
+ },
+ {
+  "ply": 17,
+  "move": "9...Nd7",
+  "loss": 17.2,
+  "text": "1. Tactics first. Black has a tactic: Qb4+ stands out (9... Qb4+). It comes before any plan. If Black did nothing, the opponent would play 10. O-O-O Nd7: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands. 4. Black's plans: the ...c5 break against d4, Black's main freeing idea: premature, c5 fails to 10. Bb5+ Nd7; the ...e5 break when it can be prepared: premature, e5 fails to 10. O-O-O exd4 11. Re1 Qxe4 12. Rxe4+; a knight on d5 while White has no c4 pawn: premature, Na6 fails to 10. Bxa6 f5 11. Qe5 bxa6 12. O-O-O; half-open file(s) d: premature, Qd6 fails to 10. O-O-O Nd7. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds break, file, prophylaxis. The model does not see the tactic the engine finds. 7. The engine's move is Qb4+. In the game: Nd7 misses the tactic Qb4+ (costs 17 points of winning chance).",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": true,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 18,
+  "move": "10.Bd3",
+  "loss": 6.7,
+  "text": "1. Tactics first. No tactic for White stands out; O-O-O, a3, c3 are about equal. If White did nothing, the opponent would play 10... Qb4+ 11. Nd2 Qxb2 12. Rb1 Qxa2 13. Bd3: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands. 4. White's plans: a knight on e5, the natural outpost in front of Black's e6 pawn: premature, Ne5 fails to 10... Qb4+ 11. Ke2; the d4-d5 break to open the centre when Black is behind in development: premature, d5 fails to 10... cxd5 11. Qd4 O-O 12. c3 Rd8; c2-c4 to take d5 away from Black's pieces: premature, c4 fails to 10... Qb4+ 11. Nd2. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds prophylaxis, break, file. 7. The engine's move is O-O-O: it takes away a dangerous check. In the game: Bd3 costs 7 points of winning chance; O-O-O was better.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 19,
+  "move": "10...Nf6",
+  "loss": 3.1,
+  "text": "1. Tactics first. No tactic for Black stands out. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands. 4. Black's plans: the ...c5 break against d4, Black's main freeing idea: premature, c5 fails to 11. O-O-O cxd4; first Qb4+, then c5 works; the ...e5 break when it can be prepared: premature, e5 fails to 11. O-O-O; a knight on d5 while White has no c4 pawn: premature, Nb6 fails to 11. O-O Nd5 12. Rfe1 Nf6 13. Qh4; half-open file(s) d: premature, Qd6 fails to 11. Qg4 g6 12. O-O-O b6 13. Rhe1. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds break, file, prophylaxis. 7. The engine's move is Qb4+. In the game: Nf6 keeps the balance.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 20,
+  "move": "11.Qe2",
+  "loss": 0.0,
+  "text": "1. Tactics first. No tactic for White stands out; Qe2, Qh4 are about equal. If White did nothing, the opponent would play 11... Nxe4 12. Bxe4: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands. 4. White's plans: a knight on e5, the natural outpost in front of Black's e6 pawn: premature, Ne5 fails to 11... Nxe4 12. Bxe4 f6 13. Nd3 O-O; the d4-d5 break to open the centre when Black is behind in development: premature, d5 fails to 11... Nxe4 12. dxc6 Nc5 13. O-O-O bxc6; c2-c4 to take d5 away from Black's pieces: premature, c4 fails to 11... Nxe4 12. Bxe4 Qb4+ 13. Kd1 Qxc4. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds prophylaxis, file, break. 7. The engine's move is Qe2: it takes away the threat against the queen on e4. In the game: Qe2 keeps the balance.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 21,
+  "move": "11...Nd5",
+  "loss": 1.7,
+  "text": "1. Tactics first. No tactic for Black stands out; Bd7, c5, b6 are about equal. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands. 4. Black's plans: the ...c5 break against d4, Black's main freeing idea: ready with c5; the ...e5 break when it can be prepared: premature, e5 fails to 12. dxe5; a knight on d5 while White has no c4 pawn: ready with Nd5. The opponent's plan: with a free move they would play Ne5 (a knight on e5, the natural outpost in front of Black's e6 pawn); prophylaxis against it belongs to the plan. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds break, prophylaxis, file. 7. The engine's move is Bd7: it takes away the opponent's idea with the knight on f3. In the game: Nd5 puts a piece on the outpost (a knight on d5 while White has no c4 pawn).",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 22,
+  "move": "12.Qe5",
+  "loss": 1.8,
+  "text": "1. Tactics first. No tactic for White stands out. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands. 4. White's plans: a knight on e5, the natural outpost in front of Black's e6 pawn: premature, Ne5 fails to 12... Qb4+ 13. Qd2 Qxd4 14. Nc4 Nb6; c2-c4 to take d5 away from Black's pieces: premature, c4 fails to 12... Nf4 13. Qe4; first Qd2, then c4 works. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds prophylaxis, file, break. 7. The engine's move is O-O-O: it takes away the opponent's idea with the knight on d5. In the game: Qe5 is prophylaxis; it stops ...e5.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 23,
+  "move": "12...f6",
+  "loss": 0.0,
+  "text": "1. Tactics first. No tactic for Black stands out; f6, Qf6, O-O are about equal. If Black did nothing, the opponent would play 13. Qxg7 Qf6 14. Qxf6 Nxf6 15. O-O-O: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands. 4. Black's plans: the ...c5 break against d4, Black's main freeing idea: premature, c5 fails to 13. Qxg7 Rf8 14. dxc5 Bd7 15. Qh6; half-open file(s) d: premature, Qd8 fails to 13. Qxg7 Qf6 14. Qxf6 Nxf6 15. O-O-O. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds file, break, target. 7. The engine's move is f6: it threatens to win material (the queen on e5). In the game: f6 keeps the balance.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 24,
+  "move": "13.Qg3",
+  "loss": 0.2,
+  "text": "1. Tactics first. No tactic for White stands out; Qg3, Qh5+ are about equal. If White did nothing, the opponent would play 13... fxe5 14. Nxe5: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands. 4. White's plans: c2-c4 to take d5 away from Black's pieces: premature, c4 fails to 13... fxe5 14. cxd5 e4 15. d6 Qxd6. The opponent's plan: with a free move they would play fxe5 (the ...e5 break when it can be prepared); prophylaxis against it belongs to the plan. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds file, prophylaxis, break. 7. The engine's move is Qg3: it takes away the threat against the queen on e5. In the game: Qg3 keeps the balance.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 25,
+  "move": "13...Nb4",
+  "loss": 13.7,
+  "text": "1. Tactics first. No tactic for Black stands out. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands. 4. Black's plans: the ...c5 break against d4, Black's main freeing idea: premature, c5 fails to 14. dxc5 O-O 15. Qd6 Qxd6 16. cxd6; the ...e5 break when it can be prepared: premature, e5 fails to 14. dxe5 fxe5 15. O-O-O Nf4 16. Rhe1; half-open file(s) d: premature, Qd7 fails to 14. c4 Nb6 15. O-O O-O 16. Rfe1. The opponent's plan: with a free move they would play c4 (c2-c4 to take d5 away from Black's pieces); prophylaxis against it belongs to the plan. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds file, break, target. 7. The engine's move is O-O: it takes away the opponent's idea with the pawn on c2. In the game: Nb4 hands the opponent a tactic. It does follow a plan (plants a piece on an advanced post), but the reply 14. Bxh7 Kd8 15. Be4 Qc7 16. a3 punishes it (costs 14 points of winning chance).",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": true,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 26,
+  "move": "14.Be4",
+  "loss": 25.2,
+  "text": "1. Tactics first. White has a tactic: Bxh7 stands out (14. Bxh7 Kd8 15. Be4 Qc7 16. c4 Qxg3). It comes before any plan. If White did nothing, the opponent would play 14... Nxd3+ 15. cxd3: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands. 4. White's plans: a knight on e5, the natural outpost in front of Black's e6 pawn: premature, Ne5 fails to 14... fxe5 15. Bxh7; the d4-d5 break to open the centre when Black is behind in development: premature, d5 fails to 14... Nxd3+ 15. cxd3; c2-c4 to take d5 away from Black's pieces: premature, c4 fails to 14... Nxd3+ 15. Kd2 Nxb2 16. Rac1 O-O; half-open file(s) e: premature, Qe5 fails to 14... Nxd3+ 15. cxd3 Qb4+ 16. Ke2 fxe5. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds prophylaxis, break, file. The model does not see the tactic the engine finds. 7. The engine's move is Bxh7: it takes away the threat against the bishop on d3. In the game: Be4 misses the tactic Bxh7 (costs 25 points of winning chance).",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": true,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 27,
+  "move": "14...f5",
+  "loss": 0.0,
+  "text": "1. Tactics first. Black has a tactic: f5 stands out (14... f5 15. Bd3 Nxd3+ 16. cxd3 Qb4+ 17. Ke2). It comes before any plan. If Black did nothing, the opponent would play 15. Bxh7 Kd8 16. Be4 Qc7 17. c4 Qxg3 18. fxg3 c5 19. dxc5 Na6: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands. 4. Black's plans: the ...c5 break against d4, Black's main freeing idea: premature, c5 fails to 15. Bxh7 cxd4 16. Bg6+ Kf8 17. Nxd4; the ...e5 break when it can be prepared: premature, e5 fails to 15. Bxh7 e4; a knight on d5 while White has no c4 pawn: premature, Nd5 fails to 15. O-O-O O-O 16. c4 Nb6 17. Nd2; half-open file(s) d: premature, Qd7 fails to 15. Bxh7. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds break, file, prophylaxis. The model does not see the tactic the engine finds. 7. The engine's move is f5: it threatens to win material (the bishop on e4). In the game: f5 keeps the balance. Structurally it creates own backward pawn(s) on e6.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 28,
+  "move": "15.Bd3",
+  "loss": 0.0,
+  "text": "1. Tactics first. White has a tactic: Bd3 stands out (15. Bd3 Nxd3+ 16. cxd3 Qb4+ 17. Ke2 Qxb2+). It comes before any plan. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands, backward e6. 4. White's plans: a knight on e5, the natural outpost in front of Black's e6 pawn: premature, Ne5 fails to 15... fxe4 16. O-O-O Nd5 17. f3 exf3; the d4-d5 break to open the centre when Black is behind in development: premature, d5 fails to 15... exd5 16. O-O-O fxe4 17. Ne5 O-O; c2-c4 to take d5 away from Black's pieces: premature, c4 fails to 15... fxe4 16. Ne5 Nc2+ 17. Kd2 Nxd4; enemy pawn weaknesses (backward e6): premature, Bxf5 fails to 15... exf5+ 16. Kd2 O-O 17. Rae1 Qf7. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, prophylaxis, file. The model does not see the tactic the engine finds. 7. The engine's move is Bd3: it takes away the threat against the bishop on e4. In the game: Bd3 keeps the balance.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 29,
+  "move": "15...Nxd3+",
+  "loss": 1.0,
+  "text": "1. Tactics first. Black has a tactic: Nxd3+ stands out (15... Nxd3+). It comes before any plan. If Black did nothing, the opponent would play 16. Ne5: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands, backward e6. 4. Black's plans: the ...c5 break against d4, Black's main freeing idea: premature, c5 fails to 16. O-O-O O-O 17. Rhe1 Nxd3+ 18. Rxd3; first O-O, then c5 works; the ...e5 break when it can be prepared: premature, e5 fails to 16. Nxe5 f4 17. Qf3 Nxd3+ 18. Qxd3; a knight on d5 while White has no c4 pawn: premature, Nd5 fails to 16. O-O Qc7 17. Ne5 O-O 18. c4; half-open file(s) d: premature, Qd7 fails to 16. Ne5 Qc7. The opponent's plan: with a free move they would play Ne5 (a knight on e5, the natural outpost in front of Black's e6 pawn); prophylaxis against it belongs to the plan. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds file, break, prophylaxis. The model does not see the tactic the engine finds. 7. The engine's move is Nxd3+. In the game: Nxd3+ takes the tactic. It punishes the opponent's planless last move.",
+  "flags": {
+   "took_tactic": true,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": true
+  }
+ },
+ {
+  "ply": 30,
+  "move": "16.cxd3",
+  "loss": 2.1,
+  "text": "1. Tactics first. White has a tactic: cxd3 stands out (16. cxd3). It comes before any plan. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 2 islands. Black pawns: 2 islands, backward e6. 6. The learned model (an estimate): tactic probability 54%; likely plan kinds prophylaxis, file, target. 7. The engine's move is cxd3. In the game: cxd3 takes the tactic. It punishes the opponent's planless last move. Structurally it creates own doubled pawns on the d-file. Structurally it creates own isolated pawn(s) on d3, d4.",
+  "flags": {
+   "took_tactic": true,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": true
+  }
+ },
+ {
+  "ply": 31,
+  "move": "16...Qb4+",
+  "loss": 2.1,
+  "text": "1. Tactics first. No tactic for Black stands out. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 3 islands, doubled isolated d. Black pawns: 2 islands, backward e6. 4. Black's plans: the ...c5 break against d4, Black's main freeing idea: premature, c5 fails to 17. Rc1 b6 18. b4 O-O 19. dxc5; the ...e5 break when it can be prepared: premature, e5 fails to 17. Qxe5 Qxe5+; enemy pawn weaknesses (isolated d3, d4; doubled d3, d4): premature, Qd7 fails to 17. O-O O-O; half-open file(s) d: premature, Qd7 fails to 17. O-O O-O. 5. Trades. No trade verdict: a tactic is in progress (the engine's line starts with Qb4+). 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, file, outpost. 7. The engine's move is Qb4+: it attacks the weak pawn on d4 (enemy pawn weaknesses (isolated d3, d4; doubled d3, d4)). In the game: Qb4+ attacks the weak pawn on d4 (enemy pawn weaknesses (isolated d3, d4; doubled d3, d4)).",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 32,
+  "move": "17.Ke2",
+  "loss": 0.0,
+  "text": "1. Tactics first. No tactic for White stands out; Ke2, Nd2 are about equal. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 3 islands, doubled isolated d. Black pawns: 2 islands, backward e6. 5. Trades. The rule says White should avoid trading queens (the endgame would expose the doubled isolated d-pawns), but the engine disagrees: the trade gains White about 1.9. The rule says Black wants trading queens (every trade brings the endgame closer, where the doubled isolated d-pawns are hardest to defend), but the engine disagrees: the trade costs Black about 1.9. 6. The learned model (an estimate): tactic probability 15%; likely plan kinds file, prophylaxis, target. 7. The engine's move is Ke2. In the game: Ke2 keeps the balance.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 33,
+  "move": "17...Qxb2+",
+  "loss": 0.0,
+  "text": "1. Tactics first. No tactic for Black stands out. If Black did nothing, the opponent would play 18. Qxg7 Rf8 19. Rhe1 Bd7 20. Qg5: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 3 islands, doubled isolated d. Black pawns: 2 islands, backward e6. 4. Black's plans: the ...c5 break against d4, Black's main freeing idea: premature, c5 fails to 18. Qxg7 Qxb2+ 19. Ke3 Rf8 20. g3; the ...e5 break when it can be prepared: premature, e5 fails to 18. Qxg7 Qxb2+; enemy pawn weaknesses (isolated d3, d4; doubled d3, d4): premature, Qb6 fails to 18. Qxg7 Qxb2+ 19. Nd2 Rf8 20. Rhb1; half-open file(s) d: premature, Qxd4 fails to 18. Nxd4 O-O 19. f4 e5 20. fxe5. 5. Trades. No trade verdict: a tactic is in progress (the engine's line starts with Qxb2+). 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, file, outpost. 7. The engine's move is Qxb2+. In the game: Qxb2+ keeps the balance. Structurally it creates enemy isolated pawn(s) on a2.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 34,
+  "move": "18.Ke3",
+  "loss": 1.2,
+  "text": "1. Tactics first. No tactic for White stands out. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 3 islands, doubled isolated d, isolated a2. Black pawns: 2 islands, backward e6. 5. Trades. The rule says White should avoid trading queens (the endgame would expose the doubled isolated d-pawns), but the engine disagrees: the trade gains White about 1.0. The rule says Black wants trading queens (every trade brings the endgame closer, where the doubled isolated d-pawns are hardest to defend), but the engine disagrees: the trade costs Black about 1.0. 6. The learned model (an estimate): tactic probability 62%; likely plan kinds file, prophylaxis, target. 7. The engine's move is Ke3: it threatens to win material (the pawn on g7). In the game: Ke3 keeps the balance.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 35,
+  "move": "18...O-O",
+  "loss": 0.0,
+  "text": "1. Tactics first. No tactic for Black stands out. If Black did nothing, the opponent would play 19. Qxg7 Rf8 20. g3 c5 21. Rhc1: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 3 islands, doubled isolated d, isolated a2. Black pawns: 2 islands, backward e6. 4. Black's plans: the ...c5 break against d4, Black's main freeing idea: premature, c5 fails to 19. Qxg7 Rf8 20. g3 b6 21. Rhb1; the ...e5 break when it can be prepared: premature, e5 fails to 19. Qxe5+ Kf7 20. Qc7+ Ke6 21. Rhe1; enemy pawn weaknesses (isolated a2, d3, d4; doubled d3, d4): premature, Qb4 fails to 19. Qxg7 Rf8; half-open file(s) d: premature, Qxd4+ fails to 19. Nxd4 O-O 20. Qe5 c5 21. Nb5. 5. Trades. Two ideas pull White in different directions on trading queens: the endgame would expose the doubled isolated d-pawns, but White's king is exposed: its king has left the back ranks; without queens it is safe. The engine sides with the second: the trade gains White about 0.9. Two ideas pull Black in different directions on trading queens: every trade brings the endgame closer, where the doubled isolated d-pawns are hardest to defend, but White's king is exposed: its king has left the back ranks; the queen is the main attacker. The engine sides with the second: the trade costs Black about 0.9. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, file, outpost. 7. The engine's move is O-O: it threatens to win material. In the game: O-O keeps the balance.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 36,
+  "move": "19.Qf4",
+  "loss": 4.0,
+  "text": "1. Tactics first. No tactic for White stands out. If White did nothing, the opponent would play 19... e5 20. dxe5 f4+ 21. Qxf4 Rxf4 22. Kxf4: that must be met first. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 3 islands, doubled isolated d, isolated a2. Black pawns: 2 islands, backward e6. 3. Black has holes around the king. 4. White's plans: a knight on e5, the natural outpost in front of Black's e6 pawn: premature, Ne5 fails to 19... f4+ 20. Qxf4 Rxf4 21. Kxf4 Qxd4+; the d4-d5 break to open the centre when Black is behind in development: premature, d5 fails to 19... f4+ 20. Qxf4 Rxf4 21. Kxf4 Qf6+; enemy pawn weaknesses (backward e6): premature, Qe5 fails to 19... f4+ 20. Qxf4 Rxf4 21. Kxf4 Qxf2; half-open file(s) b, c, e: premature, Qe5 fails to 19... f4+ 20. Qxf4 Rxf4 21. Kxf4 Qxf2. The opponent's plan: with a free move they would play e5 (the ...e5 break when it can be prepared); prophylaxis against it belongs to the plan. 5. Trades. Two ideas pull White in different directions on trading queens: the endgame would expose the doubled isolated d-pawns, but White's king is exposed: its king has left the back ranks; without queens it is safe. The engine sides with the second: the trade gains White about 1.0. Two ideas pull Black in different directions on trading queens: every trade brings the endgame closer, where the doubled isolated d-pawns are hardest to defend, but White's king is exposed: its king has left the back ranks; the queen is the main attacker. The engine sides with the second: the trade costs Black about 1.0. 6. The learned model (an estimate): tactic probability 60%; likely plan kinds target, file, prophylaxis. 7. The engine's move is Rhb1: it brings a heavy piece to the b-file (half-open file(s) b, c, e). In the game: Qf4 keeps the balance.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 37,
+  "move": "19...Qb6",
+  "loss": 8.5,
+  "text": "1. Tactics first. No tactic for Black stands out; b6, c5 are about equal. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 3 islands, doubled isolated d, isolated a2. Black pawns: 2 islands, backward e6. 3. Black has holes around the king. 4. Black's plans: the ...c5 break against d4, Black's main freeing idea: ready with c5; enemy pawn weaknesses (isolated a2, d3, d4; doubled d3, d4): ready with Rd8; half-open file(s) d: ready with Rd8. 5. Trades. Two ideas pull White in different directions on trading queens: the endgame would expose the doubled isolated d-pawns, but White's king is exposed: its king has left the back ranks; without queens it is safe. The engine sides with the second: the trade gains White about 1.5. Two ideas pull Black in different directions on trading queens: every trade brings the endgame closer, where the doubled isolated d-pawns are hardest to defend, but White's king is exposed: its king has left the back ranks; the queen is the main attacker. The engine sides with the second: the trade costs Black about 1.5. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, file, prophylaxis. 7. The engine's move is b6: it takes away the opponent's idea with the pawn on a2. In the game: Qb6 costs 8 points of winning chance; b6 was better.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 38,
+  "move": "20.Ne5",
+  "loss": 1.9,
+  "text": "1. Tactics first. No tactic for White stands out; a4, Rhc1 are about equal. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 3 islands, doubled isolated d, isolated a2. Black pawns: 2 islands, backward e6. 3. Black has a bad bishop on c8, holes around the king. 4. White's plans: a knight on e5, the natural outpost in front of Black's e6 pawn: ready with Ne5; pawn lever g2-g4 against f5: premature, g4 fails to 20... fxg4 21. Qxf8+ Kxf8 22. Ne5 c5; enemy pawn weaknesses (backward e6): premature, Qd6 fails to 20... f4+ 21. Ke2 Qb2+ 22. Nd2 e5; half-open file(s) b, c, e: premature, Qe5 fails to 20... f4+ 21. Ke2 Qb2+ 22. Nd2 Rf5. The opponent's plan: with a free move they would play c5 (the ...c5 break against d4, Black's main freeing idea); prophylaxis against it belongs to the plan. 5. Trades. Two ideas pull White in different directions on trading queens: the endgame would expose the doubled isolated d-pawns, but White's king is exposed: its king has left the back ranks; without queens it is safe. The engine sides with the second: the trade gains White about 0.8. Two ideas pull Black in different directions on trading queens: every trade brings the endgame closer, where the doubled isolated d-pawns are hardest to defend, but White's king is exposed: its king has left the back ranks; the queen is the main attacker. The engine sides with the second: the trade costs Black about 0.8. 6. The learned model (an estimate): tactic probability 98%; likely plan kinds target, file, prophylaxis. The model expects a tactic here but the engine finds none that stands out; the engine decides. 7. The engine's move is a4: it takes away the opponent's idea with the queen on b6. In the game: Ne5 puts a piece on the outpost (a knight on e5, the natural outpost in front of Black's e6 pawn).",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 39,
+  "move": "20...c5",
+  "loss": 2.4,
+  "text": "1. Tactics first. No tactic for Black stands out; h6, Qd8, Rd8 are about equal. 2. Structure. Caro-Kann / Rubinstein French centre (White): White has the d4 pawn and more space; Black is solid with pawns on c6 (or c7) and e6, aiming to free the game with ...c5 or ...e5. White pawns: 3 islands, doubled isolated d, isolated a2. Black pawns: 2 islands, backward e6. 3. White has a knight on an outpost (e5). 3. Black has a bad bishop on c8, holes around the king. 4. Black's plans: the ...c5 break against d4, Black's main freeing idea: ready with c5; enemy pawn weaknesses (isolated a2, d3, d4; doubled d3, d4): ready with Rd8; half-open file(s) d: ready with Rd8. 6. The learned model (an estimate): tactic probability 0%; likely plan kinds target, file, prophylaxis. 7. The engine's move is h6: it takes away the opponent's idea with the rook on h1. In the game: c5 plays the break (the ...c5 break against d4, Black's main freeing idea).",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 40,
+  "move": "21.Rab1",
+  "loss": 7.5,
+  "text": "1. Tactics first. No tactic for White stands out. 2. Structure. No named structure. White pawns: 3 islands, doubled isolated d, isolated a2. Black pawns: 2 islands, backward e6. 3. White has a knight on an outpost (e5). 3. Black has a bad bishop on c8, holes around the king. 4. White's plans: pawn lever g2-g4 against f5: premature, g4 fails to 21... fxg4 22. dxc5 Qc7 23. Qe4 Qxc5+; pawn lever d4-d5 against e6: premature, d5 fails to 21... exd5 22. Kf3 d4 23. h4 Be6; enemy pawn weaknesses (backward e6): premature, d5 fails to 21... exd5 22. Kf3 d4 23. h4 Be6; half-open file(s) b, c, e: ready with Rhc1. 5. Trades. Two ideas pull White in different directions on trading queens: the endgame would expose the doubled isolated d-pawns, but White's king is exposed: its king has left the back ranks; without queens it is safe. The engine sides with the second: the trade gains White about 3.0. Two ideas pull Black in different directions on trading queens: every trade brings the endgame closer, where the doubled isolated d-pawns are hardest to defend, but White's king is exposed: its king has left the back ranks; the queen is the main attacker. The engine sides with the second: the trade costs Black about 3.0. 6. The learned model (an estimate): tactic probability 100%; likely plan kinds file, target, prophylaxis. The model expects a tactic here but the engine finds none that stands out; the engine decides. 7. The engine's move is Rhc1: it brings a heavy piece to the c-file (half-open file(s) b, c, e). In the game: Rab1 costs 8 points of winning chance; Rhc1 was better.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 41,
+  "move": "21...cxd4+",
+  "loss": 0.0,
+  "text": "1. Tactics first. No tactic for Black stands out; cxd4+, Qd6, Qa5 are about equal. If Black did nothing, the opponent would play 22. Rxb6 axb6: that must be met first. 2. Structure. No named structure. White pawns: 3 islands, doubled isolated d, isolated a2. Black pawns: 2 islands, backward e6. 3. White has a knight on an outpost (e5). 3. Black has a bad bishop on c8, holes around the king. 4. Black's plans: pawn lever c5-c4 against d3: premature, c4 fails to 22. Rxb6 axb6 23. Nxc4 Rxa2 24. Rc1. 5. Trades. No trade verdict: a tactic is in progress (the engine's line starts with cxd4+). 6. The learned model (an estimate): tactic probability 1%; likely plan kinds target, file, prophylaxis. 7. The engine's move is cxd4+: it wins the weak pawn on d4 (enemy pawn weaknesses (isolated a2, d3, d4; doubled d3, d4)). In the game: cxd4+ wins the weak pawn on d4 (enemy pawn weaknesses (isolated a2, d3, d4; doubled d3, d4)).",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 42,
+  "move": "22.Qxd4",
+  "loss": 7.8,
+  "text": "1. Tactics first. No tactic for White stands out; Ke2, Kf3 are about equal. 2. Structure. No named structure. White pawns: 3 islands, isolated a2, d3. Black pawns: 2 islands. 3. Black has a bad bishop on c8, holes around the king. 5. Trades. Two ideas pull White in different directions on trading queens: White has the worse pawn structure; it needs pieces and activity, but White's king is exposed: its king has left the back ranks; without queens it is safe. The engine sides with the second: the trade gains White about 1.0. Two ideas pull Black in different directions on trading queens: Black has the better pawn structure (-0.5 against -3.0); simplification makes it count, but White's king is exposed: its king has left the back ranks; the queen is the main attacker. The engine sides with the second: the trade costs Black about 1.0. 6. The learned model (an estimate): tactic probability 100%; likely plan kinds file, prophylaxis, target. The model expects a tactic here but the engine finds none that stands out; the engine decides. 7. The engine's move is Ke2: it threatens to win material (the queen on b6). In the game: Qxd4 costs 8 points of winning chance; Ke2 was better.",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 43,
+  "move": "22...Qxd4+",
+  "loss": 14.3,
+  "text": "1. Tactics first. Black has a tactic: f4+ stands out (22... f4+ 23. Ke4). It comes before any plan. If Black did nothing, the opponent would play 23. Rxb6 axb6: that must be met first. 2. Structure. No named structure. White pawns: 3 islands, isolated a2, d3. Black pawns: 2 islands. 3. Black has a bad bishop on c8, holes around the king. 4. Black's plans: enemy pawn weaknesses (isolated a2, d3): premature, Qxd4+ fails to 23. Kxd4 b6 24. f4 Bb7 25. Rhc1; open file(s) c: premature, Qc7 fails to 23. Rhc1; half-open file(s) d: premature, Qxd4+ fails to 23. Kxd4 b6 24. f4 Bb7 25. Rhc1. 6. The learned model (an estimate): tactic probability 33%; likely plan kinds file, target, prophylaxis. 7. The engine's move is f4+: it stops the lever g4. In the game: Qxd4+ misses the tactic f4+ (costs 14 points of winning chance).",
+  "flags": {
+   "took_tactic": false,
+   "missed_tactic": true,
+   "hands_over_tactic": true,
+   "punishes_planless": false
+  }
+ },
+ {
+  "ply": 44,
+  "move": "23.Kxd4",
+  "loss": 0.0,
+  "text": "1. Tactics first. White has a tactic: Kxd4 stands out (23. Kxd4 b6 24. Rbc1 Bb7 25. Rc7 Bd5). It comes before any plan. 2. Structure. No named structure. White pawns: 3 islands, isolated a2, d3. Black pawns: 2 islands. 3. Black has holes around the king. 6. The learned model (an estimate): tactic probability 100%; likely plan kinds file, prophylaxis, target. 7. The engine's move is Kxd4. In the game: Kxd4 takes the tactic.",
+  "flags": {
+   "took_tactic": true,
+   "missed_tactic": false,
+   "hands_over_tactic": false,
+   "punishes_planless": false
+  }
+ }
+]
