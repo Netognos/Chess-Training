@@ -503,9 +503,18 @@ def exchange_end(fen: str, pv: list[str], max_plies: int = 8) -> chess.Board:
         except ValueError:
             break
         if m not in b.legal_moves or not b.is_capture(m):
-            return b
+            break
         b.push(m)
-    return chess.Board(fen)
+    else:
+        return chess.Board(fen)
+    # a card is read after an exchange, not after half a sacrifice: the material must be (nearly) level again
+    b0_ = chess.Board(fen)
+    def _m(x):
+        return sum(VAL.get(p.piece_type, 0) * (1 if p.color else -1) for p in x.piece_map().values())
+    if (_m(b) - _m(b0_)) * (1 if b0_.turn == chess.WHITE else -1) <= -2:
+        b0_.sacrifice = True            # the side to move gives material for something the board does not show yet
+        return b0_
+    return b
 
 
 def traps(b: chess.Board, after: chess.Board, limit: int = 1) -> list[str]:
@@ -529,6 +538,36 @@ def traps(b: chess.Board, after: chess.Board, limit: int = 1) -> list[str]:
         if len(out) >= limit:
             break
     return out
+
+
+def _supported_advance(a: chess.Board, m: chess.Move, us: chess.Color) -> int | None:
+    """The pawn now covers a square that a neighbouring own pawn can advance to (a3 prepares b4)."""
+    d = 8 if us else -8
+    for t in a.attacks(m.to_square):
+        if chess.square_file(t) == chess.square_file(m.to_square) or a.piece_at(t) is not None:
+            continue
+        if a.piece_at(t - d) == chess.Piece(chess.PAWN, us):
+            return t
+        start_rank = 1 if us else 6
+        if 0 <= t - 2 * d < 64 and a.piece_at(t - 2 * d) == chess.Piece(chess.PAWN, us) and \
+                chess.square_rank(t - 2 * d) == start_rank and a.piece_at(t - d) is None:
+            return t
+    return None
+
+
+def _mate_threat(a: chess.Board, us: chess.Color) -> str | None:
+    """After our move, would we mate next move if the opponent passed? Returns the mating move."""
+    if a.is_check():
+        return None
+    x = a.copy(stack=False)
+    x.push(chess.Move.null())
+    for mm in x.legal_moves:
+        if x.gives_check(mm):
+            y = x.copy(stack=False)
+            y.push(mm)
+            if y.is_checkmate():
+                return x.san(mm)
+    return None
 
 
 def _vacated_for(b: chess.Board, m: chess.Move) -> str | None:
@@ -588,6 +627,9 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
         words.append("promotes")
     if a.is_check():
         words.append("check")
+    mt_ = _mate_threat(a, us)
+    if mt_:
+        words.append(f"threatens mate ({mt_})")
     # new attacks on enemy pieces (undefended, or worth more than the attacker)
     if not cap:
         new = [t for t in a.attacks(m.to_square) if a.color_at(t) == (not us) and a.piece_type_at(t) != chess.KING
@@ -623,6 +665,15 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
             words.append("pushes the passed pawn")
         elif pt == chess.ROOK and chess.square_rank(m.to_square) == (6 if us else 1):
             words.append("rook to the 7th rank")
+        elif pt == chess.PAWN and b.king(not us) is not None and \
+                abs(chess.square_file(m.to_square) - chess.square_file(b.king(not us))) <= 1 and \
+                chess.square_file(b.king(not us)) in (0, 1, 2, 5, 6, 7) and \
+                (chess.square_rank(m.to_square) if us else 7 - chess.square_rank(m.to_square)) >= 3 and \
+                b.pieces(chess.QUEEN, us):
+            words.append("storms the enemy king with the pawn")
+        elif pt == chess.PAWN and _supported_advance(a, m, us):
+            t = _supported_advance(a, m, us)
+            words.append(f"prepares {chess.square_name(t)} (the pawn will be supported there)")
         elif pt == chess.PAWN and any(a.piece_at(t) == chess.Piece(chess.PAWN, not us) for t in a.attacks(m.to_square)):
             t = next(t for t in a.attacks(m.to_square) if a.piece_at(t) == chess.Piece(chess.PAWN, not us))
             words.append(f"challenges the pawn on {chess.square_name(t)} (a pawn lever)")
@@ -1041,6 +1092,9 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             return "endgame"
         return ph
     phases = [_phase(x) for x in boards]
+    eg_f = [f for f, x, ph in zip(fens, boards, phases) if ph == "endgame" and res.get(f) and res[f].lines]
+    if eg_f:
+        extend_lines(pool, [res[f].lines[0] for f in eg_f], eg_f, nodes, target=16)
     # opening theory: a move is theory while masters played it often (or it is a named line), up to the first deviation
     theo, opening = [], (None, None)
     in_book = boards[0].fen() == chess.STARTING_FEN
@@ -1240,6 +1294,12 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             p["endgame"] = EG.ideas(eb_, wcp)
             if eb_ is not b and eb_.move_stack:
                 p["endgame"]["after"] = b.variation_san(eb_.move_stack)
+            if before and before.lines and before.lines[0].pv:
+                from . import explain as XP
+                lp = XP.line_plan(fens[i], before.lines[0].pv, 16)
+                if lp.get("white", {}).get("text") or lp.get("black", {}).get("text"):
+                    p["endgame"]["plan"] = dict(white=lp["white"], black=lp["black"],
+                                                line=line_san(fens[i], before.lines[0].pv, lp["white"]["plies"]))
         nm = []
         if not th["book"] and before and before.lines and before.lines[0].pv:
             nm = next_moves(fens[i], before.lines[0].pv, us, COLORS["plan"])
@@ -1252,6 +1312,14 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                 w = None
             if w:
                 p["why"] = w
+            if best_uci and best_uci != mv.uci() and not th["book"]:
+                try:
+                    from . import explain as XP
+                    idea_ = XP.played_idea(b, mv, after, fens[i - 1] if prev_cap else None)
+                    if idea_:
+                        p["idea"] = idea_
+                except Exception as e:    # noqa: BLE001
+                    p["idea_error"] = str(e)
         if i in full:
             try:
                 d = collect(pool, b, mv.uci(), [m.uci() for m in moves[i + 1:i + 7]], base=nodes, deep=None)
@@ -1318,6 +1386,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                         tov[(x["side"], x["what"])] = (x["wants"], why_)
                 a_ = AS.assess(ab, wcp, phases[i], tov)
                 p["assess"] = dict(zones=a_["zones"], marks=a_["marks"], white=a_["white"], black=a_["black"],
+                                   sacrifice=bool(getattr(ab, "sacrifice", False)),
                                    after=(b.variation_san(ab.move_stack) if ab is not b and ab.move_stack else None))
             except Exception as e:    # noqa: BLE001
                 p["assess_error"] = str(e)
@@ -1472,7 +1541,16 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     key = sorted([p for p in plies if p["cls"] in ("mistake", "blunder")], key=lambda p: -p["loss"])[:6]
     h = dict(game.headers)
     first = {ph: next((i for i, x in enumerate(phases) if x == ph), None) for ph in ("middlegame", "endgame")}
-    return dict(version=3, headers=h, story=story, start_fen=fens[0], end_fen=fens[-1], result=h.get("Result", "*"),
+    from . import explain as XP
+    lessons_ = XP.lessons(plies)
+    try:
+        import re as _re_e
+        eco_ = game.headers.get("ECO") if _re_e.match(r"^[A-E]\d\d$", game.headers.get("ECO", "")) else opening[0]
+        osum = XP.opening_summary(eco_, opening[1], out_of_book, plies, (opening_plans or {}).get("structure"),
+                                  boards[end_op] if end_op is not None else boards[min(len(boards) - 1, 20)])
+    except Exception:    # noqa: BLE001
+        osum = None
+    return dict(version=3, headers=h, story=story, lessons=lessons_, opening_summary=osum, start_fen=fens[0], end_fen=fens[-1], result=h.get("Result", "*"),
                 engine=dict(name="Stockfish", nodes=nodes, coach=coach), summary=summary,
                 opening=dict(eco=opening[0], name=opening[1], theory_until=out_of_book),
                 opening_plans=opening_plans,

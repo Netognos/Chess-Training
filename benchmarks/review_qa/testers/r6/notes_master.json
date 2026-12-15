@@ -1,0 +1,190 @@
+{
+ "scores": {
+  "opening": 3,
+  "middlegame": 4,
+  "endgame": 5,
+  "why_explanations": 3,
+  "how_to_play_cards": 2,
+  "plans_and_arrows": 4,
+  "tactics": 5,
+  "overall_usefulness": 4
+ },
+ "worth_it": "Only partly. The verdicts and engine lines are reliable: they correctly flag 21.Nc5?? as the turning point and give the refutation 21...Nxd4 22.exd4 Bxd4. They also find the mate trap after 23...g3 (24.Nxd7? Qh2#) and correctly call 30.Nxd5? a bad piece sacrifice. But the words around those lines rarely explain the chess. This game is about Black turning the g5/h6 pawns from 9...h6/10...g5 into a kingside pawn storm (...g4, ...h5, ...h4) against the king that 20.gxh4 had opened. The review never tells that story. Instead it calls 18...h5 'luft', 13.a3 'a waiting move' and 23...g3 'defends the bishop'. It gives the main reason for 21...Nxd4 as 'creates a passed d-pawn' when the point is the attack on f2/h2. Its strategic cards keep recommending trading queens or keeping the queens on for the wrong side. A strong coach would say much less and say the right thing. As it stands, a player learns which moves were bad, but often not why, and sometimes gets the wrong reason.",
+ "understood_better": [
+  "9.Rb1: the threat ...Qxb2 after 8...Qb6 is shown clearly, and so is the fact that Rc1/b4 cannot ignore it",
+  "10.Bh4/11.Bg3: the threat lines make clear why the bishop has to retreat (...hxg5 and ...gxh4 won a piece)",
+  "21.Nc5??: the refutation line 21...Nxd4 22.exd4 Bxd4 23.Nxd7 Kg7 24.Qd1 g3 is correct and shows that Black gets the piece back with an attack",
+  "23.Ne2?!: shows that 23.Bxd7 (taking the free piece first) was better",
+  "23...g3: the trap 24.Nxd7? Qh2# is a real and useful point",
+  "30.Nxd5?: shows that 30.Nh5+ kept the knight; the sacrifice gave a piece for two pawns",
+  "35-37: the endgame card's 'behind in material: trade pawns, not pieces; aim for all pawns on one wing' is the right defensive idea for R vs R+B"
+ ],
+ "errors": [
+  {
+   "move": "The opening",
+   "section": "Opening plans",
+   "severity": 3,
+   "problem": "The 'Typical plans for Black' list ...dxc4 and ...b5 to keep the pawn, the Meran (...b5, ...c5) and the Semi-Slav. None of these can happen in the Exchange Slav: the c-pawns are already traded, so there is nothing on c4 to take and no ...c5 break. The summary describes the wrong opening family.",
+   "fix": "Choose opening plans from the actual pawn structure and variation reached, never from the parent opening (Slav). Filter out any plan whose pawn move or capture is impossible in the current structure."
+  },
+  {
+   "move": "The opening",
+   "section": "Opening plans",
+   "severity": 2,
+   "problem": "It misses what this line is about: 7...Nh5 goes for the f4/g3 bishop to win the bishop pair, 8...Qb6 hits b2, and ...h6/...g5 chases the bishop. After 11...Nxg3 12.hxg3, White has the half-open h-file and Black has loose g5/h6 pawns that later become a pawn storm. The ECO code is also given as D10, but the game is D13 (Exchange Slav with Nc6/Bf4).",
+   "fix": "The opening summary should explain the opening's key moves as played (why Nh5, why Qb6, why ...g5, the hxg3 structure) and use the ECO code of the line reached, not of an earlier node."
+  },
+  {
+   "move": "13.",
+   "section": "Why",
+   "severity": 2,
+   "problem": "It calls 13.a3 'a waiting pawn move' and labels the plan 'a piece to a strong square: prepare it with a3, then Bb5'. a3 prepares b4 (queenside expansion; the review itself mentions b4-b5 elsewhere) and stops ...Nb4/...Bb4/...Qb4. It is not waiting.",
+   "fix": "Call a pawn move 'waiting' only if no later move in the PV uses the square it controls or the pawn it supports. Otherwise name the follow-up (here b4)."
+  },
+  {
+   "move": "11...",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "It says 'Nxg3 wins a bishop'. It is an exchange (N for B) that gains the bishop pair and doubles White's g-pawns. 12.hxg3 'Plans now: h4 fails to Nxh1; e4 fails to Nxf1' lists plans for a position where the only sensible move is to recapture. The same 'wins X' wording for the first half of a trade comes back at 24...Qxg3 ('wins a bishop') and 25.Nxg3 ('it wins the queen').",
+   "fix": "Describe material by the net result after the full capture sequence. Never say 'wins the queen/bishop' for a recapture or for the first half of an even trade. When a recapture is forced, skip the 'Plans now' section."
+  },
+  {
+   "move": "18...",
+   "section": "Why",
+   "severity": 3,
+   "problem": "The idea of 18...h5 is given as 'makes room for the king (luft) or gains space by the king'. h5 supports g4 and prepares ...h4 to open the h-file against White's king, which is exactly what happened (19...h4, 20...Qxh4). 17.g4 (engine) gets the same 'luft' label in the arrows, while the Why says 'leaves the opponent a backward pawn on h6'. The two descriptions contradict each other and both miss the point (stop ...g4 and fix g5/h6).",
+   "fix": "Do not use the 'luft' template when the pawn move is on the side where the enemy king is, or when the PV continues with a lever by that pawn. In that case describe it as a pawn-storm/lever move against the enemy king."
+  },
+  {
+   "move": "19.",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "White's card says 'Win condition: the backward pawn on h5: attack it'. h5 is not a weakness to target. It is the spearhead of Black's attack, and two moves later it opens White's king. Black's card calls it 'your backward pawn on h5', which is backward reasoning in a pawn storm.",
+   "fix": "Do not label an advanced pawn in a pawn storm as 'backward'/target when its side's pawns are moving toward the enemy king and no enemy piece can reach it. Weak-pawn detection must check that the pawn is actually attackable."
+  },
+  {
+   "move": "21...",
+   "section": "Why",
+   "severity": 3,
+   "problem": "The reason given for 21...Nxd4 is 'it creates a passed pawn on the d-file'. The real point is tactical. After 22.exd4 Bxd4, the bishop hits f2 and the c5 knight, ...g3 and ...Qh2 come with mate threats on the h-file opened by 20.gxh4, and 21.Nc5 took the d3 knight away from guarding f2. The verdict at 21.Nc5 also only says 'Nc5 does not make that trade', which explains nothing. The turning-point summary repeats 'creates a passed pawn on the d-file'.",
+   "fix": "When the best move is a piece sacrifice or the eval jump comes from an attack, explain it by the threats in the PV (mate threats, attacked pieces, removed defenders) before any structural side effect. A 'passed pawn created' should never be the headline reason for a sacrifice."
+  },
+  {
+   "move": "20.",
+   "section": "Why",
+   "severity": 2,
+   "problem": "The idea of 20.gxh4 is given as 'trades the pawn'. It does not warn that it opens the h-file for Black's queen next to White's king. That is the root cause of the loss, and no lesson or card mentions it.",
+   "fix": "When a capture opens a file or diagonal toward the mover's own king and the opponent's queen or rook can use it next move, say so."
+  },
+  {
+   "move": "20...Qxh4 / 21.",
+   "section": "How to play",
+   "severity": 3,
+   "problem": "White's card says 'Keep the queens on: Black's king is exposed... the queen is the main attacker' when it is White's king facing Qh4, the open h-file and ...g3. The engine line at 21...Nxd4 even shows White relieved by 25.Qxd4+ Qxd4. Black's card at 18...h5 says 'Black clearly benefits from trading queens' and the arrows say 'aim to trade queens', while Black is running a queen-led kingside attack. The trade advice is reversed.",
+   "fix": "Base the trade-queens advice on which king is actually under attack (attackers near each king, open files toward it). Never recommend trading queens to the side whose PV is a queen attack, or keeping them to the side whose king is the target."
+  },
+  {
+   "move": "21...-25.",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "The cards are recomputed in the middle of a capture sequence. White goes from '4 points of extra material, convert: trade pieces' to '2 points' to 'defend first' within three plies, and Black from '4 points down, keep pieces' to 'bishop pair' to 'convert extra material'. This is noise, and some of it is the opposite of the truth (at 21...Nxd4 White is not 'converting' anything).",
+   "fix": "Compute material and the cards only at quiet positions (after the capture sequence in the PV resolves), and hold the card steady during forced sequences."
+  },
+  {
+   "move": "23.",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "The verdict says 'The answer g3 wins a knight for a pawn for the opponent'. Before 23...g3 White is up N vs 2 pawns. After the forced line (24.Qxg3+ Qxg3 25.Nxg3 Bxb5 ... 27.bxc5) Black is up one pawn: Black regains the piece and nets a pawn. It does not win a knight for a pawn.",
+   "fix": "State material swings as net totals at the end of the refutation line, checked against material before the move."
+  },
+  {
+   "move": "23...",
+   "section": "Why",
+   "severity": 3,
+   "problem": "The Why for 23...g3 is 'defends the bishop on d4'. Its point is attacking: it threatens ...gxf2+ and ...Qh2#, sets the 24.Nxd7? Qh2# trap the verdict itself mentions, and forces the queen trade that leaves the d7 bishop safe and the b5 bishop hanging.",
+   "fix": "Rank move descriptions by importance: mate threats and forcing threats first, defence of a piece last. If the verdict mentions a mate trap, the Why must not give a defensive reason instead."
+  },
+  {
+   "move": "30.",
+   "section": "Why",
+   "severity": 2,
+   "problem": "The idea of 30.Nxd5 is given as 'it leaves the opponent an isolated pawn on d5'. It is a knight sacrifice for two pawns (d5 and, next, the recapture), hoping for active rooks and the passed c-pawn. Saying it 'leaves an isolated pawn' hides that a piece is given up. The refutation text is fine.",
+   "fix": "When the move played gives material, say so first ('gives a knight for two pawns, hoping for ...'), then any structural side effect."
+  },
+  {
+   "move": "Lessons",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "White lesson 2, 'once a forcing move won material or mated (23.Ne2)', reads as if 23.Ne2 itself won material. The real lesson is that 23.Bxd7 took a free piece first. White lesson 3 ('every tempo counts... gave away winning chances (28.Nh5)') talks about winning chances in a position that was already -2. The main lesson is missing: White ignored Black's kingside pawn storm (17...g4, 18...h5, 19...h4) and opened the h-file himself with 20.gxh4. Black's lesson on 19...h4 ('lost to a forcing answer') overstates a 6% inaccuracy in a game Black won with that very plan.",
+   "fix": "Write each lesson about its cause in plain words, naming the move that should have been played (e.g. '23.Bxd7: take the free piece before moving another'). Rank lessons by eval loss and add a strategic lesson when several moves share one theme (here king safety against a pawn storm). Do not give 'winning chances' language to the side that is already losing."
+  },
+  {
+   "move": "26... / 28...",
+   "section": "Endgame ideas",
+   "severity": 1,
+   "problem": "The 'Endgame plan in the engine line' at 26...Bxc5 says 'Black: it wins a rook for a pawn' and 'White: the rook goes b1-d6 behind the enemy d-pawn', from a PV where White sacrifices a rook (30.Rxd5). This describes a quirky engine side line, not a plan. Elsewhere the plan is a list of piece routes ('the knight goes h5-e5') with no purpose.",
+   "fix": "Summarise the endgame plan by goals (create or stop a passed pawn, activate the king, win a pawn, trade into a known win/draw). Skip PVs that contain a material sacrifice the summary cannot explain."
+  },
+  {
+   "move": "26.-30.",
+   "section": "Endgame ideas",
+   "severity": 1,
+   "problem": "Black is told to 'bring the king next to and in front of the passed pawn on d5' and 'put the rook behind your passed pawn on d5 (on d8)', and this is repeated unchanged for five moves. The bishop sits on d4 in front of the pawn, and the actual winning ideas were Black's two central pawns (d5/e6) plus the c-file, pressure on c5, and White's weak a3/c5 pawns. The same three generic bullets also appear for White.",
+   "fix": "Tie endgame advice to the concrete position (e.g. 'win the c5 pawn with ...Rc8/...Rc6', 'd5-e6 duo plus bishop vs knight'). Do not repeat identical generic text on consecutive moves; show it once and refer back."
+  },
+  {
+   "move": "31...",
+   "section": "Endgame ideas",
+   "severity": 1,
+   "problem": "'Put your pawns on the other colour than your bishop (2 stand on its colour now)' is irrelevant for R+B with three pawns on the 7th rank, where the task is to win the c5 pawn, trade a pair of rooks and push the a-pawn.",
+   "fix": "Show the bishop-colour rule only when the pawns are blocked or fixed in front of enemy pieces, not for unmoved pawns in an open ending."
+  }
+ ],
+ "unclear": [
+  {
+   "move": "13. onward",
+   "section": "Coach",
+   "problem": "'Coach - Structure: Symmetric centre with an open c-file' and 'The opponent's idea: ...e5 / a minority-style b4-b5' are repeated word for word on almost every move from 9 to 20. They push out the information that changes.",
+   "fix": "Show the structure and the opponent's idea only when they change. Otherwise write 'unchanged'."
+  },
+  {
+   "move": "16.",
+   "section": "How to play",
+   "problem": "The cards say 'Black: the centre: the enemy king is there with a weakened shelter' and 'White: the kingside: the enemy king is there', but the text never says whose king or what shelter. The 'new/no longer' diff format makes the cards almost unreadable (very long slash-joined lists).",
+   "fix": "Show the current card as 3-4 short bullets (plan, target, what to avoid) and put the diff in a collapsible section."
+  },
+  {
+   "move": "13...",
+   "section": "Why",
+   "problem": "The idea of 13...Qd8 is given as 'improves the queen'. It retreats from b6, where b4-b5 or Na4 would hit it, and defends g5 along d8-h4. 'Improves the X' appears for many moves (16...Qe7, 17.Qb3, 19.Nd3) without saying how.",
+   "fix": "Replace 'improves the piece' with the concrete change: new squares or pieces it attacks or defends, or the threat it avoids."
+  },
+  {
+   "move": "12...",
+   "section": "Coach",
+   "problem": "The threat 'Nxg5' is shown with the line 'Nxg5 Bg7 Nf3 O-O' and no explanation of why g5 hangs: h6 cannot recapture because Rh1 would then take the Rh8.",
+   "fix": "When a pawn is attacked but looks defended, explain the pin or overload that makes the defence fail."
+  },
+  {
+   "move": "Many",
+   "section": "Next moves",
+   "problem": "The blue arrows show 'takes back' or 'trades the knight' as plan steps. The '3 next moves' mix both sides' moves (e.g. 26.Rfd1: 'bxc5 - takes back' is White recapturing after Black's move). It is not clear whose moves they are.",
+   "fix": "Label each arrow step with its side and move number, and skip forced recaptures in the 'next moves' summary."
+  }
+ ],
+ "missing": [
+  "The story of the game: Black's ...h6/...g5 from the opening became a pawn storm (17...g4, 18...h5, 19...h4) against White's king, while White played slowly on the queenside (a3, b4, Qb3). A coach would put this at move 17-20.",
+  "A clear statement that 20.gxh4 (opening the h-file) and 21.Nc5 (taking the d3 knight away from f2) together allowed the Nxd4 / Bxd4 / ...g3 / ...Qh2 attack. The better plan was 21.Bxc6, removing the knight that later sacrificed itself.",
+  "Opening: the purpose of 7...Nh5 (bishop pair), 8...Qb6 (b2), why 9.Rb1 is passive, and the trade-off after 12.hxg3 (half-open h-file for White vs Black's kingside space).",
+  "A sentence at move 25-27 on why Black is winning: an extra central pawn duo (d5/e6), White's weak a3/c5 pawns, and a bishop that is better than the knight on an open board.",
+  "In the last phase: R+B vs R with an outside a-pawn wins because Black keeps the a-pawn and trades White's f/g pawns away from the defender. White's only hope is to eliminate the a-pawn.",
+  "The decision point at 30: when worse, keep material and play for activity (30.Nh5+) instead of a speculative piece sacrifice."
+ ],
+ "top_fixes": [
+  "Explain each move by its strongest concrete effect in the PV (mate threats, forcing threats, sacrifices, attacked pieces) before any structural side effect. 21...Nxd4 is an attack, not 'creates a passed pawn'; 23...g3 threatens mate, it does not 'defend the bishop'.",
+  "Decide queen-trade and attack/defence advice from which king is actually under attack, and do not recompute the cards in the middle of forced capture sequences. The current cards give reversed advice (keep queens / trade queens) and material counts that flip every ply.",
+  "Make the opening summary match the actual variation and structure: no Meran or ...dxc4/...b5 plans in an Exchange Slav. Explain the moves actually played (Nh5, Qb6, ...g5, hxg3) and use the correct ECO code.",
+  "Replace generic templates ('waiting move', 'luft', 'improves the queen', 'wins the queen' for a recapture) with descriptions checked against the PV: a3 prepares b4, h5 prepares ...h4, Nxg3 recaptures. Report material as net totals after the sequence.",
+  "Build lessons and a short 'story of the game' from the themes that decided it (here: ignoring a kingside pawn storm and opening the h-file), name the right move in each lesson, and drop per-move repetition of unchanged structure/idea text."
+ ]
+}

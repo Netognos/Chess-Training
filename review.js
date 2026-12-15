@@ -103,6 +103,7 @@ export function mount(el, data, opts = {}) {
     }
     const arrows = (p.arrows || []).filter((a) => st.layers.has(a.layer)).map((a) => (a.layer === "threat" ? { ...a, dash: true } : a));
     if (st.layers.has("steps")) for (const s of p.steps || []) for (const a of s.arrows || []) arrows.push({ ...a, opacity: 0.55, dash: true });
+    if (st.egplan && p.endgame?.plan) for (const sd of ["white", "black"]) for (const a of p.endgame.plan[sd]?.arrows || []) arrows.push({ ...a, color: sd === "white" ? "#2f80ed" : "#16a085", dash: true });
     if (p.opening_plans && data.opening_plans && st.layers.has("opening")) for (const sd of Object.values(data.opening_plans.sides || {})) for (const a of sd.arrows || []) arrows.push(a);
     board.setArrows(arrows);
     const mk = {};
@@ -139,6 +140,10 @@ export function mount(el, data, opts = {}) {
     const side = p.color === "w" ? "White" : "Black";
     st.F = {};
     if (st.unfold && p.assess) p.assess = { ...p.assess, same_as: null };
+    const os_ = data.opening_summary;
+    const openCard = st.k === 0 && os_ ? `<div class="rv-card"><h3>The opening</h3><p>${esc(os_.text)}</p>${os_.plans?.length ? `<p class="small"><b>Typical plans for ${esc(os_.plans_for || "")}:</b></p><ul class="rv-list">${os_.plans.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>` : "";
+    const ls_ = data.lessons;
+    const lessonCard = (st.k === 0 || st.k === N) && ls_ && (ls_.white?.length || ls_.black?.length) ? `<div class="rv-card"><h3>Lessons from this game</h3><div class="rv-two">${["white", "black"].map((sd) => ls_[sd]?.length ? `<div><b>${sd === "white" ? "White" : "Black"}</b><ul class="rv-list">${ls_[sd].map((x) => `<li><button class="rv-step" data-k="${(x.moves[0] || 1) - 1}">${esc(x.text)}</button></li>`).join("")}</ul></div>` : "").join("")}</div></div>` : "";
     const storyCard = st.k === 0 && data.story?.length ? `<div class="rv-card rv-story"><h3>Turning points of the game</h3><ul class="rv-list">${data.story.map((x) => `<li><button class="rv-step" data-k="${x.ply - 1}">${esc(x.text)}</button></li>`).join("")}</ul><p class="small muted">Tap one to jump to it.</p></div>` : "";
     const fb = (key, obj, label) => { st.F[key] = obj; const has = (obj.arrows && obj.arrows.length) || (obj.marks && Object.keys(obj.marks).length); return has ? `<button class="rv-step${st.step === key ? " on" : ""}" data-step="${key}">${esc(label)}</button>` : `<span class="rv-step plain">${esc(label)}</span>`; };
     const theoryCard = p.cls === "book" && p.theory?.alternatives?.length ? `<p class="small muted">Other master moves here: ${p.theory.alternatives.map((a) => `${esc(a.san)} (${a.games}${a.score != null ? `, ${a.score}%` : ""})`).join(", ")}.</p>` : "";
@@ -169,6 +174,7 @@ export function mount(el, data, opts = {}) {
         <button class="btn small secondary rv-line l-plan" data-line="op:${sd}">▶ ${esc(v.line?.name || "Line")}</button></div>`; }).join("")}</div>
       <p class="small muted">Numbered arrows: each side's next moves in the engine's line (blue White, green Black). Tap an idea to show it on the board.</p></div>` : "";
     const eg = p.endgame;
+    const egPlan = eg && eg.plan ? `<div class="rv-card"><h3>Concrete plan (engine line)</h3><p class="small muted">${esc(eg.plan.line)}</p>${["white", "black"].map((sd) => eg.plan[sd]?.text ? `<p>${esc(eg.plan[sd].text)}</p>` : "").join("")}<button class="btn small secondary" data-a="egplan">Show on the board</button></div>` : "";
     const egCard = eg && eg.same_as && !st.unfold ? `<div class="rv-card rv-fold"><b>Endgame ideas:</b> <span class="muted">unchanged since ${esc(eg.same_as)}.</span> <button class="btn small secondary" data-a="unfold">Show</button></div>` : eg && (eg.white?.do?.length || eg.black?.do?.length || eg.white?.dont?.length || eg.black?.dont?.length) ? `<div class="rv-card"><h3>Endgame ideas: ${esc(eg.type)}</h3><div class="rv-two">${["white", "black"].map((sd) => { const v = eg[sd]; if (!v) return ""; return `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${sd === "white" ? "White" : "Black"}</b> <span class="small muted">(${STATUS[v.status] || v.status})</span></div>
         ${v.do.length ? `<div class="rv-do">Do</div><ul class="rv-steps">${v.do.map((x, i) => `<li>${fb("d" + sd + i, x, x.text)}</li>`).join("")}</ul>` : ""}
         ${v.dont.length ? `<div class="rv-dont">Don't</div><ul class="rv-steps">${v.dont.map((x, i) => `<li>${fb("n" + sd + i, x, x.text)}</li>`).join("")}</ul>` : ""}</div>`; }).join("")}</div></div>` : "";
@@ -182,11 +188,12 @@ export function mount(el, data, opts = {}) {
         <div class="rv-sub">${side} to move · ${esc(p.phase)}${p.loss ? ` · gives away ${p.loss}% winning chances` : ""}</div>
         <p class="rv-text">${esc(p.text)}</p>${theoryCard}
         ${p.why ? `<p class="rv-why">${esc(p.why)}</p>` : ""}
+        ${p.idea ? `<p class="rv-why rv-idea">${esc(p.idea)}</p>` : ""}
         ${(() => { const mp = coach.find((c) => c.title === "The move played"); return mp && /hands the opponent|pawn break|strong square|rook to a file|weak pawn|wing|useful trade|passed pawn/.test(mp.text) ? `<p class="rv-text small"><b>Coach:</b> ${esc(mp.text)}</p>` : ""; })()}
         ${linesButtons(p)}
         <div class="rv-row"><button class="btn" data-a="next">Play ${esc(p.num.replace("...", "…"))} ${esc(p.san)} ▶</button></div>
       </div>
-      ${storyCard}${opCard}${assessCard}${nmCard}${egCard}
+      ${openCard}${storyCard}${lessonCard}${opCard}${assessCard}${nmCard}${egPlan}${egCard}
       ${p.steps?.length ? `<div class="rv-card"><h3>Long-term steps for ${side}</h3>${p.steps_after ? `<p class="small muted">Read after the exchanges ${esc(p.steps_after)}.</p>` : ""}<ol class="rv-steps">${p.steps.map((s, i) => `<li>${fb("s" + i, s, s.text[0].toUpperCase() + s.text.slice(1))} ${s.engine_move ? `<span class="rv-tagmini">blue arrow ${s.engine_move}</span>` : s.kind || s.arrows?.length ? `<span class="rv-tagmini later">later</span>` : ""}</li>`).join("")}</ol><p class="small muted">Purple dashed arrows: the route for each step (tap one to see only that step). "Blue arrow N" means the engine's next moves already do it; "later" means it comes after them.</p></div>`
         : lt ? `<div class="rv-card"><h3>Long-term plan for ${side}</h3><p>${esc(lt.text)}</p></div>` : ""}
       ${other.length ? `<div class="rv-card"><h3>The position</h3>${other.map((c) => `<div class="rv-sec"><b>${esc(c.title)}.</b> ${esc(c.text)}</div>`).join("")}</div>` : ""}
@@ -212,6 +219,7 @@ export function mount(el, data, opts = {}) {
     else if (a === "lprev") act("prev");
     else if (a === "lexit") { st.line = null; render(); }
     else if (a === "unfold") { st.unfold = true; render(); }
+    else if (a === "egplan") { st.egplan = !st.egplan; draw(); }
   }
   el.addEventListener("click", (e) => {
     const t = e.target.closest("[data-a],[data-line],[data-step],[data-j],[data-k],[data-alt]");

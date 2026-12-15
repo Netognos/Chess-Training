@@ -105,7 +105,12 @@ def _translate(item: dict, mirrored: bool) -> dict:
 
 
 def _pawns_exist(b: chess.Board, col: chess.Color, item: dict) -> bool:
-    """A break plan needs the pawns it moves: every file in `via` and the `to` file must hold a pawn of `col`."""
+    """A break plan needs the pawns it moves: every file in `via` and the `to` file must hold a pawn of `col`.
+    A minority attack needs a minority: fewer queenside pawns than the opponent."""
+    if "minority attack" in item.get("text", "") and item.get("kind") == "break":
+        qs = lambda c: sum(1 for q in b.pieces(chess.PAWN, c) if chess.square_file(q) <= 2)
+        if qs(col) >= qs(not col):
+            return False
     if item.get("kind") != "break":
         return True
     files = {chess.square_file(chess.parse_square(q)) for q in list(item.get("via", [])) + ([item["to"]] if item.get("to") else [])}
@@ -129,7 +134,7 @@ def named_structures(b: chess.Board) -> list[dict]:
                                  if _pawns_exist(b, owner, _translate(p, mirrored))],
                          not owner: [dict(_translate(p, mirrored), source=s["id"]) for p in s["plans"]["black"]
                                      if _pawns_exist(b, not owner, _translate(p, mirrored))]}
-                found.append(dict(id=s["id"], name=s["name"], owner=SIDE[owner], summary=s["summary"],
+                found.append(dict(id=s["id"], name=_mirror_text(s["name"]) if mirrored else s["name"], owner=SIDE[owner], summary=s["summary"],
                                   suppresses=s.get("suppresses", []),
                                   endgame=s["plans"].get("endgame"), plans=plans, sources=s.get("sources", [])))
     # a symmetric structure matches from both sides; keep one
@@ -747,6 +752,16 @@ def pawn_balance(b: chess.Board) -> dict:
             walked = k is not None and rel_rank(k, c) >= 2
             centre = k is not None and chess.square_file(k) in (3, 4) and not b.has_castling_rights(c) and \
                 not any(chess.square_file(p) in (3, 4) and rel_rank(p, c) <= 2 for p in pawns(b, c))
+            def _aim(col_):
+                kk = b.king(col_)
+                if kk is None:
+                    return 0
+                zone = chess.SquareSet(chess.BB_KING_ATTACKS[kk]) | chess.SquareSet.from_square(kk)
+                return sum(1 for sq in zone for a_ in b.attackers(not col_, sq)
+                           if b.piece_type_at(a_) not in (chess.PAWN, chess.KING))
+            # the other king may be the one under fire: then this king's holes are not the story
+            if _aim(not c) > _aim(c):
+                continue
             if walked or centre or (sh and len(sh["holes"]) >= 2):
                 why = ("its king has left the back ranks" if walked else
                        "its king is stuck in an open centre" if centre else

@@ -122,3 +122,19 @@ roughly 2-4 times faster. Lower `--nodes` (e.g. 80k) halves the time at some cos
 `arrows[]` (`from`, `to`, `color`, `layer`), `marks`, `lines[]` (`name`, `kind`, `start`, `moves[]` with
 `san`, `uci`, `fen`), `alternatives[]`, and in the middlegame `coach[]` (`title`, `text`) and `steps[]` (`text`,
 `arrows`, `marks`).
+
+## The explanation layer
+
+On top of the engine's verdicts the review now says what a coach would add. Every sentence is built from something
+that can be checked on a board, and the linter checks it (X1-X4).
+
+| Section | What it says | Built from |
+|---|---|---|
+| **The opening** (game start) | name and ECO (the PGN's ECO when given); the idea of the opening from the opening profiles, keeping only sentences and plans whose pawn moves are still possible on the board at the end of the opening, and dropping sentences about other variations; the structure reached; who left the master games and with which move; "In this game": the first concrete ideas after theory | `knowledge/openings/profiles.yaml`, the structure detector, the master book |
+| **Lessons** (game start and end) | 2-3 per player, grouped by the cause of their mistakes (a forcing reply missed, a square or piece no longer guarded, a trapped piece, a loose piece, a forcing win missed, a pinned defender, quiet moves without a plan, endgame tempo), each with the moves; plus a "keep doing" line for engine moves found in the critical phase (recaptures and check evasions excluded) | the verdict of each mistake |
+| **Idea of the move played** (each move that was not the engine's first choice) | what the move actually does: its purpose, its line's effect (wins, gives up, sacrifices, trades), and what comes next | the engine's best line *after* the move |
+| **Concrete plan** (endgame moves) | for each side, what its pawns, king and pieces do along a 16-ply engine line: "the passed a-pawn runs a4-a7", "the king goes e6-b7 to stop the a-pawn", "the rook goes a1-a5 behind its passed a-pawn", material won; arrows on the board on demand | replaying the engine line |
+
+New purposes for single moves: "threatens mate (Qh2#)", "storms the enemy king with the pawn", "prepares b4 (the pawn
+will be supported there)", "takes back the queen", "it sacrifices a knight for two pawns for an attack on the king
+(3 checks follow in the line)" / "and the line wins it back", "it gives up a knight over the line".

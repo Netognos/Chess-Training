@@ -110,14 +110,18 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
     out = []
     if b1.is_checkmate():
         return ["it mates"] if b1.turn == them else ["mate cannot be stopped any more; this move makes it take longest"]
-    # material
+    # material: counted over the whole forced capture sequence (captures and checks anywhere), so a capture that
+    # is answered by an exchange elsewhere is not called a win; trades below use the move's own window
+    b1m, msm = _quiet_end(fen, pv, plies, False)
+    b1_trades = b1
+    b1 = b1m
     d = sum(V[pt] * ((len(b1.pieces(pt, who)) - len(b1.pieces(pt, them))) - (len(bm.pieces(pt, who)) - len(bm.pieces(pt, them))))
             for pt in V)
     if d > 0:
         # name it by the pieces (a rook for a knight is "the exchange", never "two pawns")
         won_, lost_ = [], []
         rbm = b0.copy(stack=False)
-        for m in ms:
+        for m in msm:
             cap = rbm.piece_at(m.to_square) if rbm.is_capture(m) else None
             if rbm.is_en_passant(m):
                 cap = chess.Piece(chess.PAWN, not rbm.turn)
@@ -138,6 +142,7 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
         else:
             out.append("it wins " + {1: "a pawn", 2: "two pawns", 3: "a piece", 4: "a piece and a pawn", 5: "a rook"}.get(
                 d, "the queen" if d >= 9 else "decisive material"))
+    b1 = b1_trades
     # trades
     traded = [pt for pt in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT)
               if len(b1.pieces(pt, who)) < len(b0.pieces(pt, who)) and len(b1.pieces(pt, them)) < len(b0.pieces(pt, them))]
@@ -295,6 +300,63 @@ def _saves(b: chess.Board, m: chess.Move) -> str | None:
     return f"it saves the attacked {PN1[pt].split()[-1]}"
 
 
+def _sacrifice(b: chess.Board, pv: list[str], us: chess.Color, cp: float, base_fen: str | None) -> str | None:
+    """The move's own window gives up material while the engine still likes the position: name it a sacrifice and
+    say what it is for (an attack on the king, or material that comes back later in the line)."""
+    bad = cp is None or cp < -100
+    bm = b          # counted from the board itself: not recapturing is not a sacrifice of what was already taken
+
+    def mat(x):
+        return sum(V.get(p.piece_type, 0) * (1 if p.color == us else -1) for p in x.piece_map().values())
+    w, _ = _quiet_end(b.fen(), pv, 10, True)
+    lost = mat(bm) - mat(w)
+    pieces_lost = sum(max(0, len(bm.pieces(pt, us)) - len(w.pieces(pt, us)))
+                      for pt in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN))
+    if lost < 2 and not (lost >= 1 and pieces_lost):
+        return None
+    t = b.copy(stack=False)
+    checks, n = 0, 0
+    for u in pv[:12]:
+        try:
+            m = chess.Move.from_uci(u)
+        except ValueError:
+            break
+        if m not in t.legal_moves:
+            break
+        if t.turn == us and t.gives_check(m):
+            checks += 1
+        t.push(m)
+        n += 1
+    ek = t.king(not us)
+    aim = 0
+    if ek is not None:
+        zone = chess.SquareSet(chess.BB_KING_ATTACKS[ek])
+        aim = sum(1 for sq in zone for a in t.attackers(us, sq) if t.piece_type_at(a) not in (chess.PAWN, chess.KING))
+    back = mat(t) - mat(bm)
+    from .review import material_words
+    # name what is given, from the window's captures
+    gone = [pt for pt in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT, chess.PAWN)
+            for _ in range(max(0, len(bm.pieces(pt, us)) - len(w.pieces(pt, us))))]
+    got = [pt for pt in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT, chess.PAWN)
+           for _ in range(max(0, len(bm.pieces(pt, not us)) - len(w.pieces(pt, not us))))]
+    what = material_words(gone, got) or "material"
+    if bad:
+        if back >= 0:
+            return None                  # the material comes back within the line: nothing is given up
+        gone2 = [pt for pt in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT, chess.PAWN)
+                 for _ in range(max(0, len(bm.pieces(pt, us)) - len(t.pieces(pt, us))))]
+        got2 = [pt for pt in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT, chess.PAWN)
+                for _ in range(max(0, len(bm.pieces(pt, not us)) - len(t.pieces(pt, not us))))]
+        return f"it gives up {material_words(gone2, got2) or what} over the line"
+    if checks >= 2 or aim >= 3:
+        why = "for an attack on the king" + (f" ({checks} checks follow in the line)" if checks >= 2 else "")
+    elif back >= 0:
+        why = "and the line wins it back"
+    else:
+        why = "for activity (the engine sees enough play for it)"
+    return f"it sacrifices {what} {why}"
+
+
 def why_best(b: chess.Board, lines: list, played: str | None = None, played_line=None,
              base_fen: str | None = None) -> str | None:
     """Why the engine prefers its move: what the move itself does (with its forced follow-up), what it prepares, and
@@ -316,8 +378,16 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
         eb.insert(0, sv)
     if not eb:
         eb = [move_purpose(b, m0)]
+        if base_fen and b.is_capture(m0):
+            bm_ = chess.Board(base_fen)
+            if bm_.color_at(m0.to_square) == us:          # our piece stood there before the opponent took it
+                eb = [f"takes back the {chess.piece_name(b.piece_type_at(m0.to_square))}"]
     if best.mate is not None and best.mate > 1:
         eb.insert(0, f"it starts a forced mate in {best.mate}")
+    else:
+        sac = _sacrifice(b, best.pv, us, cp_best, base_fen)
+        if sac:
+            eb = [sac] + [x for x in eb if not x.startswith("it wins")]
     # what it prepares: the next own move of the line
     nxt = None
     t = b.copy(stack=False)
@@ -376,6 +446,12 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
 def answer_idea(fen_after: str, pv: list[str], who: chess.Color) -> list[str]:
     """What the opponent's answer achieves over the whole line (for explaining a mistake)."""
     own = effect(fen_after, pv, who, None, None, first=True)
+    try:
+        sac = _sacrifice(chess.Board(fen_after), pv, who, 0, None)
+    except Exception:    # noqa: BLE001
+        sac = None
+    if sac:
+        own = [sac] + [x for x in own if not x.startswith("it wins")]
     late = [x for x in effect(fen_after, pv, who, None, None, first=False)
             if x.startswith(("it mates", "mate cannot", "it goes into", "the pawn promotes", "the checks drive",
                              "the king walks in")) and x not in own]

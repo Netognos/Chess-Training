@@ -32,6 +32,17 @@ def main():
         out.append(f"- {c}: accuracy {s['accuracy']}%, {s['inaccuracies']} ?!, {s['mistakes']} ?, {s['blunders']} ??")
     op = g.get("opening") or {}
     out.append(f"- opening: {op.get('eco')} {op.get('name')}; theory until ply {op.get('theory_until')}")
+    osu = g.get("opening_summary")
+    if osu:
+        out.append("## The opening")
+        out.append(osu["text"])
+        if osu.get("plans"):
+            out.append(f"Typical plans for {osu.get('plans_for')}: " + " / ".join(osu["plans"]))
+    if g.get("lessons"):
+        out.append("## Lessons")
+        for sd in ("white", "black"):
+            for x in g["lessons"].get(sd, []):
+                out.append(f"- {sd}: {x['text']}")
     if g.get("story"):
         out.append("## Turning points")
         for x in g["story"]:
@@ -44,6 +55,8 @@ def main():
         out.append(f"Verdict: {p['text']}")
         if p.get("why"):
             out.append(f"Why: {p['why']}")
+        if p.get("idea"):
+            out.append(f"Idea of the move played: {p['idea']}")
         if p.get("next_moves"):
             out.append("Engine's next moves (blue arrows): " + "; ".join(f"{i + 1}. {x['san']} - {x['purpose']}" for i, x in enumerate(p["next_moves"])))
         for ln in p.get("lines", []):
@@ -79,6 +92,9 @@ def main():
             out.append(f"Endgame ideas: unchanged since {p['endgame']['same_as']}")
         elif p.get("endgame"):
             e = p["endgame"]
+            if e.get("plan"):
+                out.append(f"Endgame plan in the engine line ({e['plan']['line']}): " + " ".join(
+                    x for x in (e["plan"]["white"]["text"], e["plan"]["black"]["text"]) if x))
             for sd in ("white", "black"):
                 v = e.get(sd) or {}
                 if v.get("do") or v.get("dont"):

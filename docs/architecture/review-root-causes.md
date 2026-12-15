@@ -151,3 +151,23 @@ Statements failing the linter (all checks, including the new N12-N18):
 | **holdout 3 (hold4, fresh)** | 1.3% | 0.0% |
 
 The deeper search makes a cold review slower (about +15 s per game on two cores); reruns stay cached.
+
+## Round 6: the explanation layer, tested on a new game (Serrano Aspa - Panelo 2003, Exchange Slav)
+
+Scores 4 / 4 / 3. The new sections were judged directly; what they got wrong, and the rule now:
+
+| Finding | Rule now |
+|---|---|
+| Opening plans for other variations (Meran, ...dxc4 and ...b5 in an Exchange Slav); ECO D10 instead of the PGN's D13 | a plan or idea sentence is kept only if every pawn move it names is still possible on the board at the end of the opening; sentences about other named variations are dropped; the PGN's ECO wins; the game's own first ideas are added ("13.a3 prepares b4; 18...h5 storms the enemy king") |
+| 21...Nxd4 "creates a passed pawn" (a knight sacrifice) | a move whose window gives up a piece while the engine still likes the position is named a sacrifice, with what it is for (attack on the king, measured by checks and attackers near the king, or material coming back) |
+| "11...Nxg3 wins a bishop", "7...Nxe4 wins a knight" (exchanges follow elsewhere) | material is counted over the whole forced sequence (captures and checks anywhere); trades credited to the move still use its own window |
+| "25.Nxg3 wins the queen" (a recapture) | the played-move idea is counted from before the opponent's capture; a recapture reads "takes back the queen" |
+| "23...g3 defends the bishop" (it threatens mate); "18...h5 luft" (a pawn storm); "13.a3 a waiting move" (prepares b4) | mate threats come first among purposes; pawn storms and supported advances are recognised |
+| "30.Nxd5: leaves an isolated pawn" (it loses a knight) | a line that ends material down says "it gives up a knight over the line" first |
+| Cards at 21...Nxd4 "+4, convert the extra material" | a card is read after an exchange only if the side to move did not give material (a sacrifice in progress keeps the board shown, and is marked so) |
+| "Black's king is exposed" while White's king is the one attacked | a king counts as exposed for queen-trade advice only if the enemy pieces aim at it at least as much as at the other king |
+| "Colle/London triangle (c3, d4, e3)" for Black's mirrored structure; "minority attack" with 2 against 2 | structure names are mirrored with the structure; a minority attack needs a minority |
+| Lesson "forcing move won material (23.Ne2)" | the lesson names the move that was better and what it won ("instead of 23.Ne2, Bxd7 wins a bishop for a pawn") |
+
+Linter after the round (all checks, including X1-X4 for the new layer): dev 0.0%, holdout 1 0.1%, holdout 2 0.0%,
+holdout 3 0.0%, the round-6 game 0.0%, your games 0.0%.

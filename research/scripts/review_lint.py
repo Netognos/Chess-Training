@@ -68,7 +68,75 @@ def board_after(fen, san_line):
     return b
 
 
+def lint_explain(g, L):
+    """Checks for the explanation layer: concrete plans, lessons, opening summary."""
+    plies = g["plies"]
+    name = f"{g['headers'].get('White')}-{g['headers'].get('Black')}"
+    for sd, ls in (g.get("lessons") or {}).items():
+        col = "w" if sd == "white" else "b"
+        for x in ls:
+            for k in x["moves"]:
+                q = plies[k - 1]
+                if x["cause"] == "strength":
+                    L.check("X3 a lesson cites moves of that player with that quality", q["color"] == col and q["cls"] == "best", name)
+                    continue
+                L.check("X3 a lesson cites moves of that player with that quality",
+                        q["color"] == col and q["cls"] in ("inaccuracy", "mistake", "blunder"), name + f" {q['num']}{q['san']}")
+                need = {"guard": "no longer guards", "trapped": "away from", "loose": "without a defender",
+                        "mate": "It allows mate"}.get(x["cause"])
+                if need:
+                    L.check("X3 a lesson's cause is the cause given at that move", need in q["text"], name + f" {q['num']}{q['san']}")
+    osu = g.get("opening_summary")
+    if osu:
+        mm = re.search(r"left the master games with (\d+\.(?:\.\.)?)(\S+)\.", osu["text"])
+        if mm:
+            k = (g.get("opening") or {}).get("theory_until")
+            ok = k is not None and k < len(plies) and plies[k]["san"] == mm.group(2) and plies[k]["cls"] != "book" \
+                and all(q["cls"] == "book" for q in plies[:k])
+            L.check("X4 'left the master games with' names the first move out of the book", ok, name)
+
+
+def lint_plan(p, L, where):
+    e = p.get("endgame") or {}
+    pl = e.get("plan")
+    if not pl:
+        return
+    b = chess.Board(p["fen"])
+    toks = [x for x in re.sub(r"\d+\.(\.\.)?", "", pl["line"]).split() if x]
+    for t in toks:
+        try:
+            b.push_san(t)
+        except Exception:    # noqa: BLE001
+            break
+    for sd in ("white", "black"):
+        col = chess.WHITE if sd == "white" else chess.BLACK
+        for f in pl[sd].get("facts", []):
+            m = re.match(r"the (king|rook|knight|bishop|queen) goes ([a-h][1-8])-([a-h][1-8])", f)
+            if m:
+                pt = PIECES.get(m.group(1), chess.KING)
+                sq = chess.parse_square(m.group(3))
+                L.check("X1 a plan's piece is on the square named at the end of the line",
+                        b.piece_type_at(sq) == pt and b.color_at(sq) == col, where + f" {f}")
+                ms = re.search(r"to stop the ([a-h])-pawn", f)
+                if ms:
+                    fl = "abcdefgh".index(ms.group(1))
+                    L.check("X1 'to stop the pawn': an enemy passed pawn on that file",
+                            any(chess.square_file(q) == fl and passed(b, q) for q in b.pieces(chess.PAWN, not col)), where + f" {f}")
+                mb = re.search(r"behind its passed ([a-h])-pawn", f)
+                if mb:
+                    fl = "abcdefgh".index(mb.group(1))
+                    L.check("X1 'rook behind its passed pawn': same file, behind it",
+                            any(chess.square_file(q) == fl and passed(b, q) and
+                                ((chess.square_rank(sq) < chess.square_rank(q)) == (col == chess.WHITE))
+                                for q in b.pieces(chess.PAWN, col)), where + f" {f}")
+            m = re.match(r"the passed ([a-h])-pawn runs ([a-h][1-8])-([a-h][1-8])", f)
+            if m:
+                sq = chess.parse_square(m.group(3))
+                L.check("X1 a pawn said to run is passed at the end of the line", passed(b, sq) and b.color_at(sq) == col, where + f" {f}")
+
+
 def lint_game(g, L):
+    lint_explain(g, L)
     prev = None
     for i, p in enumerate(g["plies"]):
         b = chess.Board(p["fen"])
@@ -114,6 +182,12 @@ def lint_game(g, L):
                 if fen_b:
                     bb = chess.Board(fen_b)
                     L.check("B2 a pawn called passed is passed", passed(bb, chess.Move.from_uci(x["uci"]).from_square), where + f" {x['san']}")
+        lint_plan(p, L, where)
+        idea = p.get("idea") or ""
+        mi = re.match(r"The idea of ([^\s:]+)", idea)
+        if mi:
+            L.check("X2 'the idea of X' is about the move played", mi.group(1) == p["san"], where)
+            texts.append(idea)
         # --- why lines
         w = p.get("why") or ""
         m = re.match(r"Why (\S+)(?: \(([^)]*)\))?: (.*)", w)
@@ -200,7 +274,7 @@ def lint_game(g, L):
             bm = p["uci"] if p["cls"] in ("best", "good") else (bl["moves"][0]["uci"] if bl and bl["moves"] else None)
             pending = prev_cap and bm and bm[2:4] == g["plies"][i - 1]["uci"][2:4]
             if pending:
-                L.check("D3 a card is not read in the middle of an exchange", bool(a_.get("after")), where)
+                L.check("D3 a card is not read in the middle of an exchange", bool(a_.get("after")) or a_.get("sacrifice"), where)
         # --- steps vs blue arrows
         nm = p.get("next_moves") or []
         for s in p.get("steps") or []:
