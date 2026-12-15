@@ -186,7 +186,15 @@ def forcing_facts(b: chess.Board) -> list[str]:
             if not att:
                 continue
             from .tactic_words import see_square
-            # en prise means the opponent wins material by taking it (static exchange), not merely "attacked"
+            # en prise means the opponent wins material by taking it (static exchange), not merely "attacked";
+            # the capture must be possible: the capturing side to move (or after a pass), not in check, legal
+            x_ = b.copy(stack=False)
+            if x_.turn == side:
+                if x_.is_check():
+                    continue
+                x_.push(chess.Move.null())
+            if x_.is_check() or not any(mm.to_square == sq and x_.is_capture(mm) for mm in x_.legal_moves):
+                continue
             if see_square(b, sq, not side) > 0:
                 out.append(f"{nm[side]} {chess.piece_name(p.piece_type)} on {chess.square_name(sq)} is en prise")
     for sq in b.pieces(chess.PAWN, us):
@@ -1088,7 +1096,9 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None, sections: bool = Fa
                 parts.append(f"the engine's line {b.variation_san([chess.Move.from_uci(u) for u in line[:4]])} gives up "
                              f"{gave} for activity")
             elif not th and not ff:
-                parts.append("no forcing moves, so the plan decides")
+                has_forcing = any(b.is_capture(x) or b.gives_check(x) for x in b.legal_moves)
+                parts.append("the checks and captures here win nothing, so the plan decides" if has_forcing
+                             else "no forcing moves, so the plan decides")
     sec("First look", "; ".join(parts) + ".")
     if d["phase"] != "middlegame":
         sec("Phase", "not a middlegame position; the opening book or the endgame tools take over.")

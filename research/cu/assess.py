@@ -316,11 +316,33 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
         res[side] = dict(win_condition=cond[0][1] if cond else "no clear target yet: improve the worst-placed piece and keep the balance",
                          other_ideas=[c[1] for c in cond[1:2]], strengths=strengths[:3], weaknesses=weaknesses[:3],
                          how=how[:3], avoid=list(dict.fromkeys(avoid))[:2])
+    # a reason about "the better / worse pawn structure" must agree with the weak pawns the cards list
+    import re as _re_a
+    if "white" in res and "black" in res:
+        def _pw(sd):
+            return sum(1 for w in res[sd].get("weaknesses", []) if "pawn" in w)
+        for sd in ("white", "black"):
+            keep = []
+            for h in res[sd].get("how", []):
+                mm = _re_a.search(r"(White|Black) has the (better|worse) pawn structure", h)
+                if mm:
+                    who_, bw = mm.group(1).lower(), mm.group(2)
+                    oth = "black" if who_ == "white" else "white"
+                    ok = _pw(who_) <= _pw(oth) if bw == "better" else _pw(who_) >= _pw(oth)
+                    if not ok:
+                        continue
+                keep.append(h)
+            res[sd]["how"] = keep
     # an open file belongs to one side on the card: the side with the better evaluation fights for it, the other
     # side is told to contest it (so both are never told the same thing)
     rk = {sd: next((h for h in res[sd].get("how", []) if h.startswith("Put the rooks on the open")), None)
           for sd in ("white", "black") if sd in res}
-    if len(rk) == 2 and rk["white"] and rk["white"] == rk["black"]:
+    if len(rk) == 2 and rk["white"] and rk["white"] == rk["black"] and abs(cp) < 100:
+        fl_ = rk["white"].split("open ", 1)[1].rstrip(".")
+        txt_ = f"Fight for the open {fl_}: the side that gets its rooks there first controls it."
+        for sd in ("white", "black"):
+            res[sd]["how"] = [txt_ if h == rk[sd] else h for h in res[sd]["how"]]
+    elif len(rk) == 2 and rk["white"] and rk["white"] == rk["black"]:
         loser = "black" if cp >= 0 else "white"
         fl_ = rk[loser].split("open ", 1)[1].rstrip(".")
         res[loser]["how"] = [h if h != rk[loser] else f"Contest the {fl_} with a rook, or trade rooks there, so the "

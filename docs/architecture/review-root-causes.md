@@ -117,3 +117,37 @@ Statements failing the linter (all checks):
 
 The tester score stayed at 4/4/4 on a new game, which is the honest reading: each new game still shows new kinds of
 wrong sentences, but fewer severe ones (17 -> 10 -> 13 -> 11), and none of the earlier classes came back.
+
+## Round 5: a game with a mating attack and a long endgame
+
+| Round | Game | Overall (club / coach / checker) | Severity-3 findings |
+|---|---|---|---|
+| 5 | **a new game** (Ramseier - Jahn 1991, Dutch defence, ends in a rook endgame) | 4 / 4 / 4 | see `testers/r5` |
+
+None of the round-4 classes came back. New classes, by cause:
+
+| What the testers saw | Cause | General rule now |
+|---|---|---|
+| 31...Nh5 "wins a rook" when it is mate in 8; 32...Nxf1 "as good as the best move" | the first pass (150k nodes) is too short where a run of checks decides | **sharp positions get a second, deeper search** (>= 2 checks in the first 6 plies of the best line, or a decisive evaluation; up to 16 positions at 900k nodes); a forced mate is said as "forces mate in N" in the verdict and "starts a forced mate in N" in the Why |
+| "Qh4+ forks the king and the pawn on h2" | any two attacked targets were a fork | a fork is named on pieces only, and only if the line then wins one of the forked pieces |
+| "Nxf1 wins two pawns" (it wins the exchange) | the Why counted material by value | material in every sentence is named by the pieces, through one function |
+| "strips pawns from in front of the king" for knight checks | shelter counted around the king's *new* square after it moved | only when a shelter pawn is actually captured in the line |
+| "the knight on g3 is en prise" when the capture is illegal (pin, check) | "en prise" did not ask whether the capture can be played | the capture must be legal for the side that would make it |
+| 26.Qxc7?? explained only by what it gains | the blunder reason looked for loose pieces, not loose squares | "Qxc7 no longer guards c3: Nc3 lands there and hits the rook on d1 and the bishop on e2" |
+| "d6 defends f8" (it blocks) | defend = the exchange on the square improves | if the move lands between attacker and target, it "blocks the attack" |
+| "a5 makes room for the rook on a7" | any piece that could step onto the vacated square | only a minor piece that gains real scope there |
+| the d-file advice swapping sides every half-move | the open-file tie-break used the sign of the evaluation | near equality both sides read "fight for the open file" |
+| "+0.0 against -2.0" in a card | internal score leaked into text | removed; and a "better / worse pawn structure" reason is dropped when the listed weak pawns disagree |
+| the same two endgame paragraphs on 30 half-moves | no folding for endgame ideas | folded like the cards ("unchanged since ...") |
+| card at a recapture read the board before it | the exchange was only followed along the engine's line | when the game's own recapture is as good, the card is read after it |
+
+Statements failing the linter (all checks, including the new N12-N18):
+
+| Set | Round-4 code | Round-5 code |
+|---|---|---|
+| dev (wc10) | 0.9% | 0.0% |
+| holdout 1 (hold10) | 1.0% | 0.1% |
+| holdout 2 (hold3) | 1.1% | 0.0% |
+| **holdout 3 (hold4, fresh)** | 1.3% | 0.0% |
+
+The deeper search makes a cold review slower (about +15 s per game on two cores); reruns stay cached.

@@ -114,8 +114,30 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
     d = sum(V[pt] * ((len(b1.pieces(pt, who)) - len(b1.pieces(pt, them))) - (len(bm.pieces(pt, who)) - len(bm.pieces(pt, them))))
             for pt in V)
     if d > 0:
-        out.append("it wins " + {1: "a pawn", 2: "two pawns", 3: "a piece", 4: "a piece and a pawn", 5: "a rook"}.get(
-            d, "the queen" if d >= 9 else "decisive material"))
+        # name it by the pieces (a rook for a knight is "the exchange", never "two pawns")
+        won_, lost_ = [], []
+        rbm = b0.copy(stack=False)
+        for m in ms:
+            cap = rbm.piece_at(m.to_square) if rbm.is_capture(m) else None
+            if rbm.is_en_passant(m):
+                cap = chess.Piece(chess.PAWN, not rbm.turn)
+            if cap:
+                (won_ if cap.color == them else lost_).append(cap.piece_type)
+            rbm.push(m)
+        if base_fen and bm.fen() != b0.fen():
+            # material taken by the opponent before this line (the capture this line answers)
+            for pt in V:
+                diff = len(bm.pieces(pt, who)) - len(b0.pieces(pt, who))
+                lost_ += [pt] * max(0, diff)
+                diff2 = len(bm.pieces(pt, them)) - len(b0.pieces(pt, them))
+                won_ += [pt] * max(0, diff2)
+        from .review import material_words
+        words = material_words(won_, lost_)
+        if words:
+            out.append("it wins " + words)
+        else:
+            out.append("it wins " + {1: "a pawn", 2: "two pawns", 3: "a piece", 4: "a piece and a pawn", 5: "a rook"}.get(
+                d, "the queen" if d >= 9 else "decisive material"))
     # trades
     traded = [pt for pt in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT)
               if len(b1.pieces(pt, who)) < len(b0.pieces(pt, who)) and len(b1.pieces(pt, them)) < len(b0.pieces(pt, them))]
@@ -173,7 +195,14 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
     ow = {(k, p) for k, p in _weak(b1, who) - _weak(b0, who) if chess.square_file(p) not in wf0}
     # king safety
     s0, s1 = _shelter(b0, them), _shelter(b1, them)
-    if s1 < s0 and b1.pieces(chess.QUEEN, who):
+    shelter_caps = False
+    rbs = b0.copy(stack=False)
+    for m in ms:
+        if rbs.turn == who and rbs.piece_at(m.to_square) == chess.Piece(chess.PAWN, them) and b0.king(them) is not None \
+                and chess.square_distance(m.to_square, b0.king(them)) <= 2:
+            shelter_caps = True
+        rbs.push(m)
+    if s1 < s0 and shelter_caps and b1.pieces(chess.QUEEN, who):
         out.append("it strips pawns from in front of the enemy king")
     if (b0.has_castling_rights(them) and not b1.has_castling_rights(them) and not
             any(b0.is_castling(m) for m in ms if b0.color_at(m.from_square) == them)):
@@ -287,6 +316,8 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
         eb.insert(0, sv)
     if not eb:
         eb = [move_purpose(b, m0)]
+    if best.mate is not None and best.mate > 1:
+        eb.insert(0, f"it starts a forced mate in {best.mate}")
     # what it prepares: the next own move of the line
     nxt = None
     t = b.copy(stack=False)

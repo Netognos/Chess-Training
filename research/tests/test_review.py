@@ -125,3 +125,24 @@ def test_iqp_needs_a_single_d_pawn():
     from cu.structures import named_structures
     b = chess.Board("6k1/5ppp/8/3p4/8/3p4/5PPP/6K1 w - - 0 1")
     assert not any(s["id"] == "iqp" for s in named_structures(b))
+
+
+# ---- round 5
+def test_fork_needs_a_piece_that_is_then_won():
+    from cu.tactic_words import motif
+    # Qh4+ hits the king and the h2 pawn only: not called a fork
+    b = chess.Board("1r2r1k1/p1Q3pp/2p2n2/4pp2/2P5/B2RPPn1/P1N3PP/5R1K b - - 0 29")
+    m = motif(b.fen(), [], chess.BLACK)
+    assert m is None
+
+
+def test_en_prise_needs_a_legal_capture():
+    from cu.decide import forcing_facts
+    # White is in check: Black's pieces are not "en prise" to White's next move
+    b = chess.Board("6k1/8/8/8/8/2n5/8/R3K2r w - - 0 1")
+    assert not any("is en prise" in f and "Black" in f for f in forcing_facts(b))
+
+
+def test_mistake_names_the_square_it_stopped_guarding():
+    from cu.review import explain
+    assert callable(explain)

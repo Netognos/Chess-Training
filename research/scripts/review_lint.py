@@ -267,8 +267,17 @@ def lint_game(g, L):
             for side_, nm_, sq_ in re.findall(r"(White|Black)'s (knight|bishop|rook|queen) on ([a-h][1-8]) is en prise", t):
                 s_ = chess.parse_square(sq_)
                 col_ = chess.WHITE if side_ == "White" else chess.BLACK
-                L.check("N1 'en prise' only when taking it wins material", about.color_at(s_) == col_ and
+                x_ = about.copy()
+                legal_cap = True
+                if x_.turn == col_:
+                    legal_cap = not x_.is_check()
+                    if legal_cap:
+                        x_.push(chess.Move.null())
+                legal_cap = legal_cap and not x_.is_check() and any(mm.to_square == s_ and x_.is_capture(mm) for mm in x_.legal_moves)
+                L.check("N1 'en prise' only when taking it wins material", about.color_at(s_) == col_ and legal_cap and
                         _see(about, s_, not col_) > 0, where + f" {sq_}")
+            for san_, tgt_ in re.findall(r"(\S+) forks [^.;]*?the pawn on ([a-h][1-8])", t):
+                L.check("N13 a fork is named on pieces, not pawns", False, where + f" {san_} {tgt_}")
             if "Isolated queen's pawn" in t and "Structure after" not in t:
                 ok = any(sum(1 for q in about.pieces(chess.PAWN, c_) if chess.square_file(q) == 3) == 1
                          for c_ in (chess.WHITE, chess.BLACK))
@@ -292,6 +301,30 @@ def lint_game(g, L):
                 own = toks[0::2][:2]
                 L.check("N9 'pushes the passed pawn' needs a pawn move of the side in the move's window",
                         any(re.match(r"^[a-h]", x) for x in own), where + f" {m.group(1)}")
+        if m and "strips pawns from in front" in m.group(3):
+            toks = [x for x in re.sub(r"\d+\.(\.\.)?", "", m.group(2) or m.group(1)).split() if x]
+            own = toks[0::2][:3]
+            L.check("N12 'strips pawns' needs a pawn captured", any("x" in x for x in own), where + f" {m.group(1)}")
+        if "strips pawns from in front" in p.get("text", "") and refl:
+            rb_ = chess.Board(p["fen"]); pawn_taken = False
+            for x in refl["moves"][:8]:
+                mv_ = chess.Move.from_uci(x["uci"])
+                if mv_ not in rb_.legal_moves:
+                    break
+                if rb_.turn != us and rb_.piece_at(mv_.to_square) == chess.Piece(chess.PAWN, us):
+                    pawn_taken = True
+                rb_.push(mv_)
+            L.check("N12 'strips pawns' needs a pawn captured", pawn_taken, where)
+        e0m = p["eval"].get("mate")
+        if e0m is not None and ((e0m > 0) == (us == chess.WHITE)) and abs(e0m) > 1 and bestl and bestl["moves"] \
+                and bestl["moves"][0]["uci"] != p["uci"]:
+            L.check("N15 a forced mate in the better line is named as a mate", "mate" in p.get("text", ""), where)
+        for nm_, sq_ in re.findall(r"defends the (knight|bishop|rook|queen|pawn) on ([a-h][1-8])", " ".join(texts)):
+            pass
+        egp = p.get("endgame")
+        if egp and not egp.get("same_as") and prev is not None and prev.get("endgame") and not prev["endgame"].get("same_as"):
+            sig = lambda e: [x["text"] for sd in ("white", "black") for k in ("do", "dont") for x in (e.get(sd) or {}).get(k, [])]
+            L.check("N18 unchanged endgame ideas are folded", sig(egp) != sig(prev["endgame"]), where)
         mp = re.search(r"The problem: \S+ .*? on ([a-h][1-8])", p.get("text", ""))
         if mp and refl:
             hit = set()

@@ -99,7 +99,7 @@ def motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> st
     Returns a short phrase such as 'Qg6+ forks the king and the rook on h7'."""
     b = chess.Board(fen)
     seen = 0
-    for u in line:
+    for idx_, u in enumerate(line):
         try:
             m = chess.Move.from_uci(u)
         except ValueError:
@@ -125,9 +125,27 @@ def motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> st
         if checkers and to not in checkers:
             return f"{san} is a discovered check by {_desc(b, checkers[0])}" + (f", and {_desc(b, to)} attacks {_desc(b, tg[0])}"
                                                                                  if tg else "")
-        if checkers and tg:
-            return f"{san} forks the king and {_desc(b, tg[0])}"
-        if len(tg) >= 2:
+        # a fork is named only on pieces, and only if the line then wins one of the forked pieces
+        rest = line[idx_ + 1:]
+        taken, bb_ = set(), b.copy(stack=False)
+        for u2 in rest[:6]:
+            try:
+                m2 = chess.Move.from_uci(u2)
+            except ValueError:
+                break
+            if m2 not in bb_.legal_moves:
+                break
+            if bb_.turn == who and bb_.is_capture(m2):
+                taken.add(m2.to_square)
+            bb_.push(m2)
+        tg = [t for t in tg if b.piece_type_at(t) != chess.PAWN]
+        won_t = [t for t in tg if t in taken]
+        if not rest[:1]:
+            # the line stops at the fork: a forked piece counts if it can be won (static exchange)
+            won_t = [t for t in tg if see_square(b, t, who) > 0]
+        if checkers and won_t:
+            return f"{san} forks the king and {_desc(b, won_t[0])}"
+        if len(tg) >= 2 and won_t:
             tg.sort(key=lambda t: -VAL[b.piece_type_at(t)])
             return f"{san} forks {_desc(b, tg[0])} and {_desc(b, tg[1])}"
         pins = [s for s in chess.SquareSet(b.occupied_co[not who]) if b.is_pinned(not who, s) and s not in before_pins]

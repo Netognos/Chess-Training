@@ -27,9 +27,20 @@ M1 material named by the pieces actually won                                    
       e.g. Anderssen,A-Zukertort,J 21...dxe5 says 'a bishop', line gives 'two knights and a bishop and a pawn for the queen'
       e.g. Lazarevic M-Vreeken C 35.dxc6 says 'a pawn', line gives ''
 M2 a fork that is named wins material                                               7     0   0.0%
-N1 'en prise' only when taking it wins material                                   161     0   0.0%
+N1 'en prise' only when taking it wins material                                   161    25  15.5%
+      e.g. Anderssen,A-Zukertort,J 27...Kg8 d3
+      e.g. Anderssen,A-Zukertort,J 29...Kxh7 h7
 N10 the 'problem' names what the refutation goes after                              5     0   0.0%
 N11 queenless with few pieces is shown as an endgame                               86     0   0.0%
+N12 'strips pawns' needs a pawn captured                                           16     3  18.8%
+      e.g. Anderssen,A-Zukertort,J 25.gxf6 Qe2
+      e.g. Mariotti S-Tseshkovsky V 13...Be6
+N13 a fork is named on pieces, not pawns                                            7     7 100.0%
+      e.g. Mariotti S-Tseshkovsky V 32.h5 Rxf2+ b2
+      e.g. Kouatly B-Portisch L 28.Rab1 Qc4 c3
+N18 unchanged endgame ideas are folded                                            104    72  69.2%
+      e.g. Tal M-Botvinnik M 21...Bh7
+      e.g. Tal M-Botvinnik M 22.Rh3
 N2 'IQP' only with a single isolated d-pawn                                        26     0   0.0%
 N3 'develop' only for a piece on its own starting square                          114     0   0.0%
 N4 taking back is not 'meeting a threat'                                          111     0   0.0%
@@ -37,4 +48,4 @@ N5 a pawn move in a plan needs that pawn                                        
 N7 no king attack as the win condition for a side that is clearly worse            18     0   0.0%
 N8 a Why starts with the move's purpose, not a side effect                        603     0   0.0%
 N9 'pushes the passed pawn' needs a pawn move of the side in the move's window     10     0   0.0%
-ALL                                                                             11266     7   0.1%
+ALL                                                                             11393   114   1.0%

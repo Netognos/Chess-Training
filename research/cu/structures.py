@@ -757,8 +757,7 @@ def pawn_balance(b: chess.Board) -> dict:
     diff = sc[chess.WHITE] - sc[chess.BLACK]
     if abs(diff) >= 1.0:
         good = chess.WHITE if diff > 0 else chess.BLACK
-        want(good, "queens", True, f"{SIDE[good]} has the better pawn structure ({sc[good]:+.1f} against "
-             f"{sc[not good]:+.1f}); simplification makes it count")
+        want(good, "queens", True, f"{SIDE[good]} has the better pawn structure; simplification makes it count")
         want(not good, "queens", False, f"{SIDE[not good]} has the worse pawn structure; it needs pieces and activity")
     # de-duplicate trade wishes per (what, want)
     for c in trades:

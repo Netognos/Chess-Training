@@ -274,7 +274,7 @@ def ideas(b: chess.Board, white_cp: float | None) -> dict:
                 add(dont, "Don't let the enemy rook get behind its passed pawn.")
         elif (mat <= -2 or st == "losing") and pieces_left >= 1 and not bare_me and \
                 (b.pieces(chess.KNIGHT, col) or b.pieces(chess.BISHOP, col) or b.pieces(chess.ROOK, col) or b.pieces(chess.QUEEN, col)):
-            add(do, "Behind in material: trade pawns, not pieces. With no pawns left the extra piece often cannot win; "
+            add(do, "Behind in material: trade pawns, not pieces. With no pawns left the extra material often cannot win; "
                 "aim for all pawns on one wing, opposite-coloured bishops, or a fortress.")
             add(dont, "Don't trade the last pieces into a pawn ending that is lost; and keep checking for stalemate "
                 "tricks when you have only the king and a few pawns.")

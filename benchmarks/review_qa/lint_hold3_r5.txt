@@ -1,0 +1,40 @@
+check                                                                               n   bad   rate
+B3 'takes the open file' only for a rook not yet on it                             27     0   0.0%
+B4 a pawn called passed is passed (on the board shown)                             79     0   0.0%
+B5 a passed pawn in a card is passed                                             1371     0   0.0%
+B6 a 'fork' is not a plain recapture                                                1     0   0.0%
+C1 a trade credited to a move happens in its forced part                           35     0   0.0%
+D1 no material count in the middle of an exchange                                 128     0   0.0%
+D2 an exchange is not called a sacrifice                                          514     3   0.6%
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 27.Rd2
+      e.g. Ruston, Mark R-Thurlow, Kevin J 34...Qa4
+D3 a card is not read in the middle of an exchange                                 37     0   0.0%
+E1 'castle' only when castling is still possible                                   44     0   0.0%
+E2 queen advice only with queens on the board                                     260     0   0.0%
+E3 minor-piece advice only with minor pieces on both sides                        135     0   0.0%
+E4 knight advice only with a knight                                               417     0   0.0%
+E5 'develop' names a piece that is on its square                                  188     0   0.0%
+E6 defensive tricks need material to do them                                       90     0   0.0%
+F1 one verdict per move (no second verdict in the coach)                         2155     0   0.0%
+F2 card reasons agree with the card                                               124     0   0.0%
+F3 a step's 'blue arrow N' is that move                                           273     1   0.4%
+      e.g. Rudnik, Heinz-Reichenbach, Werner 10...e5 later, the break the opponent's chain c4
+G1 no error mark when the result does not change                                  115     0   0.0%
+I1 no empty card field (fields are omitted instead)                              2976     0   0.0%
+I2 at most 3 bullets per card field                                              2976     0   0.0%
+M1 material named by the pieces actually won                                       64     0   0.0%
+N1 'en prise' only when taking it wins material                                   126     0   0.0%
+N10 the 'problem' names what the refutation goes after                              5     0   0.0%
+N11 queenless with few pieces is shown as an endgame                              115     0   0.0%
+N12 'strips pawns' needs a pawn captured                                            5     1  20.0%
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 47...hxg3+ Kg7
+N15 a forced mate in the better line is named as a mate                             1     0   0.0%
+N18 unchanged endgame ideas are folded                                             25     0   0.0%
+N2 'IQP' only with a single isolated d-pawn                                        53     0   0.0%
+N3 'develop' only for a piece on its own starting square                          188     0   0.0%
+N4 taking back is not 'meeting a threat'                                           90     0   0.0%
+N5 a pawn move in a plan needs that pawn                                           23     0   0.0%
+N7 no king attack as the win condition for a side that is clearly worse            28     0   0.0%
+N8 a Why starts with the move's purpose, not a side effect                        678     0   0.0%
+N9 'pushes the passed pawn' needs a pawn move of the side in the move's window     22     0   0.0%
+ALL                                                                             13368     5   0.0%

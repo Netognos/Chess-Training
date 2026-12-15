@@ -68,14 +68,16 @@ def main():
                 ch = a["changed"]
                 for sd in ("white", "black"):
                     if ch["new"][sd] or ch["gone"][sd]:
-                        out.append(f"How to play ({sd}), changes since {ch['since']}: " + j("new", ch["new"][sd])
+                        out.append(f"How to play ({sd}; position before the move), changes since {ch['since']}: " + j("new", ch["new"][sd])
                                    + j("no longer", ch["gone"][sd]))
             else:
                 for sd in ("white", "black"):
                     x = a[sd]
-                    out.append(f"How to play ({sd}){' after ' + a['after'] if a.get('after') else ''}: win condition: {x['win_condition']}; "
+                    out.append(f"How to play ({sd}){' after ' + a['after'] if a.get('after') else '; position before the move'}: win condition: {x['win_condition']}; "
                                + j("stronger", x["strengths"]) + j("weaker", x["weaknesses"]) + j("how", x["how"]) + j("avoid", x["avoid"]))
-        if p.get("endgame"):
+        if p.get("endgame") and p["endgame"].get("same_as"):
+            out.append(f"Endgame ideas: unchanged since {p['endgame']['same_as']}")
+        elif p.get("endgame"):
             e = p["endgame"]
             for sd in ("white", "black"):
                 v = e.get(sd) or {}

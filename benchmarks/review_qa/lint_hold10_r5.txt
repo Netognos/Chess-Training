@@ -1,0 +1,41 @@
+check                                                                               n   bad   rate
+B3 'takes the open file' only for a rook not yet on it                             23     0   0.0%
+B4 a pawn called passed is passed (on the board shown)                            103     0   0.0%
+B5 a passed pawn in a card is passed                                             1225     0   0.0%
+B6 a 'fork' is not a plain recapture                                                1     0   0.0%
+C1 a trade credited to a move happens in its forced part                           14     0   0.0%
+D1 no material count in the middle of an exchange                                 126     0   0.0%
+D2 an exchange is not called a sacrifice                                          535     1   0.2%
+      e.g. Timman J-Vaganian R 19...Ke7
+D3 a card is not read in the middle of an exchange                                 29     0   0.0%
+E1 'castle' only when castling is still possible                                   36     0   0.0%
+E2 queen advice only with queens on the board                                     198     0   0.0%
+E3 minor-piece advice only with minor pieces on both sides                         58     0   0.0%
+E4 knight advice only with a knight                                               255     0   0.0%
+E5 'develop' names a piece that is on its square                                  119     0   0.0%
+E6 defensive tricks need material to do them                                       60     0   0.0%
+F1 one verdict per move (no second verdict in the coach)                         2331     0   0.0%
+F2 card reasons agree with the card                                               122     0   0.0%
+F3 a step's 'blue arrow N' is that move                                           298     3   1.0%
+      e.g. Anderssen,A-Zukertort,J 21.Bxe5 later, the break the opponent's chain f6
+      e.g. Anderssen,A-Zukertort,J 22.Rg3 later, the break the opponent's chain f6
+G1 no error mark when the result does not change                                   77     0   0.0%
+I1 no empty card field (fields are omitted instead)                              2304     0   0.0%
+I2 at most 3 bullets per card field                                              2304     0   0.0%
+M1 material named by the pieces actually won                                       49     2   4.1%
+      e.g. Anderssen,A-Zukertort,J 21...dxe5 says 'a bishop', line gives 'two knights and a bishop and a pawn for the queen'
+      e.g. Lazarevic M-Vreeken C 35.dxc6 says 'a pawn', line gives ''
+N1 'en prise' only when taking it wins material                                   136     0   0.0%
+N10 the 'problem' names what the refutation goes after                              6     0   0.0%
+N11 queenless with few pieces is shown as an endgame                               86     0   0.0%
+N12 'strips pawns' needs a pawn captured                                           10     1  10.0%
+      e.g. Anderssen,A-Zukertort,J 25.gxf6 Qe2
+N18 unchanged endgame ideas are folded                                             15     0   0.0%
+N2 'IQP' only with a single isolated d-pawn                                        26     0   0.0%
+N3 'develop' only for a piece on its own starting square                          119     0   0.0%
+N4 taking back is not 'meeting a threat'                                          108     0   0.0%
+N5 a pawn move in a plan needs that pawn                                           22     0   0.0%
+N7 no king attack as the win condition for a side that is clearly worse            25     0   0.0%
+N8 a Why starts with the move's purpose, not a side effect                        603     0   0.0%
+N9 'pushes the passed pawn' needs a pawn move of the side in the move's window     11     0   0.0%
+ALL                                                                             11434     7   0.1%

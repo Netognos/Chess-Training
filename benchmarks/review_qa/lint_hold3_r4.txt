@@ -25,9 +25,22 @@ I1 no empty card field (fields are omitted instead)                             
 I2 at most 3 bullets per card field                                              2912     0   0.0%
 M1 material named by the pieces actually won                                       55     0   0.0%
 M2 a fork that is named wins material                                               4     0   0.0%
-N1 'en prise' only when taking it wins material                                   139     0   0.0%
+N1 'en prise' only when taking it wins material                                   139    13   9.4%
+      e.g. Bangiev, Alexander-Galanov, Boris 10.Bxf3 f3
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 31...Rxd8 b8
 N10 the 'problem' names what the refutation goes after                              3     0   0.0%
 N11 queenless with few pieces is shown as an endgame                              115     0   0.0%
+N12 'strips pawns' needs a pawn captured                                           18     4  22.2%
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 47...hxg3+ Qe8
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 58...Qf2+ Qg1+
+N13 a fork is named on pieces, not pawns                                            4     4 100.0%
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 38...Bf6 Rb6 a6
+      e.g. Krstic, Uros-Morovic Fernandez, Ivan 30...Bf4 Qe6+ a6
+N15 a forced mate in the better line is named as a mate                             1     1 100.0%
+      e.g. Salgado Lopez, Ivan-Matuszewski, Michal 46.d8=Q
+N18 unchanged endgame ideas are folded                                            172   119  69.2%
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 37.Rd5
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 37...Bd4
 N2 'IQP' only with a single isolated d-pawn                                        53     0   0.0%
 N3 'develop' only for a piece on its own starting square                          182     0   0.0%
 N4 taking back is not 'meeting a threat'                                           91     0   0.0%
@@ -35,4 +48,4 @@ N5 a pawn move in a plan needs that pawn                                        
 N7 no king attack as the win condition for a side that is clearly worse            27     0   0.0%
 N8 a Why starts with the move's purpose, not a side effect                        678     0   0.0%
 N9 'pushes the passed pawn' needs a pawn move of the side in the move's window     27     0   0.0%
-ALL                                                                             13225     5   0.0%
+ALL                                                                             13420   146   1.1%

@@ -1,0 +1,182 @@
+{
+ "scores": {
+  "opening": 5,
+  "middlegame": 4,
+  "endgame": 3,
+  "why_explanations": 3,
+  "how_to_play_cards": 2,
+  "plans_and_arrows": 3,
+  "tactics": 4,
+  "overall_usefulness": 4
+ },
+ "worth_it": "Only partly. The engine part holds up. I replayed all 81 'Line' entries and all 91 'Why' variations with python-chess and every one is legal. The 'X fails to Y' claims I tested with Stockfish (1M nodes) are correct: 13...e5/Nbd7 fail to cxd6 (+3.8/+2.1); 10.g4 h5 (-2.6); 15...Rd8 fails to Qxe6+ (+2.2); 21...Red8 fails to Nd4 (+4.0); 22...e4 fails to f4 (+4.8); 25.f4 allows Qxg2#; the 14...Re8 'threat cxb6' is real (+1.8 if ignored, because the a3-f8 diagonal opens onto Rf8). The verdicts on 26.Qxc7??, 27.Qxc6?? and 29.Rd3?? are also right. The prose fails exactly where it matters. It never says why 26.Qxc7 is a blunder (the queen on a5 was the only guard of c3, so ...Nc3 forks Rd1 and Be2). It explains 27...Nxe2+ (and 30...Ne2+, 32...Ne2+, 33...Rb1+) as 'strips pawns from in front of the king', though none of these moves captures a pawn. It calls 32...Nxf1 'wins two pawns' when it wins the exchange. It lists pieces as 'en prise' that cannot be taken: the knight on g3 at move 32, where Kg1 is White's only legal move and h2 is pinned, and the knight on c3 at move 30, where White is in check. It misses that 29.Rd3 allows a forced mate (SF: #-10 via ...Qh4+, ...Ne2+, ...Nh5!) and calls 31...Nh5 merely 'wins a rook' (SF: #-7). The How-to-play cards and Endgame-ideas blocks are repeated, flip-flopping boilerplate. A player gets the outline (doubled c-pawns, ...Qh4 pressure, the c3 fork, the king hunt, the passed a-pawn) but has to check every sentence.",
+ "understood_better": [
+  "14...Re8 / 14...Rf7: after 13...dxc5 14.dxc5 White threatens cxb6, which opens the a3-f8 diagonal onto the rook on f8; the rook has to leave f8 (verified: ignoring it gives +1.8)",
+  "16.c4: needed because ...Bxb3 would win the queen for a bishop (true)",
+  "21.Qc3: Rab8 attacked the queen on b3 along the open b-file (true)",
+  "26...Nc3 / 27.Qxc6: the knight hits Rd1 and Be2 at once; Rde1 saves the rook, Qxc6 grabs the bishop and loses Be2 with check (lines correct, though the reason for 26.Qxc7?? is never stated)",
+  "29.Rd3?? Qh4+ 30.Kg1 Ne2+ 31.Kh1 Ng3+ 32.Kg1 Nxf1: the check sequence that wins the rook on f1 (correct line)",
+  "43...Rxa2+ to 50...a3: the passed a-pawn backed by two rooks decides the ending; 48.Re4/Ra4 (rook behind the passed pawn) was the right defence (verified as engine line)"
+ ],
+ "errors": [
+  {
+   "move": "27. (turning points), 27..., 30..., 32..., 33...",
+   "section": "Why",
+   "severity": 3,
+   "problem": "'Nxe2+ strips pawns from in front of the your king/enemy king'. 27...Nxe2+ takes a bishop. 30...Ne2+, the 32...Ne2+ alternative and 33...Rb1+ capture nothing at all. The same template appears 5 times; the turning-points line also has a grammar error ('the your king').",
+   "fix": "Use 'strips pawns from the king' only if the move (or the line) actually captures a pawn of the king shelter (f/g/h or a/b/c pawns next to the king). Base the motive on the captured piece."
+  },
+  {
+   "move": "32...",
+   "section": "Why",
+   "severity": 3,
+   "problem": "'The move played, Nxf1: it wins two pawns.' Nxf1 Kxf1 wins the exchange (rook for knight, net 2 points). It wins no pawns.",
+   "fix": "Name a material gain by the pieces that change hands (exchange, piece, pawn). Never turn a point count into 'N pawns'."
+  },
+  {
+   "move": "32.",
+   "section": "Coach",
+   "severity": 3,
+   "problem": "'Black's knight on g3 is en prise.' Kg1 is White's only legal move: h2 is pinned by Qh4 against Kh1, so hxg3 is illegal (checked with python-chess).",
+   "fix": "Call a piece en prise only if a legal capture wins material. Test pins and check with the move generator before saying it."
+  },
+  {
+   "move": "30.",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'Black's knight on c3 is en prise' while White is in check from Qh4. The only legal moves are Kg1 and g3, so Rxc3 is impossible. The same applies to listing hanging pieces at other in-check positions (28., 31., 35...).",
+   "fix": "While the side to move is in check, list only the legal ways out of check, not hanging pieces it cannot take this move."
+  },
+  {
+   "move": "26.",
+   "section": "Why",
+   "severity": 3,
+   "problem": "The blunder 26.Qxc7?? is explained only with its plus points ('it wins a pawn; it creates a passed pawn on the c-file'). The real reason is not given: Qa5 was the only defender of c3 (verified: a5-b4-c3), so after Qxc7 ...Nc3 forks Rd1 and Be2. The turning-points line only says the opponent 'is better off'.",
+   "fix": "For every mistake, give the refutation's first move and what it hits: which defender was removed and which pieces are forked or attacked. Never describe a blunder only by its gains."
+  },
+  {
+   "move": "29. (turning points + verdict)",
+   "section": "Verdict",
+   "severity": 3,
+   "problem": "'The tactic: Qh4+ forks the king and the pawn on h2.' The point is a forced knight-check sequence: Qh4+, Ne2+, Ng3+/Nh5 against the boxed king. SF (1M nodes) gives 29.Rd3 as mate in 10 (29...Qh4+ 30.Kg1 Ne2+ 31.Kh1 Nh5!). The review only says it 'wins the exchange' and gives -4.6.",
+   "fix": "When a short forced sequence ends in mate or wins a rook, name the whole sequence and its result; do not reduce it to the first check plus a random attacked pawn. Report mate scores when the engine finds them."
+  },
+  {
+   "move": "31...",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "'Better was Nh5, which wins a rook' and Ng3+ is only '?!, 8%'. Stockfish shows 31...Nh5 mates by force (#-7: 32.Qd5+ Kh8 33.Qxe5 Rxe5 34.g3 Qh3 ... Qf1#). The coach line also says 'no forcing moves, so the plan decides' in a position full of checks where Black has a forced mate.",
+   "fix": "Search the best move's line for mate before describing it by material, and never print 'no forcing moves' when checks or captures are the engine's top moves."
+  },
+  {
+   "move": "11... (also 8... arrow 3)",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'d6 defends the rook on f8'. A pawn on d6 does not cover f8; it blocks the a3-f8 diagonal. Likewise 'Nc6 defends the rook on a8' in the 8...c5 line: Nc6 blocks Qf3's diagonal to a8 and does not defend a8 (verified).",
+   "fix": "Distinguish 'defends X' (the piece attacks X) from 'blocks the attack on X' (it stands between the attacker and the target), and say 'blocks'."
+  },
+  {
+   "move": "13...-14. (also 40.-43.)",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "The cards are built from positions in the middle of an exchange. At 14.dxc5, White's card says 'Win condition: the doubled pawns on c5 and c7', and Black's card says 'queenside majority 4 against 2' and 'your doubled pawns'; one move later all of it is gone. At 41.Bxe3, White's card drops '2 points down in material' (Bxe3 is followed at once by fxe3), and 40-43 toggle the same item on and off.",
+   "fix": "Build plan cards only from quiet positions: resolve pending recaptures first, or skip cards while an exchange is in progress."
+  },
+  {
+   "move": "16.-17... (and many more)",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "'Put the rooks on the open d-file' and 'Contest the d-file ...' swap between the two sides on every half-move (16, 16..., 17, 17...). This is noise from whose turn it is, not a real change.",
+   "fix": "Show a card change only when the structure or material changes, not when the side to move changes."
+  },
+  {
+   "move": "36.-50.",
+   "section": "Endgame ideas",
+   "severity": 1,
+   "problem": "The same two endgame paragraphs are pasted on all 30 endgame half-moves. 'the extra piece often cannot win' is wrong here: Black is up the exchange, not a piece. The White card also says 'trade pawns, not pieces' at the same time as 'push the passed pawn'.",
+   "fix": "Show endgame ideas once when the ending begins, then only when the material type changes. Name the real imbalance (an exchange, a pawn, a piece)."
+  },
+  {
+   "move": "35.",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "'Qxc4+ is an exchange that keeps the balance' at -4.4. This means material balance in the trade, but it reads as 'the game stays balanced'. At 35... the text is cut off: 'Rxc4 takes back... Rxc4 36. Rd2 Rec8)'.",
+   "fix": "Say 'equal trade' rather than 'keeps the balance' when one side is clearly winning, and check that template strings are complete."
+  },
+  {
+   "move": "32.",
+   "section": "Why",
+   "severity": 1,
+   "problem": "'h3 - makes room for the king (luft) or gains space by the king': two motives joined with 'or', and the second makes no sense.",
+   "fix": "Choose one motive per move, or leave it out; never output 'X or Y' guesses."
+  },
+  {
+   "move": "10...",
+   "section": "Steps",
+   "severity": 2,
+   "problem": "The purple step 'then the break ...c5 [blue arrow 2]' points at blue arrow 2, which is bxc5, a recapture after White's c5, not Black's ...c5. The plan 'prepare it with Ng5, then bxc5' presents an answer to the opponent's move as Black's own plan. The same mismatch appears at 11... ('...c5 [blue arrow 3]' = dxc5).",
+   "fix": "Link a step to an arrow only if the arrow's move is that step. Recaptures are not plan moves."
+  },
+  {
+   "move": "12...",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "'Ng5 is a forcing move (12... Ng5 13. Qf2 Qxf2+)'. Ng5 is no check or capture and threatens nothing forcing. It is simply the knight retreat.",
+   "fix": "Use 'forcing' only for checks, captures and direct threats that limit the opponent's replies."
+  },
+  {
+   "move": "10. (Plans after the opening)",
+   "section": "Opening plans",
+   "severity": 1,
+   "problem": "Black's 'next moves' list 'bxc5 (takes back)' before c5 is played, and the structure idea '...b6, ...Ba6, ...Na5, ...Rc8' when b6 and Bb7 are already on the board.",
+   "fix": "Filter plan ideas against the current position: drop moves already made and recaptures of moves not yet made."
+  },
+  {
+   "move": "9.-9...",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "Grammar errors: 'Nd6 are premature', 'winning chances;material' (missing space), 'the your king'.",
+   "fix": "Run a grammar check on the templates (singular/plural, spacing)."
+  }
+ ],
+ "unclear": [
+  {
+   "move": "29.",
+   "section": "Verdict",
+   "problem": "'Better was Rde1, which wins a knight for a pawn', yet the engine still has Black clearly better (-1.5; -3.0 at my depth). A reader cannot see why winning a knight still leaves White worse (the black attack: Nfe4+, Rg6, Nxe4+).",
+   "fix": "When a line wins material but the eval is still bad, say what compensation the opponent keeps."
+  },
+  {
+   "move": "40...-41.",
+   "section": "Why",
+   "problem": "'Nxe3+ does not create that passed pawn' and 'Rxe3 does not make that trade (-5.4 instead of -3.5)' are hard to follow: after Nxe3+ Bxe3 fxe3 Black does get an e3 pawn, so the contrast makes no sense.",
+   "fix": "Compare alternatives with one plain sentence about the concrete difference, not with a negated template."
+  },
+  {
+   "move": "9.",
+   "section": "How to play",
+   "problem": "'Trade queens: Black has the better pawn structure (+0.0 against -2.0)' shows internal scores with no unit or meaning.",
+   "fix": "Replace internal structure scores with words (e.g. 'White has doubled c-pawns, Black none')."
+  },
+  {
+   "move": "28...",
+   "section": "Coach",
+   "problem": "'the engine's line ... gives up a knight for activity' at 28...Nc3 refers to the later ...Nfe4+ sacrifice, which the reader cannot see from 28...Nc3 itself.",
+   "fix": "Name the move in the line where the sacrifice happens."
+  }
+ ],
+ "missing": [
+  "The key tactical point of 26.Qxc7??: the queen on a5 was the only defender of c3, so ...Nc3 forks Rd1 and Be2.",
+  "Forced mate scores: 29.Rd3 allows mate (Qh4+, Ne2+, Nh5!) and 31...Nh5 mates; the review shows only pawn evals and 'wins a rook'.",
+  "A plain explanation of why 27.Qxc6 is worse than Rde1: the material stays about level, but after ...Nxe2+ Kf2 the white king is exposed and the black pieces gain tempi.",
+  "A short summary of the ending: Black's extra exchange plus the passed a-pawn against White's passed e-pawn, and the right defence (rook behind the a-pawn, king blockade on e7).",
+  "Human-level plans for the Dutch/Nimzo structure: White's e3-e4 break against f5 (which the engine wants at moves 13-14) versus Black's pressure on c4/c5 and kingside play with ...Qh4/...Qg5."
+ ],
+ "top_fixes": [
+  "Generate motive and material text from the actual move: what it captures, by piece type and net exchange. This removes the false 'strips pawns', 'wins two pawns' and 'defends' claims.",
+  "Check legality before saying en prise or hanging: respect pins and check, and only call a piece en prise when a legal capture wins material.",
+  "For every ?!, ? and ?? give the refutation's concrete point (removed defender, fork, mate net), never only the gains of the bad move. Show mate scores when they exist.",
+  "Build How-to-play and Endgame cards only from quiet positions, and show them only when something real changes. No mid-exchange cards, no flip-flopping, no pasting the same paragraph on 30 moves.",
+  "Tie purple steps and plan labels to the actual arrow moves. Do not present recaptures as plans, and drop ideas already carried out on the board."
+ ]
+}
