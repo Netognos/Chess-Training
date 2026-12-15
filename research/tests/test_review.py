@@ -61,3 +61,32 @@ def test_endgame_kind():
     from cu import endgame_ideas as EG
     assert EG.kind(chess.Board("8/8/4k3/8/8/4K3/8/8 w - - 0 1")) == "pawn ending"
     assert EG.kind(chess.Board("8/5b2/4k3/8/8/4K3/3B4/8 w - - 0 1")) == "opposite-coloured bishops"
+
+
+def test_opening_done_and_assess():
+    from cu import assess as AS
+    assert not AS.opening_done(chess.Board())
+    b = chess.Board("r1bq1rk1/pp2bppp/2n1pn2/3p4/2PP4/2N2N2/PP2BPPP/R2Q1RK1 w - - 0 9")
+    a = AS.assess(b, 20, "middlegame")
+    assert a["white"]["win_condition"] and a["black"]["win_condition"]
+    assert any("development" in x for x in a["black"]["how"])          # the c8 bishop is still at home
+    b = chess.Board("8/5k2/8/8/8/8/5PK1/8 w - - 0 1")
+    a = AS.assess(b, 600, "endgame")
+    assert "passed pawn" in a["white"]["win_condition"] or "convert" in a["white"]["win_condition"]
+    assert not any("attack on the king" in x for x in [a["white"]["win_condition"]] + a["white"]["other_ideas"])
+
+
+def test_why_rook_trade_into_pawn_ending():
+    from cu.line_effect import effect, negate
+    fen = "8/3k4/3r4/8/8/3R4/5PK1/8 w - - 0 1"
+    out = effect(fen, ["d3d6", "d7d6", "g2f3"], chess.WHITE, 700)
+    assert "it trades rooks" in out
+    assert any("king-and-pawn ending that is winning" in x for x in out)
+    assert negate("it trades rooks", "Re3") == "Re3 keeps the rooks on"
+
+
+def test_route():
+    from cu.review import route
+    b = chess.Board("4k3/8/8/8/8/8/8/1N2K3 w - - 0 1")
+    r = route(b, chess.B1, chess.D6)
+    assert r and r[-1] == chess.D6 and len(r) <= 3

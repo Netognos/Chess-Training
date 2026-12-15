@@ -19,10 +19,33 @@ master book (`knowledge/openings/masters.bin`, Polyglot format) was built from K
 are rated 2200+, first 30 plies (`research/scripts/build_master_book.py`). The first move out of theory says how
 often masters played it and what they chose instead.
 
-**End of the opening** (the first middlegame position, or later if theory goes on): a card with plans for **both
-sides**: each side's next moves in the engine's line as numbered arrows (blue White, green Black), the named pawn
-structure and its plans from the structure knowledge (outposts, breaks, files; plans the engine's line carries out
-first), and each side's line to step through.
+**Plans after the opening**: a card for **both sides**: win condition, how to play, stronger / weaker, what to avoid,
+the next moves with what each does (numbered arrows, blue White, green Black), the named pawn structure and its
+plans (outposts, breaks, files; those the engine's line carries out first), and each side's line to step through.
+
+**Why the engine's move.** Every move gets a "Why" line: what the engine's line accomplishes, read from the position
+at the end of the line (after the exchanges) compared with now: material won, which pieces are traded and what ending
+that leaves (with its evaluation), passed pawns created or pushed, new weaknesses for the opponent, the enemy king's
+shelter, rooks on open files, knights on outposts, activity. It is contrasted with the move played or the next-best
+move, e.g. "Why Rxd6+ (51. Rxd6+ Kxd6 52. Kf6 ...): it trades rooks; it goes into a king-and-pawn ending that is
+winning (+6.8). Re3 keeps the rooks on (+2.7 instead of +6.8)." (`research/cu/line_effect.py`)
+
+**How to play the position.** For both sides: the win condition (convert extra material, push the passed pawn, the
+majority, a weak enemy pawn as target, an attack where the king is, the bishop pair, a development lead, or defend),
+where each side is stronger and weaker on the board (queenside / centre / kingside: pawn majorities, space, pieces
+aimed there, the enemy king and its shelter; switch on *Strong / weak zones* to tint them and ring the weak pawns),
+how to play (development, rooks to files, what to trade or keep and why, blockades) and what to avoid
+(`research/cu/assess.py`). When the move is part of an exchange, it is read after the exchange.
+
+**One plan, two colours.** Blue numbered arrows are the engine's next moves for the side to move; the plan card lists
+them with what each does (develops, castles, takes back, rook to the open file ...). Purple dashed arrows are the
+long-term steps, drawn as routes over several moves (a knight's path to its square, the rook to its file, the
+opponent's move a *prevent* step stops); each step says whether the blue moves already do it ("blue arrow 2") or
+comes later.
+
+**End of the opening** is now when development is over: both sides have at most one minor piece at home and have
+castled (or can no longer castle), or the queens are off; never before theory ends, at most four moves into the
+middlegame, not in the middle of an exchange.
 
 **Tactics in words.** When the best move (or the move played) looks like it hangs a piece, the review searches the
 natural capture and names the tactic that punishes it, e.g. "Bxh7 looks like it gives away the bishop, but if Rxh7,
@@ -82,6 +105,8 @@ roughly 2-4 times faster. Lower `--nodes` (e.g. 80k) halves the time at some cos
 | `research/cu/book.py` | theory: master book + named openings |
 | `research/cu/tactic_words.py` | static exchange and tactic motifs in words |
 | `research/cu/endgame_ideas.py` | endgame rules for both sides |
+| `research/cu/assess.py` | how to play a position: win condition, strong and weak zones |
+| `research/cu/line_effect.py` | why the engine's move: what its line accomplishes |
 | `knowledge/openings/masters.bin` | master opening book (Polyglot) |
 | `research/scripts/review_game.py` | command line; index; self-contained HTML |
 | `review.js`, `review.css` | the viewer (app page and the HTML files) |

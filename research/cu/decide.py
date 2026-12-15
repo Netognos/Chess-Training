@@ -572,7 +572,10 @@ def setup_plan(d: dict, cl: list[dict], cfg: dict | None = None) -> list[dict]:
     me = bal["profile"]["white" if us else "black"]
     for p in me["passed"]:
         if p["rank"] >= 4:
+            n0 = len(steps)
             add("passer", f"push the passed pawn on {p['square']} when it is safe, with a rook behind it", "passed")
+            if len(steps) > n0:
+                steps[-1]["pawn"] = p["square"]
             break
     for p in op["passed"]:
         if p["rank"] >= 4 and p["stop"]:
@@ -604,8 +607,11 @@ def setup_plan(d: dict, cl: list[dict], cfg: dict | None = None) -> list[dict]:
         for pre in ("opponent's ", "the opponent's "):
             if goal.startswith(pre):
                 goal = goal[len(pre):]
+        n0 = len(steps)
         add("prevent", f"prevent {x['san']} (the opponent's plan: {goal}"
             + (f", heading for {goal.split()[-1]}" if x["kind"] == "outpost" and dest not in goal else "") + ")")
+        if len(steps) > n0:
+            steps[-1]["opp_move"] = x["move"]
     tp = [x for x in cl if x["type"] == "the_plan"]
     if tp and steps and steps[0]["step"] == "defend" and root and tp[0]["move"] == root[0]["move"]:
         tp = []                                       # the plan move is the answer to the threat: said once

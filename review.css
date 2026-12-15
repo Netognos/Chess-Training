@@ -132,3 +132,10 @@ body.review-standalone {
 .rv-line.l-tactic { border-color: #8e44ad; } .rv-tag.l-tactic { background: #8e44ad; color: #fff; border: 0; }
 .rv-opcard { border-color: #1f6fd1; }
 .rv-steps li > .rv-step { vertical-align: top; max-width: 100%; }
+.rv-why { background: color-mix(in srgb, #1f6fd1 8%, transparent); border-left: 3px solid #1f6fd1; padding: 7px 10px; border-radius: 6px; font-size: 14.5px; }
+.rv-win { margin: 4px 0 2px; } .rv-how { font-weight: 700; color: #1f6fd1; font-size: 13px; margin-top: 6px; }
+.rv-list { margin: 2px 0; padding-left: 18px; font-size: 14px; } .rv-nm { margin: 2px 0; padding-left: 22px; font-size: 14.5px; }
+.rv-tagmini { font-size: 11px; padding: 0 6px; border-radius: 999px; background: #1f6fd1; color: #fff; white-space: nowrap; } .rv-tagmini.later { background: #7b4fc4; }
+.board .mark.zw { position: absolute; inset: 0; background: rgba(31, 111, 209, .13); pointer-events: none; }
+.board .mark.zb { position: absolute; inset: 0; background: rgba(22, 160, 133, .15); pointer-events: none; }
+.board .mark.weak { position: absolute; inset: 8%; border: 3px solid rgba(192, 57, 43, .8); border-radius: 50%; pointer-events: none; }
