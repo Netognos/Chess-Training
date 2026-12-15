@@ -38,6 +38,9 @@ def main():
         out.append(osu["text"])
         if osu.get("plans"):
             out.append(f"Typical plans for {osu.get('plans_for')}: " + " / ".join(osu["plans"]))
+        for sd in ("white", "black"):
+            if (osu.get("structure_plans") or {}).get(sd):
+                out.append(f"Plans in this structure for {sd}: " + " / ".join(osu["structure_plans"][sd]))
     if g.get("phase_story"):
         out.append("## The game in phases")
         for x in g["phase_story"]:
@@ -69,7 +72,7 @@ def main():
             out.append("Long-term steps (purple)" + (f", after {p['steps_after']}" if p.get("steps_after") else "") + ": " + " | ".join(
                 s["text"] + (f" [blue arrow {s['engine_move']}]" if s.get("engine_move") else "") for s in p["steps"]))
         if p.get("opening_plans") and ops:
-            out.append(f"PLANS AFTER THE OPENING ({ops.get('name')}; structure {ops.get('structure')}):")
+            out.append(f"PLANS AFTER THE OPENING ({ops.get('name')}" + (f"; structure {ops['structure']}" if ops.get('structure') else "") + "):")
             for sd, v in ops["sides"].items():
                 a = v.get("assess") or {}
                 out.append(f"  {sd}: win condition: {a.get('win_condition')}; how: {' / '.join(a.get('how', []))}; "
@@ -84,7 +87,7 @@ def main():
             else:
                 for sd in ("white", "black"):
                     x = c[sd]
-                    out.append(f"Plan card ({sd}): goal: {x['goal']}" + (f"; plan (engine line): {' / '.join(x['plan'])}" if x["plan"] else "")
+                    out.append(f"Plan card ({sd}{', after ' + c['after'] if c.get('after') else ', position before the move'}): goal: {x['goal']}" + (f"; plan (engine line): {' / '.join(x['plan'])}" if x["plan"] else "")
                                + (f"; watch out: {' / '.join(x['watch'])}" if x["watch"] else ""))
         elif p.get("assess"):
             a = p["assess"]

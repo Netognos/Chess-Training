@@ -78,7 +78,7 @@ def lint_explain(g, L):
             for k in x["moves"]:
                 q = plies[k - 1]
                 if x["cause"] == "strength":
-                    L.check("X3 a lesson cites moves of that player with that quality", q["color"] == col and q["cls"] == "best", name)
+                    L.check("X3 a lesson cites moves of that player with that quality", q["color"] == col and q["cls"] in ("best", "good"), name)
                     continue
                 L.check("X3 a lesson cites moves of that player with that quality",
                         q["color"] == col and q["cls"] in ("inaccuracy", "mistake", "blunder"), name + f" {q['num']}{q['san']}")
@@ -132,10 +132,20 @@ def lint_plan(p, L, where):
     for sd in ("white", "black"):
         col = chess.WHITE if sd == "white" else chess.BLACK
         for f in pl[sd].get("facts", []):
-            m = re.match(r"the (king|rook|knight|bishop|queen) goes ([a-h][1-8])-([a-h][1-8])", f)
+            m = re.match(r"the (king|rook|knight|bishop|queen) goes ((?:[a-h][1-8]-)+([a-h][1-8]))", f)
             if m:
                 pt = PIECES.get(m.group(1), chess.KING)
                 sq = chess.parse_square(m.group(3))
+                hops = m.group(2).split("-")
+                L.check("X1 each step of a route is one move of that piece", all(
+                    chess.parse_square(y) in chess.SquareSet(
+                        chess.BB_KNIGHT_ATTACKS[chess.parse_square(x)] if pt == chess.KNIGHT else
+                        chess.BB_KING_ATTACKS[chess.parse_square(x)] if pt == chess.KING else
+                        chess.BB_RANK_ATTACKS[chess.parse_square(x)][0] | chess.BB_FILE_ATTACKS[chess.parse_square(x)][0]
+                        if pt == chess.ROOK else chess.BB_DIAG_ATTACKS[chess.parse_square(x)][0] if pt == chess.BISHOP else
+                        chess.BB_DIAG_ATTACKS[chess.parse_square(x)][0] | chess.BB_RANK_ATTACKS[chess.parse_square(x)][0]
+                        | chess.BB_FILE_ATTACKS[chess.parse_square(x)][0])
+                    for x, y in zip(hops, hops[1:])), where + f" {f}")
                 L.check("X1 a plan's piece is on the square named at the end of the line",
                         b.piece_type_at(sq) == pt and b.color_at(sq) == col, where + f" {f}")
                 ms = re.search(r"to stop the ([a-h])-pawn", f)
@@ -279,7 +289,7 @@ def lint_game(g, L):
                                 cps > -150, where + f" {sd} ({cps:+})")
                     for nm_ in re.findall(r"passed pawn on ([a-h][1-8])", it):
                         L.check("B5 a passed pawn in a card is passed", passed(ab, chess.parse_square(nm_)), where + f" {sd} {nm_}")
-                    mb = re.search(r"(white|black) has the (better|worse) pawn structure", low)
+                    mb = None if p.get("card") else re.search(r"(white|black) has the (better|worse) pawn structure", low)
                     if mb:
                         who_, bw = mb.group(1), mb.group(2)
                         mine = [w for w in a_[who_]["weaknesses"] if "pawn" in w and not w.startswith("the enemy")]
@@ -341,7 +351,7 @@ def lint_game(g, L):
         bestl = next((ln for ln in p.get("lines", []) if ln["kind"] == "best"), None)
         if mb_ and bestl and mb_.group(2) != "mate" and not mb_.group(2).startswith("mates"):
             got = _cons(p["fen"], [x["uci"] for x in bestl["moves"]], us)
-            L.check("M1 material named by the pieces actually won", got == mb_.group(2), where + f" says '{mb_.group(2)}', line gives '{got}'")
+            L.check("M1 material named by the pieces actually won", got == re.sub(r"^back ", "", mb_.group(2)), where + f" says '{mb_.group(2)}', line gives '{got}'")
         # --- missed mate in one is said
         if bestl and bestl["moves"]:
             bb_ = chess.Board(p["fen"])

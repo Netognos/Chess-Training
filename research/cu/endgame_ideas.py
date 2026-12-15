@@ -313,7 +313,8 @@ def move_reason(b: chess.Board, m: chess.Move) -> str | None:
             if chess.square_distance(m.to_square, p) < chess.square_distance(m.from_square, p):
                 return f"it brings the king closer to the passed pawn on {chess.square_name(p)}"
         c = chess.square_distance(m.to_square, chess.E4) + chess.square_distance(m.to_square, chess.D5)
-        if c < chess.square_distance(m.from_square, chess.E4) + chess.square_distance(m.from_square, chess.D5):
+        if c < chess.square_distance(m.from_square, chess.E4) + chess.square_distance(m.from_square, chess.D5) and \
+                2 <= chess.square_file(m.to_square) <= 5 and 2 <= chess.square_rank(m.to_square) <= 5:
             return "it activates the king towards the centre"
     if b.is_capture(m) and b.piece_type_at(m.to_square) not in (None, chess.PAWN) and material(b, us) >= 2:
         return "it trades pieces while ahead in material"

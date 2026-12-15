@@ -105,6 +105,13 @@ def _translate(item: dict, mirrored: bool) -> dict:
 
 
 def _pawns_exist(b: chess.Board, col: chess.Color, item: dict) -> bool:
+    from .explain import _feasible
+    if not _feasible(item.get("text", ""), b):
+        return False
+    return _pawns_exist0(b, col, item)
+
+
+def _pawns_exist0(b: chess.Board, col: chess.Color, item: dict) -> bool:
     """A break plan needs the pawns it moves: every file in `via` and the `to` file must hold a pawn of `col`.
     A minority attack needs a minority: fewer queenside pawns than the opponent."""
     if "minority attack" in item.get("text", "") and item.get("kind") == "break":

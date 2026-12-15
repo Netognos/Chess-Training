@@ -1071,7 +1071,9 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None, sections: bool = Fa
             mat_now = sum(VAL[p.piece_type] * (1 if p.color == b.turn else -1) for p in b.piece_map().values())
             if mated:
                 res = "leads to mate"
-            elif ew and ew != "mate" and mat_now < 0 and delta is not None and delta <= -mat_now:
+            elif ew and ew != "mate" and ((mat_now < 0 and delta is not None and delta <= -mat_now)
+                                          or d.get("prev_capture") == chess.square_name(m.to_square)) \
+                    and b.is_capture(m):
                 res = "takes the material back (it completes the exchange)"
             elif ew and ew != "mate":
                 res = f"wins {ew}"
@@ -1098,9 +1100,7 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None, sections: bool = Fa
                 parts.append(f"the engine's line {b.variation_san([chess.Move.from_uci(u) for u in line[:4]])} gives up "
                              f"{gave} for activity")
             elif not th and not ff:
-                has_forcing = any(b.is_capture(x) or b.gives_check(x) for x in b.legal_moves)
-                parts.append("the checks and captures here win nothing, so the plan decides" if has_forcing
-                             else "no forcing moves, so the plan decides")
+                pass                     # nothing forcing to report: the plan sections speak
     sec("First look", "; ".join(parts) + ".")
     if d["phase"] != "middlegame":
         sec("Phase", "not a middlegame position; the opening book or the endgame tools take over.")

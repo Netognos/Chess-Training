@@ -1,0 +1,195 @@
+{
+ "scores": {
+  "opening": 4,
+  "middlegame": 4,
+  "endgame": 3,
+  "why_explanations": 4,
+  "how_to_play_cards": 3,
+  "plans_and_arrows": 3,
+  "tactics": 6,
+  "overall_usefulness": 4
+ },
+ "worth_it": "Partly. As a 1500 I get real value from three things: the turning-point summaries (13...Ng4 missing ...Nxe4, 28...Rb5?? no longer covering d8), the 'it no longer guards X' explanations, and the trap note at 11.Nxc6 (11...dxe4?? 12.Qxd8#, which I checked). But the review never tells the story of the game. The key tactic of the middlegame, 14...d4! (Black's Bc8 hits Bg4 while d4 forks Nc3 and Be3, so three white pieces are loose at once), is described only as 'attacks the knight on c3'. The mating finish is never explained as a mating net (king boxed on g7 by its own pawns, two rooks on the 8th and 7th ranks, 31...f6?? opens the 7th rank). Recaptures are called 'wins a pawn' or 'wins a bishop'. The Plan cards and Endgame-ideas blocks are mostly templates that ignore the position: 'attack the isolated pawns' while there is a mate in 8, 'play on the queenside' while White is storming with g4-h4, and identical rook-ending advice for both sides. The Coach and the 'Plans after the opening' contradict each other on trading queens. Two verdicts look wrong when I checked them with Stockfish at 1M nodes (14.Bxg4 and 18...Qa5). The final line says the evaluation is +0.0 after checkmate. I would use it to find the 2-3 critical moments and then think about them myself. I would not trust its plans.",
+ "understood_better": [
+  "11.Nxc6: the trap 11...dxe4?? 12.Qxd8# (Nc6 covers d8, so the king cannot take). Clear and useful.",
+  "13...Ng4?: Black could simply take 13...Nxe4 14.Nxe4 dxe4 and win the e4 pawn (queens come off with an equal-to-better ending). The lesson 'look at captures first' fits.",
+  "18...Qa5: leaving d8 frees d4 for White's queen, which then hits Rh8 on the long diagonal (the idea is clear even if the verdict is too harsh, see errors).",
+  "19...e5: the threat Qxh8+ is shown clearly, and so is the resulting queen trade via 20.Qb4.",
+  "28...Rb5??: the rook on b8 was guarding d8; after it leaves, 29.Rd8+ comes with check. This was the best explanation in the review.",
+  "21.cxb4/22.O-O-O: castling in the ending to bring the rook to d1 with tempo."
+ ],
+ "errors": [
+  {
+   "move": "32.Rd7# (Turning points)",
+   "section": "Coach",
+   "severity": 3,
+   "problem": "The summary says 'checkmate (1-0); the engine's evaluation at the end is +0.0 (White's view)'. That is a direct contradiction and looks broken.",
+   "fix": "When the game ends in mate (or the evaluation is mate), never print a centipawn evaluation. Say 'White mated'."
+  },
+  {
+   "move": "14.Bxg4?!",
+   "section": "Verdict",
+   "severity": 3,
+   "problem": "Called an inaccuracy with Bd4 better. Stockfish at 1M nodes has 14.Bxg4 as the top move (+0.45) and Bd4 at +0.13. The Lesson 'Quiet moves need a plan: at 14.Bxg4...' is also wrong in kind, because Bxg4 is a capture, not a quiet move.",
+   "fix": "Re-check any move labelled ?! or worse at a higher depth or with multipv before publishing. Drop the label if the move is within ~0.15 of the best or is the best at the deeper search. Only attach the 'quiet move' lesson to non-captures and non-checks."
+  },
+  {
+   "move": "18...Qa5?",
+   "section": "Verdict",
+   "severity": 3,
+   "problem": "Labelled a mistake (-11%) and a turning point, but Stockfish at 1M nodes has Rh4 -0.42 and Qa5 -0.36 (practically equal). The review contradicts itself too: the evaluation after the 'best' reply 19.Qd4 is -0.49, i.e. Black still better. And the Coach at the same move says 'pressure on pawn weaknesses: playable now with Qa5'.",
+   "fix": "If the evaluation after the opponent's best reply snaps back to the pre-move level, treat the swing as search noise and re-verify before marking a mistake. Never recommend the same move in 'Plans now' that the verdict calls a mistake."
+  },
+  {
+   "move": "12...hxg5 / Opening section",
+   "section": "Opening plans",
+   "severity": 2,
+   "problem": "'12...hxg5 wins a pawn' (also 'Idea of the move played: it wins a pawn'). It is a pawn trade: 12.g5 hxg5 13.hxg5 leaves material level. Calling it 'winning a pawn' teaches the wrong counting.",
+   "fix": "Only say 'wins material' when the material balance after the full exchange sequence is better than before the sequence started. Call recaptures 'takes back'."
+  },
+  {
+   "move": "16.Bd2 / 17.Bxc3 / 18.bxc3",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "'The answer dxc3 wins a knight for a pawn for the opponent' (the knight was already lost to the d4 fork in every line, including the recommended Bf4). Likewise, '17.Bxc3 wins a pawn' and '18.bxc3 wins a bishop' are plain recaptures. This misleads a club player about what actually went wrong.",
+   "fix": "Compare material against the best line, not against the position before the move. Never describe a forced recapture as winning material."
+  },
+  {
+   "move": "9.Be2 (and repeated)",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "The Plan card for White says 'play on the queenside, where you are stronger' in a Petronic attack where White has just pushed g4 and h4 and every engine line is g5/h-file play. Black's 'play on the centre' is equally generic.",
+   "fix": "Derive the plan side from where the engine's lines and the player's pawn advances actually go (pawn storms, open files toward the king), not from a pawn-count majority."
+  },
+  {
+   "move": "29.Rd8+ to 32.Rd7#",
+   "section": "How to play",
+   "severity": 3,
+   "problem": "With mate in 8-10 on the board, the White Plan card says 'Win it: the isolated pawns on a6 and c5: attack them'. Black's card says 'aim for trades of pawns, a fortress', and at 31...f6 it says 'Save the game: the isolated pawns on a2 and c2 and g5: attack them'. The Endgame ideas talk about 'trade pieces, not pawns' and 'stalemate tricks'. All of this is irrelevant and misleading.",
+   "fix": "When there is a forced mate (or a decisive tactic), replace the Plan card and Endgame ideas with the mating idea itself: the pattern, the key squares and the defender's only tries."
+  },
+  {
+   "move": "29.Rd8+ endgame plan",
+   "section": "Endgame ideas",
+   "severity": 2,
+   "problem": "'White: it wins two rooks for a pawn; the king goes c3-d2-e3-f2-e1-f1-e1' (a mechanical summary of Black's spite checks). It tells me nothing about why White wins.",
+   "fix": "Summarise engine lines by their purpose (the mate threat Rg8+/Rh8#, the rook on the 7th). Ignore spite checks and piece-route traces that only answer checks."
+  },
+  {
+   "move": "29...Kg7",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'activates the king towards the centre' (the king steps toward the corner into a mating net). Also 30.Ree8 is 'an attack on the kingside', with no mention of the threat.",
+   "fix": "Do not use 'activates the king' for king moves that answer a check or go to the edge. State the concrete threat a move creates (e.g. Rg8+ and Rh8#)."
+  },
+  {
+   "move": "31...f6",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "f6 allows mate in one, but the verdict is '[good]: the position stays lost whatever is played', and the idea given is 'challenges the pawn on g5'. The real point (f6 vacates f7, so Rd7 is mate along the 7th rank) is missing.",
+   "fix": "A move that allows mate in 1 should always be flagged with the mate shown, even in a lost position."
+  },
+  {
+   "move": "Lessons (white)",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'Keep doing: 6 engine moves found in the critical phase (22.O-O-O, 24.Rxe5+, 25.Rd6, 29.Rd8+)' says 6 but lists 4, and 25.Rd6 was not the engine's choice (the review itself prefers Ra5). 'Before each move, list the opponent's checks and captures: 4 moves lost to a forcing answer (8.h4, 12.g5, 16.Bd2, 23.Rge1)' (16.Bd2's 'forcing answer' dxc3 happened in every line).",
+   "fix": "Count and list the same items. Only cite moves that match the lesson's claim (engine top choice, or punished by a forcing reply that the better move avoided)."
+  },
+  {
+   "move": "13...Ng4 / 14.Bxg4 / PLANS AFTER THE OPENING",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "On queen trades, the 'Plans after the opening' tell White 'Trade queens: White has the better pawn structure' and Black 'Keep the queens on'. But the Coach at the same move says 'White slightly loses by trading queens' and at 13...Ng4 'Black slightly benefits from trading queens'. The Long-term steps flip between 'aim to trade queens' and 'avoid trading queens' every move.",
+   "fix": "Generate the trade advice from one source, and show it only when it is stable over several moves. If the two sources disagree, show neither."
+  },
+  {
+   "move": "20...Qxb4",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'The opponent's idea: c4-c5 to gain queenside space and take d6' (White has no c4 pawn and no pawn that can reach c5 in that way). 'King's Indian exchange centre (e4 vs e5)' is also an odd label for a Najdorf queenless ending.",
+   "fix": "Check that a template idea is possible on the board (the pawn exists and the path is free) before showing it. Suppress opening-family structure labels that do not fit the game's opening."
+  },
+  {
+   "move": "14...d4 plan card",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "The White card says 'convert the extra material: trade pieces' and 'it comes out 2 points ahead'. The 'extra material' is a knight in the middle of an exchange that Black regains next move. The 15.Bxc8 Coach says the Bf4 line 'gives up a knight for activity', but it is a normal exchange.",
+   "fix": "Do not build plans on material counts taken in the middle of an exchange sequence. Wait until the sequence is resolved (the review already detects 'material is being exchanged', so use that to suppress the plan)."
+  },
+  {
+   "move": "10...d5",
+   "section": "Steps",
+   "severity": 1,
+   "problem": "'Line [plan] Plan: ...d5 to free the centre: h5 gxh5 Nxh5...' (the labelled plan is d5, but the line starts with h5).",
+   "fix": "The line shown under a plan label must start with (or contain early) the move that the label names."
+  },
+  {
+   "move": "13...Ng4",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'Idea of Ng4: a piece to a strong square' (g4 is attacked by Be2 and was taken at once). 'Ng4 keeps the knights on' does not explain why it is bad.",
+   "fix": "Never call a square 'strong' if the piece can be captured there or is attacked more times than defended. Explain the cost by naming what the better move achieves (here: wins the e4 pawn)."
+  },
+  {
+   "move": "Opening section",
+   "section": "Opening plans",
+   "severity": 1,
+   "problem": "'Typical plans for Black: Exchange sacrifice ...Rxc3' is generic Sicilian advice that plays no role here. Nothing is said about the actual Petronic idea (6.Rg1 for g4-g5) or about Black's typical reply (...h6/...g6/...d5 counterstrike in the centre).",
+   "fix": "Opening notes should explain the specific variation's idea, using the moves actually played. Show generic family plans only if they occur in the game or the engine lines."
+  }
+ ],
+ "unclear": [
+  {
+   "move": "18...Qa5 / 19...e5",
+   "section": "Why",
+   "problem": "'it goes into a rook ending that holds (+0.7)' (for whom? With 'White's view' numbers, +0.7 after Black's recommended move reads as White better). The sign convention for these notes is confusing.",
+   "fix": "In text addressed to one side, give the evaluation from that side's point of view, or always add 'White's view'."
+  },
+  {
+   "move": "16...dxc3 / 17...Bxc3+ / 23...Rxb4",
+   "section": "Why",
+   "problem": "Sentences like 'Rh4 keeps the bishops on (+2.4 instead of -0.5)' or 'Rc4 does not go into a rook ending' (comparisons with arbitrary alternatives that nobody considered).",
+   "fix": "Only compare with an alternative when it is a natural or tempting move, and explain in chess terms why it fails (e.g. 'Rh4? leaves the knight hanging')."
+  },
+  {
+   "move": "21...Rh4",
+   "section": "Endgame ideas",
+   "problem": "Endgame plan 'the rook goes h8-h3-c3-f3-c3-f3-c3' (a repetition shuffle presented as a plan). The 'do/don't' blocks are identical for both sides.",
+   "fix": "Detect repetitions in engine lines and summarise them as 'the position is balanced; neither side can make progress'. Give side-specific endgame advice based on the actual pawn structure (here: Black's c- and a-pawns, White's g5 pawn)."
+  },
+  {
+   "move": "22...Rxe4",
+   "section": "Why",
+   "problem": "'Rf4 - prophylaxis: stops an enemy idea' (which idea?).",
+   "fix": "Whenever 'prophylaxis' is said, name the stopped move and its threat."
+  },
+  {
+   "move": "many",
+   "section": "Coach",
+   "problem": "'X fails to Y (it loses a pawn)' lists for moves nobody would play (e.g. 'Rb8 fails to gxf6', 'Qe2 fails to cxd2+'). This is noise.",
+   "fix": "Only list refuted candidate moves that are natural (checks, captures, common plan moves) or that the player actually considered."
+  },
+  {
+   "move": "Turning points 13...Ng4",
+   "section": "Coach",
+   "problem": "'The opponent answers Bd4 (14. Bd4 Ne5 15. Qd2)' (but White played 14.Bxg4 and the review then penalises it). A club player does not know which to believe.",
+   "fix": "Keep the refutation line consistent with the later verdicts, or note that the game move was an equal alternative."
+  }
+ ],
+ "missing": [
+  "A clear explanation of 14...d4!: Bc8 hits Bg4, while d4 hits Nc3 and Be3. White has three pieces hanging and must give back the knight. This is the main tactical idea of the middlegame.",
+  "The mating pattern at the end: the black king on g7/f8 is boxed in by its own f7/g6 pawns and the white g5 pawn (which covers h6/f6). Two rooks on the 8th and 7th ranks give mate. 31...f6?? removes the f7 guard, so Rd7#.",
+  "Why 28...Rf3+ is better beyond 'gains a tempo': it keeps the b8 rook guarding the back rank and activates the other rook against the a2 pawn.",
+  "A short story of the game: White's Petronic pawn storm was met by ...d5, the position simplified into an equal rook ending, and Black lost in one moment of back-rank carelessness.",
+  "Practical endgame guidance for this rook ending: which pawns are weak (a2, c2 versus a6, c5), where the kings belong, and the danger of the back rank when your king is cut off on the 8th/7th rank.",
+  "Comparison with how strong players handle the Petronic (6.Rg1): what Black's best setups are."
+ ],
+ "top_fixes": [
+  "Suppress or replace template Plan cards and Endgame ideas when a forced mate or decisive tactic exists: explain the mating net or the tactic instead (29-32 is currently nonsense).",
+  "Never call a recapture or a forced exchange 'winning material'. Judge material against the end of the exchange sequence and against the best line (12...hxg5, 16.Bd2, 17.Bxc3, 18.bxc3, 14...d4 card).",
+  "Verify ?!/? labels and turning points with a deeper or multipv search. Drop labels where the played move is within ~0.15 of the best or the evaluation snaps back after the best reply (14.Bxg4, 18...Qa5). Never recommend the flagged move in 'Plans now'.",
+  "Make all advice come from one consistent source: queen-trade advice, 'plans after the opening', Coach and Long-term steps must not contradict each other move to move. Lesson counts must match the listed moves.",
+  "Explain multi-purpose tactical moves by all their effects (14...d4: fork plus the hanging Bg4), and name the concrete threat behind 'attack', 'prophylaxis' and 'activates the king'. Never print '+0.0' after a checkmate."
+ ]
+}

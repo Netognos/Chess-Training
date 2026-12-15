@@ -1,0 +1,51 @@
+check                                                                               n   bad   rate
+B3 'takes the open file' only for a rook not yet on it                             28     0   0.0%
+B4 a pawn called isolated is isolated (on the board shown)                          1     1 100.0%
+      e.g. Krstic, Uros-Morovic Fernandez, Ivan 13...c5 isolated c6
+B4 a pawn called passed is passed (on the board shown)                             80     0   0.0%
+B5 a passed pawn in a card is passed                                             1332     0   0.0%
+B6 a 'fork' is not a plain recapture                                                6     0   0.0%
+C1 a trade credited to a move happens in its forced part                           38     0   0.0%
+D1 no material count in the middle of an exchange                                 128     0   0.0%
+D2 an exchange is not called a sacrifice                                          514     3   0.6%
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 27.Rd2
+      e.g. Ruston, Mark R-Thurlow, Kevin J 34...Qa4
+D3 a card is not read in the middle of an exchange                                 37     0   0.0%
+E1 'castle' only when castling is still possible                                   44     0   0.0%
+E2 queen advice only with queens on the board                                     262     0   0.0%
+E3 minor-piece advice only with minor pieces on both sides                        135     0   0.0%
+E4 knight advice only with a knight                                               407     0   0.0%
+E5 'develop' names a piece that is on its square                                  186     0   0.0%
+E6 defensive tricks need material to do them                                       95     0   0.0%
+F1 one verdict per move (no second verdict in the coach)                         2155     0   0.0%
+F3 a step's 'blue arrow N' is that move                                           260     0   0.0%
+G1 no error mark when the result does not change                                  105     0   0.0%
+I1 no empty card field (fields are omitted instead)                              2928     0   0.0%
+I2 at most 3 bullets per card field                                              2928     0   0.0%
+M1 material named by the pieces actually won                                       47     1   2.1%
+      e.g. Bangiev, Alexander-Galanov, Boris 17...Qxg4 says 'back a pawn', line gives 'a bishop and a pawn'
+N1 'en prise' only when taking it wins material                                   126     0   0.0%
+N10 the 'problem' names what the refutation goes after                              6     0   0.0%
+N11 queenless with few pieces is shown as an endgame                              115     0   0.0%
+N12 'strips pawns' needs a pawn captured                                            4     0   0.0%
+N15 a forced mate in the better line is named as a mate                             1     0   0.0%
+N18 unchanged endgame ideas are folded                                             26     0   0.0%
+N2 'IQP' only with a single isolated d-pawn                                        53     0   0.0%
+N3 'develop' only for a piece on its own starting square                          186     0   0.0%
+N4 taking back is not 'meeting a threat'                                           88     0   0.0%
+N5 a pawn move in a plan needs that pawn                                           23     0   0.0%
+N7 no king attack as the win condition for a side that is clearly worse            28     0   0.0%
+N8 a Why starts with the move's purpose, not a side effect                        678     0   0.0%
+N9 'pushes the passed pawn' needs a pawn move of the side in the move's window     23     0   0.0%
+X1 'rook behind its passed pawn': same file, behind it                              6     0   0.0%
+X1 'to stop the pawn': an enemy passed pawn on that file                           33     0   0.0%
+X1 a pawn said to run is passed at the end of the line                             54     0   0.0%
+X1 a plan's piece is on the square named at the end of the line                   686     0   0.0%
+X1 each step of a route is one move of that piece                                 686     0   0.0%
+X2 'the idea of X' is about the move played                                       328     0   0.0%
+X3 a lesson cites moves of that player with that quality                          111     0   0.0%
+X3 a lesson's cause is the cause given at that move                                 6     0   0.0%
+X4 'left the master games with' names the first move out of the book               10     0   0.0%
+X5 'enemy pieces aim at your king' counts them right                                5     0   0.0%
+X6 a worse side's goal is not an attack                                           125     0   0.0%
+ALL                                                                             15123     5   0.0%

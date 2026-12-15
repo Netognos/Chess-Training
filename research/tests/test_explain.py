@@ -9,7 +9,7 @@ def test_line_plan_pawn_runs_and_king_stops_it():
     pv = ["a4a5", "e6d6", "a5a6", "d6c7", "a6a7", "c7b7"]
     lp = XP.line_plan(b.fen(), pv)
     assert any("a-pawn runs a4-a7" in f for f in lp["white"]["facts"])
-    assert any(f.startswith("the king goes e6-b7") for f in lp["black"]["facts"])
+    assert any(f.startswith("the king goes e6-d6-c7-b7") for f in lp["black"]["facts"])
 
 
 def test_line_plan_rook_behind_passed_pawn():

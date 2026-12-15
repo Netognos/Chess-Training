@@ -1,0 +1,235 @@
+{
+ "scores": {
+  "opening": 4,
+  "middlegame": 4,
+  "endgame": 5,
+  "why_explanations": 4,
+  "how_to_play_cards": 3,
+  "plans_and_arrows": 3,
+  "tactics": 5,
+  "overall_usefulness": 4
+ },
+ "worth_it": "Only partly. The engine data is mostly right: the move tags, threats like 9...Nc2+, 15...Nxg5, 17...hxg5 and 19...hxg6, the passed-pawn facts in the ending, and the discovered attacks after 34.Bf3 and 40.Kg4 all check out on the board. But the explanatory layer repeats templates and is sometimes false. Rejected moves get invented reasons (20...Qd6 and 34...Rxg5+ 'keep the pieces on' when they actually lose a bishop or a rook). Material claims are made at the end of truncated lines. The plan cards give Black the same irrelevant 'queenside majority' goal for 30 moves and name a Black structure after White's London system. The white lesson praises moves that were not the engine's choice. The decisive ideas are never stated: the h6 weakness against the doubled rooks, 38.f5 creating connected passers, and the 14.f4-f5 idea against Bg6. A player gets the move list and the threats, but has to filter out a lot of noise and some falsehoods.",
+ "understood_better": [
+  "9.Rc1: it parries ...Nc2+ forking king and Ra1 (correct and useful).",
+  "15.Nxe6: the threat ...Nxg5 against the undefended Bg5 is shown correctly.",
+  "19...Qg3+: it avoids hxg6 by trading queens (the threat line hxg6 is correct).",
+  "32.g5/33.Bxh5: the discovered attack Bf3 by the h2 rook on h8, which wins a pawn, is correct.",
+  "40.Rxe6+ / 41...Rxd4+: creating passed pawns on f5 and d5 is stated correctly."
+ ],
+ "errors": [
+  {
+   "move": "Lessons (white)",
+   "section": "Coach",
+   "severity": 3,
+   "problem": "'Keep doing: 13 moves matched the engine's first choice ... e.g. 22.Kg3, 23.Na4, 24.f4, 29.Be2'. 24.f4 was not the engine's first choice (the verdict there says Bg2 is 0.1 better), and 29.Be2 was not either (Rc3 0.2 better).",
+   "fix": "Build 'matched the engine' lists only from moves where played == engine PV[0]; never from moves tagged best by a tolerance band."
+  },
+  {
+   "move": "24. / 29.",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "Headers tag 24.f4 and 29.Be2 as [best], but the verdict text right below says 'f4 is fine, but Bg2 is 0.1 pawns better' and 'Be2 is fine, but Rc3 is 0.2 pawns better'. Tag and text contradict each other.",
+   "fix": "Use one classification for the tag, the verdict and the lessons. 'best' only for PV[0]; 'within tolerance' needs its own label."
+  },
+  {
+   "move": "20...Qxf2+",
+   "section": "Why",
+   "severity": 3,
+   "problem": "'Qd6 keeps the queens on (+4.4 instead of +0.4)'. Qd6 is bad because 21.hxg6 wins the g6 bishop (checked: SF +4.6 with 21.hxg6). Keeping the queens has nothing to do with it.",
+   "fix": "When you explain why an alternative scores worse, take the reason from the refutation PV (the material it loses), not from a structural difference between the two moves."
+  },
+  {
+   "move": "34...Rxh5",
+   "section": "Why",
+   "severity": 3,
+   "problem": "'Rxg5+ keeps the rooks on (+5.8 instead of +3.1)'. 34...Rxg5+ just drops a rook to 35.fxg5 (checked: SF +5.7 with fxg5). The same false-reason pattern as 20...Qd6.",
+   "fix": "Same as above: check the alternative's PV for material loss before giving a reason."
+  },
+  {
+   "move": "33.Bxh5",
+   "section": "Endgame ideas",
+   "severity": 3,
+   "problem": "The 'Endgame plan in the engine line' says 'Black: it comes out 1 point ahead in material'. The line stops at 40...Bxh5, halfway through an exchange; 41.Rxh5 is next, and after it White is 2 points up. The claim is false.",
+   "fix": "Never count material at the end of a PV that stops mid-exchange. Extend the line until it is quiet (no hanging capture), or count at the last quiet ply."
+  },
+  {
+   "move": "47.Rd3+",
+   "section": "Endgame ideas",
+   "severity": 2,
+   "problem": "Endgame plan: 'Black: it comes out 1 point ahead in material'. At the end of the line (K+f6+a3 against K+a4) White is a pawn up and winning. Black only gained relative to the start, which the sentence does not say.",
+   "fix": "Report material balance absolutely ('White stays a pawn up'), never as a relative gain that reads like Black is ahead."
+  },
+  {
+   "move": "12...Bg6?!",
+   "section": "Why",
+   "severity": 2,
+   "problem": "The refutation 13.Bxf6 Bxf6 14.f4 is explained only as 'trades a bishop for a knight' and 'f4 prepares g5'. The real point is f4-f5, which hits the g6 bishop with g4 in the way (checked: after 14...Bh4+ 15.Kd1 a4? 16.f5 SF +3.2). The White lesson repeats the empty 'trades a bishop for a knight'.",
+   "fix": "When a refutation line has a pawn advance that attacks a piece with few squares, name it ('f4-f5 trapping/hitting the Bg6'). Don't describe a capture only by what it trades."
+  },
+  {
+   "move": "12...Bg6 / 31...h5",
+   "section": "Next moves",
+   "severity": 2,
+   "problem": "Captures are labelled 'takes back' when they are first captures: 12...Bg6 idea 'next comes Bxf6 (takes back)'; at 31...h5 the blue arrow says 'Rxh6 - takes back' (White wins the h6 pawn).",
+   "fix": "Use 'takes back' only if the previous ply in the line was a capture on the same square."
+  },
+  {
+   "move": "15.Nxe6",
+   "section": "Steps",
+   "severity": 2,
+   "problem": "Purple step 'keep the knight on f4 (a strong square) [blue arrow 3]'. Blue arrow 3 is Bf4, not the knight, and the engine line itself trades the knight with Nxe6 one move later.",
+   "fix": "Check that each [blue arrow N] reference points to the move it describes, and drop 'keep piece X' steps when the PV trades piece X."
+  },
+  {
+   "move": "14.Nf4",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'Pressure on a weak pawn' and a plan line titled 'the c6 pawn after b5xc6, or the d5 pawn'. Nf4 attacks the Bg6 (Nxg6, with h4-h5 ideas). d5 is well defended and no b5xc6 is anywhere in the line.",
+   "fix": "Name a plan only if the PV contains its key moves. 'Weak pawn' only for an under-defended or isolated/backward pawn that the piece actually attacks."
+  },
+  {
+   "move": "13...Nc7",
+   "section": "Opening plans",
+   "severity": 3,
+   "problem": "In the same White card: 'weaker: the queenside ... avoid opening the position on the queenside', and under structure ideas 'Minority attack: b4-b5 against c6'. That contradicts itself. Black's card says 'queenside majority (4 against 3)' and also 'a pawn majority (3 against 2)'.",
+   "fix": "Use one file range for majorities (a-c or a-d, consistently). Suppress structure templates that contradict the computed side strengths, or explain the exception."
+  },
+  {
+   "move": "11. onwards",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "Black's goal on every plan card is 'the queenside pawn majority (4 against 3): advance it to create a passed pawn'. In a Carlsbad that is not Black's plan (White has the minority attack). Here a3/a5 froze the queenside and nobody ever played for it.",
+   "fix": "Don't derive the goal only from pawn counts. Use the structure's typical plans and what the engine PV actually does."
+  },
+  {
+   "move": "15...fxe6 onward",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "The structure is named 'Colle / London triangle (c6, d5, e6)'. Colle/London is White's c3-d4-e3 setup; Black's c6-d5-e6 is the Slav/Semi-Slav triangle. The same cards keep saying 'the opponent's idea: minority-style b4-b5' while the Coach says 'b4 fail to axb4 (it loses a pawn)'.",
+   "fix": "Name structures by the side that owns them. Drop 'opponent's idea' templates when the engine shows the break fails right away."
+  },
+  {
+   "move": "32. g5 / 32...c5",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "The plan cards ('position before the move') say 'the isolated pawn on h6', but the pawn has been on h5 since 31...h5.",
+   "fix": "Recompute target squares from the current board every time a plan card is shown, not from the card that was cached."
+  },
+  {
+   "move": "43...d4, 44...d3, 45...Rg2",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'Rg2: the rook reaches the 7th rank'. The rook is already on d2, which is Black's 7th rank. 43...d4 plan card: 'rook goes d2-g2-g3-b3-b6-b2 on the 7th rank'. g3, b3 and b6 are not.",
+   "fix": "Say 'reaches the 7th' only when the rook was not on it before. A route description is not 'on the 7th rank' unless every square is."
+  },
+  {
+   "move": "48.Rxd2",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'It sacrifices a rook for a pawn for an attack on the king'. 48.Rxd2 Rxd2 49.g8=Q+ just gives the rook back to promote; it is a conversion, not a sacrifice for an attack.",
+   "fix": "Don't call it a sacrifice when the material comes back by promotion or recapture within 2 plies."
+  },
+  {
+   "move": "Summary 'The game in phases'",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "'Black takes open files with the rooks (36...Rc8, 42...Rd2, 45...Rg2)'. Only the c-file was open. The d-file had Black's d-pawn, and the g-file had White's g7 pawn.",
+   "fix": "Check that the file is open (no pawns) before saying so. Otherwise say 'rook behind the passed pawn' or 'rook to the 2nd rank'."
+  },
+  {
+   "move": "The opening",
+   "section": "Opening plans",
+   "severity": 2,
+   "problem": "Gives only the minority attack (White) and ...Ne4/...f5 (Black). The game's real plan was White's f3/g4/Nge2-f4 kingside expansion against the Bf5/g6 with h4-h5. The summary does not mention it, and the 'Plans now' text keeps saying 'e4 fails'.",
+   "fix": "Make the opening summary describe the plan both players actually chose (from the moves played), and give the standard plans only as alternatives."
+  },
+  {
+   "move": "Lessons (black)",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "'Keep doing: the queen trip d8-d6-g3-f2 ... found the right square'. Qxd6 was a forced recapture and Qg3+ simply forced the queen trade. There is no skill there to 'keep doing'.",
+   "fix": "Don't build 'keep doing' lessons from forced recaptures or forced trades."
+  },
+  {
+   "move": "30...Rag8?!",
+   "section": "Why",
+   "severity": 1,
+   "problem": "Ra7 is explained as 'sends the rook a8-a7-h7' without saying why: to defend h6, which falls to the doubled rooks after Rag8. At 1M nodes SF also prefers 30...h5 (+0.73) to Ra7 (+1.10), so presenting Ra7 as the one correct move is too firm.",
+   "fix": "For a defensive alternative, state the target it defends ('...Ra7-h7 to guard h6'). When several moves are within 0.3, mention them."
+  },
+  {
+   "move": "29.Be2 / 29...b6 / 26.Rxc5",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'It goes into a rook ending that holds (+0.7)' / '(-0.7)', said of positions with 2R+B each. That is not a rook ending, and 'holds' is said for the side that is better. At 26.Rxc5: 'rook ending that holds (+0.1)' while the eval shown is +0.50.",
+   "fix": "Only say 'rook ending' when the PV actually reaches R(+R) vs R(+R) with no minor pieces. 'Holds' only for the defending side, with the eval it holds at."
+  },
+  {
+   "move": "47.Rd3+",
+   "section": "Why",
+   "severity": 1,
+   "problem": "'g8=Q misses this (the pawn promotes)' is garbled: g8=Q is itself the promotion.",
+   "fix": "Make sure contrast sentences name a different feature, not the one the alternative itself has."
+  },
+  {
+   "move": "9.Rc1",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "'Plans now: rooks to the c-file: playable now with Rc1; rooks to the c-file: playable now with Rc1' is duplicated. The plan line plays e4 while the same box says 'e4 fail to dxe4' (also a grammar error).",
+   "fix": "De-duplicate plan items. Don't say 'fails' for a break that the plan line plays a few moves later."
+  }
+ ],
+ "unclear": [
+  {
+   "move": "16.h4",
+   "section": "Why",
+   "problem": "'A quiet pawn move (no direct threat)'. h4 prepares h5 against the Bg6 and supports a bishop on g5. 'Quiet' hides the idea.",
+   "fix": "Describe a pawn move by what it prepares in the PV (h5 attacks Bg6), not as 'no direct threat'."
+  },
+  {
+   "move": "36.exd4",
+   "section": "Plan card",
+   "problem": "'3 checks keep the enemy king busy'. The line shown has only one check (38.Rh7+), so the reader cannot check it.",
+   "fix": "Give counts only for the line that is shown."
+  },
+  {
+   "move": "21.Kxf2",
+   "section": "Coach",
+   "problem": "Lists 'b2 and e3 attacked and undefended' while White is in check and simply recaptures the queen. This is noise.",
+   "fix": "When the only sensible move is a recapture, skip the threat inventory."
+  },
+  {
+   "move": "22...Ke7",
+   "section": "Next moves",
+   "problem": "Blue arrows 1 Kd8 and 2 Ke7 (the king goes to d8 and then e7). It reads as nonsense without the intervening moves.",
+   "fix": "Show arrows for one side's consecutive moves only when they form a route. Otherwise label them."
+  },
+  {
+   "move": "21...Bh7 onward",
+   "section": "Endgame ideas",
+   "problem": "Generic 'bring the king to the centre' and 'pawns on the other colour than your bishop' are repeated for 10 moves while White's king goes to g3/h4 for good reasons.",
+   "fix": "Fit endgame tips to the position (king to the side where the passed pawns are) and don't repeat them unchanged."
+  },
+  {
+   "move": "various",
+   "section": "Verdict",
+   "problem": "The labels feel inconsistent: 28.Rh2 (-0.55) and 42...Rd2 (-1.3) are 'fine', while 12...Bg6 (-0.68) is an inaccuracy.",
+   "fix": "Say that the labels are based on winning chances, or show the win% drop next to the pawn drop."
+  }
+ ],
+ "missing": [
+  "What 23.Na4-c5 was for, and that 25.Nc5 forced the knight trade that freed c5 for the rook.",
+  "The key strategic point: after 26...gxh5 Black's h-pawn became isolated and the doubled h-file rooks won it (30...Rag8 allowed this).",
+  "38.f5! creates connected/protected passed pawns f+g. The f-pawn can't be taken profitably and Black's e6 then falls. This is the decisive idea and it is never named.",
+  "A 'why the opening went this way' story: 6...Na6-b4 forces 8.Qd2, and then f3/g4 gain space against the Bf5.",
+  "An honest verdict that Black's real mistakes were 30...Rag8 (dropping h6 to the doubled rooks) and 37...Rc1 (letting f5 in)."
+ ],
+ "top_fixes": [
+  "Take the reason a rejected move is bad from its own refutation line (material lost), never from a template like 'keeps the queens/rooks on' (20...Qd6, 34...Rxg5+).",
+  "Don't count material or state 'X comes out ahead' at the end of a PV cut mid-exchange. Extend to a quiet position (33.Bxh5, 47.Rd3+).",
+  "Use one source of truth for best/good: tags, verdicts and 'matched the engine' lessons must agree (24.f4, 29.Be2).",
+  "Recompute every square named in plan cards and steps from the current board, and check [blue arrow N] references (h6 vs h5 at move 32, 'knight on f4 [arrow 3]' at 15).",
+  "Remove the contradictory structure templates: Carlsbad 'avoid the queenside' and 'minority attack' together, 'Colle/London triangle' for Black, and Black's 'queenside majority' goal. Describe the plan actually played (f3/g4/h4-h5)."
+ ]
+}

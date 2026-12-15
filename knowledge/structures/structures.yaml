@@ -637,6 +637,7 @@
 
 - id: colle-triangle
   suppresses: [slav-triangle@Black]
+  owner: white
   name: Colle / London triangle (c3, d4, e3)
   openings: [Colle, London System, Slav reversed]
   match:

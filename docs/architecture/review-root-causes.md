@@ -171,3 +171,43 @@ Scores 4 / 4 / 3. The new sections were judged directly; what they got wrong, an
 
 Linter after the round (all checks, including X1-X4 for the new layer): dev 0.0%, holdout 1 0.1%, holdout 2 0.0%,
 holdout 3 0.0%, the round-6 game 0.0%, your games 0.0%.
+
+## Rounds 7-11: explanation layer under test (five new games)
+
+| Round | Game | Overall (club / coach / checker) | Severity-3 findings |
+|---|---|---|---|
+| 7 | Van der Plas - Novikov 2000 (Semi-Slav Moscow) | 4 / 4 / 4 | 4 / 5 / 8 |
+| 8 | Mokal - Padmini 2008 (Najdorf) | 4 / 4 / 4 | 4 / 4 / 6 |
+| 9 | Ascoy - Matsuura 2007 (Maroczy Bind) | 4 / 4 / 4 | 5 / 4 / 5 |
+| 10 | Mackle - Wheeler 2011 (QGD Exchange) | 4 / 4 / 4 | 4 / 3 / 5 |
+| 11 | Wang Yue - Bacrot 2015 (King's Indian) | 4 / 4 / 4 | 3 / 3 / 1 |
+
+Rules added in these rounds (each found on one game, fixed for all):
+
+- **Marks are verified**: every move that would get ?!, ? or ?? is re-searched (before and after, 900k nodes) before
+  it is marked; "best" only for the engine's own first choice; "??" only if the mover is no longer clearly better;
+  a turning point is a move after which the side that was level or better is worse.
+- **Material** is counted over the forced sequence (captures and checks on any square, to the first quiet point) and
+  only claimed if the end of the quoted line agrees; exchanges are finished before counting; "wins back" when it only
+  restores the balance; a gain that comes later reads "it starts a sequence in which Nxe4 wins a pawn"; a refutation's
+  material is only blamed on a move if the better move does not lose the same.
+- **Threats**: "it threatens Bxf5, winning material", "threatens f5, trapping the bishop on g6" (only if no escape,
+  including escapes with tempo), "threatens Qh2 mate"; a refutation names the opponent's threat along its line.
+- **What changes** at every ?/??: the opponent's plan after the refutation (pawn runs, king routes) against ours after
+  the better move.
+- **Purposes checked against the line**: "prepares b4" only if b4 comes; "improves the rook" replaced by the route the
+  line gives it; "a waiting move" dropped; "stops b4"; pawn storms after levers; forks and pins only from the move
+  itself; sacrifices for promotion; no false "keeps the queens on" for a move that loses material.
+- **Plan cards**: one evaluation language (the first look and the cards use the same bands and the review's verified
+  evaluation); goals follow the wing where the engine line plays and hold only while pawns and material hold;
+  "Mate: the engine mates in N" when a mate is on the board (no endgame slogans then); material warnings only when
+  the evaluation supports them; routes printed without loops; castling shown as such.
+- **Opening**: plans and sentences only if their pawn moves, castling and named systems fit the board and the
+  variation; the structure's own plans for both sides; White systems (Colle, Botvinnik) never named for Black.
+- **Lessons**: forcing-move lessons only for forcing moves; concrete plan and endgame lessons ("at 44.f4+, the
+  engine's Rh8 and then 3 checks keep the enemy king busy"); a "keep doing" manoeuvre only for one piece on
+  consecutive turns with a real gain.
+
+The linter stays at 0.0-0.1% on all four holdouts. The testers' severe findings fell to 3 / 3 / 1 in round 11, but
+the overall score stayed at 4: what is left is not false sentences but missing chess judgement (the plan a coach would
+name, the long-term story), which a rule-based text layer reaches slowly.
