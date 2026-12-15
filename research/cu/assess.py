@@ -320,7 +320,7 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
     import re as _re_a
     if "white" in res and "black" in res:
         def _pw(sd):
-            return sum(1 for w in res[sd].get("weaknesses", []) if "pawn" in w)
+            return sum(1 for w in res[sd].get("weaknesses", []) if "pawn" in w and not w.startswith("the enemy"))
         for sd in ("white", "black"):
             keep = []
             for h in res[sd].get("how", []):

@@ -38,6 +38,10 @@ def main():
         out.append(osu["text"])
         if osu.get("plans"):
             out.append(f"Typical plans for {osu.get('plans_for')}: " + " / ".join(osu["plans"]))
+    if g.get("phase_story"):
+        out.append("## The game in phases")
+        for x in g["phase_story"]:
+            out.append("- " + x["text"])
     if g.get("lessons"):
         out.append("## Lessons")
         for sd in ("white", "black"):
@@ -73,6 +77,15 @@ def main():
                            f"avoid: {' / '.join(a.get('avoid', []))}; next moves: "
                            + ", ".join(f"{x['san']} ({x['purpose']})" for x in v.get("next_moves", []))
                            + "; structure ideas: " + " / ".join(x["text"] for x in v.get("structure_plans", [])))
+        elif p.get("card"):
+            c = p["card"]
+            if c.get("same_as"):
+                out.append(f"Plan card: unchanged since {c['same_as']}")
+            else:
+                for sd in ("white", "black"):
+                    x = c[sd]
+                    out.append(f"Plan card ({sd}): goal: {x['goal']}" + (f"; plan (engine line): {' / '.join(x['plan'])}" if x["plan"] else "")
+                               + (f"; watch out: {' / '.join(x['watch'])}" if x["watch"] else ""))
         elif p.get("assess"):
             a = p["assess"]
             if a.get("same_as"):

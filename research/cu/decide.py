@@ -579,6 +579,7 @@ def setup_plan(d: dict, cl: list[dict], cfg: dict | None = None) -> list[dict]:
     steps, seen = [], set()
 
     def add(step, text, kind=None):
+        text = text.replace("the break the opponent's", "the break against the opponent's")
         key = (kind, text.split(":")[0].split(",")[0])
         if key not in seen:
             seen.add(key)
@@ -980,6 +981,7 @@ def _setup_engine(d, cl, c, sb, us, steps, add, plans, heavy):
                 n0 = len(steps)
                 t2 = text.replace("then the break ", "later, the break ").replace("then advance the ", "later, advance the ")
                 t2 = re.sub(r" \(against (?:the pawns? on )?([^)]*)\)", r" against \1", t2)
+                t2 = t2.replace("the break the opponent's", "the break against the opponent's")
                 add("break", t2 + " (it comes further along the engine's line)", k)
                 if len(steps) > n0:
                     steps[-1].update(tgt)

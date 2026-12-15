@@ -189,9 +189,11 @@ def line_plan(fen: str, pv: list[str], plies: int = 16) -> dict:
             facts.append((6, f"{checks[col]} checks keep the enemy king busy"))
         # material won along the line (net, by pieces)
         from .review import material_words
+        net_ = sum(V[x] for x in taken[col]) - sum(V[x] for x in taken[them])
         won = material_words(list(taken[col]), list(taken[them]))
-        if won:
-            facts.append((9, f"it wins {won}"))
+        if net_ >= 1 and won:
+            simple = len(taken[col]) + len(taken[them]) <= 3
+            facts.append((9, f"it wins {won}" if simple else f"it comes out {net_} point{'s' if net_ > 1 else ''} ahead in material"))
         facts.sort(key=lambda x: -x[0])
         txt = [f for _, f in facts[:3]]
         out["white" if col else "black"] = dict(facts=txt, arrows=arrows[:4], plies=n,
@@ -267,7 +269,7 @@ def lessons(plies: list[dict], names: dict | None = None) -> dict:
                 for x in ps[:2]:
                     mw = re.match(r"Why (\S+)(?: \([^)]*\))?: ([^;.]+)", x.get("why") or "")
                     if mw:
-                        ex.append(f"at {x['num']}{x['san']} the engine's {mw.group(1)} {mw.group(2).replace('it ', '', 1)}")
+                        ex.append(f"at {x['num']}{x['san']}, the engine's {mw.group(1)}: {mw.group(2).replace('it ', '', 1)}")
                 if ex:
                     res.append(dict(cause=key, moves=[x["ply"] for x in ps], loss=round(sum(x.get("loss", 0) for x in ps), 1),
                                     text="Quiet moves need a plan: " + "; ".join(ex) + "."))
@@ -401,3 +403,122 @@ def opening_summary(eco: str | None, name: str | None, theory_until: int | None,
     who = ("White" if prof and prof.get("side") == "w" else "Black") if prof else None
     return dict(name=name, eco=eco, text=" ".join(x for x in lines if x), plans=plans, plans_for=who,
                 profile=prof.get("name") if prof else None)
+
+
+# ------------------------------------------------------------------------------------------------ plan card
+BANDS = [(250, "winning"), (100, "better"), (-100, "balanced"), (-250, "worse"), (-100000, "losing")]
+GOAL = {"winning": "Win it", "better": "Press", "balanced": "Keep the balance and improve",
+        "worse": "Hold", "losing": "Save the game"}
+
+
+def band(cp_side: float | None) -> str:
+    c = cp_side if cp_side is not None else 0
+    return next(name for lim, name in BANDS if c >= lim)
+
+
+def _king_aim(b: chess.Board, col: chess.Color) -> int:
+    k = b.king(col)
+    if k is None:
+        return 0
+    zone = chess.SquareSet(chess.BB_KING_ATTACKS[k]) | chess.SquareSet.from_square(k)
+    return len({a for sq in zone for a in b.attackers(not col, sq) if b.piece_type_at(a) not in (chess.PAWN, chess.KING)})
+
+
+def plan_card(b: chess.Board, white_cp: float | None, assess_res: dict, pv: list[str]) -> dict:
+    """A short, stable card per side: goal (from the evaluation and the main asset), the plan (what the side's
+    pieces and pawns do in the engine's line), and what to watch out for (the opponent's plan, a king under fire).
+    `key` changes only when material, pawns or the evaluation band change; the review folds cards with the same key."""
+    lp = line_plan(b.fen(), pv, 12) if pv else {}
+    mat = sum(V[p.piece_type] * (1 if p.color else -1) for p in b.piece_map().values())
+    out = {}
+    bands = {}
+    for col in (chess.WHITE, chess.BLACK):
+        sd = "white" if col else "black"
+        cps = (white_cp or 0) * (1 if col else -1)
+        bd = band(cps)
+        bands[sd] = bd
+        wc = (assess_res.get(sd) or {}).get("win_condition", "")
+        if bd in ("worse", "losing") and (not wc or wc.startswith("no clear target")):
+            wc = "defend first: cover the weak points, trade the most dangerous enemy piece, and wait for a chance"
+        elif wc.startswith("no clear target"):
+            wc = "no fixed target yet: improve the worst-placed piece"
+        goal = f"{GOAL[bd]}: {wc}" if wc else GOAL[bd]
+        mine = [f for f in (lp.get(sd) or {}).get("facts", []) if not f.startswith("it wins")]
+        theirs = [f for f in (lp.get("black" if col else "white") or {}).get("facts", [])]
+        plan = mine[:2]
+        watch = []
+        aim = _king_aim(b, col)
+        if aim >= 3 and (b.pieces(chess.QUEEN, not col)):
+            watch.append(f"your king: {aim} enemy pieces aim at it, keep defenders close")
+        if theirs:
+            t0 = theirs[0]
+            if t0.startswith("it wins "):
+                watch.append("the opponent can win " + t0[len("it wins "):])
+            elif t0.startswith("it comes out "):
+                watch.append("the opponent can come out " + t0[len("it comes out "):])
+            else:
+                watch.append("the opponent's plan: " + t0)
+        out[sd] = dict(goal=goal, plan=plan, watch=watch[:2], band=bd)
+    pawns = tuple(sorted(chess.square_name(s) for s in b.pieces(chess.PAWN, chess.WHITE))) + \
+        ("/",) + tuple(sorted(chess.square_name(s) for s in b.pieces(chess.PAWN, chess.BLACK)))
+    out["key"] = f"{mat}|{bands['white']}|{' '.join(pawns)}"
+    out["line"] = b.variation_san([chess.Move.from_uci(u) for u in pv[:(lp.get('white') or {}).get('plies', 0)]]) if pv else ""
+    return out
+
+
+# ------------------------------------------------------------------------------------------------ story per phase
+THEMES = [
+    ("storm", r"storms the enemy king", "{side} storms the enemy king with pawns"),
+    ("mate", r"threatens mate|forced mate|mates", "{side} goes for mate"),
+    ("sac", r"sacrifices", "{side} sacrifices material"),
+    ("passer", r"passed pawn|pawn runs|promotes", "{side} pushes a passed pawn"),
+    ("file", r"open [a-h]-file|7th rank", "{side} takes open files with the rooks"),
+    ("king", r"king walks in|king goes|closer to the action|brings the king", "{side} activates the king"),
+    ("material", r"it wins ", "{side} wins material"),
+]
+
+
+def _ev(e: dict) -> str:
+    if e.get("mate") is not None:
+        return f"mate in {abs(e['mate'])} for {'White' if e['mate'] > 0 else 'Black'}"
+    return f"{(e.get('cp') or 0) / 100:+.1f}"
+
+
+def phase_story(plies: list[dict]) -> list[dict]:
+    """One paragraph per phase: where it ran, how the evaluation moved, the themes of the moves played, the
+    turning point."""
+    out = []
+    phases = []
+    for q in plies:
+        ph = q.get("phase")
+        if not phases or phases[-1][0] != ph:
+            phases.append([ph, []])
+        phases[-1][1].append(q)
+    for ph, qs in phases:
+        if len(qs) < 4:
+            continue
+        a, z = qs[0], qs[-1]
+        parts = [f"{ph.capitalize()} ({a['num']}{a['san']} to {z['num']}{z['san']}): the evaluation went from "
+                 f"{_ev(a['eval'])} to {_ev(z['eval_after'])} (White's view)"]
+        for col, name in (("w", "White"), ("b", "Black")):
+            seen = {}
+            for q in qs:
+                if q.get("color") != col or q.get("cls") == "book":
+                    continue
+                src = q.get("why") if q.get("cls") == "best" else q.get("idea")
+                mm = re.match(r"(?:Why|The idea of) ([^\s:]+)(?: \([^)]*\))?: ([^.;]+)", src or "")
+                if not mm or mm.group(1) != q["san"]:
+                    continue
+                for key, pat, txt in THEMES:
+                    if re.search(pat, mm.group(2)):
+                        seen.setdefault(key, (txt, []))[1].append(f"{q['num']}{q['san']}")
+                        break
+            best = sorted(seen.items(), key=lambda kv: -len(kv[1][1]))[:2]
+            for key, (txt, mvs) in best:
+                if len(mvs) >= 2 or key in ("sac", "mate"):
+                    parts.append(txt.format(side=name) + f" ({', '.join(mvs[:3])})")
+        worst = max(qs, key=lambda q: q.get("loss") or 0)
+        if (worst.get("loss") or 0) >= 10 and worst.get("cls") in ("mistake", "blunder"):
+            parts.append(f"the turning point is {worst['num']}{worst['san']}{worst.get('symbol', '')}")
+        out.append(dict(phase=ph, ply=a["ply"], text="; ".join(parts) + "."))
+    return out

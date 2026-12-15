@@ -137,8 +137,10 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
                 won_ += [pt] * max(0, diff2)
         from .review import material_words
         words = material_words(won_, lost_)
+        mat0 = sum(V.get(p.piece_type, 0) * (1 if p.color == who else -1) for p in bm.piece_map().values())
+        verb = "it wins back " if mat0 < 0 and d <= -mat0 else "it wins "
         if words:
-            out.append("it wins " + words)
+            out.append(verb + words)
         else:
             out.append("it wins " + {1: "a pawn", 2: "two pawns", 3: "a piece", 4: "a piece and a pawn", 5: "a rook"}.get(
                 d, "the queen" if d >= 9 else "decisive material"))

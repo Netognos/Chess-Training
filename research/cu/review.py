@@ -809,7 +809,10 @@ def plan_arrows(d: dict, cl: list[dict], steps: list[dict], nm: list[dict] | Non
                 if decide.step_hit(s, [(nm[k]["fen"], nm[k]["uci"])]):
                     when = k + 1
                     break
-        per_step.append(dict(text=s["text"], step=s["step"], kind=s.get("kind"), arrows=sa, marks=sm, engine_move=when))
+        txt_ = s["text"]
+        if s["step"] in ("break",) and s.get("to") and s["to"] not in txt_ and "the break " in txt_:
+            txt_ = txt_.replace("the break ", f"the break with the pawn to {s['to']} ", 1)
+        per_step.append(dict(text=txt_, step=s["step"], kind=s.get("kind"), arrows=sa, marks=sm, engine_move=when))
         marks.update(sm)
     return arrows, marks, per_step
 
@@ -1388,6 +1391,16 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                 p["assess"] = dict(zones=a_["zones"], marks=a_["marks"], white=a_["white"], black=a_["black"],
                                    sacrifice=bool(getattr(ab, "sacrifice", False)),
                                    after=(b.variation_san(ab.move_stack) if ab is not b and ab.move_stack else None))
+                try:
+                    from . import explain as XP
+                    pv_ = list(before.lines[0].pv) if before and before.lines else []
+                    if ab.move_stack and pv_[:len(ab.move_stack)] == [x.uci() for x in ab.move_stack]:
+                        pv_ = pv_[len(ab.move_stack):]
+                    elif ab.move_stack:
+                        pv_ = []
+                    p["card"] = XP.plan_card(ab, wcp, a_, pv_)
+                except Exception as e:    # noqa: BLE001
+                    p["card_error"] = str(e)
             except Exception as e:    # noqa: BLE001
                 p["assess_error"] = str(e)
         plies.append(p)
@@ -1435,6 +1448,16 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     if end_op is not None:
         for q in plies[:end_op]:
             q["phase"] = "opening"
+    # plan cards: a new card only when material, pawns or the evaluation band change
+    card_shown = None
+    for q in plies:
+        c_ = q.get("card")
+        if not c_:
+            continue
+        if card_shown and card_shown[0] == c_["key"]:
+            c_["same_as"] = card_shown[1]
+        else:
+            card_shown = (c_["key"], q["num"] + q["san"])
     # endgame ideas that did not change since the last ones shown are folded the same way
     eg_shown = None
     for q in plies:
@@ -1544,13 +1567,17 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     from . import explain as XP
     lessons_ = XP.lessons(plies)
     try:
+        phase_story_ = XP.phase_story(plies)
+    except Exception:    # noqa: BLE001
+        phase_story_ = []
+    try:
         import re as _re_e
         eco_ = game.headers.get("ECO") if _re_e.match(r"^[A-E]\d\d$", game.headers.get("ECO", "")) else opening[0]
         osum = XP.opening_summary(eco_, opening[1], out_of_book, plies, (opening_plans or {}).get("structure"),
                                   boards[end_op] if end_op is not None else boards[min(len(boards) - 1, 20)])
     except Exception:    # noqa: BLE001
         osum = None
-    return dict(version=3, headers=h, story=story, lessons=lessons_, opening_summary=osum, start_fen=fens[0], end_fen=fens[-1], result=h.get("Result", "*"),
+    return dict(version=3, headers=h, story=story, phase_story=phase_story_, lessons=lessons_, opening_summary=osum, start_fen=fens[0], end_fen=fens[-1], result=h.get("Result", "*"),
                 engine=dict(name="Stockfish", nodes=nodes, coach=coach), summary=summary,
                 opening=dict(eco=opening[0], name=opening[1], theory_until=out_of_book),
                 opening_plans=opening_plans,

@@ -96,6 +96,27 @@ def lint_explain(g, L):
             L.check("X4 'left the master games with' names the first move out of the book", ok, name)
 
 
+def lint_card(p, L, where):
+    c = p.get("card")
+    if not c or c.get("same_as"):
+        return
+    a_ = p.get("assess") or {}
+    start = board_after(p["fen"], a_["after"]) if a_.get("after") else chess.Board(p["fen"])
+    pl = dict(line=c.get("line", ""), white=dict(facts=c["white"]["plan"]), black=dict(facts=c["black"]["plan"]))
+    lint_plan(dict(fen=start.fen(), endgame=dict(plan=pl)), L, where + " card")
+    for sd in ("white", "black"):
+        col = chess.WHITE if sd == "white" else chess.BLACK
+        for w in c[sd]["watch"]:
+            m = re.match(r"your king: (\d+) enemy pieces", w)
+            if m:
+                k = start.king(col)
+                zone = chess.SquareSet(chess.BB_KING_ATTACKS[k]) | chess.SquareSet.from_square(k)
+                n = len({x for sq in zone for x in start.attackers(not col, sq) if start.piece_type_at(x) not in (chess.PAWN, chess.KING)})
+                L.check("X5 'enemy pieces aim at your king' counts them right", n == int(m.group(1)), where)
+        if c[sd]["band"] in ("worse", "losing"):
+            L.check("X6 a worse side's goal is not an attack", "attack on the king" not in c[sd]["goal"], where)
+
+
 def lint_plan(p, L, where):
     e = p.get("endgame") or {}
     pl = e.get("plan")
@@ -183,6 +204,7 @@ def lint_game(g, L):
                     bb = chess.Board(fen_b)
                     L.check("B2 a pawn called passed is passed", passed(bb, chess.Move.from_uci(x["uci"]).from_square), where + f" {x['san']}")
         lint_plan(p, L, where)
+        lint_card(p, L, where)
         idea = p.get("idea") or ""
         mi = re.match(r"The idea of ([^\s:]+)", idea)
         if mi:
@@ -260,8 +282,8 @@ def lint_game(g, L):
                     mb = re.search(r"(white|black) has the (better|worse) pawn structure", low)
                     if mb:
                         who_, bw = mb.group(1), mb.group(2)
-                        mine = [w for w in a_[who_]["weaknesses"] if "pawn" in w]
-                        other = [w for w in a_["black" if who_ == "white" else "white"]["weaknesses"] if "pawn" in w]
+                        mine = [w for w in a_[who_]["weaknesses"] if "pawn" in w and not w.startswith("the enemy")]
+                        other = [w for w in a_["black" if who_ == "white" else "white"]["weaknesses"] if "pawn" in w and not w.startswith("the enemy")]
                         ok = (len(mine) <= len(other)) if bw == "better" else (len(mine) >= len(other))
                         L.check("F2 card reasons agree with the card", ok, where + f" {sd}")
                     if "perpetual" in low or "fortress" in low:
