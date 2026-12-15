@@ -138,6 +138,8 @@ export function mount(el, data, opts = {}) {
     }
     const side = p.color === "w" ? "White" : "Black";
     st.F = {};
+    if (st.unfold && p.assess) p.assess = { ...p.assess, same_as: null };
+    const storyCard = st.k === 0 && data.story?.length ? `<div class="rv-card rv-story"><h3>Turning points of the game</h3><ul class="rv-list">${data.story.map((x) => `<li><button class="rv-step" data-k="${x.ply - 1}">${esc(x.text)}</button></li>`).join("")}</ul><p class="small muted">Tap one to jump to it.</p></div>` : "";
     const fb = (key, obj, label) => { st.F[key] = obj; const has = (obj.arrows && obj.arrows.length) || (obj.marks && Object.keys(obj.marks).length); return has ? `<button class="rv-step${st.step === key ? " on" : ""}" data-step="${key}">${esc(label)}</button>` : `<span class="rv-step plain">${esc(label)}</span>`; };
     const theoryCard = p.cls === "book" && p.theory?.alternatives?.length ? `<p class="small muted">Other master moves here: ${p.theory.alternatives.map((a) => `${esc(a.san)} (${a.games}${a.score != null ? `, ${a.score}%` : ""})`).join(", ")}.</p>` : "";
     const ul = (xs, cls = "rv-list") => xs?.length ? `<ul class="${cls}">${xs.map((x) => `<li>${esc(x[0].toUpperCase() + x.slice(1))}</li>`).join("")}</ul>` : "";
@@ -149,7 +151,7 @@ export function mount(el, data, opts = {}) {
       ${a.how?.length ? `<div class="rv-how">How to play</div>${ul(a.how)}` : ""}
       ${a.avoid?.length ? `<div class="rv-dont">Avoid</div>${ul(a.avoid)}` : ""}</div>`;
     const me = p.color === "w" ? "white" : "black", opp = me === "white" ? "black" : "white";
-    const assessCard = p.assess && !p.opening_plans ? `<div class="rv-card"><h3>How to play this position</h3>${p.assess.after ? `<p class="small muted">Read after the exchange ${esc(p.assess.after)}.</p>` : ""}<div class="rv-two">${assessBlock(p.assess[me], me, " <span class='small muted'>(to move)</span>")}${assessBlock(p.assess[opp], opp)}</div><p class="small muted">Turn on "Strong / weak zones" to see on the board where each side is stronger (tinted) and the weak pawns (ringed).</p></div>` : "";
+    const assessCard = p.assess && !p.opening_plans && p.assess.same_as ? `<div class="rv-card rv-fold"><b>How to play this position:</b> <span class="muted">unchanged since ${esc(p.assess.same_as)}.</span> <button class="btn small secondary" data-a="unfold">Show</button></div>` : p.assess && !p.opening_plans ? `<div class="rv-card"><h3>How to play this position</h3>${p.assess.after ? `<p class="small muted">Read after the exchange ${esc(p.assess.after)}.</p>` : ""}<div class="rv-two">${assessBlock(p.assess[me], me, " <span class='small muted'>(to move)</span>")}${assessBlock(p.assess[opp], opp)}</div><p class="small muted">Turn on "Strong / weak zones" to see on the board where each side is stronger (tinted) and the weak pawns (ringed).</p></div>` : "";
     const nmCard = p.next_moves?.length ? `<div class="rv-card"><h3>The engine's plan for ${side}: next moves</h3><ol class="rv-nm">${p.next_moves.map((x, i) => `<li><b>${esc(x.san)}</b> <span class="muted">— ${esc(x.purpose)}</span></li>`).join("")}</ol><p class="small muted">These are the numbered blue arrows on the board (the opponent's replies in between are in the plan line).</p></div>` : "";
     const op = p.opening_plans && data.opening_plans ? data.opening_plans : null;
     const opCard = op ? `<div class="rv-card rv-opcard"><h3>Plans after the opening${op.name ? `: ${esc(op.name)}` : ""}</h3>
@@ -181,8 +183,8 @@ export function mount(el, data, opts = {}) {
         ${linesButtons(p)}
         <div class="rv-row"><button class="btn" data-a="next">Play ${esc(p.num.replace("...", "…"))} ${esc(p.san)} ▶</button></div>
       </div>
-      ${opCard}${assessCard}${nmCard}${egCard}
-      ${p.steps?.length ? `<div class="rv-card"><h3>Long-term steps for ${side}</h3><ol class="rv-steps">${p.steps.map((s, i) => `<li>${fb("s" + i, s, s.text[0].toUpperCase() + s.text.slice(1))} ${s.engine_move ? `<span class="rv-tagmini">blue arrow ${s.engine_move}</span>` : s.kind || s.arrows?.length ? `<span class="rv-tagmini later">later</span>` : ""}</li>`).join("")}</ol><p class="small muted">Purple dashed arrows: the route for each step (tap one to see only that step). "Blue arrow N" means the engine's next moves already do it; "later" means it comes after them.</p></div>`
+      ${storyCard}${opCard}${assessCard}${nmCard}${egCard}
+      ${p.steps?.length ? `<div class="rv-card"><h3>Long-term steps for ${side}</h3>${p.steps_after ? `<p class="small muted">Read after the exchanges ${esc(p.steps_after)}.</p>` : ""}<ol class="rv-steps">${p.steps.map((s, i) => `<li>${fb("s" + i, s, s.text[0].toUpperCase() + s.text.slice(1))} ${s.engine_move ? `<span class="rv-tagmini">blue arrow ${s.engine_move}</span>` : s.kind || s.arrows?.length ? `<span class="rv-tagmini later">later</span>` : ""}</li>`).join("")}</ol><p class="small muted">Purple dashed arrows: the route for each step (tap one to see only that step). "Blue arrow N" means the engine's next moves already do it; "later" means it comes after them.</p></div>`
         : lt ? `<div class="rv-card"><h3>Long-term plan for ${side}</h3><p>${esc(lt.text)}</p></div>` : ""}
       ${other.length ? `<div class="rv-card"><h3>The position</h3>${other.map((c) => `<div class="rv-sec"><b>${esc(c.title)}.</b> ${esc(c.text)}</div>`).join("")}</div>` : ""}
       ${p.alternatives?.length ? `<div class="rv-card"><h3>Engine's top moves</h3><table class="rv-alt">${p.alternatives.map((a, i) => `<tr data-alt="${i}"><td><b>${esc(a.san)}</b></td><td class="rv-ev">${esc(evalStr(a.eval))}</td><td class="small muted">${esc(a.line)}</td></tr>`).join("")}</table></div>` : ""}`;
@@ -195,7 +197,7 @@ export function mount(el, data, opts = {}) {
     const cur = el.querySelector(".rv-mv.cur");
     if (cur && opts.scrollMoves !== false) { const box = $(".rv-moves"); const r = cur.offsetTop - box.offsetTop; if (r < box.scrollTop || r > box.scrollTop + box.clientHeight - 30) box.scrollTop = r - 40; }
   }
-  function go(k) { st.k = Math.max(0, Math.min(N, k)); st.line = null; st.step = null; render(); }
+  function go(k) { st.k = Math.max(0, Math.min(N, k)); st.line = null; st.step = null; st.unfold = false; render(); }
   function openLine(L) { st.line = L; st.j = 0; render(); }
   function act(a) {
     if (a === "next") { if (st.line) { st.j = Math.min(st.line.moves.length, st.j + 1); render(); } else go(st.k + 1); }
@@ -206,6 +208,7 @@ export function mount(el, data, opts = {}) {
     else if (a === "lnext") act("next");
     else if (a === "lprev") act("prev");
     else if (a === "lexit") { st.line = null; render(); }
+    else if (a === "unfold") { st.unfold = true; render(); }
   }
   el.addEventListener("click", (e) => {
     const t = e.target.closest("[data-a],[data-line],[data-step],[data-j],[data-k],[data-alt]");

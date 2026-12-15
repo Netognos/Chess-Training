@@ -1042,6 +1042,16 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None, sections: bool = Fa
             parts.append(f"{root[0]['san']} {res} ({short})" + ("; it comes before any plan" if tac["value"] else ""))
         else:
             gave = exchange_words(d["fen"], line, b.turn, plies=8)
+            if gave and not any(chess.Board(d["fen"]).is_capture(chess.Move.from_uci(u)) for u in line[:1]) and \
+                    not _concrete(d["fen"], line, 8):
+                gave = None                               # no captures in the line: nothing is given up
+            if gave and gave != "mate":
+                from .line_effect import _quiet_end
+                qb, _ = _quiet_end(d["fen"], line, 12)
+                net = sum(VAL[p.piece_type] * (1 if p.color == b.turn else -1) for p in qb.piece_map().values()) - \
+                    sum(VAL[p.piece_type] * (1 if p.color == b.turn else -1) for p in b.piece_map().values())
+                if net >= 0:
+                    gave = None                           # material comes back: an exchange, not a sacrifice
             if gave and gave != "mate":
                 parts.append(f"the engine's line {b.variation_san([chess.Move.from_uci(u) for u in line[:4]])} gives up "
                              f"{gave} for activity")
@@ -1098,7 +1108,9 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None, sections: bool = Fa
     # 4 long-term plan
     sp = setup_plan(d, cl, cfg)
     if sp:
-        sec("Long-term plan", " -> ".join(f"({i + 1}) {x['text'][5:] if i == 0 and x['text'].startswith('then ') else x['text']}"
+        aft = settled(d["fen"], root[0]["pv"]).move_stack if root else []
+        pre = (f"after {chess.Board(d['fen']).variation_san(aft)}: " if aft else "")
+        sec("Long-term plan", pre + " -> ".join(f"({i + 1}) {x['text'][5:] if i == 0 and x['text'].startswith('then ') else x['text']}"
                                          for i, x in enumerate(sp)) + ".")
     elif d.get("phase", "middlegame") == "middlegame" and root:
         sec("Long-term plan", "none stands out: the engine's top lines do not agree on one, and no structural plan is "

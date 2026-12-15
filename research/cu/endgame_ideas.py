@@ -170,7 +170,8 @@ def ideas(b: chess.Board, white_cp: float | None) -> dict:
                 continue
             occ = b.piece_at(f)
             if occ is None or occ.color != col:
-                add(do, f"Blockade the passed pawn on {chess.square_name(p)}: put the king or a knight on "
+                who_ = "the king or a knight" if b.pieces(chess.KNIGHT, col) else "the king or a piece"
+                add(do, f"Blockade the passed pawn on {chess.square_name(p)}: put {who_} on "
                     f"{chess.square_name(f)} so it cannot move.", [], {chess.square_name(f): "hl"})
             if OK is not None and K is not None and k == "pawn ending" and not _in_square(b, p, K, b.turn):
                 add(dont, f"Don't hope to catch the pawn on {chess.square_name(p)} with the king: it is outside the "
@@ -190,7 +191,7 @@ def ideas(b: chess.Board, white_cp: float | None) -> dict:
             if k == "rook ending":
                 add(dont, "Don't leave the rook passive defending pawns: an active rook (attacking pawns, cutting off the "
                     "king, checking from far away) is worth about a pawn in rook endings.")
-                if len(b.pieces(chess.PAWN, col)) + len(b.pieces(chess.PAWN, them)) == 1:
+                if len(b.pieces(chess.PAWN, col)) + len(b.pieces(chess.PAWN, them)) == 1 and len(b.piece_map()) == 5:
                     if len(b.pieces(chess.PAWN, col)) == 1:
                         add(do, "With rook and pawn against rook: cut the enemy king off from the pawn, bring your king in "
                             "front of it and use the rook as a 'bridge' on the 4th rank to block the checks (Lucena).")
@@ -209,13 +210,31 @@ def ideas(b: chess.Board, white_cp: float | None) -> dict:
             if my_p:
                 p = my_p[0]
                 ks = [s for s in (_front(p, col, 2),) if s is not None]
-                if ks:
+                if ks and K is not None:
                     s = ks[0]
                     key = [chess.square(ff, chess.square_rank(s)) for ff in (chess.square_file(s) - 1, chess.square_file(s),
                                                                           chess.square_file(s) + 1) if 0 <= ff <= 7]
-                    add(do, f"Reach a key square of the pawn on {chess.square_name(p)} with the king "
+                    if K in key:
+                        add(do, f"Your king already stands on a key square of the pawn on {chess.square_name(p)}: "
+                            "the pawn promotes; just avoid stalemate and keep the opposition when needed.")
+                        key = []
+                    if key:
+                      add(do, f"Reach a key square of the pawn on {chess.square_name(p)} with the king "
                         f"({', '.join(chess.square_name(x) for x in key)}): then the pawn promotes whatever the defender does.",
                         [], {chess.square_name(x): "hl" for x in key})
+        # mating with a queen or rook against a bare king
+        bare_them = len([q for q in b.piece_map().values() if q.color == them]) == 1
+        bare_me = len([q for q in b.piece_map().values() if q.color == col]) == 1
+        if bare_them and (b.pieces(chess.QUEEN, col) or b.pieces(chess.ROOK, col)):
+            piece = "queen" if b.pieces(chess.QUEEN, col) else "rook"
+            add(do, f"Mate with king and {piece}: use the {piece} to shrink the box the enemy king lives in "
+                + ("(a knight's move away from it), " if piece == "queen" else "(cut it off rank by rank), ")
+                + "bring your own king next to it, and mate on the edge of the board.")
+            add(dont, "Don't stalemate: always leave the enemy king a square when it is not in check" +
+                (", especially with the queen a knight's move away." if piece == "queen" else "."))
+        if bare_me and not b.pieces(chess.PAWN, col):
+            out_side_note = True
+            add(do, "Only a bare king left: stay in the centre as long as possible and hope for a stalemate mistake.")
         # bishops
         if k == "opposite-coloured bishops":
             add(do if st in ("worse", "losing", "equal") else dont,
@@ -237,24 +256,28 @@ def ideas(b: chess.Board, white_cp: float | None) -> dict:
                     add(dont, f"Your bishop does not control the promotion square {chess.square_name(prom)}: if the enemy "
                         "king reaches that corner it is a draw. Keep it out.", [], {chess.square_name(prom): "hl"})
         # queen endings
-        if k == "queen ending":
+        if k == "queen ending" and b.pieces(chess.QUEEN, col):
             if st in ("worse", "losing", "equal"):
                 add(do, "Look for perpetual check: in queen endings the defender's best chance is checking from many sides.")
             else:
                 add(do, "Hide your king from checks (often in front of or next to your passed pawn) and centralise the queen.")
         # material: what to trade
-        if mat >= 2 or st == "winning":
+        pieces_left = len(b.piece_map()) - len(b.pieces(chess.PAWN, True)) - len(b.pieces(chess.PAWN, False)) - 2
+        if (mat >= 2 or st == "winning") and pieces_left >= 2 and not bare_them:
             add(do, "Ahead in material: trade pieces, not pawns. Every piece trade brings you closer to a won pawn ending; "
                 "every pawn trade brings the opponent closer to a draw.")
             add(dont, "Don't trade into a drawn ending: all pawns on one wing with no passed pawn, opposite-coloured "
                 "bishops, or a rook pawn with the wrong bishop.")
             if their_p and b.pieces(chess.ROOK, them):
                 add(dont, "Don't let the enemy rook get behind its passed pawn.")
-        elif mat <= -2 or st == "losing":
+        elif (mat <= -2 or st == "losing") and pieces_left >= 1 and not bare_me:
             add(do, "Behind in material: trade pawns, not pieces. With no pawns left the extra piece often cannot win; "
                 "aim for all pawns on one wing, opposite-coloured bishops, or a fortress.")
             add(dont, "Don't trade the last pieces into a pawn ending that is lost; and keep checking for stalemate "
                 "tricks when you have only the king and a few pawns.")
+        if bare_me and not b.pieces(chess.PAWN, col):
+            do = [x for x in do if "bare king" in x["text"]]
+            dont = []
         key = lambda x: not (x["arrows"] or x["marks"])        # concrete ideas (with squares) first
         out[side] = dict(status=st, do=sorted(do, key=key)[:3], dont=sorted(dont, key=key)[:2])
     return out
@@ -266,6 +289,8 @@ def move_reason(b: chess.Board, m: chess.Move) -> str | None:
     pt = b.piece_type_at(m.from_square)
     a = b.copy(stack=False)
     a.push(m)
+    if b.gives_check(m):
+        return "it gains a tempo with check"
     if pt == chess.PAWN and m.from_square in _passers(b, us):
         return "it pushes the passed pawn"
     if pt == chess.ROOK:

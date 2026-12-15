@@ -120,7 +120,9 @@ def _zone_scores(b: chess.Board, end: bool = False):
     return out
 
 
-def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = None) -> dict:
+def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = None, trade_override: dict | None = None) -> dict:
+    """trade_override: {(side, what): (wants, why)} from the engine-checked trade claims; they replace the structure's
+    trade wishes so the card, the long-term steps and the coach say the same."""
     end = phase == "endgame" or not (b.pieces(chess.QUEEN, chess.WHITE) or b.pieces(chess.QUEEN, chess.BLACK))
     zones = _zone_scores(b, end)
     feats = ST.analyse(b)["features"]
@@ -131,6 +133,14 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
     for col in (chess.WHITE, chess.BLACK):
         side, them = ("white" if col else "black"), not col
         f_me, f_them = feats[col], feats[them]
+        if len([q for q in b.piece_map().values() if q.color == col]) == 1:
+            res[side] = dict(win_condition="only the king is left: stay in the centre and hope for a stalemate mistake",
+                             other_ideas=[], strengths=[], weaknesses=["a bare king"], how=[], avoid=[])
+            continue
+        if len([q for q in b.piece_map().values() if q.color == them]) == 1 and (b.pieces(chess.QUEEN, col) or b.pieces(chess.ROOK, col)):
+            res[side] = dict(win_condition="mate the bare king: box it in with your pieces, bring your king, and avoid stalemate",
+                             other_ideas=[], strengths=["the enemy has only its king"], weaknesses=[], how=[], avoid=["stalemate"])
+            continue
         mat = material(b, col)
         cps = cp if col else -cp
         strengths, weaknesses, how, avoid, cond = [], [], [], [], []
@@ -142,7 +152,12 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
                 items.append("develop the " + ", ".join(f"{NAME[b.piece_type_at(s)]} on {chess.square_name(s)}" for s in und))
             if not king_done(b, col):
                 items.append("castle")
-            how.append("Finish development first: " + " and ".join(items) + ".")
+            if end:
+                if und:
+                    how.append("Activate the " + ", ".join(f"{NAME[b.piece_type_at(s)]} on {chess.square_name(s)}" for s in und)
+                               + ": it is still on its first square.")
+            else:
+                how.append("Finish development first: " + " and ".join(items) + ".")
         dev_lead = len(undeveloped(b, them)) - len(und) + (0 if king_done(b, them) else 1) - (0 if king_done(b, col) else 1)
         # material
         if mat >= 2:
@@ -159,7 +174,8 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
         for p in f_them["passed"]:
             sq = _name(p)
             weaknesses.append(f"the enemy passed pawn on {sq}")
-            how.append(f"Blockade the enemy passed pawn on {sq} (a knight or the king in front of it).")
+            blockers = ("the king" if end else "") + (" or a knight" if b.pieces(chess.KNIGHT, col) else "") or "a piece"
+            how.append(f"Blockade the enemy passed pawn on {sq} ({blockers.strip(' or')} on the square in front of it).")
         # majorities
         for m in f_me["majorities"]:
             if m["own"] > m["opp"]:
@@ -232,7 +248,8 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
             if not end and ek is not None and _zone_of_file(chess.square_file(ek)) == best_zone and zones[best_zone][side] >= 6:
                 where = "in the centre" if best_zone == "centre" else f"on the {best_zone}"
                 cond.append((7, f"an attack on the king {where}: bring more pieces there and open lines"
-                                + (" before it castles" if best_zone == "centre" else " with pawn moves")))
+                                + ((" before it castles" if b.has_castling_rights(them) else ", it cannot castle any more")
+                                   if best_zone == "centre" else " with pawn moves")))
             elif not end:
                 cond.append((3, f"play on the {best_zone}, where you are stronger"))
         # king safety
@@ -243,8 +260,16 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
             cond.append((7, "the lead in development: open the centre quickly, before the opponent finishes developing"))
         # trades the structure asks for
         by_what = {}
+        exists = {"queens": bool(b.pieces(chess.QUEEN, col) and b.pieces(chess.QUEEN, them)),
+                  "minor pieces": bool((b.pieces(chess.KNIGHT, col) or b.pieces(chess.BISHOP, col)) and
+                                       (b.pieces(chess.KNIGHT, them) or b.pieces(chess.BISHOP, them))),
+                  "rooks": bool(b.pieces(chess.ROOK, col) and b.pieces(chess.ROOK, them))}
         for t in bal["trades"].get(side, []):
-            by_what.setdefault(t["what"], []).append(t)
+            if exists.get(t["what"], True):
+                by_what.setdefault(t["what"], []).append(t)
+        for (sd_, what), (wants, why) in (trade_override or {}).items():
+            if sd_ == side and exists.get(what, True):
+                by_what[what] = [dict(what=what, want=wants, why=why or "the engine's check of the trade says so")]
         for what, ts in by_what.items():
             yes = [t for t in ts if t.get("want")]
             no = [t for t in ts if not t.get("want")]
@@ -256,8 +281,12 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
             else:
                 how.append(f"Keep the {what} on: {no[0]['why'].rstrip('.')}.")
         if cps <= -250:
-            cond.append((9, "defend: aim for a fortress, opposite-coloured bishops, a perpetual check or trades of pawns; "
-                            "make the opponent prove it"))
+            ways = ["trades of pawns", "a fortress"]
+            if b.pieces(chess.QUEEN, col) or b.pieces(chess.ROOK, col):
+                ways.insert(0, "active pieces and checks")
+            if b.pieces(chess.BISHOP, col) and b.pieces(chess.BISHOP, them):
+                ways.append("opposite-coloured bishops")
+            cond.append((9, "defend: aim for " + ", ".join(ways) + "; make the opponent prove it"))
         cond.sort(key=lambda x: -x[0])
         res[side] = dict(win_condition=cond[0][1] if cond else "no clear target yet: improve the worst-placed piece and keep the balance",
                          other_ideas=[c[1] for c in cond[1:3]], strengths=strengths[:4], weaknesses=weaknesses[:4],

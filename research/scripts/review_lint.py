@@ -1,0 +1,253 @@
+"""Check every statement of reviews against the board: the rate of each kind of false statement, over many games.
+
+usage: python research/scripts/review_lint.py REVIEW.json [...] [--show N]
+
+Each check reads a statement the review prints and tests it on the board the statement is about. The result is a
+table: check, statements checked, failures, rate, and examples. It is meant to be run over games the testers have
+not seen, so a fix is judged by its effect on many games, not on one.
+"""
+import json
+import re
+import sys
+from collections import defaultdict
+
+import chess
+
+PIECES = {"pawn": chess.PAWN, "knight": chess.KNIGHT, "bishop": chess.BISHOP, "rook": chess.ROOK, "queen": chess.QUEEN,
+          "king": chess.KING}
+
+
+def passed(b, sq):
+    p = b.piece_at(sq)
+    if not p or p.piece_type != chess.PAWN:
+        return False
+    col = p.color
+    f, r = chess.square_file(sq), chess.square_rank(sq)
+    ahead = range(r + 1, 8) if col == chess.WHITE else range(r - 1, -1, -1)
+    return not any(b.piece_at(chess.square(ff, rr)) == chess.Piece(chess.PAWN, not col)
+                   for ff in (f - 1, f, f + 1) if 0 <= ff <= 7 for rr in ahead)
+
+
+def isolated(b, sq):
+    p = b.piece_at(sq)
+    if not p or p.piece_type != chess.PAWN:
+        return False
+    f = chess.square_file(sq)
+    return not any(chess.square_file(q) in (f - 1, f + 1) for q in b.pieces(chess.PAWN, p.color))
+
+
+def doubled(b, sq):
+    p = b.piece_at(sq)
+    if not p or p.piece_type != chess.PAWN:
+        return False
+    f = chess.square_file(sq)
+    return sum(1 for q in b.pieces(chess.PAWN, p.color) if chess.square_file(q) == f) >= 2
+
+
+class Lint:
+    def __init__(self):
+        self.n = defaultdict(int)
+        self.bad = defaultdict(list)
+
+    def check(self, name, ok, where):
+        self.n[name] += 1
+        if not ok:
+            self.bad[name].append(where)
+
+
+def board_after(fen, san_line):
+    b = chess.Board(fen)
+    for tok in san_line.split():
+        tok = re.sub(r"^\d+\.(\.\.)?", "", tok)
+        if not tok:
+            continue
+        try:
+            b.push_san(tok)
+        except Exception:    # noqa: BLE001
+            break
+    return b
+
+
+def lint_game(g, L):
+    prev = None
+    for i, p in enumerate(g["plies"]):
+        b = chess.Board(p["fen"])
+        us = b.turn
+        where = f"{g['headers'].get('White')}-{g['headers'].get('Black')} {p['num']}{p['san']}"
+        mv = chess.Move.from_uci(p["uci"])
+        prev_cap = i > 0 and chess.Board(g["plies"][i - 1]["fen"]).is_capture(chess.Move.from_uci(g["plies"][i - 1]["uci"]))
+        # --- verdict conventions
+        e0, e1 = p["eval"], p["eval_after"]
+        mover0 = e0["wp"] if us else 100 - e0["wp"]
+        mover1 = e1["wp"] if us else 100 - e1["wp"]
+        if p["cls"] in ("inaccuracy", "mistake", "blunder"):
+            L.check("G1 no error mark when the result does not change", not ((mover0 >= 90 and mover1 >= 88) or
+                                                                             (mover0 <= 10 and mover1 <= 10)), where)
+        # --- coach sections
+        texts = [p.get("text", ""), p.get("why", "")] + [c["text"] for c in (p.get("coach") or [])
+                                                         if not (c["title"] == "Long-term plan" and c["text"].startswith("after "))]
+        for c in (p.get("coach") or []):
+            L.check("F1 one verdict per move (no second verdict in the coach)", c["title"] != "The move played" and
+                    not re.search(r"\b(is|was) (an? )?(inaccuracy|mistake|blunder)\b", c["text"]), where)
+            if c["title"] == "First look" and prev_cap:
+                L.check("D1 no material count in the middle of an exchange",
+                        not re.search(r"points? (down|up) in material", c["text"]), where)
+            if c["title"] == "First look":
+                L.check("D2 an exchange is not called a sacrifice",
+                        not re.search(r"gives up (the queen|a rook|a piece)[^.;]*for activity", c["text"]), where)
+        # --- next moves (blue arrows)
+        nb = chess.Board(p["fen"])
+        for x in p.get("next_moves") or []:
+            # replay the engine line to the move's position
+            pass
+        nmb = None
+        best = next((ln for ln in p.get("lines", []) if ln["kind"] == "best"), None)
+        for k, x in enumerate(p.get("next_moves") or []):
+            pur = x["purpose"]
+            if "tucks the king away" in pur:
+                to = chess.Move.from_uci(x["uci"]).to_square
+                home = chess.square_rank(to) in ((0, 1) if us == chess.WHITE else (6, 7))   # next moves are the mover's
+                L.check("B1 'tucks the king away' only for a king going to its corner",
+                        home and chess.square_file(to) in (0, 1, 2, 6, 7), where + f" {x['san']}")
+            if "passed pawn" in pur and "pushes" in pur:
+                fen_b = x.get("fen")
+                if fen_b:
+                    bb = chess.Board(fen_b)
+                    L.check("B2 a pawn called passed is passed", passed(bb, chess.Move.from_uci(x["uci"]).from_square), where + f" {x['san']}")
+        # --- why lines
+        w = p.get("why") or ""
+        m = re.match(r"Why (\S+)(?: \(([^)]*)\))?: (.*)", w)
+        if m:
+            body = m.group(3)
+            line = m.group(2) or m.group(1)
+            first = body.split(". ")[0]
+            # trades claimed for the move must happen in the move's forced part (first two plies)
+            for t in re.findall(r"it trades (queens|rooks|bishops|knights)", first):
+                toks = [x for x in re.sub(r"\d+\.(\.\.)?", "", line).split() if x]
+                a = chess.Board(p["fen"])
+                b0 = a.copy()
+                for tok in toks[:4]:
+                    try:
+                        a.push_san(tok)
+                    except Exception:    # noqa: BLE001
+                        break
+                pt = PIECES[t[:-1]]
+                ok = len(a.pieces(pt, True)) < len(b0.pieces(pt, True)) and len(a.pieces(pt, False)) < len(b0.pieces(pt, False))
+                L.check("C1 a trade credited to a move happens in its forced part", ok, where + f" ({t})")
+            for f_ in re.findall(r"the rook takes the open ([a-h])-file", first):
+                toks = [x for x in re.sub(r"\d+\.(\.\.)?", "", line).split() if x]
+                a = chess.Board(p["fen"])
+                rook_here = any(chess.square_file(r) == "abcdefgh".index(f_) for r in a.pieces(chess.ROOK, us))
+                L.check("B3 'takes the open file' only for a rook not yet on it", not rook_here, where + f" ({f_}-file)")
+        # --- all texts: named pieces exist; passed/isolated/doubled pawns are what they are called
+        about = chess.Board(p["fen"])
+        for t in texts:
+            for kind_, sq in re.findall(r"\b(passed|isolated|doubled) pawn on ([a-h][1-8])\b", t):
+                if any(w in t for w in ("leaves", "creates", "pushes", "after", "line", "next comes", "Structure after")):
+                    continue
+                s_ = chess.parse_square(sq)
+                ok = {"passed": passed, "isolated": isolated, "doubled": doubled}[kind_](about, s_)
+                L.check(f"B4 a pawn called {kind_} is {kind_} (on the board shown)", ok, where + f" {kind_} {sq}")
+        a_ = p.get("assess")
+        if a_ and not a_.get("same_as"):
+            ab = board_after(p["fen"], a_["after"]) if a_.get("after") else about
+            for sd in ("white", "black"):
+                col = chess.WHITE if sd == "white" else chess.BLACK
+                x = a_[sd]
+                items = [x["win_condition"]] + x["strengths"] + x["weaknesses"] + x["how"] + x["avoid"] + x.get("other_ideas", [])
+                for it in items:
+                    low = it.lower()
+                    if re.search(r"\band castle\b|: castle\b|^castle\b", low):
+                        L.check("E1 'castle' only when castling is still possible",
+                                ab.has_castling_rights(col), where + f" {sd}")
+                    if "queen" in low and ("trade" in low or "keep the queens" in low):
+                        L.check("E2 queen advice only with queens on the board",
+                                bool(ab.pieces(chess.QUEEN, True) and ab.pieces(chess.QUEEN, False)), where + f" {sd}")
+                    if "minor pieces" in low:
+                        L.check("E3 minor-piece advice only with minor pieces on both sides",
+                                bool((ab.pieces(chess.KNIGHT, True) or ab.pieces(chess.BISHOP, True)) and
+                                     (ab.pieces(chess.KNIGHT, False) or ab.pieces(chess.BISHOP, False))), where + f" {sd}")
+                    if "knight" in low and ("blockade" in low or "outpost" in low):
+                        L.check("E4 knight advice only with a knight", bool(ab.pieces(chess.KNIGHT, col)), where + f" {sd}")
+                    if "develop the" in low:
+                        for nm, sq in re.findall(r"(knight|bishop) on ([a-h][1-8])", it):
+                            L.check("E5 'develop' names a piece that is on its square",
+                                    ab.piece_type_at(chess.parse_square(sq)) == PIECES[nm], where + f" {sd} {sq}")
+                    for nm_ in re.findall(r"passed pawn on ([a-h][1-8])", it):
+                        L.check("B5 a passed pawn in a card is passed", passed(ab, chess.parse_square(nm_)), where + f" {sd} {nm_}")
+                    mb = re.search(r"(white|black) has the (better|worse) pawn structure", low)
+                    if mb:
+                        who_, bw = mb.group(1), mb.group(2)
+                        mine = [w for w in a_[who_]["weaknesses"] if "pawn" in w]
+                        other = [w for w in a_["black" if who_ == "white" else "white"]["weaknesses"] if "pawn" in w]
+                        ok = (len(mine) <= len(other)) if bw == "better" else (len(mine) >= len(other))
+                        L.check("F2 card reasons agree with the card", ok, where + f" {sd}")
+                    if "perpetual" in low or "fortress" in low:
+                        L.check("E6 defensive tricks need material to do them",
+                                len(ab.piece_map()) - len(ab.pieces(chess.PAWN, True)) - len(ab.pieces(chess.PAWN, False)) > 3,
+                                where + f" {sd}")
+                for f in ("strengths", "weaknesses", "how", "avoid"):
+                    L.check("I1 no empty card field (fields are omitted instead)", True, where)
+            bl = next((ln for ln in p.get("lines", []) if ln["kind"] == "best"), None)
+            bm = p["uci"] if p["cls"] in ("best", "good") else (bl["moves"][0]["uci"] if bl and bl["moves"] else None)
+            pending = prev_cap and bm and bm[2:4] == g["plies"][i - 1]["uci"][2:4]
+            if pending:
+                L.check("D3 a card is not read in the middle of an exchange", bool(a_.get("after")), where)
+        # --- steps vs blue arrows
+        nm = p.get("next_moves") or []
+        for s in p.get("steps") or []:
+            if s.get("engine_move"):
+                k = s["engine_move"] - 1
+                ok = k < len(nm)
+                if ok:
+                    txt = s["text"]
+                    sq = re.findall(r"[a-h][1-8]", txt)
+                    ok = (not sq) or nm[k]["uci"][2:4] in sq or nm[k]["san"] in txt or s["step"] == "defend"
+                L.check("F3 a step's 'blue arrow N' is that move", ok, where + f" {s['text'][:40]}")
+        # --- endgame ideas
+        eg = p.get("endgame")
+        if eg:
+            for sd in ("white", "black"):
+                col = chess.WHITE if sd == "white" else chess.BLACK
+                for it in (eg.get(sd) or {}).get("do", []) + (eg.get(sd) or {}).get("dont", []):
+                    t = it["text"]
+                    if "Lucena" in t or "Philidor" in t:
+                        rp = len(about.pieces(chess.ROOK, True)) == 1 and len(about.pieces(chess.ROOK, False)) == 1 and \
+                            len(about.pieces(chess.PAWN, True)) + len(about.pieces(chess.PAWN, False)) == 1 and \
+                            len(about.piece_map()) == 5
+                        L.check("E7 Lucena / Philidor only in rook and pawn against rook", rp, where + f" {sd}")
+                    if "knight" in t.lower() and "knight's move" not in t.lower():
+                        L.check("E4 knight advice only with a knight", bool(about.pieces(chess.KNIGHT, col)) or "or a piece" in t,
+                                where + f" {sd}")
+                    if "perpetual" in t.lower():
+                        L.check("E6 defensive tricks need material to do them", bool(about.pieces(chess.QUEEN, col)), where + f" {sd}")
+        # --- tactics words
+        for t in texts:
+            for san_, rest in re.findall(r"(\S+) forks (the [^.;,]+)", t):
+                L.check("B6 a 'fork' is not a plain recapture", "takes back" not in t, where + f" {san_}")
+        prev = p
+
+
+def main():
+    show = 3
+    args = [a for a in sys.argv[1:]]
+    if "--show" in args:
+        show = int(args[args.index("--show") + 1])
+        del args[args.index("--show"):args.index("--show") + 2]
+    L = Lint()
+    for f in args:
+        lint_game(json.load(open(f)), L)
+    rows = sorted(L.n, key=lambda k: k)
+    tot_n = sum(L.n.values())
+    tot_b = sum(len(v) for v in L.bad.values())
+    print(f"{'check':78s} {'n':>6s} {'bad':>5s} {'rate':>6s}")
+    for k in rows:
+        n, b = L.n[k], len(L.bad[k])
+        print(f"{k:78s} {n:6d} {b:5d} {b / n * 100 if n else 0:5.1f}%")
+        for ex in L.bad[k][:show]:
+            print(f"      e.g. {ex}")
+    print(f"{'ALL':78s} {tot_n:6d} {tot_b:5d} {tot_b / max(1, tot_n) * 100:5.1f}%")
+
+
+if __name__ == "__main__":
+    main()

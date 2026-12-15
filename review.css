@@ -139,3 +139,4 @@ body.review-standalone {
 .board .mark.zw { position: absolute; inset: 0; background: rgba(31, 111, 209, .13); pointer-events: none; }
 .board .mark.zb { position: absolute; inset: 0; background: rgba(22, 160, 133, .15); pointer-events: none; }
 .board .mark.weak { position: absolute; inset: 8%; border: 3px solid rgba(192, 57, 43, .8); border-radius: 50%; pointer-events: none; }
+.rv-fold { padding: 9px 15px; } .rv-story { border-color: #c0392b; }

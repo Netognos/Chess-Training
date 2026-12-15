@@ -1,0 +1,91 @@
+"""Print a review (reviews/*.json) as plain text, move by move, the way the app shows it (for reading and checking).
+
+usage: python research/scripts/review_text.py reviews/GAME.json [OUT.md]
+"""
+import json
+import sys
+
+
+def esc(x):
+    return str(x or "")
+
+
+def ev(e):
+    if e.get("mate") == 0:
+        return "mate"
+    if e.get("mate") is not None:
+        return f"mate in {abs(e['mate'])} for {'White' if e['mate'] > 0 else 'Black'}"
+    return f"{e['cp'] / 100:+.2f}" if e.get("cp") is not None else "?"
+
+
+def j(label, xs):
+    return f"{label}: {' / '.join(xs)}; " if xs else ""
+
+
+def main():
+    g = json.load(open(sys.argv[1]))
+    out = []
+    h = g["headers"]
+    out.append(f"# {h.get('White')} - {h.get('Black')} {g.get('result')}  ({h.get('Date')})")
+    for c in ("white", "black"):
+        s = g["summary"][c]
+        out.append(f"- {c}: accuracy {s['accuracy']}%, {s['inaccuracies']} ?!, {s['mistakes']} ?, {s['blunders']} ??")
+    op = g.get("opening") or {}
+    out.append(f"- opening: {op.get('eco')} {op.get('name')}; theory until ply {op.get('theory_until')}")
+    if g.get("story"):
+        out.append("## Turning points")
+        for x in g["story"]:
+            out.append("- " + x["text"])
+    out.append("")
+    ops = g.get("opening_plans")
+    for p in g["plies"]:
+        out.append(f"## {p['num']} {p['san']}{p['symbol']}  [{p['cls']}]  eval {ev(p['eval'])} -> {ev(p['eval_after'])} (White's view)  phase {p['phase']}")
+        out.append(f"FEN before the move: {p['fen']}")
+        out.append(f"Verdict: {p['text']}")
+        if p.get("why"):
+            out.append(f"Why: {p['why']}")
+        if p.get("next_moves"):
+            out.append("Engine's next moves (blue arrows): " + "; ".join(f"{i + 1}. {x['san']} - {x['purpose']}" for i, x in enumerate(p["next_moves"])))
+        for ln in p.get("lines", []):
+            out.append(f"Line [{ln['kind']}] {ln['name']}: " + " ".join(m["san"] for m in ln["moves"]))
+        if p.get("steps"):
+            out.append("Long-term steps (purple)" + (f", after {p['steps_after']}" if p.get("steps_after") else "") + ": " + " | ".join(
+                s["text"] + (f" [blue arrow {s['engine_move']}]" if s.get("engine_move") else "") for s in p["steps"]))
+        if p.get("opening_plans") and ops:
+            out.append(f"PLANS AFTER THE OPENING ({ops.get('name')}; structure {ops.get('structure')}):")
+            for sd, v in ops["sides"].items():
+                a = v.get("assess") or {}
+                out.append(f"  {sd}: win condition: {a.get('win_condition')}; how: {' / '.join(a.get('how', []))}; "
+                           f"stronger: {' / '.join(a.get('strengths', []))}; weaker: {' / '.join(a.get('weaknesses', []))}; "
+                           f"avoid: {' / '.join(a.get('avoid', []))}; next moves: "
+                           + ", ".join(f"{x['san']} ({x['purpose']})" for x in v.get("next_moves", []))
+                           + "; structure ideas: " + " / ".join(x["text"] for x in v.get("structure_plans", [])))
+        elif p.get("assess"):
+            a = p["assess"]
+            if a.get("same_as"):
+                out.append(f"How to play: unchanged since {a['same_as']}")
+            else:
+                for sd in ("white", "black"):
+                    x = a[sd]
+                    out.append(f"How to play ({sd}){' after ' + a['after'] if a.get('after') else ''}: win condition: {x['win_condition']}; "
+                               + j("stronger", x["strengths"]) + j("weaker", x["weaknesses"]) + j("how", x["how"]) + j("avoid", x["avoid"]))
+        if p.get("endgame"):
+            e = p["endgame"]
+            for sd in ("white", "black"):
+                v = e.get(sd) or {}
+                if v.get("do") or v.get("dont"):
+                    out.append(f"Endgame ideas ({e['type']}, {sd}, {v.get('status')}): " + j("do", [x["text"] for x in v.get("do", [])])
+                               + j("don't", [x["text"] for x in v.get("dont", [])]))
+        for c in p.get("coach") or []:
+            if c["title"] not in ("Long-term plan",):
+                out.append(f"Coach - {c['title']}: {c['text']}")
+        out.append("")
+    txt = "\n".join(out)
+    if len(sys.argv) > 2:
+        open(sys.argv[2], "w").write(txt)
+    else:
+        print(txt)
+
+
+if __name__ == "__main__":
+    main()

@@ -108,10 +108,11 @@ def motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> st
             return None
         mine = b.turn == who
         san = b.san(m)
+        recapture = bool(b.move_stack) and b.peek().to_square == m.to_square and b.is_capture(m)
         before_pins = {s for s in chess.SquareSet(b.occupied_co[not who]) if b.is_pinned(not who, s)}
         before_att = {s: set(b.attacks(s)) for s in chess.SquareSet(b.occupied_co[who])}
         b.push(m)
-        if not mine:
+        if not mine or recapture:
             continue
         seen += 1
         if b.is_checkmate():

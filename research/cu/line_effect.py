@@ -19,7 +19,8 @@ PN = {chess.PAWN: "pawns", chess.KNIGHT: "knights", chess.BISHOP: "bishops", che
 PN1 = {chess.KNIGHT: "a knight", chess.BISHOP: "a bishop", chess.ROOK: "a rook", chess.QUEEN: "the queen", chess.PAWN: "a pawn"}
 
 
-def _quiet_end(fen: str, pv: list[str], plies: int = 10) -> tuple[chess.Board, list[chess.Move]]:
+def _quiet_end(fen: str, pv: list[str], plies: int = 10, first: bool = False) -> tuple[chess.Board, list[chess.Move]]:
+    """The line up to its last quiet point (or, first=True, its first quiet point: the move and its forced part)."""
     b = chess.Board(fen)
     ms = []
     t = b.copy()
@@ -33,6 +34,10 @@ def _quiet_end(fen: str, pv: list[str], plies: int = 10) -> tuple[chess.Board, l
         ms.append(m)
         t.push(m)
     end = 0
+    if first and ms and not b.is_capture(ms[0]) and not b.gives_check(ms[0]) and not ms[0].promotion:
+        x = chess.Board(fen)
+        x.push(ms[0])
+        return x, ms[:1]
     for i, m in enumerate(ms):
         cap = b.is_capture(m)
         b.push(m)
@@ -46,6 +51,8 @@ def _quiet_end(fen: str, pv: list[str], plies: int = 10) -> tuple[chess.Board, l
                 end = i + 1
         elif not b.is_check() and not b.is_capture(nxt):
             end = i + 1
+            if first:
+                break
     x = chess.Board(fen)
     for m in ms[:end]:
         x.push(m)
@@ -84,13 +91,14 @@ def _shelter(b, col):
                if 0 <= ff <= 7 and 0 <= rr <= 7 and b.piece_at(chess.square(ff, rr)) == chess.Piece(chess.PAWN, col))
 
 
-def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = None, base_fen: str | None = None) -> list[str]:
+def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = None, base_fen: str | None = None,
+           first: bool = True, plies: int = 10) -> list[str]:
     """Facts about what the line does for `who`. cp_end: evaluation for `who` at the end (centipawns), if known.
     base_fen: count material from this earlier position (the one before the opponent's capture that this line
     answers), so taking back a piece is not called winning material."""
     b0 = chess.Board(fen)
     bm = chess.Board(base_fen) if base_fen else b0
-    b1, ms = _quiet_end(fen, pv)
+    b1, ms = _quiet_end(fen, pv, plies, first)
     if not ms:
         return []
     them = not who
@@ -158,10 +166,34 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
     if (b0.has_castling_rights(them) and not b1.has_castling_rights(them) and not
             any(b0.is_castling(m) for m in ms if b0.color_at(m.from_square) == them)):
         out.append("the enemy king can no longer castle")
-    # rooks and outposts
+    # checks that drive the enemy king out
+    rb2, kmoves = b0.copy(stack=False), 0
+    for m in ms:
+        if rb2.turn == them and rb2.is_check() and rb2.piece_type_at(m.from_square) == chess.KING:
+            kmoves += 1
+        rb2.push(m)
+    if kmoves and b1.pieces(chess.QUEEN, who):
+        ek = b1.king(them)
+        if ek is not None and (chess.square_rank(ek) not in ((0, 1) if them == chess.WHITE else (6, 7))):
+            out.append(f"the checks drive the enemy king to {chess.square_name(ek)}, out in the open")
+    # promotion, king march
+    if any(m.promotion for m in ms) and len(b1.pieces(chess.QUEEN, who)) > len(b0.pieces(chess.QUEEN, who)):
+        out.append("the pawn promotes")
+    k0, k1_ = b0.king(who), b1.king(who)
+    if k0 is not None and k1_ is not None and k0 != k1_:
+        fwd = (chess.square_rank(k1_) - chess.square_rank(k0)) * (1 if who == chess.WHITE else -1)
+        deep = chess.square_rank(k1_) >= 4 if who == chess.WHITE else chess.square_rank(k1_) <= 3
+        if fwd >= 2 and deep and not b1.pieces(chess.QUEEN, them):
+            out.append(f"the king walks in to {chess.square_name(k1_)}")
+    # rooks and outposts: only the pieces that moved in the line
+    rb, moved_to = b0.copy(stack=False), set()
+    for m in ms:
+        if rb.turn == who and chess.square_file(m.from_square) != chess.square_file(m.to_square):
+            moved_to.add(m.to_square)
+        rb.push(m)
     for sq in b1.pieces(chess.ROOK, who):
         f = chess.square_file(sq)
-        if sq not in b0.pieces(chess.ROOK, who):
+        if sq not in b0.pieces(chess.ROOK, who) and sq in moved_to:
             if not any(b1.piece_type_at(chess.square(f, r)) == chess.PAWN for r in range(8)):
                 out.append(f"the rook takes the open {chess.FILE_NAMES[f]}-file")
             elif chess.square_rank(sq) == (6 if who == chess.WHITE else 1):
@@ -171,13 +203,6 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
     for sq in b1.pieces(chess.KNIGHT, who):
         if sq in outp and sq not in b0.pieces(chess.KNIGHT, who):
             out.append(f"the knight lands on the outpost {chess.square_name(sq)}")
-    # activity
-    m0 = _mobility(b0, who) - _mobility(b0, them)
-    m1 = _mobility(b1, who) - _mobility(b1, them)
-    if m1 - m0 >= 8:
-        out.append("its pieces become clearly more active than the opponent's")
-    elif m1 - m0 <= -8 and not out:
-        out.append("it gives up some activity for safety")
     if ow and not d > 0 and pieces_after > 4:
         k, p = sorted(ow)[0]
         out.append(f"(at the cost of {'an' if k[0] in 'aeiou' else 'a'} {k} pawn on {chess.square_name(p)})")
@@ -188,6 +213,8 @@ def negate(fact: str, alt: str) -> str:
     """'it trades rooks' -> 'Re3 keeps the rooks on'."""
     import re
     m = re.match(r"it trades (.+)", fact)
+    if m and " for " in m.group(1):
+        return f"{alt} does not make that trade"
     if m:
         return f"{alt} keeps the {m.group(1)} on"
     m = re.match(r"it goes into (.+?)( that .*)?$", fact)
@@ -210,29 +237,71 @@ def negate(fact: str, alt: str) -> str:
     return f"{alt} misses this ({fact})"
 
 
+def _saves(b: chess.Board, m: chess.Move) -> str | None:
+    """The moved piece was attacked (by a cheaper piece, or undefended) and is safe after the move."""
+    from .tactic_words import see_square
+    us = b.turn
+    pt = b.piece_type_at(m.from_square)
+    if pt in (None, chess.KING, chess.PAWN) or b.is_capture(m):
+        return None
+    if see_square(b, m.from_square, not us) <= 0:
+        return None
+    a = b.copy(stack=False)
+    a.push(m)
+    if see_square(a, m.to_square, not us) > 0:
+        return None
+    return f"it saves the attacked {PN1[pt].split()[-1]}"
+
+
 def why_best(b: chess.Board, lines: list, played: str | None = None, played_line=None,
              base_fen: str | None = None) -> str | None:
-    """Why the engine prefers its move: what its line accomplishes, and, if useful, what the next best line or the
-    move played does not. `lines` are the engine lines from this position (side to move's view, best first)."""
+    """Why the engine prefers its move: what the move itself does (with its forced follow-up), what it prepares, and
+    what the alternative (the move played or the next best) does not. Facts from late in the line are only used when
+    they change the result (an ending reached, a promotion, the king walking in)."""
     if not lines or not lines[0].pv:
         return None
+    from .review import move_purpose
     us = b.turn
     best = lines[0]
     cp_best = best.cp if best.mate is None else (10000 if best.mate > 0 else -10000)
-    eb = effect(b.fen(), best.pv, us, cp_best, base_fen)
+    m0 = chess.Move.from_uci(best.pv[0])
+    san = b.san(m0)
+    eb = effect(b.fen(), best.pv, us, cp_best, base_fen, first=True)
+    late = [x for x in effect(b.fen(), best.pv, us, cp_best, base_fen, first=False)
+            if x not in eb and ("ending" in x or "promotes" in x or "walks in" in x or x == "it mates")]
+    sv = _saves(b, m0)
+    if sv:
+        eb.insert(0, sv)
     if not eb:
-        return None
-    san = b.san(chess.Move.from_uci(best.pv[0]))
-    _, qm = _quiet_end(b.fen(), best.pv)
-    seq = b.variation_san(qm[:10]) if len(qm) > 1 else ""
-    txt = f"Why {san}" + (f" ({seq})" if seq else "") + ": " + "; ".join(eb) + "."
+        eb = [move_purpose(b, m0)]
+    # what it prepares: the next own move of the line
+    nxt = None
+    t = b.copy(stack=False)
+    for i, u in enumerate(best.pv[:3]):
+        mv = chess.Move.from_uci(u)
+        if mv not in t.legal_moves:
+            break
+        if i == 2:
+            pur = "takes back" if t.peek().to_square == mv.to_square and t.is_capture(mv) else move_purpose(t, mv)
+            nxt = f"next comes {t.san(mv)} ({pur})"
+        t.push(mv)
+    _, qm = _quiet_end(b.fen(), best.pv, 10, False)
+    seq = b.variation_san(qm[:8]) if len(qm) > 1 else ""
+    txt = f"Why {san}" + (f" ({seq})" if seq else "") + ": " + "; ".join(eb)
+    if late:
+        txt += "; in the end " + "; ".join(x.replace("it ", "it ", 1) for x in late)
+    elif nxt and not any("mate" in x for x in eb):
+        txt += "; " + nxt
+    txt += "."
+    allb = eb + late
     if played and played != best.pv[0] and played_line is not None:
         cp_p = played_line.cp if played_line.mate is None else (10000 if played_line.mate > 0 else -10000)
-        ep = effect(b.fen(), [played] + list(played_line.pv), us, -cp_p, base_fen)
-        ep = [x for x in ep if x not in eb or "ending" in x]
+        ep = effect(b.fen(), [played] + list(played_line.pv), us, -cp_p, base_fen, first=True)
+        ep += [x for x in effect(b.fen(), [played] + list(played_line.pv), us, -cp_p, base_fen, first=False)
+               if x not in ep and "ending" in x]
+        ep = [x for x in ep if x not in allb or "ending" in x]
         if ep:
             txt += f" The move played, {b.san(chess.Move.from_uci(played))}: " + "; ".join(ep) + "."
-    # contrast with the alternative (the move played, or the next best line)
     alt = None
     if played and played != best.pv[0] and played_line is not None:
         alt = (b.san(chess.Move.from_uci(played)), played_line, True)
@@ -242,11 +311,43 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
         a_san, a_line, is_played = alt
         cp_alt = a_line.cp if a_line.mate is None else (10000 if a_line.mate > 0 else -10000)
         if is_played:
-            cp_alt = -cp_alt                               # the played line is from the opponent's view
-        ea = effect(b.fen(), ([played] + list(a_line.pv)) if is_played else a_line.pv, us, cp_alt, base_fen)
-        missing = [x for x in eb if x not in ea and not x.startswith("(")]
+            cp_alt = -cp_alt
+        apv = ([played] + list(a_line.pv)) if is_played else a_line.pv
+        ea = effect(b.fen(), apv, us, cp_alt, base_fen, first=True) + effect(b.fen(), apv, us, cp_alt, base_fen, first=False)
+        strong = ("it trades", "it goes into", "it wins", "it creates a passed", "it mates", "the pawn promotes",
+                  "the king walks in", "the checks drive")
+        missing = [x for x in allb if x not in ea and x.startswith(strong)]
+        extra = [x for x in ea if x not in allb and x.startswith(("it trades", "it goes into"))]
         non_mat = [x for x in missing if not x.startswith("it wins")]
-        if missing and cp_best - cp_alt >= 30 and not (is_played and "ending" in txt.split("The move played")[-1]):
-            txt += " " + negate((non_mat or missing)[0], a_san) + (
-                f" ({cp_alt / 100:+.1f} instead of {cp_best / 100:+.1f})." if abs(cp_alt) < 5000 and abs(cp_best) < 5000 else ".")
+        sgn = 1 if us == chess.WHITE else -1                  # evaluations are printed from White's side
+        ev_txt = (f" ({sgn * cp_alt / 100:+.1f} instead of {sgn * cp_best / 100:+.1f}, White's view)"
+                  if abs(cp_alt) < 5000 and abs(cp_best) < 5000 else "")
+        if cp_best - cp_alt >= 30 and not (is_played and "ending" in txt.split("The move played")[-1]):
+            if missing:
+                txt += " " + negate((non_mat or missing)[0], a_san) + ev_txt + "."
+            elif extra:
+                txt += f" {a_san} instead {extra[0].replace('it ', '', 1)}, and that helps the opponent" + ev_txt + "."
     return txt
+
+
+def answer_idea(fen_after: str, pv: list[str], who: chess.Color) -> list[str]:
+    """What the opponent's answer achieves over the whole line (for explaining a mistake)."""
+    return effect(fen_after, pv, who, None, None, first=False)
+
+
+def lost_defender(b: chess.Board, m: chess.Move) -> str | None:
+    """A piece or pawn of the mover that was defended before the move and is attacked and undefended after it."""
+    us = b.turn
+    a = b.copy(stack=False)
+    a.push(m)
+    for sq in chess.SquareSet(a.occupied_co[us]):
+        if sq == m.to_square or a.piece_type_at(sq) == chess.KING:
+            continue
+        if b.attackers(us, sq) and not a.attackers(us, sq) and (a.attackers(not us, sq) or a.piece_type_at(sq) == chess.PAWN):
+            if a.piece_type_at(sq) == chess.PAWN and not a.attackers(not us, sq):
+                # a pawn left without support only matters when an enemy king or piece can reach it
+                k = a.king(not us)
+                if k is None or chess.square_distance(k, sq) > 3:
+                    continue
+            return f"it leaves the {chess.piece_name(a.piece_type_at(sq))} on {chess.square_name(sq)} without a defender"
+    return None
