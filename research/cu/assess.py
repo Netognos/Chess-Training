@@ -165,7 +165,8 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
             strengths.append(f"{mat} points of extra material")
         elif mat <= -2:
             weaknesses.append(f"{-mat} points down in material")
-            avoid.append("trades of pieces: keep pieces for counterplay and trade pawns instead")
+            if any(b.pieces(pt, col) for pt in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)):
+                avoid.append("trades of pieces: keep pieces for counterplay and trade pawns instead")
         # passed pawns
         for p in f_me["passed"]:
             sq = _name(p)
@@ -289,8 +290,8 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
             cond.append((9, "defend: aim for " + ", ".join(ways) + "; make the opponent prove it"))
         cond.sort(key=lambda x: -x[0])
         res[side] = dict(win_condition=cond[0][1] if cond else "no clear target yet: improve the worst-placed piece and keep the balance",
-                         other_ideas=[c[1] for c in cond[1:3]], strengths=strengths[:4], weaknesses=weaknesses[:4],
-                         how=how[:4], avoid=list(dict.fromkeys(avoid))[:3])
+                         other_ideas=[c[1] for c in cond[1:2]], strengths=strengths[:3], weaknesses=weaknesses[:3],
+                         how=how[:3], avoid=list(dict.fromkeys(avoid))[:2])
     res["marks"] = marks
     res["arrows"] = arrows
     return res

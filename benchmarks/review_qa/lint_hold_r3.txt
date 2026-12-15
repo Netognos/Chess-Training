@@ -1,0 +1,13 @@
+check                                                                               n   bad   rate
+C1 a trade credited to a move happens in its forced part                           20     1   5.0%
+      e.g. Leko, Peter-Morozevich, Alexander 14...Bxe5 (bishops)
+D2 an exchange is not called a sacrifice                                          548     2   0.4%
+      e.g. Mariotti S-Tseshkovsky V 40...Kh8
+      e.g. Madl, I.-Klimova, E. 24.Qg4
+F3 a step's 'blue arrow N' is that move                                           394     3   0.8%
+      e.g. Anderssen,A-Zukertort,J 21.Bxe5 later, the break the opponent's chain f6
+      e.g. Anderssen,A-Zukertort,J 22.Rg3 later, the break the opponent's chain f6
+M1 material named by the pieces actually won                                       49     2   4.1%
+      e.g. Anderssen,A-Zukertort,J 21...dxe5 says 'a bishop', line gives 'a knight and a knight and a bishop and a pawn for the queen'
+      e.g. Lazarevic M-Vreeken C 35.dxc6 says 'a pawn', line gives ''
+ALL                                                                             11861     8   0.1%

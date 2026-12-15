@@ -270,7 +270,8 @@ def ideas(b: chess.Board, white_cp: float | None) -> dict:
                 "bishops, or a rook pawn with the wrong bishop.")
             if their_p and b.pieces(chess.ROOK, them):
                 add(dont, "Don't let the enemy rook get behind its passed pawn.")
-        elif (mat <= -2 or st == "losing") and pieces_left >= 1 and not bare_me:
+        elif (mat <= -2 or st == "losing") and pieces_left >= 1 and not bare_me and \
+                (b.pieces(chess.KNIGHT, col) or b.pieces(chess.BISHOP, col) or b.pieces(chess.ROOK, col) or b.pieces(chess.QUEEN, col)):
             add(do, "Behind in material: trade pawns, not pieces. With no pawns left the extra piece often cannot win; "
                 "aim for all pawns on one wing, opposite-coloured bishops, or a fortress.")
             add(dont, "Don't trade the last pieces into a pawn ending that is lost; and keep checking for stalemate "
@@ -299,8 +300,9 @@ def move_reason(b: chess.Board, m: chess.Move) -> str | None:
                 return f"it puts the rook behind the passed pawn on {chess.square_name(p)}"
         if b.king(not us) is not None:
             ek = b.king(not us)
-            if chess.square_file(m.to_square) != chess.square_file(m.from_square) and \
-                    abs(chess.square_file(m.to_square) - chess.square_file(ek)) == 1:
+            f_ = chess.square_file(m.to_square)
+            if f_ != chess.square_file(m.from_square) and abs(f_ - chess.square_file(ek)) == 1 and \
+                    not any(a.piece_type_at(chess.square(f_, r)) == chess.PAWN for r in range(8)):
                 return "it cuts the enemy king off along the file"
     if pt == chess.KING:
         ps = _passers(b, us) + _passers(b, not us)

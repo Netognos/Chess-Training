@@ -325,8 +325,7 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
         if cp_best - cp_alt >= 30 and not (is_played and "ending" in txt.split("The move played")[-1]):
             if missing:
                 txt += " " + negate((non_mat or missing)[0], a_san) + ev_txt + "."
-            elif extra:
-                txt += f" {a_san} instead {extra[0].replace('it ', '', 1)}, and that helps the opponent" + ev_txt + "."
+
     return txt
 
 

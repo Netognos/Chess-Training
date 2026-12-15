@@ -221,10 +221,43 @@ def lint_game(g, L):
                                 where + f" {sd}")
                     if "perpetual" in t.lower():
                         L.check("E6 defensive tricks need material to do them", bool(about.pieces(chess.QUEEN, col)), where + f" {sd}")
+        # --- material named by pieces (recomputed from the line printed)
+        import sys as _sys
+        _sys.path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), ".."))
+        from cu.review import consequence as _cons
+        refl = next((ln for ln in p.get("lines", []) if ln["kind"] == "refutation"), None)
+        mrep = re.search(r"The answer (\S+) wins (.+?) for the opponent", p.get("text", ""))
+        if mrep and refl:
+            ucis = [x["uci"] for x in refl["moves"]]
+            got = _cons(p["fen"], ucis, not us)
+            L.check("M1 material named by the pieces actually won", got == mrep.group(2), where + f" says '{mrep.group(2)}', line gives '{got}'")
+        mb_ = re.search(r"Better was (\S+), which wins (.+?)\.", p.get("text", ""))
+        bestl = next((ln for ln in p.get("lines", []) if ln["kind"] == "best"), None)
+        if mb_ and bestl and mb_.group(2) != "mate" and not mb_.group(2).startswith("mates"):
+            got = _cons(p["fen"], [x["uci"] for x in bestl["moves"]], us)
+            L.check("M1 material named by the pieces actually won", got == mb_.group(2), where + f" says '{mb_.group(2)}', line gives '{got}'")
+        # --- missed mate in one is said
+        if bestl and bestl["moves"]:
+            bb_ = chess.Board(p["fen"])
+            try:
+                bb_.push_uci(bestl["moves"][0]["uci"])
+                m1 = bb_.is_checkmate()
+            except Exception:    # noqa: BLE001
+                m1 = False
+            if m1 and not chess.Board(p["fen_after"]).is_checkmate():
+                L.check("M3 a missed mate in one is pointed out", "misses mate in one" in p.get("text", ""), where)
+        # --- card length
+        if a_ and not a_.get("same_as"):
+            for sd in ("white", "black"):
+                for f in ("strengths", "weaknesses", "how", "avoid"):
+                    L.check("I2 at most 3 bullets per card field", len(a_[sd].get(f, [])) <= 3, where)
         # --- tactics words
         for t in texts:
             for san_, rest in re.findall(r"(\S+) forks (the [^.;,]+)", t):
                 L.check("B6 a 'fork' is not a plain recapture", "takes back" not in t, where + f" {san_}")
+            if "forks" in t and refl and "The tactic" in t:
+                got = _cons(p["fen"], [x["uci"] for x in refl["moves"]], not us)
+                L.check("M2 a fork that is named wins material", bool(got), where)
         prev = p
 
 

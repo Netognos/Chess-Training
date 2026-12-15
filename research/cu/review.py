@@ -106,12 +106,12 @@ def swing_words(n: int) -> str:
     return ""
 
 
-def consequence(fen: str, pv: list[str], col: chess.Color, plies: int = 10) -> str:
-    """What a line does for `col` in material, counted at the last quiet point of the line (no capture pending, no
-    check), so a capture at the end of a line whose recapture is cut off does not count; or a mate."""
+def captures_in(fen: str, pv: list[str], col: chess.Color, plies: int = 10) -> tuple[list[int], list[int], bool]:
+    """Pieces `col` captures and loses along a line, up to its last quiet point (no capture pending, no check);
+    and whether the line mates."""
     b = chess.Board(fen)
-    before = material(b, col)
-    ms, t = [], b.copy(stack=False)
+    ms = []
+    t = b.copy(stack=False)
     for u in pv[:plies]:
         try:
             m = chess.Move.from_uci(u)
@@ -121,15 +121,88 @@ def consequence(fen: str, pv: list[str], col: chess.Color, plies: int = 10) -> s
             break
         ms.append(m)
         t.push(m)
-    n_at = 0
+    won, lost, best = [], [], ([], [], False)
     for i, m in enumerate(ms):
+        cap = chess.PAWN if b.is_en_passant(m) else b.piece_type_at(m.to_square)
+        if cap:
+            (won if b.turn == col else lost).append(cap)
+        if m.promotion:
+            (won if b.turn == col else lost).append(m.promotion)
+            (lost if b.turn == col else won).append(chess.PAWN)
         b.push(m)
         if b.is_checkmate():
-            return "mate"
+            return won, lost, b.turn != col
         nxt = ms[i + 1] if i + 1 < len(ms) else None
         if nxt is not None and not b.is_check() and not b.is_capture(nxt):
-            n_at = material(b, col) - before
-    return swing_words(abs(n_at)) if n_at > 0 else ""
+            best = (list(won), list(lost), False)
+        elif nxt is None and not b.is_check() and not cap:
+            best = (list(won), list(lost), False)
+    return best
+
+
+def material_words(won: list[int], lost: list[int]) -> str:
+    """'a pawn', 'the exchange', 'a piece for a pawn', 'a rook' ... what is gained, named by the pieces."""
+    w, l = sorted(won), sorted(lost)
+    for x in list(w):                     # cancel equal trades
+        if x in l:
+            w.remove(x)
+            l.remove(x)
+    gain = sum(VAL[x] for x in w) - sum(VAL[x] for x in l)
+    if gain <= 0:
+        return ""
+    name = {chess.PAWN: "a pawn", chess.KNIGHT: "a knight", chess.BISHOP: "a bishop", chess.ROOK: "a rook",
+            chess.QUEEN: "the queen"}
+    if w == [chess.ROOK] and l and all(x in (chess.KNIGHT, chess.BISHOP) for x in l) and len(l) == 1:
+        return "the exchange (a rook for a minor piece)"
+    big = [x for x in w if x != chess.PAWN]
+    pawns = w.count(chess.PAWN)
+    if not big:
+        return "a pawn" if pawns == 1 else f"{pawns} pawns"
+    plural = {chess.PAWN: "pawns", chess.KNIGHT: "knights", chess.BISHOP: "bishops", chess.ROOK: "rooks", chess.QUEEN: "queens"}
+
+    def group(xs):
+        out = []
+        for pt in sorted(set(xs), key=lambda x: -VAL[x]):
+            n = xs.count(pt)
+            out.append(name[pt] if n == 1 else f"{'two' if n == 2 else n} {plural[pt]}")
+        return " and ".join(out)
+    head = group(big)
+    if pawns:
+        head += f" and {'a pawn' if pawns == 1 else str(pawns) + ' pawns'}"
+    if l:
+        head += " for " + group(l)
+    return head
+
+
+def consequence(fen: str, pv: list[str], col: chess.Color, plies: int = 10) -> str:
+    """What a line wins for `col`, named by the pieces captured on both sides (or 'mate')."""
+    won, lost, mate = captures_in(fen, pv, col, plies)
+    if mate:
+        return "mate"
+    return material_words(won, lost)
+
+
+def pinned_defender(b: chess.Board, sq: int, col: chess.Color) -> str | None:
+    """Why a piece of `col` on sq cannot be defended: its defender is pinned (to the king, or to a more valuable
+    piece that the pinning piece would then win)."""
+    for d in b.attackers(col, sq):
+        pt = b.piece_type_at(d)
+        if pt == chess.KING:
+            continue
+        if b.is_pinned(col, d):
+            return f"the {PIECE_NAMES[pt]} on {chess.square_name(d)} is pinned to the king"
+        x = b.copy(stack=False)
+        x.remove_piece_at(d)
+        for a in x.attackers(not col, d):
+            pass
+        for tgt in chess.SquareSet(x.occupied_co[col]):
+            tp = x.piece_type_at(tgt)
+            if tp in (chess.QUEEN, chess.ROOK) and VAL[tp] > VAL[pt]:
+                for a in x.attackers(not col, tgt):
+                    if a not in b.attackers(not col, tgt) and VAL[x.piece_type_at(a)] < VAL[tp]:
+                        return (f"the {PIECE_NAMES[pt]} on {chess.square_name(d)} cannot take part: it is pinned to the "
+                                f"{PIECE_NAMES[tp]} by the {PIECE_NAMES[x.piece_type_at(a)]} on {chess.square_name(a)}")
+    return None
 
 
 def _arrow(u: str, color: str, label: str | None = None, opacity: float = 0.85) -> dict:
@@ -243,6 +316,12 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                          + ".")
         if ld:
             parts.append(f"The problem: {san} {ld.replace('it ', '', 1)}.")
+        else:
+            r0 = chess.Move.from_uci(rep.pv[0])
+            if a.is_capture(r0):
+                pin = pinned_defender(a, r0.to_square, us)
+                if pin:
+                    parts.append(f"The point: {pin}, so {rsan} wins material.")
     return " ".join(parts), best_line, refute
 
 
@@ -299,19 +378,20 @@ def _is_passed(b: chess.Board, sq: int) -> bool:
                    for ff in (f - 1, f, f + 1) if 0 <= ff <= 7 for rr in ahead)
 
 
-def exchange_end(fen: str, pv: list[str], max_plies: int = 4) -> chess.Board:
+def exchange_end(fen: str, pv: list[str], max_plies: int = 8) -> chess.Board:
     """The board after the captures at the start of a line (an exchange in progress), and nothing else: checks and
-    quiet moves stop it. Used so a card is not read in the middle of an exchange."""
+    quiet moves stop it. If the exchange is still going on at the end of the line, the board shown is kept.
+    Used so a card is not read in the middle of an exchange."""
     b = chess.Board(fen)
-    for u in pv[:max_plies]:
+    for k, u in enumerate(pv[:max_plies]):
         try:
             m = chess.Move.from_uci(u)
         except ValueError:
             break
         if m not in b.legal_moves or not b.is_capture(m):
-            break
+            return b
         b.push(m)
-    return b
+    return chess.Board(fen)
 
 
 def traps(b: chess.Board, after: chess.Board, limit: int = 1) -> list[str]:
@@ -835,13 +915,23 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             arrows.append(dict(_arrow(mv.uci(), "#7a6a3a", opacity=0.7), layer="played"))
         else:
             cls = CLS[decide._cls(loss)]
+            mate1 = before and before.best and before.best.mate == 1
+            played_mate = boards[i + 1].is_checkmate()
+            if played_mate:
+                cls, loss = "best", 0.0
             quiet_end = phases[i] == "endgame" and cp_loss < endgame_min_cp and abs(mover1 - mover0) < 5
             decided = (mover0 >= 90 and mover1 >= 88) or (mover0 <= 10 and mover1 <= 10)   # the result does not change
             if quiet_end or decided:
                 cls = "best" if best_uci == mv.uci() else "good"
             prev = (fens[i - 1], moves[i - 1].uci()) if i > 0 and boards[i - 1].is_capture(moves[i - 1]) else None
             text, best_line, refute = explain(b, mv, before, after, cls, loss, prev)
-            if decided and best_uci != mv.uci():
+            if mate1 and not played_mate and best_uci:
+                cls = "inaccuracy" if cls in ("best", "good") else cls
+                text = f"{san} misses mate in one: {b.san(chess.Move.from_uci(best_uci))}#. " + text
+            if played_mate:
+                text = f"{san} is checkmate."
+                best_line = None
+            elif decided and best_uci != mv.uci() and not mate1:
                 text = (f"{san} keeps the win: the result does not change (the engine's {b.san(chess.Move.from_uci(best_uci))} "
                         f"is only faster)." if mover0 >= 90 else f"{san}: the position stays lost whatever is played.")
                 best_line = None
@@ -872,7 +962,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                 if not r or not r.best or not r.best.pv:
                     continue
                 mot = motif(j["fen"], r.best.pv, us)
-                if not mot:
+                if not mot or ("mate" not in mot and not consequence(fens[i], [u, j["capture"]] + list(r.best.pv), us)):
                     continue
                 piece = PNAME[b.piece_type_at(chess.Move.from_uci(u).from_square)]
                 csan = j["csan"]
@@ -896,6 +986,8 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             # the punishing line: name its tactic
             if refute and after and after.lines and after.lines[0].pv:
                 mot = motif(fens[i], [mv.uci()] + list(after.lines[0].pv), not us)
+                if mot and "mate" not in mot and not consequence(fens[i], [mv.uci()] + list(after.lines[0].pv), not us):
+                    mot = None                           # a "fork" that wins nothing is not the point
                 if mot:
                     from .tactic_words import see_move
                     looks = see_move(b, mv) > 0

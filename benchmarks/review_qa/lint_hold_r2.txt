@@ -1,0 +1,8 @@
+check                                                                               n   bad   rate
+C1 a trade credited to a move happens in its forced part                           20     1   5.0%
+D2 an exchange is not called a sacrifice                                          548     2   0.4%
+F3 a step's 'blue arrow N' is that move                                           394     3   0.8%
+I2 at most 3 bullets per card field                                              2848   356  12.5%
+M1 material named by the pieces actually won                                       49    35  71.4%
+M2 a fork that is named wins material                                              12     5  41.7%
+ALL                                                                             12248   402   3.3%

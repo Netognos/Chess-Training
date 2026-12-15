@@ -904,6 +904,9 @@ def _setup_engine(d, cl, c, sb, us, steps, add, plans, heavy):
                 name, frm = who[sq]
                 if (frm, sq) in said:
                     continue                              # the same move is already the answer to the threat
+                bnow = chess.Board(d["fen"])
+                if bnow.piece_type_at(chess.parse_square(frm)) != chess.PIECE_NAMES.index(name) or bnow.color_at(chess.parse_square(frm)) != us:
+                    continue                              # the piece is not on that square now: no "from" we can name
                 why = _square_reason(sb, chess.parse_square(sq), us, name)
                 cands.append((1 + n, "setup", f"bring the {name} from {frm} to {sq} ({why})",
                               "outpost", dict(square=sq, engine=True)))
@@ -1082,7 +1085,9 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None, sections: bool = Fa
         forced = ""
         if sb.fen() != b.fen():
             forced = " after the exchanges " + chess.Board(d["fen"]).variation_san([m for m in sb.move_stack])
-        sec("Structure" + forced, "; ".join(sparts) + ".")
+        sparts = [x for x in sparts if x and x != "None" and not x.endswith(" None")]
+        if sparts:
+            sec("Structure" + forced, "; ".join(sparts) + ".")
     # the opponent's main break in this structure
     them = not b.turn
     obr = [p for p in st["plans"][them] if p["kind"] == "break" and p.get("to") and not p["source"].startswith("generic")]
@@ -1096,7 +1101,7 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None, sections: bool = Fa
     for x in prem:
         byref.setdefault((x["refutation"], x["words"]), []).append(x)
     for (ref, words), xs in list(byref.items())[:2]:
-        names = " and ".join(x["san"] for x in xs[:3])
+        names = " and ".join(dict.fromkeys(x["san"] for x in xs[:3]))
         if xs[0]["by_tactic"] or xs[0]["loss"] >= 15:
             parts.append(f"{names} {'fail' if len(xs) > 1 else 'fails'} to {ref} ({words})")
         else:

@@ -49,3 +49,30 @@ and its own line, and the rules and detectors print without being checked.
    the steps are filtered against the blue line; cards are recomputed only when the board's facts change.
 4. **Measured on many games, not one.** The validator runs over a set of games the testers never saw and reports the
    failure rate of every check; a change counts only when it lowers the rates there. Testers then replay a new game.
+
+## What the loop taught (rounds 1-3)
+
+| Round | Game the testers replayed | Overall score (club / coach / checker) | Severity-3 findings |
+|---|---|---|---|
+| 1 | Netognos - SFJ1987 | 4 / 3 / 3 | 17 |
+| 2 | the same game, after fixes | 5 / 4 / 5 | 10 |
+| 3 | **a new game** (alvieupnext - Netognos) | 4 / 4 / 4 | 13 |
+
+Round 3 is the honest number. Part of round 2's gain was fitted to one game: the fixed error classes (statements
+about another board, impossible advice, verdict vs coach) did not come back on the new game, but **new classes
+appeared** that the first game happened not to show:
+
+* material named by its value instead of by its pieces ("wins two pawns" for a rook taken against a knight);
+* "forks" that win nothing (both pieces can take back);
+* a new sentence added in round 2 ("X instead trades ..., and that helps the opponent") that was false in a dozen
+  places: a fix that was itself a new source of errors;
+* missed mate in one not pointed out; a mate called "only faster";
+* the reason a pawn falls (a pinned defender) never named;
+* advice whose condition fails on the board (a file "cut off" through the side's own pawn; "trade pawns, not pieces"
+  for a side with no pieces).
+
+So the rule for the loop is: **every new error class becomes a general check in the linter
+(`research/scripts/review_lint.py`) before it is fixed**, the fix is measured on a dev set of 10 unseen games, and the
+result is confirmed on a separate **holdout set of 10 other games** (`benchmarks/review_qa/hold10.pgn`) that no fix was
+tuned on. Testers always replay a game they have not seen. A new kind of sentence counts as a new claim and needs its
+own check before it ships.
