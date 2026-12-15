@@ -56,6 +56,8 @@ def main():
     ap.add_argument("--cache", default=DEFAULT_CACHE)
     ap.add_argument("--html", action="store_true", help="also write a self-contained .html per game")
     ap.add_argument("--me", default=None, help="your name(s) in the PGN, comma-separated: the board is shown from your side")
+    ap.add_argument("--endgame-min-cp", type=int, default=10,
+                    help="in the endgame, show a better move only if it is at least this many centipawns better")
     ap.add_argument("--skip-existing", action="store_true", help="skip games that already have a review")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -78,7 +80,7 @@ def main():
     else:
         src = open(a.pgn, encoding="utf-8", errors="replace").read()
     data = review_pgn(src, nodes=a.nodes, workers=a.workers,
-                      cache_path=a.cache, coach=a.coach, side=a.side, progress=lambda m: print(m, flush=True))
+                      cache_path=a.cache, coach=a.coach, side=a.side, endgame_min_cp=a.endgame_min_cp, progress=lambda m: print(m, flush=True))
     idx_path = os.path.join(a.out, "index.json")
     idx = json.load(open(idx_path)) if os.path.exists(idx_path) else []
     me = [x.strip().lower() for x in (a.me or "").split(",") if x.strip()]

@@ -7,9 +7,10 @@
 import { Board } from "./board.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const CLS_TEXT = { best: "Best", good: "Good", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder" };
-const LAYERS = [["played", "Move played"], ["best", "Better move"], ["threat", "Threat"], ["plan", "Plan"], ["steps", "Long-term steps"]];
-const LINE_NAMES = { best: "Better move", refutation: "Why it fails", plan: "The plan", threat: "The threat", alt: "Alternative" };
+const CLS_TEXT = { best: "Best", good: "Good", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder", book: "Theory" };
+const LAYERS = [["played", "Move played"], ["best", "Better move"], ["threat", "Threat"], ["plan", "Plan"], ["opening", "Plans after the opening"], ["steps", "Long-term steps"]];
+const LINE_NAMES = { best: "Better move", refutation: "Why it fails", plan: "The plan", threat: "The threat", alt: "Alternative", tactic: "The tactic" };
+const STATUS = { winning: "winning", better: "better", equal: "about equal", worse: "worse", losing: "losing" };
 
 function evalStr(e) {
   if (!e) return "";
@@ -22,7 +23,7 @@ export function mount(el, data, opts = {}) {
   const P = data.plies || [];
   const N = P.length;
   const H = data.headers || {};
-  const st = { k: 0, line: null, j: 0, step: null, layers: new Set(["played", "best", "threat", "plan"]), orient: opts.orientation || data.orientation || "w" };
+  const st = { k: 0, line: null, j: 0, step: null, layers: new Set(["played", "best", "threat", "plan", "opening"]), F: {}, orient: opts.orientation || data.orientation || "w" };
   el.classList.add("rv");
   el.innerHTML = `
     <div class="rv-head">
@@ -86,7 +87,7 @@ export function mount(el, data, opts = {}) {
       const last = st.j > 0 ? [mv[st.j - 1].uci.slice(0, 2), mv[st.j - 1].uci.slice(2, 4)] : null;
       board.setFen(fen, { last });
       const nx = mv[st.j];
-      board.setArrows(nx ? [{ from: nx.uci.slice(0, 2), to: nx.uci.slice(2, 4), color: L.kind === "refutation" ? "#c0392b" : L.kind === "threat" ? "#e67e22" : L.kind === "plan" ? "#1f6fd1" : "#15781B", opacity: 0.85 }] : []);
+      board.setArrows(nx ? [{ from: nx.uci.slice(0, 2), to: nx.uci.slice(2, 4), color: L.kind === "refutation" ? "#c0392b" : L.kind === "threat" ? "#e67e22" : L.kind === "plan" ? "#1f6fd1" : L.kind === "tactic" ? "#8e44ad" : "#15781B", opacity: 0.85 }] : []);
       board.setMarks(null);
       return;
     }
@@ -96,12 +97,13 @@ export function mount(el, data, opts = {}) {
     board.setFen(fen, { last: prev ? [prev.uci.slice(0, 2), prev.uci.slice(2, 4)] : null });
     evalBar(p ? p.eval : prev?.eval_after);
     if (!p) { board.setArrows([]); board.setMarks(null); return; }
-    if (st.step !== null && p.steps?.[st.step]) {
-      const s = p.steps[st.step];
-      board.setArrows(s.arrows || []); board.setMarks(s.marks || null); return;
+    if (st.step !== null && st.F[st.step]) {
+      const s = st.F[st.step];
+      board.setArrows(s.arrows || []); board.setMarks(s.marks && Object.keys(s.marks).length ? s.marks : null); return;
     }
     const arrows = (p.arrows || []).filter((a) => st.layers.has(a.layer)).map((a) => (a.layer === "threat" ? { ...a, dash: true } : a));
     if (st.layers.has("steps")) for (const s of p.steps || []) for (const a of s.arrows || []) arrows.push({ ...a, opacity: 0.55, dash: true });
+    if (p.opening_plans && data.opening_plans && st.layers.has("opening")) for (const sd of Object.values(data.opening_plans.sides || {})) for (const a of sd.arrows || []) arrows.push(a);
     board.setArrows(arrows);
     board.setMarks(st.layers.has("steps") && p.marks && Object.keys(p.marks).length ? p.marks : null);
   }
@@ -132,6 +134,23 @@ export function mount(el, data, opts = {}) {
       return;
     }
     const side = p.color === "w" ? "White" : "Black";
+    st.F = {};
+    const fb = (key, obj, label) => { st.F[key] = obj; const has = (obj.arrows && obj.arrows.length) || (obj.marks && Object.keys(obj.marks).length); return has ? `<button class="rv-step${st.step === key ? " on" : ""}" data-step="${key}">${esc(label)}</button>` : `<span class="rv-step plain">${esc(label)}</span>`; };
+    const theoryCard = p.cls === "book" && p.theory?.alternatives?.length ? `<p class="small muted">Other master moves here: ${p.theory.alternatives.map((a) => `${esc(a.san)} (${a.games}${a.score != null ? `, ${a.score}%` : ""})`).join(", ")}.</p>` : "";
+    const op = p.opening_plans && data.opening_plans ? data.opening_plans : null;
+    const opCard = op ? `<div class="rv-card rv-opcard"><h3>Plans after the opening${op.name ? `: ${esc(op.name)}` : ""}</h3>
+      ${op.structure ? `<p class="small">Pawn structure: <b>${esc(op.structure)}</b>.</p>` : ""}
+      <div class="rv-two">${["white", "black"].map((sd) => { const v = op.sides?.[sd]; if (!v) return ""; return `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${sd === "white" ? "White" : "Black"}</b></div>
+        ${v.engine_moves?.length ? `<p class="small">Engine's way: <b>${esc(v.engine_moves.join(", "))}</b> <span class="rv-sw rv-sw-${sd}"></span></p>` : ""}
+        ${(v.plan || []).map((t) => `<p class="small">${esc(t)}</p>`).join("")}
+        ${v.structure_plans?.length ? `<ul class="rv-steps">${v.structure_plans.map((x, i) => `<li>${fb("o" + sd + i, x, x.text)}</li>`).join("")}</ul>` : ""}
+        ${(v.steps || []).length ? `<ul class="rv-steps">${v.steps.map((x, i) => `<li>${fb("q" + sd + i, x, x.text[0].toUpperCase() + x.text.slice(1))}</li>`).join("")}</ul>` : ""}
+        <button class="btn small secondary rv-line l-plan" data-line="op:${sd}">▶ ${esc(v.line?.name || "Line")}</button></div>`; }).join("")}</div>
+      <p class="small muted">Numbered arrows: each side's next moves in the engine's line (blue White, green Black). Tap an idea to show it on the board.</p></div>` : "";
+    const eg = p.endgame;
+    const egCard = eg && (eg.white?.do?.length || eg.black?.do?.length || eg.white?.dont?.length || eg.black?.dont?.length) ? `<div class="rv-card"><h3>Endgame ideas: ${esc(eg.type)}</h3><div class="rv-two">${["white", "black"].map((sd) => { const v = eg[sd]; if (!v) return ""; return `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${sd === "white" ? "White" : "Black"}</b> <span class="small muted">(${STATUS[v.status] || v.status})</span></div>
+        ${v.do.length ? `<div class="rv-do">Do</div><ul class="rv-steps">${v.do.map((x, i) => `<li>${fb("d" + sd + i, x, x.text)}</li>`).join("")}</ul>` : ""}
+        ${v.dont.length ? `<div class="rv-dont">Don't</div><ul class="rv-steps">${v.dont.map((x, i) => `<li>${fb("n" + sd + i, x, x.text)}</li>`).join("")}</ul>` : ""}</div>`; }).join("")}</div></div>` : "";
     const coach = p.coach || [];
     const lt = coach.find((c) => c.title === "Long-term plan");
     const other = coach.filter((c) => c.title !== "Long-term plan" && c.title !== "The move played");
@@ -140,12 +159,13 @@ export function mount(el, data, opts = {}) {
         <div class="rv-mhead"><span class="rv-big c-${p.cls}">${esc(p.num.replace("...", "…"))} ${esc(p.san)}${esc(p.symbol)}</span>
           <span class="rv-badge b-${p.cls}">${CLS_TEXT[p.cls]}</span><span class="rv-ev">${esc(evalStr(p.eval))} → ${esc(evalStr(p.eval_after))}</span></div>
         <div class="rv-sub">${side} to move · ${esc(p.phase)}${p.loss ? ` · gives away ${p.loss}% winning chances` : ""}</div>
-        <p class="rv-text">${esc(p.text)}</p>
+        <p class="rv-text">${esc(p.text)}</p>${theoryCard}
         ${(() => { const mp = coach.find((c) => c.title === "The move played"); return mp && /hands the opponent|pawn break|strong square|rook to a file|weak pawn|wing|useful trade|passed pawn/.test(mp.text) ? `<p class="rv-text small"><b>Coach:</b> ${esc(mp.text)}</p>` : ""; })()}
         ${linesButtons(p)}
         <div class="rv-row"><button class="btn" data-a="next">Play ${esc(p.num.replace("...", "…"))} ${esc(p.san)} ▶</button></div>
       </div>
-      ${p.steps?.length ? `<div class="rv-card"><h3>Long-term plan for ${side}</h3><ol class="rv-steps">${p.steps.map((s, i) => `<li><button class="rv-step${st.step === i ? " on" : ""}" data-step="${i}">${esc(s.text[0].toUpperCase() + s.text.slice(1))}</button></li>`).join("")}</ol><p class="small muted">Tap a step to show it on the board${p.steps.some((s) => s.step === "idea") ? "; steps marked as an idea are not yet backed by the engine" : ""}.</p></div>`
+      ${opCard}${egCard}
+      ${p.steps?.length ? `<div class="rv-card"><h3>Long-term plan for ${side}</h3><ol class="rv-steps">${p.steps.map((s, i) => `<li>${fb("s" + i, s, s.text[0].toUpperCase() + s.text.slice(1))}</li>`).join("")}</ol><p class="small muted">Tap a step to show it on the board${p.steps.some((s) => s.step === "idea") ? "; steps marked as an idea are not yet backed by the engine" : ""}.</p></div>`
         : lt ? `<div class="rv-card"><h3>Long-term plan for ${side}</h3><p>${esc(lt.text)}</p></div>` : ""}
       ${other.length ? `<div class="rv-card"><h3>The position</h3>${other.map((c) => `<div class="rv-sec"><b>${esc(c.title)}.</b> ${esc(c.text)}</div>`).join("")}</div>` : ""}
       ${p.alternatives?.length ? `<div class="rv-card"><h3>Engine's top moves</h3><table class="rv-alt">${p.alternatives.map((a, i) => `<tr data-alt="${i}"><td><b>${esc(a.san)}</b></td><td class="rv-ev">${esc(evalStr(a.eval))}</td><td class="small muted">${esc(a.line)}</td></tr>`).join("")}</table></div>` : ""}`;
@@ -175,8 +195,8 @@ export function mount(el, data, opts = {}) {
     if (!t || !el.contains(t) || t.closest(".rv-moves")) return;
     const p = P[st.k];
     if (t.dataset.a) act(t.dataset.a);
-    else if (t.dataset.line !== undefined) openLine(p.lines[+t.dataset.line]);
-    else if (t.dataset.step !== undefined) { st.step = st.step === +t.dataset.step ? null : +t.dataset.step; render(); }
+    else if (t.dataset.line !== undefined) openLine(t.dataset.line.startsWith("op:") ? data.opening_plans.sides[t.dataset.line.slice(3)].line : p.lines[+t.dataset.line]);
+    else if (t.dataset.step !== undefined) { st.step = st.step === t.dataset.step ? null : t.dataset.step; render(); }
     else if (t.dataset.j !== undefined) { st.j = +t.dataset.j; render(); }
     else if (t.dataset.k !== undefined) go(+t.dataset.k);
     else if (t.dataset.alt !== undefined) {

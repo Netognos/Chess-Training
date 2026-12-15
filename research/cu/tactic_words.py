@@ -1,0 +1,147 @@
+"""Words for tactics: static exchange evaluation and the motif of a line (fork, pin, discovered attack, mate ...).
+
+Used by the coach review to explain moves that look like they lose material but start a tactic, and why a capture
+that looks free fails.
+"""
+from __future__ import annotations
+
+import chess
+
+VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 100}
+NAME = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen",
+        chess.KING: "king"}
+
+
+def _least_attacker(b: chess.Board, sq: int, col: chess.Color):
+    best = None
+    for a in b.attackers(col, sq):
+        pt = b.piece_type_at(a)
+        if pt == chess.KING and b.attackers(not col, sq):
+            continue                                  # the king cannot take a defended piece
+        if best is None or VAL[pt] < VAL[b.piece_type_at(best)]:
+            best = a
+    return best
+
+
+def see_square(b: chess.Board, sq: int, col: chess.Color) -> int:
+    """Material `col` wins by starting captures on sq (swap list, x-rays found as pieces leave), 0 if it should not."""
+    b = b.copy(stack=False)
+    gains, side, target = [], col, b.piece_type_at(sq)
+    if target is None:
+        return 0
+    while True:
+        a = _least_attacker(b, sq, side)
+        if a is None:
+            break
+        gains.append(VAL[target])
+        target = b.piece_type_at(a)
+        b.remove_piece_at(sq)
+        b.set_piece_at(sq, chess.Piece(target, side))
+        b.remove_piece_at(a)
+        side = not side
+    # negamax back through the swap list
+    v = 0
+    for g in reversed(gains):
+        v = max(0, g - v)
+    return v
+
+
+def see_move(b: chess.Board, m: chess.Move) -> int:
+    """Static result of a move for the mover: what it captures minus what the opponent then wins on that square."""
+    us = b.turn
+    cap = b.piece_type_at(m.to_square)
+    if b.is_en_passant(m):
+        cap = chess.PAWN
+    gain = VAL[cap] if cap else 0
+    a = b.copy(stack=False)
+    a.push(m)
+    if a.is_checkmate():
+        return 99
+    loss = see_square(a, m.to_square, not us)
+    return gain - loss
+
+
+def hanging_after(b: chess.Board, m: chess.Move) -> tuple[int, int] | None:
+    """After the move: the most valuable piece of the mover the opponent can win statically -> (square, value)."""
+    us = b.turn
+    a = b.copy(stack=False)
+    a.push(m)
+    best = None
+    for sq in chess.SquareSet(a.occupied_co[us]):
+        pt = a.piece_type_at(sq)
+        if pt == chess.KING:
+            continue
+        g = see_square(a, sq, not us)
+        if g > 0 and (best is None or g > best[1]):
+            best = (sq, g)
+    return best
+
+
+def _targets(b: chess.Board, sq: int, us: chess.Color) -> list[int]:
+    """Enemy pieces the piece on sq attacks that are worth more than it or undefended (kings included)."""
+    pt = b.piece_type_at(sq)
+    out = []
+    for t in b.attacks(sq):
+        if b.color_at(t) == (not us):
+            tp = b.piece_type_at(t)
+            if tp == chess.KING or VAL[tp] > VAL[pt] or not b.attackers(not us, t):
+                if tp != chess.PAWN or not b.attackers(not us, t):
+                    out.append(t)
+    return out
+
+
+def _desc(b: chess.Board, sq: int) -> str:
+    return f"the {NAME[b.piece_type_at(sq)]} on {chess.square_name(sq)}" if b.piece_type_at(sq) != chess.KING else "the king"
+
+
+def motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> str | None:
+    """The first tactical idea in a line for side `who`: mate, fork, discovered attack/check, pin, or a winning check.
+    Returns a short phrase such as 'Qg6+ forks the king and the rook on h7'."""
+    b = chess.Board(fen)
+    seen = 0
+    for u in line:
+        try:
+            m = chess.Move.from_uci(u)
+        except ValueError:
+            return None
+        if m not in b.legal_moves:
+            return None
+        mine = b.turn == who
+        san = b.san(m)
+        before_pins = {s for s in chess.SquareSet(b.occupied_co[not who]) if b.is_pinned(not who, s)}
+        before_att = {s: set(b.attacks(s)) for s in chess.SquareSet(b.occupied_co[who])}
+        b.push(m)
+        if not mine:
+            continue
+        seen += 1
+        if b.is_checkmate():
+            return f"{san} is mate"
+        to = m.to_square
+        checkers = list(b.checkers())
+        tg = [t for t in _targets(b, to, who) if b.piece_type_at(t) != chess.KING]
+        if len(checkers) == 2:
+            return f"{san} is a double check"
+        if checkers and to not in checkers:
+            return f"{san} is a discovered check by {_desc(b, checkers[0])}" + (f", and {_desc(b, to)} attacks {_desc(b, tg[0])}"
+                                                                                 if tg else "")
+        if checkers and tg:
+            return f"{san} forks the king and {_desc(b, tg[0])}"
+        if len(tg) >= 2:
+            tg.sort(key=lambda t: -VAL[b.piece_type_at(t)])
+            return f"{san} forks {_desc(b, tg[0])} and {_desc(b, tg[1])}"
+        pins = [s for s in chess.SquareSet(b.occupied_co[not who]) if b.is_pinned(not who, s) and s not in before_pins]
+        pins = [s for s in pins if b.piece_type_at(s) != chess.PAWN]
+        if pins:
+            return f"{san} pins {_desc(b, pins[0])} to the king"
+        for s, att in before_att.items():
+            if s == m.from_square or b.piece_at(s) is None or b.color_at(s) != who:
+                continue
+            new = [t for t in set(b.attacks(s)) - att if b.color_at(t) == (not who)
+                   and b.piece_type_at(t) in (chess.QUEEN, chess.ROOK, chess.KING)]
+            if new:
+                return f"{san} opens a discovered attack by {_desc(b, s)} on {_desc(b, new[0])}"
+        if checkers and seen == 1:
+            continue                                   # a plain check: look at the next move
+        if seen >= max_moves:
+            return None
+    return None

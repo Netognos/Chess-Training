@@ -8,8 +8,8 @@
   "event": "Netognos vs SFJ1987",
   "moves": 129,
   "accuracy": {
-   "white": 92.1,
-   "black": 90.0
+   "white": 92.3,
+   "black": 90.2
   }
  },
  {
@@ -21,8 +21,8 @@
   "event": "?",
   "moves": 95,
   "accuracy": {
-   "white": 93.6,
-   "black": 91.3
+   "white": 93.7,
+   "black": 91.7
   }
  }
 ]

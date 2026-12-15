@@ -32,7 +32,7 @@ from .engine import EnginePool
 CFG = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "coach_config.json")))
 VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9}
 CLS = ["best", "good", "inaccuracy", "mistake", "blunder"]
-SYMBOL = {"best": "", "good": "", "inaccuracy": "?!", "mistake": "?", "blunder": "??"}
+SYMBOL = {"best": "", "good": "", "inaccuracy": "?!", "mistake": "?", "blunder": "??", "book": ""}
 COLORS = dict(best="#15781B", played_bad="#c0392b", played_dubious="#d4a017", threat="#e67e22", plan="#1f6fd1",
               step="#7b4fc4", line="#15781B")
 DEFAULT_CACHE = os.path.join(os.path.expanduser("~"), ".cache", "chess-coach", "engine.sqlite")
@@ -197,7 +197,7 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
         parts.append(f"{san} is the engine's choice.")
     elif best and best.pv:
         bsan = b.san(chess.Move.from_uci(best.pv[0]))
-        best_line = dict(name=f"Better: {bsan}", kind="best", start=b.fen(), moves=line_moves(b.fen(), best.pv))
+        best_line = dict(name=(f"Engine's choice: {bsan}" if cls in ("best", "good") else f"Better: {bsan}"), kind="best", start=b.fen(), moves=line_moves(b.fen(), best.pv))
         if cls in ("best", "good"):
             parts.append(f"{san} is {'fine' if cls == 'good' else 'as good as the best move'}"
                          + (f"; {bsan} was a little more precise." if cls == "good" else "."))
@@ -296,8 +296,136 @@ def plan_arrows(d: dict, cl: list[dict], steps: list[dict]) -> tuple[list, list,
 
 
 # ------------------------------------------------------------------------------------------------ the review
+def _own_arrows(fen: str, pv: list[str], col: chess.Color, color: str, n: int = 3, layer: str = "plan") -> list[dict]:
+    """Numbered arrows for the first n moves of one side in a line."""
+    b, out, k = chess.Board(fen), [], 0
+    for u in pv[:2 * n + 2]:
+        try:
+            m = chess.Move.from_uci(u)
+        except ValueError:
+            break
+        if m not in b.legal_moves:
+            break
+        if b.turn == col:
+            k += 1
+            out.append(dict(_arrow(u, color, str(k)), layer=layer))
+            if k >= n:
+                break
+        b.push(m)
+    return out
+
+
+def _structure_steps(b: chess.Board, col: chess.Color, pv_fen: str, pv: list[str], color: str) -> tuple[str | None, list]:
+    """The named pawn structure and its plans for one side (knowledge/structures), with arrows; plans that the
+    engine's line also carries out come first and say so."""
+    a = ST.analyse(b)
+    name = a["named"][0]["name"] if a.get("named") else None
+    own = []
+    bb = chess.Board(pv_fen)
+    for u in pv[:14]:
+        try:
+            m = chess.Move.from_uci(u)
+        except ValueError:
+            break
+        if m not in bb.legal_moves:
+            break
+        if bb.turn == col:
+            own.append((bb.piece_type_at(m.from_square), m))
+        bb.push(m)
+    out = []
+    for p in a["plans"].get(col, []):
+        if p["source"].startswith("generic") and len(out) >= 2:
+            continue
+        arrows, marks, hit = [], {}, False
+        if p["kind"] in ("outpost", "blockade") and p.get("squares"):
+            sq = chess.parse_square(p["squares"][0])
+            occ = b.piece_at(sq)
+            if occ and occ.piece_type == chess.PAWN:
+                continue
+            frm, best_d = None, 99
+            for pt in (chess.KNIGHT, chess.BISHOP):
+                for q in b.pieces(pt, col):
+                    dd = chess.square_distance(q, sq) + (0 if pt == chess.KNIGHT else 1)
+                    if dd < best_d:
+                        best_d, frm = dd, q
+            if frm is not None and frm != sq:
+                arrows.append(dict(_arrow(chess.square_name(frm) + p["squares"][0], color), dash=True))
+            marks[p["squares"][0]] = "hl"
+            hit = any(m.to_square == sq and pt != chess.PAWN for pt, m in own)
+        elif p["kind"] in ("break", "majority") and p.get("to"):
+            t = chess.parse_square(p["to"])
+            step = -1 if col == chess.WHITE else 1
+            rr = chess.square_rank(t) + step
+            while 0 <= rr <= 7:
+                q = b.piece_at(chess.square(chess.square_file(t), rr))
+                if q:
+                    if q.piece_type == chess.PAWN and q.color == col:
+                        arrows.append(dict(_arrow(chess.square_name(chess.square(chess.square_file(t), rr)) + p["to"], color),
+                                           dash=True))
+                    break
+                rr += step
+            marks[p["to"]] = "hl"
+            hit = any(m.to_square == t and pt == chess.PAWN for pt, m in own)
+        elif p["kind"] == "file" and p.get("files"):
+            f = p["files"][0]
+            for rk in range(8):
+                marks[f"{f}{rk + 1}"] = "file"
+            rooks = list(b.pieces(chess.ROOK, col))
+            if rooks:
+                r0 = rooks[0]
+                to = chess.square(chess.FILE_NAMES.index(f), chess.square_rank(r0))
+                if to != r0:
+                    arrows.append(dict(_arrow(chess.square_name(r0) + chess.square_name(to), color), dash=True))
+            hit = any(pt == chess.ROOK and chess.FILE_NAMES[chess.square_file(m.to_square)] == f for pt, m in own)
+        txt = p["text"].split(": a pawn break")[0].split(": A half-open")[0]
+        mc = __import__("re").match(r"the opponent's chain ([a-h][1-8](?:-[a-h][1-8])+).*Base: ([a-h][1-8])", txt, __import__("re").S)
+        if mc:
+            txt = f"attack the enemy pawn chain {mc.group(1)} at its base, the pawn on {mc.group(2)}"
+        txt = txt[0].upper() + txt[1:] if not __import__("re").match(r"[a-h][1-8]", txt) else txt
+        out.append(dict(text=txt + (" (the engine's line goes for it)" if hit else ""),
+                        arrows=arrows, marks=marks, engine=hit, named=not p["source"].startswith("generic")))
+    out.sort(key=lambda x: (not x["engine"], not x["named"]))
+    return name, out[:4]
+
+
+def _cp_side(line, white_view: bool) -> float | None:
+    """Centipawns for White from a line of the side to move (mate = +-10000)."""
+    if line is None:
+        return None
+    v = line.cp if line.mate is None else (10000 if line.mate > 0 else -10000)
+    return v if white_view else -v
+
+
+def _sac_job(b: chess.Board, mv: chess.Move):
+    """If the move leaves the moved piece en prise (static exchange loses), the opponent's natural capture."""
+    from .tactic_words import hanging_after, see_move
+    if see_move(b, mv) >= 0:
+        return None
+    h = hanging_after(b, mv)
+    if not h or h[0] != mv.to_square:
+        return None
+    a = b.copy(stack=False)
+    a.push(mv)
+    caps = [m for m in a.legal_moves if m.to_square == mv.to_square]
+    if not caps:
+        return None
+    from .tactic_words import VAL
+    c = min(caps, key=lambda m: VAL[a.piece_type_at(m.from_square)])
+    a.push(c)
+    return dict(move=mv.uci(), capture=c.uci(), fen=a.fen(), san=b.san(mv), csan=_san_after(b, mv, c), piece=a.piece_type_at(c.to_square))
+
+
+def _san_after(b, mv, c):
+    a = b.copy(stack=False)
+    a.push(mv)
+    return a.san(c)
+
+
 def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, coach: str = "middlegame",
-                side: str | None = None, progress=None) -> dict:
+                side: str | None = None, progress=None, endgame_min_cp: int = 10) -> dict:
+    from . import book as BK
+    from . import endgame_ideas as EG
+    from .tactic_words import NAME as PNAME, motif
     t0 = time.time()
     say = progress or (lambda *_: None)
     moves = list(game.mainline_moves())
@@ -311,48 +439,167 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     say(f"engine: {len(live)} positions")
     res = dict(zip(live, pool.analyse(live, nodes=nodes, multipv=5)))
     phases = [PP.phase(x) for x in boards]
+    # opening theory: a move is theory while masters played it often (or it is a named line), up to the first deviation
+    theo, opening = [], (None, None)
+    in_book = boards[0].fen() == chess.STARTING_FEN
+    for i, mv in enumerate(moves):
+        t = BK.theory(boards[i], mv) if in_book and i < 30 else dict(book=False, games=0, total=0, alternatives=[])
+        if not t["book"]:
+            in_book = False
+        theo.append(t)
+        nm = BK.opening_name(boards[i + 1])
+        if nm[1] and t["book"]:
+            opening = nm
+    out_of_book = next((i for i, t in enumerate(theo) if not t["book"]), len(moves))
+    # end of the opening: the first middlegame position, or later if theory goes on (not before move 5)
+    mid = next((i for i, ph in enumerate(phases) if ph != "opening"), len(moves))
+    end_op = min(max(out_of_book, mid, 8), len(moves) - 2) if len(moves) > 10 else None
     want = {"white": chess.WHITE, "black": chess.BLACK}.get((side or "").lower())
     full = [i for i in range(len(moves)) if coach != "none" and (coach == "all" or phases[i] == "middlegame")
             and (want is None or boards[i].turn == want)]
+    if end_op is not None and coach != "none":
+        full = sorted(set(full) | {end_op, end_op + 1})
+    # moves that look like they hang a piece: the best move and the move played -> search the natural capture
+    jobs = {}
+    for i, mv in enumerate(moves):
+        if theo[i]["book"]:
+            continue
+        b = boards[i]
+        r = res.get(fens[i])
+        cands = [mv]
+        if r and r.lines and r.lines[0].pv:
+            cands.append(chess.Move.from_uci(r.lines[0].pv[0]))
+        for c in cands:
+            j = _sac_job(b, c)
+            if j:
+                jobs[(i, c.uci())] = j
+    if jobs:
+        say(f"tactics: {len(jobs)} sacrifice checks")
+        sr = pool.analyse(list({j["fen"] for j in jobs.values()}), nodes=nodes)
+        sres = dict(zip(list({j["fen"] for j in jobs.values()}), sr))
+        for j in jobs.values():
+            j["res"] = sres.get(j["fen"])
     if full:
         say(f"coach: {len(full)} positions")
         warm(pool, [boards[i] for i in full], [moves[i].uci() for i in full], nodes)
-    plies = []
+    plies, coach_out = [], {}
     tot = {"white": [0.0, 0, 0, 0, 0], "black": [0.0, 0, 0, 0, 0]}   # accuracy sum, n, ?!, ?, ??
     for i, mv in enumerate(moves):
         b = boards[i]
-        col = "white" if b.turn else "black"
+        us = b.turn
+        col = "white" if us else "black"
         before, after = res.get(fens[i]), res.get(fens[i + 1])
-        e0 = ev(before.best if before else None, b.turn == chess.WHITE)
+        e0 = ev(before.best if before else None, us == chess.WHITE)
         e1 = ev(after.best if after else None, boards[i + 1].turn == chess.WHITE) if not boards[i + 1].is_game_over() else (
-            dict(wp=100.0 if b.turn else 0.0, cp=None, mate=0) if boards[i + 1].is_checkmate() else dict(wp=50.0, cp=0, mate=None))
-        mover0 = e0["wp"] if b.turn else 100 - e0["wp"]
-        mover1 = e1["wp"] if b.turn else 100 - e1["wp"]
+            dict(wp=100.0 if us else 0.0, cp=None, mate=0) if boards[i + 1].is_checkmate() else dict(wp=50.0, cp=0, mate=None))
+        mover0 = e0["wp"] if us else 100 - e0["wp"]
+        mover1 = e1["wp"] if us else 100 - e1["wp"]
         loss = max(0.0, mover0 - mover1)
-        if before and before.lines and before.lines[0].pv and before.lines[0].pv[0] == mv.uci():
+        best_uci = before.lines[0].pv[0] if before and before.lines and before.lines[0].pv else None
+        if best_uci == mv.uci():
             loss = 0.0
-        cls = CLS[decide._cls(loss)]
-        text, best_line, refute = explain(b, mv, before, after, cls, loss)
+        cp0 = _cp_side(before.best if before else None, us == chess.WHITE)
+        cp1 = _cp_side(after.best if after else None, boards[i + 1].turn == chess.WHITE) if after else cp0
+        cp_loss = 0 if cp0 is None or cp1 is None else max(0, (cp0 - cp1) if us else (cp1 - cp0))
+        th = theo[i]
+        san = b.san(mv)
+        arrows, lines, extra = [], [], []
+        if th["book"]:
+            cls, loss = "book", 0.0
+            nm = BK.opening_name(boards[i + 1])
+            text = (f"Theory{': ' + nm[0] + ' ' + nm[1] if nm[1] else ''}. "
+                    + (f"Masters played {san} {'more than 65,000' if th.get('capped') else th['games']} times here"
+                       + (f" (the side that played it scored {th['score']}%)" if th.get("score") is not None else "") + "."
+                       if th["games"] else f"{san} is a known opening line."))
+            best_line = refute = None
+            arrows.append(dict(_arrow(mv.uci(), "#7a6a3a", opacity=0.7), layer="played"))
+        else:
+            cls = CLS[decide._cls(loss)]
+            quiet_end = phases[i] == "endgame" and cp_loss < endgame_min_cp and abs(mover1 - mover0) < 5
+            if quiet_end:
+                cls = "best" if best_uci == mv.uci() else "good"
+            text, best_line, refute = explain(b, mv, before, after, cls, loss)
+            if quiet_end and best_uci != mv.uci():
+                text = f"{san} keeps the evaluation (within {endgame_min_cp} cp of the best move)."
+                best_line = None
+            if i == out_of_book and i < 30 and boards[0].fen() == chess.STARTING_FEN:
+                alts = th.get("alternatives") or []
+                text = ("Out of theory: " + (f"{san} was played {th['games']} time{'s' if th['games'] != 1 else ''} by "
+                                             f"masters here; " if th["games"] else f"masters never played {san} here; ")
+                        + (("they chose " + ", ".join(f"{a['san']} ({a['games']})" for a in alts) + ". ") if alts else "")
+                        + text)
+            if phases[i] == "endgame" and best_line and best_uci and best_uci != mv.uci():
+                bsan_ = b.san(chess.Move.from_uci(best_uci))
+                why = EG.move_reason(b, chess.Move.from_uci(best_uci))
+                if cls in ("best", "good"):
+                    text = f"{san} is fine, but {bsan_} is {cp_loss / 100:.1f} pawns better" + (f": {why}." if why else ".")
+                elif why:
+                    text += f" {bsan_} is better because {why}."
+                arrows += _own_arrows(fens[i], before.lines[0].pv, us, COLORS["plan"])
+            # sacrifices: the best move or the move played looks like it hangs a piece
+            for u, who in ((best_uci, "best"), (mv.uci(), "played")):
+                j = jobs.get((i, u)) if u else None
+                if not j or (who == "best" and (u == mv.uci() or cls in ("best", "good"))) or \
+                        (who == "played" and cls not in ("best", "good")):
+                    continue
+                r = j.get("res")
+                if not r or not r.best or not r.best.pv:
+                    continue
+                mot = motif(j["fen"], r.best.pv, us)
+                if not mot:
+                    continue
+                piece = PNAME[b.piece_type_at(chess.Move.from_uci(u).from_square)]
+                csan = j["csan"]
+                start = chess.Board(fens[i])
+                mv1 = chess.Move.from_uci(u)
+                seq = [dict(san=start.san(mv1), uci=u)]
+                start.push(mv1)
+                seq[-1]["fen"] = start.fen()
+                c = chess.Move.from_uci(j["capture"])
+                seq.append(dict(san=start.san(c), uci=j["capture"]))
+                start.push(c)
+                seq[-1]["fen"] = start.fen()
+                seq += line_moves(start.fen(), r.best.pv, 8)
+                nm_ = f"Why {csan} fails"
+                lines.append(dict(name=nm_, kind="tactic", start=fens[i], moves=seq))
+                if who == "best":
+                    text += (f" {j['san']} looks like it gives away the {piece}, but if {csan}, then {mot}. "
+                             f"That tactic was the point.")
+                else:
+                    text += f" {san} looks like it hangs the {piece}, but if {csan}, then {mot}."
+            # the punishing line: name its tactic
+            if refute and after and after.lines and after.lines[0].pv:
+                mot = motif(fens[i + 1], after.lines[0].pv, not us)
+                if mot:
+                    from .tactic_words import see_move
+                    looks = see_move(b, mv) > 0
+                    text += (f" {san} looks like it wins material, but " if looks else " The tactic: ") + mot + "."
         t = tot[col]
         t[0] += accuracy(loss)
         t[1] += 1
         if cls in ("inaccuracy", "mistake", "blunder"):
             t[{"inaccuracy": 2, "mistake": 3, "blunder": 4}[cls]] += 1
-        arrows = []
-        if best_line and best_line["moves"]:
+        if best_line and best_line["moves"] and (cls not in ("best", "good") or phases[i] == "endgame"):
             arrows.append(dict(_arrow(best_line["moves"][0]["uci"], COLORS["best"]), layer="best"))
-        played_col = COLORS["best"] if cls == "best" else "#5b8f5e" if cls == "good" else \
-            COLORS["played_dubious"] if cls == "inaccuracy" else COLORS["played_bad"]
-        arrows.append(dict(_arrow(mv.uci(), played_col, opacity=0.6 if cls in ("best", "good") else 0.9), layer="played"))
-        p = dict(ply=i + 1, num=f"{i // 2 + 1}{'.' if b.turn else '...'}", san=b.san(mv), uci=mv.uci(),
+        if cls != "book":
+            played_col = COLORS["best"] if cls == "best" else "#5b8f5e" if cls == "good" else \
+                COLORS["played_dubious"] if cls == "inaccuracy" else COLORS["played_bad"]
+            arrows.append(dict(_arrow(mv.uci(), played_col, opacity=0.6 if cls in ("best", "good") else 0.9), layer="played"))
+        p = dict(ply=i + 1, num=f"{i // 2 + 1}{'.' if us else '...'}", san=san, uci=mv.uci(),
                  color=col[0], fen=fens[i], fen_after=fens[i + 1], phase=phases[i], eval=e0, eval_after=e1,
-                 loss=round(loss, 1), cls=cls, symbol=SYMBOL[cls], text=text, arrows=arrows, marks={},
-                 lines=[x for x in (best_line, refute) if x], coach=None, steps=[])
-        if before and len(before.lines) > 1:
+                 loss=round(loss, 1), cls=cls, symbol=SYMBOL.get(cls, ""), text=text, arrows=arrows, marks={},
+                 lines=[x for x in (best_line, refute) if x] + lines, coach=None, steps=[])
+        if th["book"] and th.get("alternatives"):
+            p["theory"] = dict(games=th["games"], score=th.get("score"), total=th["total"],
+                               alternatives=th["alternatives"])
+        if before and len(before.lines) > 1 and not th["book"]:
             p["alternatives"] = [dict(san=b.san(chess.Move.from_uci(x.pv[0])), uci=x.pv[0],
-                                      eval=ev(x, b.turn == chess.WHITE), line=line_san(fens[i], x.pv, 6),
+                                      eval=ev(x, us == chess.WHITE), line=line_san(fens[i], x.pv, 6),
                                       moves=line_moves(fens[i], x.pv, 10))
                                  for x in before.lines[:3] if x.pv]
+        if phases[i] == "endgame":
+            wcp = _cp_side(before.best if before else None, us == chess.WHITE)
+            p["endgame"] = EG.ideas(b, wcp)
         if i in full:
             try:
                 d = collect(pool, b, mv.uci(), [m.uci() for m in moves[i + 1:i + 7]], base=nodes, deep=None)
@@ -360,27 +607,61 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                 secs = decide.render(d, cl, CFG, sections=True)
                 steps = decide.setup_plan(d, cl, CFG)
                 pa, pm, per = plan_arrows(d, cl, steps)
-                p["coach"] = [dict(title=t_, text=x_) for t_, x_ in secs]
-                p["arrows"] += pa
-                p["marks"] = pm
-                p["steps"] = per
-                root = decide._root(d, "base")
-                tp = next((x for x in cl if x["type"] == "the_plan"), None)
-                if tp and root:
-                    p["lines"].append(dict(name=f"Plan: {tp['text']}", kind="plan", start=fens[i],
-                                           moves=line_moves(fens[i], root[0]["pv"])))
-                th = next((x for x in cl if x["type"] == "threat"), None)
-                if th and th.get("line") and d.get("null"):
-                    p["lines"].append(dict(name=f"The threat: {th['san']}", kind="threat", start=d["null"]["fen"],
-                                           moves=line_moves(d["null"]["fen"], th["line"])))
-                ho = next((x for x in cl if x["type"] == "hands_over"), None)
-                if ho and ho.get("value"):
-                    p["text"] += f" It hands the opponent a tactic ({ho['reply']})."
+                coach_out[i] = dict(d=d, cl=cl, steps=per)
+                if phases[i] == "middlegame" or coach == "all":
+                    p["coach"] = [dict(title=t_, text=x_) for t_, x_ in secs]
+                    p["arrows"] += pa
+                    p["marks"] = pm
+                    p["steps"] = per
+                    root = decide._root(d, "base")
+                    tp = next((x for x in cl if x["type"] == "the_plan"), None)
+                    if tp and root:
+                        p["lines"].append(dict(name=f"Plan: {tp['text']}", kind="plan", start=fens[i],
+                                               moves=line_moves(fens[i], root[0]["pv"])))
+                    th_ = next((x for x in cl if x["type"] == "threat"), None)
+                    if th_ and th_.get("line") and d.get("null"):
+                        p["lines"].append(dict(name=f"The threat: {th_['san']}", kind="threat", start=d["null"]["fen"],
+                                               moves=line_moves(d["null"]["fen"], th_["line"])))
+                    ho = next((x for x in cl if x["type"] == "hands_over"), None)
+                    rep_m = after.lines[0].pv[0] if after and after.lines and after.lines[0].pv else None
+                    if ho and ho.get("value") and not (rep_m and rep_m[2:4] == mv.uci()[2:4]):   # not a plain recapture
+                        p["text"] += f" It hands the opponent a tactic ({ho['reply']})."
             except Exception as e:   # noqa: BLE001  (a coach failure must not lose the engine review)
                 p["coach_error"] = str(e)
         plies.append(p)
-        if full and i in full:
-            say(f"  {p['num']}{p['san']} {cls}")
+    # plans for both sides at the end of the opening
+    opening_plans = None
+    if end_op is not None and end_op + 1 < len(moves):
+        opening_plans = dict(ply=end_op + 1, name=" ".join(x for x in opening if x) or None,
+                             left_theory=out_of_book + 1 if out_of_book < len(moves) else None, sides={})
+        for k_, idx in ((boards[end_op].turn, end_op), (boards[end_op + 1].turn, end_op + 1)):
+            sidename = "white" if k_ else "black"
+            color = COLORS["plan"] if k_ else "#16a085"
+            r = res.get(fens[idx])
+            pv = r.lines[0].pv if r and r.lines and r.lines[0].pv else []
+            co = coach_out.get(idx)
+            txt, steps = [], []
+            if co:
+                tp = next((x for x in co["cl"] if x["type"] == "the_plan"), None)
+                if tp:
+                    txt.append(tp["text"])
+                steps = [dict(s_, arrows=[dict(a, color=color) for a in s_["arrows"]]) for s_ in co["steps"]
+                         if s_["step"] not in ("defend", "critical")]
+            sans = []
+            bb = chess.Board(fens[idx])
+            for u in pv[:7]:
+                m = chess.Move.from_uci(u)
+                if bb.turn == k_:
+                    sans.append(bb.san(m))
+                bb.push(m)
+            sname, ssteps = _structure_steps(boards[end_op], k_, fens[idx], pv, color)
+            opening_plans["structure"] = sname
+            opening_plans["sides"][sidename] = dict(
+                plan=txt, steps=steps, structure_plans=ssteps, engine_moves=sans[:3],
+                arrows=_own_arrows(fens[idx], pv, k_, color, 3, layer="opening"),
+                line=dict(name=f"{sidename.title()}'s way to continue", kind="plan", start=fens[idx],
+                          moves=line_moves(fens[idx], pv)))
+        plies[end_op]["opening_plans"] = True
     summary = {}
     for col, t in tot.items():
         summary[col] = dict(accuracy=round(t[0] / t[1], 1) if t[1] else None, moves=t[1], inaccuracies=t[2],
@@ -388,16 +669,18 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     key = sorted([p for p in plies if p["cls"] in ("mistake", "blunder")], key=lambda p: -p["loss"])[:6]
     h = dict(game.headers)
     first = {ph: next((i for i, x in enumerate(phases) if x == ph), None) for ph in ("middlegame", "endgame")}
-    end_fen = fens[-1]
-    return dict(version=1, headers=h, start_fen=fens[0], end_fen=end_fen, result=h.get("Result", "*"),
+    return dict(version=2, headers=h, start_fen=fens[0], end_fen=fens[-1], result=h.get("Result", "*"),
                 engine=dict(name="Stockfish", nodes=nodes, coach=coach), summary=summary,
+                opening=dict(eco=opening[0], name=opening[1], theory_until=out_of_book),
+                opening_plans=opening_plans,
                 key_moments=[p["ply"] for p in sorted(key, key=lambda p: p["ply"])],
                 phase_start={k: (v + 1 if v is not None else None) for k, v in first.items()},
                 plies=plies, seconds=round(time.time() - t0, 1))
 
 
 def review_pgn(text: str, nodes: int = 150_000, workers: int | None = None, cache_path: str | None = DEFAULT_CACHE,
-               coach: str = "middlegame", side: str | None = None, progress=None, pool: EnginePool | None = None) -> list[dict]:
+               coach: str = "middlegame", side: str | None = None, progress=None, pool: EnginePool | None = None,
+               endgame_min_cp: int = 10) -> list[dict]:
     games = []
     f = io.StringIO(text)
     while True:
@@ -407,6 +690,6 @@ def review_pgn(text: str, nodes: int = 150_000, workers: int | None = None, cach
         if list(g.mainline_moves()):
             games.append(g)
     if pool is not None:
-        return [review_game(g, pool, nodes, coach, side, progress) for g in games]
+        return [review_game(g, pool, nodes, coach, side, progress, endgame_min_cp) for g in games]
     with EnginePool(workers=workers, cache_path=cache_path) as pl:
-        return [review_game(g, pl, nodes, coach, side, progress) for g in games]
+        return [review_game(g, pl, nodes, coach, side, progress, endgame_min_cp) for g in games]
