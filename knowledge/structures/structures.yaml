@@ -44,7 +44,7 @@
   name: Isolated queen's pawn (IQP)
   openings: [Queen's Gambit Tarrasch, Caro-Kann Panov, Nimzo-Indian, Alapin Sicilian]
   match:
-    white: {has: [d4], lacks: [c, e], not: [d3, d2]}
+    white: {has: [d4], lacks: [c, e], not: [d3, d2], single: [d]}
     black: {lacks: [d]}
   summary: The side with the isolated d-pawn has space, open lines and outposts on e5 and c5; the other side has the square in front of the pawn (d5) and a static target.
   plans:
@@ -581,10 +581,11 @@
 
 - id: botvinnik
   name: Botvinnik system
+  owner: white
   openings: [English Botvinnik, closed Sicilian with c4]
   match:
     white: {has: [c4, d3, e4], lacks: [], not: [d4]}
-    black: {}
+    black: {not: [d5, d4]}
   summary: Pawns on c4, d3 and e4 control d5 for good; the play goes to the wings with b4 and f4.
   plans:
     white:

@@ -1,0 +1,189 @@
+{
+ "scores": {
+  "opening": 5,
+  "middlegame": 4,
+  "endgame": 3,
+  "why_explanations": 3,
+  "how_to_play_cards": 2,
+  "plans_and_arrows": 4,
+  "tactics": 5,
+  "overall_usefulness": 4
+ },
+ "worth_it": "Only partly. The engine layer is good. The four turning points are the right ones (30.Ng4?, 33.Qe3??, 37...Qg5?, 44...Nh3??). Book detection is right (theory to move 15). Several concrete explanations are what a coach would say: 30.Ng4? removes the knight that guarded f5, 15.Bd3 meets the ...Qxc2 threat, 18...Nc4 meets the b4 fork, 37...Qg5? sets the trap 38.Qxd3?? Qxg2#, and 44...Ne2! forks g1 and d4 and wins the exchange. But the story a 2300 coach would tell is missing or wrong. The story: Black gives the f5 pawn for activity in a Chigorin with d5. White's d5 and f5 pawns are weak. ...e4 creates the d3 outpost. Black wins back f5 and d5. Then 33.Qe3?? leaves the g4 knight short of squares (...h5, ...Nxh3+). The How-to-play cards are the weakest part. They are almost the same from move 17 to 44, and they say false things: White's 'win condition: attack on the kingside', 'put the rooks on the open c-file' (for both sides, on a file Black owns), 'develop the bishop on b1/knight on f1' (pieces already where they belong). Black's card says 'trade queens' on one move and 'keep the queens on' on the next. It works as an engine browser with good blunder flags. It does not yet work as a coach.",
+ "understood_better": [
+  "30.Ng4?: 'leaves the pawn on f5 without a defender'. The e3 knight was the only guard of f5, and 30...Qxf5 also gets the queen off the attacked square. A correct, teachable explanation.",
+  "15.Bd3: the threat ...Qxc2 (queen and rook against a bishop guarded once) is shown correctly, so 15.Bd3 is understood as forced.",
+  "18...Nc4: the threat b4, forking the knights on a5 and c5, explains why a knight had to move.",
+  "25...Rfe8 / 26...Qf6: the d3 outpost is named (a square no white pawn can attack, created by ...e4). That is the key strategic idea of Black's play from moves 23 to 30.",
+  "37...Qg5? and 38...Rg6: the 'Trap' notes (38.Qxd3?? Qxg2#, then Qxf4?? Qxg2#) are correct and useful, and 38.Qg3 is rightly shown as forced against the mate on g2.",
+  "44...Nh3??: 'Better was Ne2, which wins the exchange' is correct and clear: the knight forks the g1 rook and the d4 bishop."
+ ],
+ "errors": [
+  {
+   "move": "33.Qe3??",
+   "section": "Verdict",
+   "severity": 3,
+   "problem": "The biggest blunder of the game is explained as 'pushes the passed pawn to d5; leaves you a backward pawn on f2'. That is not why it loses 2 points. The real point (Stockfish: 33...h5! 34.g3 Nxh3+): the queen takes e3 away from the g4 knight. After ...h5 the knight has no good retreat, and the f4 knight joins with ...Nxh3+ against the king. The opponent's threat before the move (...Ne2+ forking king and queen on g3) is listed, but it is not tied to the verdict.",
+   "fix": "For a blunder, say what the refutation's first move attacks or wins, using material and mobility: a piece with no safe squares, the square the move took away from it, a fork or a mating net. Use structural labels (backward pawn, passed pawn) only when the eval loss really comes from them."
+  },
+  {
+   "move": "42...Rg6 (Why Bc6), 43...Rg4 (Why Ne2), 44...Nh3 (Why Ne2)",
+   "section": "Why",
+   "severity": 3,
+   "problem": "'it pushes the passed pawn to d3' is given for bishop and knight moves, with the d-pawn already on d3. This is a made-up claim and it repeats in three places.",
+   "fix": "Only say 'pushes the passed pawn' when the move itself is a pawn push. Check every Why clause against the move's from-square and to-square."
+  },
+  {
+   "move": "27.Qh5?! and 40.h4?!",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "'The answer Rf8 / Rxg2 wins a bishop and a pawn for a knight' adds up a whole line of exchanges, and it reads as if a piece is won. In fact Black wins one pawn (d5 or g2) and swaps a knight for a bishop.",
+   "fix": "Give the net result in plain words ('wins a pawn; the minor pieces are swapped'). Never list the material gross."
+  },
+  {
+   "move": "25.Nxe3, 30...Qxf5, 39...Rxg5, 40...Rxg2, 34...h5",
+   "section": "Steps",
+   "severity": 2,
+   "problem": "'meet the threat Bxc1 / Nxf6 / Qe7 / hxg5 with <recapture>'. Taking back a piece is described as defending against a threat, and the 'threat' is what the opponent would do if you did not recapture. At 34...h5, 'the opponent threatens Kh2' is not a threat at all.",
+   "fix": "If the move is a recapture, say 'takes back the piece'. Only call something a threat if it wins material or mates against a null move in the current position, and never label a king move or quiet move as a threat unless it does."
+  },
+  {
+   "move": "24.Qg4?!",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "The card says the opponent threatens ...Nd3 (winning the exchange) and 'meet the threat Nd3 with Ng3'. In the same breath it says the engine line 24.Ng3 Bf4 25.Bd2 Nd3 'gives up a rook for activity'. So Ng3 does not meet the threat; it allows it as an exchange sacrifice. Contradictory.",
+   "fix": "If the engine's best move allows the threat, say so ('the engine ignores ...Nd3 and gives the exchange for d5/activity'). Do not label it 'meets the threat'. Also say 'the exchange', not 'a rook'."
+  },
+  {
+   "move": "17...Nc5 to 44 (every card)",
+   "section": "How to play",
+   "severity": 3,
+   "problem": "White's card says 'win condition: an attack on the king on the kingside' (4 v 2 majority, weakened shelter) for 15 moves. White never had an attack. The extra f-pawn is doubled and the h8 king is safe. White's real tasks were to keep the extra pawn, hold d5 (Ba2, Rd1), keep a knight on e3 against ...e4/...Nd3, and play Bd2/Rc1 for the c-file. 'Put the rooks on the open c-file' is told to BOTH sides, although Black's Rc8/Qc7 own it. From 33 to 37 White is 'clearly worse' but the card still lists 'a kingside pawn majority, the enemy king with a weakened shelter' as White's strengths.",
+   "fix": "Build the win condition from the eval and the engine's plans (where its PVs actually put pieces), not from pawn counts on a wing. Never give the same open file to both sides; give it to the side that controls it or can contest it. When a side is worse by more than 1.5, lead with defensive tasks."
+  },
+  {
+   "move": "16...f5 to 37 (White card), 34/36/37 (bishop on b1)",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "'Finish development first: develop the bishop on b1, knight on f1' is repeated for 20 moves. The b1 bishop is on its best diagonal (b1-h7, later hitting d3), and Nf1 is the standard Spanish manoeuvre square. The Bc1 really is undeveloped, and that part is right.",
+   "fix": "Count a piece as undeveloped only if it is on its starting square AND has no useful role. In closed Spanish positions, Bb1/Bc2/Nf1 are not undeveloped."
+  },
+  {
+   "move": "17...Nc5 to 30 (Black card)",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "Black's card says 'Trade queens: Black has the better pawn structure', although Black is a pawn down and plays for activity. At 27.Qh5 it flips to 'Keep the queens on', and at 27...Rf8 it flips back to 'Trade queens'. The engine's own lines (Qf7, Qf6, ...Qxf5) keep the queens.",
+   "fix": "Do not recommend trading queens while that side is down material, unless the engine's PV actually trades them. Hold the advice steady unless the eval or the material changes."
+  },
+  {
+   "move": "12.cxd4 and 13.Nbd2/14.d5",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'The opponent's idea: ...c6 and ...d5 to free the position'. Black has no c-pawn after 11...cxd4. Also, 11.d4 is labelled 'Botvinnik system', a wrong structure name for a Chigorin Ruy Lopez. And 12.cxd4 'wins a pawn' is just a recapture.",
+   "fix": "Check that every pawn named in a plan exists on the board. Only name a structure if its defining pawns are present. A recapture is never 'wins a pawn'."
+  },
+  {
+   "move": "31.Be3?!",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "'The problem: Be3 leaves the pawn on b2 without a defender.' But the refutation shown (31...Nxd5, hitting e3) is about the d5 pawn. b2 is beside the point.",
+   "fix": "The 'problem' sentence must describe what the refutation's first move actually takes or attacks."
+  },
+  {
+   "move": "35.Bxd3 card, 40-44",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'Structure: Isolated queen's pawn (IQP)' is used for Black's doubled d-pawns (d3+d5) in a queenless ending. This is a wrong label, repeated on every move from 40 to 44.",
+   "fix": "Call it an IQP only with a single isolated d-pawn and pieces on the board. Doubled isolated pawns get their own label."
+  },
+  {
+   "move": "41.Bxd3, 41...exd3, 42.Rad1, 42...Rg6",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'Black's rook on g2 is en prise' is repeated on four moves. The rook is attacked by the king but defended by the f4 knight, so it is not en prise.",
+   "fix": "Call a piece en prise only if it can be taken for a net gain (SEE > 0)."
+  },
+  {
+   "move": "32.Bd4, 41...exd3, 43...Rg4",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "Several 'Plans now' items are nonsense: 'enemy passed pawn on d6: playable now with Bxd5', 'queenside majority (3 against 2): playable now with exd3', 'e3 fail to fxe3', 'Re8 and b4 are premature (it loses a pawn)'.",
+   "fix": "Only show a plan with a playable move if that move works toward that plan. Drop the item if the generator cannot connect them, and fix the singular/plural grammar."
+  },
+  {
+   "move": "17.exf5, 28.Qg4 (Why f3), 38.Qg3 (Why g3), 41...exd3",
+   "section": "Why",
+   "severity": 1,
+   "problem": "The Why text starts with an empty or garbled clause: '(at the cost of a doubled pawn on f2)', '(at the cost of a backward pawn on f2)', 'it pushes the passed pawn to d3; (at the cost of a doubled pawn on d3)'. For 38.g3 the real point (it hits the f4 knight, then h4 chases the queen) is in the arrows but not in the Why.",
+   "fix": "Never print a Why that has only a side effect. Put the main purpose first, from the move's direct attacks, and add the cost after it."
+  },
+  {
+   "move": "20.Nh2 (Why a3), 37.Rf1 (Why b3), 22...Kh8, 36.Kh1",
+   "section": "Why",
+   "severity": 1,
+   "problem": "These Whys are labels with no content: 'a quiet pawn move', 'tucks the king away'. A coach would say: a3+Ba2 reroutes the bishop to guard d5. Kh8 steps off the a2-g8 diagonal before Ba2 arrives, so ...Nxd5 tactics are no longer met by a check. Kh1 dodges the ...Ne2+/...Nxh3+ knight checks. This repeats often.",
+   "fix": "For quiet moves, name the square or line they change: the diagonal left, the check avoided, the piece rerouted. If that cannot be found, say nothing rather than 'a quiet move'."
+  },
+  {
+   "move": "39.Qxg5, 40...Rxg2",
+   "section": "Why",
+   "severity": 1,
+   "problem": "Every exchange in the PV is credited to the move: 39.Qxg5 'trades a bishop for a knight; trades queens', and 40...Rxg2 'wins a pawn; trades a knight for a bishop; pushes the passed pawn to d3; leaves an isolated pawn on f2'. This stacks four outcomes, three of which come from later moves.",
+   "fix": "Credit a move only with what it does itself. Say what follows separately ('after 41.Bxd3 exd3 ...')."
+  },
+  {
+   "move": "39...Rxg5 (White card after the queen trade)",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "At -2.0 to -2.3, White's card says 'no clear target yet: improve the worst-placed piece and keep the balance'. One move later it says 'defend'. At 40.Bxd3 it even says 'win condition: the kingside pawn majority' while White is lost.",
+   "fix": "Tie the win condition to the eval band: above about 1.5 against you it is always 'defend, aim for a draw', with concrete defensive targets."
+  }
+ ],
+ "unclear": [
+  {
+   "move": "31...Nxd5 / 32...N5f4",
+   "section": "Why",
+   "problem": "'N5f4 defends the pawn on d6'. A knight on f4 does not defend d6. It blocks the g3 queen's diagonal to d6. A student will be confused.",
+   "fix": "Tell 'defends' apart from 'blocks the attack on'; for a blocking move say which line it closes."
+  },
+  {
+   "move": "37...Qg5, 38...Rg6",
+   "section": "Verdict",
+   "problem": "'Trap: if Qxf4?, then Qxg2# is mate' does not say which side falls into the trap, or that Qxf4 is a WHITE move (Qg3xf4).",
+   "fix": "Write 'Trap for White: 39.Qxf4?? Qxg2#' with move numbers and side."
+  },
+  {
+   "move": "16.Nf1 (Plans after the opening)",
+   "section": "Opening plans",
+   "problem": "'White: knight on the outpost c6', 'Black: knight on the outpost d4', 'Black: lead in development' (16...f5 card). None of these is a real plan in this Chigorin with d5. The structure ideas next to them (Black ...f5, White queenside play, f3 against ...f4) are right, but they are buried under fields left empty ('stronger: ; weaker: ; avoid: ;').",
+   "fix": "Lead with the plan the masters' games and the PVs follow in this structure. Hide empty fields. Drop outposts that no piece can reach within about 3 moves."
+  },
+  {
+   "move": "25.Nxe3, 39...Rxg5, 41...exd3",
+   "section": "Coach",
+   "problem": "Garbled sentences: 'Nxe3 takes back. Nxe3 Qf6 26. Rd1).', 'Rxg5 takes back... Rxg5 40. Bxd3 Nxd3)', 'material is being exchanged' without a space.",
+   "fix": "Check that templates render cleanly: matching brackets, no duplicated move text."
+  },
+  {
+   "move": "44...Nh3 (end of game)",
+   "section": "Coach",
+   "problem": "The game ends 0-1 right after a move the review calls a ?? blunder (still -2.2 to -2.8 for Black). The review says nothing about why White resigned or lost, which leaves the reader puzzled.",
+   "fix": "On the last move, say how the game ended and whether the final position justifies it (here, Black is still clearly winning: an extra pawn, the d-pawns and active rooks)."
+  }
+ ],
+ "missing": [
+  "A short narrative of the game in about 6 points. 16...f5 is a pawn sacrifice: 17.exf5 leaves White with doubled f-pawns and a loose d5. ...e4 opens d3 for a knight. Black's pieces (Nd3, Qf6/Qxf5, Rc8) win back f5 and d5. 33.Qe3?? decides. 37...Qg5? lets White back in. The queenless ending is converted with the d-pawns.",
+  "Name the compensation explicitly. From 17 to 30 Black is a pawn down, but White's extra pawn is the doubled f5 pawn and d5 is weak. No card says 'Black has full compensation because...'.",
+  "Explain 23...e4 as a move. It is the key positional decision (it gives Black the d3 outpost and makes e5 a square for Black's pieces), but the review only shows the alternative ...g6.",
+  "Piece-quality talk: the Ba2 and Nf1-e3 blockade/defence of d5. Also 20...Bg5, which trades Black's bad e7 bishop for the e3 knight, White's best defender. The card even says 'trade the bad bishop', but the Why of 20...Bg5 says only 'improves the bishop'.",
+  "An endgame phase. From move 39 there are no queens, but the phase stays 'middlegame' and there are no 'Endgame ideas' at all. A coach would explain: active rooks against White's weak pawns (f2, h4, b2); the d3 pawn as a lever; the ...Ne2 fork patterns; and why White's king on h1 is a liability.",
+  "Fewer, shorter cards: show a How-to-play card only when the plan changes, and a 2-line diff otherwise. The current cards are about 600 characters, copied 25 times."
+ ],
+ "top_fixes": [
+  "Explain blunders and mistakes by what the refutation's first moves attack: trapped pieces, squares taken away, forks, mating nets. Do not use structural labels for these (33.Qe3?? and 31.Be3?! are wrong now).",
+  "Make How-to-play cards follow the eval and the engine's PV plans. Do not give a kingside 'attack' win condition to a side without one, never give the same open file to both sides, switch to 'defend' when worse than about -1.5, and do not flip the queen-trade advice from move to move.",
+  "Credit each Why only with what the move itself does. No 'pushes the passed pawn' for piece moves, no stacking of later PV exchanges, no empty '(at the cost of ...)' clauses, and give a real purpose for quiet moves.",
+  "Check every 'threat' and 'en prise' claim with a null move and SEE. A recapture is not 'meeting a threat', Kh2 is not a threat, and a defended rook is not en prise. Also flag when the engine's best move allows the threat instead of meeting it.",
+  "Check facts before printing: pawns named in plans must exist (no ...c6 without a c-pawn), structure names must match (no IQP, no 'Botvinnik system'), net material only ('wins a pawn', not 'a bishop and a pawn for a knight'), and add an endgame phase with endgame ideas once the queens are off."
+ ]
+}

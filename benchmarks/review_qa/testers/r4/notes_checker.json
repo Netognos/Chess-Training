@@ -1,0 +1,244 @@
+{
+ "scores": {
+  "opening": 5,
+  "middlegame": 4,
+  "endgame": 2,
+  "why_explanations": 3,
+  "how_to_play_cards": 2,
+  "plans_and_arrows": 4,
+  "tactics": 5,
+  "overall_usefulness": 4
+ },
+ "worth_it": "Only partly. The engine side holds up. All 164 lines and 'Why' variations in the review are legal; I replayed every one with python-chess. The concrete tactical threats I checked are real: 18...Nc4 meets the b4 pawn fork of Na5/Nc5; at 33 Ne2+ forks Kg1 and Qg3; the traps Qxd3?/Qxf4? Qxg2# at moves 37 and 38 are mate; the outposts d3 (Black) and e5 (White) cannot be hit by pawns; d5 at move 18 and d6 at move 31 are attacked and undefended. Stockfish (1M nodes) agrees with the main verdicts: 33.Rd2 -1.1 vs Qe3 -3.3, 40.Bxd3 -2.1 vs h4 -3.6, 37...Ne5 -3.0 vs Qg5. The prose layer is where it fails. Several material and tactical sentences are false: '12.cxd4 wins a pawn', '24.Ng3 line gives up a rook', 'rook on g2 is en prise', 'Bc6/Ne2 pushes the passed pawn'. Template motives get stuck onto moves where they make no sense ('g6 makes luft', 'f3 at the cost of a doubled pawn'). Queen-trade advice flips from one move to the next. The How-to-play cards are the same paragraph pasted about 25 times, still saying 'develop the bishop on b1' at move 38. At the critical moments (31.Be3, 33.Qe3, 40.h4) it names the better move but gives the wrong reason or none. A player would learn the outline of the game (the d3 outpost, the d5 isolani, the doubled f-pawns, the passed d-pawn) but would also have to fact-check the text.",
+ "understood_better": [
+  "16...f5 / 17.exf5: the trade left White with doubled f-pawns (f2/f5) and an isolated d5 pawn, the structure Black played against for the rest of the game (true and well stated, 17...Nc5 onwards)",
+  "18...Nc4: it was needed because 19.b4 forks the knights on a5 and c5 (verified)",
+  "25...Rfe8/26...Qf6/29...Nd3: after ...e4 the square d3 is an outpost no White pawn can attack, so the knight belongs there (verified: White has no c- or e-pawn)",
+  "30.Ng4?: the knight leaves the f5 pawn without a defender, and ...Qxf5 also meets the Nxf6 threat (verified: Nxf6 gxf6 Qxd6 nets 7 points)",
+  "33.Qe3?? threat context: Ne2+ forks king and queen when the queen stays on g3 (verified)",
+  "37...Qg5 / 38...Rg6: the mate pattern Qxg2# (Nf4 covers g2 and h2 holds the king in) behind both traps (verified)"
+ ],
+ "errors": [
+  {
+   "move": "12.",
+   "section": "Coach",
+   "severity": 3,
+   "problem": "'cxd4 wins a pawn (12. cxd4 Qc7 13. Nc3)'. 12.cxd4 only takes back the pawn from 11...cxd4, so material stays level, as the same line says ('material is being exchanged').",
+   "fix": "Measure material against the position before the opponent's last capture. A recapture never 'wins a pawn'."
+  },
+  {
+   "move": "24.",
+   "section": "Coach",
+   "severity": 3,
+   "problem": "'the engine's line 24. Ng3 Bf4 25. Bd2 Nd3 gives up a rook for activity'. In the full line (Qg4 Bxg3 Qxg3 Nxe1 Rxe1), White gives up the exchange (rook for bishop, net -2), not a rook.",
+   "fix": "Name a sacrifice by the net material difference at the end of the line (exchange, piece, pawn), not by the largest piece captured."
+  },
+  {
+   "move": "41. / 41... / 42. / 42...",
+   "section": "Coach",
+   "severity": 3,
+   "problem": "'Black's rook on g2 is en prise'. The rook is attacked only by Kh1 and is defended by Nf4, so Kxg2 is illegal (checked with python-chess). Repeated on 4 moves.",
+   "fix": "Call a piece en prise only if a legal capture wins material (SEE > 0). A king can never take a defended piece."
+  },
+  {
+   "move": "42... (also 43..., 44...)",
+   "section": "Why",
+   "severity": 3,
+   "problem": "'Why Bc6: it pushes the passed pawn to d3' and 'Why Ne2: it pushes the passed pawn to d3'. These are bishop and knight moves; the d3 pawn already stands there. Repeats on three moves.",
+   "fix": "Only describe a move as a pawn push when the moved piece is a pawn. Generate motive text from the move itself, not from the position's features."
+  },
+  {
+   "move": "23... (also 19.)",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'g6 makes room for the king (luft)'. With the king on h8, ...g6 is a lever against f5 (the review's own Long-term steps say 'the break g7-g6 against f5'). 'h4 makes luft' at 19 is the same template; in that line h4 prepares Ng5.",
+   "fix": "Use the luft motive only when the king is on the same wing, there is a back-rank issue, and no capture or lever explains the move better."
+  },
+  {
+   "move": "28. (also 17., 38.)",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'Why f3: (at the cost of a doubled pawn on f3)'. The f-pawns were already doubled (f2/f5); f3 creates no new weakness. The empty '(at the cost of ...)' with no stated gain also appears at 17 and 38.",
+   "fix": "Report a structural cost only if the move creates it (compare the structure before and after), and always state the gain next to the cost."
+  },
+  {
+   "move": "32... (also 31... blue arrow 2)",
+   "section": "Why",
+   "severity": 1,
+   "problem": "'N5f4 defends the pawn on d6'. A knight on f4 does not cover d6. It blocks the Qg3-d6 diagonal (interference), which is a different idea.",
+   "fix": "Separate 'defends X' (the piece attacks X) from 'blocks the attack on X' (the piece stands on the line between attacker and target)."
+  },
+  {
+   "move": "31.",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "'The problem: Be3 leaves the pawn on b2 without a defender.' The refutation is ...Nxd5, not ...Nxb2. d5 was already hit three times (Qf5, Nb6, Bb7) and defended only by Ba2. The fault of Be3 is that it ignores d5 and the queen (31.Ne3 hits Qf5 and covers d5). Stockfish also prefers 31.Qxd6 (-0.75), which the review never mentions.",
+   "fix": "Base the 'problem' sentence on the refutation line's first capture and the squares it hits, not on some other piece that lost a defender."
+  },
+  {
+   "move": "33.",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "The turning-point text for Qe3?? says only 'pushes the passed pawn to d5; leaves you a backward pawn on f2'. Stockfish shows the real point: ...h5 hits Ng4, Nh6 Qg6 Nf7+ Kh7, and ...Nxh3+ breaks the king. The queen has left g3 and the kingside. Structure notes do not explain a -2 point swing.",
+   "fix": "When the eval swing is large (>1.5), name the concrete tactical mechanism (the piece attacked, the king attack, the material won) before any structural remark."
+  },
+  {
+   "move": "27. (also 40.)",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "'The answer Rf8 wins a bishop and a pawn for a knight' / 'Rxg2 wins a bishop and a pawn for a knight'. The net gain is one pawn (the knight-for-bishop swap is even); I checked the material count before and after the line. The wording suggests a piece is won.",
+   "fix": "State only the net material balance ('wins a pawn'), and mention the even minor-piece trade separately."
+  },
+  {
+   "move": "21.",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "The verdict says 'Nhf1 is the engine's choice', yet Coach says 'the engine's line 21. a3 Bxe3 22. Bxe3 Bxd5 gives up a pawn'. The two sections name different engine lines.",
+   "fix": "Take every section's 'engine line' from one cached PV per position."
+  },
+  {
+   "move": "22.",
+   "section": "Why",
+   "severity": 1,
+   "problem": "'Why a3 (22. a3 Bf4): ... next comes Ng3'. Ng3 is not in the quoted line. The only reason given is 'a quiet pawn move'.",
+   "fix": "Draw 'next comes' only from the displayed line, and give a pawn move a purpose (stops ...b4, makes room for Ba2)."
+  },
+  {
+   "move": "25... / 27. / 27...",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "Contradictory queen-trade advice. At 25...: How-to-play (Black) says 'Trade queens: better pawn structure', Coach says 'Black slightly loses by trading queens', and Long-term says 'avoid trading queens'. White's card flips from 'keep queens on' (26) to 'benefits from trading' (27), and Black's card flips again at 27...",
+   "fix": "Compute the queen-trade judgement once per position, use it in all sections, and keep it stable unless the eval changes meaningfully."
+  },
+  {
+   "move": "16. vs 16...",
+   "section": "How to play",
+   "severity": 1,
+   "problem": "Black's win condition changes from 'a knight on the outpost d4' (16.) to 'the lead in development: open the centre quickly' (16...) one ply later, in a closed King's Indian-type centre.",
+   "fix": "Keep the stated win condition stable across consecutive plies unless the structure changes."
+  },
+  {
+   "move": "18.-38.",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "'Finish development first: develop the bishop on b1 / knight on f1' at moves 18, 34, 36, 37 and 38. The bishop on b1 had just retreated there (18.Bb1, 34.Bb1); it is not undeveloped, and at move 38 this advice is meaningless.",
+   "fix": "Call a piece undeveloped only if it has never moved, or only in the opening phase."
+  },
+  {
+   "move": "35. (also 40.-44.)",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'Structure: Isolated queen's pawn (IQP)' for Black's doubled isolated d3/d5 pawns. An IQP is a single isolated d-pawn. Also 'the opponent's idea: the d5-d4 break' when d4 is occupied by White's bishop and nothing is attacked.",
+   "fix": "Require exactly one d-pawn for the IQP label. Only suggest a 'break' if the pawn can legally advance and contacts an enemy pawn."
+  },
+  {
+   "move": "11.",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'Structure: Botvinnik system' after 10...c5 in a Chigorin Ruy. The Botvinnik system is a c4/d3/e4 setup (English/Sicilian). 'Philidor strongpoint' (12.) is also a stretch for the Chigorin structure.",
+   "fix": "Restrict named-structure templates to their opening families (ECO) or check the exact pawn pattern."
+  },
+  {
+   "move": "35. / 39. / 40. / 41.",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'Bxd3 is an exchange that keeps the balance' at evals of -2 to -3.7. It keeps the material count, but 'balance' suggests the position is equal.",
+   "fix": "Say 'keeps the material count', or name the eval. Never use 'balance' when |eval| > 1."
+  },
+  {
+   "move": "39. / 39...",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'Why Qxg5: it trades a bishop for a knight; it trades queens ... Bxd3 does not make that trade.' Bxd3 is exactly the bishop-for-knight trade, and that trade comes a move later. 39...Rxg5 gets 'trades a knight for a bishop' for a queen recapture. Effects further down the line are credited to the move itself.",
+   "fix": "Describe the move's own effect first (recaptures the queen). Mark later effects of the line explicitly ('then Bxd3 trades ...'), and make alternative comparisons about the same feature."
+  },
+  {
+   "move": "40...",
+   "section": "Why",
+   "severity": 1,
+   "problem": "Why Rxg2 lists 'trades a knight for a bishop; pushes the passed pawn to d3; leaves an isolated f2'. Only 'wins a pawn' belongs to Rxg2 itself.",
+   "fix": "Same as above: separate the move's effect from its follow-up."
+  },
+  {
+   "move": "34...",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "'The opponent threatens Kh2 (... it would cut your winning chances by about 12%)'. A quiet king move is presented as a threat.",
+   "fix": "Call something a threat only if it wins material, mates, or traps/forks. Otherwise phrase it as 'the opponent's useful move'."
+  },
+  {
+   "move": "44...",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "'Better was Ne2, which wins the exchange'. That holds only after 45.Rxd3?. Stockfish answers 45.Rxg4 hxg4 46.Ne5 Nxd4 (still -5.3). The review also never says White resigned after 44...Nh3, and lists the last move as a turning point even though Black was still winning (Stockfish: -3.3 after Nh3, 45.Rxg4).",
+   "fix": "Base material claims for the better move on the opponent's best reply. Mention the game result and resignation, and do not list a move as a turning point when the side stays clearly winning."
+  },
+  {
+   "move": "41...",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "'Plans now: queenside majority (3 against 2): playable now with exd3' (Black has a6/b5 against a3/b2 on the queenside) and 'e3 fail to fxe3'. The text is garbled and the count is wrong.",
+   "fix": "Validate majority counts per wing (a-c / f-h files) and run a grammar check on the generated text."
+  },
+  {
+   "move": "27...",
+   "section": "Why",
+   "severity": 1,
+   "problem": "'Rf8 - a rook to an open file'. The f-file still has White's f2 and f5 pawns, so it is half-open for Black.",
+   "fix": "Separate open files (no pawns) from half-open files (no own pawn)."
+  }
+ ],
+ "unclear": [
+  {
+   "move": "all moves",
+   "section": "How to play",
+   "problem": "The same two long paragraphs are repeated almost word for word on about 25 consecutive moves. Phrases such as 'space (1 advanced pawn)' and 'better pawn structure (-1.0 against -2.5)' are not explained.",
+   "fix": "Show the card only when it changes and show a diff. Explain any numeric score in words."
+  },
+  {
+   "move": "9.-15. and others",
+   "section": "Coach",
+   "problem": "'Plans now' lists odd candidates ('Nb1 is premature', 'Nc2 fails to Bxc1', 'a4 fails to Nab3') that no human would consider, with win-chance percentages.",
+   "fix": "Only list plans a human would plausibly consider (from the plan detector), not random legal moves."
+  },
+  {
+   "move": "19... / 25...",
+   "section": "Why",
+   "problem": "'prophylaxis: stops an enemy idea' without naming the idea.",
+   "fix": "Always name the prevented move or plan."
+  },
+  {
+   "move": "25.",
+   "section": "Coach",
+   "problem": "Broken sentence: 'Nxe3 takes back. Nxe3 Qf6 26. Rd1).' The same happens at 39... and 41... ('takes back... Rxg5 40. Bxd3 Nxd3);').",
+   "fix": "Run a template-output lint for unbalanced parentheses and duplicated move text."
+  },
+  {
+   "move": "40.",
+   "section": "Verdict",
+   "problem": "The review never says why h4 is bad (g2 is already attacked by Rg5 and Nf4, and h4 attacks the rook but gives the move to Black, which plays ...Rxg2 with tempo). It only says Bxd3 was better.",
+   "fix": "For each inaccuracy, state in one sentence what the move fails to do compared with the best move."
+  },
+  {
+   "move": "30... / 39...",
+   "section": "Why",
+   "problem": "Comparisons such as 'Qf7 does not win a pawn (+1.6 instead of -0.7)' and 'Nxf2+ does not make that trade (+3.0 instead of -2.0)' pick arbitrary alternatives.",
+   "fix": "Compare with the second-best plausible move, not a random one."
+  }
+ ],
+ "missing": [
+  "No endgame section, although queens come off at move 39. There is no conversion plan for Black's two extra pawns (passed d-pawns plus rook activity), and every move is labelled 'middlegame'.",
+  "The game result is never mentioned: White resigned after 44...Nh3.",
+  "No narrative tying the game together: Black's ...f5/...e4 plan, the d3 outpost, winning d5, the passed d-pawn and the kingside attack (...h5, ...Rg6, ...Rxg2).",
+  "No human-level explanation of the decisive blunder 33.Qe3: the knight on g4 runs out of squares after ...h5 and the queen leaves the kingside.",
+  "The engine's 31.Qxd6 alternative (-0.75) is never mentioned.",
+  "Little guidance on candidate-move thinking: what each side should have asked itself at the turning points."
+ ],
+ "top_fixes": [
+  "Make all material and tactical sentences board-verified: SEE for 'en prise', net material at the end of a line for 'wins/gives up', recaptures never 'win a pawn'.",
+  "Generate motive text from the moved piece and its actual effect (pawn-push text only for pawn moves, no 'luft' for levers, no structural 'cost' unless the structure changes), and keep the follow-up line's effects apart from the move itself.",
+  "Use one source of truth per position for engine line, queen-trade judgement and win condition, so Verdict, Why, Coach and How-to-play never contradict each other.",
+  "For mistakes and blunders, explain the concrete refutation mechanism (piece trapped, king attack, hanging pawn) instead of structural side-notes, and base 'better move wins X' on the opponent's best reply.",
+  "Cut repetition: show How-to-play cards only when they change, drop nonsense like 'develop the bishop on b1' in the late middlegame, fix the IQP/Botvinnik/open-file mislabels, and add an endgame/conversion section plus the game result."
+ ]
+}

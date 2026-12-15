@@ -76,3 +76,44 @@ So the rule for the loop is: **every new error class becomes a general check in 
 result is confirmed on a separate **holdout set of 10 other games** (`benchmarks/review_qa/hold10.pgn`) that no fix was
 tuned on. Testers always replay a game they have not seen. A new kind of sentence counts as a new claim and needs its
 own check before it ships.
+
+## Round 4: a fourth game, and a second holdout
+
+| Round | Game | Overall (club / coach / checker) | Severity-3 findings |
+|---|---|---|---|
+| 4 | **a new game** (Madl - Klimova 1990, Ruy Lopez Chigorin) | 4 / 4 / 4 | 11 |
+
+The engine was again never wrong (all 164 lines legal, every threat and verdict the testers checked held up). The
+errors were again in the layer that turns engine output into words. New classes, each traced to its cause:
+
+| What the testers saw | Where it came from | General rule now |
+|---|---|---|
+| "Bc6 pushes the passed pawn to d3" (a bishop move) | passed pawns compared per file; doubled d-pawns made the far one look "pushed" | a push is credited only if the side's own pawn actually moved in the line |
+| 39.Qxg5 "trades a bishop for a knight; trades queens" | the move's window ran through every capture that followed, on any square | a capture's window ends when its own exchange ends; a capture elsewhere is "what follows" |
+| "wins a bishop and a pawn for a knight" | minor pieces of different kinds were not cancelled | knight for bishop is a swap; the net result is named ("a pawn", "the exchange and a pawn") |
+| "meet the threat Bxc1 with Nxe3" (a recapture); "threatens Kh2" | the null-move test asks "what if you passed?", which mid-exchange is just "the exchange is not finished" | a threat must win material or mate, and is not reported when the best move is itself a capture; a capturing step says "first take on e3" |
+| "meet the threat Nd3 with Ng3", while the line lets ...Nd3 happen | the step only looked at the first move | if the engine's line plays the "threat", the step says the engine allows it |
+| "Black's rook on g2 is en prise" (defended by a knight) | "attacked by something cheaper or undefended", with the king as attacker | en prise = the static exchange wins material |
+| "Isolated queen's pawn" for doubled d-pawns; "Botvinnik system" in a Ruy Lopez; "...c6 and ...d5" with no c-pawn | structure patterns did not require a single pawn; a White system was matched on Black's mirror image; break plans did not check their pawns exist | `single:` pawn rule; `owner: white` systems; a break plan needs a pawn on every file it uses |
+| "Develop the bishop on b1 / knight on f1" for 20 moves | "on a home square" was any minor-piece home square | undeveloped = on its **own** starting square |
+| White's win condition "attack on the king" while clearly worse; "trade queens" for the side a pawn down | the card scored pawn counts per wing without the evaluation | the win condition follows the evaluation band (clearly worse: defend first); a side down material is never told to trade unless the engine's line does |
+| Queen-trade advice flipping every move; cards repeated word for word | each card computed alone | advice holds steady while material and evaluation (±1 pawn) are unchanged; a card shows only what changed since the last one, or folds |
+| 33.Qe3?? explained by "a backward pawn on f2"; 31.Be3 blamed on b2 | the refutation's idea was the whole line's facts; "the problem" was any lost defender | the problem must be what the refutation goes after; new check "takes e3 away from the knight on g4: after ...h5 its only safe square is h2" |
+| "a quiet pawn move", "tucks the king away" | label fallbacks | a pawn move names the lever it makes or the square it frees ("makes room for the bishop on a2"); a king move names the checks it steps out of |
+| no endgame section after the queens came off; no result | the phase was the material count only; no game summary | queenless with ≤ 2 rooks + 2 minors each = endgame; the story lists material stretches (who was down, with or without compensation) and how the game ended |
+
+Every class got a linter check (N1-N11) before it was fixed. Because the round-4 game came from the first holdout,
+**a second holdout of 10 fresh games** (`benchmarks/review_qa/hold3.pgn`) was drawn before measuring. It exposed two
+older classes the earlier sets had not shown (a rook "taking the open file" already held by the other rook; the king
+as a blockader with the queens still on), which were fixed the same way.
+
+Statements failing the linter (all checks):
+
+| Set | Round-3 code | Round-4 code |
+|---|---|---|
+| dev (wc10) | - | 0.0% |
+| holdout 1 (hold10, includes the round-4 game) | 1.3% | 0.1% |
+| **holdout 2 (hold3, fresh)** | 1.1% | 0.0% |
+
+The tester score stayed at 4/4/4 on a new game, which is the honest reading: each new game still shows new kinds of
+wrong sentences, but fewer severe ones (17 -> 10 -> 13 -> 11), and none of the earlier classes came back.

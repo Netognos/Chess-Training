@@ -71,6 +71,9 @@ def _match_side(squares: set[str], files: set[int], pat: dict) -> bool:
     for s in pat.get("not", []):
         if s in squares:
             return False
+    for f in pat.get("single", []):        # exactly one pawn on the file (an isolated pawn is not a doubled pair)
+        if sum(1 for q in squares if q[0] == f) != 1:
+            return False
     return True
 
 
@@ -101,6 +104,15 @@ def _translate(item: dict, mirrored: bool) -> dict:
     return out
 
 
+def _pawns_exist(b: chess.Board, col: chess.Color, item: dict) -> bool:
+    """A break plan needs the pawns it moves: every file in `via` and the `to` file must hold a pawn of `col`."""
+    if item.get("kind") != "break":
+        return True
+    files = {chess.square_file(chess.parse_square(q)) for q in list(item.get("via", [])) + ([item["to"]] if item.get("to") else [])}
+    have = {chess.square_file(q) for q in b.pieces(chess.PAWN, col)}
+    return files <= have
+
+
 def named_structures(b: chess.Board) -> list[dict]:
     """Every named structure on the board, from both colours' point of view."""
     found = []
@@ -109,10 +121,14 @@ def named_structures(b: chess.Board) -> list[dict]:
         wv, bv = _view(bb, chess.WHITE), _view(bb, chess.BLACK)
         for s in load()["named"]:
             m = s["match"]
+            if s.get("owner") == "white" and mirrored:
+                continue                  # a system named for White's set-up is not given to Black's mirror image
             if _match_side(*wv, m.get("white", {})) and _match_side(*bv, m.get("black", {})):
                 owner = chess.BLACK if mirrored else chess.WHITE          # the colour playing the canonical "white" role
-                plans = {owner: [dict(_translate(p, mirrored), source=s["id"]) for p in s["plans"]["white"]],
-                         not owner: [dict(_translate(p, mirrored), source=s["id"]) for p in s["plans"]["black"]]}
+                plans = {owner: [dict(_translate(p, mirrored), source=s["id"]) for p in s["plans"]["white"]
+                                 if _pawns_exist(b, owner, _translate(p, mirrored))],
+                         not owner: [dict(_translate(p, mirrored), source=s["id"]) for p in s["plans"]["black"]
+                                     if _pawns_exist(b, not owner, _translate(p, mirrored))]}
                 found.append(dict(id=s["id"], name=s["name"], owner=SIDE[owner], summary=s["summary"],
                                   suppresses=s.get("suppresses", []),
                                   endgame=s["plans"].get("endgame"), plans=plans, sources=s.get("sources", [])))

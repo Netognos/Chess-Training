@@ -21,6 +21,8 @@ ZONES = {"queenside": (0, 1, 2), "centre": (3, 4), "kingside": (5, 6, 7)}
 V = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9}
 NAME = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen"}
 HOME_MINORS = {chess.WHITE: (chess.B1, chess.G1, chess.C1, chess.F1), chess.BLACK: (chess.B8, chess.G8, chess.C8, chess.F8)}
+# a minor piece is undeveloped only on its OWN starting square (a bishop on b1 or a knight on f1 has been moved there)
+HOME_OF = {chess.KNIGHT: {chess.B1, chess.G1, chess.B8, chess.G8}, chess.BISHOP: {chess.C1, chess.F1, chess.C8, chess.F8}}
 
 
 def _name(p) -> str:
@@ -39,7 +41,7 @@ def material(b, col):
 
 def undeveloped(b: chess.Board, col: chess.Color) -> list[int]:
     return [s for s in HOME_MINORS[col] if b.piece_at(s) and b.color_at(s) == col
-            and b.piece_type_at(s) in (chess.KNIGHT, chess.BISHOP)]
+            and b.piece_type_at(s) in (chess.KNIGHT, chess.BISHOP) and s in HOME_OF[b.piece_type_at(s)]]
 
 
 def castled(b: chess.Board, col: chess.Color) -> bool:
@@ -175,7 +177,8 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
         for p in f_them["passed"]:
             sq = _name(p)
             weaknesses.append(f"the enemy passed pawn on {sq}")
-            blockers = ("the king" if end else "") + (" or a knight" if b.pieces(chess.KNIGHT, col) else "") or "a piece"
+            no_queens = not (b.pieces(chess.QUEEN, chess.WHITE) or b.pieces(chess.QUEEN, chess.BLACK))
+            blockers = ("the king" if end and no_queens else "") + (" or a knight" if b.pieces(chess.KNIGHT, col) else "") or "a piece"
             how.append(f"Blockade the enemy passed pawn on {sq} ({blockers.strip(' or')} on the square in front of it).")
         # majorities
         for m in f_me["majorities"]:
@@ -224,6 +227,16 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
         if prof and prof.get("bishop_pair") and not (len(b.pieces(chess.BISHOP, them)) == 2):
             cond.append((4, "the bishop pair: open the position (exchange pawns) so both bishops get long diagonals"))
             strengths.append("the bishop pair")
+        bad = []
+        for nm_ in (prof or {}).get("bad_bishops", []):
+            bsq = chess.parse_square(nm_)
+            # a bishop that holds an attacked pawn of its own has a job: not "bad" for the card
+            job = any(b.is_attacked_by(them, t) for t in b.attacks(bsq)
+                      if b.piece_at(t) == chess.Piece(chess.PAWN, col))
+            if not job:
+                bad.append(nm_)
+        if prof:
+            prof = dict(prof, bad_bishops=bad)
         if prof and prof.get("bad_bishops"):
             weaknesses.append("a bad bishop on " + ", ".join(prof["bad_bishops"]) + " (its own pawns block it)")
             how.append("Improve the bad bishop: put pawns on the other colour, or trade it for an active enemy piece.")
@@ -246,7 +259,8 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
         bz = zones[best_zone]
         if bz["stronger"] == side:
             ek = b.king(them)
-            if not end and ek is not None and _zone_of_file(chess.square_file(ek)) == best_zone and zones[best_zone][side] >= 6:
+            if not end and ek is not None and _zone_of_file(chess.square_file(ek)) == best_zone and zones[best_zone][side] >= 6 \
+                    and cps > -50:
                 where = "in the centre" if best_zone == "centre" else f"on the {best_zone}"
                 cond.append((7, f"an attack on the king {where}: bring more pieces there and open lines"
                                 + ((" before it castles" if b.has_castling_rights(them) else ", it cannot castle any more")
@@ -271,7 +285,11 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
         for (sd_, what), (wants, why) in (trade_override or {}).items():
             if sd_ == side and exists.get(what, True):
                 by_what[what] = [dict(what=what, want=wants, why=why or "the engine's check of the trade says so")]
+        over = {w for (sd_, w) in (trade_override or {}) if sd_ == side}
         for what, ts in by_what.items():
+            if mat <= -1 and what not in over:
+                ts = [t for t in ts if not t.get("want")] or [dict(what=what, want=False,
+                      why="you are down material, so trades help the opponent")]
             yes = [t for t in ts if t.get("want")]
             no = [t for t in ts if not t.get("want")]
             if yes and no:
@@ -281,8 +299,14 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
                 how.append(f"Trade {what}: {yes[0]['why'].rstrip('.')}.")
             else:
                 how.append(f"Keep the {what} on: {no[0]['why'].rstrip('.')}.")
+        if -250 < cps <= -150:
+            cond = [c for c in cond if c[0] >= 8 and "attack on the king" not in c[1]]
+            cond.append((9.5, "defend first: you are clearly worse; keep the weak points covered, trade the opponent's "
+                              "most active piece and aim for a drawn ending"))
         if cps <= -250:
-            ways = ["trades of pawns", "a fortress"]
+            cond = [c for c in cond if "attack on the king" not in c[1]]
+            nonpawn = len(b.piece_map()) - len(b.pieces(chess.PAWN, True)) - len(b.pieces(chess.PAWN, False))
+            ways = ["trades of pawns"] + (["a fortress"] if nonpawn > 3 else [])
             if b.pieces(chess.QUEEN, col) or b.pieces(chess.ROOK, col):
                 ways.insert(0, "active pieces and checks")
             if b.pieces(chess.BISHOP, col) and b.pieces(chess.BISHOP, them):
@@ -292,6 +316,15 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
         res[side] = dict(win_condition=cond[0][1] if cond else "no clear target yet: improve the worst-placed piece and keep the balance",
                          other_ideas=[c[1] for c in cond[1:2]], strengths=strengths[:3], weaknesses=weaknesses[:3],
                          how=how[:3], avoid=list(dict.fromkeys(avoid))[:2])
+    # an open file belongs to one side on the card: the side with the better evaluation fights for it, the other
+    # side is told to contest it (so both are never told the same thing)
+    rk = {sd: next((h for h in res[sd].get("how", []) if h.startswith("Put the rooks on the open")), None)
+          for sd in ("white", "black") if sd in res}
+    if len(rk) == 2 and rk["white"] and rk["white"] == rk["black"]:
+        loser = "black" if cp >= 0 else "white"
+        fl_ = rk[loser].split("open ", 1)[1].rstrip(".")
+        res[loser]["how"] = [h if h != rk[loser] else f"Contest the {fl_} with a rook, or trade rooks there, so the "
+                             f"opponent's rooks cannot use it." for h in res[loser]["how"]]
     res["marks"] = marks
     res["arrows"] = arrows
     return res

@@ -53,6 +53,11 @@ def _quiet_end(fen: str, pv: list[str], plies: int = 10, first: bool = False) ->
             end = i + 1
             if first:
                 break
+        elif first and not b.is_check() and b.is_capture(nxt) and nxt.to_square != m.to_square:
+            # the move's own exchange is over; a capture elsewhere starts a new exchange that the move is not
+            # credited with (it is "what follows", said separately)
+            end = i + 1
+            break
     x = chess.Board(fen)
     for m in ms[:end]:
         x.push(m)
@@ -144,10 +149,16 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
         out.append("it creates a passed pawn on the " + ", ".join(chess.FILE_NAMES[chess.square_file(p)] for p in new)
                    + "-file")
     else:
-        far = {chess.square_file(p): p for p in p1}
-        adv = [p for p in p0 if chess.square_file(p) in far and far[chess.square_file(p)] != p]
+        # follow the side's own pawn moves: a passed pawn that actually moved and is still passed at the end
+        rbp, path = b0.copy(stack=False), {}
+        for m in ms:
+            if rbp.turn == who and rbp.piece_type_at(m.from_square) == chess.PAWN:
+                start = next((k for k, v in path.items() if v == m.from_square), m.from_square)
+                path[start] = m.to_square
+            rbp.push(m)
+        adv = [(s0, s1_) for s0, s1_ in path.items() if s0 in p0 and s1_ in p1 and s0 != s1_]
         if adv:
-            out.append(f"it pushes the passed pawn to {chess.square_name(far[chess.square_file(adv[0])])}")
+            out.append(f"it pushes the passed pawn to {chess.square_name(adv[0][1])}")
     # enemy weaknesses
     w0, w1 = _weak(b0, them), _weak(b1, them)
     nw = sorted(w1 - w0, key=lambda x: x[0]) if pieces_after > 4 else []
@@ -158,7 +169,8 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
         p, ks = sorted(by.items(), key=lambda x: -len(x[1]))[0]
         k = " ".join(sorted(ks, key=["doubled", "isolated", "backward"].index))
         out.append(f"it leaves the opponent {'an' if k[0] in 'aeiou' else 'a'} {k} pawn on {chess.square_name(p)}")
-    ow = _weak(b1, who) - _weak(b0, who)
+    wf0 = {chess.square_file(p) for _, p in _weak(b0, who)}
+    ow = {(k, p) for k, p in _weak(b1, who) - _weak(b0, who) if chess.square_file(p) not in wf0}
     # king safety
     s0, s1 = _shelter(b0, them), _shelter(b1, them)
     if s1 < s0 and b1.pieces(chess.QUEEN, who):
@@ -193,7 +205,8 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
         rb.push(m)
     for sq in b1.pieces(chess.ROOK, who):
         f = chess.square_file(sq)
-        if sq not in b0.pieces(chess.ROOK, who) and sq in moved_to:
+        if sq not in b0.pieces(chess.ROOK, who) and sq in moved_to and \
+                not any(chess.square_file(r) == f for r in b0.pieces(chess.ROOK, who)):
             if not any(b1.piece_type_at(chess.square(f, r)) == chess.PAWN for r in range(8)):
                 out.append(f"the rook takes the open {chess.FILE_NAMES[f]}-file")
             elif chess.square_rank(sq) == (6 if who == chess.WHITE else 1):
@@ -203,7 +216,7 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
     for sq in b1.pieces(chess.KNIGHT, who):
         if sq in outp and sq not in b0.pieces(chess.KNIGHT, who):
             out.append(f"the knight lands on the outpost {chess.square_name(sq)}")
-    if ow and not d > 0 and pieces_after > 4:
+    if ow and out and not d > 0 and pieces_after > 4:
         k, p = sorted(ow)[0]
         out.append(f"(at the cost of {'an' if k[0] in 'aeiou' else 'a'} {k} pawn on {chess.square_name(p)})")
     return out
@@ -331,7 +344,11 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
 
 def answer_idea(fen_after: str, pv: list[str], who: chess.Color) -> list[str]:
     """What the opponent's answer achieves over the whole line (for explaining a mistake)."""
-    return effect(fen_after, pv, who, None, None, first=False)
+    own = effect(fen_after, pv, who, None, None, first=True)
+    late = [x for x in effect(fen_after, pv, who, None, None, first=False)
+            if x.startswith(("it mates", "mate cannot", "it goes into", "the pawn promotes", "the checks drive",
+                             "the king walks in")) and x not in own]
+    return own + late
 
 
 def lost_defender(b: chess.Board, m: chess.Move) -> str | None:

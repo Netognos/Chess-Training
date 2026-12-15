@@ -170,7 +170,9 @@ def ideas(b: chess.Board, white_cp: float | None) -> dict:
                 continue
             occ = b.piece_at(f)
             if occ is None or occ.color != col:
-                who_ = "the king or a knight" if b.pieces(chess.KNIGHT, col) else "the king or a piece"
+                qon = bool(b.pieces(chess.QUEEN, chess.WHITE) or b.pieces(chess.QUEEN, chess.BLACK))
+                who_ = ("a knight" if b.pieces(chess.KNIGHT, col) else "a piece") if qon else \
+                    ("the king or a knight" if b.pieces(chess.KNIGHT, col) else "the king or a piece")
                 add(do, f"Blockade the passed pawn on {chess.square_name(p)}: put {who_} on "
                     f"{chess.square_name(f)} so it cannot move.", [], {chess.square_name(f): "hl"})
             if OK is not None and K is not None and k == "pawn ending" and not _in_square(b, p, K, b.turn):

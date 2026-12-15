@@ -170,9 +170,17 @@ def lint_game(g, L):
                     if "knight" in low and ("blockade" in low or "outpost" in low):
                         L.check("E4 knight advice only with a knight", bool(ab.pieces(chess.KNIGHT, col)), where + f" {sd}")
                     if "develop the" in low:
+                        homes = {"knight": {"b1", "g1", "b8", "g8"}, "bishop": {"c1", "f1", "c8", "f8"}}
                         for nm, sq in re.findall(r"(knight|bishop) on ([a-h][1-8])", it):
                             L.check("E5 'develop' names a piece that is on its square",
                                     ab.piece_type_at(chess.parse_square(sq)) == PIECES[nm], where + f" {sd} {sq}")
+                            L.check("N3 'develop' only for a piece on its own starting square", sq in homes[nm],
+                                    where + f" {sd} {nm} {sq}")
+                    if "attack on the king" in low and it == x["win_condition"]:
+                        cpw = (e0.get("cp") if e0.get("cp") is not None else 0)
+                        cps = cpw if col == chess.WHITE else -cpw
+                        L.check("N7 no king attack as the win condition for a side that is clearly worse",
+                                cps > -150, where + f" {sd} ({cps:+})")
                     for nm_ in re.findall(r"passed pawn on ([a-h][1-8])", it):
                         L.check("B5 a passed pawn in a card is passed", passed(ab, chess.parse_square(nm_)), where + f" {sd} {nm_}")
                     mb = re.search(r"(white|black) has the (better|worse) pawn structure", low)
@@ -216,7 +224,9 @@ def lint_game(g, L):
                             len(about.pieces(chess.PAWN, True)) + len(about.pieces(chess.PAWN, False)) == 1 and \
                             len(about.piece_map()) == 5
                         L.check("E7 Lucena / Philidor only in rook and pawn against rook", rp, where + f" {sd}")
-                    if "knight" in t.lower() and "knight's move" not in t.lower():
+                    named_n = [q for q in re.findall(r"knight on ([a-h][1-8])", t)
+                               if about.piece_type_at(chess.parse_square(q)) == chess.KNIGHT]
+                    if "knight" in t.lower() and "knight's move" not in t.lower() and not named_n:
                         L.check("E4 knight advice only with a knight", bool(about.pieces(chess.KNIGHT, col)) or "or a piece" in t,
                                 where + f" {sd}")
                     if "perpetual" in t.lower():
@@ -251,6 +261,55 @@ def lint_game(g, L):
             for sd in ("white", "black"):
                 for f in ("strengths", "weaknesses", "how", "avoid"):
                     L.check("I2 at most 3 bullets per card field", len(a_[sd].get(f, [])) <= 3, where)
+        # --- round-4 classes
+        from cu.tactic_words import see_square as _see
+        for t in texts:
+            for side_, nm_, sq_ in re.findall(r"(White|Black)'s (knight|bishop|rook|queen) on ([a-h][1-8]) is en prise", t):
+                s_ = chess.parse_square(sq_)
+                col_ = chess.WHITE if side_ == "White" else chess.BLACK
+                L.check("N1 'en prise' only when taking it wins material", about.color_at(s_) == col_ and
+                        _see(about, s_, not col_) > 0, where + f" {sq_}")
+            if "Isolated queen's pawn" in t and "Structure after" not in t:
+                ok = any(sum(1 for q in about.pieces(chess.PAWN, c_) if chess.square_file(q) == 3) == 1
+                         for c_ in (chess.WHITE, chess.BLACK))
+                L.check("N2 'IQP' only with a single isolated d-pawn", ok, where)
+            for f_, wd in re.findall(r"\.\.\.([a-h])[1-8]\b([^.;]{0,30})", t):
+                if "free" in wd or "break" in t:
+                    L.check("N5 a pawn move in a plan needs that pawn",
+                            any(chess.square_file(q) == "abcdefgh".index(f_) for q in about.pieces(chess.PAWN, chess.BLACK)),
+                            where + f" ...{f_}")
+            for a1, b1 in re.findall(r"wins (?:a|the) (knight|bishop)[^.;]*? for an? (knight|bishop)", t):
+                L.check("N6 a minor piece for a minor piece is a swap, not a gain", False, where + f" {a1}/{b1}")
+        for s_ in p.get("steps") or []:
+            mt = re.match(r"meet the threat (\S+) with (\S+)", s_["text"])
+            if mt:
+                L.check("N4 taking back is not 'meeting a threat'", "x" not in mt.group(2), where + f" {mt.group(0)}")
+        if m:
+            L.check("N8 a Why starts with the move's purpose, not a side effect", not m.group(3).startswith("("), where)
+            body1 = m.group(3).split(". ")[0]
+            if "pushes the passed pawn" in body1:
+                toks = [x for x in re.sub(r"\d+\.(\.\.)?", "", m.group(2) or m.group(1)).split() if x]
+                own = toks[0::2][:2]
+                L.check("N9 'pushes the passed pawn' needs a pawn move of the side in the move's window",
+                        any(re.match(r"^[a-h]", x) for x in own), where + f" {m.group(1)}")
+        mp = re.search(r"The problem: \S+ .*? on ([a-h][1-8])", p.get("text", ""))
+        if mp and refl:
+            hit = set()
+            rb = chess.Board(p["fen"])
+            for k_, x in enumerate(refl["moves"][:5]):
+                mv_ = chess.Move.from_uci(x["uci"])
+                if mv_ not in rb.legal_moves:
+                    break
+                if rb.turn != us:
+                    hit.add(chess.square_name(mv_.to_square))
+                    r2 = rb.copy(); r2.push(mv_)
+                    hit |= {chess.square_name(q) for q in r2.attacks(mv_.to_square)}
+                rb.push(mv_)
+            L.check("N10 the 'problem' names what the refutation goes after", mp.group(1) in hit, where + f" {mp.group(1)}")
+        if not about.pieces(chess.QUEEN, True) and not about.pieces(chess.QUEEN, False):
+            npm_ = sum({1: 0, 2: 3, 3: 3, 4: 5, 5: 9, 6: 0}[q.piece_type] for q in about.piece_map().values())
+            if npm_ <= 32:
+                L.check("N11 queenless with few pieces is shown as an endgame", p.get("phase") == "endgame", where)
         # --- tactics words
         for t in texts:
             for san_, rest in re.findall(r"(\S+) forks (the [^.;,]+)", t):

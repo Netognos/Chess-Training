@@ -90,3 +90,38 @@ def test_route():
     b = chess.Board("4k3/8/8/8/8/8/8/1N2K3 w - - 0 1")
     r = route(b, chess.B1, chess.D6)
     assert r and r[-1] == chess.D6 and len(r) <= 3
+
+
+# ---- round 4: general rules found by the testers on a new game
+def test_trapped_by_names_the_square_taken_away():
+    from cu.review import trapped_by
+    b = chess.Board("2r1r2k/1b4pp/p2p4/1p3q2/3BpnN1/P2n2QP/BP3PP1/R2R2K1 w - - 2 33")
+    t = trapped_by(b, chess.Move.from_uci("g3e3"), ["h7h5", "g2g3", "f4h3"])
+    assert t and t.startswith("takes e3 away from the knight on g4")
+
+
+def test_minor_for_minor_is_a_swap():
+    from cu.review import material_words
+    assert material_words([chess.BISHOP, chess.PAWN], [chess.KNIGHT]) == "a pawn"
+    assert material_words([chess.ROOK], [chess.KNIGHT, chess.PAWN]) == "the exchange for a pawn"
+    assert material_words([chess.ROOK, chess.PAWN], [chess.BISHOP]) == "the exchange and a pawn"
+
+
+def test_undeveloped_only_on_own_starting_square():
+    from cu.assess import undeveloped
+    b = chess.Board("r1bq1rk1/pp3ppp/2n2n2/2bpp3/8/2P2N1P/PP3PPP/RBBQRNK1 w - - 0 12")   # Bb1, Nf1: moved there
+    assert [chess.square_name(s) for s in undeveloped(b, chess.WHITE)] == ["c1"]
+
+
+def test_passed_pawn_push_follows_the_pawn():
+    from cu.line_effect import effect
+    # a knight move: nothing about pushing the passed pawn, even with doubled d-pawns
+    b = chess.Board("6k1/8/8/3p4/8/3p4/5PPP/3N2K1 b - - 0 1")
+    f = effect(b.fen(), ["g8f7"], chess.BLACK)
+    assert not any("pushes the passed pawn" in x for x in f)
+
+
+def test_iqp_needs_a_single_d_pawn():
+    from cu.structures import named_structures
+    b = chess.Board("6k1/5ppp/8/3p4/8/3p4/5PPP/6K1 w - - 0 1")
+    assert not any(s["id"] == "iqp" for s in named_structures(b))

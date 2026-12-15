@@ -1,0 +1,229 @@
+{
+ "scores": {
+  "opening": 4,
+  "middlegame": 4,
+  "endgame": 2,
+  "why_explanations": 3,
+  "how_to_play_cards": 3,
+  "plans_and_arrows": 4,
+  "tactics": 5,
+  "overall_usefulness": 4
+ },
+ "worth_it": "Partly. As a 1500 player I get a few real takeaways: the threat notes are concrete and checkable (10.Bc2 meets ...Nxb3, 15.Bd3 dodges the Qc7+Rc8 battery on c2, 24...Nd3 hitting e1, the ...Ne2+ fork behind 33.Qe3, the Qxg2# traps around moves 37-38), and the Black card 'attack the doubled f-pawns' is a theme that actually decides the game (30...Qxf5). But three things kill most of the value. (1) The 'Why' almost never explains the move that was played; it explains the engine's alternative with stock labels ('a quiet pawn move', 'improves the knight', 'makes room for the king (luft) or gains space'), so I never learn why 20.Nh2, 22.a3 or the key 23...e4 were played. (2) The key mistakes get the wrong reason or none: 31.Be3 is blamed on b2, 33.Qe3?? on 'a backward pawn on f2', 37...Qg5? gets no word about the pin on f4. (3) The How-to-play cards are the same wall of text for 20 moves, often wrong for the board ('develop the knight on f1' when it is on f1, 'develop the bishop on b1' right after Bb1, 'Isolated queen's pawn' for doubled d-pawns), and the advice on trading queens flips back and forth. I would use it to find the turning points and the tactical traps, then work out the ideas myself or with a book. A short human-style annotation could do much better with a tenth of the text.",
+ "understood_better": [
+  "10.Bc2: the bishop leaves b3 because ...Na5 threatened ...Nxb3 (taking the bishop pair), a standard Chigorin idea.",
+  "15.Bd3: after 14...Rac8 the Qc7 + Rc8 battery hits c2, so ...Qxc2 Qxc2 Rxc2 would win a piece; the bishop has to move.",
+  "17...Nc5 onwards: the Black card 'attack the doubled pawns on f2 and f5' explained to me why Black did not hurry to regain the pawn, and the plan works at 30...Qxf5.",
+  "24.Qg4 / 24...Nd3: the e4 push gave Black the outpost d3, and ...Nd3 forks the rook on e1 (threat named at 24.Qg4).",
+  "30.Ng4?: the knight on e3 was the only defender of f5; moving it (even with tempo on the queen) lets ...Qxf5 regain the pawn with the queen escaping.",
+  "33.Qe3??: the threat note (...Ne2+ forks king and queen on g3) shows why the queen had to leave g3 - but not why e3 is the wrong square.",
+  "37...Qg5 and 38...Rg6: the 'Trap: Qxg2# is mate' notes show the g2 mating pattern with the knight on f4 supporting the queen. Very useful for a club player.",
+  "40.h4?! / 40...Rxg2: h4 attacks the rook on g5 but the rook simply takes g2 with tempo (threat hxg5 is met by capturing)."
+ ],
+ "errors": [
+  {
+   "move": "12.cxd4",
+   "section": "Coach",
+   "severity": 3,
+   "problem": "'cxd4 wins a pawn (12. cxd4 Qc7 13. Nc3)'. cxd4 is just a recapture; material stays level (the card itself says 'material is level' a move later). Same entry: 'Trades: White slightly loses by trading queens' when no queen trade is possible.",
+   "fix": "Count material before and after the line: a recapture that restores the balance must be called 'takes back', never 'wins a pawn'. Only show a queen-trade verdict when a queen trade is actually available in the next few moves."
+  },
+  {
+   "move": "42...Rg6 (also 43...Rg4, 44...Nh3)",
+   "section": "Why",
+   "severity": 3,
+   "problem": "'Why Bc6: it pushes the passed pawn to d3'; 'Why Ne2: it pushes the passed pawn to d3' (twice). A bishop or knight move cannot push a pawn; the d-pawn was already on d3. Repeats in three entries.",
+   "fix": "Attach a reason to a move only if that move itself causes it (piece moved, piece captured, square changed); never copy a feature of the position into the reason."
+  },
+  {
+   "move": "39...Rxg5",
+   "section": "Why",
+   "severity": 3,
+   "problem": "'Why Rxg5: it trades a knight for a bishop.' Rxg5 recaptures the queen; the knight/bishop trade is two moves later (Bxd3 Nxd3). The main point (take back the queen) is missing. Same at 39.Qxg5 ('it trades a bishop for a knight; it trades queens') and 40...Rxg2 ('wins a pawn; trades a knight for a bishop; pushes the passed pawn to d3; leaves an isolated pawn on f2' - four effects, three of them are later moves).",
+   "fix": "The first reason must describe the move itself; effects of later PV moves must be labelled as 'then ...' with the move that causes them."
+  },
+  {
+   "move": "31.Be3?!",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "'The problem: Be3 leaves the pawn on b2 without a defender.' The refutation is ...Nxd5: d5 is hit by Nb6, Bb7 and Qf5 (three attackers, two defenders) and Be3 does nothing about it, whereas Ne3 kicks the queen off the d5 attack. b2 plays no role.",
+   "fix": "Derive 'the problem' from the refutation's first capture (what is taken and why it was underdefended: count attackers and defenders), not from a generic 'which pawn lost a defender' check."
+  },
+  {
+   "move": "33.Qe3??",
+   "section": "Verdict",
+   "severity": 3,
+   "problem": "The biggest blunder of the game is explained as '...h5: pushes the passed pawn to d5; leaves you a backward pawn on f2' (also in Turning points). That is not why it loses two pawns of eval. The real point: the queen leaves the kingside (g2/h3 lose a defender) and takes e3 from the g4 knight; after ...h5 the knight is short of squares and ...Qg6 with Nf4 hits g2 (e.g. 34.Nh2 Qg6), and the knight eventually gets lost.",
+   "fix": "For a blunder, explain the first 2-3 forcing moves of the refutation by motif (trapped piece, mating net, overloaded defender); never fill 'the problem' with structural side-effects from the end of the line."
+  },
+  {
+   "move": "37...Qg5?",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "No reason given for why g3 is strong. The idea is a pin: the knight on f4 is pinned to the queen on g5 by Qe3, so g3 attacks a pinned piece and h4 then kicks the queen. A 1500 player would learn a lot from the word 'pin'.",
+   "fix": "Detect and name pins, forks, discovered attacks and trapped pieces in the refutation line; a mistake verdict must contain at least one such concrete reason when one exists."
+  },
+  {
+   "move": "17.exf5 (also 28.Qg4, 38.Qg3, 41...exd3)",
+   "section": "Why",
+   "severity": 2,
+   "problem": "Why-text starts with an orphan fragment: 'Why exf5 (...): (at the cost of a doubled pawn on f2)'; 'Why f3: (at the cost of a doubled pawn on f3)' - f3 does not create the doubled pawn, it already exists; 'Why g3: (at the cost of a backward pawn on f2)'. The main reason is missing and only the side-cost is printed.",
+   "fix": "Never print a cost without a main reason; if no reason is found, say plainly what the move attacks/defends, and only mention a structural cost if the move itself creates it."
+  },
+  {
+   "move": "27...Rf8",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'Rf8 - a rook to an open file.' The f-file is not open (pawns on f2 and f5); the point is to attack the f5 pawn (Qf6 + Rf8 vs f5).",
+   "fix": "Only call a file open/half-open after checking pawns on it; otherwise name the target the rook hits."
+  },
+  {
+   "move": "16.Nf1 onward (e.g. 17.exf5, 21.Nhf1, 34...h5, 36...Rf8)",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "'Finish development first: develop ... knight on f1' when the knight already stands on f1 (or just went there); 'develop the bishop on b1' right after 34.Bb1 was played. Repeats in most White cards.",
+   "fix": "'Undeveloped' must mean 'still on its starting square' (or never moved); never list a piece that has already moved, and drop the item entirely after move ~20."
+  },
+  {
+   "move": "35.Nh2 onwards (35, 40-44)",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'Structure: Isolated queen's pawn (IQP)'. There is no IQP; Black has doubled, isolated d-pawns (d5+d3) and White has no d-pawn at all.",
+   "fix": "Name a structure only when its defining pawn pattern is present; IQP needs a lone d-pawn with no c/e pawns for that side and is not used for doubled pawns."
+  },
+  {
+   "move": "25...Rfe8 vs 25...Qf6 card; 27.Qh5 vs 27...Rf8 card",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "Queen-trade advice flips from move to move: Black card says 'Trade queens: Black has the better pawn structure' while the Coach line says 'Black slightly loses by trading queens'; at 27.Qh5 the Black card says 'Keep the queens on', next move it says 'Trade queens' again. From 18 to 29 Black is also a pawn down, which the 'trade queens' advice never mentions.",
+   "fix": "Use one source for trade advice (the engine check), keep it stable unless the evaluation changes clearly, and never recommend trading queens for the side that is down material without saying why."
+  },
+  {
+   "move": "41...exd3 / 42.Rad1 / 42...Rg6",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'Black's rook on g2 is en prise' - the rook is defended by the knight on f4, so Kxg2 is impossible. Repeats in three entries.",
+   "fix": "'En prise' only when a piece can be taken without adequate recapture (check defenders and SEE)."
+  },
+  {
+   "move": "41...exd3",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'Plans now: queenside majority (3 against 2): playable now with exd3' - exd3 is a recapture in the centre and has nothing to do with a queenside majority. Also typo 'e3 fail to fxe3'.",
+   "fix": "Only connect a plan to a move that advances or prepares that plan (pawn of that majority moved, piece heading there)."
+  },
+  {
+   "move": "21.Nhf1",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'the engine's line 21. a3 Bxe3 22. Bxe3 Bxd5 gives up a pawn for activity' - but the verdict says Nhf1 is the engine's choice, and in this line White does not 'give up' anything voluntarily. Same pattern at 24.Qg4: 'the engine's line 24. Ng3 ... Nd3 gives up a rook for activity' - it is an exchange sacrifice (rook for knight), not a whole rook.",
+   "fix": "Quote only the engine's main line, and describe sacrifices by net material (exchange = rook for a minor piece)."
+  },
+  {
+   "move": "34...h5",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "'The opponent threatens Kh2' and 'meet the threat Kh2 with h5'. A king move is not a threat; this confuses 'what the opponent would like to play' with a threat.",
+   "fix": "Call something a threat only if it wins material or mates when you pass; otherwise call it 'the opponent's next idea'."
+  },
+  {
+   "move": "16.Nf1, 19.Ne3, 20.Nh2, 22.a3, 23...e4, 28.Qg4 ...",
+   "section": "Why",
+   "severity": 2,
+   "problem": "When the played move is 'as good as the best', the Why explains only the engine's alternative. The played moves 19.Ne3, 20.Nh2, 23...e4 (the key central break: gives d3 to the knight, frees e5) get no explanation at all. Repeats on almost every 'as good as best' move.",
+   "fix": "Always explain the move that was played first (what it attacks, defends, prepares); show the engine alternative second."
+  },
+  {
+   "move": "27.Qh5 onward",
+   "section": "How to play",
+   "severity": 2,
+   "problem": "'a bad bishop on a2 (its own pawns block it)' - the Ba2 is White's best minor piece: it defends d5 and x-rays g8 along the a2-g8 diagonal. Calling it bad and suggesting trading it is harmful advice.",
+   "fix": "Judge a bishop by its actual mobility and targets (squares attacked, what it defends), not just by pawn colour count."
+  },
+  {
+   "move": "16.Nf1 / 44...Nh3",
+   "section": "Why",
+   "severity": 1,
+   "problem": "Move labels wrong: 'exf5 - takes back' at 16.Nf1 (it is a capture, not a recapture); 'g6 - makes room for the king (luft) or gains space' at 23...e4 (g6 is a lever against f5); 44...Nh3?? is called a blunder while White resigned on the next move and the engine still gives Black about -2.8 - the review never tells the reader the game ended or why.",
+   "fix": "Label pawn captures as captures unless they actually recapture; use 'lever against X' for pawn moves that attack an enemy pawn; at the last move say how the game ended and whether the final position is still winning."
+  },
+  {
+   "move": "24.Qg4 vs 33.Qe3",
+   "section": "Verdict",
+   "severity": 1,
+   "problem": "Percentages do not match the eval swing in a way a club player can follow: 24.Qg4 loses 0.7 pawns and is '6%', 27.Qh5 loses 0.6 and is '5%', 33.Qe3 loses 2.1 pawns and is only '16%'. 'Gives away 16% of the winning chances' sounds mild for the decisive blunder.",
+   "fix": "Show the eval change in pawns next to the percentage, or describe it in words ('from slightly worse to clearly lost')."
+  }
+ ],
+ "unclear": [
+  {
+   "move": "1-15",
+   "section": "Opening plans",
+   "problem": "Opening entries are only names and master stats ('Masters played Nf6 54106 times'). No idea of the Chigorin set-up (...Na5/...c5 to gain queenside space, White's Nbd2-f1-g3/e3 manoeuvre, why 14.d5 closes the centre and why Black then goes ...f5).",
+   "fix": "Give 1-2 sentences of typical plans per side at the point where theory ends, and tie later moves back to them."
+  },
+  {
+   "move": "16.Nf1",
+   "section": "Opening plans",
+   "problem": "'PLANS AFTER THE OPENING' prints empty fields ('stronger: ; weaker: ; avoid: ;') and a win condition 'knight on the outpost c6' for White that is covered by Bb7 and never relevant.",
+   "fix": "Hide empty fields; only propose an outpost a piece can realistically reach and hold."
+  },
+  {
+   "move": "18.Bb1-24.Qg4",
+   "section": "How to play",
+   "problem": "The same ~150-word cards repeat word for word for many moves; I stopped reading them. 'How to play: unchanged since...' helps, but is used only sometimes.",
+   "fix": "Show the card once, then only the changes; limit to 3 bullets per side."
+  },
+  {
+   "move": "17.exf5-30...Qxf5",
+   "section": "Coach",
+   "problem": "Nowhere is it said in words that Black is playing a pawn down from move 17 to 30 for activity (e4/d3 squares, pressure on f5/d5). I had to infer it from 'White is 1 point up in material' in First look.",
+   "fix": "When material stays unbalanced for several moves, say once who is down, what they get for it, and how they plan to win it back."
+  },
+  {
+   "move": "38...Rg6",
+   "section": "Verdict",
+   "problem": "'Trap: if Qxf4?, then Qxg2# is mate' appears under a Black move but describes a White mistake on the next move; whose Qxf4 is it? Same at 37...Qg5 ('if Qxd3?').",
+   "fix": "Write 'Trap for White: if 39.Qxf4?, then 39...Qxg2#' with move numbers and side."
+  },
+  {
+   "move": "27.Qh5",
+   "section": "Verdict",
+   "problem": "'The answer Rf8 wins a bishop and a pawn for a knight for the opponent' - a confusing way to say 'wins a pawn' (after a minor-piece trade).",
+   "fix": "Report net material in one phrase ('wins a pawn')."
+  },
+  {
+   "move": "throughout",
+   "section": "Coach",
+   "problem": "'Plans now' lists odd moves as failing plans ('Nb1 is premature', 'Nc2 fails to Bxc1', 'f3 is premature (it loses a knight for a pawn)') without saying why I would ever consider them.",
+   "fix": "Only list natural candidate moves a club player would consider, with a one-line reason why they fail."
+  },
+  {
+   "move": "11.d4",
+   "section": "Coach",
+   "problem": "'Structure: Botvinnik system' - a label I could not connect to the position; then Philidor strongpoint, then King's Indian chain within three moves.",
+   "fix": "Use a structure name only when standard and explain it in one clause the first time."
+  },
+  {
+   "move": "34-44",
+   "section": "Endgame ideas",
+   "problem": "Queens come off at move 39 but every entry stays 'phase middlegame'; no endgame guidance about converting two connected/doubled passed pawns or the active rook on g-file.",
+   "fix": "Switch to endgame mode after queen trades and give concrete conversion ideas."
+  }
+ ],
+ "missing": [
+  "A short narrative of the game in 5-6 sentences: closed Chigorin, 14.d5 closes the centre, Black plays ...f5 and leaves a pawn for activity, ...e4 and ...Nd3 give Black the initiative, 30.Ng4? returns the pawn, 33.Qe3?? decides.",
+  "An explanation of 23...e4 (the key positional move): opens the b7 bishop, gives d3 to a knight, cuts White's pieces.",
+  "Named tactical motifs at the critical moments (pin at 37...Qg5/38.g3, fork at 24...Nd3 and 33...Ne2+, weak back rank / g2 mating pattern at 37-38, trapped or short-of-squares knight at 33-35).",
+  "How the game ended (White resigned after 44...Nh3) and why the final position is still lost for White despite the 'blunder' mark.",
+  "A short list of 3 lessons for each player (e.g. White: count attackers on d5 before Be3; Black: look for pins before Qg5).",
+  "Simple attacker/defender counts when a pawn falls (d5 at move 31, f5 at move 30)."
+ ],
+ "top_fixes": [
+  "Explain the move actually played first, in terms of what it does on the board (attacks, defends, prepares); show the engine alternative second, and never attach effects of later PV moves to the current move (e.g. 'Ne2 pushes the passed pawn', 'Rxg5 trades a knight for a bishop').",
+  "For every mistake and blunder, derive 'the problem' from the first forcing moves of the refutation and name the motif (pin, fork, trapped piece, mating net, attacker/defender count); 31.Be3, 33.Qe3 and 37...Qg5 currently get wrong or empty reasons.",
+  "Fact-check labels against the board before printing: 'wins a pawn' for recaptures, 'open file' with pawns on it, 'en prise' for defended pieces, 'IQP' for doubled pawns, 'bad bishop' for the best minor piece, 'undeveloped' pieces that have moved.",
+  "Cut the How-to-play cards to 3 stable bullets per side, shown only when something changes, with one consistent queen-trade verdict that accounts for material.",
+  "Add a game narrative and phase-aware guidance: say who is down material and why it is compensated, explain key quiet moves like 23...e4 and 22.a3 (frees a2 for the bishop), switch to endgame advice after queens come off, and state how the game ended."
+ ]
+}

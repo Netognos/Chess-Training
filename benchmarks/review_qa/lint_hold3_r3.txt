@@ -1,0 +1,63 @@
+check                                                                               n   bad   rate
+B1 'tucks the king away' only for a king going to its corner                       23     0   0.0%
+B3 'takes the open file' only for a rook not yet on it                             35     6  17.1%
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 37.Rd5 (b-file)
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 50.Rbd6 (d-file)
+B4 a pawn called passed is passed (on the board shown)                             88     0   0.0%
+B5 a passed pawn in a card is passed                                             1489     0   0.0%
+B6 a 'fork' is not a plain recapture                                                7     0   0.0%
+C1 a trade credited to a move happens in its forced part                           47     3   6.4%
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 21...Qb7 (bishops)
+      e.g. Rudnik, Heinz-Reichenbach, Werner 19.axb5 (queens)
+D1 no material count in the middle of an exchange                                 135     0   0.0%
+D2 an exchange is not called a sacrifice                                          539     3   0.6%
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 27.Rd2
+      e.g. Ruston, Mark R-Thurlow, Kevin J 34...Qa4
+D3 a card is not read in the middle of an exchange                                 55     2   3.6%
+      e.g. Rudnik, Heinz-Reichenbach, Werner 25...Qxb5
+      e.g. Rudnik, Heinz-Reichenbach, Werner 37...gxf5
+E1 'castle' only when castling is still possible                                   58     0   0.0%
+E2 queen advice only with queens on the board                                     305     0   0.0%
+E3 minor-piece advice only with minor pieces on both sides                        139     0   0.0%
+E4 knight advice only with a knight                                               452     0   0.0%
+E5 'develop' names a piece that is on its square                                  233     0   0.0%
+E6 defensive tricks need material to do them                                      115     1   0.9%
+      e.g. Rudnik, Heinz-Reichenbach, Werner 47.Ke3 white
+F1 one verdict per move (no second verdict in the coach)                         2269     0   0.0%
+F2 card reasons agree with the card                                               177     0   0.0%
+F3 a step's 'blue arrow N' is that move                                           396     2   0.5%
+      e.g. Rudnik, Heinz-Reichenbach, Werner 10...e5 later, the break the opponent's chain c4
+      e.g. Skalicky, Tomas-Kilgus, Georg 41.Qg8+ later, the break the opponent's chain c5
+G1 no error mark when the result does not change                                  109     0   0.0%
+I1 no empty card field (fields are omitted instead)                              3432     0   0.0%
+I2 at most 3 bullets per card field                                              3432     0   0.0%
+M1 material named by the pieces actually won                                       53     4   7.5%
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 35...Nf2+ says 'a bishop and a pawn for a knight', line gives 'a pawn'
+      e.g. Rudnik, Heinz-Reichenbach, Werner 24.Rbc1 says 'a bishop and 2 pawns for a knight', line gives '2 pawns'
+M2 a fork that is named wins material                                               4     0   0.0%
+N1 'en prise' only when taking it wins material                                    85     5   5.9%
+      e.g. Bangiev, Alexander-Galanov, Boris 23.Qg3 h2
+      e.g. Bangiev, Alexander-Galanov, Boris 24.Kf2 h1
+N10 the 'problem' names what the refutation goes after                              5     4  80.0%
+      e.g. Krstic, Uros-Morovic Fernandez, Ivan 35...Qc1+ d4
+      e.g. Rudnik, Heinz-Reichenbach, Werner 51...Nd6 e3
+N11 queenless with few pieces is shown as an endgame                              115    25  21.7%
+      e.g. Arutinian, David-Vasilev, Milen 26.Rhc1
+      e.g. Arutinian, David-Vasilev, Milen 26...Rxb2
+N2 'IQP' only with a single isolated d-pawn                                        54     0   0.0%
+N3 'develop' only for a piece on its own starting square                          233     2   0.9%
+      e.g. Rudnik, Heinz-Reichenbach, Werner 28...Nxc8 black knight c8
+      e.g. Rudnik, Heinz-Reichenbach, Werner 29.Rc1 black knight c8
+N4 taking back is not 'meeting a threat'                                          225    95  42.2%
+      e.g. Bangiev, Alexander-Galanov, Boris 16.f4 meet the threat Qh3 with Bxe5
+      e.g. Bangiev, Alexander-Galanov, Boris 17.Bxg4 meet the threat Qxh2# with Bxg4
+N5 a pawn move in a plan needs that pawn                                           23     0   0.0%
+N6 a minor piece for a minor piece is a swap, not a gain                            3     3 100.0%
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 35...Nf2+ bishop/knight
+      e.g. Rudnik, Heinz-Reichenbach, Werner 24.Rbc1 bishop/knight
+N7 no king attack as the win condition for a side that is clearly worse            35     0   0.0%
+N8 a Why starts with the move's purpose, not a side effect                        678    15   2.2%
+      e.g. Bangiev, Alexander-Galanov, Boris 25...Qh1+
+      e.g. Moskalenko, V-Tukmakov, Vladimir B 20.b3
+N9 'pushes the passed pawn' needs a pawn move of the side in the move's window     28     0   0.0%
+ALL                                                                             15076   170   1.1%

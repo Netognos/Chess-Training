@@ -117,8 +117,10 @@ def exchange_words(fen: str, pv: list[str], side: chess.Color, plies: int = 6) -
     b = chess.Board(fen)
     lost, won = [], []
     quiet = 0
-    for u in pv[:plies]:
+    for k_, u in enumerate(pv[:plies + 4]):
         m = chess.Move.from_uci(u)
+        if k_ >= plies and not (b.is_capture(m) or b.is_check()):
+            break                          # past the window: only finish an exchange that is under way
         forced = b.is_capture(m) or b.gives_check(m) or b.is_check() or m.promotion
         if not forced:
             quiet += 1
@@ -137,6 +139,10 @@ def exchange_words(fen: str, pv: list[str], side: chess.Color, plies: int = 6) -
     net = sum(VAL[x] for x in lost) - sum(VAL[x] for x in won)
     if net <= 0 or not lost:
         return None
+    from .review import material_words      # name it by the pieces on both sides, net of swaps
+    w = material_words(lost, won)
+    if w:
+        return w
     nm = {chess.PAWN: "a pawn", chess.KNIGHT: "a knight", chess.BISHOP: "a bishop", chess.ROOK: "a rook",
           chess.QUEEN: "the queen"}
     big = max(lost, key=lambda x: VAL[x])
@@ -179,8 +185,9 @@ def forcing_facts(b: chess.Board) -> list[str]:
             att = b.attackers(not side, sq)
             if not att:
                 continue
-            low = min(VAL[b.piece_type_at(a)] for a in att)
-            if not b.is_attacked_by(side, sq) or low < VAL[p.piece_type]:
+            from .tactic_words import see_square
+            # en prise means the opponent wins material by taking it (static exchange), not merely "attacked"
+            if see_square(b, sq, not side) > 0:
                 out.append(f"{nm[side]} {chess.piece_name(p.piece_type)} on {chess.square_name(sq)} is en prise")
     for sq in b.pieces(chess.PAWN, us):
         if b.is_attacked_by(not us, sq) and not b.is_attacked_by(us, sq):
@@ -262,8 +269,15 @@ def claims(d: dict, cfg: dict | None = None) -> list[dict]:
             delta, mated = material_after(d["null"]["fen"], nl[0]["pv"], not them)
             mate = (nl[0]["mate"] is not None and nl[0]["mate"] > 0) or mated
             ew = exchange_words(d["null"]["fen"], nl[0]["pv"], not them)
-            out.append(dict(type="threat", value=True, san=nl[0]["san"], gain=round(gain, 1), line=nl[0]["pv"][:4],
-                            mate=mate, words=("it would be mate" if mate else (f"it would win {ew}" if ew else
+            b_ = chess.Board(d["fen"])
+            best_cap = b_.is_capture(chess.Move.from_uci(best["move"]))
+            # a threat must win material or mate; when the best move is itself a capture (often taking back in the
+            # middle of an exchange), "what if you passed" is not a threat but the exchange not being finished
+            if not (mate or ew) or (best_cap and not mate):
+                pass
+            else:
+              out.append(dict(type="threat", value=True, san=nl[0]["san"], gain=round(gain, 1), line=nl[0]["pv"][:4],
+                              mate=mate, words=("it would be mate" if mate else (f"it would win {ew}" if ew else
                                               f"it would cut your winning chances by about {gain:.0f}%"))))
     if d["phase"] != "middlegame":
         return out
@@ -278,6 +292,18 @@ def claims(d: dict, cfg: dict | None = None) -> list[dict]:
         vals = [(u, v) for u, v in vals if v]
         if not vals:
             continue
+        # the move shown for a plan must work toward it: it goes to, or attacks, a square the plan names
+        import re as _re_p
+        sqs_ = {chess.parse_square(q) for q in _re_p.findall(r"\b[a-h][1-8]\b", p["text"])}
+        if sqs_ and p["kind"] not in ("break", "lever", "file"):
+            def _toward(u_):
+                m_ = chess.Move.from_uci(u_)
+                a_ = chess.Board(d["fen"])
+                a_.push(m_)
+                return m_.to_square in sqs_ or bool(set(a_.attacks(m_.to_square)) & sqs_)
+            vals = [(u_, v_) for u_, v_ in vals if _toward(u_)]
+            if not vals:
+                continue
         u, v = max(vals, key=lambda t: t[1]["value"])
         loss = best["wp"] - v["value"]
         st = "ready" if loss <= c["ready_loss"] else ("premature" if loss > c["premature_loss"] else None)
@@ -1032,8 +1058,11 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None, sections: bool = Fa
             delta, mated = material_after(d["fen"], line, b.turn)
             ew = exchange_words(d["fen"], line, not b.turn)
             short = b.variation_san([chess.Move.from_uci(u) for u in line[:3]])
+            mat_now = sum(VAL[p.piece_type] * (1 if p.color == b.turn else -1) for p in b.piece_map().values())
             if mated:
                 res = "leads to mate"
+            elif ew and ew != "mate" and mat_now < 0 and delta is not None and delta <= -mat_now:
+                res = "takes the material back (it completes the exchange)"
             elif ew and ew != "mate":
                 res = f"wins {ew}"
             elif b.move_stack and b.move_stack[-1].to_square == m.to_square:

@@ -64,6 +64,12 @@ def main():
             a = p["assess"]
             if a.get("same_as"):
                 out.append(f"How to play: unchanged since {a['same_as']}")
+            elif a.get("changed"):
+                ch = a["changed"]
+                for sd in ("white", "black"):
+                    if ch["new"][sd] or ch["gone"][sd]:
+                        out.append(f"How to play ({sd}), changes since {ch['since']}: " + j("new", ch["new"][sd])
+                                   + j("no longer", ch["gone"][sd]))
             else:
                 for sd in ("white", "black"):
                     x = a[sd]
