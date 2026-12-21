@@ -1,0 +1,4 @@
+{"B1": {"move": "Qe3+", "why": "Forcing check toward the weakened white king (Kh1 or Qf2 only), keeping Black's h3 pawn and the e-file pressure on Be4 alive instead of simplifying into R+B vs Q with ...Qxe4."},
+ "B2": {"move": "d8=Q", "why": "The passed pawn queens; after ...Bxd8 Rxd8 White has won the bishop and keeps rook plus bishop against a lone rook."},
+ "B3": {"move": "Ne2", "why": "The knight forks Qc1 and Rg3 and opens the d1-a1 check (...Qd1+) so White's queen can neither stay nor go to h6 safely, while Rf5 still covers f6 against the Nf6/Rxh7 mate idea."},
+ "B4": {"move": "Be3", "why": "The d4 pawn is hanging with a pin (Qxd4 pins Re5 to Kg7), so the bishop defends d4 and keeps the rook-plus-bishop fortress together."}}

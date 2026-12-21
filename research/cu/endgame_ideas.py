@@ -171,7 +171,10 @@ def ideas(b: chess.Board, white_cp: float | None) -> dict:
             occ = b.piece_at(f)
             if occ is None or occ.color != col:
                 qon = bool(b.pieces(chess.QUEEN, chess.WHITE) or b.pieces(chess.QUEEN, chess.BLACK))
-                who_ = ("a knight" if b.pieces(chess.KNIGHT, col) else "a piece") if qon else \
+                near_k = K is not None and chess.square_distance(K, f) <= 3      # the king only if it can get there
+                if not near_k and not (b.pieces(chess.KNIGHT, col) or b.pieces(chess.BISHOP, col) or b.pieces(chess.ROOK, col)):
+                    continue
+                who_ = ("a knight" if b.pieces(chess.KNIGHT, col) else "a piece") if (qon or not near_k) else \
                     ("the king or a knight" if b.pieces(chess.KNIGHT, col) else "the king or a piece")
                 add(do, f"Blockade the passed pawn on {chess.square_name(p)}: put {who_} on "
                     f"{chess.square_name(f)} so it cannot move.", [], {chess.square_name(f): "hl"})
@@ -236,7 +239,17 @@ def ideas(b: chess.Board, white_cp: float | None) -> dict:
                 (", especially with the queen a knight's move away." if piece == "queen" else "."))
         if bare_me and not b.pieces(chess.PAWN, col):
             out_side_note = True
-            add(do, "Only a bare king left: stay in the centre as long as possible and hope for a stalemate mistake.")
+            their_pieces = [q for q in b.piece_map().values() if q.color == them and q.piece_type not in (chess.KING, chess.PAWN)]
+            if not their_pieces and b.pieces(chess.PAWN, them):
+                p_ = max(b.pieces(chess.PAWN, them), key=lambda s_: chess.square_rank(s_) if them else 7 - chess.square_rank(s_))
+                rookp = chess.square_file(p_) in (0, 7)
+                add(do, f"Only a bare king left against the pawn on {chess.square_name(p_)}: get in front of it, inside the "
+                    "pawn's square, and take the opposition; "
+                    + ("against a rook pawn, reaching the corner in front of it is a draw." if rookp else
+                       "if the enemy king reaches a key square in front of the pawn, the pawn queens."),
+                    [], {chess.square_name(_front(p_, them) or p_): "hl"})
+            else:
+                add(do, "Only a bare king left: stay in the centre as long as possible and hope for a stalemate mistake.")
         # bishops
         if k == "opposite-coloured bishops":
             add(do if st in ("worse", "losing", "equal") else dont,

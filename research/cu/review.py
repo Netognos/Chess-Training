@@ -193,10 +193,8 @@ def material_words(won: list[int], lost: list[int]) -> str:
 
 def consequence(fen: str, pv: list[str], col: chess.Color, plies: int = 10) -> str:
     """What a line wins for `col`, named by the pieces captured on both sides (or 'mate')."""
-    won, lost, mate = captures_in(fen, pv, col, plies)
-    if mate:
-        return "mate"
-    return material_words(won, lost)
+    from .material import outcome
+    return outcome(fen, pv, col, plies).words()
 
 
 def pinned_defender(b: chess.Board, sq: int, col: chess.Color) -> str | None:
@@ -303,7 +301,7 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
             parts.append(f"{san} is {'fine' if cls == 'good' else 'as good as the best move'}"
                          + (f"; {bsan} was a little more precise." if cls == "good" else "."))
         else:
-            gain = cons(b.fen(), best.pv, us)
+            gain = cons(b.fen(), best.pv[:12], us)          # only what the shown line (12 plies) proves
             mat_us = sum(VAL.get(x.piece_type, 0) * (1 if x.color == us else -1) for x in b.piece_map().values())
             if gain and mat_us < 0 and not gain.startswith("mate") and "back" not in gain:
                 gain = "back " + gain          # the side was down material: the line only restores it
@@ -320,10 +318,13 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
     rep = after.lines[0] if after and after.lines else None
     if rep and rep.pv and cls not in ("best", "good"):
         rsan = a.san(chess.Move.from_uci(rep.pv[0]))
-        loss_what = cons(b.fen(), [mv.uci()] + rep.pv, not us)   # counted from before the move played
+        # counted from before the move played, never from before the opponent's last capture
+        from .material import outcome as _oc
+        oc_played = _oc(b.fen(), [mv.uci()] + list(rep.pv[:12]), not us)   # only what the shown line proves
+        loss_what = oc_played.words() if oc_played.gain else None
         if loss_what and before and before.best and before.best.pv:
             # the same material is lost after the better move too: it is not what this move gives away
-            if cons(b.fen(), before.best.pv, not us) == loss_what:
+            if _oc(b.fen(), before.best.pv, not us).net >= oc_played.net:
                 loss_what = None
         ld = lost_defender(b, mv)
         idea = [x for x in answer_idea(a.fen(), rep.pv, not us) if not x.startswith("(") and not x.startswith("it wins")][:2]
@@ -348,9 +349,12 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                       moves=[dict(san=san, uci=mv.uci(), fen=a.fen())] + line_moves(a.fen(), rep.pv))
         if mate_in:
             parts.append(f"It allows mate in {mate_in}: {line_san(a.fen(), rep.pv, 2 * mate_in)}.")
+        elif loss_what and oc_played.promoted and not oc_played.won:
+            parts.append(f"After {rsan} the opponent's pawn promotes on {oc_played.promoted[0][0]}: "
+                         f"{line_san(a.fen(), rep.pv, max(8, oc_played.plies - 1))}.")
         elif loss_what:
             parts.append(f"The answer {rsan} wins {loss_what} for the opponent: "
-                         f"{line_san(a.fen(), rep.pv, 8)}.")
+                         f"{line_san(a.fen(), rep.pv, max(8, oc_played.plies - 1))}.")
         else:
             parts.append(f"The opponent answers {rsan} ({line_san(a.fen(), rep.pv, 8)})"
                          + (": " + "; ".join(x.replace("it ", "", 1).replace("the enemy king", "your king").replace("the opponent", "you").replace("enemy king", "your king")
@@ -412,7 +416,7 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
             try:
                 from . import explain as XP
                 sd_us, sd_them = ("white", "black") if us == chess.WHITE else ("black", "white")
-                theirs = [f for f in XP.line_plan(a.fen(), rep.pv, 12).get(sd_them, {}).get("facts", [])
+                theirs = [f for f in XP.line_plan(a.fen(), list(rep.pv[:12]), 12, base_fen=b.fen()).get(sd_them, {}).get("facts", [])
                           if not f.startswith("castles")][:2]
                 ours = [f for f in XP.line_plan(b.fen(), best.pv, 12).get(sd_us, {}).get("facts", [])
                         if not f.startswith("castles")][:1]
@@ -564,7 +568,13 @@ def exchange_end(fen: str, pv: list[str], max_plies: int = 8) -> chess.Board:
 def traps(b: chess.Board, after: chess.Board, limit: int = 1) -> list[str]:
     """Natural replies of the opponent (developing moves, captures, castling) that walk into mate in one."""
     out = []
-    for r in after.legal_moves:
+    side = "White" if after.turn == chess.WHITE else "Black"
+    dots = "" if after.turn == chess.WHITE else "..."
+
+    def _rank(r):
+        pt_ = after.piece_type_at(r.from_square)
+        return (0 if pt_ == chess.KNIGHT else 1 if after.is_castling(r) else 2 if pt_ == chess.BISHOP else 3)
+    for r in sorted(after.legal_moves, key=_rank):
         pt = after.piece_type_at(r.from_square)
         natural = after.is_capture(r) or after.is_castling(r) or (pt in (chess.KNIGHT, chess.BISHOP) and
                                                                   chess.square_rank(r.from_square) in (0, 7))
@@ -577,7 +587,7 @@ def traps(b: chess.Board, after: chess.Board, limit: int = 1) -> list[str]:
             mate = x.is_checkmate()
             x.pop()
             if mate:
-                out.append(f"if {after.san(r)}?, then {x.san(m)} is mate")
+                out.append(f"for {side}: if {dots}{after.san(r)}??, then {x.san(m)} is mate")
                 break
         if len(out) >= limit:
             break
@@ -770,7 +780,7 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                              else "a quiet pawn move (no direct threat)")
             elif pt == chess.KING:
                 to = m.to_square
-                corner = chess.square_rank(to) in ((0, 1) if us else (6, 7)) and chess.square_file(to) in (0, 1, 2, 6, 7)
+                corner = chess.square_rank(to) in ((0, 1) if us else (6, 7)) and chess.square_file(to) in (0, 1, 6, 7)
                 if b.is_check():
                     words.append("gets the king out of check")
                 elif phase_end:
@@ -1284,10 +1294,24 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                 cls, loss = "best", 0.0
             quiet_end = phases[i] == "endgame" and cp_loss < endgame_min_cp and abs(mover1 - mover0) < 5
             decided = (mover0 >= 90 and mover1 >= 88) or (mover0 <= 10 and mover1 <= 10)   # the result does not change
+            # clearly won or lost before and after (4 pawns or mate, same side): no marks, the result stands
+            sgn_ = 1 if us else -1
+            def _big(e_):
+                if e_.get("mate") is not None:
+                    return 1 if e_["mate"] * sgn_ > 0 else -1
+                c_ = (e_.get("cp") or 0) * sgn_
+                return 1 if c_ >= 400 else -1 if c_ <= -400 else 0
+            if _big(e0) != 0 and _big(e0) == _big(e1):
+                decided = True
+            # a mate that is not slower than the engine's is as good as the engine's move
+            m0_, m1_ = e0.get("mate"), e1.get("mate")
+            fast_mate = False
+            if m0_ is not None and m1_ is not None and m0_ * sgn_ > 0 and m1_ * sgn_ > 0 and abs(m1_) <= abs(m0_) - 1:
+                cls, loss, decided, fast_mate = "best", 0.0, True, True
             if quiet_end or decided:
-                cls = "best" if best_uci == mv.uci() else "good"
-            if cls == "best" and best_uci and best_uci != mv.uci():
-                cls = "good"                 # "best" is only the engine's own first choice
+                cls = "best" if (best_uci == mv.uci() or fast_mate) else "good"
+            if cls == "best" and best_uci and best_uci != mv.uci() and not fast_mate:
+                cls = "good"                 # "best" is only the engine's own first choice (or an equally fast mate)
             # a "??" is for a move that throws the game away; if the mover is still clearly better afterwards it is
             # at most a mistake ("?"), and the text says the advantage remains
             if cls == "blunder" and mover1 >= 60:
@@ -1295,7 +1319,8 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             prev = (fens[i - 1], moves[i - 1].uci()) if i > 0 and boards[i - 1].is_capture(moves[i - 1]) else None
             text, best_line, refute = explain(b, mv, before, after, cls, loss, prev)
             if mate1 and not played_mate and best_uci:
-                cls = "inaccuracy" if cls in ("best", "good") else cls
+                if not decided:                   # a mate that is still there next move costs nothing: note, no mark
+                    cls = "inaccuracy" if cls in ("best", "good") else cls
                 text = f"{san} misses mate in one: {b.san(chess.Move.from_uci(best_uci))}#. " + text
             if played_mate:
                 text = f"{san} is checkmate."
@@ -1319,9 +1344,11 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                 bsan_ = b.san(chess.Move.from_uci(best_uci))
                 why = EG.move_reason(b, chess.Move.from_uci(best_uci))
                 if cls in ("best", "good"):
+                    if why and why == EG.move_reason(b, mv):
+                        why = None
                     text = f"{san} is fine, but {bsan_} is {cp_loss / 100:.1f} pawns better" + (f": {why}." if why else ".")
-                elif why:
-                    text += f" {bsan_} is better because {why}."
+                elif why and why != EG.move_reason(b, mv):
+                    text += f" {bsan_} is better because {why}."   # only a reason the move played does not share
                 arrows += _own_arrows(fens[i], before.lines[0].pv, us, COLORS["plan"])
             # sacrifices: the best move or the move played looks like it hangs a piece
             for u, who in ((best_uci, "best"), (mv.uci(), "played")):
@@ -1390,14 +1417,12 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
         if not th["book"] and not boards[i + 1].is_game_over():
             tr = traps(b, boards[i + 1])
             if tr:
-                p["text"] += f" Trap: {tr[0]}."
+                p["text"] += f" Trap {tr[0]}."
         mate_on = bool(before and before.best and before.best.mate is not None)
         if phases[i] == "endgame" and not mate_on:
             bm0 = chess.Move.from_uci(before.lines[0].pv[0]) if before and before.lines and before.lines[0].pv else None
-            eb_ = exchange_end(fens[i], before.lines[0].pv) if bm0 and b.is_capture(bm0) else b
-            p["endgame"] = EG.ideas(eb_, wcp)
-            if eb_ is not b and eb_.move_stack:
-                p["endgame"]["after"] = b.variation_san(eb_.move_stack)
+            # the ideas are about the board in front of the player, never about pawns that exist only in the line
+            p["endgame"] = EG.ideas(b, wcp)
             if before and before.lines and before.lines[0].pv:
                 from . import explain as XP
                 lp = XP.line_plan(fens[i], before.lines[0].pv, 16,
@@ -1621,10 +1646,15 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
         if run and (q is None or sgn != run["sgn"] or abs(md) != run["md"]):
             if run["n"] >= 8:
                 down = "Black" if run["sgn"] > 0 else "White"
-                cps = [x["eval_after"].get("cp") or 0 for x in run["qs"]]
-                avg = sum(cps) / len(cps) * (1 if down == "White" else -1)        # from the side that is down
-                comp = ("and had full compensation (the engine saw it as equal or better)" if avg > -60 else
-                        "with some compensation" if avg > -150 else "without real compensation")
+                # winning chances of the side that is down (mate scores count as 0 or 100, never as "equal")
+                wps = [(x["eval_after"].get("wp", 50) if down == "White" else 100 - x["eval_after"].get("wp", 50))
+                       for x in run["qs"]]
+                avg = sum(wps) / len(wps)
+                comp = ("and had full compensation (the engine saw it as equal or better)" if avg >= 45 else
+                        "with some compensation" if avg >= 30 else "without real compensation")
+                if any(x["eval_after"].get("mate") is not None and
+                       ((x["eval_after"]["mate"] > 0) == (down == "Black")) for x in run["qs"]):
+                    comp = "and was getting mated"
                 q0, q1 = run["qs"][0], run["qs"][-1]
                 story.append(dict(ply=q0["ply"], num=q0["num"], san=q0["san"], cls="material", loss=0,
                                   text=f"From {q0['num']}{q0['san']} to {q1['num']}{q1['san']} {down} was "

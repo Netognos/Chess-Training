@@ -1,0 +1,4 @@
+{"A1": {"move": "Nd3", "why": "The knight hits the queen on e5 and the pawns on f2 and b2; if Rxd3 the b6-f2 diagonal opens for Rxf2+ Bxf2 Qxf2+, and if the queen leaves e5 the rook on d4 falls to Qxd4."},
+ "A2": {"move": "Rf1+", "why": "Black threatens Qxh2+ and d2, so White brings the rook to the open f-file with check to start an attack on the king before Black's threats land."},
+ "A3": {"move": "Qxd5", "why": "Trading queens forces Rxd5, and then gxf4 wins the bishop that was only held by the queen trade-off."},
+ "A4": {"move": "R7d6", "why": "The rook pins the bishop on f6 to the king on g6, so Black is tied down and the bishop can be won."}}

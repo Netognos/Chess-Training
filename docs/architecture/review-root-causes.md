@@ -211,3 +211,29 @@ Rules added in these rounds (each found on one game, fixed for all):
 The linter stays at 0.0-0.1% on all four holdouts. The testers' severe findings fell to 3 / 3 / 1 in round 11, but
 the overall score stayed at 4: what is left is not false sentences but missing chess judgement (the plan a coach would
 name, the long-term story), which a rule-based text layer reaches slowly.
+
+## Round 12 and phase 1 (new scale: accuracy, readability, improvement, usability)
+
+Round 12 scored 4/10 overall with six testers (two fact-checkers, two club players, two coaches). Every engine
+verdict was right; about a third of the sentences built on them were false. Causes and the general rules added:
+
+| Error class (round 12 example) | Root cause | Rule now | Check |
+| --- | --- | --- | --- |
+| "Kxd4 wins the queen for a pawn" for an even queen trade (22...Qxd4+) | Material counted from before the opponent's previous capture (a borrowed base), and each module counted material its own way | One module, `cu/material.py`: net balance from the position before the move to the line's quiet end, also counted from now when a base is given (the smaller wins), and the gain must still hold at the last position shown | P1, `test_material.py` |
+| "f6 wins the queen for a pawn" (a promotion) | Promotion counted as a captured queen | Promotions are tracked separately and phrased "the pawn promotes on f8" | P1 |
+| "Full compensation" while being mated | Average centipawns with mate scored as 0 | Winning chances (mate = 0 or 100), and "was getting mated" when a mate score is on the board | P6 |
+| ?! in a won pawn ending; 64.Kc6 graded below the equally fast mate | Win% thresholds only; mate distances not compared | No marks when both evaluations are beyond 4 pawns or mate for the same side; a mate one move faster than before counts as best; a missed mate in one that stays available is a note, not a mark | P2 |
+| "saves the knight" for Nc6 when Nb5 (played) saved it too | Reason not compared with the move played | Difference test: purpose, rescue and parried-threat reasons are dropped when the played move has them too | lessons |
+| Endgame tips about an h3 pawn not on the board | Ideas built from the end of the engine line | Ideas are built from the board in front of the player | P5 |
+| "Stay in the centre and hope for stalemate" in K vs K+P | Bare-king text did not look at what the opponent has | Against pawns only: stand in front, inside the square, take the opposition | |
+| "...Bf5 / gets out to f5" with the bishop shut in by e6 | Plan feasibility checked pawns and castling only | Named piece moves must be reachable in two moves; "gets out to" judges the bishop still at home | `test_material.py` |
+| "Trap: if O-O?" under White's move | Trap text did not name the side | "Trap for Black: if ...O-O??"; natural knight moves tried first (5...Nbd7?? 6.Nd6#) and the trap goes into the opening summary | P4 |
+| "8.Bxe7 threatens Bxd8" | A capture that is simply taken back was read as a threat | No threat statement for a capture the opponent can take back | |
+| 38.Rb3 "sends the rook b6-b7-h7" | Loop-free route dropped the move's own square | A route is credited only if it passes the square the move goes to | |
+| 13...Nb4 "a piece to a strong square" (a3 chases it) | Outpost wording without the pawn test | "Strong square" only if no enemy pawn can still attack it | |
+| "5 moves" with 4 listed | List cut at 4 | Lists show up to 6 and "and N more" | P7 |
+| "Black wins material (21...cxd4+)" in the phase summary | Phase themes read from engine-line text | Material themes need a real gain in the game after the reply; captures are not "pushing a passed pawn" | |
+| 16...Qb4+ "can no longer castle" | Line-based, ignored the block 17.Nd2 | Only when every legal reply gives up the right | |
+
+Linter on the four hold-out sets after phase 1: 0.0% (1-3 failures per 13,000-16,000 statements), both user games 0
+failures; the new P checks found 2-6 errors per set on the round-11 code and 0 after.

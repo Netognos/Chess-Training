@@ -164,3 +164,74 @@ def motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> st
         if seen >= max_moves:
             return None
     return None
+
+
+# ------------------------------------------------------------------------------------------------ threats
+def _bal(b: chess.Board, col: chess.Color) -> int:
+    return sum((VAL[p.piece_type] if p.piece_type != chess.KING else 0) * (1 if p.color == col else -1)
+               for p in b.piece_map().values())
+
+
+def _best_capture(b: chess.Board) -> tuple[int, chess.Move | None]:
+    best = (0, None)
+    for m in b.legal_moves:
+        if b.is_capture(m):
+            g = see_move(b, m)
+            if g > best[0]:
+                best = (g, m)
+    return best
+
+
+def threat_value(x: chess.Board, t: chess.Move) -> tuple[int, str]:
+    """What move t wins for the side to move in x, looking two plies ahead: the capture itself, and if t gives
+    check, the best capture after the forced reply (a fork). Returns (pawns won, words)."""
+    col = x.turn
+    if t not in x.legal_moves:
+        return 0, ""
+    b0 = _bal(x, col)
+    y = x.copy(stack=False)
+    y.push(t)
+    if y.is_checkmate():
+        return 99, "mate"
+    if not y.is_check():
+        g = see_move(x, t) if x.is_capture(t) else 0
+        cap = x.piece_type_at(t.to_square)
+        return g, (f"wins the {NAME[cap]}" if g >= 2 and cap else "")
+    worst, what = None, ""
+    for r in y.legal_moves:
+        z = y.copy(stack=False)
+        z.push(r)
+        g, cm = _best_capture(z)
+        v = _bal(z, col) - b0 + g
+        if worst is None or v < worst:
+            worst = v
+            what = (f"a check that wins the {NAME[z.piece_type_at(cm.to_square)]}" if cm is not None and g >= 2
+                    else "")
+    return (worst or 0), what
+
+
+def parried_threat(b: chess.Board, m: chess.Move) -> str | None:
+    """The opponent threat that the move m stops: 'it stops Nxc2+ (a check that wins the rook)'. The threat is found
+    by letting the mover pass; it must win at least two pawns then, and no longer after m."""
+    if b.is_check() or b.is_capture(m) or b.gives_check(m):
+        return None
+    x = b.copy(stack=False)
+    x.push(chess.Move.null())
+    best = None
+    for t in x.legal_moves:
+        if not (x.is_capture(t) or x.gives_check(t)):
+            continue
+        v, what = threat_value(x, t)
+        if v >= 2 and (best is None or v > best[0]):
+            best = (v, t, what)
+    if best is None:
+        return None
+    v, t, what = best
+    a = b.copy(stack=False)
+    a.push(m)
+    if t in a.legal_moves and threat_value(a, t)[0] >= 2:
+        return None
+    san = x.san(t)
+    if what == "mate":
+        return f"it stops {san} mate"
+    return f"it stops {san}" + (f" ({what})" if what else ", which would win material")

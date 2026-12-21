@@ -1,0 +1,4 @@
+{"B1": {"move": "Be3+", "why": "A check with tempo that drives the king to h1 and puts the bishop on a safe active square, where it also guards d4 and keeps the white queen from coming to f2/f4."},
+ "B2": {"move": "d8=Q", "why": "Queening forces Bxd8 Rxd8 and White ends up a whole bishop ahead; Re1+ in between changes nothing."},
+ "B3": {"move": "Rxb6", "why": "The bishop on b6 is undefended, so Black simply wins a piece, and the Ne2 fork idea stays in reserve."},
+ "B4": {"move": "Be3", "why": "The bishop guards d4 and the rook on e5 is held by d6, so Black builds a fortress without giving the queen any checks or loose pawns."}}

@@ -1,0 +1,4 @@
+{"A1": {"move": "Nd3", "why": "The knight hits the undefended queen on e5 and f2 while unmasking Rf7 on f2; if Rxd3 the rook leaves d4 and the b6-g1 diagonal opens so f2 collapses."},
+ "A2": {"move": "Qh7", "why": "The queen eyes g7 and g6 and prepares Bxe7 (removing g6's defender) and Rf1+ against the exposed king, faster than Black's d-pawn."},
+ "A3": {"move": "Qxd5", "why": "Trade queens with tempo: after Rxd5 the f4 bishop is left hanging to gxf4, winning a piece."},
+ "A4": {"move": "R7d6", "why": "Pins the f6 bishop to the king on g6 along the sixth rank and also hits a6, tying Black down (g4 next)."}}

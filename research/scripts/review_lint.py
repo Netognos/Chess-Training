@@ -68,6 +68,27 @@ def board_after(fen, san_line):
     return b
 
 
+def lint_story(g, L):
+    """Phase 1 checks on the game-level text: compensation and mate, lesson counts."""
+    where = f"{g['headers'].get('White')}-{g['headers'].get('Black')}"
+    by_num = {p["num"] + p["san"]: p for p in g["plies"]}
+    for st in g.get("story") or []:
+        m = re.match(r"From (\S+) to (\S+) (White|Black) was \d+ points? down in material (.*)\.", st.get("text", ""))
+        if not m:
+            continue
+        a, z, down, comp = m.groups()
+        qs = [p for p in g["plies"] if by_num.get(a) and by_num.get(z) and by_num[a]["ply"] <= p["ply"] <= by_num[z]["ply"]]
+        mated = any(p["eval_after"].get("mate") is not None and ((p["eval_after"]["mate"] > 0) == (down == "Black")) for p in qs)
+        if "full compensation" in comp:
+            L.check("P6 no 'full compensation' for a side that is being mated", not mated, where + f" {a}")
+    for side, ls in (g.get("lessons") or {}).items():
+        for l in ls:
+            mm = re.search(r"(\d+) moves? [^(]*\(([^)]*)\)", l.get("text", ""))
+            if mm and " more" not in mm.group(2):
+                listed = [x for x in mm.group(2).split(", ") if x.strip()]
+                L.check("P7 a count in a lesson matches the moves listed", int(mm.group(1)) == len(listed), where + f" {side}")
+
+
 def lint_explain(g, L):
     """Checks for the explanation layer: concrete plans, lessons, opening summary."""
     plies = g["plies"]
@@ -168,6 +189,7 @@ def lint_plan(p, L, where):
 
 def lint_game(g, L):
     lint_explain(g, L)
+    lint_story(g, L)
     prev = None
     for i, p in enumerate(g["plies"]):
         b = chess.Board(p["fen"])
@@ -182,6 +204,54 @@ def lint_game(g, L):
         if p["cls"] in ("inaccuracy", "mistake", "blunder"):
             L.check("G1 no error mark when the result does not change", not ((mover0 >= 90 and mover1 >= 88) or
                                                                              (mover0 <= 10 and mover1 <= 10)), where)
+        # --- phase 1 (round 12 error classes): material, decided positions, labels
+        V_ = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
+        bal_ = lambda bb, c: sum(V_[q.piece_type] * (1 if q.color == c else -1) for q in bb.piece_map().values())
+
+        def _line_net(kind, col):
+            ln = next((x for x in p.get("lines", []) if x.get("kind") == kind), None)
+            if not ln or not ln.get("moves"):
+                return None
+            bb = chess.Board(ln["start"])
+            nets = []
+            for x in ln["moves"]:
+                m_ = chess.Move.from_uci(x["uci"])
+                if m_ not in bb.legal_moves:
+                    break
+                bb.push(m_)
+                nets.append(bal_(bb, col) - bal_(chess.Board(ln["start"]), col))
+            return nets
+        t0 = p.get("text", "")
+        if re.search(r"The answer \S+ wins (?!a new queen)", t0):
+            nets = _line_net("refutation", not us)
+            if nets:
+                L.check("P1 'the answer wins X' holds at the end of the line shown", nets[-1] >= 1, where)
+        if re.search(r"What changes: after \S+ the opponent wins ", t0):
+            nets = _line_net("refutation", not us)
+            if nets:
+                L.check("P1 'the answer wins X' holds at the end of the line shown", nets[-1] >= 1, where + " (what changes)")
+        e0_, e1_ = p["eval"], p["eval_after"]
+        sg_ = 1 if us else -1
+        big_ = lambda e: (1 if e["mate"] * sg_ > 0 else -1) if e.get("mate") is not None else (
+            1 if (e.get("cp") or 0) * sg_ >= 400 else -1 if (e.get("cp") or 0) * sg_ <= -400 else 0)
+        if p["cls"] in ("inaccuracy", "mistake", "blunder"):
+            L.check("P2 no error mark when clearly won or lost before and after", not (big_(e0_) != 0 and big_(e0_) == big_(e1_)), where)
+        for t in [t0, p.get("idea") or "", p.get("why") or ""]:
+            for mm in re.finditer(r"(\S+)[^.]*?steps the king into the corner", t):
+                pass
+        if re.search(r"steps the king into the corner", (p.get("idea") or "") + (p.get("why") or "") + t0) and p["san"].startswith("K"):
+            dest = mv.to_square
+            if "into the corner" in (p.get("idea") or "") and re.match(rf"The idea of {re.escape(p['san'])}\b", p.get("idea") or ""):
+                L.check("P3 'into the corner' means a corner", chess.square_file(dest) in (0, 1, 6, 7), where)
+        for mt in re.finditer(r"Trap (?:for (White|Black))?:? ?if (\S+)", t0):
+            L.check("P4 a trap names whose move walks into it", bool(mt.group(1)), where)
+        # endgame ideas name pawns that stand on the board now
+        eg_ = p.get("endgame") or {}
+        for sd in ("white", "black"):
+            for it in (eg_.get(sd) or {}).get("do", []) + (eg_.get(sd) or {}).get("dont", []):
+                for sqn in re.findall(r"pawn on ([a-h][1-8])", it.get("text", "")):
+                    L.check("P5 endgame ideas name pawns that are on the board", b.piece_type_at(chess.parse_square(sqn)) == chess.PAWN,
+                            where + f" {sqn}")
         # --- coach sections
         texts = [p.get("text", ""), p.get("why", "")] + [c["text"] for c in (p.get("coach") or [])
                                                          if not (c["title"] == "Long-term plan" and c["text"].startswith("after "))]

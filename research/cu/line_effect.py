@@ -218,7 +218,9 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
             out.append(f"it pushes the passed pawn to {chess.square_name(adv[0][1])}")
     # enemy weaknesses
     w0, w1 = _weak(b0, them), _weak(b1, them)
-    nw = sorted(w1 - w0, key=lambda x: x[0]) if pieces_after > 4 else []
+    sq_w0 = {p for _, p in w0}
+    # a weakness is only credited to the line if that pawn was not already weak in some way before it
+    nw = sorted([x for x in w1 - w0 if x[1] not in sq_w0], key=lambda x: x[0]) if pieces_after > 4 else []
     if nw:
         by = {}
         for k, p in nw:
@@ -241,7 +243,15 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
         out.append("it strips pawns from in front of the enemy king")
     if (b0.has_castling_rights(them) and not b1.has_castling_rights(them) and not
             any(b0.is_castling(m) for m in ms if b0.color_at(m.from_square) == them)):
-        out.append("the enemy king can no longer castle")
+        # only when it is forced: after the first move every legal reply gives up the right (a check that can be
+        # blocked leaves the choice to the opponent)
+        fb = b0.copy(stack=False)
+        if ms and ms[0] in fb.legal_moves:
+            fb.push(ms[0])
+            forced = all(not (lambda x: (x.push(r), x.has_castling_rights(them))[1])(fb.copy(stack=False))
+                         for r in fb.legal_moves)
+            if forced:
+                out.append("the enemy king can no longer castle")
     # checks that drive the enemy king out
     rb2, kmoves = b0.copy(stack=False), 0
     for m in ms:
@@ -283,6 +293,15 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
     if ow and out and not d > 0 and pieces_after > 4:
         k, p = sorted(ow)[0]
         out.append(f"(at the cost of {'an' if k[0] in 'aeiou' else 'a'} {k} pawn on {chess.square_name(p)})")
+    # one material truth for every sentence: a "wins" claim must survive the shared count (cu.material)
+    if any(x.startswith(("it wins", "it starts a sequence in which")) for x in out):
+        from .material import outcome as _oc
+        oc_ = _oc(fen, pv, who, plies, base_fen)
+        if not oc_.gain:
+            out = [x for x in out if not x.startswith(("it wins", "it starts a sequence in which"))]
+        elif oc_.promoted and not oc_.won:
+            out = [("it promotes the pawn on " + oc_.promoted[0][0]) if x.startswith(("it wins", "it starts a sequence in which")) else x
+                   for x in out]
     return out
 
 
@@ -410,6 +429,8 @@ def _threat_after(b: chess.Board, m0: chess.Move) -> str | None:
     a.push(m0)
     if a.is_check() or a.is_game_over():
         return None
+    if b.is_capture(m0) and a.attackers(not us, m0.to_square):
+        return None                                    # a capture that can be taken back: the point is the exchange
     x = a.copy(stack=False)
     x.push(chess.Move.null())
     best_ = None
@@ -505,7 +526,19 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
             own_next.append(mm)
         tt.push(mm)
     fixed = []
+
+    def _pawn_can_hit(sq: int, by: chess.Color) -> bool:
+        """An enemy pawn on a neighbouring file can still advance to attack sq (so sq is no outpost)."""
+        f, r = chess.square_file(sq), chess.square_rank(sq)
+        for q in b.pieces(chess.PAWN, by):
+            if abs(chess.square_file(q) - f) == 1:
+                rq = chess.square_rank(q)
+                if (by == chess.WHITE and rq < r) or (by == chess.BLACK and rq > r):
+                    return True
+        return False
     for x in eb:
+        if "a piece to a strong square" in x and _pawn_can_hit(m0.to_square, not us):
+            continue                                   # a pawn can chase the piece away: not a strong square
         mp = re.match(r"(?:it )?prepares ([a-h][1-8])", x)
         if mp and not any(chess.square_name(mm.to_square) == mp.group(1) for mm in own_next[1:]):
             continue                                   # the advance it "prepares" never comes in the line
@@ -515,7 +548,8 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
                 lp = line_plan(b.fen(), best.pv, 10).get("white" if us == chess.WHITE else "black", {}).get("facts", [])
                 pc = chess.piece_name(b.piece_type_at(m0.from_square))
                 route = next((f for f in lp if f.startswith(f"the {pc} goes {chess.square_name(m0.from_square)}")), None)
-                if route:
+                if route and chess.square_name(m0.to_square) in route.split(" goes ", 1)[1].split()[0].split("-"):
+                    # only a route that passes the square the move goes to (a move back and forth is no route)
                     fixed.append(route.replace("the ", "it sends the ", 1).replace(" goes ", " ", 1))
                     continue
             except Exception:    # noqa: BLE001
@@ -524,6 +558,14 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
                 continue
         fixed.append(x)
     eb = fixed or eb
+    # a defensive move: say which threat it stops before any generic purpose ("improves the bishop")
+    try:
+        from .tactic_words import parried_threat
+        par = parried_threat(b, m0)
+    except Exception:    # noqa: BLE001
+        par = None
+    if par:
+        eb = [par] + [x for x in eb if not re.match(r"(?:it )?(improves the|brings the|a quiet|a waiting|develops)", x)]
     thr = _threat_after(b, m0)
     if thr and not any(x.startswith(("it wins", "it mates", "takes back")) for x in eb):
         eb.insert(0, thr)

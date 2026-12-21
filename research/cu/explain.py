@@ -231,16 +231,12 @@ def line_plan(fen: str, pv: list[str], plies: int = 16, base_fen: str | None = N
         if checks[col] >= 3:
             facts.append((6, f"{checks[col]} checks keep the enemy king busy"))
         # material won along the line (net, by pieces)
-        from .review import material_words
-        b_base = chess.Board(base_fen) if base_fen else b0
-        net_ = (sum(V[p.piece_type] * (1 if p.color == col else -1) for p in b.piece_map().values())
-                - sum(V[p.piece_type] * (1 if p.color == col else -1) for p in b_base.piece_map().values()))
-        won = material_words(list(taken[col]), list(taken[them]))
-        if base_fen and net_ < 1:
-            won = None
-        if net_ >= 1 and won:
-            simple = len(taken[col]) + len(taken[them]) <= 3 and not base_fen
-            facts.append((9, f"it wins {won}" if simple else f"it comes out {net_} point{'s' if net_ > 1 else ''} ahead in material"))
+        from .material import outcome as _oc
+        oc_ = _oc(fen, pv, col, plies=min(plies, n), base_fen=base_fen)
+        if oc_.mate:
+            facts.append((9, "it mates"))
+        elif oc_.gain and oc_.words():
+            facts.append((9, ("it wins back " if oc_.back() else "it wins ") + oc_.words()))
         facts.sort(key=lambda x: -x[0])
         txt = [f for _, f in facts[:3]]
         out["white" if col else "black"] = dict(facts=txt, arrows=arrows[:4], plies=n,
@@ -342,6 +338,34 @@ def _manoeuvre(plies: list[dict], col: str) -> dict | None:
     return best_run
 
 
+def _shared_reason(p: dict, reason: str) -> bool:
+    """Difference test: the reason given for the better move also holds for the move played (then it explains
+    nothing). Uses the same purpose and rescue detectors for both moves."""
+    try:
+        from .review import move_purpose
+        from .line_effect import _saves
+        b = chess.Board(p["fen"])
+        mv = chess.Move.from_uci(p["uci"])
+        r = reason.replace("it ", "", 1).strip()
+        from .tactic_words import parried_threat
+        own = {(move_purpose(b, mv) or "").replace("it ", "", 1).strip(), (_saves(b, mv) or "").replace("it ", "", 1).strip()}
+        if r.startswith("stops "):
+            # the better move stops a threat: does the move played stop it too?
+            t_ = r.split()[1]
+            x = b.copy(stack=False)
+            x.push(mv)
+            try:
+                tm = x.parse_san(t_)
+                from .tactic_words import threat_value
+                if threat_value(x, tm)[0] < 2:
+                    return True
+            except ValueError:
+                return True                       # the threatened move is not even legal after the move played
+        return r in own
+    except Exception:    # noqa: BLE001
+        return False
+
+
 def lessons(plies: list[dict], names: dict | None = None) -> dict:
     """{'white': [{'text', 'moves': [...plies]}...], 'black': [...]} — at most 3 each, by the winning chances lost."""
     out = {}
@@ -354,7 +378,7 @@ def lessons(plies: list[dict], names: dict | None = None) -> dict:
         ranked = sorted(groups.items(), key=lambda kv: -sum(x.get("loss", 0) for x in kv[1]))
         res = []
         for key, ps in ranked:
-            mv = ", ".join(f"{x['num']}{x['san']}" for x in ps[:4])
+            mv = ", ".join(f"{x['num']}{x['san']}" for x in ps[:6]) + (f" and {len(ps) - 6} more" if len(ps) > 6 else "")
             tmpl = next((t for k, _, t in CAUSES if k == key), None)
             exs = []
             for x in ps[:3]:
@@ -376,7 +400,7 @@ def lessons(plies: list[dict], names: dict | None = None) -> dict:
                     if mw and epl.get("facts") and re.match(r"(it )?(improves|develops)|a waiting", mw.group(2)):
                         ex.append(f"at {x['num']}{x['san']}, the engine's {mw.group(1)} and then {epl['facts'][0]}")
                         continue
-                    if mw and "waiting" not in mw.group(2):
+                    if mw and "waiting" not in mw.group(2) and not _shared_reason(x, mw.group(2)):
                         ex.append(f"at {x['num']}{x['san']}, the engine's {mw.group(1)}: {mw.group(2).replace('it ', '', 1)}")
                 if ex:
                     head = "A better plan was available: " if key == "plan" else "In the endgame every tempo counts: "
@@ -482,12 +506,72 @@ def _castling_ok(text: str, b: chess.Board) -> bool:
     return True
 
 
+_PIECE_MOVE = re.compile(r"(\.\.\.)?\b([NBRQ])x?([a-h][1-8])\b")
+_BISHOP_TO = re.compile(r"(light|dark)-squared bishop[^.;]*?\b(?:to|on) ([a-h][1-8])(?:/([a-h][1-8]))?")
+
+
+def _reach(b: chess.Board, col: chess.Color, pt: int, target: int, steps: int = 2,
+           only: set | None = None) -> bool:
+    """A piece of type pt and colour col stands on target or gets there in `steps` moves on this board (other pieces
+    standing still; own pieces block, enemy pieces can be taken)."""
+    starts = [sq for sq in b.pieces(pt, col) if only is None or sq in only]
+    if target in starts:
+        return True
+    frontier = set(starts)
+    seen = set(starts)
+    for _ in range(steps):
+        nxt = set()
+        for sq in frontier:
+            x = b.copy(stack=False)
+            x.remove_piece_at(sq)
+            x.set_piece_at(sq, chess.Piece(pt, col))
+            for t in x.attacks(sq):
+                if x.color_at(t) == col:
+                    continue
+                if t == target:
+                    return True
+                if t not in seen and x.piece_at(t) is None:
+                    nxt.add(t)
+        seen |= nxt
+        frontier = nxt
+    return False
+
+
+def _pieces_ok(text: str, b: chess.Board) -> bool:
+    """Piece moves named in a plan ('...Bf5', 'Nf3') must still be reachable: the piece is there or gets there in two
+    moves. A bishop shut in by its own pawns ('...e6' in front of the c8-bishop) no longer 'gets out to f5'."""
+    for m in _PIECE_MOVE.finditer(text):
+        col = chess.BLACK if m.group(1) else chess.WHITE
+        pt = {"N": chess.KNIGHT, "B": chess.BISHOP, "R": chess.ROOK, "Q": chess.QUEEN}[m.group(2)]
+        if not b.pieces(pt, col):
+            return False
+        if not _reach(b, col, pt, chess.parse_square(m.group(3))):
+            return False
+    for m in _BISHOP_TO.finditer(text):
+        sqs = [chess.parse_square(x) for x in m.groups()[1:] if x]
+        light = m.group(1) == "light"
+        ok = False
+        home = {chess.C1, chess.F1, chess.C8, chess.F8}
+        shade = [(col, {q for q in b.pieces(chess.BISHOP, col)
+                        if ((chess.square_file(q) + chess.square_rank(q)) % 2 == 1) == light}) for col in chess.COLORS]
+        # a bishop still at home is the one the sentence is about ("gets out to f5"): judge that one
+        stuck = [(col, {q for q in m_ if q in home}) for col, m_ in shade if any(q in home for q in m_)]
+        for col, mine in (stuck or shade):
+            if mine and any(_reach(b, col, chess.BISHOP, t, 2, mine) for t in sqs):
+                ok = True
+        if not ok:
+            return False
+    return True
+
+
 def _feasible(text: str, b: chess.Board) -> bool:
     """A plan sentence that names pawn moves ('...dxc4 and ...b5', 'exd5', 'c4-c5') is kept only if every such pawn
     move is still possible: a pawn of that side on the file, behind the target, and for a capture something to take.
     Plain squares ('the pawn on d6') are not moves and are not checked here."""
     text = text.replace("–", "-").replace("—", "-")
     if not _castling_ok(text, b):
+        return False
+    if not _pieces_ok(text, b):
         return False
     for m in _BLACK_MOVE.finditer(text):
         f = "abcdefgh".index(m.group(1))
@@ -546,6 +630,12 @@ def opening_summary(eco: str | None, name: str | None, theory_until: int | None,
             break
     if ideas:
         lines.append("In this game: " + "; ".join(ideas) + ".")
+    # traps the opening set (a natural developing move that walks into mate)
+    for q in plies[:(theory_until or 0) + 10]:
+        mt = re.search(r"Trap for (White|Black): if ([^,]+), then (\S+) is mate", q.get("text", ""))
+        if mt:
+            lines.append(f"{q['num']}{q['san']} sets a trap for {mt.group(1)}: {mt.group(2)} is answered by {mt.group(3)}.")
+            break
     plans = list(prof.get("plans", [])) if prof else []
     if board is not None:
         plans = [x for x in plans if _feasible(x, board)]
@@ -705,6 +795,19 @@ def phase_story(plies: list[dict]) -> list[dict]:
         if not phases or phases[-1][0] != ph:
             phases.append([ph, []])
         phases[-1][1].append(q)
+    by_ply = {int(q["ply"]): q for q in plies}
+
+    def _real_gain(q) -> bool:
+        """The game itself (not the engine line) shows the mover ahead in material after the reply."""
+        from .material import balance
+        col_ = chess.WHITE if q.get("color") == "w" else chess.BLACK
+        b0_ = balance(chess.Board(q["fen"]), col_)
+        later = [by_ply.get(int(q["ply"]) + k) for k in (1, 3)]
+        later = [x for x in later if x]
+        if not later:
+            return balance(chess.Board(q["fen_after"]), col_) - b0_ >= 1
+        return min(balance(chess.Board(x["fen_after"]), col_) for x in later) - b0_ >= 1
+
     for ph, qs in phases:
         if len(qs) < 4:
             continue
@@ -728,6 +831,10 @@ def phase_story(plies: list[dict]) -> list[dict]:
                         continue
                     if key == "storm" and piece != "P":
                         continue
+                    if key == "passer" and "x" in q["san"]:
+                        continue                      # a capture is not "pushing" the passed pawn
+                    if key == "material" and not _real_gain(q):
+                        continue                      # only material the game really won, after the recapture
                     if re.search(pat, mm.group(2)):
                         seen.setdefault(key, (txt, []))[1].append(f"{q['num']}{q['san']}")
                         break

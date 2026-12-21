@@ -136,7 +136,11 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
         side, them = ("white" if col else "black"), not col
         f_me, f_them = feats[col], feats[them]
         if len([q for q in b.piece_map().values() if q.color == col]) == 1:
-            res[side] = dict(win_condition="only the king is left: stay in the centre and hope for a stalemate mistake",
+            pcs_them = [q for q in b.piece_map().values() if q.color == them and q.piece_type not in (chess.KING, chess.PAWN)]
+            wc_ = ("only the king is left against pawns: stand in front of the most advanced pawn, inside its square, "
+                   "and fight for the opposition" if not pcs_them and b.pieces(chess.PAWN, them) else
+                   "only the king is left: stay in the centre and hope for a stalemate mistake")
+            res[side] = dict(win_condition=wc_,
                              other_ideas=[], strengths=[], weaknesses=["a bare king"], how=[], avoid=[])
             continue
         if len([q for q in b.piece_map().values() if q.color == them]) == 1 and (b.pieces(chess.QUEEN, col) or b.pieces(chess.ROOK, col)):
