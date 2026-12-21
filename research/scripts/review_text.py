@@ -54,6 +54,29 @@ def main():
         for k, m in enumerate([m for m in cv["moments"] if m.get("puzzle")], 1):
             pz = m["puzzle"]
             out.append(f"- Puzzle {k} ({pz['side']} to move): FEN {pz['fen']}. Hint: {pz['hint']} (answer: {pz['answer']})")
+    if cv and os.environ.get("REVIEW_VIEW", "short") == "short":
+        # the default view of the app: one line per move, the full verdict and line only where something happened
+        osu = g.get("opening_summary")
+        if osu:
+            out.append("## The opening")
+            out.append(osu["text"].split(". ")[0].rstrip(".") + ".")
+        out.append("## The moves")
+        keys = {m["title"].rstrip("?!") for m in cv["moments"]}
+        for p in g["plies"]:
+            mv_ = f"{p['num']}{p['san']}"
+            sh_ = p.get("short") or f"{p['san']}."
+            sh_ = sh_.split(": ", 1)[1] if ": " in sh_ else ""
+            out.append(f"- **{mv_}{p['symbol']}** {sh_}  ({ev(p['eval'])} -> {ev(p['eval_after'])})".rstrip())
+            if mv_ in keys or p["cls"] in ("mistake", "blunder"):
+                ln = next((x for x in p.get("lines", []) if x["kind"] == "refutation"), None) or \
+                    next((x for x in p.get("lines", []) if x["kind"] == "best"), None)
+                out.append(f"  - Why: {p['text']}")
+                if ln:
+                    out.append(f"  - Line ({ln['name']}): " + " ".join(m["san"] for m in ln["moves"][:10]))
+        out.append(f"\nResult: {g.get('result', '')}")
+        open(sys.argv[2], "w").write("\n".join(out) + "\n")
+        return
+    if cv:
         out.append("## Full analysis (details)")
     osu = g.get("opening_summary")
     if osu:

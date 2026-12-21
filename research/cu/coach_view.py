@@ -573,7 +573,9 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     # per-move short text
     for i, p in enumerate(plies):
         if i:
-            p["_prev_to"] = chess.Move.from_uci(plies[i - 1]["uci"]).to_square
+            pm_ = chess.Move.from_uci(plies[i - 1]["uci"])
+            if chess.Board(plies[i - 1]["fen"]).is_capture(pm_):
+                p["_prev_to"] = pm_.to_square     # "takes back" only after a capture on that square
         p["short"] = short_line(p, facts.get(i), plies[i + 1:i + 3])
         p.pop("_prev_to", None)
         if facts.get(i):
