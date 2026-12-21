@@ -1,0 +1,475 @@
+{
+ "scores": {
+  "accuracy": 6,
+  "readability": 4,
+  "improvement": 4,
+  "usability": 3,
+  "overall": 4
+ },
+ "score_reasons": {
+  "accuracy": "The engine verdicts and 'better was' moves held up in every case I checked (about 30 positions), but about 1 in 6 of the written claims is false or misleading: 'stays lost' said for the winning side, wrong phase turning point, 'full compensation' at -0.9, rook routes that do not match the move, 'Kc7 stops f8=Q+'.",
+  "readability": "Each move gets 8-15 lines of template text ('Plan card: unchanged', 'Structure: Caro-Kann / Rubinstein French centre', the same opponent's idea flipping between ...c5 and d4-d5, '% winning chances'); the one sentence that matters (e.g. 'Bxh7! Rxh7 Qg6+') is buried.",
+  "improvement": "It finds the missed tactics (Qxd4 at moves 5-6, Qb4+ at moves 7-10, Bxh7 at 14, f4+ at 22) but never ties them into a pattern or explains endgame mistakes like 42...h6 beyond 'Ke5 wins a pawn'; the endgame advice is generic.",
+  "usability": "A coach would have to throw away about 80% and rewrite the rest; the turning-points list is the only section usable as it is, and even it has a false compensation claim and gives no reason for 7.Nf3?? and 13...Nb4?.",
+  "overall": "A reliable engine annotation inside a lot of template text; good to check your own notes against (the 'passing' level), but not a coaching analysis."
+ },
+ "level_fit": "In practice it is written for 1600-2100: it assumes you can read 6-12 move SAN lines without a board, and terms like 'backward pawn', 'key square', 'Lucena'. A ~800 player would drown in it: they could only use the ??-markers and the 'better was X, which wins a pawn' sentences, and the '% winning chances' and plan cards would confuse them. A ~2000 player gets value from the engine checks (the opening pawn grabs, 14.Bxh7 with the Qg6+ fork, 22...f4+, 26.Rc7, 42...h6) but has to dig them out and will distrust the text after the false endgame verdicts.",
+ "worth_it": "Worth using as a quick engine-backed error finder: the ??/?/?! verdicts and the best moves are correct, and the top 'Turning points' section points at the right moments. It is not worth reading move by move: most blocks are repeated templates, the plan cards and 'Coach' sections barely change for 20 moves, and the false statements in the endgame (the winning side 'stays lost', 'Kc7 stops f8=Q+', rook route b6-b7-h7 for a move to b3) cost trust. A 2000 player will learn more in 15 minutes with a board and the turning-points list than in an hour with the full text.",
+ "understood_better": [
+  "5.Qe2 to 6...Be7: with Qe2 and Ne4, the d4 pawn is simply hanging to ...Qxd4, because Nxf6+ cannot be met by exf6 (the e7 pawn is pinned once e4 clears), and both sides missed it twice",
+  "7.Nf3??/9...Nd7??: the ...Nxe4, Bxe7 Qxe7, Qxe4 Qb4+ sequence wins b2 (and a2) because White has not castled; the theme repeated for three moves",
+  "10.Bd3: the Qxh7# trap if Black castles short at once",
+  "14.Bxh7! Rxh7 Qg6+ forking king and rook: White's missed win of a pawn",
+  "22...f4+ instead of 22...Qxd4+: keep queens on while the white king is on e3",
+  "26.Rc7 instead of 26.d4: the forcing rook trade wins a7 back"
+ ],
+ "errors": [
+  {
+   "move": "49.gxf3 (also 52.Kg6, 53.Kg7)",
+   "section": "Verdict",
+   "severity": 3,
+   "problem": "The verdict text 'the position stays lost whatever is played' is shown for White, who is winning by +4.6 to +5.4. It happens 3 times for the winning side; the same text is correct for Black about 10 times.",
+   "evidence": "the review's own evals; Stockfish +5.21 after 51...Kxd6",
+   "fix": "Choose the 'nothing matters' verdict wording by the side to move: 'stays won whatever is played' for the winning side, 'stays lost' for the losing side."
+  },
+  {
+   "move": "57...Ke7",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'Kc7: it stops f8=Q+, which would win material'. Kc7 stops nothing: the pawn still promotes, only not with check.",
+   "evidence": "board: legal moves after 57.f7 and the promotion after Kc7",
+   "fix": "Never call a move a defence against a threat unless that threat is not playable after the move, or loses its gain. Do not count promoting with check against promoting without check as a 'threat' that was stopped."
+  },
+  {
+   "move": "Phases (middlegame)",
+   "section": "Phases",
+   "severity": 2,
+   "problem": "The middlegame turning point is given as 13...Nb4? ('after it Black is worse'), but White blundered it back on the very next move (14.Be4??) and the phase ended with Black better.",
+   "evidence": "Stockfish: +2.11 after 13...Nb4, -0.79 after 14.Be4",
+   "fix": "The phase turning point should be the move after which the evaluation stays on one side (or the largest lasting swing), not the first big swing. When a mistake is answered by a mistake, name both as one 'missed chance' pair."
+  },
+  {
+   "move": "Turning points 23.Kxd4-28...R5d7",
+   "section": "Turning points",
+   "severity": 2,
+   "problem": "'White was 1 point down and had full compensation (the engine saw it as equal or better)', but the evals in that span include -0.45 and -0.90.",
+   "evidence": "the review's own evals at 23.Kxd4 and 26.d4; Stockfish -1.07 after 26.d4",
+   "fix": "Say 'full compensation' only if every eval in the span is within \u00b10.3 of 0 or better for the side that is down; otherwise say 'partial compensation', and split the span at the move where it changes."
+  },
+  {
+   "move": "38.Rb3",
+   "section": "Idea",
+   "severity": 2,
+   "problem": "'it sends the rook b6-b7-h7-g7 on the 7th rank' for a move that goes from b6 to b3 (the route comes from later in the line, after the rook goes back to b6).",
+   "evidence": "board",
+   "fix": "Describe a piece route only from the square the played move puts it on. If the line brings the piece back to where it was, say 'the rook goes back to b6 later', or drop the route."
+  },
+  {
+   "move": "26.d4",
+   "section": "Why",
+   "severity": 1,
+   "problem": "'The move played, d4: it leaves the opponent a backward pawn on e6'. e6 was already backward, and this is offered as a plus of an inaccuracy.",
+   "evidence": "board: no black d-pawn, f-pawn on f5 before and after d4",
+   "fix": "Credit a structure feature to a move only if the feature did not exist before the move (compare the before and after positions)."
+  },
+  {
+   "move": "Phases (endgame)",
+   "section": "Phases",
+   "severity": 1,
+   "problem": "'Black activates the king (39...Ke6, 52...Ke7, 53...Ke8)': Ke8 is a retreat to the back rank in a lost pawn ending.",
+   "evidence": "board",
+   "fix": "Call a king move 'activation' only if it moves the king towards the centre or the pawns, measured by distance."
+  },
+  {
+   "move": "30...Rd7",
+   "section": "Verdict",
+   "severity": 1,
+   "problem": "'f4+ is better because it gains a tempo with check'. Bc4 and Ra8 are equally good (0.00), so the check is not the reason.",
+   "evidence": "Stockfish 1M multipv: f4+, Bc4, Ra8 all 0.00",
+   "fix": "Give 'gains a tempo with check' as the reason only if the best quiet moves are clearly worse than the check (e.g. by 0.3 or more)."
+  },
+  {
+   "move": "57.f7 / 58.f8=Q+",
+   "section": "Why",
+   "severity": 1,
+   "problem": "The mate counts disagree: the header says 'mate in 9 -> mate in 5' while the text says 'starts a forced mate in 9', and the next move's header jumps back up to mate in 7.",
+   "evidence": "Stockfish 1M: mate in 6 after 57...Ke7",
+   "fix": "Take all mate distances for a move from one search, and round to 'forced mate' without a number when the searches disagree."
+  },
+  {
+   "move": "11.Qe2, 13.Qg3",
+   "section": "Why",
+   "severity": 1,
+   "problem": "'it stops Qb4+ (a check that wins the queen)'. The real point is that the queen is attacked (by Nf6 / f6); the check only matters because the queen is hanging. This text repeats at both moves.",
+   "evidence": "board",
+   "fix": "When the queen (or any piece) is attacked, say 'the queen was attacked by X'. Do not name a later check as the threat when the direct capture is the threat."
+  },
+  {
+   "move": "18...O-O",
+   "section": "Why",
+   "severity": 1,
+   "problem": "'threatens f4+, trapping the queen on g3'. The queen is not trapped; it is a pawn fork/check that wins the queen for rook+pawn. Also the 'Coach' at 19 calls the threat e5, not f4+, so the two moves contradict each other.",
+   "evidence": "Stockfish null-move: f4+ and e5 both about -6.5",
+   "fix": "Use 'trapped' only when the piece has no safe square; otherwise name the tactic (fork, pin, discovered attack). Show all threats that are within 0.3 of the best one."
+  },
+  {
+   "move": "Lessons (white, 31.Nb5)",
+   "section": "Lessons",
+   "severity": 1,
+   "problem": "'the engine's Nc6: stops Rxa7 (wins the knight)'. The move played (Nb5) also stops Rxa7, so the lesson does not explain the difference. Also 'every tempo counts' does not fit 26.d4 vs Rc7.",
+   "evidence": "board",
+   "fix": "In a lesson, state the reason the better move is better that the move played does not share; if there is none, leave the example out."
+  }
+ ],
+ "unclear": [
+  {
+   "move": "12.Qe5",
+   "section": "Coach",
+   "problem": "'the opponent threatens Nf4 (... it would win a pawn)': the line (Nf4 Qe4 Qb4+ Nd2) does not show which pawn falls.",
+   "fix": "After 'wins a pawn', name the pawn and the move that takes it."
+  },
+  {
+   "move": "42...h6??",
+   "section": "Verdict",
+   "problem": "'The answer Ke5 wins a pawn' does not say why h6 is the problem (it weakens g6, so the white king gets in through e5-f6/g6), so the lesson cannot carry over to other games.",
+   "fix": "For a blunder, explain what the move changed compared with the best move (a square it weakened, a defender it removed), not only what the opponent wins."
+  },
+  {
+   "move": "Turning points 7.Nf3??, 13...Nb4?",
+   "section": "Turning points",
+   "problem": "Only 'better was O-O-O / O-O' is given, without the refutation (Nxe4 and Qb4+; Bxh7 and Qg6+), so the summary cannot be read on its own.",
+   "fix": "Every turning point should carry one short reason sentence and the refutation move."
+  },
+  {
+   "move": "all moves",
+   "section": "Coach",
+   "problem": "'The opponent's idea' flips each move between '...c5 break' and 'd4-d5 break when Black is behind in development', also when it does not apply (e.g. after Black castled and the d-pawns are doubled).",
+   "fix": "Show a structure idea only when its condition holds on the board (development count, pawn on the right square), and show it once, not every move."
+  },
+  {
+   "move": "many",
+   "section": "Verdict",
+   "problem": "'gives away 11% of the winning chances' is not a unit players think in, and for a pawn-grab miss (5...e6??, 9...Nd7??) the '??' label for a move that is quite playable surprises a human.",
+   "fix": "Use pawns (+1.2) or plain words ('this misses a free pawn'), and keep '??' for moves that lose material or the game, or mark 'missed win of material' separately."
+  }
+ ],
+ "missing": [
+  "Pattern synthesis: the d4 pawn hung for two moves (5-6), and the Qb4+ check winning b2 was there for four moves (7-10); a coach would make this ONE lesson ('when the queen leaves d1, check what is undefended and which checks exist')",
+  "The main human reason for each mistake (time pressure in a 10-minute game, a missed pin on the e-file, a king walk to e3) instead of only engine lines",
+  "Board diagrams or at least the critical position of the 4-5 turning points; 12-ply SAN lines are not usable without a board",
+  "In the endgame (36-43): a concrete plan (king to the f6/g6 squares behind the kingside pawns; the d-pawn as a decoy), and why 42...h6 opens the entrance",
+  "Short time-use comments (10-minute game: were the blunders quick moves?)",
+  "A short summary per player: three habits to fix, ranked"
+ ],
+ "rewrite_example": {
+  "move": "14.Be4??",
+  "current": "Be4 is a blunder (it gives away 23% of the winning chances). Better was Bxh7, which wins a pawn. The answer f5 wins a pawn for the opponent: 14... f5 15. Bd3 Nxd3+ 16. cxd3 Qb4+ 17. Ke2 Qxb2+ 18. Ke3 O-O. ... Bxh7 looks like it gives away the bishop, but if Rxh7, then Qg6+ forks the king and the rook on h7.",
+  "better": "Your bishop was attacked by Nb4, and instead of retreating you could take with 14.Bxh7!: if 14...Rxh7, 15.Qg6+ forks king and rook, so Black has to accept losing the h-pawn and keeps a weak king (+2). The move played, 14.Be4, runs into 14...f5!: the bishop has to go back to d3, Black takes it, and ...Qb4+ / ...Qxb2+ chases your king to e3 and wins a pawn. Lesson: when a piece is attacked, first look for a capture with it that comes with a follow-up check or fork (here Qg6+), before you retreat."
+ },
+ "proposals": {
+  "accuracy": [
+   "Generate verdict text from the side to move's eval ('stays won' vs 'stays lost'); add a unit test that checks no 'lost' text is shown when the mover's eval is above +2",
+   "Check every 'stops X' / 'threatens X' claim by playing the move and testing whether X is still legal and still gains material; drop the claim otherwise",
+   "Build piece routes and 'next comes' only from the moves after the played move, starting at the square it lands on",
+   "Phase and summary claims ('full compensation', 'turning point', 'activates the king') must be checked against every eval and position in the span they cover",
+   "Take mate distances and evals for one move from a single search, or show 'forced mate' without a number"
+  ],
+  "readability": [
+   "Cut each move block to at most 3 lines unless the move is ?!, ? or ??; hide unchanged plan cards, structure lines and endgame ideas (do not print 'unchanged since...')",
+   "Replace '% winning chances' with pawns or plain words",
+   "Lead with one plain sentence: what the move did wrong, what the opponent can now do, what was better and why",
+   "Show at most 4-6 plies of each line, and give a FEN or diagram for every turning point"
+  ],
+  "improvement": [
+   "Group mistakes by motif across the game (an undefended pawn, a check that forks, king safety) and turn each group into one lesson with all the move numbers",
+   "For every ?/?? explain what the move changed compared with the best move (a weakened square, a removed defender, a lost tempo), not only the refutation line",
+   "Give endgame advice tied to the position (which king route, which pawn to target), not generic checklists repeated every move",
+   "Add 2-3 'find the move' exercises taken from the game's own missed tactics"
+  ],
+  "usability": [
+   "Offer a short version (header, turning points, 5 key moments with reasons, lessons) separate from the full move-by-move dump",
+   "Make the turning-points section self-contained: every entry with the refutation and a one-line reason",
+   "Remove boilerplate that does not change from move to move, so the text can be pasted into a coach's notes",
+   "Mark clearly which statements come straight from the engine and which are generated explanations"
+  ]
+ },
+ "top_fixes": [
+  "Check generated claims against the board/engine before printing them (stops/threatens/traps/routes/compensation/activation); about 1 in 6 claims I checked was false or misleading",
+  "Make verdict wording depend on the side to move (never 'stays lost' for the winning side)",
+  "Cut the boilerplate: show plan cards, structure, opponent's idea and endgame ideas only when they change and apply; at most 3 lines for good moves",
+  "Group repeated missed motifs into a few lessons and explain what each mistake changed in the position, not only the engine line",
+  "Make phases and turning points pick the lasting swing (14.Be4??, not 13...Nb4?) and give each one a refutation and reason"
+ ],
+ "claims": [
+  {
+   "move": "5.Qe2 (Opening)",
+   "claim": "5.Qe2 sets a trap: ...Nbd7?? Nd6# is mate",
+   "verdict": "true",
+   "how": "board: python-chess is_checkmate after 5...Nbd7 6.Nd6"
+  },
+  {
+   "move": "5.Qe2",
+   "claim": "Qe2 leaves d4 without a defender; Qxd4 wins a pawn",
+   "verdict": "true",
+   "how": "Stockfish 1M nodes: 5...Qxd4 -1.08 vs Nxe4 +0.16"
+  },
+  {
+   "move": "5...e6??",
+   "claim": "Better was Qxd4, which wins a pawn",
+   "verdict": "true",
+   "how": "Stockfish 1M: Qxd4 -1.08; after 5...e6 best is 6.Nxf6+ +1.22"
+  },
+  {
+   "move": "6.Bg5?",
+   "claim": "The answer Qxd4 wins a pawn for the opponent",
+   "verdict": "true",
+   "how": "Stockfish 1M: 6...Qxd4 -0.45 vs Be7/Nbd7 about +0.5"
+  },
+  {
+   "move": "7.Nf3??",
+   "claim": "The answer Nxe4 wins two pawns (Qb4+, Qxb2, Qxa2)",
+   "verdict": "true",
+   "how": "Stockfish 1M: 7...Nxe4 -1.05, PV ...Qb4+ Nd2 Qxb2"
+  },
+  {
+   "move": "7...Nxe4",
+   "claim": "it threatens Bxg5, winning material",
+   "verdict": "true",
+   "how": "board: g5 is attacked by Be7 and Ne4, defended only by Nf3"
+  },
+  {
+   "move": "9...Nd7??",
+   "claim": "Better was Qb4+, which wins two pawns",
+   "verdict": "true",
+   "how": "Stockfish 1M: 9...Qb4+ 10.Nd2 -1.06 vs 9...Nd7 +0.77"
+  },
+  {
+   "move": "10.Bd3",
+   "claim": "Trap for Black: if ...O-O??, then Qxh7# is mate",
+   "verdict": "true",
+   "how": "board: is_checkmate after 10...O-O 11.Qxh7"
+  },
+  {
+   "move": "10...Nf6",
+   "claim": "it threatens Nxe4, winning material",
+   "verdict": "true",
+   "how": "board: Nf6 attacks Qe4; Bxe4 only gets a knight back"
+  },
+  {
+   "move": "11.Qe2",
+   "claim": "it stops Qb4+ (a check that wins the queen)",
+   "verdict": "true",
+   "how": "board: correct only because Qe4 hangs to Nf6, so any check wins it; the wording hides the real reason, which is that the queen is attacked"
+  },
+  {
+   "move": "12.Qe5",
+   "claim": "the opponent threatens Nf4 ... it would win a pawn",
+   "verdict": "unclear",
+   "how": "Stockfish 1M null-move search: 12...Nf4 -0.34 vs +0.85, so the threat is real, but no line wins a pawn"
+  },
+  {
+   "move": "12...f6",
+   "claim": "The threat: Qxg7",
+   "verdict": "true",
+   "how": "board: Qe5 hits g7, and Qxg7 then hits Rh8"
+  },
+  {
+   "move": "13...Nb4?",
+   "claim": "Bxh7 wins a pawn; if Rxh7 then Qg6+ forks king and rook",
+   "verdict": "true",
+   "how": "Stockfish 1M: 14.Bxh7 +2.11 vs O-O-O +0.39; board for the fork"
+  },
+  {
+   "move": "14.Be4??",
+   "claim": "The answer f5 wins a pawn for the opponent",
+   "verdict": "true",
+   "how": "Stockfish 1M: 14...f5 -0.79 vs others +0.8"
+  },
+  {
+   "move": "15.Bd3 Coach",
+   "claim": "Bxf5 fails to exf5+ (it loses a bishop)",
+   "verdict": "true",
+   "how": "board: exf5 uncovers Qe7 against Ke1"
+  },
+  {
+   "move": "15...Nxd3+",
+   "claim": "it leaves the opponent a doubled isolated pawn on d3",
+   "verdict": "true",
+   "how": "board: after cxd3 there are pawns on d3 and d4, with no c- or e-pawns"
+  },
+  {
+   "move": "17...Qxb2+",
+   "claim": "leaves isolated pawn on a2; Black's g7 attacked and undefended",
+   "verdict": "true",
+   "how": "board"
+  },
+  {
+   "move": "18...O-O",
+   "claim": "it threatens f4+, trapping the queen on g3",
+   "verdict": "true",
+   "how": "Stockfish 1M null-move: f4+ -6.4 wins the queen for rook+pawn; but it is a pawn fork/discovery, not a 'trapped' queen (wrong term)"
+  },
+  {
+   "move": "19.Qf4 Coach",
+   "claim": "the opponent threatens e5 ... win the queen for a rook and a pawn",
+   "verdict": "true",
+   "how": "Stockfish 1M null-move: 19...e5 -6.5 (f4+ equally strong, not mentioned here although 18...O-O said f4+)"
+  },
+  {
+   "move": "21.Rab1?!",
+   "claim": "Better was Rhc1",
+   "verdict": "true",
+   "how": "Stockfish 1M: Rhc1 -0.20 vs Rab1 about -0.9"
+  },
+  {
+   "move": "22.Qxd4?!",
+   "claim": "Better was Ke2",
+   "verdict": "true",
+   "how": "Stockfish 1M: Ke2 -1.02, Qxd4 -2.30"
+  },
+  {
+   "move": "22...Qxd4+??",
+   "claim": "Better was f4+ (the checks drive the king to e4)",
+   "verdict": "true",
+   "how": "Stockfish 1M: f4+ -1.87 vs Qxd4+ -0.44"
+  },
+  {
+   "move": "Turning points",
+   "claim": "From 23.Kxd4 to 28...R5d7 White ... had full compensation (the engine saw it as equal or better)",
+   "verdict": "false",
+   "how": "the review's own evals: -0.45 at 23.Kxd4 and -0.90 after 26.d4; Stockfish 1M after 26.d4: -1.07"
+  },
+  {
+   "move": "26.d4?!",
+   "claim": "Better was Rc7, which wins back a pawn",
+   "verdict": "true",
+   "how": "Stockfish 1M: Rc7 0.00 (PV wins a7 by force); d4 -1.07"
+  },
+  {
+   "move": "26.d4",
+   "claim": "The move played, d4: it leaves the opponent a backward pawn on e6",
+   "verdict": "false",
+   "how": "board: e6 was already backward (no d-pawn, f-pawn on f5); d4 does not change it, and this is shown as a merit of a bad move"
+  },
+  {
+   "move": "26...Rd5?",
+   "claim": "Better was Rdc8, which wins a pawn",
+   "verdict": "true",
+   "how": "Stockfish 1M: Rdc8 -1.07"
+  },
+  {
+   "move": "30...Rd7?!",
+   "claim": "Better was f4+ ... because it gains a tempo with check",
+   "verdict": "unclear",
+   "how": "Stockfish 1M: f4+, Bc4 and Ra8 all 0.00, so the check is not the reason"
+  },
+  {
+   "move": "31.Nb5?!",
+   "claim": "Better was Nc6",
+   "verdict": "true",
+   "how": "Stockfish 1M: Nc6 +0.70 vs Nb5 -0.02"
+  },
+  {
+   "move": "32.Nc7",
+   "claim": "it threatens Nxa6; it stops Bxb5",
+   "verdict": "true",
+   "how": "board (it also forks Rd5 and e6)"
+  },
+  {
+   "move": "33.Rxb6",
+   "claim": "it creates a passed pawn on the a-file",
+   "verdict": "true",
+   "how": "board"
+  },
+  {
+   "move": "35...Rxa2?!",
+   "claim": "Ra3+ better; Rxa2 leaves the pawn on f5 without a defender",
+   "verdict": "true",
+   "how": "Stockfish 1M: Ra3+ +0.15 vs Rxa2 about +1.0; board: Ra5 guarded f5 along the 5th rank"
+  },
+  {
+   "move": "37.Rb6?!",
+   "claim": "Better was g3",
+   "verdict": "true",
+   "how": "Stockfish 1M: g3 +0.98 vs Rb6 +0.24"
+  },
+  {
+   "move": "38.Rb3",
+   "claim": "Idea of Rb3: it sends the rook b6-b7-h7-g7 on the 7th rank",
+   "verdict": "false",
+   "how": "board: the move goes from b6 to b3, away from the 7th rank; the text describes a later part of a line"
+  },
+  {
+   "move": "42...h6??",
+   "claim": "The answer Ke5 wins a pawn for the opponent",
+   "verdict": "true",
+   "how": "Stockfish 1M: Ra2 0.00 vs after h6, 43.Ke5 +2.89"
+  },
+  {
+   "move": "49.gxf3 / 52.Kg6 / 53.Kg7",
+   "claim": "Verdict: the position stays lost whatever is played",
+   "verdict": "false",
+   "how": "White is the side to move and is winning (+4.6 to +5.4); the text applies to the side that is losing, and is used here for the winner"
+  },
+  {
+   "move": "50...Rxd6",
+   "claim": "it goes into a king-and-pawn ending that is lost",
+   "verdict": "true",
+   "how": "Stockfish 1M after 51...Kxd6: +5.21"
+  },
+  {
+   "move": "52.Kg6 ideas",
+   "claim": "Your king already stands on a key square of the pawn on f3",
+   "verdict": "true",
+   "how": "board: g5 is a key square of the f3 pawn (e5/f5/g5)"
+  },
+  {
+   "move": "57...Ke7",
+   "claim": "Why Kc7: it stops f8=Q+, which would win material",
+   "verdict": "false",
+   "how": "board: after Kc7 the pawn still promotes (only without check); nothing is stopped"
+  },
+  {
+   "move": "57.f7/58.f8=Q+",
+   "claim": "f8=Q+ starts a forced mate in 9 (header: mate in 9 -> mate in 5)",
+   "verdict": "unclear",
+   "how": "Stockfish 1M: mate in 6 after 57...Ke7; mate counts contradict each other between header and text"
+  },
+  {
+   "move": "Phases",
+   "claim": "Middlegame: the turning point is 13...Nb4?: after it Black is worse",
+   "verdict": "false",
+   "how": "Stockfish 1M: 13...Nb4 +2.11, but 14.Be4?? -0.79 at once, and the phase ends -0.5; the real middlegame turning point is 14.Be4??"
+  },
+  {
+   "move": "Phases",
+   "claim": "Black activates the king (39...Ke6, 52...Ke7, 53...Ke8)",
+   "verdict": "false",
+   "how": "board: 53...Ke8 is a retreat to the back rank in a lost pawn ending"
+  },
+  {
+   "move": "Header",
+   "claim": "white 5 ?!, 2 ?, 2 ??; black 4 ?!, 3 ?, 4 ??",
+   "verdict": "true",
+   "how": "counted the labels in the move blocks"
+  },
+  {
+   "move": "Lessons",
+   "claim": "at 31.Nb5, the engine's Nc6: stops Rxa7 (wins the knight)",
+   "verdict": "unclear",
+   "how": "board: Nb5 also stops Rxa7; the reason given does not say why Nc6 is better (it is the Ne5 tempo on Rd7)"
+  },
+  {
+   "move": "Lessons",
+   "claim": "instead of 9...Nd7, Qb4+ wins two pawns",
+   "verdict": "true",
+   "how": "Stockfish 1M: Qb4+ -1.06, PV Nd2 Qxb2 Rd1 Qxa2"
+  },
+  {
+   "move": "Opening",
+   "claim": "10...Nf6 threatens Nxe4, winning material; 8.Bxe7 threatens Bxd8",
+   "verdict": "true",
+   "how": "board (trivial: both are just attacks on the queen)"
+  }
+ ]
+}

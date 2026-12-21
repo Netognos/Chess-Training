@@ -1,0 +1,15 @@
+[
+ {
+  "file": "1992.._Michenka_Jozef_vs_Oral_Tomas.json",
+  "white": "Michenka, Jozef",
+  "black": "Oral, Tomas",
+  "date": "1992.??.??",
+  "result": "0-1",
+  "event": "Karvina",
+  "moves": 104,
+  "accuracy": {
+   "white": 93.7,
+   "black": 96.3
+  }
+ }
+]

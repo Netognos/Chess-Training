@@ -30,8 +30,15 @@ RULES = {
     "missed_mate": "Look at your own checks first: a forcing line can end the game.",
     "pawn_ending": "Before trading the last pieces, count the pawn ending: once it is lost, nothing can save it.",
     "queen_trade": "Keep the queens on while the enemy king is exposed; trade them when the enemy king is safe.",
-    "endgame": "In the endgame, activate the king and the rook before anything else; every tempo counts.",
+    "endgame": "In the endgame every tempo counts: compare the active moves before you choose.",
     "plan": "When nothing is forcing, improve your worst piece before starting play elsewhere.",
+    "quiet_threat": "Before you move, ask what the opponent threatens next: a quiet move can win material too.",
+    "check_reply": "When you are in check, compare every way out (block, capture, king move) before choosing.",
+    "missed_check": "Look at your checks first: a check can win material.",
+    "missed_quiet": "Look for moves that attack something: a quiet attack can win material.",
+    "endgame_king": "In the endgame the king is a fighting piece: bring it to the action.",
+    "endgame_rook": "In the endgame, put the rook where it is active: behind passed pawns, on open files or the 7th rank.",
+    "endgame_pawn": "In the endgame, passed pawns must be pushed; every tempo counts.",
 }
 HINTS = {
     "mate": "The opponent has a strong check.",
@@ -41,9 +48,42 @@ HINTS = {
     "missed_mate": "Start with the checks.",
     "pawn_ending": "Count the pawn ending before you trade.",
     "queen_trade": "Where is the enemy king?",
-    "endgame": "Which piece is not doing anything yet?",
+    "endgame": "Which move is the most active?",
     "plan": "Which of your pieces is worst placed?",
+    "quiet_threat": "What does the opponent threaten? Find the move that stops it.",
+    "check_reply": "You are in check. Compare every way out.",
+    "missed_check": "Start with the checks.",
+    "missed_quiet": "A quiet move wins material. What can you attack?",
+    "endgame_king": "Where does your king belong?",
+    "endgame_rook": "Where is your rook most active?",
+    "endgame_pawn": "Can a pawn move forward?",
 }
+
+
+LEVELS = {
+    # min loss for a moment, moments per side, max moments, plies in lines, which causes count, words
+    "beginner": dict(min_loss=10, per_side=2, max_moments=5, plies=4, numbers=False,
+                     causes={"mate", "forcing", "tactic", "missed", "missed_mate", "pawn_ending"}, big_only=True),
+    "club": dict(min_loss=7, per_side=3, max_moments=8, plies=6, numbers=False, causes=None, big_only=False),
+    "advanced": dict(min_loss=5, per_side=5, max_moments=12, plies=10, numbers=True, causes=None, big_only=False),
+}
+RULES_BEGINNER = {
+    "mate": "Before every move, look at every check your opponent can give.",
+    "forcing": "Before every move, ask: what can my opponent take, and what checks do they have?",
+    "tactic": "Before every move, ask: can my opponent attack two things at once?",
+    "missed": "Every move, first look at what you can take for free.",
+    "missed_mate": "Every move, first look at your checks.",
+    "pawn_ending": "Count the pawn ending before you trade the last pieces.",
+}
+BIG = re.compile(r"knight|bishop|rook|queen|exchange|mate|promot")
+
+
+def level_for(elo) -> str:
+    try:
+        e = int(elo)
+    except (TypeError, ValueError):
+        return "club"
+    return "beginner" if e < 1200 else "club" if e < 1800 else "advanced"
 
 
 def _band(wp: float) -> str:
@@ -90,6 +130,22 @@ def _sans(ln: dict | None, start_num: str, n: int = 6) -> str:
 
 def _piece_name(words: str) -> str:
     return words
+
+
+def _hint(p: dict, f: dict) -> str:
+    """The puzzle hint follows the answer: a capture, a check or a quiet move."""
+    try:
+        b = chess.Board(p["fen"])
+        m = b.parse_san(f["better"])
+    except (ValueError, KeyError, TypeError):
+        return HINTS.get(f.get("cause"), "")
+    if f.get("cause") in ("forcing", "tactic", "quiet_threat", "mate") and not f.get("also_missed"):
+        return "The opponent has a strong reply to most moves here. What is it, and which move stops it?"
+    if b.is_capture(m):
+        return "Something is loose. Look at every capture."
+    if b.gives_check(m):
+        return "Start with the checks."
+    return "A quiet move is best here. What can you attack or improve?"
 
 
 def analyse_move(p: dict, prev: dict | None = None) -> dict:
@@ -141,6 +197,10 @@ def analyse_move(p: dict, prev: dict | None = None) -> dict:
         except ValueError:
             pass
     wp1 = _mover_wp(p, True)
+    drop_cp = None
+    e0_ = _ev(p["eval"])
+    if e0_.get("cp") is not None and e1.get("cp") is not None:
+        drop_cp = ((e0_["cp"] - e1["cp"]) if us == chess.WHITE else (e1["cp"] - e0_["cp"]))
     if mated or (oc_ref and oc_ref.mate):
         out["cause"] = "mate"
         out["reason"] = f"it allows a forced mate, starting with {reply}" if reply else "it allows a forced mate"
@@ -152,7 +212,15 @@ def analyse_move(p: dict, prev: dict | None = None) -> dict:
         out["reason"] = (f"it trades queens, which takes the pressure off the enemy king; {out['better']} keeps the "
                          "attack going")
     elif oc_ref and oc_ref.gain:
-        out["cause"] = "tactic" if mot_ref and re.search(r"fork|pin|discover|double", mot_ref) else "forcing"
+        rep_mv = None
+        try:
+            ra_ = chess.Board(p["fen_after"])
+            rep_mv = chess.Move.from_uci(ref["moves"][1]["uci"]) if ref and len(ref["moves"]) > 1 else None
+            rep_forcing = rep_mv is not None and (ra_.is_capture(rep_mv) or ra_.gives_check(rep_mv))
+        except (ValueError, IndexError):
+            rep_forcing = True
+        out["cause"] = ("tactic" if mot_ref and re.search(r"fork|pin|discover|double", mot_ref) else
+                        "forcing" if rep_forcing else "quiet_threat")
         what = oc_ref.words()
         if oc_ref.promoted and not oc_ref.won:
             out["reason"] = f"after {reply}, the opponent's pawn gets through and promotes"
@@ -178,18 +246,32 @@ def analyse_move(p: dict, prev: dict | None = None) -> dict:
                 if len(r_) >= 3 and adv(r_[-1]) > adv(r_[0]):
                     out["reason"] += f", and the {'white' if them else 'black'} king walks in ({'-'.join(r_)})"
         out["gives"] = what
+        # the line shows only the first material; when the evaluation drops much more, say so
+        from .material import VAL as _V
+        if drop_cp is not None and drop_cp >= 250 and drop_cp / 100 >= sum(_V[x] for x in oc_ref.won) - sum(_V[x] for x in oc_ref.lost) + 2:
+            out["reason"] += f", and more follows (about {drop_cp / 100:.0f} pawns worse in all)"
         trick = re.search(r"\S+ looks like it gives away [^.]+, but if (\S+?), then ([^.]+)\.", p.get("text") or "")
         if oc_best and oc_best.gain and out["better"] and (mot_best or trick):
             why_ = mot_best or f"if {trick.group(1)}, then {trick.group(2)}"
             out["reason"] += f"; and it misses {out['better']}, which wins {oc_best.words()} ({why_})"
             out["also_missed"] = True
     elif oc_best and (oc_best.gain or oc_best.mate):
-        out["cause"] = "missed_mate" if oc_best.mate else "missed"
+        bm_ = chess.Move.from_uci(best_u[0])
+        out["cause"] = ("missed_mate" if oc_best.mate else "missed" if b.is_capture(bm_) else
+                        "missed_check" if b.gives_check(bm_) else "missed_quiet")
         out["reason"] = (f"it misses {out['better']}, which " + ("forces mate" if oc_best.mate else
                                                                     f"wins {oc_best.words()}")
                          + (f" ({mot_best})" if mot_best and "mate" not in (mot_best or "") else ""))
+    elif b.is_check():
+        out["cause"] = "check_reply"
+        out["reason"] = (f"a poor way out of check: {out['better']} was the better reply" if out["better"]
+                         else "a poor way out of check")
     elif p.get("phase") == "endgame":
-        out["cause"] = "endgame"
+        pt_ = b.piece_type_at(chess.Move.from_uci(best_u[0]).from_square) if best_u else None
+        pl_ = b.piece_type_at(chess.Move.from_uci(p["uci"]).from_square)
+        out["cause"] = ("endgame_king" if pt_ == chess.KING and pl_ != chess.KING else
+                        "endgame_rook" if pt_ == chess.ROOK and pl_ != chess.ROOK else
+                        "endgame_pawn" if pt_ == chess.PAWN and pl_ != chess.PAWN else "endgame")
         out["reason"] = (f"it loses time; {out['better']} was better, and with it you stay "
                          f"{_band(_mover_wp(p, False))}")
     else:
@@ -198,7 +280,7 @@ def analyse_move(p: dict, prev: dict | None = None) -> dict:
                          f"{_band(_mover_wp(p, False))}" if out["better"] else f"after it you are {_band(wp1)}")
     out["rule"] = RULES[out["cause"]]
     out["line"] = _sans(best, p["num"], 6)
-    out["missed"] = out["cause"] in ("missed", "missed_mate")
+    out["missed"] = out["cause"] in ("missed", "missed_mate", "missed_check", "missed_quiet")
     return out
 
 
@@ -251,7 +333,18 @@ def short_line(p: dict, fact: dict | None) -> str:
     return f"{san}."
 
 
-def build(g: dict, names: dict | None = None) -> dict:
+def build_levels(g: dict) -> dict:
+    """The coach view at three levels; the club level also sits at the top level for older viewers."""
+    out = {lv: build(g, level=lv) for lv in LEVELS}
+    club = dict(out["club"])
+    club["levels"] = out
+    h = g.get("headers", {})
+    club["default_level"] = {"white": level_for(h.get("WhiteElo")), "black": level_for(h.get("BlackElo"))}
+    return club
+
+
+def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
+    LV = LEVELS[level]
     plies = g["plies"]
     names = names or {"w": g["headers"].get("White", "White"), "b": g["headers"].get("Black", "Black")}
     facts = {}
@@ -274,7 +367,11 @@ def build(g: dict, names: dict | None = None) -> dict:
             continue
         p = plies[i]
         loss = float(p.get("loss") or 0)
-        if loss < 7:
+        if loss < LV["min_loss"]:
+            continue
+        if LV["causes"] is not None and f["cause"] not in LV["causes"]:
+            continue
+        if LV["big_only"] and not BIG.search(f.get("reason", "")) and i != (len(plies) + 99):
             continue
         tg = _target(p)
         g_ = next((x for x in groups if x["side"] == p["color"] and tg and x["target"] == tg
@@ -301,7 +398,7 @@ def build(g: dict, names: dict | None = None) -> dict:
     chosen = []
     for side in ("w", "b"):
         gs = sorted([x for x in groups if x["side"] == side], key=lambda x: -x["loss"])
-        chosen += gs[:3]
+        chosen += gs[:LV["per_side"]]
     if decisive is not None and not any(decisive in x["idx"] for x in chosen):
         p = plies[decisive]
         chosen.append(dict(side=p["color"], target=None, idx=[decisive], loss=float(p.get("loss") or 0)))
@@ -333,12 +430,16 @@ def build(g: dict, names: dict | None = None) -> dict:
         text = f["reason"][0].upper() + f["reason"][1:] + "." if f.get("reason") else ""
         if rep:
             text += f" The same {'chance' if f.get('missed') else 'problem'} came up at {', '.join(rep)}."
+        rule_ = RULES_BEGINNER.get(f.get("cause"), f.get("rule")) if level == "beginner" else f.get("rule")
+        line_ = " ".join((f.get("line") or "").split()[:LV["plies"]])
+        if level == "beginner":
+            text = re.sub(r" \([^)]*\d\.[^)]*\)", "", text)   # no move lists for beginners; plain reasons stay
         moments.append(dict(ply=p["ply"], idx=i, side=SIDE[p["color"]], kind="missed" if f.get("missed") else
                             ("decisive" if i == decisive else p.get("cls")), title=title, text=text,
-                            better=f.get("better"), line=f.get("line"), rule=f.get("rule"), cause=f.get("cause"),
+                            better=f.get("better"), line=line_, rule=rule_, cause=f.get("cause"),
                             loss=round(float(p.get("loss") or 0), 1),
                             puzzle=dict(fen=p["fen"], side=SIDE[p["color"]], answer=f.get("better"),
-                                        hint=HINTS.get("missed" if f.get("also_missed") else f.get("cause"), ""))
+                                        hint=_hint(p, f))
                             if f.get("better") and (re.search(r"[x+#]", f["better"]) or f.get("missed") or
                                                      f.get("also_missed") or i == decisive) else None))
     for gap, i in goods:
@@ -352,8 +453,10 @@ def build(g: dict, names: dict | None = None) -> dict:
                             puzzle=dict(fen=p["fen"], side=SIDE[p["color"]], answer=p["san"],
                                         hint="Only one move keeps the advantage.")))
     moments.sort(key=lambda m: int(m["ply"]))
-    if len(moments) > 8:
-        keep = sorted(moments, key=lambda m: (m["kind"] != "decisive", m["kind"] == "good", -m["loss"]))[:8]
+    if level == "beginner":
+        moments = [m for m in moments if m["kind"] != "good" or len(moments) <= 3]
+    if len(moments) > LV["max_moments"]:
+        keep = sorted(moments, key=lambda m: (m["kind"] != "decisive", m["kind"] == "good", -m["loss"]))[:LV["max_moments"]]
         moments = sorted(keep, key=lambda m: int(m["ply"]))
     for m in moments:
         if m["kind"] == "decisive":
@@ -371,13 +474,16 @@ def build(g: dict, names: dict | None = None) -> dict:
         order = [biggest[1]["cause"]] + sorted([c for c in by_cause if c != biggest[1]["cause"]],
                                                 key=lambda c: -sum(float(plies[k].get("loss") or 0) for k in by_cause[c]))
         out = []
-        for c in order[:3]:
+        if level == "beginner":
+            order = [c for c in order if c in RULES_BEGINNER]
+        for c in order[:2 if level == "beginner" else 3]:
             ks = sorted(by_cause[c])
             mv = ", ".join(f"{plies[k]['num']}{plies[k]['san']}" for k in ks[:4]) + (
                 f" and {len(ks) - 4} more" if len(ks) > 4 else "")
             ex = facts[max(ks, key=lambda k: float(plies[k].get("loss") or 0))]
-            out.append(dict(cause=c, rule=RULES[c], moves=[plies[k]["ply"] for k in ks],
-                            text=f"{RULES[c]} In this game: {mv}." + (
+            rr = RULES_BEGINNER.get(c, RULES[c]) if level == "beginner" else RULES[c]
+            out.append(dict(cause=c, rule=rr, moves=[plies[k]["ply"] for k in ks],
+                            text=f"{rr} In this game: {mv}." + (
                                 f" Example, {plies[max(ks, key=lambda k: float(plies[k].get('loss') or 0))]['num']}"
                                 f"{plies[max(ks, key=lambda k: float(plies[k].get('loss') or 0))]['san']}: {ex['reason']}."
                                 if ex.get('reason') else "")))
@@ -424,4 +530,6 @@ def build(g: dict, names: dict | None = None) -> dict:
             story.append(f"{winner} won {how} on move {end_b.fullmove_number if end_b.turn == chess.BLACK else end_b.fullmove_number - 1}.")
         elif res == "1/2-1/2":
             story.append("The game was drawn.")
-    return dict(story=story, moments=moments, lessons=lessons)
+    if level == "beginner":
+        story = [re.sub(r" \([^)]*\d\.[^)]*\)", "", x) for x in story]
+    return dict(story=story, moments=moments, lessons=lessons, level=level)

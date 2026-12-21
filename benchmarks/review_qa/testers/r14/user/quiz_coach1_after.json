@@ -1,0 +1,6 @@
+{
+ "B1": {"move": "Be3+", "why": "Forcing check first: Kg2 is impossible because of the h3 pawn and Qf2 drops the queen to Bxf2+, so the king must go to h1, where ...Qxe4+ later comes with check along the long diagonal.", "lesson_used": "Look at forcing moves first (checks, captures, threats) - the review's repeated rule"},
+ "B2": {"move": "Be7", "why": "Interference: the bishop cuts the g5-d8 diagonal so d8=Q is threatened; ...Rxe7 allows d8=Q, and Black has to give back the bishop with ...Bxe7 to stop the pawn.", "lesson_used": "none"},
+ "B3": {"move": "Rxb6", "why": "The bishop on b6 is loose and can simply be taken, and the knight on f4 still blocks Qc1-h6, so White's mating ideas are not yet dangerous.", "lesson_used": "When an enemy piece or pawn is loose, look at the capture first (review lesson for Black, 5...e6 / 9...Nd7)"},
+ "B4": {"move": "Re3", "why": "The rook hits the queen from a square guarded twice (Bg5 and d4), gaining a tempo and building a rook-plus-bishop fortress around the protected d4 pawn.", "lesson_used": "Endgame: activate the rook, don't leave it passive (review's endgame 'don't' line)"}
+}

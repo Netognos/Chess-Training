@@ -1,0 +1,208 @@
+{
+ "scores": {
+  "accuracy": 6,
+  "readability": 4,
+  "improvement": 5,
+  "usability": 4,
+  "overall": 5
+ },
+ "score_reasons": {
+  "accuracy": "The verdicts, best moves and key tactics (5...Qxd4, 7...Nxe4 with Qb4+, 14.Bxh7 Rxh7 Qg6+, 18...O-O threatening f4+, 22...f4+, 42...h6 Ke5) check out with Stockfish and by hand, but the wording layer has many false or misleading labels (b6 'prepares a5', Kg6 'a king move back', Qxb2+ summed up as 'leaves an isolated a-pawn', lessons filed under the wrong rule).",
+  "readability": "Each note is a list of engine facts glued together by templates ('next comes X (takes back)', 'What changes: the c-pawn goes c2-c4'), with the same plan-card and endgame boilerplate repeated dozens of times, so a club player cannot pick out the one idea that matters.",
+  "improvement": "The rules in the coach view (checks and captures first, take loose material, keep queens on against an exposed king) are useful, but they are matched to the wrong moves and almost never explained in board terms (why h6 lets the king in, why Qe2 drops d4), so the player learns the slogan and not the pattern.",
+  "usability": "I would use the coach view's key-moment list and the puzzles as a starting point, but I would rewrite every explanation and delete about 80% of the per-move text before giving it to a student.",
+  "overall": "Passing: a reliable engine skeleton that a coach can co-work with, not yet notes you can hand to a 1200-2100 player as they are."
+ },
+ "level_fit": "In practice it is written for a 1700-2200 player who already reads engine lines comfortably and can filter noise. A ~800 player gets almost nothing: the sentences are jargon-heavy, the lines are long, and they would not know which of the 130 move blocks matters; at best they get 'look at checks and captures' and the puzzles. A ~2000 player gets a quick, mostly correct list of the 5-6 critical moments (5...Qxd4, 7.Nf3??, 9...Qb4+, 14.Bxh7!, 22...f4+, 42...h6??) and can verify the lines, but gets little strategic or practical insight they could not get from a plain engine report.",
+ "worth_it": "Worth opening for the coach view (story, key moments, puzzles) because the critical moments are found correctly and the tactical refutations are real; a player who solves the 7 puzzles will remember the d4 pawn being loose in the Qe2 line and the Bxh7/Qg6+ fork. Not worth reading move by move: the full analysis is about 1,470 lines of repeated templates, several labels contradict the board (b6 'prepares a5', Kg6 'king move back'), the lessons are attached to moves that do not illustrate them, and the most instructive moments (why 42...h6 loses, why 22...Qxd4+ throws away the attack, how Black's queen got so far with 9...Qb4+ in this line) get only a one-line slogan plus an engine line. As a coach I would keep the key-moment list and rewrite the explanations.",
+ "understood_better": [
+  "5.Qe2 / 6.Bg5: in this Qe2 line d4 is simply loose (Qxd4, and after Nxf6+ the queen recaptures on f6); both players missed it twice in a row (5...e6, 6...Be7).",
+  "5.Qe2 trap: ...Nbd7?? Nd6# - correctly flagged and useful opening knowledge.",
+  "7.Nf3??: 7...Nxe4 8.Bxe7 Qxe7 9.Qxe4 Qb4+ picks up b2 and a2 - the review gives the full line, and 9...Nd7 missing Qb4+ is a good 'finish your combination' lesson.",
+  "13...Nb4 / 14.Be4: 14.Bxh7! works because Rxh7 is met by Qg6+ forking king and rook (the f-pawn on f6 opened the e8-h5 diagonal).",
+  "18...O-O: castling put the rook behind f5 so ...f4+ became a real threat to win the queen on g3 (and 19...e5 the same idea); clearly explained.",
+  "22...Qxd4+??: trading queens released White's exposed king on e3; 22...f4+ keeps the attack (Stockfish: -2.08 vs -0.54).",
+  "42...h6??: compared with 41...h6 (fine), after 42.Kf4 the move allows Ke5 and the king walks in (e5-f6-g6-h6) - the review gives the right moves even if it does not spell out the weakened g6 square."
+ ],
+ "errors": [
+  {
+   "move": "17...Qxb2+",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "The 'In short' line (what the player sees first) says the point of Qxb2+ is 'it leaves the opponent an isolated pawn on a2'; the real point is winning a pawn with check and driving the king to e3. Same type: 29.Rxa7 'In short: it trades rooks' (it takes a pawn first), 43.Ke5 'defends the pawn on d6' (the point is the king invasion), 44.Kf6 'gets the king out of check'.",
+   "evidence": "Board after 17...Qxb2+ and the review's own Coach line 'Qxb2+ wins a pawn'. Repeats about 5-8 times.",
+   "fix": "Choose the 'In short' sentence by priority: material won/lost > check/mate threat > king safety > structural side effects; never lead with a secondary structural tag when the move wins material or gives check."
+  },
+  {
+   "move": "19...b6 / 23...b6 / 24...b6",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'b6 prepares a5 (the pawn will be supported there)' - b6 is played to develop the c8-bishop to b7/a6 and to get out of the Rb1/Rc7 pressure; ...a5 is never the idea. The same generic 'prepares X' template appears for g3 'prepares f4', g5 'prepares f4' (f-pawn already on f5), h3 'prepares g4'.",
+   "evidence": "Checked the following engine lines: in every case the next moves are Bb7/Ba6, never a5. 'prepares <pawn push>' appears about 20 times.",
+   "fix": "Only call a pawn move 'prepares X' if X actually occurs in the principal variation within a few moves; otherwise describe what it does now (opens a diagonal for the bishop, makes luft, takes a square)."
+  },
+  {
+   "move": "45.Kg6",
+   "section": "Why",
+   "severity": 2,
+   "problem": "Described as 'a king move back (it waits or defends)' while it is an attacking king march towards h6 that wins the pawn; also 62...Kb8 'steps the king into the corner' (b8 is not the corner).",
+   "evidence": "Board: king goes f6-g6 and takes h6 two moves later (the review's own line). Seen 2-3 times.",
+   "fix": "Classify king moves by distance to targets (enemy pawns/king) and by direction relative to the game's own frontline, not by rank direction; 'back' only if it moves toward its own first rank and away from targets."
+  },
+  {
+   "move": "Coach view - Lessons (black) / 42...h6",
+   "section": "Lessons",
+   "severity": 2,
+   "problem": "42...h6 is filed under 'list the opponent's checks and captures - one of them was the answer', but the refutation 43.Ke5 is a quiet king move, not a check or capture. Likewise 22.Qxd4 is filed under 'When nothing is forcing, improve your worst piece' though it is a recapture in a forcing sequence, and 31.Nb5 under 'activate king and rook'.",
+   "evidence": "Board after 42...h6: Ke5 is not a check or capture. Happens in at least 3 of the 6 coach-view lessons.",
+   "fix": "Before attaching a rule to a move, test the rule's precondition on the board (refutation is a check/capture; position is non-forcing; piece type matches); if it fails, don't attach the rule."
+  },
+  {
+   "move": "Coach view vs Full analysis",
+   "section": "Lessons",
+   "severity": 2,
+   "problem": "The two lesson sections contradict each other: coach view lists White's 'checks and captures' moves as 5.Qe2, 6.Bg5, 7.Nf3, 14.Be4 and 2 more; Full analysis lists 6.Bg5, 7.Nf3, 21.Rab1, 22.Qxd4, 37.Rb6. Black's 22...Qxd4+ is under 'keep the queens on' in one and 'checks and captures' in the other.",
+   "evidence": "Compared lines 18-23 with lines 42-47 of the review.",
+   "fix": "Build the lessons once from one source and show the same lists in every view; the detailed section should expand the coach view, not recompute it."
+  },
+  {
+   "move": "Story of the game",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "Says 'White left the known lines with 5.Qe2. After the opening White was slightly better', while the review's own verdict is that 5.Qe2? dropped d4 (-0.89). It also omits 22...Qxd4+ (rated ??, -15%) while it lists 6.Bg5 and 9...Nd7.",
+   "evidence": "Eval in 5.Qe2 block (+0.32 -> -0.89) and in Phases ('Opening: +0.3 to +0.6').",
+   "fix": "Generate the story from the eval graph and the list of ?? moves of BOTH sides in order; never say 'X was better' for a phase without naming who swung it and how."
+  },
+  {
+   "move": "21.Rab1?!",
+   "section": "Verdict",
+   "severity": 2,
+   "problem": "'it loses two pawns: cxd4+ wins them' for a move rated only an inaccuracy (-0.7). Only d4 falls at once; the second pawn appears 5 moves deep in a line. Same at 26.d4?! 'loses a pawn: Rdc8 wins it' - in the line the 'pawn' is a5 after White chooses a4-a5, not a direct loss.",
+   "evidence": "Stockfish 1M nodes: before 21, Rhc1 -0.20, Ke2 -0.39; after 26.d4 Rdc8 -0.96, the line shows no immediate material win.",
+   "fix": "Count material won only at the first quiet position in the PV (within 3-4 plies); if the gain comes later or depends on the opponent's choice, say 'gives the opponent the c-file / an easy plan' instead of 'loses a pawn'."
+  },
+  {
+   "move": "15.Bd3",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "'Bd3 is a forcing move (15.Bd3 Nxd3+ 16.cxd3)' - a retreat that allows a capture is not forcing. Also 16.cxd3 Coach: 'White's pawn on b2 is attacked and undefended' before Black's queen has gone to b4.",
+   "evidence": "Board at move 15/16.",
+   "fix": "Use 'forcing' only for checks, captures and direct threats of the move itself; describe attacked/undefended pieces only in the current position, not in a future one."
+  },
+  {
+   "move": "15.Bd3-18.Ke3",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "Trade advice flips every move: 'White slightly benefits from trading queens; the reason is the pawn structure' -> 'clearly benefits ... pawn structure' -> 'clearly benefits ... piece activity and king safety, not the pawns' -> 'slightly benefits'.",
+   "evidence": "Lines 370, 398, 425, 453.",
+   "fix": "Smooth evaluations of strategic advice over several plies and only show a change if it is stable; give one reason, consistently."
+  },
+  {
+   "move": "5...e6??",
+   "section": "Verdict",
+   "severity": 1,
+   "problem": "The verdict explains the blunder only as 'misses Qxd4'; it never says why White is now +1.3 (Black also lost the chance and the position after 6.Nxf6+ is genuinely better for White). The 'What changes: after Nxf6+ the opponent's c-pawn goes c2-c4' is meaningless filler.",
+   "evidence": "Stockfish after 5...e6: +1.25 with 6.Nxf6+.",
+   "fix": "When a move is a blunder because of a missed win AND the position is now bad, explain both parts; drop 'What changes' clauses that just describe a pawn move deep in the line."
+  },
+  {
+   "move": "9.Qxe4",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "'Plans now: Ne5 fails to Nd6...; d5 fails to cxd5' on a move where White must recapture a knight; and plan cards about the 'queenside pawn majority (4 against 3) to create a passed pawn in the endgame' at moves 9-14 with queens on and both kings in the centre.",
+   "evidence": "Plan cards on moves 9-14; Coach 'Plans now' on recapture moves 9, 16, 23.",
+   "fix": "Suppress plan/majority advice when a recapture or forced reply is pending, or when kings are uncastled and queens are on; show the pawn-majority plan only in endgames or simplified middlegames."
+  },
+  {
+   "move": "Puzzle 2 / Puzzle 5",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "Puzzle 2 (answer 6.Nxf6+) is a routine trade, not a puzzle, and its hint ('what does the opponent's best capture or check do') doesn't fit; Puzzle 5 (42...Ra2) is a quiet move with no forcing solution, hard to justify for a player.",
+   "evidence": "FENs given in Puzzles section.",
+   "fix": "Only turn a position into a puzzle if the best move is unique (gap to second best above a threshold) and has a concrete, explainable point; match the hint to the actual motif."
+  }
+ ],
+ "unclear": [
+  {
+   "move": "all moves",
+   "section": "Why",
+   "problem": "'next comes Qxf6 (takes back)' style clauses describe the next engine move, often the opponent's, without saying whose move it is.",
+   "fix": "Write 'then White replies X' / 'you follow with Y' with the side named."
+  },
+  {
+   "move": "11.Qe2",
+   "section": "Verdict",
+   "problem": "'it stops Nxe4 (wins the queen)' - reads as if Qe2 wins the queen.",
+   "fix": "Write 'it stops ...Nxe4, which would win your queen'."
+  },
+  {
+   "move": "Turning points",
+   "section": "Turning points",
+   "problem": "Percent 'winning chances' and centipawns are mixed ('-20%', '+0.1 instead of -0.9'), and 'White's view' signs flip for Black moves, which confuses club players.",
+   "fix": "Use one scale (e.g. win% or 'equal / slightly better / winning') and always from the mover's point of view."
+  },
+  {
+   "move": "42...h6",
+   "section": "Why",
+   "problem": "Explains Ra2 as 'rook to the 7th rank' (it's Black's 2nd rank / White's 2nd rank) and never says why h6 is bad now but was fine a move earlier (41...h6 was the engine's choice).",
+   "fix": "When the same move flips from good to bad, explain what changed (here: king on f4 now reaches e5, and h6 weakens g6/h6)."
+  },
+  {
+   "move": "endgame blocks",
+   "section": "Coach",
+   "problem": "'Endgame ideas' paragraphs of 5-6 generic rules repeated at almost every move (e.g. 'put your pawns on the other colour than your bishop', 'don't trade into opposite-coloured bishops') even in rook endings.",
+   "fix": "Show at most one endgame rule per move and only the one that the engine line actually illustrates."
+  }
+ ],
+ "missing": [
+  "A short plain-language explanation of each critical moment (1-3 sentences in board terms: which square/piece, what the opponent wants) instead of template fragments.",
+  "Why the critical positions arose: e.g. after 5.Qe2 every move must reckon with ...Qxd4; after 17...Qxb2+ White's king on e3 is the main factor of the whole middlegame.",
+  "Practical/time context: 10-minute game, simple safe alternatives a human finds (e.g. 7.O-O-O vs the risky Nf3), and when a 'mistake' is just a small engine preference.",
+  "A rook-endgame lesson around moves 35-44: active rook behind the passed pawn, king activity, not creating pawn weaknesses (h6) when the enemy king is near - the game's actual decisive phase.",
+  "The king-and-pawn ending (51-58): why Rxd6 was lost (key squares, distance of the kings), with one diagram-level rule.",
+  "A prioritised summary per player: the top 1-2 habits to train, with exercises from their own game.",
+  "Opening advice for both players: what to study in the 5.Qe2 Caro-Kann line (the Nd6# trap, the loose d4 pawn) with a model game or reference."
+ ],
+ "rewrite_example": {
+  "move": "42...h6??",
+  "current": "h6??: it loses a pawn: Ke5 wins it. Better: Ra2. ... The answer Ke5 wins a pawn ... What changes: after Ke5 the opponent wins a pawn, the opponent's rook goes d3-d2 behind its passed d-pawn; with Ra2 instead, your rook goes a6-a2-a4-b4 on the open b-file. Why Ra2: rook to the 7th rank; next comes Ra4.",
+  "better": "42...h6?? is the losing move. White's king is on f4 and wants to walk in via e5. Before h6, your g6 and h7 pawns guarded each other and the f6/g6 squares were covered; after h6 the king goes Ke5-f6-g6 and eats g6/h6, or takes f5 after ...f4. One move earlier (41...h6) the same push was fine because the king was still on e3. Rule for rook endings: when the enemy king is close, don't push pawns in front of it - keep your rook active instead (42...Ra2!, attacking from behind and keeping checks ready) and let your king blockade d7."
+ },
+ "proposals": {
+  "accuracy": [
+   "Validate every generated claim against the board and the PV: 'prepares X' only if X appears in the PV; 'loses N pawns' only if the material is gone in the first quiet position (3-4 plies); 'forcing' only for checks/captures/threats.",
+   "Validate lesson attachment: test each rule's precondition (refutation is a check/capture, position is quiet, piece type) before listing a move under it.",
+   "Prioritise the main fact (material, mate, check) in 'In short' and the verdict; side effects (isolated a-pawn, doubled pawn) only as a second clause.",
+   "Classify king moves (forward/back/attack/defend) relative to targets, not by rank direction.",
+   "Generate the story of the game from the eval curve and all ?? moves of both sides so it cannot contradict per-move verdicts."
+  ],
+  "readability": [
+   "Replace 'next comes X (takes back)' fragments with full sentences naming the side ('then you recapture', 'White answers Ke5').",
+   "One evaluation language for club players (equal / slightly better / clearly better / winning, from the mover's view); keep centipawns and win% behind a toggle.",
+   "Cut repetition: show plan cards, endgame ideas and structure notes only when they change, and at most one rule per move.",
+   "Limit per-move text for 'best'/'good' moves to the 'In short' line; give full analysis only for ?!, ?, ?? and ! moves and turning points.",
+   "Translate engine lines into 1-2 sentence explanations of the key motif (fork on g6, king invasion via e5) before showing the line."
+  ],
+  "improvement": [
+   "For each key moment explain WHY in board terms (which square, which piece, what the opponent wants) and the general pattern, then give the rule.",
+   "When the same move is good one move and bad the next (41...h6 vs 42...h6), explain what changed - this is the most instructive comparison the tool can make.",
+   "Per player, pick the 2 most costly habits (by eval loss) and build exercises around them; include all relevant positions from the game, not only the first ones.",
+   "Make puzzles only from positions with a unique, concrete solution and with a hint that matches the motif; add a short explanation after the answer.",
+   "Add phase-specific coaching where the game was decided (here: rook ending activity and the pawn ending), not only the opening tactics."
+  ],
+  "usability": [
+   "Produce a one-page summary a coach can hand over: 5 key moments with diagram FEN, 2-3 sentence explanation, rule, and one puzzle each.",
+   "Make the full analysis collapsible per phase and hide engine-choice moves by default.",
+   "Let the coach edit/override verdict text and export the cleaned version (PGN with comments).",
+   "Mark confidence: separate engine facts (best move, eval) from generated interpretations so a coach knows what to double-check.",
+   "Keep the coach view and the detailed sections consistent (same lessons, same moves), generated from one data source."
+  ]
+ },
+ "top_fixes": [
+  "Board-check every generated phrase against the position and PV (prepares X, loses N pawns, forcing, king move back, 'In short' main point) and drop the claim when the check fails.",
+  "Attach lessons only to moves that satisfy the rule's precondition, and generate coach view and detailed lessons from one source so they never contradict.",
+  "Rewrite the key moments in 2-3 plain sentences explaining the motif in board terms (what is loose, which square the king enters, why the queen trade helps the defender) instead of template fragments and long lines.",
+  "Cut the volume: no per-move plan cards/endgame ideas/coach blocks unless they change or matter; full text only for errors, strong moves and turning points.",
+  "Build the story of the game and the puzzles from the eval curve and all decisive errors of both sides, with puzzles only where the solution is unique and explainable."
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "A1": {
+  "move": "Nd3",
+  "why": "The knight is attacked three times; Nd3 escapes with tempo on the queen and opens the f-file so both rooks hit f2 (Rxf2+ next).",
+  "lesson_used": "Look at forcing moves first (checks, captures, threats) - from the Lessons section."
+ },
+ "A2": {
+  "move": "Rf1+",
+  "why": "Forcing check that drives the exposed king off f7 before Black can use the d3 passer or ...Qxc3; I avoid Bxe7 trades because the pawn ending loses to the d-pawn.",
+  "lesson_used": "Before you move, list checks and captures (Lessons); and the endgame idea of not trading into a lost pawn ending."
+ },
+ "A3": {
+  "move": "Qxd5",
+  "why": "After Rxd5 the bishop on f4 is still attacked by the g3 pawn and has lost its protection by the f5 rook, so gxf4 wins a piece.",
+  "lesson_used": "Trade queens when it helps you (queen-trade lesson) plus checks-and-captures first."
+ },
+ "A4": {
+  "move": "R5d6",
+  "why": "Pins the f6 bishop to the king on g6 along the 6th rank while still guarding the d7 rook, tying Black down.",
+  "lesson_used": "none"
+ }
+}

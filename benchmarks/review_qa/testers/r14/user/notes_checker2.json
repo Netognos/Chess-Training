@@ -1,0 +1,127 @@
+{
+ "scores": {"accuracy": 5, "readability": 6, "improvement": 5, "usability": 5, "overall": 5},
+ "score_reasons": {
+  "accuracy": "The engine verdicts, the tactical refutations and the traps all check out (26 of 40 claims I checked are true), but about a quarter of the explanations are false or misleading: material framing ('d4 loses a pawn' when Black was already a pawn up), template move descriptions ('a king move back' for 45.Kg6, 'defends d6' for 43.Ke5), a coach line that says 9.d5 only 'loses a pawn' when it loses a piece, and lesson rules that do not fit the moves they are attached to.",
+  "readability": "The Coach view and the one-line 'In short' sentences are clear and quick to read, but the full analysis is ~150 KB of repeated templated boilerplate (structure name, 'the opponent's idea: ...c5 break', plan cards, 'prepares a5') that buries the few lines that matter.",
+  "improvement": "A player would learn the real 'look for loose pawns / free captures' lesson (Qxd4 missed twice, Qb4+ missed), but the decisive endgame mistake (42...h6 removing g6's only defender so the king walks in via e5-f6-g6) is never explained, and the rules attached to most key moments are the same generic sentence.",
+  "usability": "A coach could take the key-moments list and the puzzles 4, 6 and 7 as they are, but would have to rewrite the lessons, fix the material framing and throw away most of the per-move 'Coach -' and plan-card text.",
+  "overall": "Passing: a good engine-backed skeleton (right turning points, correct tactics, honest key moments) whose prose layer is too templated and too often wrong in the details to be used as a coach's analysis without checking."
+ },
+ "level_fit": "In practice it is written for about 1400-1900: the vocabulary (outpost, key squares, backward pawn, pawn majority) is club level, and the lessons are basic tactical hygiene. An ~800 player would get the Coach view (the 'free pawn on d4' story, the Qxh7# and Nd6# traps, the puzzles) but would drown in the full analysis and could be misled by wrong descriptions (for example 'a king move back' for an attacking king march). A ~2000 player (the players in this game) would get the list of turning points and a few concrete refutations (Bxh7 with Qg6+, Qb4+ picking up b2/a2, f4+ instead of the queen trade), but would find the lessons too generic, notice the material-framing errors in the 26th-move phase, and miss a real explanation of the endgame turn (42...h6).",
+ "worth_it": "Yes, as a first pass and to compare against your own notes: the engine work underneath is sound, the turning points are the right ones, the traps and most tactical refutations are correct, and the Coach view gives a usable 2-minute summary. It is not worth using as a finished analysis: the explanations are template-driven, about 1 in 4 'why' sentences I checked is false or misleading, the lesson rules are mostly copy-pasted and sometimes contradict the move (a 'when nothing is forcing' rule attached to a move played while in check), and the most instructive moment of the game, 42...h6, is reduced to 'it loses a pawn: Ke5 wins it' with no reason given.",
+ "understood_better": [
+  "5...e6 / 6...Be7: Black missed Qxd4 twice; 5.Qe2 left d4 undefended (the queen left d1), and 6.Bg5 did not fix it (SF confirms Qxd4 at -1.08)",
+  "5.Qe2 trap: ...Nbd7?? Nd6# because the e7 pawn is pinned (checked with python-chess)",
+  "7.Nf3??: 7...Nxe4 8.Bxe7 Qxe7 9.Qxe4 Qb4+ picks up b2 and a2; the bishop trade opened the e7-b4 diagonal for the queen",
+  "10.Bd3: the ...O-O?? Qxh7# trap with the queen on e4 backed by the bishop on d3",
+  "13...Nb4 / 14.Bxh7: the rook cannot take back because of Qg6+ Qf7 Qxh7",
+  "18...O-O: castling makes ...f4+ a real fork because the f8 rook now covers f4; 19.Qf4 stops it",
+  "22...Qxd4+??: trading queens let White's exposed king off the hook; 22...f4+ keeps it (SF -2.26 vs -0.40)",
+  "35...Rxa2: leaving the rook's 5th rank undefended the f5 pawn (Re5 hits it)"
+ ],
+ "errors": [
+  {"move": "26.d4 and 26...Rd5", "section": "Verdict", "severity": 3, "problem": "Material framing is wrong: '26.d4 loses a pawn: Rdc8 wins it' and '26...Rd5 misses Rdc8, which wins a pawn'. Black was already a pawn up before 26.d4; d4 only fails to win the pawn back (Rc7 would), and Rdc8 keeps the extra pawn rather than winning one. The same block even says 'Better was Rc7, which wins back a pawn', which contradicts 'd4 loses a pawn'. A similar overstatement appears at 21.Rab1 ('loses two pawns'; the eval only goes from -0.22 to about -0.7/-0.9, and the second pawn is 4 moves deep in the engine line) and at 35...Rxa2 ('misses Ra3+, which wins a pawn', although Rxa2 also takes the same pawn). Repeats about 4 times.", "evidence": "Material count before 26.d4 = -1 (Black +1 pawn); SF 1M nodes: after 26.d4 Rdc8 = -1.03, before it 26.Rc6/Rc7 = 0.00; 35...Ra3+ +0.05 vs Rxa2 +1.23, with both lines winning the a2 pawn", "fix": "Compute 'loses/wins material' against the material count BEFORE the move and against the best alternative, and pick the right wording: 'loses a pawn', 'fails to win back a pawn', 'keeps the extra pawn', 'takes it in the wrong order'. Never say a move 'wins a pawn' when the move played also wins that pawn."},
+  {"move": "9.Qxe4", "section": "Coach", "severity": 3, "problem": "'Plans now: ... d5 fails to cxd5 (it loses a pawn)'. In fact 9.d5 leaves the knight-for-knight recapture undone and loses a whole piece.", "evidence": "SF 1M nodes, root move 9.d5: -4.91 (9...cxd5 10.O-O-O Nc6 ...)", "fix": "The cost of a refuted plan must come from the engine eval difference (piece, exchange, pawn), not from the first capture in the refutation; when a recapture is pending, never list 'plans' at all."},
+  {"move": "22.Qxd4 (Coach view lessons, white)", "section": "Lessons", "severity": 3, "problem": "The lesson 'When nothing is forcing, improve your worst piece before starting play elsewhere' is attached to 22.Qxd4, which was played while White was in check (it took the pawn that gave the check). The rule contradicts the position.", "evidence": "Board: 21...cxd4+ is check; 22.Qxd4 captures the checking pawn", "fix": "Pick a lesson rule only after checking the position type (in check, recapture pending, forcing sequence, quiet). Never attach a 'quiet position' rule to a move made in check or as a recapture."},
+  {"move": "42...h6 and 14.Be4", "section": "Lessons", "severity": 2, "problem": "The rule 'Before you move, list the opponent's checks and captures in reply. One of them was the answer here' is used for 42...h6 (answer 43.Ke5, a quiet king move) and 14.Be4 (answer 14...f5, a pawn attack), where the refutation was neither a check nor a capture. The same rule text is reused for 8 of the 13 lesson entries.", "evidence": "Board: 43.Ke5 and 14...f5 are non-captures and non-checks", "fix": "Choose the rule from the type of the refutation: check/capture, a quiet attacking move, removing a defender, king march, pawn break. If the refutation is quiet, say 'also look at your opponent's quiet threatening moves'."},
+  {"move": "42...h6", "section": "Why", "severity": 2, "problem": "The decisive mistake is explained only as 'it loses a pawn: Ke5 wins it'. The real reason (h6 took away the only defender of g6, so after Ke5 the king goes f6 and takes g6, or Black must give up f5) is never stated, and 'Idea of h6: prepares g5' does not help.", "evidence": "SF: after 42...Ra2 43.Ke5 = 0.00 (no gain), after 42...h6 43.Ke5 = +2.84; main line 43...Ra8 44.Kf6 Re8 45.Kxg6", "fix": "For every blunder, compare the refutation in the game position with the same move in the position before the blunder, and name what the blunder changed (defender removed, square weakened, line opened)."},
+  {"move": "43.Ke5, 44.Kf6, 45.Kg6", "section": "Verdict", "severity": 2, "problem": "Template move descriptions are wrong or miss the point: 43.Ke5 'defends the pawn on d6' (d6 was already defended by Rd3; the point is Kf6 and g6), 44.Kf6 'gets the king out of check', 45.Kg6 'a king move back (it waits or defends)', although it is an attacking march on h6. The template 'b6: prepares a5' appears at 11...b6, 19...b6, 23...b6 and 24...b6, where the real point is ...Bb7. Repeats 6+ times.", "evidence": "Board inspection; SF lines show the king going for g6/h6", "fix": "Describe a move from its effect in the engine line (what it attacks or reaches 2-3 plies later); never label a forward king move as 'back'; for pawn moves, prefer the piece the pawn move frees (Bb7) over the next pawn step."},
+  {"move": "17...Qxb2+", "section": "Verdict", "severity": 2, "problem": "'In short: it leaves the opponent an isolated pawn on a2' gives a side effect as the main point and omits that it wins a pawn with check and drives the king to e3.", "evidence": "Board", "fix": "Rank the reasons: material won > check/mate threat > king safety > structure; the 'In short' line must show the highest-ranked one."},
+  {"move": "13...Nb4", "section": "Coach", "severity": 2, "problem": "The threat that decided the move (White already threatened 14.Bxh7 after 13.Qg3) is not shown in the 13... block (no 'The threat' line, the coach says nothing about it), although the tool shows threats at most other moves. The reader only learns afterwards that 'Nb4 loses a pawn'.", "evidence": "SF: 14.Bxh7 +2.14 after 13...Nb4; 13...O-O is the only move that stops it", "fix": "Before every move, run a null-move check for the side to move and always show the opponent's threat when it changes the eval by about 0.7 or more."},
+  {"move": "Puzzles 2 and 5", "section": "Coach", "severity": 2, "problem": "Two of the 7 puzzles have no unique answer and a hint that does not fit: puzzle 2 (6.Nxf6+; 6.Nf3 +0.77 and 6.c3 +0.57 also keep the edge), and puzzle 5 (42...Ra2 +0.07; 42...Ra5 +0.21 is just as good). The hint 'What does the opponent's best capture or check do here?' does not lead to Ra2.", "evidence": "SF multipv 1M nodes", "fix": "Only make a puzzle when the best move beats the second best by a clear margin (for example 1.5 pawns, or win vs draw), and generate the hint from the actual motif of the solution."},
+  {"move": "64.Kc6", "section": "Verdict", "severity": 1, "problem": "'Kc6 keeps the win: the engine's Kc7 forces mate in 2' suggests Kc6 is slower; after Kc6 the only legal reply is Kb8 and Qb7# follows, also mate in 2. Graded 'good' instead of 'best'.", "evidence": "python-chess: after 64.Kc6 the legal moves are ['Kb8']", "fix": "When mate distances are equal, grade the move as best/equal and do not print an 'engine's choice is faster' line."},
+  {"move": "15.Bd3 / 16.cxd3 / 17.Ke2", "section": "Coach", "severity": 1, "problem": "'Trades: White slightly/clearly benefits from trading queens; the reason is the pawn structure', while White is the side with the doubled isolated d-pawns; at 17 the reason becomes 'king safety, not the pawns'. The reasons flip from move to move.", "evidence": "Board: White has d3+d4 doubled isolated pawns", "fix": "Derive the trade reason from one stable feature comparison and do not print it unless it stays the same for several moves."}
+ ],
+ "unclear": [
+  {"move": "18...O-O", "section": "Verdict", "problem": "'threatens f4+, trapping the queen on g3': it is a fork (pawn check plus attack on the queen) made possible because the f8 rook now covers f4; 'trapping' and the missing 'why now' confuse.", "fix": "Name the tactic correctly (fork, pin, skewer, discovered attack) and say what the move changed that makes the threat work."},
+  {"move": "12...f6", "section": "Steps", "problem": "'Long-term steps (purple), after 12... Qb4+ 13. Nd2: meet the threat Qxg7 with f6' mixes a line that was not played into the advice for the move that was played.", "fix": "Show the long-term steps from the position actually reached, or label clearly that it is a hypothetical line."},
+  {"move": "whole full analysis", "section": "Coach", "problem": "'Coach - Structure: Caro-Kann / Rubinstein French centre' and 'The opponent's idea: the ...c5 break / the d4-d5 break when Black is behind in development' are repeated at almost every move through move 20, long after development is over and the king is on e3.", "fix": "Print structure and opponent ideas only when they change or when they are actually playable now."},
+  {"move": "phases", "section": "Phases", "problem": "'Black activates the king (39...Ke6, 54...Ke7, 57...Ke7)' lists king moves in a lost king-and-pawn ending as 'activation'.", "fix": "Only list phase themes that had an effect on the evaluation."}
+ ],
+ "missing": [
+  "Why 42...h6 lost: it removed g6's only defender and opened the e5-f6-g6 route for the white king (the core endgame lesson of the game)",
+  "The time-control context (10-minute game): which mistakes are typical time-pressure or practical choices",
+  "The pattern on the 5th-7th moves: 5.Qe2 unpinned nothing and left d4 hanging, and both players then ignored that pawn for three moves; a one-paragraph opening lesson with the normal 5.Nxf6+",
+  "That 10.Bd3 allowed 10...Qb4+ picking up b2 (the review shows it in the line but never says it)",
+  "A short 'what to remember' list per player (3 items max) instead of rule boilerplate",
+  "In the endgame: a plain-language plan (White: pass the d-pawn, activate the king; Black: active rook, keep the kingside pawns protected) instead of repeated generic 'Endgame ideas' blocks"
+ ],
+ "rewrite_example": {
+  "move": "42...h6??",
+  "current": "h6??: it loses a pawn: Ke5 wins it. Better: Ra2. Rule: Before you move, list the opponent's checks and captures in reply.",
+  "better": "42...h6?? is the losing move. Your g6 pawn was protected only by h7; after ...h6 it hangs as soon as the white king reaches f6. 43.Ke5! goes there: f5 is attacked, and Kf6 then Kxg6 follows (43...Ra8 44.Kf6 Re8 45.Kxg6). Before h6, the same 43.Ke5 does nothing (43...Rxf2 holds). Keep your rook active (42...Ra2) and leave the kingside pawns where they protect each other. Rule: in rook endings, every pawn move can take away a defender; ask 'which pawn did this one protect?' before you push it."
+ },
+ "proposals": {
+  "accuracy": [
+   "Compute material wording against the material count before the move AND against the best alternative ('loses', 'fails to win back', 'keeps the extra', 'wrong move order').",
+   "Take the cost of a refuted alternative plan from the eval difference, not from the first capture in the line.",
+   "Validate every move-type description against the board (forward vs back king moves; what a pawn move frees); drop the description if the check fails.",
+   "Only grade 'engine is faster' when the mate distance or eval is actually better.",
+   "Puzzles: require a clear gap between the best and the second-best move and a hint generated from the solution's motif."
+  ],
+  "readability": [
+   "Cap the full analysis per move at about 4 lines; print structure, opponent idea, plan card and endgame ideas only when they change.",
+   "Rank reasons (material > mate/check > king safety > structure) and put the top one in 'In short'.",
+   "Name the tactic correctly (fork, pin, discovered check, removing the defender)."
+  ],
+  "improvement": [
+   "For each blunder, diff the position before and after the blunder to name what it changed (defender removed, square/line opened) and state it in one sentence.",
+   "Choose lesson rules from the refutation type and position type; forbid quiet-position rules for moves made in check or as recaptures.",
+   "Group repeated mistakes into patterns ('ignored the loose d4 pawn 3 times') and give one rule per pattern, max 3 per player."
+  ],
+  "usability": [
+   "Show threats (null-move check) before every move where the threat is worth 0.7 or more, including the move where it was ignored.",
+   "Add a short per-player 'take-away' card that a coach can copy as is.",
+   "Mark auto-generated text that was not checked (low-confidence explanations) so a coach knows what to verify."
+  ]
+ },
+ "top_fixes": [
+  "Fix material framing: compare against the material before the move and the best alternative; never say 'loses/wins a pawn' when the pawn was already won or both moves win it.",
+  "Explain each blunder by what it changed compared with the position before it (removed defender, weakened square), not only by naming the refutation move.",
+  "Select lesson rules from the actual refutation and position type; drop the copy-pasted 'list checks and captures' rule when the refutation is quiet, and never attach quiet-position rules to moves made in check.",
+  "Check template move descriptions against the board (king back/forward, what a pawn move prepares, 'defends X' when X is already defended) and suppress any that fail.",
+  "Cut the repeated boilerplate (structure, opponent idea, plan card, endgame ideas) to 'only when changed', and always show the opponent's threat before the move where it was missed."
+ ],
+ "claims": [
+  {"move": "Coach story 5...e6", "claim": "it misses Qxd4, which wins a pawn", "verdict": "true", "how": "Stockfish 1M nodes: 5...Qxd4 -1.08 vs next best +0.06"},
+  {"move": "Coach story 7.Nf3", "claim": "loses two pawns: Nxe4 wins them", "verdict": "true", "how": "SF 1M: 7...Nxe4 8.Bxe7 Qxe7 9.Qxe4 Qb4+ 10.Nd2 Qxb2 11.Rb1 Qxa2, -1.11"},
+  {"move": "Coach story 14.Be4", "claim": "it loses a pawn: f5 wins it", "verdict": "true", "how": "SF 1M: 14...f5 -0.57; b2 falls in the line"},
+  {"move": "Coach key moment 14.Be4", "claim": "Bxh7 wins a pawn (if Rxh7, then Qg6+ forks the king and the rook on h7)", "verdict": "true", "how": "Board + SF: 14.Bxh7 +2.14 after 13...Nb4; Rxh7 Qg6+ Qf7 Qxh7"},
+  {"move": "Coach story 42...h6", "claim": "decisive mistake: it loses a pawn: Ke5 wins it", "verdict": "true", "how": "SF 1M: after 42...h6 43.Ke5 +2.84 vs 42...Ra2 +0.07 (but the mechanism is not explained)"},
+  {"move": "Coach key moment 9...Nd7", "claim": "misses Qb4+, which wins two pawns", "verdict": "true", "how": "SF 1M: 9...Qb4+ -1.02 vs 9...b6 +0.67; line takes b2 and a2"},
+  {"move": "Coach key moment 43.Ke5", "claim": "strong move; h4 clearly worse", "verdict": "true", "how": "SF multipv: Ke5 +2.84, h4 +0.14"},
+  {"move": "Coach key moment 44.Kf6", "claim": "strong move; Rd5 clearly worse", "verdict": "true", "how": "SF multipv: Kf6 +4.54, Rd5 +0.27"},
+  {"move": "Coach lessons white 22.Qxd4", "claim": "When nothing is forcing, improve your worst piece", "verdict": "false", "how": "Board: White was in check from the d4 pawn; Qxd4 was a forced recapture"},
+  {"move": "Coach lessons black 42...h6", "claim": "list the opponent's checks and captures; one of them was the answer", "verdict": "false", "how": "Board: the answer 43.Ke5 is a quiet king move"},
+  {"move": "Coach lessons black 22...Qxd4+", "claim": "trades queens, takes pressure off the enemy king; f4+ keeps the attack", "verdict": "true", "how": "SF multipv: f4+ -2.26, Qxd4+ -0.40"},
+  {"move": "Coach puzzle 2", "claim": "answer Nxf6+ (hint: opponent's best capture/check)", "verdict": "unclear", "how": "SF multipv: Nxf6+ +1.08, Nf3 +0.77, c3 +0.57; not a unique solution"},
+  {"move": "Coach puzzle 5", "claim": "answer Ra2", "verdict": "false", "how": "SF multipv: Ra2 +0.07, Ra5 +0.21; no unique answer, and the hint does not fit"},
+  {"move": "Coach puzzle 4", "claim": "answer Bxh7", "verdict": "true", "how": "SF multipv: +2.14 vs +0.48"},
+  {"move": "Coach puzzle 6", "claim": "only Ke5 keeps the advantage", "verdict": "true", "how": "SF multipv: +2.84 vs +0.14"},
+  {"move": "Coach puzzle 7", "claim": "only Kf6 keeps the advantage", "verdict": "true", "how": "SF multipv: +4.54 vs +0.27 / +0.20"},
+  {"move": "In short 17...Qxb2+", "claim": "it leaves the opponent an isolated pawn on a2", "verdict": "unclear", "how": "Board: true, but the main point (wins a pawn with check) is left out"},
+  {"move": "In short 18...O-O", "claim": "it threatens f4+, trapping the queen on g3", "verdict": "true", "how": "SF null-move 1M: 19...f4+ 20.Qxf4 Rxf4 21.Kxf4, -6.42 (a fork, not a trap)"},
+  {"move": "In short 26.d4", "claim": "it loses a pawn: Rdc8 wins it", "verdict": "false", "how": "Material -1 already; SF before 26: Rc6/Rc7 0.00, after d4 Rdc8 -1.03 (fails to win the pawn back)"},
+  {"move": "In short 26...Rd5", "claim": "misses Rdc8, which wins a pawn", "verdict": "false", "how": "SF: Rdc8 -1.03 keeps the extra pawn; Rd5 +0.48"},
+  {"move": "In short 21.Rab1", "claim": "it loses two pawns: cxd4+ wins them", "verdict": "unclear", "how": "SF 1M after Rab1: -0.67 to -0.97 vs -0.22 before; the second pawn is 4 moves deep; overstated"},
+  {"move": "In short 35...Rxa2", "claim": "misses Ra3+, which wins a pawn", "verdict": "false", "how": "SF: Ra3+ +0.05 then Rxa2; Rxa2 itself also wins the same pawn; the issue is move order and the f5 pawn"},
+  {"move": "In short 43.Ke5", "claim": "defends the pawn on d6", "verdict": "false", "how": "Board: d6 already defended by Rd3; SF line 43...Ra8 44.Kf6 Re8 45.Kxg6 shows the real point"},
+  {"move": "In short 45.Kg6", "claim": "a king move back (it waits or defends)", "verdict": "false", "how": "Board: the king moves forward and attacks h6; SF +5.04"},
+  {"move": "In short 10...Nf6", "claim": "it threatens Nxe4, winning material", "verdict": "true", "how": "Board: the knight attacks the queen on e4"},
+  {"move": "In short 31...Rd5", "claim": "it threatens Bxb5, winning material", "verdict": "true", "how": "Board: Ba6 + Rd5 vs Nb5 defended only by Rb1"},
+  {"move": "In short 33.Rxb6", "claim": "it wins a pawn", "verdict": "true", "how": "Board"},
+  {"move": "In short 36...Kf7", "claim": "attacks the rook on e6", "verdict": "true", "how": "Board"},
+  {"move": "10.Bd3 verdict", "claim": "Trap: if ...O-O??, then Qxh7# is mate", "verdict": "true", "how": "python-chess is_checkmate after 10...O-O 11.Qxh7"},
+  {"move": "5.Qe2 verdict / opening", "claim": "Trap: if ...Nbd7??, then Nd6# is mate", "verdict": "true", "how": "python-chess is_checkmate"},
+  {"move": "9.Qxe4 coach", "claim": "d5 fails to cxd5 (it loses a pawn)", "verdict": "false", "how": "SF root move 9.d5: -4.91 (loses a piece)"},
+  {"move": "15.Bd3 coach", "claim": "Bxf5 fails to exf5+ (it loses a bishop)", "verdict": "true", "how": "Board: discovered check from Qe7 on the e-file"},
+  {"move": "19.Qf4 coach", "claim": "threat e5: 19...e5 20.dxe5 f4+ would win the queen for a rook and a pawn", "verdict": "true", "how": "SF null-move root e5: -6.62"},
+  {"move": "12.Qe5 coach", "claim": "the opponent threatens Nf4 (it would win a pawn)", "verdict": "true", "how": "SF null-move: 12...Nf4 13.Qe4 Qb4+ ... Qxb2, -0.25 vs +0.85"},
+  {"move": "23...Rd8+ endgame ideas", "claim": "4 pawns stand on the bishop's colour", "verdict": "true", "how": "Board: b7, e6, f5, h7 on light squares"},
+  {"move": "52.Kg6 endgame ideas", "claim": "your king already stands on a key square of the f3 pawn", "verdict": "true", "how": "Board: Kg5 with a pawn on f3, key squares e5/f5/g5"},
+  {"move": "64.Kc6 verdict", "claim": "keeps the win (the engine's Kc7 is faster / forces mate in 2)", "verdict": "false", "how": "python-chess: after Kc6 the only legal move is Kb8, then Qb7#: also mate in 2"},
+  {"move": "15-17 coach trades", "claim": "White benefits from trading queens; the reason is the pawn structure", "verdict": "unclear", "how": "Board: White owns the doubled isolated d-pawns; the reason changes to 'king safety' a move later"},
+  {"move": "13...Nb4 verdict", "claim": "it loses a pawn: Bxh7 wins it", "verdict": "true", "how": "SF multipv: Bxh7 +2.14 vs O-O-O +0.48"},
+  {"move": "22...Qxd4+ verdict", "claim": "blunder; f4+ was better", "verdict": "true", "how": "SF multipv: -2.26 vs -0.40"}
+ ]
+}

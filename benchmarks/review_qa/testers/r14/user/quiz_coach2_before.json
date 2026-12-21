@@ -1,0 +1,18 @@
+{
+ "B1": {
+  "move": "Be3+",
+  "why": "Forcing check on the g1-a7 diagonal (Qf2 loses the queen to Bxf2+), so the king goes to the corner where the h3 pawn and the long diagonal to g2/h1 become a constant mating danger for White."
+ },
+ "B2": {
+  "move": "Re8",
+  "why": "Challenging the only rook that can stop the pawn: Rxe8 dxe8=Q wins, Rd6 runs into Bxd6, and any other rook move allows d8=Q Bxd8 Rxd8 with White a piece up."
+ },
+ "B3": {
+  "move": "Ne2",
+  "why": "Knight fork of the queen on c1 and the rook on g3, winning material with tempo."
+ },
+ "B4": {
+  "move": "Be3",
+  "why": "Protects the d4 pawn (White threatened Qxd4 pinning the e5 rook to the king) from a square covered by the rook."
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "B1": {"move": "Be3+", "why": "Check with tempo: Qf2 just drops the queen to Bxf2+, so the king has to go to the h1 corner, where the h3 pawn and my queen and rook on the long diagonal and e-file give me attacking chances."},
+ "B2": {"move": "Bb2+", "why": "The check on the long diagonal forces Black to block or move the king, and then d8=Q deflects the g5 bishop (Bxd8 Rxd8), so I win at least a piece and more if Black blocks with the bishop or rook (pinned or lost)."},
+ "B3": {"move": "Rxb6", "why": "The b6 bishop is attacked by my b8 rook and nothing defends it, so I just win a piece, while my Nf4 still covers h5/h3 against Qh6 ideas."},
+ "B4": {"move": "Bf4", "why": "Centralise the bishop to a safe square that covers e3/d2 and eyes h2, keeping my rook active on the e-file and supporting the d-pawn, since direct rook moves like Re3 or Re2+ just drop material to Qxd4+ or Qxe2."}
+}

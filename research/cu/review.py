@@ -786,7 +786,7 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                              else "a quiet pawn move (no direct threat)")
             elif pt == chess.KING:
                 to = m.to_square
-                corner = chess.square_rank(to) in ((0, 1) if us else (6, 7)) and chess.square_file(to) in (0, 1, 6, 7)
+                corner = chess.square_rank(to) in ((0, 1) if us else (6, 7)) and chess.square_file(to) in (0, 7)
                 if b.is_check():
                     words.append("gets the king out of check")
                 elif phase_end and (chess.square_distance(to, chess.E4) + chess.square_distance(to, chess.D5) <
@@ -794,7 +794,8 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                                     or (chess.square_rank(to) > chess.square_rank(m.from_square)) == us
                                     and chess.square_rank(to) != chess.square_rank(m.from_square)):
                     words.append("brings the king closer to the action")
-                elif phase_end:
+                elif phase_end and (chess.square_rank(to) < chess.square_rank(m.from_square)) == us \
+                        and chess.square_rank(to) != chess.square_rank(m.from_square):
                     words.append("a king move back (it waits or defends)")
                 elif _checks_avoided(b, m):
                     words.append(_checks_avoided(b, m))
@@ -1777,7 +1778,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     # the coach view: story, key moments, lessons and one plain sentence per move, built from the checked facts
     try:
         from . import coach_view as CV
-        res_["coach_view"] = CV.build(res_)
+        res_["coach_view"] = CV.build_levels(res_)
     except Exception as e:    # noqa: BLE001
         res_["coach_view_error"] = repr(e)
     return res_

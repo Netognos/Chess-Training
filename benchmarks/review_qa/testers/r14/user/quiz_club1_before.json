@@ -1,0 +1,6 @@
+{
+ "A1": {"move": "Nd3", "why": "The knight hits the queen on e5 and f2 at the same time and opens the f-file, so both rooks and the queen pile up on f2 where only the g3 bishop defends."},
+ "A2": {"move": "Rf1+", "why": "Check on the open f-file forces the king to move or a bad block (Qf4 loses the queen to Rxf4), and it gains time before Black's Qxh2+ and d-pawn threats."},
+ "A3": {"move": "Qxd5", "why": "The queens attack each other; after Qxd5 Rxd5 gxf4 White has won the f4 bishop, because the rook that defended it had to recapture on d5."},
+ "A4": {"move": "R5d6", "why": "It pins the f6 bishop to the king along the 6th rank, and the king cannot step off the rank because the d7 rook covers the 7th, so Rxf6+ next wins the bishop."}
+}

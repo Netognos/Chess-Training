@@ -1,0 +1,37 @@
+{
+ "set": "dev",
+ "n": 120,
+ "mate": 28,
+ "no_motif_non_mate": 30,
+ "non_mate_with_motif": 62,
+ "objective_solver": 0.983,
+ "objective_eval_baseline": 0.983,
+ "strict_understood_non_mate_motif": 0.613,
+ "motif_precision_non_mate": 0.546,
+ "by_band": {
+  "400-800": {
+   "n": 3,
+   "strict": 0.667
+  },
+  "800-1200": {
+   "n": 10,
+   "strict": 0.9
+  },
+  "1200-1600": {
+   "n": 9,
+   "strict": 0.778
+  },
+  "1600-2000": {
+   "n": 13,
+   "strict": 0.462
+  },
+  "2000-2400": {
+   "n": 14,
+   "strict": 0.571
+  },
+  "2400-3200": {
+   "n": 13,
+   "strict": 0.462
+  }
+ }
+}

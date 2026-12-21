@@ -1,0 +1,501 @@
+{
+ "scores": {
+  "accuracy": 6,
+  "readability": 4,
+  "improvement": 4,
+  "usability": 4,
+  "overall": 5
+ },
+ "score_reasons": {
+  "accuracy": "The engine-backed core (verdicts, threats, 'wins X', the decisive tactics 33...Ba4/34...R2c7+/36...Bxb3+) checked out 35 of 48 times, but 10 claims were false - mostly template text (wrong move labels, invented refutation reasons, a defence through a blocking rook, inflated 'x pawns better') - and these are mixed in without warning.",
+  "readability": "Each move block is a pile of generic templates ('an attack on the queenside, where the enemy king is', 'prophylaxis: stops an enemy idea', 'Structure: King's Indian chain' on every move) plus long unexplained engine lines, so a player struggles to find the one sentence that matters.",
+  "improvement": "The real lessons of this game (the f-file/c-file battle, the discovered-check trick 34...R2c7+, converting an extra exchange) are present only as fragments; the Lessons section mostly says 'every tempo counts' and lists engine moves, so little transferable skill comes out.",
+  "usability": "A coach would have to rewrite almost every note: keep the verdicts and the tactical points, delete the boilerplate, and fix the false labels before showing it to a student.",
+  "overall": "Passing as an engine-annotated scaffold to compare one's own notes against, not usable as a coaching analysis as it stands."
+ },
+ "level_fit": "In practice it reads as engine output for a 1600-2000 player who can follow 8-ply lines and filter noise. A ~800 player would be lost in the volume, the percentages and the lines, and would probably take away only that 22...Bb5, 40...Bb6, 21.Rc1, 45.Rf2 were mistakes, without understanding why. A ~2000 player gets value from the turning-point verdicts and the tactical explanations at moves 33-36 and 40, but has to verify everything because roughly one claim in five is a template error, and gets almost no strategic explanation of the endgame.",
+ "worth_it": "Worth a quick look as a free first pass: the move verdicts agree with Stockfish, the threats it names are real, and the key tactical sequence (33.Rb3 Ba4 34.Rxb7+ R2c7+ 35.Rb3 Bxb3+ winning the exchange) is explained correctly, including why R8c7 would fail. It is not worth using as a coaching analysis: it repeats the same generic sentences hundreds of times, gives plan cards that never change (a 'knight on e6' goal for 20 moves), contains false labels (13...fxe4 'trades knights', Rf2 'defends b2' through a rook, ...a5 'attacks the king' when it is in the centre), and never tells the story of how a roughly equal ending became lost for White.",
+ "understood_better": [
+  "33...Ba4 / 34...R2c7+: the discovered check from a4 that also hits Rb7, and why R8c7 would lose (+1.5 instead of -3.0)",
+  "40...Bb6?: Bxc3 (trading White's best minor piece while ahead an exchange) was much stronger; after Bb6 Ra6 White's rook and knight become active",
+  "21...Qf3: White's threat Rc7 hitting Bd7/b7 explained why the queen went to f3",
+  "22...Bb5: the plan Qe2 to trade queens and its drawback (Rc2 hitting e2 and the c-file)",
+  "16.Bxc5: trading on c5 would give White a protected-from-pawns passed d-pawn and an isolated e5 pawn"
+ ],
+ "errors": [
+  {
+   "move": "13...fxe4 (and Opening section)",
+   "section": "Why",
+   "severity": 3,
+   "problem": "Pawn capture fxe4 is described as 'it trades knights'. Same mislabel in the opening summary.",
+   "evidence": "board: f5xe4 captures a pawn; knights only come off on move 14",
+   "fix": "Describe the move by what it itself does (piece moved, piece captured); describe consequences of later moves only as 'this leads to ...' with the move that causes them."
+  },
+  {
+   "move": "Opening",
+   "section": "Opening",
+   "severity": 2,
+   "problem": "Structure plans are generic KID-chain templates that do not fit: 'rooks on the c-file after the c5 break' when both c-pawns are gone.",
+   "evidence": "board after move 9",
+   "fix": "Only print a structure plan if its preconditions hold on the board (the pawn needed for the break exists, the file is really closed/open)."
+  },
+  {
+   "move": "9.cxd5",
+   "section": "Coach",
+   "severity": 2,
+   "problem": "'Nb5 fails to a6' - Stockfish's refutation is 9...d4; the stated reason is invented. Also odd to list alternatives to a forced recapture.",
+   "evidence": "SF 1M nodes: 9.Nb5 -3.44, PV 9...d4",
+   "fix": "Name the refutation from the engine's PV of that alternative, never a guessed move; skip 'Plans now' when a recapture is forced."
+  },
+  {
+   "move": "15.fxe4",
+   "section": "Steps",
+   "severity": 2,
+   "problem": "'prevent Nxd2+ (the opponent's plan: outpost d4, heading for d4)' - meaningless mix of an immediate capture and an outpost plan.",
+   "evidence": "board",
+   "fix": "Never present an immediate capture as a long-term plan; outpost plans need the piece to actually route to that square."
+  },
+  {
+   "move": "31.Kd1",
+   "section": "Next moves",
+   "severity": 2,
+   "problem": "'Rf2 - defends the pawn on b2' while a black rook on c2 blocks the rank.",
+   "evidence": "board: attackers of b2 in that line do not include f2",
+   "fix": "Compute 'defends/attacks X' on the board after the line is played, with line-of-sight, not from a geometry template."
+  },
+  {
+   "move": "38...Rb5 (also 37...Rxb3, 41...a5, 18...Bd7 'Rac8')",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'a5 - an attack on the queenside, where the enemy king is' when the White king is on d1/e2/d3. Repeats about 5 times.",
+   "evidence": "board king squares",
+   "fix": "Use the 'attack where the enemy king is' label only if the enemy king is actually on that wing and the move touches its shelter; otherwise say what the pawn does (gains space, creates a passed pawn, fixes b2)."
+  },
+  {
+   "move": "47.Nf6",
+   "section": "Idea",
+   "severity": 2,
+   "problem": "'it stops Rc8+ (a check that wins the knight)' - the knight on d7 was simply attacked twice and undefended; the threat was Rxd7.",
+   "evidence": "board at move 47",
+   "fix": "When a piece is en prise, the threat to report is the plain capture; mention a check-based trick only if the plain capture does not work."
+  },
+  {
+   "move": "50.b4",
+   "section": "Why",
+   "severity": 2,
+   "problem": "'bxa3 is 0.9 pawns better' (SF: 0.15) and the text says b4 'creates a passed pawn on the b-file' then 'b4 does not create that passed pawn'.",
+   "evidence": "SF 1M: bxa3 -4.12, b4 -4.27",
+   "fix": "Do not compare move quality in hopeless positions with fixed-depth numbers; check that the 'does not create that' sentence refers to the same feature."
+  },
+  {
+   "move": "26...Bf8",
+   "section": "Verdict",
+   "severity": 1,
+   "problem": "'a5 is 0.4 pawns better' - Stockfish finds them equal. Similar overstated small differences at 25.Rce1 (0.3 vs 0.17).",
+   "evidence": "SF 1M: a5 +0.03, Bf8 +0.04",
+   "fix": "Report a difference only if it is stable across depth/multiPV re-check; below ~0.3 call moves equal."
+  },
+  {
+   "move": "17...Qh4 / 18.Nf2, 14.Nxe4 / 14...Nxe4",
+   "section": "Verdict",
+   "severity": 1,
+   "problem": "Eval jumps 0.9 pawns after the engine's own best move and back after the next best move; reader sees noise as drama.",
+   "evidence": "eval lines in the review",
+   "fix": "Use the same depth for consecutive evals, or smooth; never show a swing after a [best] move without explanation."
+  },
+  {
+   "move": "45.Rf2?!",
+   "section": "Verdict",
+   "severity": 1,
+   "problem": "A 1.3-pawn drop (SF -2.62 -> -3.92) is only an inaccuracy and not a turning point, while 22...Bb5 (0.6) is a 'mistake' and a turning point. Win-%-based grading hides the real losing moments of the ending.",
+   "evidence": "SF 1M on both positions",
+   "fix": "Turning points should also consider pawn-eval drops in clearly worse positions and the moment the result changes (e.g. the 32-36 sequence)."
+  },
+  {
+   "move": "13.Nc1 onward (plan cards)",
+   "section": "Plan card",
+   "severity": 1,
+   "problem": "Plan cards repeat the same goal for 20+ moves ('a knight on the outpost e6' for White; black 'knight on outpost d4' at 13 though trades follow, 'bishop pair: open the position' in an endgame). Black's card at 13 says 'stronger: the queenside ... avoid opening the kingside' while the structure ideas say 'kingside pawn storm'.",
+   "evidence": "reading 11-31",
+   "fix": "Recompute plan cards when material or structure changes; drop goals no piece can reach; check plan items for contradictions before printing."
+  },
+  {
+   "move": "19.Rdf1",
+   "section": "Coach",
+   "severity": 1,
+   "problem": "Duplicate sentence: 'rooks to the c-file: playable now with Rc1; rooks to the c-file: playable now with Rc1'. Also 22...Bb5 'What changes: your a-pawn goes a7-b6 (capturing)' is unreadable filler.",
+   "evidence": "reading",
+   "fix": "De-duplicate generated sentences and suppress 'what changes' items that describe one recapture deep in a line."
+  },
+  {
+   "move": "Lessons",
+   "section": "Lessons",
+   "severity": 1,
+   "problem": "Lessons are engine moves with templates ('every tempo counts: at 32.Bd2 the engine's b3: prepares a4'), and 'Keep doing: 8 moves matched the engine' is not a lesson. 'b3 prepares a4' is not what SF's line does (b3 Bd3 ...).",
+   "evidence": "SF 1M on move 32",
+   "fix": "Make each lesson a rule a player can reuse, tied to the board reason (e.g. 'keep rooks connected and watch for discovered checks on the king's diagonal')."
+  }
+ ],
+ "unclear": [
+  {
+   "move": "10.Qd2",
+   "section": "Coach",
+   "problem": "'f4 fails to Nf6' - f4 is bad, but the refutation is exf4.",
+   "fix": "Quote the engine's first reply as the refutation."
+  },
+  {
+   "move": "30.Kd2",
+   "section": "Why",
+   "problem": "'Bd2 defends the pawn on e4' is true only because it opens the e-file for Re1; not explained.",
+   "fix": "Say 'unblocks the rook on e1, which then defends e4'."
+  },
+  {
+   "move": "All moves",
+   "section": "Coach",
+   "problem": "'prophylaxis: stops an enemy idea' and 'a quiet pawn move (no direct threat)' without naming the idea.",
+   "fix": "Always name the idea being stopped, or omit the label."
+  },
+  {
+   "move": "Endgame ideas",
+   "section": "Coach",
+   "problem": "Same generic endgame do/don't list repeated every few moves; 'bring the king to the centre' for Black at move 50 while the black king is busy on the kingside.",
+   "fix": "Show endgame ideas once per phase change and only the items relevant to the concrete position."
+  }
+ ],
+ "missing": [
+  "A short story of the game: how White's queenside castling and the f/c-file fight turned into an exchange-up ending for Black, and where exactly it went from equal to lost (moves 31-36).",
+  "Explanation of the decisive tactical motif in plain words: the bishop on a4 lined up with the king on d1, so any rook move from c2 gives discovered check.",
+  "How Black converts an extra exchange: create a passed a-pawn, put rooks behind it, trade White's strong bishop (40...Bxc3 idea) - as a reusable endgame recipe.",
+  "White's defensive resources in the ending (fortress chances, the knight on f6 vs dark-squared bishop, b-pawn counterplay) and why they failed.",
+  "Comparison of the King's Indian plan the opening section promised (...f4, ...g5) with what actually happened (early ...fxe4 and play on the f-file).",
+  "Questions/exercises for the student at the key moments (e.g. 'find Black's move at 33' / 'what should Black do at 40')."
+ ],
+ "rewrite_example": {
+  "move": "34...R2c7+",
+  "current": "it is a discovered check by the bishop on a4, and the rook on c7 attacks the rook on b7; it wins the exchange for a pawn; it leaves the opponent a doubled isolated pawn on b2; next comes Bxb3+ (takes the rook, check). R8c7 does not win the exchange for a pawn (+1.5 instead of -3.0).",
+  "better": "The point of 33...Ba4: the bishop now stares at the white king on d1 through c2. Any move of the c2-rook gives check, so 34...R2c7+ blocks nothing and attacks the rook on b7 at the same time. White must save the king first (35.Rb3), and then 35...Bxb3+ wins rook for bishop. Taking with the other rook (34...R8c7?) would throw this away: no check, so White just trades on c7. Lesson for White: before grabbing b7 with 34.Rxb7, check every enemy piece on a line with your king - discovered checks win material. Lesson for Black: when a piece lines up with the enemy king, look for a move of the piece in between that attacks something."
+ },
+ "proposals": {
+  "accuracy": [
+   "Verify every generated label ('defends', 'attacks', 'trades knights', 'attack where the king is') by playing the line on a board and testing it with line-of-sight and piece identity before printing.",
+   "Take refutations and threats only from the engine PV of that exact move; never substitute a template reply.",
+   "Treat eval differences below ~0.3 pawns, or in positions beyond \u00b13, as 'equal/irrelevant'; re-search at higher depth before calling a move 'x pawns better'.",
+   "Recompute plan cards on every change in material or pawn structure, and drop goals for pieces that no longer exist or cannot reach the square."
+  ],
+  "readability": [
+   "One short headline per move (what the move does and the one reason it is good/bad); hide lines, percentages and repeated structure lines behind 'more'.",
+   "Remove sentences repeated on consecutive moves ('Structure: King's Indian chain', identical endgame ideas) and duplicate clauses.",
+   "Write lines with move numbers and a plain-language ending ('...and Black wins the exchange') instead of bare 12-ply SAN strings.",
+   "Never use vague labels ('prophylaxis: stops an enemy idea', 'a quiet pawn move') without naming the concrete idea."
+  ],
+  "improvement": [
+   "Turn each turning point into a reusable rule with the board reason (motif + trigger), and offer it as a quiz position before revealing the answer.",
+   "Add a 3-5 sentence game story connecting the phases, so the student sees cause and effect, not isolated verdicts.",
+   "For endgames, give a concrete conversion/defence recipe tied to the material balance (e.g. exchange up: passed pawn + trade the opponent's best minor piece).",
+   "Make Lessons per player about habits (calculation, checking discovered checks, piece activity), not lists of engine moves."
+  ],
+  "usability": [
+   "Offer a 'coach view' that shows only critical moves (turning points, mistakes, key tactics) with 2-3 sentences each, ready to share.",
+   "Flag uncertain/auto-generated claims so a coach knows what to verify.",
+   "Grade moves by both win-% and pawn loss so endgame collapses (e.g. 1.3 pawns at -2.6) are not hidden as 'inaccuracies'.",
+   "Export to PGN with comments so the notes can be used in normal chess software."
+  ]
+ },
+ "top_fixes": [
+  "Board-verify every generated tactical/positional label (defends/attacks/trades/king location) after playing the line, and drop any that fail.",
+  "Cut the boilerplate: one headline per move, no repeated structure/plan/endgame text, lines collapsed by default.",
+  "Take refutation reasons only from the engine PV of that move, and stop reporting sub-0.3 or hopeless-position eval differences as meaningful.",
+  "Recompute plan cards on material/structure change and check them for contradictions with the structure ideas.",
+  "Add a game narrative plus reusable rule-style lessons at the real turning points (including the moment the ending was lost), with quiz positions."
+ ],
+ "claims": [
+  {
+   "move": "header",
+   "claim": "white 4 ?!, black 1 ?! and 2 ?",
+   "verdict": "true",
+   "how": "board: counted the tags in the move blocks (21,32,41,45 / 35...,22...,40...)"
+  },
+  {
+   "move": "Opening",
+   "claim": "13...fxe4 trades knights",
+   "verdict": "false",
+   "how": "board: f5xe4 is a pawn capture; knights are traded only on move 14"
+  },
+  {
+   "move": "Opening",
+   "claim": "Plans for white: rooks on the c-file after the c5 break",
+   "verdict": "false",
+   "how": "board: both c-pawns were exchanged on move 8-9; there is no c5 break in this structure"
+  },
+  {
+   "move": "9.cxd5",
+   "claim": "Nb5 fails to a6 (it loses a knight for two pawns)",
+   "verdict": "false",
+   "how": "SF 1M: 9.Nb5 is -3.44 but refuted by 9...d4 (forking Be3/Nc3 area), not by ...a6; reason invented"
+  },
+  {
+   "move": "9.cxd5",
+   "claim": "c5 fails to d4",
+   "verdict": "true",
+   "how": "SF 1M: 9.c5 -4.39, PV 9...d4"
+  },
+  {
+   "move": "10.Qd2",
+   "claim": "f4 fails to Nf6",
+   "verdict": "unclear",
+   "how": "SF 1M: 10.f4 is -0.77 vs +1.06, but refutation is 10...exf4, not Nf6"
+  },
+  {
+   "move": "11.O-O-O",
+   "claim": "g4 fails to fxg4 (it loses a pawn)",
+   "verdict": "true",
+   "how": "SF 1M: 11.g4 -1.21, 12.fxg4 Bxg4 wins the pawn"
+  },
+  {
+   "move": "16.Bd3",
+   "claim": "Bxc5 creates a passed d-pawn, leaves isolated e5, was more precise",
+   "verdict": "true",
+   "how": "board (no black c/d/e pawn in front of d5; e5 has no d/f neighbours) + SF 1M Bxc5 +0.45 vs Bd3 +0.07"
+  },
+  {
+   "move": "16.Bd3",
+   "claim": "White's pawn on e4 is attacked and undefended",
+   "verdict": "true",
+   "how": "board: Nc5 hits e4, no white defender"
+  },
+  {
+   "move": "15.fxe4",
+   "claim": "Long-term steps: prevent Nxd2+ (the opponent's plan: outpost d4, heading for d4)",
+   "verdict": "false",
+   "how": "board: Nxd2+ is the immediate capture already answered by fxe4; it has nothing to do with an outpost on d4"
+  },
+  {
+   "move": "18.Nf2",
+   "claim": "the opponent threatens Qxe4 (it would win a pawn)",
+   "verdict": "true",
+   "how": "SF 1M on 18.h3 (pass): 18...Qxe4+ -3.00"
+  },
+  {
+   "move": "18.Nf2",
+   "claim": "Nf4 fails to exf4 (it loses a knight)",
+   "verdict": "true",
+   "how": "board: f4 covered by e5 pawn, Bxf4 only recovers a pawn"
+  },
+  {
+   "move": "20.g3",
+   "claim": "threatens gxh4, winning material",
+   "verdict": "true",
+   "how": "board: g3 pawn attacks the queen on h4"
+  },
+  {
+   "move": "21.Rc1?!",
+   "claim": "Rc1 is an inaccuracy; better was Rfg1",
+   "verdict": "true",
+   "how": "SF 1M: Rfg1 -0.11, Rc1 -0.92"
+  },
+  {
+   "move": "21...Qf3",
+   "claim": "the opponent threatens Rc7 (it would win a pawn)",
+   "verdict": "true",
+   "how": "SF 1M after 21...Kh8 (pass): 22.Rc7 +1.08"
+  },
+  {
+   "move": "22...Bb5?",
+   "claim": "mistake; better was Bf6",
+   "verdict": "true",
+   "how": "SF 1M: Bf6 -0.60, Bb5 0.00; direction right, 0.6 pawns (label 'mistake' a bit harsh)"
+  },
+  {
+   "move": "22...Bb5?",
+   "claim": "then Rc2 threatens Rxe2, winning material",
+   "verdict": "true",
+   "how": "board: rook c2 hits bishop e2 in the given line"
+  },
+  {
+   "move": "23.g4",
+   "claim": "Rgf1 fails to Bxf1 (it loses the exchange)",
+   "verdict": "true",
+   "how": "SF 1M: 23.Rgf1 -3.85, PV Bxf1"
+  },
+  {
+   "move": "24.Qxe2",
+   "claim": "Rgf1 fails to Qxd2 (it loses the exchange)",
+   "verdict": "true",
+   "how": "SF 1M: 24.Rgf1 -4.34 (loses even more than the exchange)"
+  },
+  {
+   "move": "25.Rce1",
+   "claim": "Rge1 is 0.3 pawns better",
+   "verdict": "unclear",
+   "how": "SF 1M: Rge1 +0.17, Rce1 0.00 (difference within noise)"
+  },
+  {
+   "move": "26...Bf8",
+   "claim": "a5 is 0.4 pawns better",
+   "verdict": "false",
+   "how": "SF 1M: a5 +0.03, Bf8 +0.04 - equal"
+  },
+  {
+   "move": "30.Kd2",
+   "claim": "after Kb3 Rc4, Bd2 defends the pawn on e4",
+   "verdict": "true",
+   "how": "board: Bd2 unblocks the e-file so Re1 guards e4 (true only by discovery, not explained)"
+  },
+  {
+   "move": "31.Kd1",
+   "claim": "Rf2 - defends the pawn on b2",
+   "verdict": "false",
+   "how": "board: in the line 31.Kd1 Rfc7 32.Rf3 Rc2 33.Rf2 the black rook on c2 blocks the 2nd rank; Rf2 does not reach b2"
+  },
+  {
+   "move": "32.Bd2?!",
+   "claim": "better was b3; the answer Rc2 wins a pawn",
+   "verdict": "true",
+   "how": "SF 1M: b3 -2.03, Bd2 -2.32 (small); line 33.a4 Bxa4 wins the a-pawn"
+  },
+  {
+   "move": "33.Rb3",
+   "claim": "threatens Rxb5, winning material",
+   "verdict": "true",
+   "how": "board"
+  },
+  {
+   "move": "33...Ba4",
+   "claim": "threatens Bxb3, winning material",
+   "verdict": "true",
+   "how": "board: Bxb3+ axb3 wins the exchange"
+  },
+  {
+   "move": "34...R2c7+",
+   "claim": "discovered check by the bishop on a4, rook on c7 attacks b7; wins the exchange for a pawn",
+   "verdict": "true",
+   "how": "board: checkers = a4; R2c7 hits Rb7"
+  },
+  {
+   "move": "34...R2c7+",
+   "claim": "R8c7 does not win the exchange (+1.5 instead of -3.0)",
+   "verdict": "true",
+   "how": "SF 1M: R8c7 +1.57, R2c7+ -3.29"
+  },
+  {
+   "move": "35...Rb7?!",
+   "claim": "inaccuracy; better was Rc4",
+   "verdict": "true",
+   "how": "SF 1M: Rc4 -3.46, Rb7 -2.55"
+  },
+  {
+   "move": "36...Bxb3+",
+   "claim": "it wins the exchange and a pawn",
+   "verdict": "true",
+   "how": "board: Bxb3 axb3 Rxb3"
+  },
+  {
+   "move": "Turning points",
+   "claim": "From 37...Rxb3 White was 2 points down in material without real compensation",
+   "verdict": "true",
+   "how": "board: material 16 vs 18 after 37...Rxb3; SF eval -2.3 to -6.9 in that span"
+  },
+  {
+   "move": "38...Rb5",
+   "claim": "a5: an attack on the queenside, where the enemy king is",
+   "verdict": "false",
+   "how": "board: White king on d1 (then e2/d3); same template wrong at 37...Rxb3 and 41...a5"
+  },
+  {
+   "move": "40.Ra1",
+   "claim": "it threatens Bxa5, winning material",
+   "verdict": "true",
+   "how": "SF 1M after 40...h6 (pass): 41.Rxa5 +4.49"
+  },
+  {
+   "move": "40...Bb6?",
+   "claim": "mistake; better was Bxc3",
+   "verdict": "true",
+   "how": "SF 1M: Bxc3 -2.73, Bb6 -1.22"
+  },
+  {
+   "move": "41.Kd3?!",
+   "claim": "better was Ra6",
+   "verdict": "true",
+   "how": "SF 1M: Ra6 -1.43, Kd3 -1.86"
+  },
+  {
+   "move": "42.Nf6",
+   "claim": "the knight lands on the outpost f6",
+   "verdict": "true",
+   "how": "board: no black e/g pawn can ever attack f6"
+  },
+  {
+   "move": "45.Rf2?!",
+   "claim": "inaccuracy; better was Ra1",
+   "verdict": "true",
+   "how": "SF 1M: Ra1 -2.62, Rf2 -3.92 (1.3 pawns: under-graded, should be a mistake)"
+  },
+  {
+   "move": "45...Rd8",
+   "claim": "threatens Rxd7, winning material",
+   "verdict": "true",
+   "how": "board: Nd7 undefended"
+  },
+  {
+   "move": "46.Kc4",
+   "claim": "threatens Kxb5, winning material",
+   "verdict": "true",
+   "how": "board"
+  },
+  {
+   "move": "47.Nf6",
+   "claim": "Idea: it stops Rc8+ (a check that wins the knight)",
+   "verdict": "false",
+   "how": "board: Nd7 was attacked by Rd8 and Rb7 with no defender, so the threat was simply Rxd7; Rc8+ is not the point"
+  },
+  {
+   "move": "47.Nf6",
+   "claim": "Nxe5 is 0.6 pawns better",
+   "verdict": "true",
+   "how": "SF 1M: Nxe5 -3.43, Nf6 -3.98"
+  },
+  {
+   "move": "50.b4",
+   "claim": "bxa3 is 0.9 pawns better; 'b4 does not create that passed pawn'",
+   "verdict": "false",
+   "how": "SF 1M: bxa3 -4.12, b4 -4.27 (0.15); text also says b4 creates a passed b-pawn and then that it does not"
+  },
+  {
+   "move": "51.Ra1",
+   "claim": "blockades the passed pawn on a2",
+   "verdict": "true",
+   "how": "board"
+  },
+  {
+   "move": "52...Ra3",
+   "claim": "pins the bishop on c3 to the king; threatens Rcxc3+",
+   "verdict": "true",
+   "how": "board: is_pinned(c3) = True, c-file open"
+  },
+  {
+   "move": "52.b5",
+   "claim": "the position stays lost whatever is played",
+   "verdict": "true",
+   "how": "SF 1M: Nd7 -5.75, b5 -7.12"
+  },
+  {
+   "move": "end",
+   "claim": "evaluation at the end -6.6",
+   "verdict": "true",
+   "how": "SF 1M final position -6.87"
+  },
+  {
+   "move": "17...Qh4",
+   "claim": "[best] eval -0.07 -> +0.83 then 18.Nf2 [best] +0.83 -> -0.08",
+   "verdict": "unclear",
+   "how": "eval noise: engine's own best move swings 0.9 and back; the reader cannot tell what happened"
+  },
+  {
+   "move": "13...fxe4",
+   "claim": "Why: 'The move played, fxe4: it trades knights'",
+   "verdict": "false",
+   "how": "board: same false label as in the opening section, repeated in the move block"
+  }
+ ]
+}

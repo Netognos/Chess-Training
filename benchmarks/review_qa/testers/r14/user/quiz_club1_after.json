@@ -1,0 +1,6 @@
+{
+ "B1": {"move": "Be3+", "why": "A forcing check that drives the king into the corner, after which ...Qxe4+ comes with check on the long diagonal while the h3 pawn and the e-file rook keep the white king boxed in.", "lesson_used": "Coach view rule 'list checks and captures first' (used for my own side: start with the forcing moves)"},
+ "B2": {"move": "d8=Q", "why": "Promote at once: if ...Bxd8 then Rxd8 and White stays a whole bishop up, and ...Re1+ checks run out after Kh2.", "lesson_used": "none"},
+ "B3": {"move": "Ne2", "why": "The knight, protected by the queen on d3, forks the queen on c1 and the rook on g3, so Black wins at least the exchange.", "lesson_used": "Coach view rule 'list checks and captures' / look for forcing moves (14.Be4 example) - general habit only"},
+ "B4": {"move": "Be3", "why": "The d4 pawn is loose and Qxd4 would also pin the e5 rook to the king on g7; Be3 defends d4 with the bishop, backed by the rook, and removes the danger.", "lesson_used": "Coach view rule 'when an enemy piece or pawn is loose, look at the capture first' (applied to the opponent's capture Qxd4)"}
+}

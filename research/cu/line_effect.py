@@ -454,6 +454,15 @@ def _threat_after(b: chess.Board, m0: chess.Move) -> str | None:
         elif x.piece_type_at(mm.from_square) == chess.PAWN and not mm.promotion:
             y = x.copy(stack=False)
             y.push(mm)
+            if y.is_check():
+                # a pawn check that also hits a piece is a fork, not a trap
+                hit = [t for t in y.attacks(mm.to_square) if y.color_at(t) == us and
+                       y.piece_type_at(t) in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)]
+                if hit and (best_ is None or best_[0] < 3):
+                    t = max(hit, key=lambda q: {2: 3, 3: 3, 4: 5, 5: 9}[y.piece_type_at(q)])
+                    best_ = (3, f"it threatens {x.san(mm)}, forking the king and the "
+                                f"{chess.piece_name(y.piece_type_at(t))} on {chess.square_name(t)}")
+                continue
             for t in y.attacks(mm.to_square):
                 p = y.piece_at(t)
                 if p and p.color != us and p.piece_type in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN):
@@ -546,8 +555,8 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
         if "a piece to a strong square" in x and _pawn_can_hit(m0.to_square, not us):
             continue                                   # a pawn can chase the piece away: not a strong square
         mp = re.match(r"(?:it )?prepares ([a-h][1-8])", x)
-        if mp and not any(chess.square_name(mm.to_square) == mp.group(1) for mm in own_next[1:]):
-            continue                                   # the advance it "prepares" never comes in the line
+        if mp and not any(chess.square_name(mm.to_square) == mp.group(1) for mm in own_next[1:3]):
+            continue                                   # the advance it "prepares" does not come within two moves
         if re.match(r"(?:it )?(improves the|a waiting pawn move|a quiet pawn move)", x):
             try:
                 from .explain import line_plan

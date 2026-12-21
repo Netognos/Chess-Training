@@ -25,8 +25,14 @@ export function mount(el, data, opts = {}) {
   const H = data.headers || {};
   let full0 = false; try { full0 = localStorage.getItem("rvFull") === "1"; } catch { full0 = false; }
   const st = { k: 0, line: null, j: 0, step: null, layers: new Set(["played", "best", "threat", "plan", "opening"]), F: {}, orient: opts.orientation || data.orientation || "w", full: full0, puzzle: null, shown: false };
-  const CV = data.coach_view || null;
-  const MOM = CV ? CV.moments || [] : [];
+  const CV0 = data.coach_view || null;
+  const LV_NAMES = { beginner: "Beginner (under 1200)", club: "Club (1200–1800)", advanced: "Advanced (1800+)" };
+  let lv0 = null; try { lv0 = localStorage.getItem("rvLevel"); } catch { lv0 = null; }
+  const mySide = (opts.orientation || data.orientation || "w") === "b" ? "black" : "white";
+  st.level = lv0 || CV0?.default_level?.[mySide] || "club";
+  let CV = CV0 ? (CV0.levels?.[st.level] || CV0) : null;
+  let MOM = CV ? CV.moments || [] : [];
+  const setLevel = (lv) => { st.level = lv; CV = CV0.levels?.[lv] || CV0; MOM = CV.moments || []; try { localStorage.setItem("rvLevel", lv); } catch { /* private mode */ } };
   el.classList.add("rv");
   el.innerHTML = `
     <div class="rv-head">
@@ -121,7 +127,8 @@ export function mount(el, data, opts = {}) {
   function coachViewCard() {
     const ls = CV.lessons || {};
     const kind = { missed: "missed chance", decisive: "decisive", good: "good move", blunder: "blunder", mistake: "mistake", inaccuracy: "inaccuracy" };
-    return `<div class="rv-card rv-coachview"><h3>Coach view</h3>
+    const lvBtns = CV0.levels ? `<div class="rv-levels">${Object.keys(LV_NAMES).map((k) => `<button class="btn small ${k === st.level ? "" : "secondary"}" data-a="lv:${k}">${LV_NAMES[k]}</button>`).join("")}</div>` : "";
+    return `<div class="rv-card rv-coachview"><h3>Coach view</h3>${lvBtns}
       <p>${esc((CV.story || []).join(" "))}</p>
       <h4>Key moments</h4><ol class="rv-moments">${MOM.map((m, i) => `<li><button class="rv-step" data-k="${+m.ply - 1}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.side)} · ${esc(kind[m.kind] || m.kind)}</span><br>${esc(m.text)}</button>${m.puzzle ? ` <button class="btn small secondary" data-a="pz:${i}">Try it as a puzzle</button>` : ""}</li>`).join("")}</ol>
       <h4>Lessons</h4><div class="rv-two">${["white", "black"].map((sd) => ls[sd]?.length ? `<div><b>${sd === "white" ? esc(H.White || "White") : esc(H.Black || "Black")}</b><ul class="rv-list">${ls[sd].map((x) => `<li><button class="rv-step" data-k="${(x.moves[0] || 1) - 1}">${esc(x.text)}</button></li>`).join("")}</ul></div>` : "").join("")}</div>
@@ -265,6 +272,7 @@ export function mount(el, data, opts = {}) {
     else if (a === "full") { st.full = !st.full; try { localStorage.setItem("rvFull", st.full ? "1" : "0"); } catch { /* private mode */ } render(); }
     else if (a.startsWith("pz:")) { const m = MOM[+a.slice(3)]; go(+m.ply - 1); st.puzzle = m; st.shown = false; render(); }
     else if (a === "pzshow") { st.shown = true; render(); }
+    else if (a.startsWith("lv:")) { setLevel(a.slice(3)); render(); }
     else if (a === "pzexit") { st.puzzle = null; render(); }
   }
   el.addEventListener("click", (e) => {

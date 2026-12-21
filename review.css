@@ -147,3 +147,4 @@ body.review-standalone {
 .rv-moments li { margin: 6px 0; }
 .rv-rule { background: var(--soft, #f3f6fb); border-left: 3px solid #1f6fd1; padding: 6px 8px; margin: 8px 0; font-size: 0.95em; }
 .rv-puzzle h3 { margin-top: 0; }
+.rv-levels { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
