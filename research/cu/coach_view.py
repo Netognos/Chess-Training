@@ -71,7 +71,8 @@ HINTS = {
 LEVELS = {
     # min loss for a moment, moments per side, max moments, plies in lines, which causes count, words
     "beginner": dict(min_loss=10, per_side=2, max_moments=5, plies=4, numbers=False,
-                     causes={"mate", "forcing", "tactic", "missed", "missed_mate", "pawn_ending"}, big_only=True),
+                     causes={"mate", "forcing", "tactic", "missed", "missed_mate", "missed_check", "pawn_ending", "quiet_threat",
+                             "guard", "opening_queen", "king_centre", "pawn_cover"}, big_only=False),
     "club": dict(min_loss=7, per_side=3, max_moments=8, plies=6, numbers=False, causes=None, big_only=False),
     "advanced": dict(min_loss=5, per_side=5, max_moments=12, plies=10, numbers=True, causes=None, big_only=False),
 }
@@ -82,6 +83,12 @@ RULES_BEGINNER = {
     "missed": "Every move, first look at what you can take for free.",
     "missed_mate": "Every move, first look at your checks.",
     "pawn_ending": "Count the pawn ending before you trade the last pieces.",
+    "quiet_threat": "Before every move, ask: what does my opponent want to do next?",
+    "missed_check": "Every move, first look at your checks.",
+    "guard": "Before you move a piece, ask: what was it protecting?",
+    "opening_queen": "In the opening, bring out knights and bishops first; the queen comes later.",
+    "pawn_cover": "Pawns can't move back. Before you push one, ask: which square does it stop protecting?",
+    "king_centre": "Castle early. A king in the middle gets checked.",
 }
 BIG = re.compile(r"knight|bishop|rook|queen|exchange|mate|promot")
 
@@ -478,7 +485,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         rule_ = RULES_BEGINNER.get(f.get("cause"), f.get("rule")) if level == "beginner" else f.get("rule")
         line_ = " ".join((f.get("line") or "").split()[:LV["plies"]])
         if level == "beginner":
-            text = re.sub(r" \([^)]*\d\.[^)]*\)", "", text)   # no move lists for beginners; plain reasons stay
+            text = re.sub(r" \((?=(?:[^)]*\d\.){2})[^)]*\)", "", text)   # no move lists (2+ moves) for beginners
         moments.append(dict(ply=p["ply"], idx=i, side=SIDE[p["color"]], kind="missed" if f.get("missed") else
                             ("decisive" if i == decisive else p.get("cls")), title=title, text=text,
                             better=f.get("better"), line=line_, rule=rule_, cause=f.get("cause"),
@@ -576,5 +583,5 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         elif res == "1/2-1/2":
             story.append("The game was drawn.")
     if level == "beginner":
-        story = [re.sub(r" \([^)]*\d\.[^)]*\)", "", x) for x in story]
+        story = [re.sub(r" \((?=(?:[^)]*\d\.){2})[^)]*\)", "", x) for x in story]
     return dict(story=story, moments=moments, lessons=lessons, level=level)
