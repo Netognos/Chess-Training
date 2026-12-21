@@ -310,8 +310,12 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                     gain = "back " + gain      # the side was down material and the line only restores it
             if best.mate is not None and best.mate > 0:
                 gain = f"mate in {best.mate}"
-            parts.append(f"{san} is {'an' if cls == 'inaccuracy' else 'a'} {cls} (it gives away {loss:.0f}% of the "
-                         f"winning chances). Better was {bsan}"
+            try:
+                pw_ = max(0, before.best.value + (after.lines[0].value if after and after.lines else 0)) / 100
+            except Exception:    # noqa: BLE001
+                pw_ = 0
+            cost_ = (f" (it costs about {pw_:.1f} pawns)" if 0.3 <= pw_ < 9 else "")
+            parts.append(f"{san} is {'an' if cls == 'inaccuracy' else 'a'} {cls}{cost_}. Better was {bsan}"
                          + (f", which {'mates' if gain == 'mate' else ('forces ' + gain) if gain.startswith('mate in') else 'wins ' + gain}"
                             if gain else "") + ".")
     a = b.copy(stack=False)
