@@ -3,6 +3,7 @@
 usage: python research/scripts/review_text.py reviews/GAME.json [OUT.md]
 """
 import json
+import os
 import sys
 
 
@@ -33,6 +34,9 @@ def main():
     op = g.get("opening") or {}
     out.append(f"- opening: {op.get('eco')} {op.get('name')}; theory until ply {op.get('theory_until')}")
     cv = g.get("coach_view")
+    lv_ = os.environ.get("REVIEW_LEVEL")
+    if cv and lv_ and cv.get("levels", {}).get(lv_):
+        cv = cv["levels"][lv_]
     if cv:
         out.append("## Coach view")
         out.append("### The story of the game")
@@ -75,6 +79,8 @@ def main():
             out.append("- " + x["text"])
     out.append("")
     ops = g.get("opening_plans")
+    last_eg = [None]
+    last_goal, last_coach = {}, {}
     for p in g["plies"]:
         out.append(f"## {p['num']} {p['san']}{p['symbol']}  [{p['cls']}]  eval {ev(p['eval'])} -> {ev(p['eval_after'])} (White's view)  phase {p['phase']}")
         if p.get("short"):
@@ -88,7 +94,7 @@ def main():
         if p.get("next_moves"):
             out.append("Engine's next moves (blue arrows): " + "; ".join(f"{i + 1}. {x['san']} - {x['purpose']}" for i, x in enumerate(p["next_moves"])))
         for ln in p.get("lines", []):
-            out.append(f"Line [{ln['kind']}] {ln['name']}: " + " ".join(m["san"] for m in ln["moves"]))
+            out.append(f"Line [{ln['kind']}] {ln['name']}: " + " ".join(m["san"] for m in ln["moves"][:8]))
         if p.get("steps"):
             out.append("Long-term steps (purple)" + (f", after {p['steps_after']}" if p.get("steps_after") else "") + ": " + " | ".join(
                 s["text"] + (f" [blue arrow {s['engine_move']}]" if s.get("engine_move") else "") for s in p["steps"]))
@@ -104,16 +110,19 @@ def main():
         elif p.get("card"):
             c = p["card"]
             if c.get("same_as"):
-                out.append(f"Plan card: unchanged since {c['same_as']}")
+                pass                       # unchanged: nothing to show (the app folds it the same way)
             else:
                 for sd in ("white", "black"):
                     x = c[sd]
+                    if last_goal.get(sd) == x["goal"]:
+                        continue                   # same goal as the last card shown: not repeated
+                    last_goal[sd] = x["goal"]
                     out.append(f"Plan card ({sd}{', after ' + c['after'] if c.get('after') else ', position before the move'}): goal: {x['goal']}" + (f"; plan (engine line): {' / '.join(x['plan'])}" if x["plan"] else "")
                                + (f"; watch out: {' / '.join(x['watch'])}" if x["watch"] else ""))
         elif p.get("assess"):
             a = p["assess"]
             if a.get("same_as"):
-                out.append(f"How to play: unchanged since {a['same_as']}")
+                pass
             elif a.get("changed"):
                 ch = a["changed"]
                 for sd in ("white", "black"):
@@ -125,9 +134,15 @@ def main():
                     x = a[sd]
                     out.append(f"How to play ({sd}){' after ' + a['after'] if a.get('after') else '; position before the move'}: win condition: {x['win_condition']}; "
                                + j("stronger", x["strengths"]) + j("weaker", x["weaknesses"]) + j("how", x["how"]) + j("avoid", x["avoid"]))
-        if p.get("endgame") and p["endgame"].get("same_as"):
-            out.append(f"Endgame ideas: unchanged since {p['endgame']['same_as']}")
+        eg_sig = None
+        if p.get("endgame") and not p["endgame"].get("same_as"):
+            e_ = p["endgame"]
+            eg_sig = repr([(sd, [x["text"] for x in (e_.get(sd) or {}).get("do", [])], [x["text"] for x in (e_.get(sd) or {}).get("dont", [])])
+                           for sd in ("white", "black")])
+        if p.get("endgame") and (p["endgame"].get("same_as") or eg_sig == last_eg[0]):
+            pass                           # the same ideas as before: shown once, not on every move
         elif p.get("endgame"):
+            last_eg[0] = eg_sig
             e = p["endgame"]
             if e.get("plan"):
                 out.append(f"Endgame plan in the engine line ({e['plan']['line']}): " + " ".join(
@@ -139,6 +154,9 @@ def main():
                                + j("don't", [x["text"] for x in v.get("dont", [])]))
         for c in p.get("coach") or []:
             if c["title"] not in ("Long-term plan",):
+                if last_coach.get(c["title"]) == c["text"]:
+                    continue
+                last_coach[c["title"]] = c["text"]
                 out.append(f"Coach - {c['title']}: {c['text']}")
         out.append("")
     txt = "\n".join(out)

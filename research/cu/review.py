@@ -1638,10 +1638,12 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                         not c_[sd]["goal"].startswith("Mate") and not prev_card[sd]["goal"].startswith("Mate"):
                     c_[sd]["goal"] = prev_card[sd]["goal"]       # the goal holds while material and band hold
         prev_card = c_
-        if card_shown and card_shown[0] == c_["key"]:
+        # folded when nothing a reader would notice changed: the same goals for both sides and the same material
+        goal_key = (c_["key"].split("|")[0], c_["white"]["goal"], c_["black"]["goal"])
+        if card_shown and (card_shown[0] == c_["key"] or card_shown[2] == goal_key):
             c_["same_as"] = card_shown[1]
         else:
-            card_shown = (c_["key"], q["num"] + q["san"])
+            card_shown = (c_["key"], q["num"] + q["san"], goal_key)
     # endgame ideas that did not change since the last ones shown are folded the same way
     eg_shown = None
     for q in plies:

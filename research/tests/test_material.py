@@ -75,3 +75,18 @@ def test_bishop_shut_in_cannot_get_out():
     for m in "e4 c6 d4 d5 Nc3 dxe4 Nxe4".split():
         b2.push_san(m)
     assert _feasible("the light-squared bishop gets out to f5/g4 first", b2)
+
+
+def test_new_motifs():
+    from cu.tactic_words import motif, guard_left, weakened_squares
+    assert "skewers the king" in motif("8/8/q2k4/8/8/8/8/4K2R w - - 0 1", ["h1h6", "d6c5", "h6a6"], chess.WHITE)
+    assert "back rank" in motif("6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", ["a1a8"], chess.WHITE)
+    assert "removes the defender" in motif("6k1/8/5n2/3r4/8/2B5/8/3QK3 w - - 0 1", ["c3f6", "g8f7", "d1d5"], chess.WHITE)
+    # a plain recapture is no deflection
+    assert motif("3rr3/pq1n1bbk/1pp3pp/3pBp2/PP1P4/2PN1PP1/2Q1R1BP/4R1K1 b - - 3 31",
+                 ["g7e5", "d3e5", "d7e5", "e2e5"], chess.BLACK) is None or "deflect" not in motif(
+        "3rr3/pq1n1bbk/1pp3pp/3pBp2/PP1P4/2PN1PP1/2Q1R1BP/4R1K1 b - - 3 31", ["g7e5", "d3e5", "d7e5", "e2e5"], chess.BLACK)
+    b = chess.Board("rnbqkb1r/pp2pppp/2p2n2/8/3PN3/8/PPP2PPP/R1BQKBNR w KQkq - 1 5")
+    assert "stops guarding the pawn on d4" in guard_left(b, b.parse_san("Qe2"))
+    b = chess.Board("8/3k3p/r2P2p1/5p2/5K2/3R3P/5PP1/8 b - - 2 42")
+    assert [chess.square_name(q) for q in weakened_squares(b, b.parse_san("h6"))] == ["g6"]

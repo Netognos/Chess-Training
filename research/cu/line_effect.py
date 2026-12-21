@@ -581,6 +581,14 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
         par = None
     if par:
         eb = [par] + [x for x in eb if not re.match(r"(?:it )?(improves the|brings the|a quiet|a waiting|develops)", x)]
+    # the material truth comes first: a line that wins material says so before trades or structure
+    try:
+        from .material import outcome as _oc
+        oc_ = _oc(b.fen(), list(best.pv[:12]), b.turn, base_fen=base_fen)
+        if oc_.gain and oc_.words() and not any(re.search(r"\bwins?\b|mate", x) for x in eb):
+            eb = [("it wins back " if oc_.back() else "it wins ") + oc_.words()] + eb
+    except Exception:    # noqa: BLE001
+        pass
     thr = _threat_after(b, m0)
     if thr and not any(x.startswith(("it wins", "it mates", "takes back")) for x in eb):
         eb.insert(0, thr)

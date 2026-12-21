@@ -99,6 +99,11 @@ def motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> st
     Returns a short phrase such as 'Qg6+ forks the king and the rook on h7'."""
     b = chess.Board(fen)
     seen = 0
+    try:
+        from .material import outcome as _oc
+        net_ = _oc(fen, list(line), who).net            # what the whole line wins: skewer/defender/deflection need it
+    except Exception:    # noqa: BLE001
+        net_ = 0
     for idx_, u in enumerate(line):
         try:
             m = chess.Move.from_uci(u)
@@ -111,11 +116,17 @@ def motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> st
         recapture = bool(b.move_stack) and b.peek().to_square == m.to_square and b.is_capture(m)
         before_pins = {s for s in chess.SquareSet(b.occupied_co[not who]) if b.is_pinned(not who, s)}
         before_att = {s: set(b.attacks(s)) for s in chess.SquareSet(b.occupied_co[who])}
+        bpre = b.copy(stack=False)
         b.push(m)
         if not mine or recapture:
             continue
         seen += 1
         if b.is_checkmate():
+            k_ = b.king(not who)
+            back_ = 0 if (not who) == chess.WHITE else 7
+            if (k_ is not None and chess.square_rank(k_) == back_ and chess.square_rank(m.to_square) == back_
+                    and b.piece_type_at(m.to_square) in (chess.ROOK, chess.QUEEN)):
+                return f"{san} is mate on the back rank (the king is boxed in by its own pawns)"
             return f"{san} is mate"
         to = m.to_square
         checkers = list(b.checkers())
@@ -148,6 +159,27 @@ def motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> st
         if len(tg) >= 2 and won_t:
             tg.sort(key=lambda t: -VAL[b.piece_type_at(t)])
             return f"{san} forks {_desc(b, tg[0])} and {_desc(b, tg[1])}"
+        # skewer: a slider hits a big piece (or the king) with a piece behind it on the same line, which the line wins
+        if b.piece_type_at(to) in (chess.BISHOP, chess.ROOK, chess.QUEEN):
+            for t in chess.SquareSet(b.attacks(to)):
+                if b.color_at(t) != (not who):
+                    continue
+                ray = chess.SquareSet(chess.ray(to, t))
+                beyond = [q for q in ray if q not in chess.SquareSet(chess.between(to, t)) and q != to and q != t
+                          and chess.square_distance(q, to) > chess.square_distance(t, to)]
+                beyond.sort(key=lambda q: chess.square_distance(q, to))
+                nxt_ = next((q for q in beyond if b.piece_at(q)), None)
+                if (nxt_ is not None and b.color_at(nxt_) == (not who) and nxt_ in taken and
+                        (b.piece_type_at(t) == chess.KING or VAL[b.piece_type_at(t)] > VAL[b.piece_type_at(nxt_)])
+                        and b.piece_type_at(nxt_) != chess.PAWN and net_ >= 2):
+                    return f"{san} skewers {_desc(b, t)}: when it moves, {_desc(b, nxt_)} behind it falls"
+        # removing the defender: this capture takes a piece that was the only guard of another piece the line then wins
+        if bpre.is_capture(m) and bpre.piece_at(to) is not None:
+            for q in chess.SquareSet(bpre.attacks(to)):
+                if (bpre.color_at(q) == (not who) and bpre.piece_type_at(q) not in (chess.PAWN, chess.KING)
+                        and len(rest) >= 2 and rest[1][2:4] == chess.square_name(q)
+                        and len(bpre.attackers(not who, q)) == 1 and q != to and net_ >= 2):
+                    return f"{san} removes the defender of {_desc(b, q)}"
         pins = [s for s in chess.SquareSet(b.occupied_co[not who]) if b.is_pinned(not who, s) and s not in before_pins]
         pins = [s for s in pins if b.piece_type_at(s) != chess.PAWN]
         if pins:
@@ -159,6 +191,24 @@ def motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> st
                    and b.piece_type_at(t) in (chess.QUEEN, chess.ROOK, chess.KING)]
             if new:
                 return f"{san} opens a discovered attack by {_desc(b, s)} on {_desc(b, new[0])}"
+        if len(rest) >= 2 and seen == 1:
+            try:
+                r_ = chess.Move.from_uci(rest[0])
+                n_ = chess.Move.from_uci(rest[1])
+                if r_ in b.legal_moves:
+                    guards = set(b.attacks(r_.from_square)) if b.piece_at(r_.from_square) else set()
+                    c_ = b.copy(stack=False)
+                    c_.push(r_)
+                    if n_ in c_.legal_moves and (c_.is_capture(n_) or c_.gives_check(n_)):
+                        tq = n_.to_square
+                        was_guarded = tq in guards and b.piece_type_at(r_.from_square) != chess.KING
+                        still = r_.to_square != tq and tq in set(c_.attacks(r_.to_square))
+                        if was_guarded and not still and r_.to_square == to and tq != to and net_ >= 1:
+                            nm = chess.piece_name(b.piece_type_at(r_.from_square))
+                            return (f"{san} deflects the {nm}: after it takes on {chess.square_name(to)}, "
+                                    f"{c_.san(n_)} follows on {chess.square_name(tq)}")
+            except (ValueError, IndexError):
+                pass
         if checkers and seen == 1:
             continue                                   # a plain check: look at the next move
         if seen >= max_moves:
@@ -243,3 +293,39 @@ def parried_threat(b: chess.Board, m: chess.Move) -> str | None:
     if what == "mate":
         return f"it stops {san} mate"
     return f"it stops {san}" + (f" ({what})" if what else ", which would win material")
+
+
+def guard_left(b: chess.Board, m: chess.Move) -> str | None:
+    """The move takes away the only guard of an own piece or pawn that the opponent then attacks:
+    'Qe2 stops guarding the pawn on d4'. Only when that piece is attacked after the move and no longer defended."""
+    col = b.turn
+    pt = b.piece_type_at(m.from_square)
+    if pt is None or b.is_capture(m):
+        return None
+    before = set(b.attacks(m.from_square))
+    a = b.copy(stack=False)
+    a.push(m)
+    after = set(a.attacks(m.to_square))
+    for q in before - after:
+        if a.color_at(q) != col or a.piece_type_at(q) == chess.KING or q == m.to_square:
+            continue
+        if b.attackers(col, q) and len(b.attackers(col, q)) == 1 and a.attackers(not col, q) and not a.attackers(col, q):
+            return (f"{a.san(chess.Move.null()) if False else ''}{chess.piece_symbol(pt).upper() if pt != chess.PAWN else ''}"
+                    f"{chess.square_name(m.to_square)} stops guarding the {chess.piece_name(a.piece_type_at(q))} on "
+                    f"{chess.square_name(q)}")
+    return None
+
+
+def weakened_squares(b: chess.Board, m: chess.Move) -> list[int]:
+    """Squares that a pawn move takes away from the pawn's guard (the pawn guarded them before, no own pawn does after)."""
+    if b.piece_type_at(m.from_square) != chess.PAWN:
+        return []
+    col = b.turn
+    a = b.copy(stack=False)
+    a.push(m)
+    out = []
+    for q in chess.SquareSet(chess.BB_PAWN_ATTACKS[col][m.from_square]):
+        own_pawn_guard = [x for x in a.attackers(col, q) if a.piece_type_at(x) == chess.PAWN]
+        if not own_pawn_guard:
+            out.append(q)
+    return out

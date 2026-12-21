@@ -34,6 +34,10 @@ RULES = {
     "plan": "When nothing is forcing, improve your worst piece before starting play elsewhere.",
     "quiet_threat": "Before you move, ask what the opponent threatens next: a quiet move can win material too.",
     "check_reply": "When you are in check, compare every way out (block, capture, king move) before choosing.",
+    "guard": "Before you move a piece, check what it was guarding: a defender that walks away leaves something loose.",
+    "opening_queen": "In the opening, keep the queen out of the way until your pieces are out: a queen move can leave something unguarded.",
+    "pawn_cover": "A pawn can never move back: before you push one, check which squares it stops guarding and who can use them.",
+    "king_centre": "Castle before the centre opens: a king left in the middle gets hit by checks that win time or material.",
     "missed_check": "Look at your checks first: a check can win material.",
     "missed_quiet": "Look for moves that attack something: a quiet attack can win material.",
     "endgame_king": "In the endgame the king is a fighting piece: bring it to the action.",
@@ -52,6 +56,10 @@ HINTS = {
     "plan": "Which of your pieces is worst placed?",
     "quiet_threat": "What does the opponent threaten? Find the move that stops it.",
     "check_reply": "You are in check. Compare every way out.",
+    "guard": "One of your pieces is guarding something important. Keep it there.",
+    "opening_queen": "Which of your pawns needs the queen as a guard?",
+    "pawn_cover": "Which square does each pawn move give away?",
+    "king_centre": "Where is your king, and which checks can the opponent give?",
     "missed_check": "Start with the checks.",
     "missed_quiet": "A quiet move wins material. What can you attack?",
     "endgame_king": "Where does your king belong?",
@@ -148,7 +156,7 @@ def _hint(p: dict, f: dict) -> str:
     return "A quiet move is best here. What can you attack or improve?"
 
 
-def analyse_move(p: dict, prev: dict | None = None) -> dict:
+def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> dict:
     """Plain facts for one marked move: what it gave up (or missed), the better move, the cause and the rule."""
     us = chess.WHITE if p["color"] == "w" else chess.BLACK
     them = not us
@@ -278,6 +286,43 @@ def analyse_move(p: dict, prev: dict | None = None) -> dict:
         out["cause"] = "plan"
         out["reason"] = (f"after it you are {_band(wp1)}; with {out['better']} you would stay "
                          f"{_band(_mover_wp(p, False))}" if out["better"] else f"after it you are {_band(wp1)}")
+    mv_ = chess.Move.from_uci(p["uci"])
+    if out["cause"] in ("forcing", "quiet_threat", "tactic"):
+        from .tactic_words import guard_left, weakened_squares
+        gl = guard_left(b, mv_)
+        if gl:
+            gl = "it " + gl.split(" ", 1)[1]
+            out["reason"] = f"{gl}, and {reply} takes it" if reply and out["cause"] == "forcing" else f"{gl}; " + out["reason"]
+            qmove = b.piece_type_at(mv_.from_square) == chess.QUEEN and b.fullmove_number <= 10
+            out["cause"] = "opening_queen" if qmove else "guard"
+        else:
+            ws = weakened_squares(b, mv_)
+            if ws:
+                # who uses the weakened squares: the refutation line or the game itself (next 8 plies)
+                used = []
+                seqs = [(ref["moves"][1:9] if ref else []), [{"uci": q["uci"], "san": f"{q['num']}{q['san']}"} for q in (nxt or [])[:8]]]
+                for seq in seqs:
+                    for mm in seq:
+                        if chess.parse_square(mm["uci"][2:4]) in ws and mm not in used:
+                            used.append(mm)
+                    if used:
+                        break
+                if used:
+                    sqn = ", ".join(chess.square_name(q) for q in ws)
+                    them_name = "white" if them == chess.WHITE else "black"
+                    out["reason"] = (f"it takes away the pawn guard of {sqn}, and the {them_name} pieces use it "
+                                     f"({', '.join(x['san'] for x in used[:3])})")
+                    if out.get("gives"):
+                        out["reason"] += f"; it costs {out['gives']}"
+                    out["cause"] = "pawn_cover"
+    if out["cause"] in ("forcing", "tactic") and b.king(us) is not None and b.has_castling_rights(us) and \
+            chess.square_file(b.king(us)) in (3, 4) and reply and ref and len(ref["moves"]) > 1:
+        a2 = chess.Board(p["fen_after"])
+        try:
+            if a2.gives_check(chess.Move.from_uci(ref["moves"][1]["uci"])):
+                out["cause"] = "king_centre"
+        except ValueError:
+            pass
     out["rule"] = RULES[out["cause"]]
     out["line"] = _sans(best, p["num"], 6)
     out["missed"] = out["cause"] in ("missed", "missed_mate", "missed_check", "missed_quiet")
@@ -351,7 +396,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     for i, p in enumerate(plies):
         if p.get("cls") in ("inaccuracy", "mistake", "blunder"):
             try:
-                facts[i] = analyse_move(p, plies[i - 1] if i else None)
+                facts[i] = analyse_move(p, plies[i - 1] if i else None, plies[i + 1:i + 9])
             except Exception:    # noqa: BLE001
                 facts[i] = None
     # per-move short text
