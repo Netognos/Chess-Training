@@ -428,7 +428,8 @@ def lint_game(g, L):
         refl = next((ln for ln in p.get("lines", []) if ln["kind"] == "refutation"), None)
         mrep = re.search(r"The answer (\S+) wins (.+?) for the opponent", p.get("text", ""))
         if mrep and refl:
-            ucis = [x["uci"] for x in refl["moves"]][:7]          # the immediate consequence (move + 6 plies)
+            from cu.material import forcing_cut as _fc
+            ucis = _fc(p["fen"], [x["uci"] for x in refl["moves"]], 7)   # the immediate consequence
             got = _cons(p["fen"], ucis, not us)
             said = mrep.group(2)
             diff_ok = said == "a pawn" or said.endswith("pawns' worth of material")   # named as the difference

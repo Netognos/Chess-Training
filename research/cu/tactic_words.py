@@ -291,7 +291,9 @@ def parried_threat(b: chess.Board, m: chess.Move) -> str | None:
             return None
     san = x.san(t)
     if what == "mate":
-        return f"it stops {san} mate"
+        return f"it stops {san}" + ("" if san.endswith("#") else " mate")
+    if what and t.to_square == m.from_square and what.startswith("wins the "):
+        return f"it takes the {what[9:]} out of attack"           # the attacked piece moves away
     return f"it stops {san}" + (f" ({what})" if what else ", which would win material")
 
 

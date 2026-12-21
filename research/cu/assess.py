@@ -185,8 +185,9 @@ def assess(b: chess.Board, white_cp: float | None = None, phase: str | None = No
             blockers = ("the king" if end and no_queens else "") + (" or a knight" if b.pieces(chess.KNIGHT, col) else "") or "a piece"
             how.append(f"Blockade the enemy passed pawn on {sq} ({blockers.strip(' or')} on the square in front of it).")
         # majorities
+        no_q_ = not (b.pieces(chess.QUEEN, chess.WHITE) or b.pieces(chess.QUEEN, chess.BLACK))
         for m in f_me["majorities"]:
-            if m["own"] > m["opp"]:
+            if m["own"] > m["opp"] and (end or no_q_):      # a majority is an endgame plan: not with queens on
                 cond.append((5, f"the {m['wing']} pawn majority ({m['own']} against {m['opp']}): advance it to create a "
                                 f"passed pawn, typically in the endgame"))
         # enemy weak pawns: targets (labels merged per square, squares with the same labels grouped)

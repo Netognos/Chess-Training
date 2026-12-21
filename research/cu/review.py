@@ -322,9 +322,17 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
     if rep and rep.pv and cls not in ("best", "good"):
         rsan = a.san(chess.Move.from_uci(rep.pv[0]))
         # counted from before the move played, never from before the opponent's last capture
-        from .material import outcome as _oc
-        oc_played = _oc(b.fen(), [mv.uci()] + list(rep.pv[:6]), not us)   # the immediate consequence of the move
+        from .material import outcome as _oc, forcing_cut
+        oc_played = _oc(b.fen(), forcing_cut(b.fen(), [mv.uci()] + list(rep.pv), 7), not us)   # the immediate consequence of the move
         loss_what = oc_played.words() if oc_played.gain else None
+        try:
+            drop_ = before.best.value + rep.value if before and before.best else None
+        except Exception:    # noqa: BLE001
+            drop_ = None
+        if loss_what and not oc_played.mate and drop_ is not None and drop_ < 60 * min(oc_played.net, 3):
+            loss_what = None                  # the eval does not show that much material lost
+        if loss_what and not oc_played.mate and _oc(b.fen(), [mv.uci()] + [x["uci"] for x in line_moves(a.fen(), rep.pv)], not us).net < 1:
+            loss_what = None                  # the line shown gives it back: nothing to name
         if loss_what and before and before.best and before.best.pv:
             # the same material is lost after the better move too: it is not what this move gives away
             nb_ = max(0, _oc(b.fen(), before.best.pv[:12], not us).net)
@@ -424,9 +432,9 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                 from . import explain as XP
                 sd_us, sd_them = ("white", "black") if us == chess.WHITE else ("black", "white")
                 theirs = [f for f in XP.line_plan(a.fen(), list(rep.pv[:12]), 12, base_fen=b.fen()).get(sd_them, {}).get("facts", [])
-                          if not f.startswith("castles")][:2]
+                          if not f.startswith("castles") and not re.search(r"\b[a-h][1-8]-[a-h][1-8]", f)][:2]   # no route lists
                 ours = [f for f in XP.line_plan(b.fen(), best.pv, 12).get(sd_us, {}).get("facts", [])
-                        if not f.startswith("castles")][:1]
+                        if not f.startswith("castles") and not re.search(r"\b[a-h][1-8]-[a-h][1-8]", f)][:1]
                 bsan = b.san(chess.Move.from_uci(best.pv[0]))
                 if theirs:
                     parts.append(f"What changes: after {rsan} " + ", ".join(
@@ -745,7 +753,7 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
         r = EG.move_reason(b, m) if phase_end else None
         if r:
             words.append(r.replace("it ", "", 1))
-        elif pt in (chess.KNIGHT, chess.BISHOP) and m.from_square in (
+        elif pt in (chess.KNIGHT, chess.BISHOP) and b.fullmove_number <= 15 and m.from_square in (
                 (chess.B1, chess.G1, chess.C1, chess.F1) if us else (chess.B8, chess.G8, chess.C8, chess.F8)):
             words.append(f"develops the {PIECE_NAMES[pt]}")
         elif pt == chess.PAWN and m.from_square in [x if isinstance(x, int) else x.get("square")
@@ -756,6 +764,8 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
         elif pt == chess.PAWN and m.to_square in (chess.D4, chess.E4, chess.D5, chess.E5) and \
                 chess.square_rank(m.from_square) in ((1, 2) if us else (6, 5)):
             words.append(f"occupies the centre with the pawn on {chess.square_name(m.to_square)}")
+        elif pt == chess.PAWN and _opens_bishop(b, a, m, us):
+            words.append(_opens_bishop(b, a, m, us))
         elif pt == chess.PAWN and _supported_advance(a, m, us):
             t = _supported_advance(a, m, us)
             words.append(f"prepares {chess.square_name(t)}" + ("" if _SUPPORT_SAID[0] else " (the pawn will be supported there)"))
@@ -1348,6 +1358,15 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             # at most a mistake ("?"), and the text says the advantage remains
             if cls == "blunder" and mover1 >= 60:
                 cls = "mistake"
+            # the size of the symbol also follows the evaluation in pawns: "??" for a move that costs about two pawns
+            # or leaves the mover clearly worse; a pawn thrown away is never just "fine"
+            if not decided and not quiet_end and not played_mate and e0.get("mate") is None and e1.get("mate") is None:
+                if cls == "blunder" and cp_loss < 150 and mover1 >= 33:
+                    cls = "mistake"
+                if cls in ("best", "good") and best_uci != mv.uci() and cp_loss >= 80:
+                    cls = "inaccuracy"
+                if cls == "inaccuracy" and cp_loss >= 150:
+                    cls = "mistake"
             prev = (fens[i - 1], moves[i - 1].uci()) if i > 0 and boards[i - 1].is_capture(moves[i - 1]) else None
             text, best_line, refute = explain(b, mv, before, after, cls, loss, prev)
             if mate1 and not played_mate and best_uci:
@@ -1840,6 +1859,15 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
         col_ = chess.WHITE if q["color"] == "w" else chess.BLACK
         # the line may start with another move than the one played (Why <engine move>): count from its own start
         return _ocx(q["fen"], ucis, col_, plies=len(ucis)).gain
+    def _mate_n(t_):
+        # long mate counts change from move to move with the search: name only short ones
+        t_ = re.sub(r"(forces|starts a forced|allows a forced) mate in (\d+)",
+                    lambda m_: m_.group(0) if int(m_.group(2)) <= 5 else f"{m_.group(1)} mate", t_)
+        return re.sub(r"\bmate in (\d+)", lambda m_: m_.group(0) if int(m_.group(1)) <= 5 else "a forced mate", t_)
+    for q in plies:
+        for fld in ("text", "why", "idea"):
+            if q.get(fld):
+                q[fld] = _mate_n(q[fld])
     for q in plies:
         for fld in ("why", "idea", "short"):
             t_ = q.get(fld)
@@ -1852,7 +1880,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                 return "" if not _eval_ok(q, m_.group(2), bool(m_.group(1))) else m_.group(0)
             new_ = re.sub(r"(?:; |: |^)?it wins (back )?((?:a|the|two|three|four|new) [^;.]+?)(?=[;.]|$)", _fix, t_)
             new_ = re.sub(r":\s*;", ":", new_).replace(": .", ".").replace("::", ":")
-            q[fld] = new_
+            q[fld] = _dedup_parts(new_)
     # the coach view: story, key moments, lessons and one plain sentence per move, built from the checked facts
     try:
         from . import coach_view as CV
@@ -1860,6 +1888,38 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     except Exception as e:    # noqa: BLE001
         res_["coach_view_error"] = repr(e)
     return res_
+
+
+def _opens_bishop(b: chess.Board, a: chess.Board, m: chess.Move, us: chess.Color) -> str:
+    """A pawn move that gives a bishop still at home a new square on the long diagonal (b6 for Bb7, g6 for Bg7)."""
+    home = (chess.C1, chess.F1) if us else (chess.C8, chess.F8)
+    for sq in home:
+        pc = b.piece_at(sq)
+        if not pc or pc.piece_type != chess.BISHOP or pc.color != us:
+            continue
+        for t in (m.from_square,):
+            if t in a.attacks(sq) and t not in b.attacks(sq) and a.piece_at(t) is None:
+                return f"makes room for the bishop on {chess.square_name(t)}"
+    return ""
+
+
+def _dedup_parts(t: str) -> str:
+    """Within each sentence, drop a '; '-part that repeats an idea already said (a promotion, a mate)."""
+    out = []
+    for sent in re.split(r"(?<=\.) ", t):
+        parts, seen = [], set()
+        for x in sent.split("; "):
+            k_ = ("promot" if "promot" in x else "mate" if ("#" in x or " mate" in x) else None)
+            if k_ and k_ in seen:
+                continue
+            if k_:
+                seen.add(k_)
+            parts.append(x)
+        j_ = "; ".join(parts)
+        if sent.endswith(".") and not j_.endswith("."):
+            j_ += "."
+        out.append(j_)
+    return " ".join(out)
 
 
 def review_pgn(text: str, nodes: int = 150_000, workers: int | None = None, cache_path: str | None = DEFAULT_CACHE,

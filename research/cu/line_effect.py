@@ -445,7 +445,7 @@ def _threat_after(b: chess.Board, m0: chess.Move) -> str | None:
             y = x.copy(stack=False)
             y.push(mm)
             if y.is_checkmate():
-                return f"it threatens {x.san(mm)} mate"
+                return f"it threatens {x.san(mm)}" + ("" if x.san(mm).endswith("#") else " mate")
     for mm in x.legal_moves:
         if x.is_capture(mm):
             g = see_move(x, mm)
@@ -657,15 +657,19 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
         ea = effect(b.fen(), apv, us, cp_alt, base_fen, first=True) + effect(b.fen(), apv, us, cp_alt, base_fen, first=False)
         strong = ("it trades", "it goes into", "it wins", "it creates a passed", "it mates", "the pawn promotes",
                   "the king walks in", "the checks drive")
-        missing = [x for x in allb if x not in ea and x.startswith(strong)]
+        def _key(x_):                     # same kind of fact (a passed pawn on another file is still a passed pawn)
+            return " ".join(x_.split()[:4])
+        ka_ = {_key(y) for y in ea}
+        missing = [x for x in allb if x not in ea and _key(x) not in ka_ and x.startswith(strong)]
         extra = [x for x in ea if x not in allb and x.startswith(("it trades", "it goes into"))]
         non_mat = [x for x in missing if not x.startswith("it wins")]
         sgn = 1 if us == chess.WHITE else -1                  # evaluations are printed from White's side
         ev_txt = (f" ({sgn * cp_alt / 100:+.1f} instead of {sgn * cp_best / 100:+.1f}, White's view)"
                   if abs(cp_alt) < 5000 and abs(cp_best) < 5000 else "")
         if cp_best - cp_alt >= 30 and not (is_played and "ending" in txt.split("The move played")[-1]):
-            if missing:
-                txt += " " + negate((non_mat or missing)[0], a_san) + ev_txt + "."
+            ng_ = negate((non_mat or missing)[0], a_san) if missing else ""
+            if ng_ and " misses this (" not in ng_:
+                txt += " " + ng_ + ev_txt + "."
 
     return txt
 

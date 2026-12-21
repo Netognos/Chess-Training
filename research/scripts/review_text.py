@@ -94,7 +94,7 @@ def main():
         if p.get("next_moves"):
             out.append("Engine's next moves (blue arrows): " + "; ".join(f"{i + 1}. {x['san']} - {x['purpose']}" for i, x in enumerate(p["next_moves"])))
         for ln in p.get("lines", []):
-            out.append(f"Line [{ln['kind']}] {ln['name']}: " + " ".join(m["san"] for m in ln["moves"][:8]))
+            out.append(f"Line [{ln['kind']}] {ln['name']}: " + " ".join(m["san"] for m in ln["moves"][:12]))
         if p.get("steps"):
             out.append("Long-term steps (purple)" + (f", after {p['steps_after']}" if p.get("steps_after") else "") + ": " + " | ".join(
                 s["text"] + (f" [blue arrow {s['engine_move']}]" if s.get("engine_move") else "") for s in p["steps"]))
@@ -102,11 +102,12 @@ def main():
             out.append(f"PLANS AFTER THE OPENING ({ops.get('name')}" + (f"; structure {ops['structure']}" if ops.get('structure') else "") + "):")
             for sd, v in ops["sides"].items():
                 a = v.get("assess") or {}
-                out.append(f"  {sd}: win condition: {a.get('win_condition')}; how: {' / '.join(a.get('how', []))}; "
-                           f"stronger: {' / '.join(a.get('strengths', []))}; weaker: {' / '.join(a.get('weaknesses', []))}; "
-                           f"avoid: {' / '.join(a.get('avoid', []))}; next moves: "
-                           + ", ".join(f"{x['san']} ({x['purpose']})" for x in v.get("next_moves", []))
-                           + "; structure ideas: " + " / ".join(x["text"] for x in v.get("structure_plans", [])))
+                f_ = [("win condition", a.get("win_condition") or ""), ("how", " / ".join(a.get("how", []))),
+                      ("stronger", " / ".join(a.get("strengths", []))), ("weaker", " / ".join(a.get("weaknesses", []))),
+                      ("avoid", " / ".join(a.get("avoid", []))),
+                      ("next moves", ", ".join(f"{x['san']} ({x['purpose']})" for x in v.get("next_moves", []))),
+                      ("structure ideas", " / ".join(x["text"] for x in v.get("structure_plans", [])))]
+                out.append(f"  {sd}: " + "; ".join(f"{k}: {x}" for k, x in f_ if x))     # no empty fields
         elif p.get("card"):
             c = p["card"]
             if c.get("same_as"):
