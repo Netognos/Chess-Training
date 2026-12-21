@@ -1234,6 +1234,10 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
         m1_ = e1_["wp"] if boards[i_].turn else 100 - e1_["wp"]
         if m0_ - m1_ >= 4.5 and r0_.best.pv and r0_.best.pv[0] != mv_.uci():
             verify += [fens[i_], fens[i_ + 1]]
+        elif m1_ - m0_ >= 6 and i_ >= 1:
+            # the position got better for the side that moved: the search before it was too shallow, and the
+            # opponent's previous move may be the real mistake - check both with a deeper search
+            verify += [fens[i_ - 1], fens[i_], fens[i_ + 1]]
         elif r0_.best.pv and r0_.best.pv[0] != mv_.uci() and not (boards[i_].pieces(chess.QUEEN, True) or
                                                                    boards[i_].pieces(chess.QUEEN, False)):
             # queenless positions: a "Y is a little more precise" verdict is checked too (after the marked moves)
@@ -1248,6 +1252,26 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     if verify:
         say(f"verifying {len(verify) // 2} marked moves with a deeper search")
         for f, r_ in zip(verify, pool.analyse(verify, nodes=max(nodes * 6, 900_000), multipv=5)):
+            if r_ and r_.lines:
+                res[f] = r_
+    # a best move that still gains a pawn or more after the deeper search: the shot was not seen from the move before.
+    # Search those two positions much deeper, so the move that walked into it gets its mark
+    jumps = []
+    for i_, mv_ in enumerate(moves):
+        if i_ < 1:
+            continue
+        r0_, r1_ = res.get(fens[i_]), res.get(fens[i_ + 1])
+        if not (r0_ and r0_.best and r1_ and r1_.best) or r0_.best.mate is not None or r1_.best.mate is not None:
+            continue
+        if r0_.best.pv and r0_.best.pv[0] == mv_.uci():
+            gain_ = -(r1_.best.cp or 0) - (r0_.best.cp or 0)     # side to move flips
+            if gain_ >= 100:
+                jumps.append((gain_, i_))
+    jumps.sort(reverse=True)
+    jf = list(dict.fromkeys(f for _, i_ in jumps[:4] for f in (fens[i_ - 1], fens[i_])))
+    if jf:
+        say(f"looking deeper at {len(jf)} positions before a hidden shot")
+        for f, r_ in zip(jf, pool.analyse(jf, nodes=max(nodes * 40, 6_000_000), multipv=5)):
             if r_ and r_.lines:
                 res[f] = r_
     sharp = [f for f in live if _sharp(res.get(f)) and f not in verify]

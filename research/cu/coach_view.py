@@ -27,6 +27,7 @@ RULES = {
     "forcing": "Before you move, list the opponent's checks and captures in reply. One of them was the answer here.",
     "tactic": "After your move, look for the opponent's forks, pins and discovered attacks.",
     "missed": "When an enemy piece or pawn is loose, look at the capture first: free material is the first thing to check.",
+    "missed_defended": "A defended piece or pawn can still be won: look at what the recapture allows (a fork, a check, a mate threat).",
     "missed_mate": "Look at your own checks first: a forcing line can end the game.",
     "pawn_ending": "Before trading the last pieces, count the pawn ending: once it is lost, nothing can save it.",
     "queen_trade": "Keep the queens on while the enemy king is exposed; trade them when the enemy king is safe.",
@@ -49,6 +50,7 @@ HINTS = {
     "forcing": "What does the opponent's best capture or check do here?",
     "tactic": "Look for a fork, pin or discovered attack.",
     "missed": "Something is loose. Look at every capture.",
+    "missed_defended": "Can you take a defended pawn because the recapture walks into something?",
     "missed_mate": "Start with the checks.",
     "pawn_ending": "Count the pawn ending before you trade.",
     "queen_trade": "Where is the enemy king?",
@@ -73,7 +75,7 @@ LEVELS = {
     "beginner": dict(min_loss=10, per_side=2, max_moments=5, plies=4, numbers=False,
                      causes={"mate", "forcing", "tactic", "missed", "missed_mate", "missed_check", "pawn_ending", "quiet_threat",
                              "guard", "opening_queen", "king_centre", "pawn_cover"}, big_only=False),
-    "club": dict(min_loss=7, per_side=4, max_moments=9, plies=6, numbers=False, causes=None, big_only=False),
+    "club": dict(min_loss=7, per_side=5, max_moments=11, plies=6, numbers=False, causes=None, big_only=False),
     "advanced": dict(min_loss=5, per_side=5, max_moments=12, plies=10, numbers=True, causes=None, big_only=False),
 }
 RULES_BEGINNER = {
@@ -81,6 +83,7 @@ RULES_BEGINNER = {
     "forcing": "Before every move, ask: what can my opponent take, and what checks do they have?",
     "tactic": "Before every move, ask: can my opponent attack two things at once?",
     "missed": "Every move, first look at what you can take for free.",
+    "missed_defended": "Before you call a pawn safe, ask what happens after it is taken and taken back.",
     "missed_mate": "Every move, first look at your checks.",
     "pawn_ending": "Count the pawn ending before you trade the last pieces.",
     "quiet_threat": "Before every move, ask: what does my opponent want to do next?",
@@ -172,7 +175,7 @@ def _hint(p: dict, f: dict) -> str:
             return "Look at the captures: which exchange helps you most?"
         return "Look at every capture, even the ones that seem to lose material."
     if b.gives_check(m):
-        return "Start with the checks."
+        return "Start with the checks." if f.get("missed") else "A check keeps the attack going here: which one?"
     return "A quiet move is best here. What can you attack or improve?"
 
 
@@ -326,8 +329,9 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
                          + (f" ({mot_best})" if mot_best and "mate" not in (mot_best or "") else ""))
     elif b.is_check():
         out["cause"] = "check_reply"
-        out["reason"] = (f"a poor way out of check: {out['better']} was the better reply" if out["better"]
-                         else "a poor way out of check")
+        rp_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
+        out["reason"] = ("a poor way out of check: " + (f"it allows {rp_}; " if rp_ else "")
+                         + (f"{out['better']} was the better reply" if out["better"] else "")).rstrip("; ")
     elif p.get("phase") == "endgame":
         pt_ = b.piece_type_at(chess.Move.from_uci(best_u[0]).from_square) if best_u else None
         pl_ = b.piece_type_at(chess.Move.from_uci(p["uci"]).from_square)
@@ -401,9 +405,17 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
                 out["cause"] = "king_centre"
         except ValueError:
             pass
+    if out["cause"] == "missed" and out.get("better"):
+        try:
+            bm2_ = b.parse_san(out["better"])
+            if b.is_capture(bm2_) and b.attackers(them, bm2_.to_square):
+                out["cause"] = "missed_defended"    # the unit was defended: the lesson is about the recapture
+        except ValueError:
+            pass
     out["rule"] = RULES[out["cause"]]
     out["line"] = _sans(best, p["num"], 6)
-    out["missed"] = out["cause"] in ("missed", "missed_mate", "missed_check", "missed_quiet") and not out.get("also_missed")
+    out["missed"] = out["cause"] in ("missed", "missed_mate", "missed_check", "missed_quiet", "missed_defended") \
+        and not out.get("also_missed")
     return out
 
 
@@ -521,6 +533,16 @@ def _why_better(p: dict, better: str) -> str:
     if not m or m.group(1) != better:
         return ""
     r_ = m.group(2).strip()
+    if re.search(r"out of attack|to safety", r_):
+        return ""                              # saving a piece: the move played usually does that too
+    if re.match(r"(?:it )?wins", r_):
+        bl_ = next((l for l in p.get("lines", []) if l.get("kind") == "best"), None)
+        us_ = chess.WHITE if p["color"] == "w" else chess.BLACK
+        if not bl_:
+            return ""
+        bu_ = [x["uci"] for x in bl_["moves"]]
+        if outcome(p["fen"], bu_[:9], us_).net < 1 or _concrete_loss(p["fen"], chess.Move.from_uci(bu_[0]), bu_, us_, "") == "GIVEN":
+            return ""                          # not won by force inside the line
     # only a concrete reason: material, a threat, an attack, safety - not a route, a label or a general idea
     if not re.match(r"(?:it )?(?:wins|attacks|threatens|takes|castles|opens the diagonal|stops|defends|forks|pins|traps|"
                     r"moves the attacked|keeps the|creates a passed|promotes|forces)", r_) or "where the enemy king is" in r_:

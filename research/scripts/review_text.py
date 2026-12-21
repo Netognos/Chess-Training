@@ -96,7 +96,12 @@ def main():
                 mom_ = next((m for m in cv["moments"] if m["title"].rstrip("?!") == mv_), None)
                 why_ = mom_["text"] if mom_ and mom_["kind"] == "good" else p["text"]
                 out.append(f"  - Why: {why_}")
-                if ln:
+                if mom_ and mom_.get("cause") == "pawn_cover" and "walk in" in (mom_.get("text") or ""):
+                    k_ = g["plies"].index(p)
+                    nx_ = g["plies"][k_ + 1:k_ + 9]
+                    if nx_:
+                        out.append("  - In the game: " + _numbered(nx_[0]["fen"], [q["san"] for q in nx_]))
+                elif ln:
                     out.append(f"  - Line ({ln['name']}): " + _numbered(ln["start"], [m["san"] for m in ln["moves"][:12]]))
         out.append(f"\nResult: {g.get('result', '')}")
         open(sys.argv[2], "w").write("\n".join(out) + "\n")
