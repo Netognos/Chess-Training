@@ -1379,13 +1379,15 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                     # in a balanced position the symbol follows the size of the loss in pawns, the same in every section
                     if cp_loss >= 200:
                         cls = "blunder" if mover1 < 60 else "mistake"
-                    elif cp_loss >= 100:
+                    elif cp_loss >= 90:                # about a pawn
                         cls = "mistake"
                     elif cp_loss >= 50:
                         cls = "inaccuracy"
                     elif cls in ("inaccuracy", "mistake", "blunder"):
                         cls = "good"
                 else:
+                    if cls in ("inaccuracy",) and cp_loss < 30:
+                        cls = "good"                   # a few hundredths in a clear position: engine noise, no mark
                     if cls == "blunder" and cp_loss < 150 and mover1 >= 33:
                         cls = "mistake"
                     if cls in ("best", "good") and best_uci != mv.uci() and cp_loss >= 80:
@@ -1966,15 +1968,12 @@ def _pawn_hits(a: chess.Board, sq: int, col: chess.Color) -> bool:
 
 
 def _opens_bishop(b: chess.Board, a: chess.Board, m: chess.Move, us: chess.Color) -> str:
-    """A pawn move that gives a bishop still at home a new square on the long diagonal (b6 for Bb7, g6 for Bg7)."""
-    home = (chess.C1, chess.F1) if us else (chess.C8, chess.F8)
-    for sq in home:
-        pc = b.piece_at(sq)
-        if not pc or pc.piece_type != chess.BISHOP or pc.color != us:
-            continue
-        for t in (m.from_square,):
-            if t in a.attacks(sq) and t not in b.attacks(sq) and a.piece_at(t) is None:
-                return f"makes room for the bishop on {chess.square_name(t)}"
+    """A pawn move that opens a diagonal for an own bishop (b6 for Bb7 or Ba6, g6 for Bg7)."""
+    for sq in b.pieces(chess.BISHOP, us):
+        gained = [t for t in a.attacks(sq) if t not in b.attacks(sq) and a.piece_at(t) is None]
+        if gained:
+            t = m.from_square if m.from_square in a.attacks(sq) else gained[0]
+            return f"opens the diagonal for the bishop (it can go to {chess.square_name(t)})"
     return ""
 
 

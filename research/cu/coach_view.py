@@ -277,6 +277,9 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             else:
                 tail_ = f"wins {it_}"
             out["reason"] = f"it loses {what}: {reply} " + tail_
+            conc_ = _concrete_loss(fen, chess.Move.from_uci(p["uci"]), ref_u, them, reply)
+            if conc_ and not (mot_ref and out["cause"] == "tactic"):
+                out["reason"] = f"it loses {what}: {conc_}"
             # in an endgame, say where the enemy king walks in
             if p.get("phase") == "endgame" and ref:
                 kb = chess.Board(ref["start"])
@@ -409,6 +412,16 @@ def short_line(p: dict, fact: dict | None, later: list | None = None) -> str:
         return _fallback(p)
     if re.match(r"\S+: (?:it )?brings the (king|rook|knight|bishop|queen) to [a-h][1-8]\.$", s_):
         return _fallback(p)
+    if not fact or p.get("cls") in ("best", "good"):
+        # a capture or a promotion is described by what it does on the board, not by the engine line's idea
+        if re.search(r"x|=", p["san"]) and _plain_reason(p) and "mate" not in s_.split(": ", 1)[-1][:12]:
+            return _fallback(p)
+        # "next comes X" describes a later move, not this one
+        s2_ = re.sub(r"(?:; |: )?next comes [^;.]+(?:\([^)]*\))?", "", s_).strip()
+        if s2_ != s_:
+            s_ = s2_ if re.search(r": \S", s2_) else _fallback(p)
+            if not s_.endswith("."):
+                s_ += "."
     return s_
 
 
@@ -454,6 +467,50 @@ def _short_line(p: dict, fact: dict | None) -> str:
 
 
 _PN = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen"}
+
+
+def _concrete_loss(fen: str, mv: chess.Move, pv: list, col: chess.Color, reply: str) -> str:
+    """Say on the board what is lost: 'after Qxd4 Nxf6+ gxf6, the pawn on d4 is gone' style. Captures of equal value
+    on both sides cancel (trades); what is left of `col`'s captures is the material won. Also say when the move itself
+    took away a guard of that square."""
+    from .material import VAL
+    b = chess.Board(fen)
+    caps_c, caps_u, hist = [], [], []
+    for u in pv:
+        m = chess.Move.from_uci(u)
+        if m not in b.legal_moves:
+            break
+        mover, sn = b.turn, b.san(m)
+        cap = b.piece_type_at(m.to_square) if b.is_capture(m) else (chess.PAWN if b.is_en_passant(m) else None)
+        b.push(m)
+        hist.append(sn)
+        if cap:
+            (caps_c if mover == col else caps_u).append((VAL.get(cap, 0), cap, m.to_square, sn, len(hist)))
+    rest = list(caps_c)
+    for v, *_ in sorted(caps_u, key=lambda x: -x[0]):
+        k_ = next((i_ for i_, x in enumerate(rest) if x[0] == v), None)
+        if k_ is not None:
+            rest.pop(k_)
+    rest = [x for x in rest if x[0] >= 1][:2]
+    if not rest:
+        return ""
+    names = [f"the {_PN.get(x[1], 'piece')} on {chess.square_name(x[2])}" for x in rest]
+    sans = [x[3] for x in rest]
+    first = rest[0][4]
+    before = hist[1:first - 1]                  # moves between the played move and the first winning capture
+    lead = ("after " + " ".join(before) + ", " if 0 < len(before) <= 4 else
+            f"after {before[0]} and the exchanges that follow, " if before and any("x" in x for x in before) else
+            f"after {before[0]}, a few moves later " if before else "")
+    txt = (f"{lead}{sans[0]} takes {names[0]}" if len(rest) == 1 else
+           (f"{lead}{sans[0]} and {sans[1]} take the {_PN.get(rest[0][1], 'piece')}s on "
+            f"{chess.square_name(rest[0][2])} and {chess.square_name(rest[1][2])}" if rest[0][1] == rest[1][1] else
+            f"{lead}{sans[0]} and {sans[1]} take {names[0]} and {names[1]}"))
+    a = chess.Board(fen)
+    if rest[0][2] in a.attacks(mv.from_square):
+        a.push(mv)
+        if rest[0][2] not in a.attacks(mv.to_square):
+            txt += f"; the {_PN.get(a.piece_type_at(mv.to_square), 'piece')} no longer guards {chess.square_name(rest[0][2])}"
+    return txt
 
 
 def _won_squares(fen: str, pv: list, col: chess.Color) -> set:
@@ -577,6 +634,9 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             if chess.Board(plies[i - 1]["fen"]).is_capture(pm_):
                 p["_prev_to"] = pm_.to_square     # "takes back" only after a capture on that square
         p["short"] = short_line(p, facts.get(i), plies[i + 1:i + 3])
+        if i >= 2 and p["short"].split(": ", 1)[-1] == (plies[i - 2].get("short") or "").split(": ", 1)[-1] \
+                and not facts.get(i):
+            p["short"] = _fallback(p)             # the same sentence twice in a row says nothing new
         p.pop("_prev_to", None)
         if facts.get(i):
             p["mark"] = "missed" if facts[i]["missed"] else p.get("symbol")
@@ -727,29 +787,35 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             q = plies[tu]
             s += f" {SIDE[q['color']]} left the known lines with {q['num']}{q['san']}."
         story.append(s)
+    # the story follows the evaluation: every real mistake, in game order, with who it helped
+    cap_ = {"beginner": 4, "club": 8, "advanced": 10}.get(level, 8)
+    errs = [k for k, q in enumerate(plies) if q.get("cls") in ("mistake", "blunder")]
+    if len(errs) > cap_:
+        errs = sorted(sorted(errs, key=lambda k: -float(plies[k].get("loss") or 0))[:cap_])
     ph_end = next((i for i, p in enumerate(plies) if p.get("phase") != "opening"), None)
-    if ph_end:
+    if ph_end and not any(k < ph_end for k in errs):
         w = _ev(plies[ph_end - 1]["eval_after"]).get("wp", 50)
         bd = _band(w)
         story.append("After the opening the position was about equal." if bd == "about equal" else
                      f"After the opening White was {bd}." if w >= 55 else f"After the opening Black was {_band(100 - w)}.")
-    swings = sorted([m for m in moments if m["kind"] not in ("good", "decisive") and m["loss"] >= 12],
-                    key=lambda m: -m["loss"])[:3]
-    swings.sort(key=lambda m: int(m["ply"]))
-    for m in swings:
-        if m["kind"] == "decisive":
-            continue
-        other = "Black" if m["side"] == "White" else "White"
-        txt = _lc(m["text"]).split(". ")[0].rstrip(".") if m["text"] else ""
-        q = plies[m["idx"]]
-        w_other = 100 - _mover_wp(q, True)
-        verb = (f"gave {other} the advantage" if w_other >= 55 else f"let {other} back into the game")
-        story.append(f"{m['title']} {verb}" + (f": {txt}." if txt else "."))
     dm = next((m for m in moments if m["kind"] == "decisive"), None)
-    if dm:
-        txt = dm["text"].replace("The decisive moment. ", "")
-        txt = _lc(txt).split(". ")[0].rstrip(".")
-        story.append(f"The decisive mistake was {dm['title']}" + (f": {txt}." if txt else "."))
+    for k in errs:
+        q = plies[k]
+        me, other = SIDE[q["color"]], ("Black" if q["color"] == "w" else "White")
+        w0, w1 = _mover_wp(q, False), _mover_wp(q, True)
+        if w0 >= 55 and w1 < 45:
+            verb = f"threw away {me}'s advantage, and now {other} is better"
+        elif w0 >= 55:
+            verb = f"let {other} back into the game"
+        elif w0 >= 45 and w1 < 45:
+            verb = f"gave {other} the advantage"
+        else:
+            verb = f"made {me}'s position worse"
+        if dm and dm["idx"] == k:
+            verb = "was the decisive mistake"
+        f_ = facts.get(k) or {}
+        txt = _lc(f_.get("reason") or "").split(". ")[0].split("; and it misses")[0].rstrip(".")
+        story.append(f"{q['num']}{q['san']}{q.get('symbol', '')} {verb}" + (f": {txt}." if txt else "."))
     last = plies[-1] if plies else None
     if last:
         end_b = chess.Board(last["fen_after"])

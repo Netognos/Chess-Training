@@ -68,7 +68,9 @@ def main():
             sh_ = sh_.split(": ", 1)[1] if ": " in sh_ else ""
             out.append(f"- **{mv_}{p['symbol']}** {sh_}  ({ev(p['eval'])} -> {ev(p['eval_after'])})".rstrip())
             if mv_ in keys or p["cls"] in ("mistake", "blunder"):
-                ln = next((x for x in p.get("lines", []) if x["kind"] == "refutation"), None) or \
+                missed_ = "(missed chance)" in (p.get("short") or "")
+                ln = (next((x for x in p.get("lines", []) if x["kind"] == "best"), None) if missed_ else None) or \
+                    next((x for x in p.get("lines", []) if x["kind"] == "refutation"), None) or \
                     next((x for x in p.get("lines", []) if x["kind"] == "best"), None)
                 out.append(f"  - Why: {p['text']}")
                 if ln:
