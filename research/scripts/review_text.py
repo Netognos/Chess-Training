@@ -87,7 +87,8 @@ def main():
             tu_ = (g.get("opening") or {}).get("theory_until")
             if not sh_ and isinstance(tu_, int) and p["ply"] <= tu_:
                 sh_ = "a known opening move."
-            out.append(f"- **{mv_}{p['symbol']}** {sh_}  ({ev(p['eval'])} -> {ev(p['eval_after'])})".rstrip())
+            show_ev = mv_ in keys or p["cls"] in ("inaccuracy", "mistake", "blunder") or p.get("symbol") == "!"
+            out.append((f"- **{mv_}{p['symbol']}** {sh_}" + (f"  ({ev(p['eval'])} -> {ev(p['eval_after'])})" if show_ev else "")).rstrip())
             if mv_ in keys or p["cls"] in ("mistake", "blunder"):
                 missed_ = "(missed chance)" in (p.get("short") or "")
                 ln = (next((x for x in p.get("lines", []) if x["kind"] == "best"), None) if missed_ else None) or \
@@ -102,7 +103,10 @@ def main():
                     if nx_:
                         out.append("  - In the game: " + _numbered(nx_[0]["fen"], [q["san"] for q in nx_]))
                 elif ln:
-                    out.append(f"  - Line ({ln['name']}): " + _numbered(ln["start"], [m["san"] for m in ln["moves"][:12]]))
+                    n_ = 12
+                    while n_ < min(len(ln["moves"]), 15) and "x" in ln["moves"][n_ - 1]["san"]:
+                        n_ += 1                    # do not stop in the middle of an exchange
+                    out.append(f"  - Line ({ln['name']}): " + _numbered(ln["start"], [m["san"] for m in ln["moves"][:n_]]))
         out.append(f"\nResult: {g.get('result', '')}")
         open(sys.argv[2], "w").write("\n".join(out) + "\n")
         return

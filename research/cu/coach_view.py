@@ -888,7 +888,43 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                             text=text_.strip(),
                             better=None, line="", rule="", cause="good", loss=0.0,
                             puzzle=dict(fen=p["fen"], side=SIDE[p["color"]], answer=p["san"],
-                                        hint="Only one move keeps the advantage.")))
+                                        hint=("Find the move that starts winning material." if kind_ == "shot"
+                                              else "Only one move keeps the advantage."))
+                            if kind_ == "shot" or _unique(p, 15) else None))
+        if not p.get("symbol"):
+            p["symbol"] = "!"                  # the same mark in the move list as in the key moments
+    # a drift: several small errors by one side in a row that together decide the game
+    seen_ = {m["idx"] for m in moments}
+    def _cpl(q):
+        e0, e1 = _ev(q.get("eval")), _ev(q.get("eval_after"))
+        if e0.get("mate") is not None or e1.get("mate") is not None:
+            return 0
+        d_ = (e0.get("cp") or 0) - (e1.get("cp") or 0)
+        return max(0, d_ if q["color"] == "w" else -d_)
+    for col_ in ("w", "b"):
+        own = [i for i, q in enumerate(plies) if q["color"] == col_]
+        k = 0
+        while k < len(own):
+            run, tot, j = [], 0, k
+            while j < len(own) and (not run or own[j] - run[-1] <= 6):
+                q = plies[own[j]]
+                if q.get("cls") in ("inaccuracy", "mistake"):
+                    run.append(own[j]); tot += _cpl(q)
+                elif run and own[j] - run[-1] > 4:
+                    break
+                j += 1
+            if len(run) >= 2 and tot >= 150 and not (set(run) & seen_) and 10 < _mover_wp(plies[run[0]], False) < 90:
+                mv_s = ", ".join(f"{plies[x]['num']}{plies[x]['san']}{plies[x].get('symbol', '')}" for x in run)
+                moments.append(dict(ply=plies[run[-1]]["ply"], idx=run[-1], side=SIDE[col_], kind="drift",
+                                    title=f"{plies[run[0]]['num']}{plies[run[0]]['san']}-{plies[run[-1]]['num']}{plies[run[-1]]['san']}",
+                                    text=f"{SIDE[col_]} drifted: {mv_s} together cost about {tot / 100:.1f} pawns. "
+                                         f"No single move lost, but each one gave a little away.",
+                                    better=None, line="", rule="When the position gets worse move by move, stop and look for the opponent's plan before choosing a move.",
+                                    cause="drift", loss=float(sum(float(plies[x].get("loss") or 0) for x in run)), puzzle=None))
+                seen_ |= set(run)
+                k = own.index(run[-1]) + 1
+            else:
+                k += 1
     moments.sort(key=lambda m: int(m["ply"]))
     if level == "beginner":
         moments = [m for m in moments if m["kind"] != "good" or len(moments) <= 3]
@@ -950,7 +986,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             s += f" {SIDE[q['color']]} left the known lines with {q['num']}{q['san']}."
         story.append(s)
     # the story follows the evaluation: every real mistake, in game order, with who it helped
-    cap_ = {"beginner": 4, "club": 8, "advanced": 10}.get(level, 8)
+    cap_ = LV["max_moments"]                     # the story covers every key moment, to the end of the game
     # the same moments as the key moments list, so the two never disagree
     errs = sorted({m["idx"] for m in moments if m["kind"] != "good" or m["text"].startswith("It starts the sequence")})[:cap_]
     good_txt = {m["idx"]: m["text"] for m in moments if m["kind"] == "good"}
@@ -965,6 +1001,10 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     for k in errs:
         q = plies[k]
         me, other = SIDE[q["color"]], ("Black" if q["color"] == "w" else "White")
+        dr_ = next((m for m in moments if m["kind"] == "drift" and m["idx"] == k), None)
+        if dr_:
+            story.append(dr_["text"].split(" No single")[0])
+            continue
         if k in good_txt:
             seq_ = re.search(r"\(([^)]*)\)", good_txt[k])
             story.append(f"{q['num']}{q['san']}! was the winning idea: {me} wins material by force"
