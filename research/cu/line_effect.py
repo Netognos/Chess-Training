@@ -209,8 +209,9 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
     f0 = {chess.square_file(p) for p in p0}
     new = sorted(p for p in p1 if chess.square_file(p) not in f0)
     if new:
-        out.append("it creates a passed pawn on the " + ", ".join(chess.FILE_NAMES[chess.square_file(p)] for p in new)
-                   + "-file")
+        fs_ = sorted({chess.FILE_NAMES[chess.square_file(p)] for p in new})
+        out.append(f"it creates a passed pawn on the {fs_[0]}-file" if len(fs_) == 1 else
+                   "it creates passed pawns on the " + " and ".join(x + "-" for x in fs_[:-1]) + f"{fs_[-1]}-files")
     else:
         # follow the side's own pawn moves: a passed pawn that actually moved and is still passed at the end
         rbp, path = b0.copy(stack=False), {}

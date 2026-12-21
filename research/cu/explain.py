@@ -741,7 +741,7 @@ def plan_card(b: chess.Board, white_cp: float | None, assess_res: dict, pv: list
         if bd in ("worse", "losing") and (not wc or wc.startswith("no clear target")):
             wc = "defend first: cover the weak points, trade the most dangerous enemy piece, and wait for a chance"
         elif wc.startswith("no clear target"):
-            wc = "no fixed target yet: improve the worst-placed piece"
+            wc = ""                                  # no target: say nothing generic
         # where does the engine's line actually play for this side? a wing-specific goal must agree with it
         tb, files = b.copy(stack=False), []
         for u in pv[:12]:
@@ -863,6 +863,9 @@ def phase_story(plies: list[dict]) -> list[dict]:
                         fwd = (chess.square_rank(mv_.to_square) - chess.square_rank(mv_.from_square)) * (1 if q.get("color") == "w" else -1)
                         if not (cen(mv_.to_square) < cen(mv_.from_square) or fwd > 0):
                             continue                  # a retreat is not "activating the king"
+                        wq_ = (q.get("eval") or {}).get("wp", 50)
+                        if (wq_ if q.get("color") == "w" else 100 - wq_) < 15:
+                            continue                  # in a lost ending the king only runs: not "activating" it
                     if key == "storm" and piece != "P":
                         continue
                     if key == "passer" and "x" in q["san"]:

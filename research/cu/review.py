@@ -331,8 +331,18 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
             drop_ = None
         if loss_what and not oc_played.mate and drop_ is not None and drop_ < 60 * min(oc_played.net, 3):
             loss_what = None                  # the eval does not show that much material lost
-        if loss_what and not oc_played.mate and _oc(b.fen(), [mv.uci()] + [x["uci"] for x in line_moves(a.fen(), rep.pv)], not us).net < 1:
+        if loss_what and not oc_played.mate and before and before.best and before.best.pv:
+            from .coach_view import _won_squares
+            ls_ = _won_squares(b.fen(), forcing_cut(b.fen(), [mv.uci()] + list(rep.pv), 7), not us)
+            if ls_ and ls_ <= _won_squares(b.fen(), list(before.best.pv[:12]), not us):
+                loss_what = None              # the same material falls after the better move too
+        oc_full_ = _oc(b.fen(), [mv.uci()] + [x["uci"] for x in line_moves(a.fen(), rep.pv)], not us)
+        if loss_what and not oc_played.mate and oc_full_.net < 1:
             loss_what = None                  # the line shown gives it back: nothing to name
+        elif loss_what and not oc_played.mate and not oc_played.promoted and oc_full_.gain and \
+                (drop_ is None or drop_ >= 60 * min(oc_full_.net, 3)):
+            oc_played = oc_full_              # one count per move: the amount at the end of the line shown
+            loss_what = oc_played.words()
         if loss_what and before and before.best and before.best.pv:
             # the same material is lost after the better move too: it is not what this move gives away
             nb_ = max(0, _oc(b.fen(), before.best.pv[:12], not us).net)
@@ -791,18 +801,22 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                 txt = decide.KIND_TEXT.get(k, k)
                 if k == "attack":
                     txt = decide._wing_text(b, m)
+                if k == "outpost":
+                    if _pawn_hits(a, m.to_square, not us):
+                        txt = ""                  # an enemy pawn can chase it: not a strong square
                 if k == "passed" and not (pt == chess.PAWN and _is_passed(b, m.from_square)):
                     txt = "advances the pawn majority" if pt == chess.PAWN else f"improves the {PIECE_NAMES[pt]}"
                 if k == "file" and chess.square_file(m.from_square) == chess.square_file(m.to_square):
                     txt = f"advances the rook on the {chess.FILE_NAMES[chess.square_file(m.to_square)]}-file"
-                words.append(txt)
+                if txt:
+                    words.append(txt)
             elif "prophylaxis" in decide.kinds_of(b.fen(), m.uci()):
-                words.append("prophylaxis: stops an enemy idea")
+                pass                              # an unnamed idea says nothing: leave it out
             elif pt == chess.PAWN and _stops_advance(b, m):
                 words.append(f"stops {_stops_advance(b, m)}")
             elif pt == chess.PAWN:
-                words.append("gains space" if (chess.square_rank(m.to_square) >= 4 if us else chess.square_rank(m.to_square) <= 3)
-                             else "a quiet pawn move (no direct threat)")
+                if (chess.square_rank(m.to_square) >= 4 if us else chess.square_rank(m.to_square) <= 3):
+                    words.append("gains space")
             elif pt == chess.KING:
                 to = m.to_square
                 corner = chess.square_rank(to) in ((0, 1) if us else (6, 7)) and chess.square_file(to) in (0, 7)
@@ -1361,12 +1375,23 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             # the size of the symbol also follows the evaluation in pawns: "??" for a move that costs about two pawns
             # or leaves the mover clearly worse; a pawn thrown away is never just "fine"
             if not decided and not quiet_end and not played_mate and e0.get("mate") is None and e1.get("mate") is None:
-                if cls == "blunder" and cp_loss < 150 and mover1 >= 33:
-                    cls = "mistake"
-                if cls in ("best", "good") and best_uci != mv.uci() and cp_loss >= 80:
-                    cls = "inaccuracy"
-                if cls == "inaccuracy" and cp_loss >= 150:
-                    cls = "mistake"
+                if abs(e0.get("cp") or 0) < 300 and best_uci != mv.uci():
+                    # in a balanced position the symbol follows the size of the loss in pawns, the same in every section
+                    if cp_loss >= 200:
+                        cls = "blunder" if mover1 < 60 else "mistake"
+                    elif cp_loss >= 100:
+                        cls = "mistake"
+                    elif cp_loss >= 50:
+                        cls = "inaccuracy"
+                    elif cls in ("inaccuracy", "mistake", "blunder"):
+                        cls = "good"
+                else:
+                    if cls == "blunder" and cp_loss < 150 and mover1 >= 33:
+                        cls = "mistake"
+                    if cls in ("best", "good") and best_uci != mv.uci() and cp_loss >= 80:
+                        cls = "inaccuracy"
+                    if cls == "inaccuracy" and cp_loss >= 150:
+                        cls = "mistake"
             prev = (fens[i - 1], moves[i - 1].uci()) if i > 0 and boards[i - 1].is_capture(moves[i - 1]) else None
             text, best_line, refute = explain(b, mv, before, after, cls, loss, prev)
             if mate1 and not played_mate and best_uci:
@@ -1868,16 +1893,50 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
         for fld in ("text", "why", "idea"):
             if q.get(fld):
                 q[fld] = _mate_n(q[fld])
+    # the trade advice is said once per side and trade, not on every move
+    seen_tr = set()
     for q in plies:
+        cl_ = q.get("coach")
+        if not isinstance(cl_, list):
+            continue
+        keep_ = []
+        for sec_ in cl_:
+            if sec_.get("title") == "Trades":
+                k_ = re.sub(r"\b(slightly|clearly|much)\b ", "", sec_.get("text", "")).split(";")[0]
+                if k_ in seen_tr:
+                    continue
+                seen_tr.add(k_)
+            keep_.append(sec_)
+        q["coach"] = keep_
+    from .material import balance as _bal
+    _PW = {1: "a pawn", 2: "two pawns", 3: "three pawns"}
+    for qi, q in enumerate(plies):
         for fld in ("why", "idea", "short"):
             t_ = q.get(fld)
             if not t_:
                 continue
             sg_ = _shown_gain(q, t_) if fld != "short" else None
-            def _fix(m_, q=q, sg_=sg_):
+            own_ = bool(re.match(rf"The idea of {re.escape(q['san'])} ", t_)) and fld == "idea"
+            def _fix(m_, q=q, sg_=sg_, qi=qi, own_=own_):
                 if sg_ is False:
                     return ""                  # the line printed in the sentence does not win it
-                return "" if not _eval_ok(q, m_.group(2), bool(m_.group(1))) else m_.group(0)
+                if not _eval_ok(q, m_.group(2), bool(m_.group(1))):
+                    return ""
+                if own_ and qi + 8 < len(plies) + 1:
+                    # the move was played: say what the game itself won when it is less than the engine line
+                    col_ = chess.WHITE if q["color"] == "w" else chess.BLACK
+                    end_ = plies[min(qi + 8, len(plies) - 1)]
+                    try:
+                        eb_ = chess.Board(end_["fen"])
+                        eb_.push(chess.Move.from_uci(end_["uci"]))
+                        got_ = _bal(eb_, col_) - _bal(chess.Board(q["fen"]), col_)
+                    except Exception:    # noqa: BLE001
+                        got_ = None
+                    cv_ = _claim_value(m_.group(2))
+                    if got_ is not None and 0 < cv_ <= 3 and got_ < cv_:
+                        return m_.group(0) + (f" in the line shown (in the game: {_PW[got_]})" if got_ >= 1
+                                              else " in the line shown (not in the game)")
+                return m_.group(0)
             new_ = re.sub(r"(?:; |: |^)?it wins (back )?((?:a|the|two|three|four|new) [^;.]+?)(?=[;.]|$)", _fix, t_)
             new_ = re.sub(r":\s*;", ":", new_).replace(": .", ".").replace("::", ":")
             q[fld] = _dedup_parts(new_)
@@ -1888,6 +1947,22 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     except Exception as e:    # noqa: BLE001
         res_["coach_view_error"] = repr(e)
     return res_
+
+
+def _pawn_hits(a: chess.Board, sq: int, col: chess.Color) -> bool:
+    """Can a pawn of `col` attack the square now or after one push?"""
+    f, r = chess.square_file(sq), chess.square_rank(sq)
+    for df in (-1, 1):
+        if not 0 <= f + df <= 7:
+            continue
+        for p_ in a.pieces(chess.PAWN, col):
+            if chess.square_file(p_) != f + df:
+                continue
+            pr = chess.square_rank(p_)
+            ahead = (r - pr) if col == chess.WHITE else (pr - r)
+            if 1 <= ahead <= 3:
+                return True
+    return False
 
 
 def _opens_bishop(b: chess.Board, a: chess.Board, m: chess.Move, us: chess.Color) -> str:

@@ -229,8 +229,12 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
     nb_ = max(0, outcome(fen, best_u[:12], them).net) if best_u else 0
     if oc_ref and oc_ref.gain and not oc_ref.mate and drop_cp is not None and drop_cp < 60 * min(oc_ref.net, 3):
         oc_ref = None                         # the eval does not show that much material lost: the loss is elsewhere
-    if oc_ref and oc_ref.gain and not oc_ref.mate and ref_u and outcome(fen, ref_u, them).net < 1:
-        oc_ref = None                         # the line shown gives it back
+    if oc_ref and oc_ref.gain and not oc_ref.mate and ref_u:
+        full_ = outcome(fen, ref_u, them)
+        if full_.net < 1:
+            oc_ref = None                     # the line shown gives it back
+        elif full_.gain and not oc_ref.promoted and (drop_cp is None or drop_cp >= 60 * min(full_.net, 3)):
+            oc_ref = full_                    # one count per move: the amount at the end of the line shown
     if oc_ref and oc_ref.gain and not oc_ref.mate and ref_u and best_u:
         lost_sq = _won_squares(fen, forcing_cut(fen, ref_u, 7), them)
         if lost_sq and lost_sq <= _won_squares(fen, best_u[:12], them):
@@ -269,7 +273,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             if mot_ref and out["cause"] == "tactic":
                 tail_ = f"({mot_ref})"
             elif win_mv_ and win_mv_ != reply:
-                tail_ = f"starts the sequence, and {win_mv_} wins {it_}"
+                tail_ = f"starts a sequence that wins {it_}"
             else:
                 tail_ = f"wins {it_}"
             out["reason"] = f"it loses {what}: {reply} " + tail_
@@ -340,7 +344,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             if ws:
                 # who uses the weakened squares: the refutation line or the game itself (next 8 plies)
                 used = []
-                seqs = [(ref["moves"][1:9] if ref else []), [{"uci": q["uci"], "san": f"{q['num']}{q['san']}"} for q in (nxt or [])[:8]]]
+                seqs = [(ref["moves"][1:9] if ref else [])]     # the line shown, so the text and the line agree
                 for seq in seqs:
                     for mm in seq:
                         if chess.parse_square(mm["uci"][2:4]) in ws and mm not in used:
@@ -423,8 +427,8 @@ def _short_line(p: dict, fact: dict | None) -> str:
     if fact and cls in ("inaccuracy", "mistake", "blunder"):
         sym = {"inaccuracy": "?!", "mistake": "?", "blunder": "??"}[cls]
         if fact.get("missed"):
-            sym = "(missed chance)"
-        return f"{san}{sym if sym.startswith('?') else ' ' + sym}: {fact['reason']}." + (f" Better: {fact['better']}." if fact.get("better") and
+            sym += " (missed chance)"         # the same symbol as everywhere else, with the kind of error
+        return f"{san}{sym}: {fact['reason']}." + (f" Better: {fact['better']}." if fact.get("better") and
                                                     fact["better"] not in fact["reason"] else "")
     idea = p.get("idea") or ""
     m = re.match(r"The idea of \S+ \([^)]*\): ([^;.]+)", idea)
@@ -487,6 +491,13 @@ def _winning_capture(fen: str, pv: list, col: chess.Color) -> str:
         elif san_ and balance(b, col) - base < 1:
             san_ = ""                         # given back: not the winning capture
     return san_
+
+
+def _lc(t: str) -> str:
+    """Lower-case the first letter of a sentence, but never a piece letter of a move (Bxc3, Nf3, O-O)."""
+    if re.match(r"[KQRBN][a-h1-8x]|O-O", t or ""):
+        return t
+    return t[:1].lower() + t[1:]
 
 
 def _unique(p: dict, gap: float = 10) -> bool:
@@ -727,7 +738,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         if m["kind"] == "decisive":
             continue
         other = "Black" if m["side"] == "White" else "White"
-        txt = (m["text"][:1].lower() + m["text"][1:]).split(". ")[0].rstrip(".") if m["text"] else ""
+        txt = _lc(m["text"]).split(". ")[0].rstrip(".") if m["text"] else ""
         q = plies[m["idx"]]
         w_other = 100 - _mover_wp(q, True)
         verb = (f"gave {other} the advantage" if w_other >= 55 else f"let {other} back into the game")
@@ -735,7 +746,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     dm = next((m for m in moments if m["kind"] == "decisive"), None)
     if dm:
         txt = dm["text"].replace("The decisive moment. ", "")
-        txt = (txt[:1].lower() + txt[1:]).split(". ")[0].rstrip(".")
+        txt = _lc(txt).split(". ")[0].rstrip(".")
         story.append(f"The decisive mistake was {dm['title']}" + (f": {txt}." if txt else "."))
     last = plies[-1] if plies else None
     if last:

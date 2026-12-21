@@ -117,6 +117,8 @@ def main():
                     x = c[sd]
                     if last_goal.get(sd) == x["goal"]:
                         continue                   # same goal as the last card shown: not repeated
+                    if ":" not in x["goal"] and not x["plan"] and not x["watch"]:
+                        continue                   # nothing concrete on the card
                     last_goal[sd] = x["goal"]
                     out.append(f"Plan card ({sd}{', after ' + c['after'] if c.get('after') else ', position before the move'}): goal: {x['goal']}" + (f"; plan (engine line): {' / '.join(x['plan'])}" if x["plan"] else "")
                                + (f"; watch out: {' / '.join(x['watch'])}" if x["watch"] else ""))

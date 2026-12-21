@@ -433,7 +433,8 @@ def lint_game(g, L):
             got = _cons(p["fen"], ucis, not us)
             said = mrep.group(2)
             diff_ok = said == "a pawn" or said.endswith("pawns' worth of material")   # named as the difference
-            L.check("M1 material named by the pieces actually won", got == said or (diff_ok and got != ""),
+            got_full = _cons(p["fen"], [x["uci"] for x in refl["moves"]], not us)
+            L.check("M1 material named by the pieces actually won", got == said or got_full == said or (diff_ok and got != ""),
                     where + f" says '{said}', line gives '{got}'")
         mb_ = re.search(r"Better was (\S+), which wins (.+?)\.", p.get("text", ""))
         bestl = next((ln for ln in p.get("lines", []) if ln["kind"] == "best"), None)

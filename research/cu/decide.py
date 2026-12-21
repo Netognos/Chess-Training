@@ -1082,8 +1082,10 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None, sections: bool = Fa
                 res = "is the recapture"
             elif b.is_capture(m):
                 res = "is an exchange that keeps the balance"
+            elif b.gives_check(m):
+                res = "is a check that has to be answered"
             else:
-                res = "is a forcing move"
+                res = "is the move to look at first"
             parts.append(f"{root[0]['san']} {res} ({short})" + ("; it comes before any plan" if tac["value"] else ""))
         else:
             gave = exchange_words(d["fen"], line, b.turn, plies=8)
