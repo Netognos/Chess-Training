@@ -197,11 +197,14 @@ def threat_value(x: chess.Board, t: chess.Move) -> tuple[int, str]:
         g = see_move(x, t) if x.is_capture(t) else 0
         cap = x.piece_type_at(t.to_square)
         return g, (f"wins the {NAME[cap]}" if g >= 2 and cap else "")
+    already = {(m.from_square, m.to_square) for m in x.legal_moves if x.is_capture(m) and see_move(x, m) >= 2}
     worst, what = None, ""
     for r in y.legal_moves:
         z = y.copy(stack=False)
         z.push(r)
         g, cm = _best_capture(z)
+        if cm is not None and (cm.from_square, cm.to_square) in already:
+            g, cm = 0, None                    # that capture did not need the check: it is a threat of its own
         v = _bal(z, col) - b0 + g
         if worst is None or v < worst:
             worst = v
@@ -231,6 +234,11 @@ def parried_threat(b: chess.Board, m: chess.Move) -> str | None:
     a.push(m)
     if t in a.legal_moves and threat_value(a, t)[0] >= 2:
         return None
+    # the same piece can still go to the same square (with or without check, any promotion): nothing is stopped
+    for t2 in a.legal_moves:
+        if t2.from_square == t.from_square and t2.to_square == t.to_square and (
+                t2.promotion or threat_value(a, t2)[0] >= 2):
+            return None
     san = x.san(t)
     if what == "mate":
         return f"it stops {san} mate"

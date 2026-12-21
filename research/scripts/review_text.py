@@ -32,6 +32,25 @@ def main():
         out.append(f"- {c}: accuracy {s['accuracy']}%, {s['inaccuracies']} ?!, {s['mistakes']} ?, {s['blunders']} ??")
     op = g.get("opening") or {}
     out.append(f"- opening: {op.get('eco')} {op.get('name')}; theory until ply {op.get('theory_until')}")
+    cv = g.get("coach_view")
+    if cv:
+        out.append("## Coach view")
+        out.append("### The story of the game")
+        out.append(" ".join(cv["story"]))
+        out.append("### Key moments")
+        for m in cv["moments"]:
+            out.append(f"- **{m['title']}** ({m['side']}{', missed chance' if m['kind'] == 'missed' else ''}): {m['text']}"
+                       + (f" Better: {m['better']} ({m['line']})." if m.get("better") else "")
+                       + (f" Rule: {m['rule']}" if m.get("rule") else ""))
+        out.append("### Lessons")
+        for sd in ("white", "black"):
+            for x in (cv.get("lessons") or {}).get(sd, []):
+                out.append(f"- {sd}: {x['text']}")
+        out.append("### Puzzles from this game")
+        for k, m in enumerate([m for m in cv["moments"] if m.get("puzzle")], 1):
+            pz = m["puzzle"]
+            out.append(f"- Puzzle {k} ({pz['side']} to move): FEN {pz['fen']}. Hint: {pz['hint']} (answer: {pz['answer']})")
+        out.append("## Full analysis (details)")
     osu = g.get("opening_summary")
     if osu:
         out.append("## The opening")
@@ -58,6 +77,8 @@ def main():
     ops = g.get("opening_plans")
     for p in g["plies"]:
         out.append(f"## {p['num']} {p['san']}{p['symbol']}  [{p['cls']}]  eval {ev(p['eval'])} -> {ev(p['eval_after'])} (White's view)  phase {p['phase']}")
+        if p.get("short"):
+            out.append(f"In short: {p['short']}")
         out.append(f"FEN before the move: {p['fen']}")
         out.append(f"Verdict: {p['text']}")
         if p.get("why"):

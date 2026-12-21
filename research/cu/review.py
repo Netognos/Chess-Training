@@ -304,7 +304,9 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
             gain = cons(b.fen(), best.pv[:12], us)          # only what the shown line (12 plies) proves
             mat_us = sum(VAL.get(x.piece_type, 0) * (1 if x.color == us else -1) for x in b.piece_map().values())
             if gain and mat_us < 0 and not gain.startswith("mate") and "back" not in gain:
-                gain = "back " + gain          # the side was down material: the line only restores it
+                from .material import outcome as _oc2
+                if _oc2(b.fen(), best.pv[:12], us).net <= -mat_us:
+                    gain = "back " + gain      # the side was down material and the line only restores it
             if best.mate is not None and best.mate > 0:
                 gain = f"mate in {best.mate}"
             parts.append(f"{san} is {'an' if cls == 'inaccuracy' else 'a'} {cls} (it gives away {loss:.0f}% of the "
@@ -723,8 +725,12 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                 continue
             if see_square(b, sq, not us) > 0 and see_square(a, sq, not us) <= 0:
                 blocks = any(m.to_square in chess.SquareSet(chess.between(at, sq)) for at in b.attackers(not us, sq))
-                words.append(f"{'blocks the attack on' if blocks and sq not in a.attacks(m.to_square) else 'defends'} "
-                             f"the {PIECE_NAMES[b.piece_type_at(sq)]} on {chess.square_name(sq)}")
+                if sq in a.attacks(m.to_square):
+                    words.append(f"defends the {PIECE_NAMES[b.piece_type_at(sq)]} on {chess.square_name(sq)}")
+                elif blocks:
+                    words.append(f"blocks the attack on the {PIECE_NAMES[b.piece_type_at(sq)]} on {chess.square_name(sq)}")
+                else:
+                    continue                          # it helps some other way (a counter-attack): no "defends"
                 break
     if not words:
         phase_end = not (b.pieces(chess.QUEEN, chess.WHITE) or b.pieces(chess.QUEEN, chess.BLACK))
@@ -783,8 +789,13 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                 corner = chess.square_rank(to) in ((0, 1) if us else (6, 7)) and chess.square_file(to) in (0, 1, 6, 7)
                 if b.is_check():
                     words.append("gets the king out of check")
-                elif phase_end:
+                elif phase_end and (chess.square_distance(to, chess.E4) + chess.square_distance(to, chess.D5) <
+                                    chess.square_distance(m.from_square, chess.E4) + chess.square_distance(m.from_square, chess.D5)
+                                    or (chess.square_rank(to) > chess.square_rank(m.from_square)) == us
+                                    and chess.square_rank(to) != chess.square_rank(m.from_square)):
                     words.append("brings the king closer to the action")
+                elif phase_end:
+                    words.append("a king move back (it waits or defends)")
                 elif _checks_avoided(b, m):
                     words.append(_checks_avoided(b, m))
                 elif corner:
@@ -1163,7 +1174,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
         return checks >= 2 or abs(l0.cp or 0) >= 300
     # every move that would get a mark (?!, ?, ??) is checked with a deeper search of the position before and after
     # it, so a mark is never the noise of a short search
-    verify = []
+    verify, small = [], []
     for i_, mv_ in enumerate(moves):
         r0_, r1_ = res.get(fens[i_]), res.get(fens[i_ + 1])
         if not (r0_ and r0_.best and r1_ and r1_.best) or boards[i_ + 1].is_game_over():
@@ -1174,7 +1185,17 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
         m1_ = e1_["wp"] if boards[i_].turn else 100 - e1_["wp"]
         if m0_ - m1_ >= 4.5 and r0_.best.pv and r0_.best.pv[0] != mv_.uci():
             verify += [fens[i_], fens[i_ + 1]]
-    verify = list(dict.fromkeys(verify))[:verify_max]
+        elif r0_.best.pv and r0_.best.pv[0] != mv_.uci() and not (boards[i_].pieces(chess.QUEEN, True) or
+                                                                   boards[i_].pieces(chess.QUEEN, False)):
+            # queenless positions: a "Y is a little more precise" verdict is checked too (after the marked moves)
+            c0_ = (r0_.best.cp if r0_.best.mate is None else None)
+            c1_ = (r1_.best.cp if r1_.best.mate is None else None)
+            if c0_ is not None and c1_ is not None and c0_ + c1_ >= 25:   # side to move flips: c1 is the opponent's view
+                small.append((c0_ + c1_, fens[i_], fens[i_ + 1]))
+    small.sort(key=lambda x: -x[0])
+    for _, a_, b_ in small:
+        verify += [a_, b_]
+    verify = list(dict.fromkeys(verify))[:verify_max + 24]
     if verify:
         say(f"verifying {len(verify) // 2} marked moves with a deeper search")
         for f, r_ in zip(verify, pool.analyse(verify, nodes=max(nodes * 6, 900_000), multipv=5)):
@@ -1328,8 +1349,9 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             elif decided and best_uci != mv.uci() and not mate1:
                 bmate = before.lines[0].mate if before and before.lines else None
                 faster = (f"forces mate in {bmate}" if bmate is not None and bmate > 0 else "is only faster")
+                winning_ = mover0 >= 50 if not (e0.get("mate") is not None) else (e0["mate"] * sgn_ > 0)
                 text = (f"{san} keeps the win: the result does not change (the engine's {b.san(chess.Move.from_uci(best_uci))} "
-                        f"{faster})." if mover0 >= 90 else f"{san}: the position stays lost whatever is played.")
+                        f"{faster})." if winning_ else f"{san}: the position stays lost whatever is played.")
                 best_line = None
             elif quiet_end and best_uci != mv.uci():
                 text = f"{san} keeps the evaluation (within {endgame_min_cp} cp of the best move)."
@@ -1346,7 +1368,10 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                 if cls in ("best", "good"):
                     if why and why == EG.move_reason(b, mv):
                         why = None
-                    text = f"{san} is fine, but {bsan_} is {cp_loss / 100:.1f} pawns better" + (f": {why}." if why else ".")
+                    # small differences are within the engine's noise at this depth: no number, just "more precise"
+                    head_ = (f"{san} is fine, but {bsan_} is {cp_loss / 100:.1f} pawns better" if cp_loss >= 100 else
+                             f"{san} is fine; {bsan_} was a little more precise")
+                    text = head_ + (f": {why}." if why else ".")
                 elif why and why != EG.move_reason(b, mv):
                     text += f" {bsan_} is better because {why}."   # only a reason the move played does not share
                 arrows += _own_arrows(fens[i], before.lines[0].pv, us, COLORS["plan"])
@@ -1421,13 +1446,15 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
         mate_on = bool(before and before.best and before.best.mate is not None)
         if phases[i] == "endgame" and not mate_on:
             bm0 = chess.Move.from_uci(before.lines[0].pv[0]) if before and before.lines and before.lines[0].pv else None
-            # the ideas are about the board in front of the player, never about pawns that exist only in the line
-            p["endgame"] = EG.ideas(b, wcp)
+            # the ideas are about the board in front of the player, never about pawns that exist only in the line;
+            # while a piece is being traded (this move takes one) the ending type is still changing: no ideas yet
+            cap_ = b.piece_type_at(mv.to_square) if b.is_capture(mv) else None
+            p["endgame"] = EG.ideas(b, wcp) if cap_ in (None, chess.PAWN) else None
             if before and before.lines and before.lines[0].pv:
                 from . import explain as XP
                 lp = XP.line_plan(fens[i], before.lines[0].pv, 16,
                                   fens[i - 1] if i > 0 and boards[i - 1].is_capture(moves[i - 1]) else None)
-                if lp.get("white", {}).get("text") or lp.get("black", {}).get("text"):
+                if p["endgame"] is not None and (lp.get("white", {}).get("text") or lp.get("black", {}).get("text")):
                     p["endgame"]["plan"] = dict(white=lp["white"], black=lp["black"],
                                                 line=line_san(fens[i], before.lines[0].pv, lp["white"]["plies"]))
         nm = []
@@ -1649,9 +1676,9 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                 # winning chances of the side that is down (mate scores count as 0 or 100, never as "equal")
                 wps = [(x["eval_after"].get("wp", 50) if down == "White" else 100 - x["eval_after"].get("wp", 50))
                        for x in run["qs"]]
-                avg = sum(wps) / len(wps)
-                comp = ("and had full compensation (the engine saw it as equal or better)" if avg >= 45 else
-                        "with some compensation" if avg >= 30 else "without real compensation")
+                lo_ = min(wps)
+                comp = ("and had full compensation (the engine saw it as equal or better)" if lo_ >= 42 else
+                        "with some compensation" if lo_ >= 28 else "without real compensation")
                 if any(x["eval_after"].get("mate") is not None and
                        ((x["eval_after"]["mate"] > 0) == (down == "Black")) for x in run["qs"]):
                     comp = "and was getting mated"
@@ -1740,13 +1767,20 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                                   boards[end_op] if end_op is not None else boards[min(len(boards) - 1, 20)])
     except Exception:    # noqa: BLE001
         osum = None
-    return dict(version=3, headers=h, story=story, phase_story=phase_story_, lessons=lessons_, opening_summary=osum, start_fen=fens[0], end_fen=fens[-1], result=h.get("Result", "*"),
+    res_ = dict(version=4, headers=h, story=story, phase_story=phase_story_, lessons=lessons_, opening_summary=osum, start_fen=fens[0], end_fen=fens[-1], result=h.get("Result", "*"),
                 engine=dict(name="Stockfish", nodes=nodes, coach=coach), summary=summary,
                 opening=dict(eco=opening[0], name=opening[1], theory_until=out_of_book),
                 opening_plans=opening_plans,
                 key_moments=[p["ply"] for p in sorted(key, key=lambda p: p["ply"])],
                 phase_start={k: (v + 1 if v is not None else None) for k, v in first.items()},
                 plies=plies, seconds=round(time.time() - t0, 1))
+    # the coach view: story, key moments, lessons and one plain sentence per move, built from the checked facts
+    try:
+        from . import coach_view as CV
+        res_["coach_view"] = CV.build(res_)
+    except Exception as e:    # noqa: BLE001
+        res_["coach_view_error"] = repr(e)
+    return res_
 
 
 def review_pgn(text: str, nodes: int = 150_000, workers: int | None = None, cache_path: str | None = DEFAULT_CACHE,

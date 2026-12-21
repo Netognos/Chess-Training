@@ -245,6 +245,20 @@ def lint_game(g, L):
                 L.check("P3 'into the corner' means a corner", chess.square_file(dest) in (0, 1, 6, 7), where)
         for mt in re.finditer(r"Trap (?:for (White|Black))?:? ?if (\S+)", t0):
             L.check("P4 a trap names whose move walks into it", bool(mt.group(1)), where)
+        # P8: "keeps the win" / "stays lost" match the side
+        if "stays lost whatever is played" in t0:
+            L.check("P8 'stays lost' is only said of the losing side", big_(e0_) == -1 or (e0_.get("wp", 50) * sg_ if us else (100 - e0_.get("wp", 50))) < 50, where)
+        if "keeps the win" in t0:
+            L.check("P8 'keeps the win' is only said of the winning side", big_(e0_) == 1, where)
+        # P10: no ending-type ideas on a move that takes a piece (the ending type is still changing)
+        if b.is_capture(mv) and b.piece_type_at(mv.to_square) not in (None, chess.PAWN):
+            L.check("P10 no endgame ideas while a piece is being traded", not p.get("endgame"), where)
+        # P13: "where the enemy king is"
+        for t in [t0, p.get("why") or "", p.get("idea") or ""] + [c["text"] for c in (p.get("coach") or [])]:
+            for mw in re.finditer(r"attack on the (queenside|kingside), where the enemy king is", t):
+                ek = b.king(not us)
+                ok_ = ek is not None and ((chess.square_file(ek) <= 2) if mw.group(1) == "queenside" else (chess.square_file(ek) >= 5))
+                L.check("P13 'where the enemy king is' matches the king's wing", ok_, where)
         # endgame ideas name pawns that stand on the board now
         eg_ = p.get("endgame") or {}
         for sd in ("white", "black"):

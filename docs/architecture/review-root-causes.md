@@ -237,3 +237,27 @@ verdict was right; about a third of the sentences built on them were false. Caus
 
 Linter on the four hold-out sets after phase 1: 0.0% (1-3 failures per 13,000-16,000 statements), both user games 0
 failures; the new P checks found 2-6 errors per set on the round-11 code and 0 after.
+
+### Round 13 (phase 1 gate, four fact-checkers on the user's game and a fresh 1992 game)
+
+Accuracy 6 from all four checkers (round 12: 5); true claims 72%/76% (user game) and 73%/66% (fresh game), round 12
+55-62%. New error classes found and the general rules added:
+
+| Error class | Rule now | Check |
+| --- | --- | --- |
+| "Stays lost whatever is played" for the winning side | The decided-position text follows the sign of the evaluation | P8 |
+| "Stops Qb4+ (a check that wins the queen)" when the queen was already en prise | A check only counts for what it adds: a capture possible without it is its own threat | |
+| "Kc7 stops f8=Q+" when the pawn still promotes | A threat is stopped only if no move of that piece to that square (any promotion) still works | |
+| Rook-ending advice while the rooks are traded | No ending-type ideas on a move that takes a piece | P10 |
+| "Full compensation" while the evaluation runs against the side | Compensation is judged by the worst point of the stretch, not the average | P6 |
+| "Activates the king" for a retreat; "closer to the action" for Ke8 | Only for king moves toward the centre or forward | |
+| "An attack where the enemy king is" with the king on d1 | Only when the king is on that wing (a-c or f-h) | P13 |
+| "The passed a-pawn runs" while the enemy has an a-pawn | "Passed" only if passed now; otherwise "becomes passed" | |
+| "Rooks on the c-file after the c5 break" with no c-pawns | A named break needs a pawn on that file | |
+| Kingside storm plans after White castled long | Wing-attack plans need the enemy king on that wing | |
+| "Rf2 defends b2" through a blocking rook | "Defends" only for a direct defence; otherwise "blocks the attack" or nothing | |
+| "...fxe4 trades knights" | A pawn capture "leads to a trade" | |
+| "Wins back the exchange" when one pawn down | "Back" only if the gain does not exceed the deficit | |
+| "X is 0.4 pawns better" within noise | Queenless verdicts get the deeper search; numbers only from a full pawn, "a little more precise" below | |
+| Middlegame turning point handed straight back (13...Nb4, then 14.Be4??) | A turning point must still hold 2-6 plies later | |
+| "Nb5 fail to a6" | Plural only for different moves | |

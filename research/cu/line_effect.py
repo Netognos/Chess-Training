@@ -183,7 +183,13 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
         if lost_me and lost_them:
             out.append(f"it trades {PN1[lost_me[0]]} for {PN1[lost_them[0]]}")
     if traded:
-        out.append("it trades " + " and ".join(PN[pt] for pt in traded))
+        # the move itself trades only if it is a capture by (or of) that piece type; otherwise the line leads to it
+        m_first = chess.Move.from_uci(pv[0]) if pv else None
+        own_trade = m_first is not None and b0.is_capture(m_first) and (
+            b0.piece_type_at(m_first.from_square) in traded or b0.piece_type_at(m_first.to_square) in traded) and \
+            b0.piece_type_at(m_first.from_square) != chess.PAWN
+        out.append(("it trades " if own_trade or not (m_first and b0.is_capture(m_first)) else "it leads to a trade of ")
+                   + " and ".join(PN[pt] for pt in traded))
     k0, k1 = EG.kind(b0), EG.kind(b1)
     pieces_before = sum(len(b0.pieces(pt, c)) for pt in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN) for c in (True, False))
     pieces_after = sum(len(b1.pieces(pt, c)) for pt in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN) for c in (True, False))
@@ -615,6 +621,9 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
         ep += [x for x in effect(b.fen(), [played] + list(played_line.pv), us, -cp_p, base_fen, first=False)
                if x not in ep and "ending" in x]
         ep = [x for x in ep if x not in allb or "ending" in x]
+        # the worse move played gets no credit for a weakness on the enemy side: it reads as a merit of a bad move
+        if (best.cp or 0) - (-cp_p) >= 30 or (best.mate is not None and best.mate > 0):
+            ep = [x for x in ep if not re.search(r"leaves the opponent (a|an|two) ", x)]
         if ep:
             txt += f" The move played, {b.san(chess.Move.from_uci(played))}: " + "; ".join(ep) + "."
     alt = None

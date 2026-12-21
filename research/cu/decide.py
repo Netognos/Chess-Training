@@ -246,7 +246,8 @@ def _wing_text(b: chess.Board, m: chess.Move) -> str:
     f = chess.square_file(m.to_square)
     wing = "queenside" if f <= 3 else "kingside"
     k = b.king(not b.turn)
-    if k is not None and (chess.square_file(k) <= 3) == (f <= 3) and abs(chess.square_file(k) - f) <= 3:
+    if k is not None and chess.square_file(k) not in (3, 4) and (chess.square_file(k) <= 3) == (f <= 3) \
+            and abs(chess.square_file(k) - f) <= 2:
         return f"an attack on the {wing}, where the enemy king is"
     return f"play on the {wing}"
 
@@ -1142,11 +1143,12 @@ def render(d: dict, cl: list[dict], cfg: dict | None = None, sections: bool = Fa
     for x in prem:
         byref.setdefault((x["refutation"], x["words"]), []).append(x)
     for (ref, words), xs in list(byref.items())[:2]:
-        names = " and ".join(dict.fromkeys(x["san"] for x in xs[:3]))
+        uniq = list(dict.fromkeys(x["san"] for x in xs[:3]))
+        names = " and ".join(uniq)
         if xs[0]["by_tactic"] or xs[0]["loss"] >= 15:
-            parts.append(f"{names} {'fail' if len(xs) > 1 else 'fails'} to {ref} ({words})")
+            parts.append(f"{names} {'fail' if len(uniq) > 1 else 'fails'} to {ref} ({words})")
         else:
-            parts.append(f"{names} {'are' if len(xs) > 1 else 'is'} premature ({words})")
+            parts.append(f"{names} {'are' if len(uniq) > 1 else 'is'} premature ({words})")
     if any(x.get("threat_unmet") for x in cl if x["type"] == "plan_premature"):
         parts.append("the other plans all fail to the threat, so it has to be met first")
     if parts:

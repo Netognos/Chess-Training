@@ -160,7 +160,10 @@ def line_plan(fen: str, pv: list[str], plies: int = 16, base_fen: str | None = N
             if s0 in promoted:
                 facts.append((10, f"the {fl}-pawn runs {chess.square_name(s0)}-{chess.square_name(end)} and promotes"))
             elif dist >= 2 and _passed(b, end) and chess.square_file(end) == chess.square_file(s0):
-                facts.append((8, f"the passed {fl}-pawn runs {chess.square_name(s0)}-{chess.square_name(end)}"))
+                # "passed" only if it is passed now; one that becomes passed in the line is said to become passed
+                facts.append((8, f"the passed {fl}-pawn runs {chess.square_name(s0)}-{chess.square_name(end)}"
+                              if _passed(b0, s0) else
+                              f"the {fl}-pawn runs {chess.square_name(s0)}-{chess.square_name(end)} and becomes passed"))
             elif dist >= 2 or chess.square_file(end) != chess.square_file(s0):
                 facts.append((4, f"the {chess.FILE_NAMES[chess.square_file(s0)]}-pawn goes "
                                  f"{'-'.join(chess.square_name(x) for x in path)}"
@@ -590,6 +593,30 @@ def _feasible(text: str, b: chess.Board) -> bool:
         col = chess.WHITE if chess.square_rank(to) > chess.square_rank(fr) else chess.BLACK
         if not _pawn_move_ok(b, col, chess.square_file(fr), fr, False):
             return False
+    # a wing attack on the enemy king needs the enemy king on that wing (castled long changes the plans)
+    for m in re.finditer(r"(White|Black)[^.;]*?\b(storms?|attacks?|pawn storm|pushes)[^.;]*?\b(kingside|queenside)", text):
+        att = chess.WHITE if m.group(1) == "White" else chess.BLACK
+        ek = b.king(not att)
+        if ek is not None and not b.has_castling_rights(not att):
+            on_k = chess.square_file(ek) >= 5
+            on_q = chess.square_file(ek) <= 2
+            if (m.group(3) == "kingside" and on_q) or (m.group(3) == "queenside" and on_k):
+                return False
+    ms_ = re.search(r"\b(kingside|queenside) (pawn )?storm|storm(s)? (on|against) the (kingside|queenside)", text)
+    if ms_ and not re.search(r"\b(White|Black)\b", text):
+        wing_ = ms_.group(1) or ms_.group(5)
+        att = chess.BLACK if "..." in text else chess.WHITE
+        ek = b.king(not att)
+        if ek is not None and not b.has_castling_rights(not att):
+            if (wing_ == "kingside" and chess.square_file(ek) <= 2) or (wing_ == "queenside" and chess.square_file(ek) >= 5):
+                return False
+    # "the c5 break" / "the ...c5 break": some pawn of that file must still exist for the side (or either side if
+    # the side is not marked)
+    for m in re.finditer(r"(\.\.\.)?\b([a-h])([1-8]) break", text):
+        f = "abcdefgh".index(m.group(2))
+        cols = [chess.BLACK] if m.group(1) else [chess.WHITE, chess.BLACK]
+        if not any(any(chess.square_file(q) == f for q in b.pieces(chess.PAWN, c)) for c in cols):
+            return False
     return True
 
 
@@ -659,7 +686,8 @@ def opening_summary(eco: str | None, name: str | None, theory_until: int | None,
                 for sd in ("white", "black"):
                     ps_ = ns[0].get("plans", {}).get(chess.WHITE if sd == "white" else chess.BLACK, []) or \
                         ns[0].get("plans", {}).get(sd, [])
-                    splans[sd] = [x["text"] if isinstance(x, dict) else str(x) for x in ps_][:2]
+                    splans[sd] = [x["text"] if isinstance(x, dict) else str(x) for x in ps_
+                                  if _feasible(x["text"] if isinstance(x, dict) else str(x), board)][:2]
         except Exception:    # noqa: BLE001
             splans = {}
     who = ("White" if prof and prof.get("side") == "w" else "Black") if prof else None
@@ -829,6 +857,12 @@ def phase_story(plies: list[dict]) -> list[dict]:
                         continue
                     if key == "king" and piece != "K":
                         continue
+                    if key == "king":
+                        mv_ = chess.Move.from_uci(q["uci"])
+                        cen = lambda sq: chess.square_distance(sq, chess.E4) + chess.square_distance(sq, chess.D5)
+                        fwd = (chess.square_rank(mv_.to_square) - chess.square_rank(mv_.from_square)) * (1 if q.get("color") == "w" else -1)
+                        if not (cen(mv_.to_square) < cen(mv_.from_square) or fwd > 0):
+                            continue                  # a retreat is not "activating the king"
                     if key == "storm" and piece != "P":
                         continue
                     if key == "passer" and "x" in q["san"]:
@@ -849,8 +883,15 @@ def phase_story(plies: list[dict]) -> list[dict]:
             else:
                 v = win_pct(e.get("cp") or 0)
             return v if white else 100 - v
+        def _lasting(q) -> bool:
+            """The swing still holds 3 moves later (the opponent did not hand it straight back)."""
+            k = int(q["ply"])
+            later = [by_ply.get(k + j) for j in (2, 4, 6)]
+            later = [x for x in later if x]
+            return bool(later) and all(_w(x["eval_after"], q["color"] == "w") < 45 for x in later)
         turns = [q for q in qs if q.get("cls") in ("mistake", "blunder", "inaccuracy")
-                 and _w(q["eval"], q["color"] == "w") >= 45 and _w(q["eval_after"], q["color"] == "w") < 40]
+                 and _w(q["eval"], q["color"] == "w") >= 45 and _w(q["eval_after"], q["color"] == "w") < 40
+                 and _lasting(q)]
         if turns:
             worst = max(turns, key=lambda q: q.get("loss") or 0)
             parts.append(f"the turning point is {worst['num']}{worst['san']}{worst.get('symbol', '')}: after it "

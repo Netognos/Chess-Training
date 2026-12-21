@@ -141,3 +141,9 @@ body.review-standalone {
 .board .mark.weak { position: absolute; inset: 8%; border: 3px solid rgba(192, 57, 43, .8); border-radius: 50%; pointer-events: none; }
 .rv-fold { padding: 9px 15px; } .rv-story { border-color: #c0392b; }
 .rv-idea { background: color-mix(in srgb, #16a085 8%, transparent); border-left-color: #16a085; }
+
+.rv-coachview h4 { margin: 10px 0 4px; font-size: 0.95em; }
+.rv-moments { padding-left: 20px; margin: 0; }
+.rv-moments li { margin: 6px 0; }
+.rv-rule { background: var(--soft, #f3f6fb); border-left: 3px solid #1f6fd1; padding: 6px 8px; margin: 8px 0; font-size: 0.95em; }
+.rv-puzzle h3 { margin-top: 0; }
