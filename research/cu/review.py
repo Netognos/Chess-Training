@@ -396,7 +396,7 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
             parts.append(f"The opponent answers {rsan} ({line_san(a.fen(), rep.pv, 8)})"
                          + (": " + "; ".join(x.replace("it ", "", 1).replace("the enemy king", "your king").replace("the opponent", "you").replace("enemy king", "your king")
                                               for x in idea) if idea else
-                            f" and is better off than after {b.san(chess.Move.from_uci(best.pv[0])) if best and best.pv else 'the best move'}")
+                            "")
                          + ".")
         # the "problem" sentence must be about what the refutation actually goes after
         hit = set()

@@ -312,6 +312,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             why_ = mot_best or f"if {trick.group(1)}, then {trick.group(2)}"
             out["reason"] += f"; and it misses {out['better']}, which wins {'back ' if oc_best.back() else ''}{oc_best.words()} ({why_})"
             out["also_missed"] = True
+            out["cause"] = "missed"               # the missed tactic is the bigger lesson than the quiet threat
     elif oc_best and (oc_best.mate or (oc_best.gain and oc_best.net - max(0, outcome(fen, ref_u[:13], us).net if ref_u else 0) >= 1)):
         bm_ = chess.Move.from_uci(best_u[0])
         out["cause"] = ("missed_mate" if oc_best.mate else "missed" if b.is_capture(bm_) else
@@ -334,11 +335,17 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
                  "endgame_pawn": "pushes the passed pawn"}.get(out["cause"], "was more precise")
         if what_ == "was more precise" and p.get("cls") in ("mistake", "blunder"):
             what_ = "was clearly better"
-        out["reason"] = (f"{out['better']} {what_}; with it {side_} stays {_band(_mover_wp(p, False))}"
+        bw_ = _why_better(p, out["better"]) if out["better"] else ""
+        if bw_ and what_ in ("was more precise", "was clearly better"):
+            what_ = f"was {'clearly ' if 'clearly' in what_ else ''}better: {bw_}"
+        out["reason"] = (f"{_mv_name(out['better'])} {what_}" + ("" if ":" in what_ else f"; with it {side_} stays {_band(_mover_wp(p, False))}")
                          if out["better"] else f"{side_} is now {_band(wp1)}")
     else:
         out["cause"] = "plan"
-        out["reason"] = (f"after it {side_} is {_band(wp1)}; with {out['better']} {side_} would stay "
+        bw_ = _why_better(p, out["better"]) if out["better"] else ""
+        bn_ = _mv_name(out["better"]) if out["better"] else ""
+        out["reason"] = (f"{bn_} was better: {bw_}" if bw_ else
+                         f"after it {side_} is {_band(wp1)}; with {bn_} {side_} would stay "
                          f"{_band(_mover_wp(p, False))}" if out["better"] else f"after it {side_} is {_band(wp1)}")
     mv_ = chess.Move.from_uci(p["uci"])
     if out["cause"] in ("forcing", "quiet_threat", "tactic", "plan", "endgame", "endgame_king", "endgame_rook",
@@ -439,7 +446,8 @@ def short_line(p: dict, fact: dict | None, later: list | None = None) -> str:
     if later is not None and not fact and re.search(r": it wins ", s_) and (
             _game_gain(p, later) < 1 or ("back two" in s_ and _game_gain(p, later) < 2)):
         return _fallback(p)
-    if re.match(r"\S+: (?:it )?brings the (king|rook|knight|bishop|queen) to [a-h][1-8]\.$", s_):
+    if re.match(r"\S+: (?:it )?brings the (king|rook|knight|bishop|queen) to [a-h][1-8]\.$", s_) or \
+            re.search(r": (?:it )?(?:brings the king closer to the action|a king move back \(it waits or defends\))\.$", s_):
         return _fallback(p)
     if not fact or p.get("cls") in ("best", "good"):
         # a capture or a promotion is described by what it does on the board, not by the engine line's idea
@@ -496,6 +504,23 @@ def _short_line(p: dict, fact: dict | None) -> str:
 
 
 _PN = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen"}
+
+
+def _mv_name(san: str) -> str:
+    """A pawn move next to piece moves reads like a square: say 'the pawn move b6'."""
+    return f"the pawn move {san}" if san and san[0] in "abcdefgh" and "x" not in san else san
+
+
+def _why_better(p: dict, better: str) -> str:
+    """The first reason the engine's move is given ('Why Rc7 (...): it attacks ...') - only a concrete one."""
+    m = re.match(r"Why (\S+) \([^)]*\): ([^;.]+)", p.get("why") or "")
+    if not m or m.group(1) != better:
+        return ""
+    r_ = m.group(2).strip()
+    if re.match(r"(?:it )?(?:is |a quiet|a waiting|improves|brings the \w+ to|the best move|gains space$|check$)", r_) \
+            or "where the enemy king is" in r_:
+        return ""
+    return r_[3:] if r_.startswith("it ") else r_
 
 
 def _king_route(b: chess.Board, frm: int, to: int, enemy: chess.Color, max_steps: int = 4) -> list:
@@ -907,7 +932,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         w0, w1 = _mover_wp(q, False), _mover_wp(q, True)
         if w0 >= 55 and w1 < 45:
             verb = f"threw away {me}'s advantage, and now {other} is better"
-        elif w0 >= 62:
+        elif w0 >= 60:
             verb = f"let {other} back into the game"
         elif w0 >= 55:
             verb = f"gave away {me}'s slight edge"

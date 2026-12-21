@@ -247,7 +247,7 @@ def _wing_text(b: chess.Board, m: chess.Move) -> str:
     wing = "queenside" if f <= 3 else "kingside"
     k = b.king(not b.turn)
     if k is not None and chess.square_file(k) not in (3, 4) and (chess.square_file(k) <= 3) == (f <= 3) \
-            and abs(chess.square_file(k) - f) <= 2:
+            and abs(chess.square_file(k) - f) <= 2 and b.pieces(chess.QUEEN, b.turn):   # no king attack without queens
         return f"an attack on the {wing}, where the enemy king is"
     return f"play on the {wing}"
 

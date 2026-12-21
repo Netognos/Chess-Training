@@ -56,9 +56,11 @@ def test_pawn_safe_and_reasons():
 
 
 def test_wing_text():
-    b = chess.Board("6k1/5ppp/8/8/P7/8/5PPP/6K1 w - - 0 1")
+    b = chess.Board("3q2k1/5ppp/8/8/P7/8/5PPP/3Q2K1 w - - 0 1")
     assert decide._wing_text(b, chess.Move.from_uci("a4a5")) == "play on the queenside"
     assert "where the enemy king is" in decide._wing_text(b, chess.Move.from_uci("h2h4"))
+    b = chess.Board("6k1/5ppp/8/8/P7/8/5PPP/6K1 w - - 0 1")      # no queens: no attack on the king
+    assert decide._wing_text(b, chess.Move.from_uci("h2h4")) == "play on the kingside"
 
 
 def test_near_lines_tolerance():

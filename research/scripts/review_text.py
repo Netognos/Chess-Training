@@ -15,7 +15,8 @@ def ev(e):
     if e.get("mate") == 0:
         return "mate"
     if e.get("mate") is not None:
-        return f"mate in {abs(e['mate'])} for {'White' if e['mate'] > 0 else 'Black'}"
+        n_ = abs(e['mate'])
+        return (f"mate in {n_}" if n_ <= 5 else "forced mate") + f" for {'White' if e['mate'] > 0 else 'Black'}"
     return f"{e['cp'] / 100:+.2f}" if e.get("cp") is not None else "?"
 
 
