@@ -191,6 +191,8 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
     # what the move played gives the opponent (the refutation line starts with the move played)
     oc_ref = outcome(fen, forcing_cut(fen, ref_u, 7), them) if ref_u else None   # the immediate consequence only
     oc_best = outcome(fen, best_u[:12], us) if best_u else None
+    if oc_best and oc_best.gain and not oc_best.mate and outcome(fen, best_u[:9], us).net < 1:
+        oc_best = None                        # the gain only comes at the very end of the line: not shown well enough
     reply = ref["moves"][1]["san"] if ref and len(ref["moves"]) > 1 else None
     mot_ref = motif(fen, ref_u[:7], them, max_moves=2) if ref_u else None
     mot_best = motif(fen, best_u[:7], us, max_moves=2) if best_u else None
@@ -364,12 +366,14 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
                 near_ = [q for q in ws if ek_ is not None and chess.square_distance(ek_, q) <= 2]
                 if not used and near_ and p.get("phase") == "endgame":
                     q_ = near_[0]
-                    d_ = chess.square_distance(ek_, q_)
+                    a3_ = chess.Board(p["fen_after"])
+                    rt_ = _king_route(a3_, ek_, q_, us)
                     them_name = "white" if them == chess.WHITE else "black"
-                    out["reason"] = (f"it takes away the pawn guard of {chess.square_name(q_)}: the {them_name} king is "
-                                     f"{d_} move{'s' if d_ > 1 else ''} from it and can walk in there"
-                                     + (f"; it costs {out['gives']}" if out.get("gives") else ""))
-                    out["cause"] = "pawn_cover"
+                    if rt_:
+                        out["reason"] = (f"it takes away the pawn guard of {chess.square_name(q_)}, and the {them_name} king "
+                                         f"can walk in there ({'-'.join(chess.square_name(x) for x in rt_)})"
+                                         + (f"; it costs {out['gives']}" if out.get("gives") else ""))
+                        out["cause"] = "pawn_cover"
                 if used:
                     sqn = ", ".join(chess.square_name(q) for q in ws)
                     them_name = "white" if them == chess.WHITE else "black"
@@ -424,6 +428,8 @@ def short_line(p: dict, fact: dict | None, later: list | None = None) -> str:
     """One plain sentence for the move, shown by default. Only what happens in the game is stated as fact."""
     s_ = _short_line(p, fact)
     e0_ = _ev(p.get("eval"))
+    if not fact and e0_.get("mate") is None and _mover_wp(p, False) < 6 and not re.search(r"x|=|#", p["san"]):
+        return f"{p['san']}: the position is already lost; nothing changes that."
     if e0_.get("mate") is not None and e0_["mate"] != 0 and not fact:
         mine_ = (e0_["mate"] > 0) == (p["color"] == "w")
         pr_ = _plain_reason(p)
@@ -490,6 +496,29 @@ def _short_line(p: dict, fact: dict | None) -> str:
 
 
 _PN = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen"}
+
+
+def _king_route(b: chess.Board, frm: int, to: int, enemy: chess.Color, max_steps: int = 4) -> list:
+    """Shortest king walk from `frm` to `to` that avoids squares the `enemy` pawns attack or occupied squares."""
+    bad = set()
+    for p_ in b.pieces(chess.PAWN, enemy):
+        bad |= set(b.attacks(p_))
+    prev, frontier = {frm: None}, [frm]
+    for _ in range(max_steps):
+        nxt = []
+        for sq in frontier:
+            for t in chess.SquareSet(chess.BB_KING_ATTACKS[sq]):
+                if t in prev or t in bad or (b.piece_at(t) and t != to):
+                    continue
+                prev[t] = sq
+                if t == to:
+                    path = [t]
+                    while prev[path[-1]] is not None:
+                        path.append(prev[path[-1]])
+                    return path[::-1]
+                nxt.append(t)
+        frontier = nxt
+    return []
 
 
 def _net_units(caps_c: list, caps_u: list) -> list:
@@ -679,7 +708,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 p["_prev_to"] = pm_.to_square     # "takes back" only after a capture on that square
         p["short"] = short_line(p, facts.get(i), plies[i + 1:i + 3])
         if i >= 2 and p["short"].split(": ", 1)[-1] == (plies[i - 2].get("short") or "").split(": ", 1)[-1] \
-                and not facts.get(i):
+                and not facts.get(i) and not re.search(r"mate|lost|known opening", p["short"]):
             p["short"] = _fallback(p)             # the same sentence twice in a row says nothing new
         p.pop("_prev_to", None)
         if facts.get(i):
@@ -741,7 +770,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         b = chess.Board(p["fen"])
         mv = chess.Move.from_uci(p["uci"])
         prev_cap = i > 0 and chess.Board(plies[i - 1]["fen"]).is_capture(chess.Move.from_uci(plies[i - 1]["uci"]))
-        if w0 - w1 >= 15 and not (b.is_capture(mv) and prev_cap) and len(list(b.legal_moves)) > 3 and 10 < w0 < 97:
+        kept_ = abs(_mover_wp(p, False) - _mover_wp(p, True)) <= 6
+        if w0 - w1 >= 15 and kept_ and not (b.is_capture(mv) and prev_cap) and len(list(b.legal_moves)) > 3 and 10 < w0 < 97:
             goods.append((w0 - w1, i, "gap"))
         elif not prev_cap and 10 < w0 < 97 and i + 10 < len(plies):
             # a winning shot: the game itself wins two points of material or more within three moves
@@ -870,6 +900,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         story.append("After the opening the position was about equal." if bd == "about equal" else
                      f"After the opening White was {bd}." if w >= 55 else f"After the opening Black was {_band(100 - w)}.")
     dm = next((m for m in moments if m["kind"] == "decisive"), None)
+    last_ph_ = ["opening"]
     for k in errs:
         q = plies[k]
         me, other = SIDE[q["color"]], ("Black" if q["color"] == "w" else "White")
@@ -879,7 +910,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         elif w0 >= 62:
             verb = f"let {other} back into the game"
         elif w0 >= 55:
-            verb = f"gave away {me}'s small edge"
+            verb = f"gave away {me}'s slight edge"
         elif w0 >= 45 and w1 < 45:
             verb = f"gave {other} the advantage"
         else:
@@ -888,6 +919,12 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             verb = "was the decisive mistake"
         f_ = facts.get(k) or {}
         txt = _lc(f_.get("reason") or "").split(". ")[0].split("; and it misses")[0].rstrip(".")
+        txt = re.sub(r"^it misses ", f"{me} missed ", txt)
+        txt = re.sub(r"^it ", "the move ", txt)
+        ph_ = q.get("phase")
+        if ph_ != last_ph_[0] and ph_ in ("middlegame", "endgame"):
+            story.append(f"In the {ph_}:")
+            last_ph_[0] = ph_
         story.append(f"{q['num']}{q['san']}{q.get('symbol', '')} {verb}" + (f": {txt}." if txt else "."))
     last = plies[-1] if plies else None
     if last:

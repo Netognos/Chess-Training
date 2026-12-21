@@ -23,6 +23,23 @@ def j(label, xs):
     return f"{label}: {' / '.join(xs)}; " if xs else ""
 
 
+def _numbered(fen: str, sans: list) -> str:
+    """Moves with their numbers, as a player writes them: 26...Rdc8 27.Rbc1 Bb7."""
+    import chess
+    b = chess.Board(fen)
+    out = []
+    for i, sn in enumerate(sans):
+        if b.turn == chess.WHITE:
+            out.append(f"{b.fullmove_number}.{sn}")
+        else:
+            out.append(f"{b.fullmove_number}...{sn}" if i == 0 else sn)
+        try:
+            b.push_san(sn)
+        except ValueError:
+            break
+    return " ".join(out)
+
+
 def main():
     g = json.load(open(sys.argv[1]))
     out = []
@@ -66,15 +83,20 @@ def main():
             mv_ = f"{p['num']}{p['san']}"
             sh_ = p.get("short") or f"{p['san']}."
             sh_ = sh_.split(": ", 1)[1] if ": " in sh_ else ""
+            tu_ = (g.get("opening") or {}).get("theory_until")
+            if not sh_ and isinstance(tu_, int) and p["ply"] <= tu_:
+                sh_ = "a known opening move."
             out.append(f"- **{mv_}{p['symbol']}** {sh_}  ({ev(p['eval'])} -> {ev(p['eval_after'])})".rstrip())
             if mv_ in keys or p["cls"] in ("mistake", "blunder"):
                 missed_ = "(missed chance)" in (p.get("short") or "")
                 ln = (next((x for x in p.get("lines", []) if x["kind"] == "best"), None) if missed_ else None) or \
                     next((x for x in p.get("lines", []) if x["kind"] == "refutation"), None) or \
                     next((x for x in p.get("lines", []) if x["kind"] == "best"), None)
-                out.append(f"  - Why: {p['text']}")
+                mom_ = next((m for m in cv["moments"] if m["title"].rstrip("?!") == mv_), None)
+                why_ = mom_["text"] if mom_ and mom_["kind"] == "good" else p["text"]
+                out.append(f"  - Why: {why_}")
                 if ln:
-                    out.append(f"  - Line ({ln['name']}): " + " ".join(m["san"] for m in ln["moves"][:10]))
+                    out.append(f"  - Line ({ln['name']}): " + _numbered(ln["start"], [m["san"] for m in ln["moves"][:12]]))
         out.append(f"\nResult: {g.get('result', '')}")
         open(sys.argv[2], "w").write("\n".join(out) + "\n")
         return

@@ -308,6 +308,10 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                 from .material import outcome as _oc2
                 if _oc2(b.fen(), best.pv[:12], us).net <= -mat_us:
                     gain = "back " + gain      # the side was down material and the line only restores it
+            if gain and not gain.startswith("mate"):
+                from .material import outcome as _oc3
+                if _oc3(b.fen(), best.pv[:9], us).net < 1:
+                    gain = None               # the gain comes only at the very end of the line
             if best.mate is not None and best.mate > 0:
                 gain = f"mate in {best.mate}"
             try:
@@ -335,6 +339,10 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
             drop_ = None
         if loss_what and not oc_played.mate and drop_ is not None and drop_ < 60 * min(oc_played.net, 3):
             loss_what = None                  # the eval does not show that much material lost
+        if loss_what and not oc_played.mate:
+            from .coach_view import _concrete_loss
+            if _concrete_loss(b.fen(), mv, [mv.uci()] + [x["uci"] for x in line_moves(a.fen(), rep.pv)], not us, "") == "GIVEN":
+                loss_what = None              # only pawns their owner pushed into the capture
         if loss_what and not oc_played.mate and before and before.best and before.best.pv:
             from .coach_view import _won_squares
             ls_ = _won_squares(b.fen(), forcing_cut(b.fen(), [mv.uci()] + list(rep.pv), 7), not us)
