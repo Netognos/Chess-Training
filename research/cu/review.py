@@ -458,6 +458,8 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                 ours = [f for f in XP.line_plan(b.fen(), best.pv, 12).get(sd_us, {}).get("facts", [])
                         if not f.startswith("castles") and not re.search(r"\b[a-h][1-8]-[a-h][1-8]", f)][:1]
                 bsan = b.san(chess.Move.from_uci(best.pv[0]))
+                if not loss_what:
+                    theirs = [f for f in theirs if " wins " not in f and not f.startswith("wins")]   # rejected above
                 if theirs:
                     parts.append(f"What changes: after {rsan} " + ", ".join(
                         x.replace("it ", "the opponent ", 1) if x.startswith("it ") else "the opponent's " + x[4:]

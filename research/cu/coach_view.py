@@ -166,6 +166,10 @@ def _hint(p: dict, f: dict) -> str:
     if f.get("cause") in ("forcing", "tactic", "quiet_threat", "mate") and not f.get("also_missed"):
         return "The opponent has a strong reply to most moves here. What is it, and which move stops it?"
     if b.is_capture(m):
+        from .material import VAL
+        tk_, mv_p = b.piece_type_at(m.to_square) or chess.PAWN, b.piece_type_at(m.from_square)
+        if VAL.get(tk_, 0) >= VAL.get(mv_p, 0):
+            return "Look at the captures: which exchange helps you most?"
         return "Look at every capture, even the ones that seem to lose material."
     if b.gives_check(m):
         return "Start with the checks."
@@ -399,7 +403,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             pass
     out["rule"] = RULES[out["cause"]]
     out["line"] = _sans(best, p["num"], 6)
-    out["missed"] = out["cause"] in ("missed", "missed_mate", "missed_check", "missed_quiet")
+    out["missed"] = out["cause"] in ("missed", "missed_mate", "missed_check", "missed_quiet") and not out.get("also_missed")
     return out
 
 
@@ -517,8 +521,9 @@ def _why_better(p: dict, better: str) -> str:
     if not m or m.group(1) != better:
         return ""
     r_ = m.group(2).strip()
-    if re.match(r"(?:it )?(?:is |a quiet|a waiting|improves|brings the \w+ to|the best move|gains space$|check$)", r_) \
-            or "where the enemy king is" in r_:
+    # only a concrete reason: material, a threat, an attack, safety - not a route, a label or a general idea
+    if not re.match(r"(?:it )?(?:wins|attacks|threatens|takes|castles|opens the diagonal|stops|defends|forks|pins|traps|"
+                    r"moves the attacked|keeps the|creates a passed|promotes|forces)", r_) or "where the enemy king is" in r_:
         return ""
     return r_[3:] if r_.startswith("it ") else r_
 
@@ -825,6 +830,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         if rep:
             text += f" The same {'chance' if f.get('missed') else 'problem'} came up at {', '.join(rep)}."
         rule_ = RULES_BEGINNER.get(f.get("cause"), f.get("rule")) if level == "beginner" else f.get("rule")
+        if f.get("cause") in ("plan", "endgame"):
+            rule_ = ""                         # a general rule would not fit this move: say only what the move does
         line_ = " ".join((f.get("line") or "").split()[:LV["plies"]])
         if level == "beginner":
             text = re.sub(r" \((?=(?:[^)]*\d\.){2})[^)]*\)", "", text)   # no move lists (2+ moves) for beginners
@@ -878,7 +885,12 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         biggest = max(mine, key=lambda x: float(plies[x[0]].get("loss") or 0))
         by_cause = {}
         for i, f in mine:
+            if f["cause"] in ("plan", "endgame"):
+                continue                       # no general lesson fits these: they stay in the move list
             by_cause.setdefault(f["cause"], []).append(i)
+        if not by_cause:
+            lessons[SIDE[side].lower()] = []
+            continue
         # the lessons follow the key moments of this player first (one ranked list), then the other causes
         mc_ = []
         for m_ in sorted([m for m in moments if m["side"] == SIDE[side] and m["kind"] != "good" and m.get("cause")],
@@ -886,7 +898,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             if m_["cause"] in by_cause and m_["cause"] not in mc_:
                 mc_.append(m_["cause"])
         if not mc_:
-            mc_ = [biggest[1]["cause"]]
+            mc_ = [biggest[1]["cause"]] if biggest[1]["cause"] in by_cause else \
+                [max(by_cause, key=lambda c: sum(float(plies[k].get("loss") or 0) for k in by_cause[c]))]
         order = mc_ + sorted([c for c in by_cause if c not in mc_],
                              key=lambda c: -sum(float(plies[k].get("loss") or 0) for k in by_cause[c]))
         out = []
@@ -917,7 +930,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     # the story follows the evaluation: every real mistake, in game order, with who it helped
     cap_ = {"beginner": 4, "club": 8, "advanced": 10}.get(level, 8)
     # the same moments as the key moments list, so the two never disagree
-    errs = sorted({m["idx"] for m in moments if m["kind"] != "good"})[:cap_]
+    errs = sorted({m["idx"] for m in moments if m["kind"] != "good" or m["text"].startswith("It starts the sequence")})[:cap_]
+    good_txt = {m["idx"]: m["text"] for m in moments if m["kind"] == "good"}
     ph_end = next((i for i, p in enumerate(plies) if p.get("phase") != "opening"), None)
     if ph_end and not any(k < ph_end for k in errs):
         w = _ev(plies[ph_end - 1]["eval_after"]).get("wp", 50)
@@ -929,6 +943,11 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     for k in errs:
         q = plies[k]
         me, other = SIDE[q["color"]], ("Black" if q["color"] == "w" else "White")
+        if k in good_txt:
+            seq_ = re.search(r"\(([^)]*)\)", good_txt[k])
+            story.append(f"{q['num']}{q['san']}! was the winning idea: {me} wins material by force"
+                         + (f" ({seq_.group(1)})." if seq_ else "."))
+            continue
         w0, w1 = _mover_wp(q, False), _mover_wp(q, True)
         if w0 >= 55 and w1 < 45:
             verb = f"threw away {me}'s advantage, and now {other} is better"
