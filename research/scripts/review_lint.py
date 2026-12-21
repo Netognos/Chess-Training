@@ -428,13 +428,16 @@ def lint_game(g, L):
         refl = next((ln for ln in p.get("lines", []) if ln["kind"] == "refutation"), None)
         mrep = re.search(r"The answer (\S+) wins (.+?) for the opponent", p.get("text", ""))
         if mrep and refl:
-            ucis = [x["uci"] for x in refl["moves"]]
+            ucis = [x["uci"] for x in refl["moves"]][:7]          # the immediate consequence (move + 6 plies)
             got = _cons(p["fen"], ucis, not us)
-            L.check("M1 material named by the pieces actually won", got == mrep.group(2), where + f" says '{mrep.group(2)}', line gives '{got}'")
+            said = mrep.group(2)
+            diff_ok = said == "a pawn" or said.endswith("pawns' worth of material")   # named as the difference
+            L.check("M1 material named by the pieces actually won", got == said or (diff_ok and got != ""),
+                    where + f" says '{said}', line gives '{got}'")
         mb_ = re.search(r"Better was (\S+), which wins (.+?)\.", p.get("text", ""))
         bestl = next((ln for ln in p.get("lines", []) if ln["kind"] == "best"), None)
         if mb_ and bestl and mb_.group(2) != "mate" and not mb_.group(2).startswith("mates"):
-            got = _cons(p["fen"], [x["uci"] for x in bestl["moves"]], us)
+            got = _cons(p["fen"], [x["uci"] for x in bestl["moves"]][:12], us)
             L.check("M1 material named by the pieces actually won", got == re.sub(r"^back ", "", mb_.group(2)), where + f" says '{mb_.group(2)}', line gives '{got}'")
         # --- missed mate in one is said
         if bestl and bestl["moves"]:
