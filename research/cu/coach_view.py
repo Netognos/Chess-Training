@@ -493,7 +493,7 @@ def _short_line(p: dict, fact: dict | None) -> str:
     if fact and cls in ("inaccuracy", "mistake", "blunder"):
         sym = {"inaccuracy": "?!", "mistake": "?", "blunder": "??"}[cls]
         if fact.get("missed"):
-            sym += " (missed chance)"         # the same symbol as everywhere else, with the kind of error
+            sym = sym.replace("??", "?") + " (missed chance)"         # the same symbol as everywhere else, with the kind of error
         return f"{san}{sym}: {fact['reason']}." + (f" Better: {fact['better']}." if fact.get("better") and
                                                     fact["better"] not in fact["reason"] else "")
     idea = p.get("idea") or ""
@@ -864,7 +864,10 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                             puzzle=dict(fen=p["fen"], side=SIDE[p["color"]], answer=f.get("better"),
                                         hint=_hint(p, f))
                             if f.get("better") and _unique(p) and (re.search(r"[x+#]", f["better"]) or f.get("missed") or
-                                                     f.get("also_missed") or i == decisive) else None))
+                                                     f.get("also_missed") or i == decisive or level == "beginner") else None))
+        if f.get("missed") and p.get("symbol") == "??":
+            p["symbol"] = "?"                  # a missed win is a big miss, but nothing was lost: no '??'
+            moments[-1]["title"] = moments[-1]["title"].replace("??", "?")
     for gap, i, kind_ in goods:
         p = plies[i]
         idea = re.match(r"The idea of \S+ \([^)]*\): ([^;.]+)", p.get("idea") or "")
@@ -908,7 +911,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             run, tot, j = [], 0, k
             while j < len(own) and (not run or own[j] - run[-1] <= 6):
                 q = plies[own[j]]
-                if q.get("cls") in ("inaccuracy", "mistake"):
+                if q.get("cls") in ("inaccuracy", "mistake") and not (facts.get(own[j]) or {}).get("missed"):
                     run.append(own[j]); tot += _cpl(q)
                 elif run and own[j] - run[-1] > 4:
                     break
@@ -920,7 +923,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                                     text=f"{SIDE[col_]} drifted: {mv_s} together cost about {tot / 100:.1f} pawns. "
                                          f"No single move lost, but each one gave a little away.",
                                     better=None, line="", rule="When the position gets worse move by move, stop and look for the opponent's plan before choosing a move.",
-                                    cause="drift", loss=float(sum(float(plies[x].get("loss") or 0) for x in run)), puzzle=None))
+                                    cause="drift", loss=float(max(float(plies[x].get("loss") or 0) for x in run)), puzzle=None))
                 seen_ |= set(run)
                 k = own.index(run[-1]) + 1
             else:

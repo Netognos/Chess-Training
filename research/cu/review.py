@@ -310,8 +310,10 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                     gain = "back " + gain      # the side was down material and the line only restores it
             if gain and not gain.startswith("mate"):
                 from .material import outcome as _oc3
-                if _oc3(b.fen(), best.pv[:9], us).net < 1:
-                    gain = None               # the gain comes only at the very end of the line
+                from .coach_view import _concrete_loss as _cl3
+                if _oc3(b.fen(), best.pv[:9], us).net < 1 or \
+                        _cl3(b.fen(), chess.Move.from_uci(best.pv[0]), list(best.pv), us, "") == "GIVEN":
+                    gain = None               # not won by force: late in the line, or pawns pushed into the capture
             if best.mate is not None and best.mate > 0:
                 gain = f"mate in {best.mate}"
             try:
