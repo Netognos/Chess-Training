@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import math
 import os
 import time
@@ -322,12 +323,16 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
         rsan = a.san(chess.Move.from_uci(rep.pv[0]))
         # counted from before the move played, never from before the opponent's last capture
         from .material import outcome as _oc
-        oc_played = _oc(b.fen(), [mv.uci()] + list(rep.pv[:12]), not us)   # only what the shown line proves
+        oc_played = _oc(b.fen(), [mv.uci()] + list(rep.pv[:6]), not us)   # the immediate consequence of the move
         loss_what = oc_played.words() if oc_played.gain else None
         if loss_what and before and before.best and before.best.pv:
             # the same material is lost after the better move too: it is not what this move gives away
-            if _oc(b.fen(), before.best.pv, not us).net >= oc_played.net:
+            nb_ = max(0, _oc(b.fen(), before.best.pv[:12], not us).net)
+            if nb_ >= oc_played.net:
                 loss_what = None
+            elif nb_ >= 1:
+                d_ = oc_played.net - nb_          # name only what this move gives away beyond the better move
+                loss_what = "a pawn" if d_ == 1 else f"{d_} pawns' worth of material"
         ld = lost_defender(b, mv)
         idea = [x for x in answer_idea(a.fen(), rep.pv, not us) if not x.startswith("(") and not x.startswith("it wins")][:2]
         # the opponent's threat along the refutation: "then f4 threatens f5, trapping the bishop on g6"
@@ -682,6 +687,9 @@ def _checks_avoided(b: chess.Board, m: chess.Move) -> str | None:
     return None
 
 
+_SUPPORT_SAID = [False]       # the explanation of "prepares X" is given once per game
+
+
 def move_purpose(b: chess.Board, m: chess.Move) -> str:
     """A few words on what a move does, read from the board."""
     from .tactic_words import see_square
@@ -750,7 +758,8 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
             words.append(f"occupies the centre with the pawn on {chess.square_name(m.to_square)}")
         elif pt == chess.PAWN and _supported_advance(a, m, us):
             t = _supported_advance(a, m, us)
-            words.append(f"prepares {chess.square_name(t)} (the pawn will be supported there)")
+            words.append(f"prepares {chess.square_name(t)}" + ("" if _SUPPORT_SAID[0] else " (the pawn will be supported there)"))
+            _SUPPORT_SAID[0] = True
         elif pt == chess.PAWN and any(a.piece_at(t) == chess.Piece(chess.PAWN, not us) for t in a.attacks(m.to_square)):
             t = next(t for t in a.attacks(m.to_square) if a.piece_at(t) == chess.Piece(chess.PAWN, not us))
             words.append(f"challenges the pawn on {chess.square_name(t)} (a pawn lever)")
@@ -1142,6 +1151,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     from . import assess as AS
     from .line_effect import why_best
     t0 = time.time()
+    _SUPPORT_SAID[0] = False
     say = progress or (lambda *_: None)
     moves = list(game.mainline_moves())
     boards = [game.board()]
@@ -1351,6 +1361,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                 bmate = before.lines[0].mate if before and before.lines else None
                 faster = (f"forces mate in {bmate}" if bmate is not None and bmate > 0 else "is only faster")
                 winning_ = mover0 >= 50 if not (e0.get("mate") is not None) else (e0["mate"] * sgn_ > 0)
+                faster = "mates just as fast" if fast_mate else faster
                 text = (f"{san} keeps the win: the result does not change (the engine's {b.san(chess.Move.from_uci(best_uci))} "
                         f"{faster})." if winning_ else f"{san}: the position stays lost whatever is played.")
                 best_line = None
@@ -1777,6 +1788,71 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                 key_moments=[p["ply"] for p in sorted(key, key=lambda p: p["ply"])],
                 phase_start={k: (v + 1 if v is not None else None) for k, v in first.items()},
                 plies=plies, seconds=round(time.time() - t0, 1))
+    # material claims must agree with the evaluation: "wins a knight" with an equal evaluation is a deep or wrong line
+    _vals = {"pawn": 1, "pawns": 1, "knight": 3, "bishop": 3, "rook": 5, "queen": 9, "exchange": 2}
+    _num = {"a": 1, "the": 1, "two": 2, "three": 3, "four": 4}
+
+    def _claim_value(words_: str) -> int:
+        head = re.split(r" for ", words_)[0]
+        tail = re.split(r" for ", words_)[1] if " for " in words_ else ""
+        tot = 0
+        for part, sg in ((head, 1), (tail, -1)):
+            for n_, w_ in re.findall(r"\b(a|the|two|three|four|new) (pawns?|knight|bishop|rook|queen|exchange)", part):
+                tot += sg * (8 if n_ == "new" else _num.get(n_, 1) * _vals[w_])
+        return tot
+
+    def _eval_ok(q, words_, back_):
+        e1_ = q["eval_after"]
+        sg_ = 1 if q["color"] == "w" else -1
+        if e1_.get("mate") is not None:
+            return e1_["mate"] * sg_ > 0
+        cp_now = (e1_.get("cp") or 0) * sg_
+        cp_before = (q["eval"].get("cp") or 0) * sg_ if q["eval"].get("mate") is None else cp_now
+        v_ = _claim_value(words_)
+        if back_ or v_ <= 0:
+            return True
+        # the gain must show: either the evaluation is clearly in the mover's favour by about that much, or it rose
+        return cp_now >= v_ * 100 - 150 or cp_now - cp_before >= v_ * 100 - 150
+    from .material import outcome as _ocx
+
+    def _shown_gain(q, t_):
+        """The line printed in the sentence ('Why X (42...h5 43.Ke2 ...)'): does IT win material for the mover?"""
+        mm = re.match(r"(?:Why|The idea of) \S+ \(([^)]*)\)", t_)
+        if not mm:
+            return None
+        bb = chess.Board(q["fen"])
+        if not mm.group(1).strip().startswith(q["num"].rstrip(". ").rstrip(".")):
+            pass
+        ucis = []
+        x = bb.copy(stack=False)
+        for tok in mm.group(1).split():
+            tok = re.sub(r"^\d+\.(\.\.)?", "", tok)
+            if not tok:
+                continue
+            try:
+                mv_ = x.parse_san(tok)
+            except ValueError:
+                break
+            ucis.append(mv_.uci())
+            x.push(mv_)
+        if not ucis:
+            return None
+        col_ = chess.WHITE if q["color"] == "w" else chess.BLACK
+        # the line may start with another move than the one played (Why <engine move>): count from its own start
+        return _ocx(q["fen"], ucis, col_, plies=len(ucis)).gain
+    for q in plies:
+        for fld in ("why", "idea", "short"):
+            t_ = q.get(fld)
+            if not t_:
+                continue
+            sg_ = _shown_gain(q, t_) if fld != "short" else None
+            def _fix(m_, q=q, sg_=sg_):
+                if sg_ is False:
+                    return ""                  # the line printed in the sentence does not win it
+                return "" if not _eval_ok(q, m_.group(2), bool(m_.group(1))) else m_.group(0)
+            new_ = re.sub(r"(?:; |: |^)?it wins (back )?((?:a|the|two|three|four|new) [^;.]+?)(?=[;.]|$)", _fix, t_)
+            new_ = re.sub(r":\s*;", ":", new_).replace(": .", ".").replace("::", ":")
+            q[fld] = new_
     # the coach view: story, key moments, lessons and one plain sentence per move, built from the checked facts
     try:
         from . import coach_view as CV

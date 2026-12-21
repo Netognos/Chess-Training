@@ -68,7 +68,7 @@ def main():
         out.append("## The game in phases")
         for x in g["phase_story"]:
             out.append("- " + x["text"])
-    if g.get("lessons"):
+    if g.get("lessons") and not g.get("coach_view"):
         out.append("## Lessons")
         for sd in ("white", "black"):
             for x in g["lessons"].get(sd, []):
@@ -80,7 +80,7 @@ def main():
     out.append("")
     ops = g.get("opening_plans")
     last_eg = [None]
-    last_goal, last_coach = {}, {}
+    last_goal, last_coach, last_tip = {}, {}, {}
     for p in g["plies"]:
         out.append(f"## {p['num']} {p['san']}{p['symbol']}  [{p['cls']}]  eval {ev(p['eval'])} -> {ev(p['eval_after'])} (White's view)  phase {p['phase']}")
         if p.get("short"):
@@ -148,15 +148,23 @@ def main():
                 out.append(f"Endgame plan in the engine line ({e['plan']['line']}): " + " ".join(
                     x for x in (e["plan"]["white"]["text"], e["plan"]["black"]["text"]) if x))
             for sd in ("white", "black"):
-                v = e.get(sd) or {}
+                v = dict(e.get(sd) or {})
+                for k_ in ("do", "dont"):
+                    keep_ = []
+                    for x in v.get(k_, []):
+                        if x["text"] in last_tip and int(p["ply"]) - last_tip[x["text"]] < 10:
+                            continue           # this tip was shown in the last 10 plies
+                        last_tip[x["text"]] = int(p["ply"])
+                        keep_.append(x)
+                    v[k_] = keep_
                 if v.get("do") or v.get("dont"):
                     out.append(f"Endgame ideas ({e['type']}, {sd}, {v.get('status')}): " + j("do", [x["text"] for x in v.get("do", [])])
                                + j("don't", [x["text"] for x in v.get("dont", [])]))
         for c in p.get("coach") or []:
             if c["title"] not in ("Long-term plan",):
-                if last_coach.get(c["title"]) == c["text"]:
-                    continue
-                last_coach[c["title"]] = c["text"]
+                if c["text"] in last_coach and int(p["ply"]) - last_coach[c["text"]] < 10:
+                    continue                   # the same sentence was shown in the last 10 plies
+                last_coach[c["text"]] = int(p["ply"])
                 out.append(f"Coach - {c['title']}: {c['text']}")
         out.append("")
     txt = "\n".join(out)
