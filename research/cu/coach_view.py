@@ -863,7 +863,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                             loss=round(float(p.get("loss") or 0), 1),
                             puzzle=dict(fen=p["fen"], side=SIDE[p["color"]], answer=f.get("better"),
                                         hint=_hint(p, f))
-                            if f.get("better") and _unique(p) and (re.search(r"[x+#]", f["better"]) or f.get("missed") or
+                            if f.get("better") and _unique(p, 8 if f.get("missed") else 10) and (re.search(r"[x+#]", f["better"]) or f.get("missed") or
                                                      f.get("also_missed") or i == decisive or level == "beginner") else None))
         if f.get("missed") and p.get("symbol") == "??":
             p["symbol"] = "?"                  # a missed win is a big miss, but nothing was lost: no '??'
