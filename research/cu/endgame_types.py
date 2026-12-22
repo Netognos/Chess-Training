@@ -87,7 +87,7 @@ T("kpk_rook", "King and rook pawn against king", lambda f, s, w: _is(s) and _is(
   "draw (often)", "Only wins if the defending king cannot reach the corner in front of the pawn; push with the king shouldering the defender away.",
   "Get the king to the corner square in front of the pawn: then it is a draw.")
 T("kpk", "King and pawn against king", lambda f, s, w: _is(s) and _is(w) and s[P] == 1 and w[P] == 0, "win or draw",
-  "Get your king in front of the pawn onto a key square (two squares in front of the pawn, or three for a pawn on its home half); use the opposition.",
+  "Get your king in front of the pawn onto a key square (for a pawn on its 2nd to 4th rank, the squares two ranks in front of it; once it has crossed the middle, the squares one rank in front); use the opposition.",
   "Stand in front of the pawn and take the opposition; if the king is pushed back, step straight back, not sideways.")
 T("kppk", "Two pawns against bare king", lambda f, s, w: _is(s) and _is(w) and s[P] == 2 and w[P] == 0, "win (nearly always)",
   "Connected pawns protect each other and win by themselves; separated pawns win too because the king cannot hold both.",
@@ -211,7 +211,19 @@ def classify(b: chess.Board) -> dict | None:
                 d_ = t["defend"]
                 if "colour of your bishop" in d_ and w[B] == 0:
                     d_ = "Keep the knight next to your king and pawns, block passed pawns and avoid open files for the rook."
-                return dict(id=t["id"], name=t["name"], result=t["result"], attack=t["attack"], defend=d_,
+                at_ = t["attack"]
+                if t["id"] == "rooks_minors":          # say what the material really is
+                    pc = lambda m: 3 * m[N] + 3 * m[B] + 5 * m[R]
+                    if pc(s) > pc(w):
+                        at_ = ("With the extra exchange or piece: trade pieces, not pawns, make a passed pawn and use the rook "
+                               "on open files; the king joins in once the pieces are traded.")
+                        d_ = "Keep pawns on the board, keep your pieces together and avoid rook trades; look for a fortress."
+                    elif s[P] > w[P]:
+                        d_ = "Trade pawns, not pieces; activate your rook and aim for counterplay against the pawns."
+                    else:
+                        at_ = "Material is level: the more active rook and king decide; create a target and a passed pawn."
+                        d_ = ""
+                return dict(id=t["id"], name=t["name"], result=t["result"], attack=at_, defend=d_,
                             stronger=("both sides" if even else "White" if col == chess.WHITE else "Black"))
         except Exception:    # noqa: BLE001
             continue
@@ -232,9 +244,14 @@ def through_game(plies: list, min_plies: int = 4) -> list:
         while j < len(seq) and seq[j] == seq[i]:
             j += 1
         if seq[i] and j - i >= min_plies and (not out or out[-1]["id"] != seq[i]):
-            b = chess.Board(plies[i]["fen"])
-            b.push(chess.Move.from_uci(plies[i]["uci"]))
-            t = classify(b)
+            k = min(i + 2, j - 1)                 # after any recapture: who is really ahead
+            b = chess.Board(plies[k]["fen"])
+            b.push(chess.Move.from_uci(plies[k]["uci"]))
+            t = classify(b) or {}
+            if t.get("id") != seq[i]:
+                b = chess.Board(plies[i]["fen"])
+                b.push(chess.Move.from_uci(plies[i]["uci"]))
+                t = classify(b)
             t["idx"] = i
             out.append(t)
         i = j

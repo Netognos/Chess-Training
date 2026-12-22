@@ -314,6 +314,12 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                 if _oc3(b.fen(), best.pv[:9], us).net < 1 or \
                         _cl3(b.fen(), chess.Move.from_uci(best.pv[0]), list(best.pv), us, "") == "GIVEN":
                     gain = None               # not won by force: late in the line, or pawns pushed into the capture
+                try:                          # the played move wins as much: the gain is no difference
+                    if gain and after and after.lines and after.lines[0].pv and \
+                            _oc3(b.fen(), [mv.uci()] + list(after.lines[0].pv[:8]), us).net >= _oc3(b.fen(), best.pv[:9], us).net:
+                        gain = None
+                except Exception:    # noqa: BLE001
+                    pass
             if best.mate is not None and best.mate > 0:
                 gain = f"mate in {best.mate}"
             try:
@@ -367,6 +373,20 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                 loss_what = "a pawn" if d_ == 1 else f"{d_} pawns' worth of material"
         ld = lost_defender(b, mv)
         idea = [x for x in answer_idea(a.fen(), rep.pv, not us) if not x.startswith("(") and not x.startswith("it wins")][:2]
+        try:                                  # a pawn that lands on the 7th rank: queening threat (and a fork)
+            r0_ = chess.Move.from_uci(rep.pv[0])
+            if a.piece_type_at(r0_.from_square) == chess.PAWN and not r0_.promotion and \
+                    chess.square_rank(r0_.to_square) == (6 if not us else 1):
+                a7_ = a.copy(stack=False); a7_.push(r0_)
+                qs_ = chess.square(chess.square_file(r0_.to_square), 7 if not us else 0)
+                hit_ = [t for t in a7_.attacks(r0_.to_square) if a7_.piece_at(t) and a7_.piece_at(t).color == us
+                        and a7_.piece_type_at(t) in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)]
+                w_ = f"the pawn on {chess.square_name(r0_.to_square)} threatens to queen on {chess.square_name(qs_)}"
+                if hit_:
+                    w_ += f" and attacks the {chess.piece_name(a7_.piece_type_at(hit_[0]))} on {chess.square_name(hit_[0])}"
+                idea = [w_] + [x for x in idea if "passed pawn" not in x][:1]
+        except Exception:    # noqa: BLE001
+            pass
         # the opponent's threat along the refutation: "then f4 threatens f5, trapping the bishop on g6"
         try:
             from .line_effect import _threat_after
@@ -803,7 +823,11 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                 abs(chess.square_file(m.to_square) - chess.square_file(b.king(not us))) <= 1 and \
                 chess.square_file(b.king(not us)) in (0, 1, 2, 5, 6, 7) and \
                 (chess.square_rank(m.to_square) if us else 7 - chess.square_rank(m.to_square)) >= 3 and \
-                b.pieces(chess.QUEEN, us):
+                b.pieces(chess.QUEEN, us) and (b.king(us) is None or
+                    abs(chess.square_file(b.king(us)) - chess.square_file(b.king(not us))) >= 3) and \
+                ((chess.square_rank(m.to_square) if us else 7 - chess.square_rank(m.to_square)) >= 4 or
+                 any(chess.square_file(t) in (chess.square_file(m.to_square) - 1, chess.square_file(m.to_square) + 1)
+                     and (chess.square_rank(t) if us else 7 - chess.square_rank(t)) >= 3 for t in b.pieces(chess.PAWN, us))):
             words.append("storms the enemy king with the pawn")
         elif pt == chess.PAWN and _vacated_for(b, m):
             words.append(_vacated_for(b, m))

@@ -51,7 +51,7 @@ REFEREE = dict(ready=4.0, premature=8.0, tactic_gap=8.0, tactic_no=5.0, hands_ov
 KMAP = {"break": "break", "majority": "passed", "against-majority": "break", "passed": "passed", "outpost": "outpost",
         "blockade": "outpost", "file": "file", "target": "target", "attack": "attack", "trade": "trade"}
 KIND_TEXT = {"break": "a pawn break", "passed": "play with the passed pawn", "outpost": "a piece to a strong square",
-             "file": "a rook to an open file", "target": "pressure on a weak pawn", "attack": "an attack on the king's wing",
+             "file": "a rook to an open or half-open file", "target": "pressure on a weak pawn", "attack": "an attack on the king's wing",
              "trade": "a useful exchange", "prophylaxis": "prophylaxis"}
 CLASSES = [(2, "best"), (5, "good"), (10, "inaccuracy"), (15, "mistake"), (999, "blunder")]
 

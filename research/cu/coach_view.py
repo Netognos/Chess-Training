@@ -355,7 +355,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             what_ = f"was {'clearly ' if 'clearly' in what_ else ''}better: {bw_}"
         rp3_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
         if ":" not in what_ and rp3_ and p.get("cls") in ("mistake", "blunder"):
-            wh3_ = _why_check_hurts(fen, ref_u) if ref_u and len(ref_u) > 1 else ""
+            wh3_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
             what_ = f"was clearly better: {p['san']} allows {rp3_}" + (f" ({mot_ref or wh3_})" if (mot_ref or wh3_) else "")
         out["reason"] = (f"{_mv_name(out['better'])} {what_}" + ("" if ":" in what_ else f"; with it {side_} stays {_band(_mover_wp(p, False))}")
                          if out["better"] else f"{side_} is now {_band(wp1)}")
@@ -366,7 +366,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         rp2_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
         if not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder"):
             bw_ = ""
-            wh2_ = _why_check_hurts(fen, ref_u) if ref_u and len(ref_u) > 1 else ""
+            wh2_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
             out["reason"] = (f"it allows {rp2_}" + (f" ({mot_ref or wh2_})" if (mot_ref or wh2_) else "")
                              + (f"; {bn_} was clearly better" if bn_ else "") + f" (after it {side_} is {_band(wp1)})")
         out["reason"] = out.get("reason") if (not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder")) else (f"{bn_} was better: {bw_}" if bw_ else
@@ -604,6 +604,61 @@ def _phase_line(plies: list, phase: str, plan_ev: list | None = None) -> str:
     return (f"The {phase} ({span}): " + ("; ".join(aims) + ". " if aims else "") + f"At its end {end_}.")
 
 
+def _quiet_reason(p: dict) -> str:
+    """A plain reason for a quiet move that has no other note (king and rook moves in the endgame)."""
+    try:
+        b = chess.Board(p["fen"]); m = chess.Move.from_uci(p["uci"]); us = b.turn
+        pt = b.piece_type_at(m.from_square)
+        a = b.copy(stack=False); a.push(m)
+        from .material import VAL as _V
+        if pt == chess.KING and not b.pieces(chess.QUEEN, True) and not b.pieces(chess.QUEEN, False):
+            def passed(c):
+                out = []
+                for sq in b.pieces(chess.PAWN, c):
+                    f, r = chess.square_file(sq), chess.square_rank(sq)
+                    ahead = [x for x in b.pieces(chess.PAWN, not c) if abs(chess.square_file(x) - f) <= 1
+                             and (chess.square_rank(x) > r if c else chess.square_rank(x) < r)]
+                    if not ahead:
+                        out.append(sq)
+                return out
+            for sq in passed(not us):
+                if chess.square_distance(m.to_square, sq) < chess.square_distance(m.from_square, sq):
+                    return f"the king goes after the passed pawn on {chess.square_name(sq)}"
+            for sq in passed(us):
+                if chess.square_distance(m.to_square, sq) < chess.square_distance(m.from_square, sq):
+                    return f"the king supports the passed pawn on {chess.square_name(sq)}"
+            ctr = lambda q: max(abs(chess.square_file(q) - 3.5), abs(chess.square_rank(q) - 3.5))
+            if ctr(m.to_square) < ctr(m.from_square):
+                return "the king comes towards the centre"
+        if pt == chess.ROOK:
+            new = [t for t in a.attacks(m.to_square) if a.piece_at(t) and a.piece_at(t).color != us
+                   and a.piece_type_at(t) == chess.PAWN and t not in b.attacks(m.from_square)]
+            if new:
+                return f"the rook attacks the pawn on {chess.square_name(new[0])}"
+    except Exception:    # noqa: BLE001
+        return ""
+    return ""
+
+
+
+def _seventh(fen: str, ref_u: list) -> str:
+    """After the played move: a reply pawn that lands on the 7th rank threatens to queen (and may fork)."""
+    try:
+        b = chess.Board(fen); b.push(chess.Move.from_uci(ref_u[0]))
+        m = chess.Move.from_uci(ref_u[1]); them = b.turn
+        if b.piece_type_at(m.from_square) != chess.PAWN or m.promotion or \
+                chess.square_rank(m.to_square) != (6 if them == chess.WHITE else 1):
+            return ""
+        b.push(m)
+        qs = chess.square(chess.square_file(m.to_square), 7 if them == chess.WHITE else 0)
+        hit = [t for t in b.attacks(m.to_square) if b.piece_at(t) and b.piece_at(t).color != them
+               and b.piece_type_at(t) in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)]
+        return (f"the pawn threatens to queen on {chess.square_name(qs)}"
+                + (f" and attacks the {chess.piece_name(b.piece_type_at(hit[0]))} on {chess.square_name(hit[0])}" if hit else ""))
+    except Exception:    # noqa: BLE001
+        return ""
+
+
 def _why_check_hurts(fen: str, ref_u: list) -> str:
     """After the played move and a checking reply: why the checking piece cannot simply be taken
     (a pinned defender, a covered square for the king)."""
@@ -833,6 +888,8 @@ def _plain_reason(p: dict) -> str:
         if back and p.get("_prev_fen"):
             from .material import balance as _bl
             gain_ = _bl(a, b.turn) - _bl(chess.Board(p["_prev_fen"]), b.turn)
+            if p.get("_end_fen"):
+                gain_ = min(gain_, _bl(chess.Board(p["_end_fen"]), b.turn) - _bl(chess.Board(p["_prev_fen"]), b.turn))
             if gain_ >= 1:
                 txt = f"takes the {_PN.get(cap, 'piece')}, and wins {'a pawn' if gain_ == 1 else 'material'} in the exchange"
         if a.is_check():
@@ -906,7 +963,18 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             pm_ = chess.Move.from_uci(plies[i - 1]["uci"])
             if chess.Board(plies[i - 1]["fen"]).is_capture(pm_):
                 p["_prev_to"] = pm_.to_square     # "takes back" only after a capture on that square
-                p["_prev_fen"] = plies[i - 1]["fen"]
+                k_ = i - 1                            # the exchange starts with the first capture of the chain
+                while k_ > 0 and chess.Board(plies[k_ - 1]["fen"]).is_capture(chess.Move.from_uci(plies[k_ - 1]["uci"])) \
+                        and k_ > i - 6:
+                    k_ -= 1
+                p["_prev_fen"] = plies[k_]["fen"]
+                j_ = i + 1                            # the game's own exchange must stay won
+                while j_ < len(plies) and j_ < i + 7:
+                    bj_ = chess.Board(plies[j_]["fen"]); mj_ = chess.Move.from_uci(plies[j_]["uci"])
+                    if not (bj_.is_capture(mj_) or mj_.promotion):
+                        break
+                    j_ += 1
+                p["_end_fen"] = plies[j_]["fen"] if j_ < len(plies) else None
         p["short"] = short_line(p, facts.get(i), plies[i + 1:i + 3])
         if "in the line shown" in p["short"]:
             p["short"] = _fallback(p)              # no line is shown next to the one-liner
@@ -915,11 +983,16 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             p["short"] = f"{p['san']}: {op_}."
         if p["short"] == f"{p['san']}." and i in plan_short:
             p["short"] = f"{p['san']}: {plan_short[i]}."   # a quiet move that belongs to a plan says so
+        if p["short"] == f"{p['san']}.":
+            qr_ = _quiet_reason(p)
+            if qr_:
+                p["short"] = f"{p['san']}: {qr_}."
         if i >= 2 and p["short"].split(": ", 1)[-1] == (plies[i - 2].get("short") or "").split(": ", 1)[-1] \
                 and not facts.get(i) and not re.search(r"mate|lost|known opening", p["short"]):
             p["short"] = _fallback(p)             # the same sentence twice in a row says nothing new
         p.pop("_prev_to", None)
         p.pop("_prev_fen", None)
+        p.pop("_end_fen", None)
         if re.search(r": (keeps the forced mate going|the mate can no longer be stopped|the position is already lost)", p["short"]):
             k_ = (p["color"], p["short"].split(": ", 1)[1])
             mate_seen[k_] = mate_seen.get(k_, 0) + 1
@@ -1227,7 +1300,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         w0, w1 = _mover_wp(q, False), _mover_wp(q, True)
         if max(abs(w0 - 50), abs(w1 - 50)) < 14:
             verb = (f"gave {other} a small edge" if w1 < 47 and _band(w1) != "about equal" else
-                    f"gave away {me}'s slight edge" if w0 > 53 else "was inaccurate")
+                    f"gave away {me}'s {'clear' if _band(w0) == 'clearly better' else 'slight'} edge" if w0 > 53 else "was inaccurate")
         elif w1 >= 55:
             verb = f"let some of {me}'s advantage slip"
         elif w0 >= 55 and w1 < 45:
@@ -1295,7 +1368,13 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 notes.append(f"{m_['better']} was the natural move at this level too (about {pc(h['best_p'])}% play it).")
         top_ = (h.get("top") or [[None, 0]])[0]
         if m_["kind"] != "good" and top_[0] and top_[0] != q["san"] and top_[0] != m_.get("better") and top_[1] >= 0.25:
-            notes.append(f"Most players at this level would play {top_[0]} here ({pc(top_[1])}%).")
+            al_ = next((a for a in (q.get("alts") or []) if a.get("san") == top_[0]), None)
+            if al_ and (q.get("alts") or [None])[0]:
+                sg_ = 1 if q["color"] == "w" else -1
+                b0_ = q["alts"][0]["eval"]["wp"] if sg_ > 0 else 100 - q["alts"][0]["eval"]["wp"]
+                t0_ = al_["eval"]["wp"] if sg_ > 0 else 100 - al_["eval"]["wp"]
+                notes.append(f"Most players at this level would play {top_[0]} here ({pc(top_[1])}%)"
+                             + (", but it is no better." if b0_ - t0_ >= 10 else ", and that move was fine too." if b0_ - t0_ < 5 else "."))
         if notes:
             m_["human"] = " ".join(notes)
             m_["text"] = (m_["text"].rstrip() + " " + " ".join(notes)).strip()
@@ -1307,8 +1386,15 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         tech = []
     tech = tech[:2 if level == "beginner" else 6]
     exercises = []
+    def _free_take(fen_, san_):               # taking a loose piece: too easy to train above beginner level
+        try:
+            bb_ = chess.Board(fen_); mm_ = bb_.parse_san(san_)
+            return bb_.is_capture(mm_) and not bb_.is_en_passant(mm_) and \
+                not bb_.is_attacked_by(not bb_.turn, mm_.to_square) and (bb_.piece_type_at(mm_.to_square) or 1) >= 3
+        except Exception:    # noqa: BLE001
+            return False
     for m_ in moments:
-        if m_.get("puzzle"):
+        if m_.get("puzzle") and not (level != "beginner" and _free_take(m_["puzzle"]["fen"], m_["puzzle"]["answer"])):
             exercises.append(dict(fen=m_["puzzle"]["fen"], side=m_["puzzle"]["side"], answer=m_["puzzle"]["answer"],
                                   hint=m_["puzzle"]["hint"], why=m_.get("text", ""), rule=m_.get("rule", ""),
                                   tag=m_.get("cause") or "tactic", ply=m_["ply"], line=m_.get("line", "")))

@@ -52,9 +52,12 @@ def rules(b: chess.Board, m: chess.Move, moved_before: set) -> tuple[list, list]
                 good[-1] += " towards the centre"
         elif m.from_square in moved_before and not b.is_capture(m) and not b.is_attacked_by(not c, m.from_square) \
                 and _developed(b, c) < 4:
-            bad.append(f"moves the {PN[pt]} a second time while other pieces are still at home")
+            bad.append(f"moves the {PN[pt]} again while other pieces are still at home")
     elif pt == chess.QUEEN:
-        if b.fullmove_number <= 6 and not b.is_capture(m) and _developed(b, c) < 2:
+        if m.from_square in moved_before and not b.is_capture(m) and not b.is_attacked_by(not c, m.from_square) \
+                and _developed(b, c) < 3:
+            bad.append("moves the queen again while minor pieces are still at home: it loses time")
+        elif b.fullmove_number <= 6 and not b.is_capture(m) and _developed(b, c) < 2:
             bad.append("brings the queen out early: it can be chased with tempo by the enemy pieces")
     elif pt == chess.KING and not b.is_check() and b.has_castling_rights(c):
         bad.append("moves the king and gives up castling")
@@ -87,17 +90,25 @@ def annotate(plies: list, upto_move: int = 12) -> dict:
         summ[side]["good"] += [(f"{q['num']}{q['san']}", x) for x in good]
         summ[side]["bad"] += [(f"{q['num']}{q['san']}", x) for x in bad]
         parts = []
+        if mine and mine["games"] >= 100 and bad:
+            summ[side]["bad"] = summ[side]["bad"][:len(summ[side]["bad"]) - len(bad)]
+            bad = []                                   # a well-known move: the rule of thumb does not apply here
         if tot >= 20:
+            capped = bool(main and main["games"] >= 65535)   # counts are capped in the book: shares mean nothing then
             if mine:
                 sh = 100 * mine["games"] / tot
-                if main and main["uci"] == q["uci"]:
-                    parts.append(f"the main move here ({_n(mine['games'])} master games, {sh:.0f}% in the master database)")
+                if capped and mine["games"] >= 65535:
+                    parts.append("a main line, played in tens of thousands of games by players rated 2200+")
+                elif main and main["uci"] == q["uci"]:
+                    parts.append(f"the most played move here ({mine['games']} games by players rated 2200+, {sh:.0f}%)")
+                elif capped:
+                    parts.append(f"a less common choice ({mine['games']} games by players rated 2200+); {main['san']} is played far more")
                 elif sh >= 10:
-                    parts.append(f"a common choice ({_n(mine['games'])} master games, {sh:.0f}%); the main move is {main['san']}")
+                    parts.append(f"a common choice ({mine['games']} games by players rated 2200+, {sh:.0f}%); the most played move is {main['san']}")
                 else:
-                    parts.append(f"a rare choice ({_n(mine['games'])} master games, {sh:.0f}%); masters mostly play {main['san']}")
+                    parts.append(f"a rare choice ({mine['games']} games by players rated 2200+, {sh:.0f}%); strong players mostly play {main['san']}")
             elif main:
-                parts.append(f"not played by masters here; the usual move is {main['san']}")
+                parts.append(f"not played by strong players here; the usual move is {main['san']}")
         q["opening"] = dict(games=mine["games"] if mine else 0, total=tot, main=main["san"] if main else None,
                             main_games=main["games"] if main else 0, good=good, bad=bad,
                             text="; ".join(good + bad + parts))
@@ -116,7 +127,7 @@ def summary_text(summ: dict, upto_move: int = 12) -> list:
         s = summ[side]
         name = side.capitalize()
         bits = [f"{s.get('developed', 0)} of 4 minor pieces out by move {upto_move}"]
-        bits.append(f"castled with {s['castled']}" if s["castled"] else "did not castle")
+        bits.append(f"castled with {s['castled']}" if s["castled"] else f"had not castled by move {upto_move}")
         if s["bad"]:
             bits.append("broke a golden rule with " + ", ".join(f"{mv} ({why.split(':')[0]})" for mv, why in s["bad"][:3]))
         centre = [mv for mv, why in s["good"] if why == "fights for the centre"]
