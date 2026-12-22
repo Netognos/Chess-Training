@@ -1134,7 +1134,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         rep = [f"{plies[k]['num']}{plies[k]['san']}" for k in x["idx"] if k != i]
         text = f["reason"][0].upper() + f["reason"][1:] + "." if f.get("reason") else ""
         if rep:
-            text += f" The same {'chance' if f.get('missed') else 'problem'} came up at {', '.join(rep)}."
+            text += (f" The same {'chance' if f.get('missed') else 'problem'} was already there at {', '.join(rep)}"
+                     f" (see the move list).")
         rule_ = RULES_BEGINNER.get(f.get("cause"), f.get("rule")) if level == "beginner" else f.get("rule")
         if f.get("cause") in ("plan", "endgame", "endgame_king", "endgame_rook", "endgame_pawn"):
             rule_ = ""                         # a general rule would not fit this move: say only what the move does
@@ -1370,6 +1371,12 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         txt = _lc(f_.get("reason") or "").split(". ")[0].split("; and it misses")[0].rstrip(".")
         txt = re.sub(r"^it misses ", f"{me} missed ", txt)
         txt = re.sub(r"^it ", "the move ", txt)
+        if txt and not txt.startswith(("the move", me)) and q.get("cls") in ("mistake", "blunder"):
+            rf_ = next((ln for ln in q.get("lines") or [] if ln.get("kind") == "refutation"), None)
+            if rf_ and len(rf_.get("moves") or []) > 1:   # say first why the move played fails, then the better move
+                ru_ = [mm_["uci"] for mm_ in rf_["moves"]]
+                wy_ = _seventh(q["fen"], ru_) or _why_check_hurts(q["fen"], ru_)
+                txt = f"the move allows {rf_['moves'][1]['san']}" + (f" ({wy_})" if wy_ else "") + f"; {txt}"
         ph_ = q.get("phase")
         while last_ph_[0] != ph_ and _PH_NEXT.get(last_ph_[0]):
             last_ph_[0] = _PH_NEXT[last_ph_[0]]
@@ -1391,6 +1398,20 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             story.append(f"{winner} won {how} on move {end_b.fullmove_number if end_b.turn == chess.BLACK else end_b.fullmove_number - 1}.")
         elif res == "1/2-1/2":
             story.append("The game was drawn.")
+    # a better move that keeps coming back: one idea the player should learn to look for
+    try:
+        from collections import defaultdict as _dd
+        rec_ = _dd(list)
+        for q in plies:
+            if q.get("cls") in ("inaccuracy", "mistake", "blunder") and (q.get("alternatives") or []):
+                rec_[(q["color"], q["alternatives"][0]["san"])].append(f"{q['num']}{q['san']}")
+        for (c_, san_), at_ in sorted(rec_.items(), key=lambda kv: -len(kv[1])):
+            if len(at_) >= 3:
+                story.append(f"A recurring idea: {san_} was the better move for {SIDE[c_]} {len(at_)} times "
+                             f"(instead of {', '.join(at_[:4])}). When the same position type comes back, look for it first.")
+                break
+    except Exception:    # noqa: BLE001
+        pass
     if level == "beginner":
         story = [re.sub(r" \((?=(?:[^)]*\d\.){2})[^)]*\)", "", x) for x in story]
     # how human the moves are (Maia-2 at the player's rating): a natural mistake, a hard-to-find move
@@ -1448,10 +1469,28 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         except Exception:    # noqa: BLE001
             return False
     for m_ in moments:
-        if m_.get("puzzle") and not (level != "beginner" and _free_take(m_["puzzle"]["fen"], m_["puzzle"]["answer"])):
+        if m_.get("puzzle") and level != "beginner" and _free_take(m_["puzzle"]["fen"], m_["puzzle"]["answer"]):
+            m_.pop("puzzle", None)                # too easy to be a puzzle at this level
+        if m_.get("puzzle"):
             exercises.append(dict(fen=m_["puzzle"]["fen"], side=m_["puzzle"]["side"], answer=m_["puzzle"]["answer"],
                                   hint=m_["puzzle"]["hint"], why=m_.get("text", ""), rule=m_.get("rule", ""),
                                   tag=m_.get("cause") or "tactic", ply=m_["ply"], line=m_.get("line", "")))
+    # each side's own mistakes as "find the better move" exercises, where the better move is clearly the one
+    have_ = {e_["fen"] for e_ in exercises}
+    for side_x in ("w", "b"):
+        n_ = sum(1 for e_ in exercises if (e_["side"] or "")[:1].lower() == side_x)
+        cand_ = sorted([k for k, q in enumerate(plies) if q["color"] == side_x and q.get("cls") in ("mistake", "blunder")
+                        and q["fen"] not in have_ and (q.get("alternatives") or [])],   # the app grades any good answer
+                       key=lambda k: -float(plies[k].get("loss") or 0))
+        for k in cand_[:max(0, 3 - n_)]:
+            q = plies[k]; ans_ = q["alternatives"][0]["san"]
+            if level != "beginner" and _free_take(q["fen"], ans_):
+                continue
+            f_ = facts.get(k) or {}
+            exercises.append(dict(fen=q["fen"], side=SIDE[side_x], answer=ans_,
+                                  hint=f"In the game {q['san']} was played here and it was a {q['cls']}. Find a better move (more than one can be right).",
+                                  why=(f_.get("reason") or "")[:1].upper() + (f_.get("reason") or "")[1:] + ".",
+                                  rule=f_.get("rule", ""), tag=f_.get("cause") or "mistake", ply=q["ply"], line=""))
     for t in tech:
         q = plies[t["idx"]]
         if not t["played"] or _unique(q, 8):

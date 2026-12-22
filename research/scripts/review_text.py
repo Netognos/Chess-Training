@@ -77,8 +77,7 @@ def main():
             for t in cv["technique"]:
                 out.append(f"- {t['text']}. {t['tip']}")
         out.append("### Exercises from this game")
-        exs = cv.get("exercises") or [dict(fen=m["puzzle"]["fen"], side=m["puzzle"]["side"], hint=m["puzzle"]["hint"],
-                                           answer=m["puzzle"]["answer"], tag="") for m in cv["moments"] if m.get("puzzle")]
+        exs = cv.get("exercises") or []
         for k, pz in enumerate(exs, 1):
             out.append(f"- Exercise {k} ({pz['side']} to move{', ' + pz['tag'] if pz.get('tag') == 'endgame technique' else ''}): "
                        f"FEN {pz['fen']}. Hint: {pz['hint']} (answer: {pz['answer']})")

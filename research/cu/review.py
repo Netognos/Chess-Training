@@ -314,6 +314,12 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                 if _oc3(b.fen(), best.pv[:9], us).net < 1 or _oc3(b.fen(), best.pv[:12], us).net < 1 or \
                         _cl3(b.fen(), chess.Move.from_uci(best.pv[0]), list(best.pv), us, "") == "GIVEN":
                     gain = None               # not won by force: late in the line, or pawns pushed into the capture
+                try:                          # an extra pawn the engine does not value is not won by force
+                    if gain and not gain.startswith("mate") and before and before.best and before.best.value is not None \
+                            and before.best.value < 70 * min(_oc3(b.fen(), best.pv[:12], us).net, 3):
+                        gain = None
+                except Exception:    # noqa: BLE001
+                    pass
                 try:                          # the played move wins as much: the gain is no difference
                     if gain and after and after.lines and after.lines[0].pv and \
                             _oc3(b.fen(), [mv.uci()] + list(after.lines[0].pv[:8]), us).net >= _oc3(b.fen(), best.pv[:9], us).net:
@@ -676,6 +682,8 @@ def _stops_advance(b: chess.Board, m: chess.Move) -> str | None:
                 if back == t - 2 * d and (a.piece_at(t - d) is not None or
                                           chess.square_rank(back) != (6 if us else 1)):
                     continue
+                if a.is_attacked_by(not us, t):
+                    continue                   # the push is still possible: the square is covered by the other side
                 return chess.square_name(t)
     return None
 
@@ -2076,7 +2084,7 @@ def _opens_bishop(b: chess.Board, a: chess.Board, m: chess.Move, us: chess.Color
     """A pawn move that opens a diagonal for an own bishop (b6 for Bb7 or Ba6, g6 for Bg7)."""
     for sq in b.pieces(chess.BISHOP, us):
         gained = [t for t in a.attacks(sq) if t not in b.attacks(sq) and a.piece_at(t) is None]
-        if gained:
+        if gained and len(gained) >= 2 and b.fullmove_number <= 15:   # a real new diagonal, early in the game
             t = m.from_square if m.from_square in a.attacks(sq) else gained[0]
             return f"opens the diagonal for the bishop (it can go to {chess.square_name(t)})"
     return ""
