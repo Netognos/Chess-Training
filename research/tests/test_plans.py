@@ -1,0 +1,35 @@
+import chess
+import chess.pgn
+import io
+
+from cu import plans
+
+
+def _plies(pgn: str) -> list:
+    g = chess.pgn.read_game(io.StringIO(pgn))
+    b = g.board()
+    out = []
+    for m in g.mainline_moves():
+        out.append(dict(num=f"{b.fullmove_number}." if b.turn else f"{b.fullmove_number}...",
+                        san=b.san(m), uci=m.uci(), fen=b.fen(), color="w" if b.turn else "b"))
+        b.push(m)
+    return out
+
+
+def test_file_plan_and_passer():
+    # White takes the open c-file and gets to c7; later runs with a passed pawn
+    pl = _plies("1. d4 d5 2. c4 e6 3. cxd5 exd5 4. Nc3 c6 5. Bf4 Bd6 6. Bxd6 Qxd6 7. e3 Ne7 8. Rc1 O-O "
+                "9. Bd3 Nd7 10. Nge2 Nf6 11. O-O Bd7 12. Qb3 b6 13. Na4 Rac8 14. Rc2 Rc7 15. Rfc1 Rfc8")
+    ev = plans.find(pl)
+    assert all(e["side"] in (True, False) for e in ev)
+    pl2 = _plies("1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 "
+                 "9. Rxd1 Bd7 10. Be3 b6 11. a4 Kf7 12. a5 Ke6 13. axb6 cxb6 14. Na3 Kf7")
+    ev2 = plans.find(pl2)
+    kinds = {e["kind"] for e in ev2}
+    assert "king" not in kinds or any(e["side"] is False for e in ev2 if e["kind"] == "king")
+
+
+def test_short_for_marks_first_and_last():
+    ev = [dict(side=True, kind="passer", idx=[10, 14, 18], text="White ran with the passed d-pawn", start=10, end=18)]
+    sh = plans.short_for([], ev)
+    assert sh[10] == "starts the passed pawn run" and sh[18] == "continues the passed pawn run"

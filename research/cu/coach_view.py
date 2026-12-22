@@ -524,7 +524,7 @@ _PN = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess
 _PH_NEXT = {"opening": "middlegame", "middlegame": "endgame"}
 
 
-def _phase_line(plies: list, phase: str) -> str:
+def _phase_line(plies: list, phase: str, plan_ev: list | None = None) -> str:
     """One sentence per phase: its moves, what each side was aiming at (the most frequent concrete target on the
     plan cards), and how it ended."""
     from collections import Counter
@@ -552,12 +552,19 @@ def _phase_line(plies: list, phase: str) -> str:
             "the position was about equal" if _band(w_end) == "about equal" else
             f"White was {_band(w_end)}" if w_end >= 55 else f"Black was {_band(100 - w_end)}")
     aims = []
-    if tg.get("white"):
-        aims.append(f"White aimed at {tg['white']}")
-    if tg.get("black"):
-        aims.append(f"Black at {tg['black']}" if aims else f"Black aimed at {tg['black']}")
+    idx0 = plies.index(qs[0])
+    idx1 = plies.index(qs[-1])
+    pe_ = [e for e in (plan_ev or []) if idx0 <= e["start"] <= idx1]
+    for col_ in (True, False):
+        mine_ = [e["text"] for e in pe_ if e["side"] == col_][:2]
+        aims += mine_
+    if not aims:
+        if tg.get("white"):
+            aims.append(f"White aimed at {tg['white']}")
+        if tg.get("black"):
+            aims.append(f"Black at {tg['black']}" if aims else f"Black aimed at {tg['black']}")
     span = f"{qs[0]['num']}{qs[0]['san']} to {qs[-1]['num']}{qs[-1]['san']}"
-    return (f"The {phase} ({span}): " + (", ".join(aims) + "; " if aims else "") + f"at its end {end_}.")
+    return (f"The {phase} ({span}): " + ("; ".join(aims) + ". " if aims else "") + f"At its end {end_}.")
 
 
 def _mv_name(san: str) -> str:
@@ -771,6 +778,11 @@ def _plain_reason(p: dict) -> str:
 
 def build_levels(g: dict) -> dict:
     """The coach view at three levels; the club level also sits at the top level for older viewers."""
+    from . import plans as PL
+    try:
+        g["plans"] = [{k: v for k, v in e.items()} for e in PL.find(g["plies"])]    # read once, used by every level
+    except Exception:    # noqa: BLE001
+        g["plans"] = []
     out = {lv: build(g, level=lv) for lv in LEVELS}
     club = dict(out["club"])
     club["levels"] = out
@@ -792,12 +804,22 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 facts[i] = None
     # per-move short text
     mate_seen = {}
+    from . import plans as PL
+    plan_ev = g.get("plans")
+    if plan_ev is None:
+        try:
+            plan_ev = PL.find(plies)
+        except Exception:    # noqa: BLE001
+            plan_ev = []
+    plan_short = PL.short_for(plies, plan_ev)
     for i, p in enumerate(plies):
         if i:
             pm_ = chess.Move.from_uci(plies[i - 1]["uci"])
             if chess.Board(plies[i - 1]["fen"]).is_capture(pm_):
                 p["_prev_to"] = pm_.to_square     # "takes back" only after a capture on that square
         p["short"] = short_line(p, facts.get(i), plies[i + 1:i + 3])
+        if p["short"] == f"{p['san']}." and i in plan_short:
+            p["short"] = f"{p['san']}: {plan_short[i]}."   # a quiet move that belongs to a plan says so
         if i >= 2 and p["short"].split(": ", 1)[-1] == (plies[i - 2].get("short") or "").split(": ", 1)[-1] \
                 and not facts.get(i) and not re.search(r"mate|lost|known opening", p["short"]):
             p["short"] = _fallback(p)             # the same sentence twice in a row says nothing new
@@ -1053,7 +1075,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         ph0_ = q.get("phase")
         while last_ph_[0] != ph0_ and _PH_NEXT.get(last_ph_[0]):
             last_ph_[0] = _PH_NEXT[last_ph_[0]]
-            ps_ = _phase_line(plies, last_ph_[0])
+            ps_ = _phase_line(plies, last_ph_[0], plan_ev)
             if ps_:
                 story.append(ps_)
         dr_ = next((m for m in moments if m["kind"] == "drift" and m["idx"] == k), None)
@@ -1090,13 +1112,13 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         ph_ = q.get("phase")
         while last_ph_[0] != ph_ and _PH_NEXT.get(last_ph_[0]):
             last_ph_[0] = _PH_NEXT[last_ph_[0]]
-            ps_ = _phase_line(plies, last_ph_[0])
+            ps_ = _phase_line(plies, last_ph_[0], plan_ev)
             if ps_:
                 story.append(ps_)
         story.append(f"{q['num']}{q['san']}{q.get('symbol', '')} {verb}" + (f": {txt}." if txt else "."))
     while _PH_NEXT.get(last_ph_[0]) and any(q.get("phase") == _PH_NEXT[last_ph_[0]] for q in plies):
         last_ph_[0] = _PH_NEXT[last_ph_[0]]
-        ps_ = _phase_line(plies, last_ph_[0])
+        ps_ = _phase_line(plies, last_ph_[0], plan_ev)
         if ps_:
             story.append(ps_)
     last = plies[-1] if plies else None
