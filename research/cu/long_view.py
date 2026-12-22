@@ -163,12 +163,13 @@ def _majorities(b: chess.Board) -> str:
 def _new_weak(g: Game, i: int, b0: chess.Board, a: chess.Board, c: bool) -> str:
     """A pawn takes back and is now weak: only if that lasts and the opponent attacks it, or its open file is used."""
     was, now = _weak(b0, c), _weak(a, c)
-    new = [s for s in now if s not in was]
+    from .positional import _passed
+    new = [s for s in now if s not in was and not _passed(a, s)]       # a passed pawn is an asset, not a weakness
     if not new:
         return ""
     end = min(len(g.b) - 1, i + 13)
     new = [s for s in new if g.b[min(end, i + 9)].piece_at(s) == chess.Piece(chess.PAWN, c)]
-    hit = next(((s, k) for k in range(i + 1, end) for s in new if g.b[k].turn != c and not g.b[k].is_capture(g.m[k]) and g.b[k + 1].piece_at(s) == chess.Piece(chess.PAWN, c)
+    hit = next(((s, k) for k in range(i + 1, end) for s in new if now[s] == "isolated" and g.b[k].turn != c and not g.b[k].is_capture(g.m[k]) and not g.b[k].gives_check(g.m[k]) and g.b[k + 1].piece_at(s) == chess.Piece(chess.PAWN, c)
                 and g.m[k].to_square in g.b[k + 1].attackers(not c, s) and g.b[k + 1].piece_type_at(g.m[k].to_square) != chess.PAWN), None)
     f0 = fl(g.m[i].from_square)
     rook = next((k for k in range(i + 1, end) if g.b[k].turn == c and g.b[k].piece_type_at(g.m[k].from_square) == chess.ROOK and
