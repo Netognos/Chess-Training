@@ -129,7 +129,7 @@ export function mount(el, data, opts = {}) {
     const kind = { missed: "missed chance", drift: "slow drift", decisive: "decisive", good: "good move", blunder: "blunder", mistake: "mistake", inaccuracy: "inaccuracy" };
     const lvBtns = CV0.levels ? `<div class="rv-levels">${Object.keys(LV_NAMES).map((k) => `<button class="btn small ${k === st.level ? "" : "secondary"}" data-a="lv:${k}">${LV_NAMES[k]}</button>`).join("")}</div>` : "";
     return `<div class="rv-card rv-coachview"><h3>Coach view</h3>${lvBtns}
-      <p>${esc((CV.story || []).join(" "))}</p>
+      <ul class="rv-list">${(CV.story || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <h4>Key moments</h4><ol class="rv-moments">${MOM.map((m, i) => `<li><button class="rv-step" data-k="${+m.ply - 1}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.side)} · ${esc(kind[m.kind] || m.kind)}</span><br>${esc(m.text)}</button>${m.puzzle ? ` <button class="btn small secondary" data-a="pz:${i}">Try it as a puzzle</button>` : ""}</li>`).join("")}</ol>
       ${(CV.endgame_types || []).length ? `<h4>Endgame types</h4><ul class="rv-list">${CV.endgame_types.map((t) => `<li><button class="rv-step" data-k="${t.idx}"><b>${esc(t.name)}</b> <span class="small muted">from ${esc(t.move)} · usually ${esc(t.result)}</span><br><span class="small">Plan for ${esc(t.stronger)}: ${esc(t.attack)}${t.defend ? ` Defender: ${esc(t.defend)}` : ""}</span></button></li>`).join("")}</ul>` : ""}
       ${(CV.technique || []).length ? `<h4>Endgame technique</h4><ul class="rv-list">${CV.technique.map((t) => `<li><button class="rv-step" data-k="${t.idx}"><b>${esc(t.text)}</b><br><span class="small muted">${esc(t.tip)}</span></button></li>`).join("")}</ul>` : ""}

@@ -366,11 +366,13 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         if what_ == "was more precise" and p.get("cls") in ("mistake", "blunder"):
             what_ = "was clearly better"
         bw_ = _why_better(p, out["better"]) if out["better"] else ""
+        if not bw_ and out["better"] and p.get("cls") == "inaccuracy":
+            bw_ = _better_does(p, out["better"])
         if bw_ and what_ in ("was more precise", "was clearly better"):
             what_ = f"was {'clearly ' if 'clearly' in what_ else ''}better: {bw_}"
         rp3_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
         if ":" not in what_ and rp3_ and p.get("cls") in ("mistake", "blunder"):
-            wh3_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u) or _reply_threat(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
+            wh3_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u) or _why_reply(fen, ref_u, best_u) or _reply_threat(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
             wb3_ = "" if (mot_ref or wh3_) else (_why_bad(p) or (f"{rp3_} {_reply_does(fen, ref_u)}" if _reply_does(fen, ref_u) else ""))
             what_ = f"was clearly better: {p['san']} allows {rp3_}" + (f" ({mot_ref or wh3_})" if (mot_ref or wh3_) else
                                                                       f"; {wb3_}" if wb3_ else
@@ -384,11 +386,18 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         rp2_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
         if not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder"):
             bw_ = ""
-            wh2_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u) or _reply_threat(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
+            wh2_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u) or _why_reply(fen, ref_u, best_u) or _reply_threat(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
             wb2_ = "" if (mot_ref or wh2_) else (_why_bad(p) or (f"{rp2_} {_reply_does(fen, ref_u)}" if _reply_does(fen, ref_u) else ""))
             out["reason"] = (f"it allows {rp2_}" + (f" ({mot_ref or wh2_})" if (mot_ref or wh2_) else "")
-                             + (f"; {wb2_}" if wb2_ else f", and {side_} is then {_band(wp1)}")
-                             + (f"; {bn_} was clearly better ({side_} would stay {_band(_mover_wp(p, False))})" if bn_ else ""))
+                             + (f"; {wb2_}" if wb2_ else f", and {side_} is then {_band(wp1)}" if _band(wp1) != _band(_mover_wp(p, False)) else "")
+                             + (f"; {bn_} was clearly better" + (f" ({side_} would stay {_band(_mover_wp(p, False))})"
+                                                                 if _band(wp1) != _band(_mover_wp(p, False)) else "") if bn_ else ""))
+        if not bw_ and out["better"] and p.get("cls") == "inaccuracy":
+            bw_ = _better_does(p, out["better"])
+        if bw_ and rp2_ and p.get("cls") in ("mistake", "blunder") and "allows" not in bw_:
+            wy_ = _seventh(fen, ref_u) or _why_reply(fen, ref_u, best_u) if ref_u and len(ref_u) > 1 else ""
+            if wy_:
+                bw_ += f"; {p['san']} allows {rp2_} ({wy_})"
         out["reason"] = out.get("reason") if (not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder")) else (f"{bn_} was better: {bw_}" if bw_ else
                          (f"{bn_} was a little more precise ({side_} is {_band(wp1)} either way)"
                           if _band(wp1) == _band(_mover_wp(p, False)) else
@@ -707,6 +716,12 @@ def _quiet_reason(p: dict) -> str:
 
 
 
+def _example(cause: str, t: str) -> str:
+    """The part of a reason that shows the lesson: for a missed chance, the chance (not the other damage)."""
+    k = (t or "").find("it misses ")
+    return t[k:].rstrip(".") if cause.startswith("missed") and k > 0 else _gist(t)
+
+
 def _gist(t: str) -> str:
     """The first part of a reason, cut at a '; ' outside brackets."""
     dep, i0 = 0, None
@@ -732,6 +747,14 @@ def _reply_threat(fen: str, ref_u: list) -> str:
         return ""
 
 
+def _why_reply(fen: str, ref_u: list, best_u: list) -> str:
+    try:
+        from .consequence import why_reply
+        return why_reply(fen, ref_u, best_u)
+    except Exception:    # noqa: BLE001
+        return ""
+
+
 def _reply_does(fen: str, ref_u: list) -> str:
     """What the opponent's reply does, read from the board (a last resort for 'it allows X')."""
     try:
@@ -742,6 +765,19 @@ def _reply_does(fen: str, ref_u: list) -> str:
             return ""                              # a recapture says nothing about why the move was bad
         t = move_purpose(b, m)
         if t and not re.match(r"^(takes|trades|check)", t):
+            return t
+    except Exception:    # noqa: BLE001
+        pass
+    return ""
+
+
+def _better_does(p: dict, better: str) -> str:
+    """What the better move does on the board, for small inaccuracies with no other reason."""
+    try:
+        from .review import move_purpose
+        b = chess.Board(p["fen"]); m = b.parse_san(better)
+        t = move_purpose(b, m)
+        if t and len(t) < 90 and not re.search(r"^(improves the|play on the|a rook to an open|pressure on a weak|stops )", t):
             return t
     except Exception:    # noqa: BLE001
         pass
@@ -817,6 +853,11 @@ def _why_better(p: dict, better: str) -> str:
     """The first reason the engine's move is given ('Why Rc7 (...): it attacks ...') - only a concrete one.
     Without one, the long-term idea of the move (positional) is given if the network sees one."""
     r_ = _why_better0(p, better)
+    st_ = re.match(r"stops (\S+)", r_ or "")
+    if st_:
+        rl_ = next((l for l in p.get("lines", []) if l.get("kind") == "refutation"), None)
+        if not any(x["san"].rstrip("+") == st_.group(1).rstrip("+") for x in (rl_ or {}).get("moves", [])[1:6]):
+            r_ = ""
     if r_:
         return r_
     bl_ = next((l for l in p.get("lines", []) if l.get("kind") == "best"), None)
@@ -1380,11 +1421,11 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             try:                                   # a natural-looking move after a trap set by the opponent
                 q_ = plies[m["idx"]]; h_ = q_.get("human") or {}
                 if m["idx"] > 0 and q_.get("cls") == "blunder" and h_.get("played", 0) >= 0.12 \
-                        and plies[m["idx"] - 1].get("cls") != "best":
+                        and q_["uci"][2:4] == plies[m["idx"] - 1]["uci"][2:4] and "x" in q_["san"]:
                     pq_ = plies[m["idx"] - 1]
                     m["text"] = (m["text"].replace("The decisive moment. ", "The decisive moment. "
-                                 f"{pq_['num']}{pq_['san']} set a trap, and {q_['san']} fell into it "
-                                 f"(about {int(round(100 * h_['played']))}% of players at this level would do the same). ", 1))
+                                 f"{pq_['num']}{pq_['san']} offered a trade, and taking with {q_['san']} loses "
+                                 f"(about {int(round(100 * h_['played']))}% of players at this level take). ", 1))
             except Exception:    # noqa: BLE001
                 pass
             try:                                   # how the opponent cashed in, in the game itself
@@ -1393,7 +1434,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 base_ = _blg(chess.Board(plies[i0_]["fen"]), opp_)
                 for k in range(i0_ + 1, min(len(plies), i0_ + 14)):
                     bk_ = chess.Board(plies[k]["fen"]); bk_.push(chess.Move.from_uci(plies[k]["uci"]))
-                    if _blg(bk_, opp_) - base_ >= 2 and plies[k]["color"] == ("w" if opp_ == chess.WHITE else "b"):
+                    e_ = plies[min(k + 3, len(plies) - 1)]["fen"]
+                    if _blg(bk_, opp_) - base_ >= 2 and _blg(chess.Board(e_), opp_) - base_ >= 2 and plies[k]["color"] == ("w" if opp_ == chess.WHITE else "b"):
                         seq_ = " ".join((plies[j]["num"] if (plies[j]["color"] == "w" or j == i0_ + 1) else "") + plies[j]["san"]
                                         for j in range(i0_ + 1, k + 1))
                         m["text"] += f" In the game the opponent cashed in: {seq_}, winning material."
@@ -1438,7 +1480,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             rr = RULES_BEGINNER.get(c, RULES[c]) if level == "beginner" else RULES[c]
             out.append(dict(cause=c, rule=rr, moves=[plies[k]["ply"] for k in ks],
                             text=f"{rr} In this game: {mv}." + (
-                                f" Example, {plies[kx_]['num']}{plies[kx_]['san']}: {_gist(ex['reason'])}."
+                                f" Example, {plies[kx_]['num']}{plies[kx_]['san']}: {_example(c, ex['reason'])}."
                                 if ex.get('reason') else "")))
         lessons[SIDE[side].lower()] = out
     # converting an advantage: a big edge that leaked away over several smaller errors
@@ -1521,7 +1563,9 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     except (TypeError, ValueError):
         pass
     if g.get("opening_principles_text") and level != "beginner":
-        story.append("Opening principles: " + " ".join(g["opening_principles_text"]))
+        op_ = [x for x in g["opening_principles_text"] if "broke a golden rule" in x or "had not castled" in x]
+        if op_:
+            story.append("Opening principles: " + " ".join(op_))
     dm = next((m for m in moments if m["kind"] == "decisive"), None)
     last_ph_ = ["opening"]
     done_ph_ = set()
@@ -1765,8 +1809,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     except Exception:    # noqa: BLE001
         pass
     if etypes and level != "beginner":
-        story.insert(len(story) - 1 if story else 0, etypes[-1]["text"] if len(etypes) == 1 else
-                     "The endgame went through " + ", ".join(f"{t['name'].lower()} (from {t['move']})" for t in etypes) + ".")
+        pass                                      # shown in their own section, not repeated in the story
     if tech:
         story.insert(len(story) - 1 if story else 0,
                      "Endgame technique: " + "; ".join(t["text"] for t in tech[:3]) + ".")

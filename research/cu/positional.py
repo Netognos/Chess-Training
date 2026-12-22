@@ -211,7 +211,7 @@ def _explain(b0, b1, s0, s1, dv, us) -> dict | None:
     if pin0 and not pin1 and dv > 0:
         return dict(kind="unpin", text=f"the {nm} is no longer pinned")
     n0, n1 = len(safe_squares(b0, s0)), len(safe_squares(b1, s1))
-    if dv < 0 and n1 < n0 and n1 <= max(1, n0 - 2) and (own or n1 <= 3):
+    if dv < 0 and n1 < n0 and n1 <= max(1, n0 - 2) and n1 <= 3:
         if n1 == 0 and b1.is_attacked_by(not pc.color, s1):
             return dict(kind="trap" if not own else "own_trap",
                         text=(f"it leaves the {nm} with no safe square" if not own else f"the {nm} has no safe square"))
@@ -259,6 +259,8 @@ def ideas(fen: str, uci: str, line: list[str] | None = None, min_w: float = 0.6,
     Two horizons: right after the move and its forced replies, and a few moves into the line (where the plan leads).
     Each idea is a change the network sees (worth >= min_w) with a reason that can be checked on the board."""
     a = _ideas_at(fen, uci, _quiet_end(fen, line or [], uci), min_w)
+    if line and not any(x["kind"] in ("restrict", "trap") for x in a):
+        a += [x for x in _ideas_at(fen, uci, [uci], min_w) if x["kind"] in ("restrict", "trap")]
     if compare:                                    # only what the other move does not give as well
         other = {x["text"] for x in _ideas_at(fen, compare[0], _quiet_end(fen, compare[1:], compare[0]), min_w)}
         try:
@@ -382,7 +384,8 @@ def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
                 continue
             na1, nd1 = len(bp_.attackers(us, t_)), len(bp_.attackers(them, t_))
             na0, nd0 = len(b0.attackers(us, t_)), len(b0.attackers(them, t_))
-            if na1 > nd1 and not na0 > nd0:
+            from .tactic_words import see_square as _ss
+            if na1 > nd1 and not na0 > nd0 and _ss(bp_, t_, us) > 0:     # it can really be won
                 out.append(dict(kind="pressure", good=True, weight=0.9 + VAL[pc_.piece_type] * 0.1, squares=[t_],
                                 text=f"it attacks the {PN[pc_.piece_type]} on {chess.square_name(t_)} "
                                      f"{'once' if na1 == 1 else 'twice' if na1 == 2 else f'{na1} times'} "
@@ -420,6 +423,8 @@ def race(fen: str) -> str | None:
     """Both sides have passed pawns: who queens first (moves counted, the side to move and blockades included)."""
     from . import structures as STR
     b = chess.Board(fen)
+    if any(b.pieces(t, c) for t in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN) for c in (True, False)):
+        return None                                    # pieces decide it, not the count of pawn moves
     best = {}
     for c in (chess.WHITE, chess.BLACK):
         ps = [p["square"] if isinstance(p, dict) else p for p in STR.passed_pawns(b, c)]
@@ -523,6 +528,9 @@ def profile_items(fen: str) -> list[tuple]:
         for p in b.pieces(chess.PAWN, c):
             if not _passed(b, p):
                 continue
+            from .tactic_words import see_square as _ss
+            if _ss(b, p, not c) > 0:
+                continue                               # about to be lost: not a long-term asset
             r = chess.square_rank(p) if c == chess.WHITE else 7 - chess.square_rank(p)
             prot = any(b.piece_type_at(a) == chess.PAWN for a in b.attackers(c, p))
             others = [chess.square_file(x) for x in b.pieces(chess.PAWN, True) | b.pieces(chess.PAWN, False) if x != p]

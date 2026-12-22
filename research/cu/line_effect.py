@@ -289,7 +289,8 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
         if sq not in b0.pieces(chess.ROOK, who) and sq in moved_to and \
                 not any(chess.square_file(r) == f for r in b0.pieces(chess.ROOK, who)):
             if not any(b1.piece_type_at(chess.square(f, r)) == chess.PAWN for r in range(8)):
-                out.append(f"the rook takes the open {chess.FILE_NAMES[f]}-file")
+                foe = any(chess.square_file(x) == f for bb_ in (b0, b1) for x in bb_.pieces(chess.ROOK, not who) | bb_.pieces(chess.QUEEN, not who))
+                out.append(f"the rook {'contests' if foe else 'takes'} the open {chess.FILE_NAMES[f]}-file")
             elif chess.square_rank(sq) == (6 if who == chess.WHITE else 1):
                 out.append("the rook reaches the 7th rank")
             break
@@ -330,7 +331,7 @@ def negate(fact: str, alt: str) -> str:
         return f"{alt} does not create that passed pawn"
     if fact.startswith("it pushes the passed pawn"):
         return f"{alt} does not push the passed pawn as far"
-    m = re.match(r"the rook takes the open (.+)", fact)
+    m = re.match(r"the rook (?:takes|contests) the open (.+)", fact)
     if m:
         return f"with {alt} the rook does not get the open {m.group(1)}"
     if fact.startswith("it leaves the opponent"):

@@ -58,7 +58,7 @@ def main():
     if cv:
         out.append("## Coach view")
         out.append("### The story of the game")
-        out.append(" ".join(cv["story"]))
+        out += [f"- {x}" for x in cv["story"]]
         out.append("### Key moments")
         for m in cv["moments"]:
             out.append(f"- **{m['title']}** ({m['side']}{', missed chance' if m['kind'] == 'missed' else ''}): {m['text']}"
