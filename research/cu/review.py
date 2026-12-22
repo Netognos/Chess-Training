@@ -1248,9 +1248,16 @@ def _san_after(b, mv, c):
     return a.san(c)
 
 
+# deep: the reference, minutes per game. fast: seconds per game; neighbouring positions share their search, so far fewer
+# nodes are needed, and only doubtful moves are searched again.
+DEPTH = {"deep": dict(nodes=None, multipv=5, verify=None, jump=None, block=0, extend=None, verify_max=None, deep_max=None),
+         "fast": dict(nodes=40_000, multipv=3, verify=150_000, jump=600_000, block=16, extend=8_000, verify_max=16, deep_max=6),
+         "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=3_000, verify_max=16, deep_max=4)}
+
+
 def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, coach: str = "middlegame",
                 side: str | None = None, progress=None, endgame_min_cp: int = 10, deep_max: int = 16,
-                verify_max: int = 40) -> dict:
+                verify_max: int = 40, depth: str = "deep") -> dict:
     from . import book as BK
     from . import endgame_ideas as EG
     from .tactic_words import NAME as PNAME, motif
@@ -1268,7 +1275,13 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     fens = [x.fen() for x in boards]
     live = [f for f, x in zip(fens, boards) if not x.is_game_over()]
     say(f"engine: {len(live)} positions")
-    res = dict(zip(live, pool.analyse(live, nodes=nodes, multipv=5)))
+    D = DEPTH[depth]
+    nodes = D["nodes"] or nodes
+    mpv, block = D["multipv"], D["block"]
+    if D["verify_max"]:
+        verify_max, deep_max = D["verify_max"], D["deep_max"]
+    vnodes, jnodes = D["verify"] or max(nodes * 6, 900_000), D["jump"] or max(nodes * 40, 6_000_000)
+    res = dict(zip(live, pool.analyse(live, nodes=nodes, multipv=mpv, shared=block)))
     # sharp positions get a deeper look: a mating attack or a long run of checks is where a short search misses
     # mates and misjudges which capture is best (at most deep_max positions, deep_nodes each)
     def _sharp(r_):
@@ -1316,10 +1329,10 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     small.sort(key=lambda x: -x[0])
     for _, a_, b_ in small:
         verify += [a_, b_]
-    verify = list(dict.fromkeys(verify))[:verify_max + 24]
+    verify = list(dict.fromkeys(verify))[:verify_max + (24 if depth == "deep" else 0)]
     if verify:
         say(f"verifying {len(verify) // 2} marked moves with a deeper search")
-        for f, r_ in zip(verify, pool.analyse(verify, nodes=max(nodes * 6, 900_000), multipv=5)):
+        for f, r_ in zip(verify, pool.analyse(verify, nodes=vnodes, multipv=mpv, shared=block and 2)):
             if r_ and r_.lines:
                 res[f] = r_
     # a best move that still gains a pawn or more after the deeper search: the shot was not seen from the move before.
@@ -1339,19 +1352,19 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     jf = list(dict.fromkeys(f for _, i_ in jumps[:4] for f in (fens[i_ - 1], fens[i_])))
     if jf:
         say(f"looking deeper at {len(jf)} positions before a hidden shot")
-        for f, r_ in zip(jf, pool.analyse(jf, nodes=max(nodes * 40, 6_000_000), multipv=5)):
+        for f, r_ in zip(jf, pool.analyse(jf, nodes=jnodes, multipv=mpv, shared=block and 2)):
             if r_ and r_.lines:
                 res[f] = r_
     sharp = [f for f in live if _sharp(res.get(f)) and f not in verify]
     sharp.sort(key=lambda f: -abs(res[f].lines[0].cp or 0))
-    deep_nodes = max(nodes * 6, 900_000)
+    deep_nodes = vnodes
     if sharp:
         say(f"deeper search: {len(sharp[:deep_max])} sharp positions")
-        for f, r_ in zip(sharp[:deep_max], pool.analyse(sharp[:deep_max], nodes=deep_nodes, multipv=5)):
+        for f, r_ in zip(sharp[:deep_max], pool.analyse(sharp[:deep_max], nodes=deep_nodes, multipv=mpv, shared=block and 1)):
             if r_ and r_.lines:
                 res[f] = r_
     extend_lines(pool, [l_ for r_ in res.values() if r_ for l_ in r_.lines[:2]], [r_.fen for r_ in res.values() if r_
-                                                                                  for _ in r_.lines[:2]], nodes)
+                                                                                  for _ in r_.lines[:2]], D["extend"] or nodes)
     def _phase(x):
         ph = PP.phase(x)
         npm = sum(PP.NOMINAL[p.piece_type] for p in x.piece_map().values() if p.piece_type != chess.PAWN)
@@ -1363,7 +1376,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     phases = [_phase(x) for x in boards]
     eg_f = [f for f, x, ph in zip(fens, boards, phases) if ph == "endgame" and res.get(f) and res[f].lines]
     if eg_f:
-        extend_lines(pool, [res[f].lines[0] for f in eg_f], eg_f, nodes, target=16)
+        extend_lines(pool, [res[f].lines[0] for f in eg_f], eg_f, D["extend"] or nodes, target=16)
     # opening theory: a move is theory while masters played it often (or it is a named line), up to the first deviation
     theo, opening = [], (None, None)
     in_book = boards[0].fen() == chess.STARTING_FEN
@@ -1933,7 +1946,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     except Exception:    # noqa: BLE001
         osum = None
     res_ = dict(version=4, headers=h, story=story, phase_story=phase_story_, lessons=lessons_, opening_summary=osum, start_fen=fens[0], end_fen=fens[-1], result=h.get("Result", "*"),
-                engine=dict(name="Stockfish", nodes=nodes, coach=coach), summary=summary,
+                engine=dict(name="Stockfish", nodes=nodes, coach=coach, depth=depth), summary=summary,
                 opening=dict(eco=opening[0], name=opening[1], theory_until=out_of_book),
                 opening_plans=opening_plans,
                 key_moments=[p["ply"] for p in sorted(key, key=lambda p: p["ply"])],
@@ -2132,8 +2145,8 @@ def _dedup_parts(t: str) -> str:
 
 
 def review_pgn(text: str, nodes: int = 150_000, workers: int | None = None, cache_path: str | None = DEFAULT_CACHE,
-               coach: str = "middlegame", side: str | None = None, progress=None, pool: EnginePool | None = None,
-               endgame_min_cp: int = 10) -> list[dict]:
+               coach: str = "none", side: str | None = None, progress=None, pool: EnginePool | None = None,
+               endgame_min_cp: int = 10, depth: str = "deep") -> list[dict]:
     games = []
     f = io.StringIO(text)
     while True:
@@ -2146,12 +2159,17 @@ def review_pgn(text: str, nodes: int = 150_000, workers: int | None = None, cach
         out = []
         for g in games:
             try:
-                out.append(review_game(g, pl, nodes, coach, side, progress, endgame_min_cp))
+                out.append(review_game(g, pl, nodes, coach, side, progress, endgame_min_cp, depth=depth))
             except Exception as e:    # noqa: BLE001  (one broken game must not lose the others)
                 if progress:
                     progress(f"FAILED {g.headers.get('White')} - {g.headers.get('Black')}: {e!r}")
         return out
     if pool is not None:
         return run(pool)
-    with EnginePool(workers=workers, cache_path=cache_path) as pl:
-        return run(pl)
+    import gc
+    gc.disable()                                   # short-lived objects only: collecting them costs more than it frees
+    try:
+        with EnginePool(workers=workers, cache_path=cache_path if depth == "deep" else None) as pl:
+            return run(pl)
+    finally:
+        gc.enable()

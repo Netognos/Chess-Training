@@ -17,6 +17,7 @@ import re
 
 import chess.pgn
 
+FINAL = {"0aetUjSy"}          # the last Kenon3 rapid game: kept out of both pools, only for the final report
 HEAD = re.compile(r'\[(\w+) "([^"]*)"\]')
 
 
@@ -30,7 +31,7 @@ def load(folder: str) -> list:
         with open(f, encoding="utf-8") as h:
             for g in re.split(r"\n\n(?=\[Event )", h.read()):
                 t = dict(HEAD.findall(g.split("\n\n", 1)[0]))
-                if t.get("Variant") != "Standard" or t.get("GameId") in seen or not t.get("Event", "").startswith("rated"):
+                if t.get("Variant") != "Standard" or t.get("GameId") in seen | FINAL or not t.get("Event", "").startswith("rated"):
                     continue
                 m = re.fullmatch(r"(\d+)\+(\d+)", t.get("TimeControl", ""))
                 if not m or int(m[1]) + 40 * int(m[2]) < 180:

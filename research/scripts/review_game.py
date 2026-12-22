@@ -49,7 +49,7 @@ def main():
     ap.add_argument("pgn")
     ap.add_argument("--out", default=os.path.join(REPO, "reviews"))
     ap.add_argument("--nodes", type=int, default=150_000, help="engine nodes per position (150k ≈ depth 16-18)")
-    ap.add_argument("--coach", default="middlegame", choices=["middlegame", "all", "none"],
+    ap.add_argument("--coach", default="none", choices=["middlegame", "all", "none"],
                     help="where the full coach runs (the engine part runs on every move)")
     ap.add_argument("--side", default=None, help="run the full coach only for this side's moves (faster)")
     ap.add_argument("--workers", type=int, default=None, help="Stockfish processes (default: one per core)")
@@ -58,6 +58,7 @@ def main():
     ap.add_argument("--me", default=None, help="your name(s) in the PGN, comma-separated: the board is shown from your side")
     ap.add_argument("--endgame-min-cp", type=int, default=10,
                     help="in the endgame, show a better move only if it is at least this many centipawns better")
+    ap.add_argument("--depth", default="deep", choices=["deep", "fast", "instant"], help="deep: one to two minutes per game; fast: about 10 s; instant: about 5 s (2 cores)")
     ap.add_argument("--skip-existing", action="store_true", help="skip games that already have a review")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -80,7 +81,7 @@ def main():
     else:
         src = open(a.pgn, encoding="utf-8", errors="replace").read()
     data = review_pgn(src, nodes=a.nodes, workers=a.workers,
-                      cache_path=a.cache, coach=a.coach, side=a.side, endgame_min_cp=a.endgame_min_cp, progress=lambda m: print(m, flush=True))
+                      cache_path=a.cache, coach=a.coach, side=a.side, depth=a.depth, endgame_min_cp=a.endgame_min_cp, progress=lambda m: print(m, flush=True))
     idx_path = os.path.join(a.out, "index.json")
     idx = json.load(open(idx_path)) if os.path.exists(idx_path) else []
     me = [x.strip().lower() for x in (a.me or "").split(",") if x.strip()]

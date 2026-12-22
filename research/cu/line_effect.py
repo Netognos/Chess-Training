@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import re
 
+import functools
+
 import chess
 
 from . import endgame_ideas as EG
@@ -23,6 +25,12 @@ PN1 = {chess.KNIGHT: "a knight", chess.BISHOP: "a bishop", chess.ROOK: "a rook",
 
 def _quiet_end(fen: str, pv: list[str], plies: int = 10, first: bool = False,
                same_square: bool = True) -> tuple[chess.Board, list[chess.Move]]:
+    x, ms = _quiet_end0(fen, tuple(pv[:plies]), plies, first, same_square)
+    return x.copy(), list(ms)
+
+
+@functools.lru_cache(maxsize=4000)
+def _quiet_end0(fen: str, pv: tuple, plies: int, first: bool, same_square: bool) -> tuple:
     """The line up to its last quiet point (or, first=True, its first quiet point: the move and its forced part)."""
     b = chess.Board(fen)
     ms = []
@@ -80,13 +88,30 @@ def _sq(p):
     return p if isinstance(p, int) else chess.parse_square(p)
 
 
+def _pawns_only(w: int, b: int) -> chess.Board:
+    x = chess.Board(None)
+    for c, mask in ((True, w), (False, b)):
+        for s in chess.SquareSet(mask):
+            x.set_piece_at(s, chess.Piece(chess.PAWN, c))
+    return x
+
+
+@functools.lru_cache(maxsize=20000)
+def _passed0(w, b, col) -> frozenset:          # both depend on the pawns alone, and lines repeat the same pawns often
+    return frozenset(_sq(p) for p in ST.passed_pawns(_pawns_only(w, b), col))
+
+
+@functools.lru_cache(maxsize=20000)
+def _weak0(w, b, col) -> frozenset:
+    return frozenset((k, _sq(p)) for k, lst in ST.weak_pawns(_pawns_only(w, b), col).items() for p in lst)
+
+
 def _passed(b, col):
-    return {_sq(p) for p in ST.analyse(b)["features"][col]["passed"]}
+    return _passed0(b.pieces_mask(chess.PAWN, True), b.pieces_mask(chess.PAWN, False), col)
 
 
 def _weak(b, col):
-    w = ST.analyse(b)["features"][col]["weak"]
-    return {(k, _sq(p)) for k, lst in w.items() for p in lst}
+    return _weak0(b.pieces_mask(chess.PAWN, True), b.pieces_mask(chess.PAWN, False), col)
 
 
 def _shelter(b, col):
@@ -294,7 +319,7 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
             elif chess.square_rank(sq) == (6 if who == chess.WHITE else 1):
                 out.append("the rook reaches the 7th rank")
             break
-    outp = {_sq(x) for x in ST.analyse(b1)["features"][who]["outposts"]}
+    outp = {_sq(x) for x in ST.outposts(b1, who)}
     for sq in b1.pieces(chess.KNIGHT, who):
         if sq in outp and sq not in b0.pieces(chess.KNIGHT, who):
             out.append(f"the knight lands on the outpost {chess.square_name(sq)}")

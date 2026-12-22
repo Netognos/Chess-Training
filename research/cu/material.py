@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+import functools
+
 import chess
 
 VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
@@ -116,6 +118,12 @@ def _pieces(b: chess.Board) -> dict:
 
 
 def _walk(fen: str, pv: list[str]) -> tuple[list[chess.Board], list[chess.Move]]:
+    bs, ms = _walk0(fen, tuple(pv))
+    return list(bs), list(ms)                      # the boards are only read, never changed, by the callers
+
+
+@functools.lru_cache(maxsize=4000)
+def _walk0(fen: str, pv: tuple) -> tuple:
     b = chess.Board(fen)
     boards, moves = [b.copy(stack=False)], []
     for u in pv:

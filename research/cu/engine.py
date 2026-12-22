@@ -215,8 +215,16 @@ class EnginePool:
         return h.hexdigest()[:16]
 
     def analyse(self, fens: list[str], nodes: int = 300_000, multipv: int = 1, fresh: bool = False,
-                chunk: int | None = None) -> list[Result]:
+                chunk: int | None = None, shared: int = 0) -> list[Result]:
+        """shared=k: blocks of k neighbouring positions share one hash table, searched last to first. Much deeper for the
+        same nodes, and still the same answer on every machine, because the blocks do not depend on the worker count."""
         t0 = time.perf_counter()
+        if shared:
+            parts = [fens[i:i + shared] for i in range(0, len(fens), shared)]
+            done = self.pool.map(_search_chunk, [(p, nodes, multipv, False) for p in parts], chunksize=1)
+            self.stats["searched"] += len(fens)
+            self.stats["seconds"] += time.perf_counter() - t0
+            return [r for part in done for r in part]
         results: list[Result | None] = [None] * len(fens)
         todo_idx: dict[str, list[int]] = {}
         fresh = fresh or self.deterministic
