@@ -4,6 +4,8 @@ time on wing pawns). Good moves are confirmed, not only bad ones flagged.
 """
 from __future__ import annotations
 
+import re
+
 import chess
 
 from .tactic_words import see_move
@@ -116,7 +118,7 @@ def annotate(plies: list, upto_move: int = 12) -> dict:
                 parts.append(f"not played by strong players here; the usual move is {main['san']}")
         q["opening"] = dict(games=mine["games"] if mine else 0, total=tot, main=main["san"] if main else None,
                             main_games=main["games"] if main else 0, good=good, bad=bad,
-                            text="; ".join(good + bad + parts))
+                            text="; ".join(bad + [x for x in parts if not re.match(r"a main line|the most played move here|a common choice", x)]), plain="; ".join(good + bad + parts))
     for side in ("white", "black"):
         last = [q for q in plies if q["color"] == side[0] and chess.Board(q["fen"]).fullmove_number <= upto_move]
         if last:

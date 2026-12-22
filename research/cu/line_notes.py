@@ -9,7 +9,7 @@ import re
 
 import chess
 
-from .positional import PN, VAL
+from .positional import PN, VAL, safe_squares
 from .tactic_words import see_square
 
 GREEN, RED, BLUE = "#15781B", "#c0392b", "#1f6fd1"
@@ -97,7 +97,14 @@ def note(b: chess.Board, m: chess.Move, prev: chess.Move | None = None, prev_cap
         direct = [s for s in new if to in a.attackers(c, s)]
         opened = [s for s in new if s not in direct and any(x in b.pieces(chess.ROOK, c) | b.pieces(chess.BISHOP, c) | b.pieces(chess.QUEEN, c)
                                                          and s not in b.attacks(x) for x in a.attackers(c, s))]
-        if direct:
+        trapped = [s for s in direct if a.piece_type_at(s) in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN) and not chk and
+                   VAL[a.piece_type_at(s)] > VAL[a.piece_type_at(to)] and not safe_squares(a, s)
+                   and see_square(a, to, not c) <= 0]
+        if trapped:
+            parts.append(f"traps {_nm(a, trapped[0])}")
+            arrows.append(_arrow(to, trapped[0], RED))
+            w = max(w, 8)
+        elif direct:
             t = " and ".join(_nm(a, s) for s in direct[:2])
             parts.append(f"{'gives check and attacks' if chk else 'attacks'} {t}" + (" at the same time" if len(direct) > 1 else ""))
             arrows += [_arrow(to, s, RED) for s in direct[:2]]
@@ -323,6 +330,26 @@ def easier(p: dict) -> str:
     return ""
 
 
+def _trap(p: dict, said: str) -> str:
+    """'it lets the bishop on b3 be trapped (4...b5 5.Bb3 c4)': when the refutation traps a piece within three moves and wins it."""
+    ln = _line(p, "refutation")
+    if not ln or "mate" in said or p.get("cls") not in ("mistake", "blunder") or re.search(r"loses (a|the) (rook|queen|knight|bishop)", said):
+        return ""
+    b, seq = chess.Board(ln["start"]), []
+    for k, x in enumerate(ln["moves"][:6]):
+        seq.append((f"{b.fullmove_number}{'.' if b.turn else '...'}" if b.turn or not k else "") + x["san"])
+        r = re.search(r"traps the (\w+) on ([a-h][1-8])", x.get("note", ""))
+        if r and k % 2:
+            sq = r[2]
+            for y in ln["moves"][k + 1:k + 6]:            # the line must really win it
+                if y["uci"][:2] == sq:
+                    sq = y["uci"][2:4]
+                elif y["uci"][2:4] == sq and "x" in y["san"]:
+                    return f"it lets the {r[1]} on {r[2]} be trapped ({' '.join(seq)})"
+        b.push(chess.Move.from_uci(x["uci"]))
+    return ""
+
+
 def _plain(t: str, p: dict) -> str:
     """Wording that is true but says it the hard way."""
     t = re.sub(r"allows a forced mate, starting with (\S+#)", r"allows mate in one: \1", t)
@@ -382,6 +409,10 @@ def decorate(g: dict, views: list) -> None:
             al = (p.get("alternatives") or [{}])[0].get("san")
             sh = f"{p['san']}: stalemate! The game is a draw at once" + (f"; {al} still wins." if al and "missed chance" in sh else ".")
         p["short"] = sh
+        trap = _trap(p, sh)
+        if trap:
+            p["short"] = sh = f"{p['san']}{p['symbol'] if p.get('symbol') in ('?', '??', '?!') else ''}: {trap}."
+            p["trap"] = trap
         if _BARE.match(sh):
             c = critical(p, False, sh, most=1)
             if c:
@@ -397,6 +428,8 @@ def decorate(g: dict, views: list) -> None:
             p = g["plies"][m["idx"]]
             m["text"] = re.sub(r"It allows (\S+); \1 (?:moves the attacked \w+ to safety|brings the \w+ to safety); (\S)", lambda r: r.group(2).upper(), m["text"])
             m["text"] = _plain(m["text"], p)
+            if p.get("trap"):
+                m["text"] = p["trap"][0].upper() + p["trap"][1:] + "." + (f" {m['better']} was the move." if m.get("better") else "")
             if "stalemate!" in (p.get("short") or ""):
                 m["text"] = "S" + p["short"].split(": ", 1)[1][1:]
                 continue

@@ -106,13 +106,18 @@ def main():
             out.append(osu["text"].split(". ")[0].rstrip(".") + ".")
         out.append("## The moves")
         keys = {m["title"].rstrip("?!") for m in cv["moments"]}
+        book_ = []
         for p in g["plies"]:
             mv_ = f"{p['num']}{p['san']}"
             sh_ = p.get("short") or f"{p['san']}."
             sh_ = sh_.split(": ", 1)[1] if ": " in sh_ else ""
             tu_ = (g.get("opening") or {}).get("theory_until")
-            if not sh_ and isinstance(tu_, int) and p["ply"] <= tu_:
-                sh_ = "a known opening move."
+            if (not sh_ or "a known opening move" in sh_) and isinstance(tu_, int) and p["ply"] <= tu_ and mv_ not in keys:
+                book_.append(mv_)
+                continue
+            if book_:
+                out.append(f"- **{book_[0]}**" + (f" to **{book_[-1]}**" if len(book_) > 1 else "") + " known opening moves.")
+                book_ = []
             show_ev = mv_ in keys or p["cls"] in ("inaccuracy", "mistake", "blunder") or p.get("symbol") == "!"
             out.append((f"- **{mv_}{p['symbol']}** {sh_}" + (f"  ({ev(p['eval'])} -> {ev(p['eval_after'])})" if show_ev else "")).rstrip())
             if mv_ in keys or p["cls"] in ("mistake", "blunder"):

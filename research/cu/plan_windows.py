@@ -77,7 +77,7 @@ def _reason(b: chess.Board, frm: int, to: int, c: bool) -> tuple[str, int]:
             h = min(hit, key=lambda p: abs(fl(p) - 3.5))
             return f"to challenge the pawn on {sn(h)} and open a file", 5
         ek = b.king(not c)
-        if ek is not None and abs(fl(ek) - f) <= 1 and _rk(to, c) >= 4 and (b.pieces(chess.QUEEN, c)):
+        if ek is not None and fl(ek) not in (3, 4) and f not in (3, 4) and _rk(ek, not c) <= 2 and abs(fl(ek) - f) <= 1 and _rk(to, c) >= 4 and b.pieces(chess.QUEEN, c):
             return "to go at the enemy king with the pawns", 4
         step = to + (8 if c else -8)
         if 0 <= step < 64 and any(p in chess.SquareSet(chess.BB_PAWN_ATTACKS[c][step]) for p in foe):

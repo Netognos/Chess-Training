@@ -1554,8 +1554,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             lessons.setdefault(key_, []).insert(0, dict(cause="decisive", rule=dmm.get("rule") or "", moves=[dmm["ply"]],
                                                         text=f"The decisive mistake, {dmm['title']} (see the key moment)."
                                                              + (f" {dmm['rule']}" if dmm.get("rule") else
-                                                                " Before every move in a won or level ending, check what the "
-                                                                "opponent's reply does to your pieces and pawns.")))
+                                                                "")))
     # lessons against the opponent's plans that worked, for both players
     from . import plans as PL2
     for side_c in ("w", "b"):

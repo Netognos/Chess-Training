@@ -107,7 +107,7 @@ def build(g: dict, windows: list) -> dict:
         # ---- tactics
         good, bad = [], []
         missed = [q for q in qs if "missed chance" in (q.get("short") or "")]
-        cost = [q for q in qs if q.get("slip") and "to be taken" in q["short"] or q.get("cls") in BAD and q not in missed and re.search(r"loses |forced mate|mate in one|wins ", q.get("short") or "")]
+        cost = [q for q in qs if q.get("slip") and "to be taken" in q["short"] or q.get("cls") in BAD and q not in missed and re.search(r"loses |forced mate|mate in one|wins |trapped", q.get("short") or "")]
         missed += [q for q in qs if q.get("slip") and "forced mate" in q["short"]]
         cost.sort(key=lambda q: -float(q.get("loss") or 0) - 5 * bool(q.get("slip")))
         missed.sort(key=lambda q: -float(q.get("loss") or 0))
@@ -121,7 +121,7 @@ def build(g: dict, windows: list) -> dict:
             bad.append(f"lost material or allowed a tactic with {_names(cost)}")
         if missed:
             bad.append(f"missed a winning or saving shot at {_names([dict(q, symbol='') for q in missed])}")
-        if not cost and not missed and len(qs) >= 15:
+        if not cost and not missed and len(qs) >= 15 and not any(q.get("cls") in BAD for q in qs):
             good.append("no tactical mistakes")
         add("Tactics", good, bad)
         # ---- plans
