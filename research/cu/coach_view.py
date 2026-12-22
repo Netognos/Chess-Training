@@ -171,6 +171,8 @@ def _hint(p: dict, f: dict) -> str:
     if b.is_capture(m):
         from .material import VAL
         tk_, mv_p = b.piece_type_at(m.to_square) or chess.PAWN, b.piece_type_at(m.from_square)
+        if not b.attackers(not b.turn, m.to_square):
+            return "Something is free here: look at every capture."
         if VAL.get(tk_, 0) >= VAL.get(mv_p, 0):
             return "Look at the captures: which exchange helps you most?"
         return "Look at every capture, even the ones that seem to lose material."
@@ -198,8 +200,9 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
     # what the move played gives the opponent (the refutation line starts with the move played)
     oc_ref = outcome(fen, forcing_cut(fen, ref_u, 7), them) if ref_u else None   # the immediate consequence only
     oc_best = outcome(fen, best_u[:12], us) if best_u else None
-    if oc_best and oc_best.gain and not oc_best.mate and outcome(fen, best_u[:9], us).net < 1:
-        oc_best = None                        # the gain only comes at the very end of the line: not shown well enough
+    if oc_best and oc_best.gain and not oc_best.mate and (outcome(fen, best_u[:9], us).net < 1 or
+                                                         _concrete_loss(fen, chess.Move.from_uci(best_u[0]), best_u, us, "") == "GIVEN"):
+        oc_best = None                        # not won by force: late in the line, or pawns pushed into the capture
     reply = ref["moves"][1]["san"] if ref and len(ref["moves"]) > 1 else None
     mot_ref = motif(fen, ref_u[:7], them, max_moves=2) if ref_u else None
     mot_best = motif(fen, best_u[:7], us, max_moves=2) if best_u else None
@@ -482,7 +485,7 @@ def _fallback(p: dict) -> str:
     pr_ = _plain_reason(p)
     if pr_:
         return f"{p['san']}: {pr_}."
-    return f"{p['san']}: " + ("the best move." if p.get("cls") == "best" else "a good move." if p.get("cls") == "good" else "")
+    return f"{p['san']}."                     # nothing to say beyond the move: say nothing
 
 
 def _short_line(p: dict, fact: dict | None) -> str:
@@ -512,10 +515,6 @@ def _short_line(p: dict, fact: dict | None) -> str:
     plain = _plain_reason(p)
     if plain and cls in ("best", "good"):
         return f"{san}: {plain}."
-    if cls == "best":
-        return f"{san}: the best move."
-    if cls == "good":
-        return f"{san}: a good move."
     return f"{san}."
 
 
@@ -539,12 +538,13 @@ def _phase_line(plies: list, phase: str) -> str:
             gl = ((q.get("card") or {}).get(sd) or {}).get("goal") or ""
             parts = gl.split(": ")
             if len(parts) >= 2 and len(parts[1]) < 60 and re.match(r"(?:the|a|an) ", parts[1]) \
-                    and re.search(r"[a-h][1-8]|pawn|file", parts[1]) and "only" not in parts[1]:
+                    and re.search(r"pawn|file", parts[1]) and "only" not in parts[1] and "outpost" not in parts[1]:
                 c_[parts[1]] += 1
         if c_:
             t_, n_ = c_.most_common(1)[0]
-            if n_ >= 3:
-                tg[sd] = t_
+            if n_ >= max(3, len(qs) // 2):         # a target for most of the phase, not for a moment
+                q0_ = next((q for q in qs if f": {t_}" in (((q.get("card") or {}).get(sd) or {}).get("goal") or "")), None)
+                tg[sd] = t_ + (f" (from {q0_['num']}{q0_['san']})" if q0_ is not None and q0_ is not qs[0] else "")
     w_end = _ev(qs[-1].get("eval_after")).get("wp", 50)
     e_end = _ev(qs[-1].get("eval_after"))
     end_ = ("White is winning" if e_end.get("mate", 0) and e_end["mate"] > 0 else
@@ -791,6 +791,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             except Exception:    # noqa: BLE001
                 facts[i] = None
     # per-move short text
+    mate_seen = {}
     for i, p in enumerate(plies):
         if i:
             pm_ = chess.Move.from_uci(plies[i - 1]["uci"])
@@ -801,6 +802,11 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 and not facts.get(i) and not re.search(r"mate|lost|known opening", p["short"]):
             p["short"] = _fallback(p)             # the same sentence twice in a row says nothing new
         p.pop("_prev_to", None)
+        if re.search(r": (keeps the forced mate going|the mate can no longer be stopped|the position is already lost)", p["short"]):
+            k_ = (p["color"], p["short"].split(": ", 1)[1])
+            mate_seen[k_] = mate_seen.get(k_, 0) + 1
+            if mate_seen[k_] > 2:
+                p["short"] = f"{p['san']}."     # said twice already
         if facts.get(i):
             p["mark"] = "missed" if facts[i]["missed"] else p.get("symbol")
             p["cause"] = facts[i]["cause"]
@@ -905,6 +911,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                                                      f.get("also_missed") or i == decisive or level == "beginner") else None))
         if f.get("missed") and p.get("symbol") == "??":
             p["symbol"] = "?"                  # a missed win is a big miss, but nothing was lost: no '??'
+            p["cls"] = "mistake"
+            p["text"] = (p.get("text") or "").replace(" is a blunder", " is a mistake")
             moments[-1]["title"] = moments[-1]["title"].replace("??", "?")
     for gap, i, kind_ in goods:
         p = plies[i]
@@ -959,7 +967,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 moments.append(dict(ply=plies[run[0]]["ply"], idx=run[0], side=SIDE[col_], kind="drift",
                                     title=f"{plies[run[0]]['num']}{plies[run[0]]['san']}-{plies[run[-1]]['num']}{plies[run[-1]]['san']}",
                                     text=f"{SIDE[col_]} drifted: {mv_s} together cost about {tot / 100:.1f} pawns. "
-                                         f"No single move lost, but each one gave a little away.",
+                                         "",
                                     better=None, line="", rule="When the position gets worse move by move, stop and look for the opponent's plan before choosing a move.",
                                     cause="drift", loss=float(max(float(plies[x].get("loss") or 0) for x in run)), puzzle=None))
                 seen_ |= set(run)
@@ -1042,9 +1050,15 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     for k in errs:
         q = plies[k]
         me, other = SIDE[q["color"]], ("Black" if q["color"] == "w" else "White")
+        ph0_ = q.get("phase")
+        while last_ph_[0] != ph0_ and _PH_NEXT.get(last_ph_[0]):
+            last_ph_[0] = _PH_NEXT[last_ph_[0]]
+            ps_ = _phase_line(plies, last_ph_[0])
+            if ps_:
+                story.append(ps_)
         dr_ = next((m for m in moments if m["kind"] == "drift" and m["idx"] == k), None)
         if dr_:
-            story.append(dr_["text"].split(" No single")[0])
+            story.append(dr_["text"].strip())
             continue
         if k in good_txt:
             seq_ = re.search(r"\(([^)]*)\)", good_txt[k])
@@ -1052,7 +1066,10 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                          + (f" ({seq_.group(1)})." if seq_ else "."))
             continue
         w0, w1 = _mover_wp(q, False), _mover_wp(q, True)
-        if w0 >= 55 and w1 < 45:
+        if max(abs(w0 - 50), abs(w1 - 50)) < 14:
+            verb = (f"gave {other} a small edge" if w1 < 47 else f"let the balance slip" if w0 - w1 >= 4
+                    else "was inaccurate")
+        elif w0 >= 55 and w1 < 45:
             verb = f"threw away {me}'s advantage, and now {other} is better"
         elif w0 >= 60:
             verb = f"let {other} back into the game"
