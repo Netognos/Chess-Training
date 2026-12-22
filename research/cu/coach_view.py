@@ -1645,7 +1645,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 notes.append(f"A natural mistake: about {pc(h['played'])}% of players rated around {h['elo']} play {q['san']} here.")
             if h.get("played", 0) >= 0.2 and (h.get("best_p") or 0) >= 0.35:
                 pass
-            elif m_.get("better") and h.get("best_p") is not None and h["best_p"] <= 0.12 and "x" not in m_["better"]:
+            elif m_.get("better") and h.get("best_p") is not None and h["best_p"] <= 0.12 and "x" not in m_["better"] \
+                    and _unique(q, 8):
                 notes.append(f"{m_['better']} is hard to find: only about {pc(h['best_p'])}% of players at this level play it.")
             elif m_.get("better") and h.get("best_p") is not None and h["best_p"] >= 0.35:
                 notes.append(f"{m_['better']} was the natural move at this level too (about {pc(h['best_p'])}% play it).")
@@ -1727,9 +1728,13 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     try:                                           # material: who was ahead, from when until when
         from .material import balance as _blm
         bal_ = []
-        for q in plies:
+        for k0, q in enumerate(plies):
             bq_ = chess.Board(q["fen"]); bq_.push(chess.Move.from_uci(q["uci"]))
-            bal_.append(_blm(bq_, chess.WHITE))
+            nxt_ = plies[k0 + 1] if k0 + 1 < len(plies) else None
+            if nxt_ and bq_.is_capture(chess.Move.from_uci(nxt_["uci"])) and bal_:
+                bal_.append(bal_[-1])              # in the middle of an exchange: keep the settled count
+            else:
+                bal_.append(_blm(bq_, chess.WHITE))
         runs_, k = [], 0
         while k < len(bal_):
             j = k
@@ -1746,8 +1751,14 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 mg_.append(r_)
         runs_ = mg_
         if runs_:
-            nm_ = lambda d: "a pawn" if abs(d) == 1 else f"{abs(d)} pawns' worth of material"
-            parts_ = [f"{'White' if d > 0 else 'Black'} was {nm_(d)} up from {plies[a]['num']}{plies[a]['san']}"
+            def nm_(d, a):
+                bq_ = chess.Board(plies[a]["fen"]); bq_.push(chess.Move.from_uci(plies[a]["uci"]))
+                same_ = all(len(bq_.pieces(t_, True)) == len(bq_.pieces(t_, False))
+                            for t_ in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN))
+                if same_:
+                    return f"{'a pawn' if abs(d) == 1 else f'{abs(d)} pawns'} up"
+                return f"ahead in material (+{abs(d)}, counting a pawn as 1, a minor piece 3, a rook 5)"
+            parts_ = [f"{'White' if d > 0 else 'Black'} was {nm_(d, a)} from {plies[a]['num']}{plies[a]['san']}"
                       + (f" until {plies[b + 1]['num']}{plies[b + 1]['san']}" if b + 1 < len(plies) else "")
                       for a, b, d in runs_[:3]]
             story.insert(len(story) - 1 if story else 0, "Material: " + "; ".join(parts_) + ".")
