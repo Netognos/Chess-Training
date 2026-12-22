@@ -11,6 +11,7 @@ No sentence here may state material, threats or mates that cu.material / tactic_
 """
 from __future__ import annotations
 
+import os
 import re
 
 import chess
@@ -370,7 +371,9 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         rp3_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
         if ":" not in what_ and rp3_ and p.get("cls") in ("mistake", "blunder"):
             wh3_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u) or _reply_threat(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
+            wb3_ = "" if (mot_ref or wh3_) else _why_bad(p)
             what_ = f"was clearly better: {p['san']} allows {rp3_}" + (f" ({mot_ref or wh3_})" if (mot_ref or wh3_) else
+                                                                      f"; {wb3_}" if wb3_ else
                                                                       f", and then {side_} is {_band(_mover_wp(p, True))}")
         out["reason"] = (f"{_mv_name(out['better'])} {what_}" + ("" if ":" in what_ else f"; with it {side_} stays {_band(_mover_wp(p, False))}")
                          if out["better"] else f"{side_} is now {_band(wp1)}")
@@ -382,8 +385,9 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         if not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder"):
             bw_ = ""
             wh2_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u) or _reply_threat(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
+            wb2_ = "" if (mot_ref or wh2_) else _why_bad(p)
             out["reason"] = (f"it allows {rp2_}" + (f" ({mot_ref or wh2_})" if (mot_ref or wh2_) else "")
-                             + f", and {side_} is then {_band(wp1)}"
+                             + (f"; {wb2_}" if wb2_ else f", and {side_} is then {_band(wp1)}")
                              + (f"; {bn_} was clearly better ({side_} would stay {_band(_mover_wp(p, False))})" if bn_ else ""))
         out["reason"] = out.get("reason") if (not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder")) else (f"{bn_} was better: {bw_}" if bw_ else
                          (f"{bn_} was a little more precise ({side_} is {_band(wp1)} either way)"
@@ -767,8 +771,42 @@ def _mv_name(san: str) -> str:
     return f"the pawn move {san}" if san and san[0] in "abcdefgh" and "x" not in san else san
 
 
+def _pos_idea(p: dict, uci: str, line: list, want: str, later: bool = False) -> str:
+    """The long-term idea of a move from the network's piece values (cu/positional), or ''."""
+    if os.environ.get("REVIEW_POSITIONAL", "1") == "0":
+        return ""
+    try:
+        from . import positional as POS
+        xs = POS.ideas(p["fen"], uci, line, want=want, later=later)
+        if not xs:
+            return ""
+        t = xs[0]["text"]
+        return t[3:] if t.startswith("it ") else t
+    except Exception:    # noqa: BLE001
+        return ""
+
+
 def _why_better(p: dict, better: str) -> str:
-    """The first reason the engine's move is given ('Why Rc7 (...): it attacks ...') - only a concrete one."""
+    """The first reason the engine's move is given ('Why Rc7 (...): it attacks ...') - only a concrete one.
+    Without one, the long-term idea of the move (positional) is given if the network sees one."""
+    r_ = _why_better0(p, better)
+    if r_:
+        return r_
+    bl_ = next((l for l in p.get("lines", []) if l.get("kind") == "best"), None)
+    if bl_ and bl_.get("moves") and bl_["moves"][0]["san"] == better:
+        return _pos_idea(p, bl_["moves"][0]["uci"], [x["uci"] for x in bl_["moves"][1:]], "good")
+    return ""
+
+
+def _why_bad(p: dict) -> str:
+    """The long-term damage of the move played (positional), seen along the refutation line."""
+    rf_ = next((l for l in p.get("lines", []) if l.get("kind") == "refutation"), None)
+    if not rf_ or not rf_.get("moves"):
+        return ""
+    return _pos_idea(p, p["uci"], [x["uci"] for x in rf_["moves"][1:]], "bad")
+
+
+def _why_better0(p: dict, better: str) -> str:
     m = re.match(r"Why (\S+) \([^)]*\): ([^;.]+)", p.get("why") or "")
     if not m or m.group(1) != better:
         return ""
@@ -1070,6 +1108,14 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             qr_ = _quiet_reason(p)
             if qr_:
                 p["short"] = f"{p['san']}: {qr_}."
+        if (p["short"] == f"{p['san']}." or re.search(r": (improves the |play on the |a rook to an open|an attack on the |"
+                                                      r"advances the pawn majority)", p["short"])) \
+                and p.get("cls") in ("best", "good"):
+            al_p = (p.get("alternatives") or [{}])[0]
+            if al_p.get("uci") == p["uci"]:       # the engine's move: its idea from the network's piece values
+                pi_ = _pos_idea(p, p["uci"], [x["uci"] for x in (al_p.get("moves") or [])[1:]], "good")
+                if pi_:
+                    p["short"] = f"{p['san']}: {pi_}."
         if i >= 2 and p["short"].split(": ", 1)[-1] == (plies[i - 2].get("short") or "").split(": ", 1)[-1] \
                 and not facts.get(i) and not re.search(r"mate|lost|known opening", p["short"]):
             p["short"] = _fallback(p)             # the same sentence twice in a row says nothing new
@@ -1283,6 +1329,14 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         keep = sorted(moments, key=lambda m: (m["kind"] != "decisive", m["kind"] == "good", -m["loss"]))[:LV["max_moments"]]
         moments = sorted(keep, key=lambda m: int(m["ply"]))
     for m in moments:
+        try:
+            if plies[m["idx"]].get("phase") == "endgame" and "pawn race" not in m["text"]:
+                from . import positional as POS
+                rc_ = POS.race(plies[m["idx"]]["fen"])
+                if rc_:
+                    m["text"] += f" The position is {rc_}."
+        except Exception:    # noqa: BLE001
+            pass
         if m["kind"] == "decisive":
             m["text"] = "The decisive moment. " + m["text"]
             try:                                   # a natural-looking move after a trap set by the opponent
