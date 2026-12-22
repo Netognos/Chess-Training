@@ -629,7 +629,17 @@ def _phase_line(plies: list, phase: str, plan_ev: list | None = None) -> str:
         if tg.get("black"):
             aims.append(f"Black at {tg['black']}" if aims else f"Black aimed at {tg['black']}")
     span = f"{qs[0]['num']}{qs[0]['san']} to {qs[-1]['num']}{qs[-1]['san']}"
-    return (f"The {phase} ({span}): " + ("; ".join(aims) + ". " if aims else "") + f"At its end {end_}.")
+    feat_ = ""
+    if phase != "opening" and os.environ.get("REVIEW_POSITIONAL", "1") != "0":
+        try:                                       # the long-term features in the middle of the phase
+            from . import positional as POS
+            mid_ = plies[(idx0 + idx1) // 2]
+            fs_ = POS.profile(mid_["fen"], 2)
+            if fs_:
+                feat_ = f" Around {mid_['num']}{mid_['san']} the main features were: " + "; ".join(fs_) + "."
+        except Exception:    # noqa: BLE001
+            pass
+    return (f"The {phase} ({span}): " + ("; ".join(aims) + ". " if aims else "") + f"At its end {end_}." + feat_)
 
 
 def _quiet_reason(p: dict) -> str:
@@ -1335,6 +1345,15 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 rc_ = POS.race(plies[m["idx"]]["fen"])
                 if rc_:
                     m["text"] += f" The position is {rc_}."
+        except Exception:    # noqa: BLE001
+            pass
+        try:
+            if m["kind"] in ("decisive", "mistake", "blunder") and plies[m["idx"]].get("phase") != "opening" \
+                    and os.environ.get("REVIEW_POSITIONAL", "1") != "0":
+                from . import positional as POS
+                fs_ = POS.profile(plies[m["idx"]]["fen"], 2)
+                if fs_:
+                    m["text"] += " The position: " + "; ".join(fs_) + "."
         except Exception:    # noqa: BLE001
             pass
         if m["kind"] == "decisive":

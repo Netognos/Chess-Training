@@ -300,10 +300,22 @@ def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
         movers.append((v1.get(s1, val0) - val0, s0, s1))
     movers.sort(key=lambda t: -abs(t[0]))
     out, kinds = [], set()
+    bm, wm = _track(fen, [uci])                   # right after the move: the claim must already hold there
     for dv, s0, s1 in movers:
         if abs(dv) < min_w:
             break
         e = _explain(b0, b1, s0, s1, dv, us)
+        if e:
+            sm = wm.get(s0)
+            em = _explain(b0, bm, s0, sm, dv, us) if sm is not None and bm.piece_at(sm) else None
+            if not em or em["kind"] != e["kind"]:
+                e = None
+            elif e["kind"] in ("restrict", "trap"):
+                lost = set(safe_squares(b0, s0)) - set(safe_squares(bm, sm))
+                if not any(t in bm.attacks(mv.to_square) for t in lost) and not bm.is_pinned(bm.color_at(sm), sm):
+                    e = None                   # the move itself must take the squares away
+            if e:
+                e = em
         if e and e["kind"] not in kinds:
             kinds.add(e["kind"])
             own_ = b0.color_at(s0) == us
@@ -373,3 +385,112 @@ def race(fen: str) -> str | None:
     return (f"a pawn race: White's {chess.square_name(w[1])}-pawn needs {w[0]} moves to queen, Black's "
             f"{chess.square_name(bl[1])}-pawn {bl[0]}; with {SIDE[b.turn]} to move, {first} queens first "
             f"(unless pieces stop the pawn)")
+
+
+# ---------------------------------------------------------------- the position itself: its main long-term features
+def _bad_bishop(b: chess.Board, sq: int) -> bool:
+    c = b.color_at(sq)
+    col = (chess.square_file(sq) + chess.square_rank(sq)) % 2
+    own = [p for p in b.pieces(chess.PAWN, c) if (chess.square_file(p) + chess.square_rank(p)) % 2 == col]
+    return len(own) >= 3 and len(safe_squares(b, sq)) <= 3
+
+
+def _outpost(b: chess.Board, sq: int) -> bool:
+    c = b.color_at(sq)
+    r = chess.square_rank(sq) if c == chess.WHITE else 7 - chess.square_rank(sq)
+    if r < 3 or not any(b.piece_type_at(a) == chess.PAWN for a in b.attackers(c, sq)):
+        return False
+    f = chess.square_file(sq)
+    for p in b.pieces(chess.PAWN, not c):            # no enemy pawn can ever attack the square
+        if abs(chess.square_file(p) - f) == 1 and (chess.square_rank(p) > chess.square_rank(sq) if c == chess.WHITE
+                                                   else chess.square_rank(p) < chess.square_rank(sq)):
+            return False
+    return True
+
+
+def profile(fen: str, limit: int = 3) -> list[str]:
+    """The main long-term features of a position, strongest first: piece quality (from the network's piece values,
+    explained), open files, king safety, passed pawns, king activity in endgames, pieces tied to a defensive job."""
+    b = chess.Board(fen)
+    pv = dict(piece_values(fen))
+    feats = []
+    queens = bool(b.pieces(chess.QUEEN, True) or b.pieces(chess.QUEEN, False))
+    # 1. piece quality: the best minor piece of one side against the worst of the other
+    minors = {c: [(pv.get(s, 0), s) for s in b.pieces(chess.KNIGHT, c) | b.pieces(chess.BISHOP, c)] for c in (True, False)}
+    for c in (chess.WHITE, chess.BLACK):
+        if minors[c] and minors[not c]:
+            hi, lo = max(minors[c]), min(minors[not c])
+            if hi[0] - lo[0] >= 1.5:
+                why_hi = " (an outpost: no pawn can chase it)" if _outpost(b, hi[1]) else ""
+                why_lo = (" (a bad bishop: its own pawns block it)" if b.piece_type_at(lo[1]) == chess.BISHOP and
+                          _bad_bishop(b, lo[1]) else f" (only {len(safe_squares(b, lo[1]))} safe squares)"
+                          if len(safe_squares(b, lo[1])) <= 2 else "")
+                feats.append((hi[0] - lo[0], f"{SIDE[c]}'s {PN[b.piece_type_at(hi[1])]} on {chess.square_name(hi[1])}"
+                                             f"{why_hi} is much better than {SIDE[not c]}'s {PN[b.piece_type_at(lo[1])]} "
+                                             f"on {chess.square_name(lo[1])}{why_lo}"))
+    # 2. open files held by one side's rooks (or a rook on the 7th)
+    for f in range(8):
+        if any(chess.square_file(p) == f for p in b.pieces(chess.PAWN, True) | b.pieces(chess.PAWN, False)):
+            continue
+        hold = {c: [s for s in b.pieces(chess.ROOK, c) | b.pieces(chess.QUEEN, c) if chess.square_file(s) == f]
+                for c in (True, False)}
+        for c in (chess.WHITE, chess.BLACK):
+            if hold[c] and not hold[not c]:
+                deep = any((chess.square_rank(s) >= 5 if c == chess.WHITE else chess.square_rank(s) <= 2) for s in hold[c])
+                feats.append((1.6 if deep else 1.2, f"{SIDE[c]} holds the open {chess.FILE_NAMES[f]}-file"
+                                                    + (" and uses it to get into the enemy camp" if deep else "")))
+    # 3. king safety with queens on: a king in the centre on open lines, or a broken pawn cover
+    if queens:
+        from . import structures as STR
+        for c in (chess.WHITE, chess.BLACK):
+            k = b.king(c)
+            if k is None:
+                continue
+            if chess.square_file(k) in (3, 4) and not b.has_castling_rights(c):
+                openf = [f for f in (2, 3, 4, 5) if not any(chess.square_file(p) == f for p in b.pieces(chess.PAWN, c))]
+                if openf:
+                    feats.append((1.5, f"{SIDE[c]}'s king is stuck in the centre with open lines around it "
+                                       f"({', '.join(chess.FILE_NAMES[f] + '-file' for f in openf[:2])})"))
+            else:
+                h = (STR.king_shelter(b, c) or {}).get("holes", [])
+                if len(h) >= 2:
+                    feats.append((1.3, f"{SIDE[c]}'s king has a broken pawn cover ({', '.join(h[:2])})"))
+    # 4. passed pawns: advanced, protected or outside
+    for c in (chess.WHITE, chess.BLACK):
+        for p in b.pieces(chess.PAWN, c):
+            if not _passed(b, p):
+                continue
+            r = chess.square_rank(p) if c == chess.WHITE else 7 - chess.square_rank(p)
+            prot = any(b.piece_type_at(a) == chess.PAWN for a in b.attackers(c, p))
+            others = [chess.square_file(x) for x in b.pieces(chess.PAWN, True) | b.pieces(chess.PAWN, False) if x != p]
+            outside = bool(others) and min(abs(chess.square_file(p) - x) for x in others) >= 3
+            if r >= 4 or prot or outside:
+                tags = [t for t, ok in (("far advanced", r >= 5), ("protected", prot), ("an outside passed pawn", outside)) if ok]
+                feats.append((1.0 + 0.3 * r, f"{SIDE[c]}'s passed pawn on {chess.square_name(p)} ({', '.join(tags) or 'advanced'})"))
+    # 5. king activity when the queens are off
+    if not queens and len(b.piece_map()) <= 16:
+        ctr = lambda q: max(abs(chess.square_file(q) - 3.5), abs(chess.square_rank(q) - 3.5))
+        kw, kb = b.king(chess.WHITE), b.king(chess.BLACK)
+        if kw is not None and kb is not None and abs(ctr(kw) - ctr(kb)) >= 2:
+            act, pas = (chess.WHITE, chess.BLACK) if ctr(kw) < ctr(kb) else (chess.BLACK, chess.WHITE)
+            feats.append((1.4, f"{SIDE[act]}'s king is active ({chess.square_name(b.king(act))}), {SIDE[pas]}'s is passive "
+                               f"({chess.square_name(b.king(pas))})"))
+    # 6. a rook tied to stopping an enemy passed pawn from in front or behind
+    for c in (chess.WHITE, chess.BLACK):
+        for r_ in b.pieces(chess.ROOK, c):
+            for p in b.pieces(chess.PAWN, not c):
+                if chess.square_file(p) == chess.square_file(r_) and _passed(b, p):
+                    rp = chess.square_rank(p) if not c == chess.WHITE else 7 - chess.square_rank(p)
+                    if (7 - chess.square_rank(p) if c == chess.BLACK else chess.square_rank(p)) >= 0 and \
+                            (chess.square_rank(p) >= 5 if c == chess.BLACK else chess.square_rank(p) <= 2):
+                        feats.append((1.5, f"{SIDE[c]}'s rook on {chess.square_name(r_)} is tied to stopping the pawn on "
+                                           f"{chess.square_name(p)}"))
+    feats.sort(key=lambda x: -x[0])
+    out, seen = [], set()
+    for w, t in feats:
+        key = t.split(" ")[0] + t.split(" ")[1]
+        if t in seen:
+            continue
+        seen.add(t)
+        out.append(t)
+    return out[:limit]
