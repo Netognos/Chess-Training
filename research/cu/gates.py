@@ -159,6 +159,72 @@ def loses(q: dict, t: str) -> str:
     return t.replace(m[0], m[0][:3] + f"loses far more than {m[1]}" + (f" ({ln['moves'][next(k for k, z in enumerate(ln['moves']) if z.get('note', '').startswith(big))]['san']} {big})" if big else ""), 1)
 
 
+UNIT = {1: "a pawn", 2: "two pawns' worth of material", 3: "a piece", 4: "a piece and a pawn", 5: "a rook", 6: "a rook and more", 7: "a rook and more", 8: "a queen", 9: "a queen"}
+
+
+def one_loss(q: dict, t: str) -> str:
+    """The material lost is counted once, at the end of the punishing line, and said the same way everywhere."""
+    m = re.search(r"\bit loses ((?:a|the|two|three|\d+) (?:pawns?' worth of material|pawns?|knight|bishop|rook|queen|exchange)[^:;.(]*)", t)
+    ln = next((x for x in q.get("lines", []) if x["kind"] == "refutation"), None)
+    if not m or not ln or len(ln["moves"]) < 3:
+        return t
+    from .material import outcome
+    net = outcome(ln["start"], [x["uci"] for x in ln["moves"]], q["color"] != "w").net
+    w = m[1].split(" for ")
+    val = lambda s: sum(WORTH.get(k, 0) * {"two": 2, "three": 3}.get(n, int(n) if n.isdigit() else 1)
+                        for n, k in re.findall(r"(a|the|two|three|\d+) (pawn|knight|bishop|rook|queen)", s)) + (2 if "exchange" in s else 0)
+    said = val(w[0]) - (val(w[1]) if len(w) > 1 else 0)
+    if net <= 0 or abs(said - net) <= 1:
+        return t
+    return t.replace(m[0], f"it loses {UNIT.get(min(net, 9))}", 1)
+
+
+def pawn_ending(q: dict, t: str) -> str:
+    if "goes into a pawn ending that is lost" not in t:
+        return t
+    b = chess.Board(q["fen"])
+    if any(b.pieces(k, c) for k in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN) for c in (True, False)):
+        return t
+    return t.replace("it goes into a pawn ending that is lost", "it loses the pawn ending").replace("goes into a pawn ending that is lost", "loses the pawn ending")
+
+
+def walks_in(q: dict, t: str) -> str:
+    """'the king can walk in there (d3-c2-b3)': only if the punishing line really brings the king to that square."""
+    m = re.search(r"it takes away the pawn guard of ([^;]*?), and the (?:white|black) king can walk in there \(([a-h1-8-]+)\)", t, re.I)
+    if not m:
+        return t
+    to = m[2].split("-")[-1]
+    ln = next((x["moves"] for x in q.get("lines", []) if x["kind"] == "refutation"), [])
+    if any(x["san"].startswith("K") and x["uci"][2:4] == to for x in ln[1::2]):
+        return t
+    from .line_notes import critical
+    c = critical(q, False, "", most=2)
+    a = _best(q)
+    r = (c or (f"{a['san']} was clearly better" if a else "it makes the position worse"))
+    r = r[:1].upper() + r[1:] if m[0][0].isupper() else r
+    return t.replace(m[0], r, 1)
+
+
+def sequence(plies: list, t: str) -> str:
+    """A praised line stops before the first move that was itself a mistake."""
+    m = re.search(r"(starts (?:a|the) sequence [^(]*)\(([^)]*)\)", t)
+    if not m:
+        return t
+    keep, bad = [], {f"{q['num']}{q['san']}" for q in plies if q.get("cls") in BAD}
+    num = ""
+    for w in m[2].split():
+        r = re.match(r"(\d+\.+)(\S+)$", w)
+        full = w if r else None
+        if r:
+            num = r[1]
+        else:
+            full = f"{num.rstrip('.')}...{w}"
+        if full in bad:
+            break
+        keep.append(w)
+    return t.replace(m[2], " ".join(keep), 1) if len(keep) >= 2 else t.replace(f" ({m[2]})", "", 1)
+
+
 def same_reply(q: dict, t: str) -> str:
     """'it allows M' is no reason when M is also the answer to the better move; 'X was better: attacks Y' only if Y was not attacked already."""
     ls = {x["kind"]: x["moves"] for x in q.get("lines", []) if x["kind"] in ("best", "refutation")}
@@ -203,7 +269,8 @@ def apply(g: dict, views: list) -> None:
         q.pop("slip", None)
         t = q.get("short") or f"{q['san']}."
         for f in (lambda x: wins(q, x), lambda x: future(plies, i, x), lambda x: near(q, x), lambda x: prepares(q, x), lambda x: lever(q, x), lambda x: loses(q, x),
-                  lambda x: same_reply(q, x), lambda x: at_once(q, x)):
+                  lambda x: same_reply(q, x), lambda x: at_once(q, x), lambda x: one_loss(q, x), lambda x: pawn_ending(q, x),
+                  lambda x: walks_in(q, x), lambda x: sequence(plies, x), lambda x: x.replace("##", "#")):
             t = f(t)
         c = q["color"]
         if q.get("cls") not in BAD:
@@ -221,16 +288,32 @@ def apply(g: dict, views: list) -> None:
                 if mt and 0 < mt <= 4 and not (mn and mn > 0):
                     q["slip"] = True
                     t = f"{q['san']}: there was a forced mate with {a['san']} ({'mate in one' if mt == 1 else f'mate in {mt}'})."
+                elif mn and -5 <= mn < 0 and not (mt and mt < 0):
+                    q["slip"] = True
+                    t = f"{q['san']}: allows {'mate in one' if mn == -1 else f'a forced mate in {-mn}'}; {a['san']} held out longer."
+                elif i and plies[i - 1].get("cls") in ("mistake", "blunder") and x is not None and y is not None and x - y >= 60 and x - y >= 0.5 * abs(x) and x > 30:
+                    pv = plies[i - 1]
+                    t = f"{q['san']}: does not punish {pv['num']}{pv['san']}; {a['san']} was the move."
         q["short"] = t
         for v in views:
             for m in v["moments"]:
                 if m.get("idx") == i:
                     m["text"] = at_once(q, same_reply(q, loses(q, future(plies, i, wins(q, m["text"])))))
-                    m["text"] = m["text"][:1].upper() + m["text"][1:]
+                    m["text"] = sequence(plies, walks_in(q, pawn_ending(q, one_loss(q, m["text"].replace("It loses", "it loses", 1)))))
+                    m["text"] = (m["text"][:1].upper() + m["text"][1:]).replace("##", "#")
     for v in views:
         for L in (v.get("lessons") or {}).values():
             for x in L:
                 m = re.search(r"Example, (\d+\.+)(\S+): ", x["text"])
                 q = next((q for q in plies if m and q["num"] == m[1] and q["san"] == m[2].rstrip(":")), None)
                 if q:
-                    x["text"] = wins(q, x["text"])
+                    x["text"] = walks_in(q, pawn_ending(q, one_loss(q, wins(q, x["text"]))))
+        # a plan for the side that is losing on the board is no help
+        keep = []
+        for e in v.get("endgame_types") or []:
+            w = (plies[min(len(plies) - 1, e.get("idx", 0) + 2)].get("eval_after") or {}).get("wp", 50)
+            if not (e.get("stronger") == "White" and w < 35 or e.get("stronger") == "Black" and w > 65):
+                keep.append(e)
+        v["endgame_types"] = keep
+        for side in list((v.get("lessons") or {})):
+            v["lessons"][side] = [x for x in v["lessons"][side] if not ("Before trading the last pieces" in x["text"] and "loses the pawn ending" in x["text"])]

@@ -50,7 +50,8 @@ def main():
         s = g["summary"][c]
         out.append(f"- {c}: accuracy {s['accuracy']}%, {s['inaccuracies']} ?!, {s['mistakes']} ?, {s['blunders']} ??")
     op = g.get("opening") or {}
-    out.append(f"- opening: {op.get('eco')} {op.get('name')}; theory until ply {op.get('theory_until')}")
+    if op.get("name"):
+        out.append(f"- opening: {op.get('eco')} {op.get('name')}; theory until ply {op.get('theory_until')}")
     cv = g.get("coach_view")
     lv_ = os.environ.get("REVIEW_LEVEL")
     if cv and lv_ and cv.get("levels", {}).get(lv_):
@@ -106,7 +107,7 @@ def main():
             out.append(osu["text"].split(". ")[0].rstrip(".") + ".")
         out.append("## The moves")
         keys = {m["title"].rstrip("?!") for m in cv["moments"]}
-        book_ = []
+        book_, quiet_ = [], []
         for p in g["plies"]:
             mv_ = f"{p['num']}{p['san']}"
             sh_ = p.get("short") or f"{p['san']}."
@@ -115,6 +116,15 @@ def main():
             if (not sh_ or "a known opening move" in sh_) and isinstance(tu_, int) and p["ply"] <= tu_ and mv_ not in keys:
                 book_.append(mv_)
                 continue
+            if not sh_ and mv_ not in keys and p["cls"] not in ("inaccuracy", "mistake", "blunder"):
+                if book_:
+                    out.append(f"- **{book_[0]}**" + (f" to **{book_[-1]}**" if len(book_) > 1 else "") + " known opening moves.")
+                    book_ = []
+                quiet_.append(p["num"] + p["san"] if p["color"] == "w" or not quiet_ else p["san"])
+                continue
+            if quiet_:
+                out.append("- " + " ".join(quiet_))
+                quiet_ = []
             if book_:
                 out.append(f"- **{book_[0]}**" + (f" to **{book_[-1]}**" if len(book_) > 1 else "") + " known opening moves.")
                 book_ = []
@@ -138,6 +148,8 @@ def main():
                     while n_ < min(len(ln["moves"]), 15) and "x" in ln["moves"][n_ - 1]["san"]:
                         n_ += 1                    # do not stop in the middle of an exchange
                     out.append(f"  - Line ({ln['name']}): " + _numbered(ln["start"], [m["san"] for m in ln["moves"][:n_]]))
+        if quiet_:
+            out.append("- " + " ".join(quiet_))
         out.append(f"\nResult: {g.get('result', '')}")
         open(sys.argv[2], "w").write("\n".join(out) + "\n")
         return

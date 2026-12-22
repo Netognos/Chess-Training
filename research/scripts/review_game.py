@@ -24,7 +24,7 @@ from cu.review import DEFAULT_CACHE, review_pgn  # noqa: E402
 def slug(h: dict) -> str:
     s = f"{h.get('Date', '')}_{h.get('White', 'white')}_vs_{h.get('Black', 'black')}"
     s = re.sub(r"[^A-Za-z0-9._-]+", "_", s.replace("?", "")).strip("_.")
-    return s or "game"
+    return "game" if s in ("", "vs") else s
 
 
 def standalone(data: dict) -> str:

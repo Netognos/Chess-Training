@@ -1128,7 +1128,7 @@ def build_levels(g: dict) -> dict:
     from . import opening_rules as OR
     try:
         g["opening_principles"] = OR.annotate(g["plies"])          # master counts and golden rules, read once
-        g["opening_principles_text"] = OR.summary_text(g["opening_principles"])
+        g["opening_principles_text"] = OR.summary_text(g["opening_principles"]) if chess.Board(g["plies"][0]["fen"]).board_fen() == chess.STARTING_BOARD_FEN else []
     except Exception:    # noqa: BLE001
         g["opening_principles_text"] = []
     from . import line_notes as LN
@@ -1635,7 +1635,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         elif w1 >= 55:
             verb = f"let some of {me}'s advantage slip"
         elif w0 >= 55 and w1 < 45:
-            verb = f"threw away {me}'s advantage, and now {other} is better"
+            verb = f"threw away {me}'s advantage" + (f", and now {other} is better" if w1 < 40 else ": the position is level again")
         elif w0 >= 60:
             verb = f"let {other} back into the game"
         elif w0 >= 55:

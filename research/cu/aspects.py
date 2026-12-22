@@ -55,6 +55,15 @@ def _time(plies: list, c: str, h: dict) -> tuple[list, list]:
         st = "a winning" if w >= 80 else "a better" if w >= 60 else "a level" if w >= 40 else "a worse"
         bad.append(f"lost on time in {st} position; most of it went on {_nm(big[0][1])} ({big[0][0]:.0f} s) and {_nm(big[1][1])} ({big[1][0]:.0f} s)")
     rushed = sorted([q for q in err if spent.get(q["ply"], 99) <= fast and q.get("clk", 0) > base * 0.15], key=lambda q: -float(q.get("loss") or 0))
+    final = next((q["clk"] for q in reversed(qs) if "clk" in q), 0)
+    used = sum(spent.values())
+    if len(err) >= 3 and base >= 180 and used < 0.45 * (base + inc * len(qs)) and not rushed:
+        bad.append(f"used only {used / 60:.0f} of about {(base + inc * len(qs)) / 60:.0f} minutes and made {len(err)} serious mistakes: there was time to check")
+    for q in err:
+        had = q.get("clk", 0) + spent.get(q["ply"], 0) - inc
+        if had > 0 and spent.get(q["ply"], 0) > 0.6 * had and had < base * 0.4 and spent[q["ply"]] >= 10:
+            bad.append(f"spent {spent[q['ply']]:.0f} of the last {had:.0f} seconds on {_nm(q)}")
+            break
     if rushed:
         bad.append(f"played {_names(rushed)} in {fast:.0f} seconds or less with time left to think")
     le = [q for q in late if q.get("cls") in BAD]
@@ -83,7 +92,7 @@ def build(g: dict, windows: list) -> dict:
 
         # ---- opening: first 12 moves or the opening phase
         op = [q for q in qs if q.get("phase") == "opening" or chess.Board(q["fen"]).fullmove_number <= 10]
-        if op:
+        if op and chess.Board(plies[0]["fen"]).board_fen() == chess.STARTING_BOARD_FEN:
             s = (g.get("opening_principles") or {}).get(side) or {}
             good, bad = [], []
             err = sorted([q for q in op if q.get("cls") in BAD], key=lambda q: -float(q.get("loss") or 0))
@@ -137,7 +146,7 @@ def build(g: dict, windows: list) -> dict:
         if len(eg) >= 5:
             err = sorted([q for q in eg if q.get("cls") in BAD or q.get("slip")], key=lambda q: -float(q.get("loss") or 0))
             tech = [t for t in (g.get("coach_view") or {}).get("technique", []) if t["side"].lower() == side and t.get("played")]
-            add("Endgame", [f"{t['text']}" for t in tech[:2]] or ([f"played {len(eg)} endgame moves without a real mistake"] if not err else []),
+            add("Endgame", [f"{t['text']}" for t in tech[:2]] or ([f"played {len(eg)} endgame moves without a real mistake"] if not err and any(15 < _w(q, c) < 90 for q in eg[2:]) else []),
                 [f"gave away points with {_names(err)}"] if err else [])
         # ---- winning won positions, saving lost ones
         good, bad = [], []
@@ -215,7 +224,7 @@ def thread(g: dict, win: str | None) -> str:
             ln = next((x for x in q.get("lines", []) if x["kind"] == "refutation"), None)
             rep.append((q, ln["moves"][1] if ln and len(ln["moves"]) > 1 else {}))
         sets = [
-            ([q for q, r in rep if "+" in r.get("san", "") or "#" in r.get("san", "") or re.search(r"allows (a forced )?mate|walks into mate", q.get("short") or "")],
+            ([q for q, r in rep if chess.Board(q["fen"]).queens and "+" in r.get("san", "") and float(q.get("loss") or 0) >= 15 or "#" in r.get("san", "") or re.search(r"allows (a forced )?mate|walks into mate", q.get("short") or "")],
              f"{side[c]}'s king was the problem: {{}} all ran into checks or mate"),
             ([q for q, r in rep if re.match(r"(wins|attacks|takes|traps) (the|a) (knight|bishop|rook|queen)", r.get("note", "")) and "#" not in r.get("san", "")],
              f"loose pieces were {side[c]}'s problem: after {{}} something could be taken or attacked at once"),
@@ -223,7 +232,7 @@ def thread(g: dict, win: str | None) -> str:
         ]
         for qs, t in sets:
             qs = sorted(qs, key=lambda q: -float(q.get("loss") or 0))[:3]
-            sc = sum(min(30.0, float(q.get("loss") or 0) or 5) for q in qs) * (1.2 if win and c != win else 1.0)
+            sc = sum(min(30.0, float(q.get("loss") or 0) or 5) for q in qs) * (1.0 if not win else 1.3 if c != win else 0.6)
             if len(qs) >= 2 and sc > best[0]:
                 best = (sc, t.format(_names(sorted(qs, key=lambda q: q["ply"]))))
     if best[1] and len(re.findall(r" and |, ", best[1])) == 1:
@@ -280,19 +289,19 @@ def summary(g: dict, view: dict) -> str:
         out.append(f"On the board {'the position was level' if 40 < fin < 60 else ('White' if fin > 50 else 'Black') + ' was better'} at the end; {'the clock decided' if flag else 'the resignation decided'}.")
     elif g.get("result") == "1/2-1/2" and st(fin):
         out.append(f"{'White' if fin > 50 else 'Black'} was still better when it ended.")
-    elif not turns and len(plies) > 20:
+    elif not turns and len(plies) > 20 and all(33 < v < 67 for v in val):
         out.append("Neither side ever had a clear advantage.")
     ln = g.get("end_line")
     if win and ln and not last.is_checkmate() and not flag:
         from .line_notes import annotate, summary as notes_of
         annotate(ln)
         x = notes_of(ln, 0, 1, 6)
-        if x and re.search(r"wins|mate|traps|promotes|threatens", x):
+        if x and re.search(r"wins (the|a) (knight|bishop|rook|queen)|mate|traps|promotes", x):
             first = ln["moves"][0]
             b0 = chess.Board(ln["start"])
             lead = f"{b0.fullmove_number}{'.' if b0.turn else '...'}{first['san']}"
             mt = re.match(r"(\S+#) mate$", x)
-            out.append(f"In the final position there is no defence against mate: {lead} {mt[1]}." if mt and mt[1] != lead else f"In the final position {x}" + (f" after {lead}" if not x.startswith(lead) else "") + ".")
+            out.append(f"In the final position there is no defence against mate (after {lead}, for example, {mt[1]} follows)." if mt and mt[1] != lead else f"In the final position {x}" + (f" after {lead}" if not x.startswith(lead) else "") + ".")
     th = thread(g, win)
     if th:
         out.append(th)
