@@ -386,8 +386,10 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
                              + f", and {side_} is then {_band(wp1)}"
                              + (f"; {bn_} was clearly better ({side_} would stay {_band(_mover_wp(p, False))})" if bn_ else ""))
         out["reason"] = out.get("reason") if (not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder")) else (f"{bn_} was better: {bw_}" if bw_ else
-                         f"after it {side_} is {_band(wp1)}; with {bn_} {side_} would stay "
-                         f"{_band(_mover_wp(p, False))}" if out["better"] else f"after it {side_} is {_band(wp1)}")
+                         (f"{bn_} was a little more precise ({side_} is {_band(wp1)} either way)"
+                          if _band(wp1) == _band(_mover_wp(p, False)) else
+                          f"after it {side_} is {_band(wp1)}; with {bn_} {side_} would stay "
+                          f"{_band(_mover_wp(p, False))}") if out["better"] else f"after it {side_} is {_band(wp1)}")
     mv_ = chess.Move.from_uci(p["uci"])
     if out["cause"] in ("forcing", "quiet_threat", "tactic", "plan", "endgame", "endgame_king", "endgame_rook",
                         "endgame_pawn"):
@@ -1033,6 +1035,10 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             p["short"] = f"{p['san']}: {op_}."
         if p["short"] == f"{p['san']}." and i in plan_short:
             p["short"] = f"{p['san']}: {plan_short[i]}."   # a quiet move that belongs to a plan says so
+        if "starts a sequence in which" in p["short"]:
+            al0_ = (p.get("alternatives") or [{}])[0].get("moves") or []
+            if not (i + 1 < len(plies) and len(al0_) > 1 and al0_[1].get("uci") == plies[i + 1]["uci"]):
+                p["short"] = _fallback(p)          # an engine line the game did not follow
         if "+" in p["san"] and "takes the open" in p["short"]:
             p["short"] = f"{p['san']}: {_plain_reason(p) or 'check'}."   # a check is about the king, not the file
         if p["short"] == f"{p['san']}.":
@@ -1249,6 +1255,16 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     for m in moments:
         if m["kind"] == "decisive":
             m["text"] = "The decisive moment. " + m["text"]
+            try:                                   # a natural-looking move after a trap set by the opponent
+                q_ = plies[m["idx"]]; h_ = q_.get("human") or {}
+                if m["idx"] > 0 and q_.get("cls") == "blunder" and h_.get("played", 0) >= 0.12 \
+                        and plies[m["idx"] - 1].get("cls") != "best":
+                    pq_ = plies[m["idx"] - 1]
+                    m["text"] = (m["text"].replace("The decisive moment. ", "The decisive moment. "
+                                 f"{pq_['num']}{pq_['san']} set a trap, and {q_['san']} fell into it "
+                                 f"(about {int(round(100 * h_['played']))}% of players at this level would do the same). ", 1))
+            except Exception:    # noqa: BLE001
+                pass
             try:                                   # how the opponent cashed in, in the game itself
                 from .material import balance as _blg
                 i0_ = m["idx"]; opp_ = chess.BLACK if plies[i0_]["color"] == "w" else chess.WHITE
@@ -1322,18 +1338,19 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         if len(leak_) >= 3 and lo_ < 60:
             mvs_ = ", ".join(f"{plies[k]['num']}{plies[k]['san']}" for k in leak_[:4])
             lessons.setdefault(SIDE[side].lower(), []).insert(0, dict(
-                cause="conversion", rule="When you are ahead, keep it simple: no loose pawns, no risky trades into races, "
+                cause="conversion", rule="When you are ahead, keep it simple: no loose pawns, no pawn races you have not calculated, "
                                          "and check the opponent's counterplay before every move.",
                 moves=[plies[k]["ply"] for k in leak_],
                 text=(f"{SIDE[side]} was {'winning' if top_[1] >= 75 else 'clearly better'} after {plies[max(0, top_[0] - 1)]['num']}{plies[max(0, top_[0] - 1)]['san']} but let the edge leak "
-                      f"away with several small errors ({mvs_}). When you are ahead, keep it simple: no loose pawns, no risky "
-                      f"trades into races, and check the opponent's counterplay before every move.")))
+                      f"away with several small errors ({mvs_}). When you are ahead, keep it simple: no loose pawns, no pawn "
+                      f"races you have not calculated, and check the opponent's counterplay before every move.")))
     dmm = next((m for m in moments if m["kind"] == "decisive"), None)
     if dmm:
         key_ = dmm["side"].lower()
         if not any(dmm["title"].rstrip("?!") in x.get("text", "") for x in lessons.get(key_, [])):
             lessons.setdefault(key_, []).insert(0, dict(cause="decisive", rule=dmm.get("rule") or "", moves=[dmm["ply"]],
-                                                        text=f"The decisive mistake, {dmm['title']}: {dmm['text']}"))
+                                                        text=f"The decisive mistake, {dmm['title']} (see the key moment)."
+                                                             + (f" {dmm['rule']}" if dmm.get("rule") else "")))
     # lessons against the opponent's plans that worked, for both players
     from . import plans as PL2
     for side_c in ("w", "b"):
@@ -1437,7 +1454,13 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             if ps_:
                 story.append(ps_)
         if verb != "was the decisive mistake" and txt:
-            txt = txt.split("; ")[0]              # the story keeps the gist; the key moment has the full reason
+            dep_, cut_ = 0, None                   # the story keeps the gist; the key moment has the full reason
+            for ci_, ch_ in enumerate(txt):
+                dep_ += (ch_ == "(") - (ch_ == ")")
+                if dep_ == 0 and txt[ci_:ci_ + 2] == "; ":
+                    cut_ = ci_
+                    break
+            txt = txt[:cut_] if cut_ else txt
         story.append(f"{q['num']}{q['san']}{q.get('symbol', '')} {verb}" + (f": {txt}." if txt else "."))
     while _PH_NEXT.get(last_ph_[0]) and any(q.get("phase") == _PH_NEXT[last_ph_[0]] for q in plies):
         last_ph_[0] = _PH_NEXT[last_ph_[0]]
@@ -1458,9 +1481,11 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         from collections import defaultdict as _dd
         rec_ = _dd(list)
         for q in plies:
-            if q.get("cls") in ("inaccuracy", "mistake", "blunder") and (q.get("alternatives") or []):
-                rec_[(q["color"], q["alternatives"][0]["san"])].append(f"{q['num']}{q['san']}")
-        for (c_, san_), at_ in sorted(rec_.items(), key=lambda kv: -len(kv[1])):
+            if q.get("cls") in ("mistake", "blunder") and (q.get("alternatives") or []):
+                rec_[(q["color"], q["alternatives"][0]["uci"])].append(f"{q['num']}{q['san']}")
+        for (c_, u_), at_ in sorted(rec_.items(), key=lambda kv: -len(kv[1])):
+            san_ = next(q["alternatives"][0]["san"] for q in plies if (q.get("alternatives") or [{}])[0].get("uci") == u_
+                        and q["color"] == c_)
             if len(at_) >= 3:
                 story.append(f"A recurring idea: {san_} was the better move for {SIDE[c_]} {len(at_)} times "
                              f"(instead of {', '.join(at_[:4])}). When the same position type comes back, look for it first.")
