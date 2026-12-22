@@ -203,11 +203,16 @@ def classify(b: chess.Board) -> dict | None:
         return None
     f = facts(b)
     col, s, w = _side(f)
+    val = lambda m: m[P] + 3 * m[N] + 3 * m[B] + 5 * m[R] + 9 * m[Q]
+    even = val(f["w"]) == val(f["b"])
     for t in TYPES:
         try:
             if t["test"](f, s, w):
-                return dict(id=t["id"], name=t["name"], result=t["result"], attack=t["attack"], defend=t["defend"],
-                            stronger="White" if col == chess.WHITE else "Black")
+                d_ = t["defend"]
+                if "colour of your bishop" in d_ and w[B] == 0:
+                    d_ = "Keep the knight next to your king and pawns, block passed pawns and avoid open files for the rook."
+                return dict(id=t["id"], name=t["name"], result=t["result"], attack=t["attack"], defend=d_,
+                            stronger=("both sides" if even else "White" if col == chess.WHITE else "Black"))
         except Exception:    # noqa: BLE001
             continue
     return None

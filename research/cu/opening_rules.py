@@ -91,7 +91,7 @@ def annotate(plies: list, upto_move: int = 12) -> dict:
             if mine:
                 sh = 100 * mine["games"] / tot
                 if main and main["uci"] == q["uci"]:
-                    parts.append(f"the main move here ({_n(mine['games'])} master games, {sh:.0f}%)")
+                    parts.append(f"the main move here ({_n(mine['games'])} master games, {sh:.0f}% in the master database)")
                 elif sh >= 10:
                     parts.append(f"a common choice ({_n(mine['games'])} master games, {sh:.0f}%); the main move is {main['san']}")
                 else:

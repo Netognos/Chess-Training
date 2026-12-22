@@ -1949,6 +1949,15 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             keep_.append(sec_)
         q["coach"] = keep_
     for qi, q in enumerate(plies):
+        # 'it stops X' is false when the opponent plays X next and it works
+        nx_ = plies[qi + 1]["san"] if qi + 1 < len(plies) else None
+        if nx_:
+            for fld in ("short", "idea", "why", "text"):
+                t_ = q.get(fld)
+                if t_ and f"stops {nx_}" in t_:
+                    q[fld] = re.sub(rf"(?:; |, |: )?(?:it )?stops {re.escape(nx_)}(?: \([^)]*\))?(?:, which would win material)?",
+                                    "", t_).replace(":.", ".")
+    for qi, q in enumerate(plies):
         later_ = {x["san"].rstrip("+#") for x in plies[qi + 1:qi + 13] if x["color"] == q["color"]}
         for fld in ("short", "idea", "why", "text"):
             t_ = q.get(fld)

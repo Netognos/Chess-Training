@@ -245,6 +245,12 @@ def threat_value(x: chess.Board, t: chess.Move) -> tuple[int, str]:
         return 99, "mate"
     if not y.is_check():
         g = see_move(x, t) if x.is_capture(t) else 0
+        if g >= 2:
+            # the capturing piece may have been shielding something bigger (a pin on the queen): what does the
+            # opponent take back elsewhere?
+            g2, cm2 = _best_capture(y)
+            if cm2 is not None and cm2.to_square != t.to_square and g2 > 0:
+                g = g - g2
         cap = x.piece_type_at(t.to_square)
         return g, (f"wins the {NAME[cap]}" if g >= 2 and cap else "")
     already = {(m.from_square, m.to_square) for m in x.legal_moves if x.is_capture(m) and see_move(x, m) >= 2}

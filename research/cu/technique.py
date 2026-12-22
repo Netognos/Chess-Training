@@ -79,8 +79,10 @@ def kinds_of(b: chess.Board, m: chess.Move) -> list:
                 break
             if ek is not None:
                 kf, pf, rf = chess.square_file(ek), chess.square_file(p), chess.square_file(m.to_square)
-                if min(kf, pf) < rf < max(kf, pf) and chess.square_file(m.from_square) != rf and \
-                        not b.is_capture(m) and not a.is_attacked_by(not col, m.to_square):
+                hits_ = any(a.piece_at(t2) and a.piece_at(t2).color != col and a.piece_at(t2).piece_type != chess.PAWN
+                            for t2 in a.attacks(m.to_square))
+                if min(kf, pf) < rf < max(kf, pf) and chess.square_file(m.from_square) != rf and not hits_ and \
+                        not b.is_capture(m) and not a.is_check() and not a.is_attacked_by(not col, m.to_square):
                     out.append("cut_off")
                     break
     eps = [p for p in a.pieces(chess.PAWN, not col) if _passed(a, p, not col)]

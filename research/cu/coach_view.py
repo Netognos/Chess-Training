@@ -19,7 +19,7 @@ from .material import forcing_cut, outcome
 from .tactic_words import motif
 
 SIDE = {"w": "White", "b": "Black"}
-BANDS = [(78, "winning"), (63, "clearly better"), (55, "slightly better"), (45, "about equal"),
+BANDS = [(78, "winning"), (60, "clearly better"), (55, "slightly better"), (45, "about equal"),
          (37, "slightly worse"), (22, "clearly worse"), (-1, "losing")]
 
 RULES = {
@@ -28,7 +28,7 @@ RULES = {
     "tactic": "After your move, look for the opponent's forks, pins and discovered attacks.",
     "missed": "When an enemy piece or pawn is loose, look at the capture first: free material is the first thing to check.",
     "missed_defended": "A defended piece or pawn can still be won: look at what the recapture allows (a fork, a check, a mate threat).",
-    "order": "A good idea at the wrong moment can lose: first ask what the opponent threatens right now.",
+    "order": "The right move at the wrong moment can be a mistake: check which move order works before you play.",
     "missed_mate": "Look at your own checks first: a forcing line can end the game.",
     "pawn_ending": "Before trading the last pieces, count the pawn ending: once it is lost, nothing can save it.",
     "queen_trade": "Keep the queens on while the enemy king is exposed; trade them when the enemy king is safe.",
@@ -86,7 +86,7 @@ RULES_BEGINNER = {
     "tactic": "Before every move, ask: can my opponent attack two things at once?",
     "missed": "Every move, first look at what you can take for free.",
     "missed_defended": "Before you call a pawn safe, ask what happens after it is taken and taken back.",
-    "order": "Before your plan, check the opponent's threat.",
+    "order": "Good idea, but check the order of your moves first.",
     "missed_mate": "Every move, first look at your checks.",
     "pawn_ending": "Count the pawn ending before you trade the last pieces.",
     "quiet_threat": "Before every move, ask: what does my opponent want to do next?",
@@ -503,7 +503,22 @@ def short_line(p: dict, fact: dict | None, later: list | None = None) -> str:
     return s_
 
 
+def _own_idea(p: dict) -> str:
+    """The concrete first reason of the engine's own idea for a move that was the best move."""
+    m = re.match(rf"The idea of {re.escape(p['san'])} \([^)]*\): ([^;.]+)", p.get("idea") or "")
+    if not m:
+        return ""
+    r_ = m.group(1).strip()
+    if not re.match(r"(?:it )?(?:wins|attacks|threatens|takes|castles|opens|stops|defends|forks|pins|traps|"
+                    r"creates a passed|promotes|forces|cuts|blockades|protects|guards|covers)", r_):
+        return ""
+    return r_[3:] if r_.startswith("it ") else r_
+
+
 def _fallback(p: dict) -> str:
+    oi_ = _own_idea(p) if p.get("cls") in ("best", "good") else ""
+    if oi_:
+        return f"{p['san']}: {oi_}."
     pr_ = _plain_reason(p)
     if pr_:
         return f"{p['san']}: {pr_}."
@@ -822,6 +837,13 @@ def _plain_reason(p: dict) -> str:
         return "gets out of check" + (" (the only good move)" if only_ else "")
     if a.is_check():
         return "gives check" + (" (the only good move)" if only_ else "")
+    from .material import VAL
+    mp_ = b.piece_type_at(m.from_square)
+    for t in a.attacks(m.to_square):
+        pc_ = a.piece_at(t)
+        if pc_ and pc_.color != b.turn and pc_.piece_type not in (chess.PAWN, chess.KING) and t not in b.attacks(m.from_square) \
+                and (VAL.get(pc_.piece_type, 0) > VAL.get(mp_, 0) or not a.attackers(not b.turn, t)):
+            return f"attacks the {_PN.get(pc_.piece_type, 'piece')} on {chess.square_name(t)}" + (" (the only good move)" if only_ else "")
     return "the only good move here" if only_ else ""
 
 
@@ -961,8 +983,9 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             from .material import balance as _bl
             col_ = chess.WHITE if p["color"] == "w" else chess.BLACK
             g_ = min(_bl(chess.Board(plies[i + k]["fen"]), col_) for k in (9, 10)) - _bl(b, col_)
-            if g_ >= 2 and not b.is_check():
-                goods.append((40 + 2 * g_, i, "shot"))   # the move that won the material
+            alts_ = p.get("alternatives") or []
+            if g_ >= 2 and not b.is_check() and alts_ and alts_[0].get("san") == p["san"] and _unique(p, 8):
+                goods.append((40 + 2 * g_, i, "shot"))   # the move that won the material, and clearly the best
     # a run of winning moves (Ba4 ... Bxb3+): credit the first one, where the idea started
     shots = sorted(i for sc, i, k in goods if k == "shot")
     drop_ = {j for a_, j in zip(shots, shots[1:]) if j - a_ <= 8 and plies[j]["color"] == plies[a_]["color"]}
@@ -1018,8 +1041,12 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             text_ = (f"It starts the sequence that wins material in the game ({seq_})." if seq_ else "A strong move.")
         else:
             own_ = _why_better(p, p["san"]) or _plain_reason(p)
+            sg_ = 1 if p["color"] == "w" else -1
+            w2_ = (alt2.get("eval") or {}).get("wp", 50)
+            w2_ = w2_ if sg_ > 0 else 100 - w2_
+            fails_ = bool(rep2) and re.search(r"[x+#]", rep2 or "") and _mover_wp(p, False) - w2_ >= 15
             text_ = (f"A strong move{': ' + (idea.group(1) if idea else own_) if (idea or own_) else ''}. "
-                     + (f"The natural-looking {second} fails to {rep2}." if second and rep2 else
+                     + (f"The natural-looking {second} fails to {rep2}." if second and fails_ else
                         f"The natural-looking {second} was clearly worse." if second else ""))
         moments.append(dict(ply=p["ply"], idx=i, side=SIDE[p["color"]], kind="good", title=f"{p['num']}{p['san']}!",
                             text=text_.strip(),
@@ -1121,7 +1148,11 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         key_ = SIDE[side_c].lower()
         res_ = (g.get("result") or g.get("headers", {}).get("Result") or "")
         winner_ = True if res_.startswith("1-0") else False if res_.startswith("0-1") else None
-        ev_ = [e for e in (g.get("plans") or []) if e["kind"] != "break" and (winner_ is None or e["side"] == winner_)]
+        def _has_rook(e, defender_white):
+            q_ = plies[min(e["end"], len(plies) - 1)]
+            return bool(chess.Board(q_["fen"]).pieces(chess.ROOK, defender_white))
+        ev_ = [e for e in (g.get("plans") or []) if e["kind"] != "break" and (winner_ is None or e["side"] == winner_)
+               and (e["kind"] != "file" or _has_rook(e, side_c == "w"))]
         for x in PL2.lessons_against(ev_, side_c == "w"):
             if len(lessons.get(key_, [])) >= (2 if level == "beginner" else 4):
                 break
@@ -1222,6 +1253,12 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         if not h or m_["kind"] == "drift":
             continue
         pc = lambda x: max(1, int(round(100 * x)))
+        hdr_ = (g.get("headers") or {}).get("WhiteElo" if q["color"] == "w" else "BlackElo")
+        try:
+            low_ = int(hdr_) < 600
+        except (TypeError, ValueError):
+            low_ = False
+        h = dict(h, elo=f"{h['elo']} (the lowest level the model knows)" if low_ else h["elo"])
         notes = []
         if m_["kind"] == "good":
             if h.get("played", 1) <= 0.15:
