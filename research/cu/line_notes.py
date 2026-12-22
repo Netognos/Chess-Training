@@ -229,6 +229,10 @@ def summary(line: dict, first: int = 0, most: int = 3, upto: int = 9) -> str:
 _BARE = re.compile(r"^[^:]+: (after it .* is [^;]*; with .*|.* was (a little more precise|(clearly )?better)( \([^)]*\))?)\.$")
 
 
+_RESTATES = re.compile(r"^[^:]+: ((takes|takes back|trades|improves) the \w+( with check)?|check|gives check|gets out of check|"
+                       r"it leaves the opponent an isolated pawn on [a-h][1-8])\.$")
+
+
 def _line(p: dict, kind: str) -> dict | None:
     return next((x for x in p.get("lines", []) if x.get("kind") == kind), None)
 
@@ -323,7 +327,16 @@ def decorate(g: dict, views: list) -> None:
     for p in g["plies"]:
         for k in ("easier", "critical"):
             p.pop(k, None)
+        r = re.search(r"\b(takes|contests) the open ([a-h])-file", p.get("short") or "")
+        if r and f": {r.group(0)}" in p["short"].replace("the rook ", "").replace("it ", ""):     # the move itself: who else is on that file now?
+            a = chess.Board(p["fen"])
+            a.push(chess.Move.from_uci(p["uci"]))
+            f = ord(r.group(2)) - 97
+            foe = any(chess.square_file(x) == f for x in a.pieces(chess.ROOK, a.turn) | a.pieces(chess.QUEEN, a.turn))
+            p["short"] = p["short"].replace(r.group(0), f"{'contests' if foe else 'takes'} the open {r.group(2)}-file")
         if p.get("cls") not in ("inaccuracy", "mistake", "blunder"):
+            if _RESTATES.match(p.get("short") or "") and p.get("symbol") != "!":
+                p["short"] = f"{p['san']}."             # the comment only says again what the move is
             continue
         e = easier(p)
         if e:
