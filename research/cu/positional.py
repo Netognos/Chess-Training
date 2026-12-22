@@ -362,11 +362,40 @@ def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
         bf_ = chess.Board(fen); bf_.push(mv)          # the move itself, plus a recapture on the same square
         if len(seq) > 1 and bf_.is_legal(chess.Move.from_uci(seq[1])) and chess.Move.from_uci(seq[1]).to_square == mv.to_square:
             bf_.push(chess.Move.from_uci(seq[1]))
+        to_n_ = chess.square_name(mv.to_square)
         for w_, gf_, t_ in profile_items(bf_.fen()):
+            if "is much better than" in t_ and f"on {to_n_}" not in t_:
+                continue                           # a piece comparison is a reason only for the piece that moved
             if t_ not in before_ and w_ >= 1.2:
-                out.append(dict(kind="feature_" + t_.split(" ")[1], weight=w_ * 0.7, squares=[], good=(gf_ == us),
+                out.append(dict(kind="feature_" + t_.split(" ")[1], weight=w_ * (0.45 if "is much better than" in t_ else 0.7),
+                                squares=[], good=(gf_ == us),
                                 text=f"afterwards {t_[0].lower() + t_[1:] if t_.startswith(('White', 'Black')) is False else t_}"))
                 break
+    except Exception:    # noqa: BLE001
+        pass
+    try:                                          # new pressure: an enemy pawn or piece now attacked more than defended
+        bp_ = chess.Board(fen); bp_.push(mv)
+        for t_ in bp_.attacks(mv.to_square):
+            pc_ = bp_.piece_at(t_)
+            if pc_ is None or pc_.color == us or pc_.piece_type == chess.KING:
+                continue
+            na1, nd1 = len(bp_.attackers(us, t_)), len(bp_.attackers(them, t_))
+            na0, nd0 = len(b0.attackers(us, t_)), len(b0.attackers(them, t_))
+            if na1 > nd1 and not na0 > nd0:
+                out.append(dict(kind="pressure", good=True, weight=0.9 + VAL[pc_.piece_type] * 0.1, squares=[t_],
+                                text=f"it attacks the {PN[pc_.piece_type]} on {chess.square_name(t_)} "
+                                     f"(attacked {na1} time{'s' if na1 != 1 else ''}, defended {nd1} time{'s' if nd1 != 1 else ''})"))
+                break
+    except Exception:    # noqa: BLE001
+        pass
+    try:                                          # a rook that takes or contests an open file
+        if b0.piece_type_at(mv.from_square) == chess.ROOK and chess.square_file(mv.from_square) != chess.square_file(mv.to_square):
+            f_ = chess.square_file(mv.to_square)
+            if not any(chess.square_file(p) == f_ for p in b0.pieces(chess.PAWN, True) | b0.pieces(chess.PAWN, False)):
+                enemy_ = [r for r in b0.pieces(chess.ROOK, them) | b0.pieces(chess.QUEEN, them) if chess.square_file(r) == f_]
+                out.append(dict(kind="file", good=True, weight=1.1 if enemy_ else 0.9, squares=[mv.to_square],
+                                text=(f"it contests the open {chess.FILE_NAMES[f_]}-file" if enemy_ else
+                                      f"it takes the open {chess.FILE_NAMES[f_]}-file")))
     except Exception:    # noqa: BLE001
         pass
     tn = _trap_next(b1, us) if (b1.turn != us and len(seq) == 1) else None
