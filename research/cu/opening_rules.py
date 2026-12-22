@@ -129,8 +129,9 @@ def summary_text(summ: dict, upto_move: int = 12) -> list:
         s = summ[side]
         name = side.capitalize()
         tr_ = s.get("traded", 0)
-        bits = [f"{s.get('developed', 0) - tr_} of {4 - tr_} minor pieces out by move {upto_move}"
-                + (f" ({tr_} already traded)" if tr_ else "")]
+        dv_ = s.get('developed', 0) - tr_
+        bits = [(f"all {dv_} remaining minor pieces developed by move {upto_move} ({tr_} traded)" if tr_ and dv_ == 4 - tr_ else
+                 f"{dv_} of 4 minor pieces developed by move {upto_move}" + (f", {tr_} traded" if tr_ else ""))]
         bits.append(f"castled with {s['castled']}" if s["castled"] else f"had not castled by move {upto_move}")
         if s["bad"]:
             bits.append("broke a golden rule with " + ", ".join(f"{mv} ({why.split(':')[0]})" for mv, why in s["bad"][:3]))

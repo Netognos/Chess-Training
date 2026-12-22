@@ -694,6 +694,8 @@ def _supported_advance(a: chess.Board, m: chess.Move, us: chess.Color) -> int | 
     for t in a.attacks(m.to_square):
         if chess.square_file(t) == chess.square_file(m.to_square) or a.piece_at(t) is not None:
             continue
+        if not a.is_attacked_by(not us, t):
+            continue                          # the push was possible anyway: nothing is prepared
         if a.piece_at(t - d) == chess.Piece(chess.PAWN, us):
             return t
         start_rank = 1 if us else 6
@@ -2085,7 +2087,8 @@ def _opens_bishop(b: chess.Board, a: chess.Board, m: chess.Move, us: chess.Color
     for sq in b.pieces(chess.BISHOP, us):
         gained = [t for t in a.attacks(sq) if t not in b.attacks(sq) and a.piece_at(t) is None]
         key_ = any(t in (chess.A6, chess.B7, chess.G7, chess.H6, chess.A3, chess.B2, chess.G2, chess.H3) for t in gained)
-        if gained and ((len(gained) >= 2 and b.fullmove_number <= 15) or key_):
+        home_ = sq in ((chess.C1, chess.F1) if us == chess.WHITE else (chess.C8, chess.F8))
+        if gained and ((len(gained) >= 2 and b.fullmove_number <= 15 and home_) or key_):
             t = m.from_square if m.from_square in a.attacks(sq) else gained[0]
             return f"opens the diagonal for the bishop (it can go to {chess.square_name(t)})"
     return ""

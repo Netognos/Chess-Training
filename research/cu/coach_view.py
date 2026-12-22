@@ -353,8 +353,8 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
                 bb_ = chess.Board(fen); mb_ = bb_.parse_san(out["better"])
                 rk_ = chess.square_rank(mb_.to_square) if bb_.turn == chess.WHITE else 7 - chess.square_rank(mb_.to_square)
                 if rk_ == 6:
-                    what_ = (f"pushes the passed pawn to {chess.square_name(mb_.to_square)}, one step from queening, "
-                             "so the opponent has to deal with it at once")
+                    what_ = (f"was clearly better: it pushes the passed pawn to {chess.square_name(mb_.to_square)}, "
+                             "one step from queening, so the opponent has to deal with it at once")
                     rfx_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
                     if rfx_ and ref_u and len(ref_u) > 1:
                         wyx_ = _seventh(fen, ref_u) or _why_check_hurts(fen, ref_u)
@@ -660,8 +660,7 @@ def _quiet_reason(p: dict) -> str:
                     return f"the king goes in front of its pawn on {chess.square_name(sq)} and clears the way"
                 if chess.square_distance(m.to_square, sq) < chess.square_distance(m.from_square, sq):
                     return f"the king supports the passed pawn on {chess.square_name(sq)}"
-            ep_ = [x for x in b.pieces(chess.PAWN, not us) if not any(b.piece_type_at(d) == chess.PAWN
-                                                                     for d in b.attackers(not us, x))]   # pawn-guarded pawns are not targets
+            ep_ = [x for x in b.pieces(chess.PAWN, not us) if not b.attackers(not us, x)]   # only unguarded pawns are targets
             if ep_:
                 dn = min(chess.square_distance(m.to_square, x) for x in ep_)
                 do = min(chess.square_distance(m.from_square, x) for x in ep_)
@@ -1110,6 +1109,11 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         b = chess.Board(p["fen"])
         mv = chess.Move.from_uci(p["uci"])
         prev_cap = i > 0 and chess.Board(plies[i - 1]["fen"]).is_capture(chess.Move.from_uci(plies[i - 1]["uci"]))
+        if b.is_capture(mv) and not b.is_en_passant(mv):     # taking a loose or bigger piece is no 'strong move'
+            from .material import VAL as _VG
+            vt_g = _VG.get(b.piece_type_at(mv.to_square), 1); vf_g = _VG.get(b.piece_type_at(mv.from_square), 1)
+            if (not b.is_attacked_by(not b.turn, mv.to_square) and vt_g >= 3) or vt_g - vf_g >= 2:
+                continue
         kept_ = abs(_mover_wp(p, False) - _mover_wp(p, True)) <= 6
         if w0 - w1 >= 15 and kept_ and not (b.is_capture(mv) and prev_cap) and len(list(b.legal_moves)) > 3 and 10 < w0 < 97:
             goods.append((w0 - w1, i, "gap"))
@@ -1244,6 +1248,19 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     for m in moments:
         if m["kind"] == "decisive":
             m["text"] = "The decisive moment. " + m["text"]
+            try:                                   # how the opponent cashed in, in the game itself
+                from .material import balance as _blg
+                i0_ = m["idx"]; opp_ = chess.BLACK if plies[i0_]["color"] == "w" else chess.WHITE
+                base_ = _blg(chess.Board(plies[i0_]["fen"]), opp_)
+                for k in range(i0_ + 1, min(len(plies), i0_ + 14)):
+                    bk_ = chess.Board(plies[k]["fen"]); bk_.push(chess.Move.from_uci(plies[k]["uci"]))
+                    if _blg(bk_, opp_) - base_ >= 2 and plies[k]["color"] == ("w" if opp_ == chess.WHITE else "b"):
+                        seq_ = " ".join((plies[j]["num"] if (plies[j]["color"] == "w" or j == i0_ + 1) else "") + plies[j]["san"]
+                                        for j in range(i0_ + 1, k + 1))
+                        m["text"] += f" In the game the opponent cashed in: {seq_}, winning material."
+                        break
+            except Exception:    # noqa: BLE001
+                pass
     # ---- lessons: up to 3 per player; the biggest mistake always first
     lessons = {}
     for side in ("w", "b"):
@@ -1285,6 +1302,31 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                                 f" Example, {plies[kx_]['num']}{plies[kx_]['san']}: {ex['reason']}."
                                 if ex.get('reason') else "")))
         lessons[SIDE[side].lower()] = out
+    # converting an advantage: a big edge that leaked away over several smaller errors
+    for side in ("w", "b"):
+        top_ = None
+        for k, q in enumerate(plies):
+            if q["color"] != side:
+                continue
+            w_ = _mover_wp(q, False)
+            if top_ is None or w_ > top_[1]:
+                top_ = (k, w_)
+            if top_ and top_[1] >= 75:
+                break
+        if not top_ or top_[1] < 65:
+            continue
+        leak_ = [k for k in range(top_[0], len(plies)) if plies[k]["color"] == side
+                 and plies[k].get("cls") in ("inaccuracy", "mistake") and _mover_wp(plies[k], True) >= 45]
+        lo_ = min((_mover_wp(plies[k], True) for k in leak_), default=100)
+        if len(leak_) >= 3 and lo_ < 60:
+            mvs_ = ", ".join(f"{plies[k]['num']}{plies[k]['san']}" for k in leak_[:4])
+            lessons.setdefault(SIDE[side].lower(), []).insert(0, dict(
+                cause="conversion", rule="When you are ahead, make the position simpler: trade pieces, keep your pawns "
+                                         "safe and check the opponent's counterplay before every move.",
+                moves=[plies[k]["ply"] for k in leak_],
+                text=(f"{SIDE[side]} was {'winning' if top_[1] >= 75 else 'clearly better'} after {plies[max(0, top_[0] - 1)]['num']}{plies[max(0, top_[0] - 1)]['san']} but let the edge leak "
+                      f"away with several small errors ({mvs_}). When you are ahead, make the position simpler: trade "
+                      f"pieces, keep your pawns safe and check the opponent's counterplay before every move.")))
     dmm = next((m for m in moments if m["kind"] == "decisive"), None)
     if dmm:
         key_ = dmm["side"].lower()
@@ -1381,7 +1423,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         txt = _lc(f_.get("reason") or "").split(". ")[0].split("; and it misses")[0].rstrip(".")
         txt = re.sub(r"^it misses ", f"{me} missed ", txt)
         txt = re.sub(r"^it ", "the move ", txt)
-        if txt and not txt.startswith(("the move", me)) and q.get("cls") in ("mistake", "blunder"):
+        if txt and not txt.startswith(("the move", me)) and "allows" not in txt and q.get("cls") in ("mistake", "blunder"):
             rf_ = next((ln for ln in q.get("lines") or [] if ln.get("kind") == "refutation"), None)
             if rf_ and len(rf_.get("moves") or []) > 1:   # say first why the move played fails, then the better move
                 ru_ = [mm_["uci"] for mm_ in rf_["moves"]]
@@ -1443,8 +1485,10 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 notes.append(f"Only about {pc(h['played'])}% of players rated around {h['elo']} find this move.")
         else:
             if h.get("played", 0) >= 0.2 and m_.get("better") and (h.get("best_p") or 0) >= 0.35:
+                bad_ = q.get("cls") in ("mistake", "blunder") and _mover_wp(q, True) < 45
                 notes.append(f"Players rated around {h['elo']} split between {q['san']} (about {pc(h['played'])}%) "
-                             f"and {m_['better']} (about {pc(h['best_p'])}%): both look natural, only one works.")
+                             f"and {m_['better']} (about {pc(h['best_p'])}%)"
+                             + (": both look natural, only one works." if bad_ else f"; {m_['better']} was the more accurate one."))
             elif h.get("played", 0) >= 0.2:
                 notes.append(f"A natural mistake: about {pc(h['played'])}% of players rated around {h['elo']} play {q['san']} here.")
             if h.get("played", 0) >= 0.2 and (h.get("best_p") or 0) >= 0.35:
@@ -1511,6 +1555,13 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         if not t["played"] or _unique(q, 8):
             exercises.append(dict(fen=q["fen"], side=t["side"], answer=t["best"], hint=t["hint"], why=t["text"] + ".",
                                   rule=t["tip"], tag="endgame technique", ply=q["ply"], line=""))
+    seen_ex_, ex2_ = set(), []
+    for e_ in sorted(exercises, key=lambda e_: e_.get("ply") or 0):   # game order, one exercise per answer and side
+        k_ = (e_["side"], e_["answer"])
+        if k_ in seen_ex_:
+            continue
+        seen_ex_.add(k_); ex2_.append(e_)
+    exercises = ex2_
     from . import endgame_types as ET
     try:
         etypes = ET.through_game(plies)[:4]
