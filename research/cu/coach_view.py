@@ -369,7 +369,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             what_ = f"was {'clearly ' if 'clearly' in what_ else ''}better: {bw_}"
         rp3_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
         if ":" not in what_ and rp3_ and p.get("cls") in ("mistake", "blunder"):
-            wh3_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
+            wh3_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u) or _reply_threat(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
             what_ = f"was clearly better: {p['san']} allows {rp3_}" + (f" ({mot_ref or wh3_})" if (mot_ref or wh3_) else
                                                                       f", and then {side_} is {_band(_mover_wp(p, True))}")
         out["reason"] = (f"{_mv_name(out['better'])} {what_}" + ("" if ":" in what_ else f"; with it {side_} stays {_band(_mover_wp(p, False))}")
@@ -381,7 +381,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         rp2_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
         if not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder"):
             bw_ = ""
-            wh2_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
+            wh2_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u) or _reply_threat(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
             out["reason"] = (f"it allows {rp2_}" + (f" ({mot_ref or wh2_})" if (mot_ref or wh2_) else "")
                              + f", and {side_} is then {_band(wp1)}"
                              + (f"; {bn_} was clearly better ({side_} would stay {_band(_mover_wp(p, False))})" if bn_ else ""))
@@ -690,6 +690,31 @@ def _quiet_reason(p: dict) -> str:
         return ""
     return ""
 
+
+
+def _gist(t: str) -> str:
+    """The first part of a reason, cut at a '; ' outside brackets."""
+    dep, i0 = 0, None
+    for i, ch in enumerate(t or ""):
+        dep += (ch == "(") - (ch == ")")
+        if dep == 0 and t[i:i + 2] == "; ":
+            i0 = i
+            break
+    return (t[:i0] if i0 else t or "").rstrip(".")
+
+
+def _reply_threat(fen: str, ref_u: list) -> str:
+    """What the opponent's reply threatens (when it is not a capture or check): 'it threatens Rg3, trapping ...'."""
+    try:
+        from .line_effect import _threat_after
+        b = chess.Board(fen); b.push(chess.Move.from_uci(ref_u[0]))
+        m = chess.Move.from_uci(ref_u[1])
+        if b.is_capture(m) or b.gives_check(m):
+            return ""
+        t = _threat_after(b, m)
+        return t.replace("it threatens", "it threatens", 1) if t and t.startswith("it threatens") else ""
+    except Exception:    # noqa: BLE001
+        return ""
 
 
 def _seventh(fen: str, ref_u: list) -> str:
@@ -1321,7 +1346,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             rr = RULES_BEGINNER.get(c, RULES[c]) if level == "beginner" else RULES[c]
             out.append(dict(cause=c, rule=rr, moves=[plies[k]["ply"] for k in ks],
                             text=f"{rr} In this game: {mv}." + (
-                                f" Example, {plies[kx_]['num']}{plies[kx_]['san']}: {ex['reason']}."
+                                f" Example, {plies[kx_]['num']}{plies[kx_]['san']}: {_gist(ex['reason'])}."
                                 if ex.get('reason') else "")))
         lessons[SIDE[side].lower()] = out
     # converting an advantage: a big edge that leaked away over several smaller errors
@@ -1355,7 +1380,9 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         if not any(dmm["title"].rstrip("?!") in x.get("text", "") for x in lessons.get(key_, [])):
             lessons.setdefault(key_, []).insert(0, dict(cause="decisive", rule=dmm.get("rule") or "", moves=[dmm["ply"]],
                                                         text=f"The decisive mistake, {dmm['title']} (see the key moment)."
-                                                             + (f" {dmm['rule']}" if dmm.get("rule") else "")))
+                                                             + (f" {dmm['rule']}" if dmm.get("rule") else
+                                                                " Before every move in a won or level ending, check what the "
+                                                                "opponent's reply does to your pieces and pawns.")))
     # lessons against the opponent's plans that worked, for both players
     from . import plans as PL2
     for side_c in ("w", "b"):
@@ -1454,10 +1481,10 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 txt = f"the move allows {rf_['moves'][1]['san']}" + (f" ({wy_})" if wy_ else "") + f"; {txt}"
         ph_ = q.get("phase")
         while last_ph_[0] != ph_ and _PH_NEXT.get(last_ph_[0]):
-            last_ph_[0] = _PH_NEXT[last_ph_[0]]
-            ps_ = _phase_line(plies, last_ph_[0], plan_ev)
+            ps_ = _phase_line(plies, last_ph_[0], plan_ev)   # the phase that just ended, after its own moments
             if ps_:
                 story.append(ps_)
+            last_ph_[0] = _PH_NEXT[last_ph_[0]]
         if verb != "was the decisive mistake" and txt:
             dep_, cut_ = 0, None                   # the story keeps the gist; the key moment has the full reason
             for ci_, ch_ in enumerate(txt):
@@ -1467,6 +1494,9 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                     break
             txt = txt[:cut_] if cut_ else txt
         story.append(f"{q['num']}{q['san']}{q.get('symbol', '')} {verb}" + (f": {txt}." if txt else "."))
+    ps_ = _phase_line(plies, last_ph_[0], plan_ev)
+    if ps_:
+        story.append(ps_)
     while _PH_NEXT.get(last_ph_[0]) and any(q.get("phase") == _PH_NEXT[last_ph_[0]] for q in plies):
         last_ph_[0] = _PH_NEXT[last_ph_[0]]
         ps_ = _phase_line(plies, last_ph_[0], plan_ev)
