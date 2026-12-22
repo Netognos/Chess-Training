@@ -8,7 +8,7 @@ final report before its last fixes. 7 means "usable as the analysis of the game"
   separate facts. Testers missed "this is what the game was about" in calm games.
 - Do: recognise the pawn structure at each phase change, attach its standard plans, keep only those the engine lines support, and
   follow one plan per side through the game.
-- Needs: about 60-80 structure descriptions with plans (about 20 usable ones exist), and 100-200 games annotated by strong players to compare with.
+- Needs: about 60-80 structure descriptions with plans (36 exist now), and 100-200 games annotated by strong players to compare with.
 
 ## 2. The reason behind a good move
 - Now: "X was better: attacks the pawn" is true but sometimes not the point.
@@ -36,7 +36,7 @@ final report before its last fixes. 7 means "usable as the analysis of the game"
 - Needs: running the coach over some hundred of your 6,875 usable games (a night of computing in fast mode) and a small profile file.
 
 ## 7. Speed
-- Measured on 2 cores: instant about 6 s, fast about 10 s, deep 1-2 minutes, max about 6 minutes per game.
+- Measured on 2 cores: instant about 6 s, fast about 10 s, deep 1-2 minutes, max about 7 minutes per game.
 - "instant" adds more wrong marks (23 extra against 10 for fast, in 481 moves).
 - A couple of seconds needs: 8 or more cores (the search is already split in independent blocks), and the remaining 3-4 s of Python text work
   moved to a faster form or spread over cores.
