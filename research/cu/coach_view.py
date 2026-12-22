@@ -522,6 +522,44 @@ def _short_line(p: dict, fact: dict | None) -> str:
 _PN = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen"}
 
 
+_PH_NEXT = {"opening": "middlegame", "middlegame": "endgame"}
+
+
+def _phase_line(plies: list, phase: str) -> str:
+    """One sentence per phase: its moves, what each side was aiming at (the most frequent concrete target on the
+    plan cards), and how it ended."""
+    from collections import Counter
+    qs = [q for q in plies if q.get("phase") == phase]
+    if len(qs) < 4:
+        return ""
+    tg = {}
+    for sd in ("white", "black"):
+        c_ = Counter()
+        for q in qs:
+            gl = ((q.get("card") or {}).get(sd) or {}).get("goal") or ""
+            parts = gl.split(": ")
+            if len(parts) >= 2 and len(parts[1]) < 60 and re.match(r"(?:the|a|an) ", parts[1]) \
+                    and re.search(r"[a-h][1-8]|pawn|file", parts[1]) and "only" not in parts[1]:
+                c_[parts[1]] += 1
+        if c_:
+            t_, n_ = c_.most_common(1)[0]
+            if n_ >= 3:
+                tg[sd] = t_
+    w_end = _ev(qs[-1].get("eval_after")).get("wp", 50)
+    e_end = _ev(qs[-1].get("eval_after"))
+    end_ = ("White is winning" if e_end.get("mate", 0) and e_end["mate"] > 0 else
+            "Black is winning" if e_end.get("mate", 0) and e_end["mate"] < 0 else
+            "the position was about equal" if _band(w_end) == "about equal" else
+            f"White was {_band(w_end)}" if w_end >= 55 else f"Black was {_band(100 - w_end)}")
+    aims = []
+    if tg.get("white"):
+        aims.append(f"White aimed at {tg['white']}")
+    if tg.get("black"):
+        aims.append(f"Black at {tg['black']}" if aims else f"Black aimed at {tg['black']}")
+    span = f"{qs[0]['num']}{qs[0]['san']} to {qs[-1]['num']}{qs[-1]['san']}"
+    return (f"The {phase} ({span}): " + (", ".join(aims) + "; " if aims else "") + f"at its end {end_}.")
+
+
 def _mv_name(san: str) -> str:
     """A pawn move next to piece moves reads like a square: say 'the pawn move b6'."""
     return f"the pawn move {san}" if san and san[0] in "abcdefgh" and "x" not in san else san
@@ -918,7 +956,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 j += 1
             if len(run) >= 2 and tot >= 150 and not (set(run) & seen_) and 10 < _mover_wp(plies[run[0]], False) < 90:
                 mv_s = ", ".join(f"{plies[x]['num']}{plies[x]['san']}{plies[x].get('symbol', '')}" for x in run)
-                moments.append(dict(ply=plies[run[-1]]["ply"], idx=run[-1], side=SIDE[col_], kind="drift",
+                moments.append(dict(ply=plies[run[0]]["ply"], idx=run[0], side=SIDE[col_], kind="drift",
                                     title=f"{plies[run[0]]['num']}{plies[run[0]]['san']}-{plies[run[-1]]['num']}{plies[run[-1]]['san']}",
                                     text=f"{SIDE[col_]} drifted: {mv_s} together cost about {tot / 100:.1f} pawns. "
                                          f"No single move lost, but each one gave a little away.",
@@ -1010,7 +1048,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             continue
         if k in good_txt:
             seq_ = re.search(r"\(([^)]*)\)", good_txt[k])
-            story.append(f"{q['num']}{q['san']}! was the winning idea: {me} wins material by force"
+            story.append(f"{q['num']}{q['san']}! was the winning idea: it starts a sequence that wins material"
                          + (f" ({seq_.group(1)})." if seq_ else "."))
             continue
         w0, w1 = _mover_wp(q, False), _mover_wp(q, True)
@@ -1031,10 +1069,17 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         txt = re.sub(r"^it misses ", f"{me} missed ", txt)
         txt = re.sub(r"^it ", "the move ", txt)
         ph_ = q.get("phase")
-        if ph_ != last_ph_[0] and ph_ in ("middlegame", "endgame"):
-            story.append(f"In the {ph_}:")
-            last_ph_[0] = ph_
+        while last_ph_[0] != ph_ and _PH_NEXT.get(last_ph_[0]):
+            last_ph_[0] = _PH_NEXT[last_ph_[0]]
+            ps_ = _phase_line(plies, last_ph_[0])
+            if ps_:
+                story.append(ps_)
         story.append(f"{q['num']}{q['san']}{q.get('symbol', '')} {verb}" + (f": {txt}." if txt else "."))
+    while _PH_NEXT.get(last_ph_[0]) and any(q.get("phase") == _PH_NEXT[last_ph_[0]] for q in plies):
+        last_ph_[0] = _PH_NEXT[last_ph_[0]]
+        ps_ = _phase_line(plies, last_ph_[0])
+        if ps_:
+            story.append(ps_)
     last = plies[-1] if plies else None
     if last:
         end_b = chess.Board(last["fen_after"])
