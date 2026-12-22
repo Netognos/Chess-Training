@@ -356,7 +356,8 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         rp3_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
         if ":" not in what_ and rp3_ and p.get("cls") in ("mistake", "blunder"):
             wh3_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
-            what_ = f"was clearly better: {p['san']} allows {rp3_}" + (f" ({mot_ref or wh3_})" if (mot_ref or wh3_) else "")
+            what_ = f"was clearly better: {p['san']} allows {rp3_}" + (f" ({mot_ref or wh3_})" if (mot_ref or wh3_) else
+                                                                      f", and then {side_} is {_band(_mover_wp(p, True))}")
         out["reason"] = (f"{_mv_name(out['better'])} {what_}" + ("" if ":" in what_ else f"; with it {side_} stays {_band(_mover_wp(p, False))}")
                          if out["better"] else f"{side_} is now {_band(wp1)}")
     else:
@@ -368,7 +369,8 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             bw_ = ""
             wh2_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
             out["reason"] = (f"it allows {rp2_}" + (f" ({mot_ref or wh2_})" if (mot_ref or wh2_) else "")
-                             + (f"; {bn_} was clearly better" if bn_ else "") + f" (after it {side_} is {_band(wp1)})")
+                             + f", and {side_} is then {_band(wp1)}"
+                             + (f"; {bn_} was clearly better ({side_} would stay {_band(_mover_wp(p, False))})" if bn_ else ""))
         out["reason"] = out.get("reason") if (not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder")) else (f"{bn_} was better: {bw_}" if bw_ else
                          f"after it {side_} is {_band(wp1)}; with {bn_} {side_} would stay "
                          f"{_band(_mover_wp(p, False))}" if out["better"] else f"after it {side_} is {_band(wp1)}")
@@ -483,6 +485,9 @@ def short_line(p: dict, fact: dict | None, later: list | None = None) -> str:
         pr_ = _plain_reason(p)
         if pr_ in ("checkmate",) or (pr_ and re.search(r"x|=", p["san"])):
             return f"{p['san']}: {pr_}."
+        kp_ = all(pc_.piece_type in (chess.KING, chess.PAWN) for pc_ in chess.Board(p["fen"]).piece_map().values())
+        if kp_:                                  # a pawn ending: the pawn queens, the mate is far away
+            return f"{p['san']}: " + ("keeps the win on track: the pawn will queen." if mine_ else "the pawn can no longer be stopped.")
         return f"{p['san']}: " + ("keeps the forced mate going." if mine_ else "the mate can no longer be stopped.")
     if later is not None and not fact and re.search(r": it wins ", s_) and (
             _game_gain(p, later) < 1 or ("back two" in s_ and _game_gain(p, later) < 2)):
@@ -627,8 +632,17 @@ def _quiet_reason(p: dict) -> str:
             for sq in passed(us):
                 if chess.square_distance(m.to_square, sq) < chess.square_distance(m.from_square, sq):
                     return f"the king supports the passed pawn on {chess.square_name(sq)}"
+            ep_ = list(b.pieces(chess.PAWN, not us))
+            if ep_:
+                dn = min(chess.square_distance(m.to_square, x) for x in ep_)
+                do = min(chess.square_distance(m.from_square, x) for x in ep_)
+                if dn < do and dn <= 3:
+                    tg = min(ep_, key=lambda x: chess.square_distance(m.to_square, x))
+                    return f"the king heads for the enemy pawn on {chess.square_name(tg)}"
             ctr = lambda q: max(abs(chess.square_file(q) - 3.5), abs(chess.square_rank(q) - 3.5))
-            if ctr(m.to_square) < ctr(m.from_square):
+            heavy_ = len(b.pieces(chess.ROOK, True)) + len(b.pieces(chess.ROOK, False))
+            if ctr(m.to_square) < ctr(m.from_square) and (heavy_ <= 2 or p.get("phase") == "endgame") \
+                    and chess.square_rank(m.to_square) not in (0, 7):
                 return "the king comes towards the centre"
         if pt == chess.ROOK:
             new = [t for t in a.attacks(m.to_square) if a.piece_at(t) and a.piece_at(t).color != us
@@ -739,8 +753,13 @@ def _king_route(b: chess.Board, frm: int, to: int, enemy: chess.Color, max_steps
 
 def _net_units(caps_c: list, caps_u: list) -> list:
     rest = list(caps_c)
-    for v, *_ in sorted(caps_u, key=lambda x: -x[0]):
-        k_ = next((i_ for i_, x in enumerate(rest) if x[0] == v), None)
+    for v, _pt, sq_u, *_ in sorted(caps_u, key=lambda x: -x[0]):
+        k_ = next((i_ for i_, x in enumerate(rest) if x[0] == v and x[2] == sq_u), None)   # taken back on that square
+        if k_ is None:
+            k_ = next((i_ for i_, x in enumerate(rest) if x[0] == v and
+                       not any(y[2] == x[2] for y in caps_u)), None)
+        if k_ is None:
+            k_ = next((i_ for i_, x in enumerate(rest) if x[0] == v), None)
         if k_ is not None:
             rest.pop(k_)
     return [x for x in rest if x[0] >= 1]
@@ -775,12 +794,7 @@ def _concrete_loss(fen: str, mv: chess.Move, pv: list, col: chess.Color, reply: 
         b2.push(m)
     had_ = _net_units(caps_c, caps_u)
     caps_c = [x for x in caps_c if x[2] not in moved_to]
-    rest = list(caps_c)
-    for v, *_ in sorted(caps_u, key=lambda x: -x[0]):
-        k_ = next((i_ for i_, x in enumerate(rest) if x[0] == v), None)
-        if k_ is not None:
-            rest.pop(k_)
-    rest = [x for x in rest if x[0] >= 1][:2]
+    rest = _net_units(caps_c, caps_u)[:2]
     if not rest:
         return "GIVEN" if had_ else ""         # what falls was pushed forward by its owner: not lost by this move
     names = [f"the {_PN.get(x[1], 'piece')} on {chess.square_name(x[2])}" for x in rest]
@@ -890,13 +904,14 @@ def _plain_reason(p: dict) -> str:
             gain_ = _bl(a, b.turn) - _bl(chess.Board(p["_prev_fen"]), b.turn)
             if p.get("_end_fen"):
                 gain_ = min(gain_, _bl(chess.Board(p["_end_fen"]), b.turn) - _bl(chess.Board(p["_prev_fen"]), b.turn))
-            if gain_ >= 1:
+            if gain_ >= 1 and _mover_wp(p, True) >= 25:   # no 'wins' when the trade leaves a lost position
                 txt = f"takes the {_PN.get(cap, 'piece')}, and wins {'a pawn' if gain_ == 1 else 'material'} in the exchange"
         if a.is_check():
             txt += " with check"
         return txt + (" (the only good move)" if only_ and not back else "")
     if b.is_check():
-        return "gets out of check" + (" (the only good move)" if only_ else "")
+        qr_ = _quiet_reason(p) if b.piece_type_at(m.from_square) == chess.KING else ""
+        return (f"gets out of check: {qr_}" if qr_ else "gets out of check") + (" (the only good move)" if only_ else "")
     if a.is_check():
         return "gives check" + (" (the only good move)" if only_ else "")
     from .material import VAL
@@ -983,6 +998,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             p["short"] = f"{p['san']}: {op_}."
         if p["short"] == f"{p['san']}." and i in plan_short:
             p["short"] = f"{p['san']}: {plan_short[i]}."   # a quiet move that belongs to a plan says so
+        if "+" in p["san"] and "takes the open" in p["short"]:
+            p["short"] = f"{p['san']}: {_plain_reason(p) or 'check'}."   # a check is about the king, not the file
         if p["short"] == f"{p['san']}.":
             qr_ = _quiet_reason(p)
             if qr_:
@@ -1126,10 +1143,12 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             sg_ = 1 if p["color"] == "w" else -1
             w2_ = (alt2.get("eval") or {}).get("wp", 50)
             w2_ = w2_ if sg_ > 0 else 100 - w2_
+            nat_ = ("natural-looking " if any(t_[0] == second and t_[1] >= 0.15 for t_ in ((p.get("human") or {}).get("top") or []))
+                    else "alternative ")
             fails_ = bool(rep2) and re.search(r"[x+#]", rep2 or "") and _mover_wp(p, False) - w2_ >= 15
             text_ = (f"A strong move{': ' + (idea.group(1) if idea else own_) if (idea or own_) else ''}. "
-                     + (f"The natural-looking {second} fails to {rep2}." if second and fails_ else
-                        f"The natural-looking {second} was clearly worse." if second else ""))
+                     + (f"The {nat_}{second} fails to {rep2}." if second and fails_ else
+                        f"The {nat_}{second} was clearly worse." if second else ""))
         moments.append(dict(ply=p["ply"], idx=i, side=SIDE[p["color"]], kind="good", title=f"{p['num']}{p['san']}!",
                             text=text_.strip(),
                             better=None, line="", rule="", cause="good", loss=0.0,
@@ -1362,8 +1381,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         else:
             if h.get("played", 0) >= 0.2:
                 notes.append(f"A natural mistake: about {pc(h['played'])}% of players rated around {h['elo']} play {q['san']} here.")
-            if m_.get("better") and h.get("best_p") is not None and h["best_p"] <= 0.12:
-                notes.append(f"{m_['better']} is hard to find: only about {pc(h['best_p'])}% of them play it.")
+            if m_.get("better") and h.get("best_p") is not None and h["best_p"] <= 0.12 and "x" not in m_["better"]:
+                notes.append(f"{m_['better']} is hard to find: only about {pc(h['best_p'])}% of players at this level play it.")
             elif m_.get("better") and h.get("best_p") is not None and h["best_p"] >= 0.35:
                 notes.append(f"{m_['better']} was the natural move at this level too (about {pc(h['best_p'])}% play it).")
         top_ = (h.get("top") or [[None, 0]])[0]
@@ -1389,8 +1408,11 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     def _free_take(fen_, san_):               # taking a loose piece: too easy to train above beginner level
         try:
             bb_ = chess.Board(fen_); mm_ = bb_.parse_san(san_)
-            return bb_.is_capture(mm_) and not bb_.is_en_passant(mm_) and \
-                not bb_.is_attacked_by(not bb_.turn, mm_.to_square) and (bb_.piece_type_at(mm_.to_square) or 1) >= 3
+            if not bb_.is_capture(mm_) or bb_.is_en_passant(mm_):
+                return False
+            from .material import VAL as _V
+            vt_ = _V.get(bb_.piece_type_at(mm_.to_square), 1); vf_ = _V.get(bb_.piece_type_at(mm_.from_square), 1)
+            return (not bb_.is_attacked_by(not bb_.turn, mm_.to_square) and vt_ >= 3) or vt_ - vf_ >= 2
         except Exception:    # noqa: BLE001
             return False
     for m_ in moments:
@@ -1411,7 +1433,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     for t in etypes:
         q = plies[t["idx"]]
         t["move"] = f"{q['num']}{q['san']}"
-        t["text"] = (f"From {t['move']} it was a {t['name'][0].lower() + t['name'][1:]} (usually: {t['result']}). "
+        t["text"] = (f"From {t['move']} it was a {t['name'][0].lower() + t['name'][1:]} (usually: {t['result'].replace(' (usually)', '').replace('usually a ', '')}). "
                      f"Plan for {t['stronger']}: {t['attack']}" + (f" For the defender: {t['defend']}" if t["defend"] else ""))
     if etypes and level != "beginner":
         story.insert(len(story) - 1 if story else 0, etypes[-1]["text"] if len(etypes) == 1 else

@@ -85,7 +85,7 @@ def find(plies: list) -> list:
                 if chess.square_file(mk.to_square) == f and chess.square_file(mk.from_square) == f:
                     rk = chess.square_rank(mk.to_square)
                     deep = rk >= 5 if col == chess.WHITE else rk <= 2
-                    if deep and qk.get("cls") in ("mistake", "blunder"):
+                    if deep and qk.get("cls") in ("inaccuracy", "mistake", "blunder"):
                         continue                  # an invasion that was a mistake is not a plan that worked
                     if deep and not any(e["kind"] == "file" and e["side"] == col and e.get("file") == f
                                         and abs(e["idx"][0] - i) < 20 for e in ev):
@@ -152,7 +152,9 @@ def find(plies: list) -> list:
     for e in ev:
         e["start"], e["end"] = min(e["idx"]), max(e["idx"])
     ev.sort(key=lambda e: e["start"])
-    return ev
+    ev = [e for e in ev if not (e["kind"] == "file" and e.get("idx") and
+                                plies[e["idx"][0]].get("cls") in ("inaccuracy", "mistake", "blunder"))]
+    return ev   # a file plan whose first move was an error is not praised
 
 
 def short_for(plies: list, events: list) -> dict:

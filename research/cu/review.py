@@ -415,7 +415,7 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
             parts.append(f"The answer {rsan} wins {loss_what} for the opponent: "
                          f"{line_san(a.fen(), rep.pv, max(8, oc_played.plies - 1))}.")
         else:
-            parts.append(f"The opponent answers {rsan} ({line_san(a.fen(), rep.pv, 8)})"
+            parts.append(f"After {san}, the opponent answers {rsan} ({line_san(a.fen(), rep.pv, 8)})"
                          + (": " + "; ".join(x.replace("it ", "", 1).replace("the enemy king", "your king").replace("the opponent", "you").replace("enemy king", "your king")
                                               for x in idea) if idea else
                             "")
@@ -1781,7 +1781,8 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
         import re as _re
         sents = [x.strip() for x in _re.split(r"(?:(?<=[a-z)\]%+#])|(?<=[a-h][1-8]))\. (?=[A-Z])", q["text"]) if x.strip()]
         point = next((x for pre in ("The problem", "It allows mate", "The tactic", "The point", "The answer",
-                                    "The opponent answers") for x in sents if x.startswith(pre)), None)
+                                    "After ") for x in sents if x.startswith(pre)
+                      and (pre != "After " or "the opponent answers" in x)), None)
         story.append(dict(ply=q["ply"], num=q["num"], san=q["san"], cls=q["cls"], loss=q["loss"],
                           text=f"{q['num']}{q['san']}{q['symbol']} ({q['cls']}, -{q['loss']:.0f}% winning chances)"
                                + (f": better was {better}" if better else "")

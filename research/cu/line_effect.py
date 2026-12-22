@@ -451,6 +451,12 @@ def _threat_after(b: chess.Board, m0: chess.Move) -> str | None:
         if x.is_capture(mm):
             from .tactic_words import threat_value as _tv
             g = _tv(x, mm)[0]                  # counts pins: a pinned capturer wins nothing
+            if g >= 2 and mm in b.legal_moves and m0.from_square != mm.from_square:
+                try:
+                    if _tv(b, mm)[0] >= g:
+                        continue                 # already possible before the move: not a new threat
+                except Exception:    # noqa: BLE001
+                    pass
             if g >= 2 and (best_ is None or g > best_[0]):
                 best_ = (g, f"it threatens {x.san(mm)}, winning material")
         elif x.piece_type_at(mm.from_square) == chess.PAWN and not mm.promotion:

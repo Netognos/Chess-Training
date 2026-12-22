@@ -132,7 +132,7 @@ def kinds_of(b: chess.Board, m: chess.Move) -> list:
     if pt == chess.KING and only_kp and ek is not None:
         d_f = abs(chess.square_file(m.to_square) - chess.square_file(ek))
         d_r = abs(chess.square_rank(m.to_square) - chess.square_rank(ek))
-        if (d_f == 0 and d_r == 2) or (d_r == 0 and d_f == 2):
+        if d_f == 0 and d_r == 2:                  # direct opposition in front of the pawns
             out.append("opposition")
     if pt == chess.KING and not out and not b.is_check():
         tgt = list(a.pieces(chess.PAWN, not col))

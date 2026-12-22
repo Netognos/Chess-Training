@@ -139,7 +139,7 @@ T("krkb", "Rook against bishop", lambda f, s, w: _is(s, r=1) and _is(w, b=1) and
 T("krkn", "Rook against knight", lambda f, s, w: _is(s, r=1) and _is(w, n=1) and s[P] == 0 and w[P] == 0, "draw (usually)",
   "Separate the knight from its king; a lone knight far away is lost.", "Keep king and knight together, away from the corners.")
 T("rook_vs_minor_pawns", "Rook against a minor piece, with pawns", lambda f, s, w: _is(s, r=1) and (_is(w, b=1) or _is(w, n=1)) and s[P] + w[P] > 0,
-  "win (usually) for the rook", "The exchange up: open files for the rook, avoid blocked positions; giving the exchange back into a won pawn ending is a key idea.",
+  "usually a win for the rook", "The exchange up: open files for the rook, avoid blocked positions; giving the exchange back into a won pawn ending is a key idea.",
   "Build a fortress: pawns on the colour of your bishop, no open files, king near the pawns.")
 T("rook_vs_two_minors", "Rook against two minor pieces", lambda f, s, w: (_is(s, n=1, b=1) or _is(s, b=2) or _is(s, n=2)) and _is(w, r=1),
   "the two pieces are often better", "Coordinate the two pieces against a target and avoid rook checks; the bishop pair is especially strong.",

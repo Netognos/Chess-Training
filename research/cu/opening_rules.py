@@ -51,11 +51,11 @@ def rules(b: chess.Board, m: chess.Move, moved_before: set) -> tuple[list, list]
             if any(t in CENTRE for t in a.attacks(m.to_square)):
                 good[-1] += " towards the centre"
         elif m.from_square in moved_before and not b.is_capture(m) and not b.is_attacked_by(not c, m.from_square) \
-                and _developed(b, c) < 4:
+                and _developed(b, c) < 4 and b.fullmove_number <= 10 and not any(a.piece_type_at(t) == chess.QUEEN and a.color_at(t) != c
+                                                     for t in a.attacks(m.to_square)):
             bad.append(f"moves the {PN[pt]} again while other pieces are still at home")
     elif pt == chess.QUEEN:
-        if m.from_square in moved_before and not b.is_capture(m) and not b.is_attacked_by(not c, m.from_square) \
-                and _developed(b, c) < 3:
+        if m.from_square in moved_before and not b.is_capture(m) and _developed(b, c) < 3:
             bad.append("moves the queen again while minor pieces are still at home: it loses time")
         elif b.fullmove_number <= 6 and not b.is_capture(m) and _developed(b, c) < 2:
             bad.append("brings the queen out early: it can be chased with tempo by the enemy pieces")
@@ -90,7 +90,7 @@ def annotate(plies: list, upto_move: int = 12) -> dict:
         summ[side]["good"] += [(f"{q['num']}{q['san']}", x) for x in good]
         summ[side]["bad"] += [(f"{q['num']}{q['san']}", x) for x in bad]
         parts = []
-        if mine and mine["games"] >= 100 and bad:
+        if mine and (mine["games"] >= 100 or (mine["games"] >= 10 and tot and mine["games"] >= 0.2 * tot)) and bad:
             summ[side]["bad"] = summ[side]["bad"][:len(summ[side]["bad"]) - len(bad)]
             bad = []                                   # a well-known move: the rule of thumb does not apply here
         if tot >= 20:
@@ -117,7 +117,9 @@ def annotate(plies: list, upto_move: int = 12) -> dict:
         if last:
             b = chess.Board(last[-1]["fen"])
             b.push(chess.Move.from_uci(last[-1]["uci"]))
-            summ[side]["developed"] = _developed(b, chess.WHITE if side == "white" else chess.BLACK)
+            cc_ = chess.WHITE if side == "white" else chess.BLACK
+            summ[side]["developed"] = _developed(b, cc_)
+            summ[side]["traded"] = max(0, 4 - len(b.pieces(chess.KNIGHT, cc_)) - len(b.pieces(chess.BISHOP, cc_)))
     return summ
 
 
@@ -126,7 +128,9 @@ def summary_text(summ: dict, upto_move: int = 12) -> list:
     for side in ("white", "black"):
         s = summ[side]
         name = side.capitalize()
-        bits = [f"{s.get('developed', 0)} of 4 minor pieces out by move {upto_move}"]
+        tr_ = s.get("traded", 0)
+        bits = [f"{s.get('developed', 0) - tr_} of {4 - tr_} minor pieces out by move {upto_move}"
+                + (f" ({tr_} already traded)" if tr_ else "")]
         bits.append(f"castled with {s['castled']}" if s["castled"] else f"had not castled by move {upto_move}")
         if s["bad"]:
             bits.append("broke a golden rule with " + ", ".join(f"{mv} ({why.split(':')[0]})" for mv, why in s["bad"][:3]))
