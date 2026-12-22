@@ -364,7 +364,7 @@ def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
             bf_.push(chess.Move.from_uci(seq[1]))
         to_n_ = chess.square_name(mv.to_square)
         for w_, gf_, t_ in profile_items(bf_.fen()):
-            if "is much better than" in t_ and f"on {to_n_}" not in t_:
+            if "is much better than" in t_:
                 continue                           # a piece comparison is a reason only for the piece that moved
             if t_ not in before_ and w_ >= 1.2:
                 out.append(dict(kind="feature_" + t_.split(" ")[1], weight=w_ * (0.45 if "is much better than" in t_ else 0.7),
@@ -385,7 +385,8 @@ def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
             if na1 > nd1 and not na0 > nd0:
                 out.append(dict(kind="pressure", good=True, weight=0.9 + VAL[pc_.piece_type] * 0.1, squares=[t_],
                                 text=f"it attacks the {PN[pc_.piece_type]} on {chess.square_name(t_)} "
-                                     f"(attacked {na1} time{'s' if na1 != 1 else ''}, defended {nd1} time{'s' if nd1 != 1 else ''})"))
+                                     f"{'once' if na1 == 1 else 'twice' if na1 == 2 else f'{na1} times'} "
+                                     f"(defended {nd1} time{'s' if nd1 != 1 else ''})"))
                 break
     except Exception:    # noqa: BLE001
         pass

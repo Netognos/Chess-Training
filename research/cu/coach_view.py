@@ -371,7 +371,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         rp3_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
         if ":" not in what_ and rp3_ and p.get("cls") in ("mistake", "blunder"):
             wh3_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u) or _reply_threat(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
-            wb3_ = "" if (mot_ref or wh3_) else _why_bad(p)
+            wb3_ = "" if (mot_ref or wh3_) else (_why_bad(p) or (f"{rp3_} {_reply_does(fen, ref_u)}" if _reply_does(fen, ref_u) else ""))
             what_ = f"was clearly better: {p['san']} allows {rp3_}" + (f" ({mot_ref or wh3_})" if (mot_ref or wh3_) else
                                                                       f"; {wb3_}" if wb3_ else
                                                                       f", and then {side_} is {_band(_mover_wp(p, True))}")
@@ -385,7 +385,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         if not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder"):
             bw_ = ""
             wh2_ = (_why_check_hurts(fen, ref_u) or _seventh(fen, ref_u) or _reply_threat(fen, ref_u)) if ref_u and len(ref_u) > 1 else ""
-            wb2_ = "" if (mot_ref or wh2_) else _why_bad(p)
+            wb2_ = "" if (mot_ref or wh2_) else (_why_bad(p) or (f"{rp2_} {_reply_does(fen, ref_u)}" if _reply_does(fen, ref_u) else ""))
             out["reason"] = (f"it allows {rp2_}" + (f" ({mot_ref or wh2_})" if (mot_ref or wh2_) else "")
                              + (f"; {wb2_}" if wb2_ else f", and {side_} is then {_band(wp1)}")
                              + (f"; {bn_} was clearly better ({side_} would stay {_band(_mover_wp(p, False))})" if bn_ else ""))
@@ -730,6 +730,22 @@ def _reply_threat(fen: str, ref_u: list) -> str:
         return t.replace("it threatens", "it threatens", 1) if t and t.startswith("it threatens") else ""
     except Exception:    # noqa: BLE001
         return ""
+
+
+def _reply_does(fen: str, ref_u: list) -> str:
+    """What the opponent's reply does, read from the board (a last resort for 'it allows X')."""
+    try:
+        from .review import move_purpose
+        b = chess.Board(fen); b.push(chess.Move.from_uci(ref_u[0]))
+        m = chess.Move.from_uci(ref_u[1])
+        if m.to_square == chess.Move.from_uci(ref_u[0]).to_square:
+            return ""                              # a recapture says nothing about why the move was bad
+        t = move_purpose(b, m)
+        if t and not re.match(r"^(takes|trades|check)", t):
+            return t
+    except Exception:    # noqa: BLE001
+        pass
+    return ""
 
 
 def _seventh(fen: str, ref_u: list) -> str:
@@ -1708,6 +1724,35 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         t["move"] = f"{q['num']}{q['san']}"
         t["text"] = (f"From {t['move']} it was a {t['name'][0].lower() + t['name'][1:]} (usually: {t['result'].replace(' (usually)', '').replace('usually a ', '')}). "
                      f"Plan for {t['stronger']}: {t['attack']}" + (f" For the defender: {t['defend']}" if t["defend"] else ""))
+    try:                                           # material: who was ahead, from when until when
+        from .material import balance as _blm
+        bal_ = []
+        for q in plies:
+            bq_ = chess.Board(q["fen"]); bq_.push(chess.Move.from_uci(q["uci"]))
+            bal_.append(_blm(bq_, chess.WHITE))
+        runs_, k = [], 0
+        while k < len(bal_):
+            j = k
+            while j + 1 < len(bal_) and bal_[j + 1] == bal_[k]:
+                j += 1
+            if bal_[k] != 0 and j - k >= 7:
+                runs_.append((k, j, bal_[k]))
+            k = j + 1
+        mg_ = []
+        for r_ in runs_:                         # the same lead, interrupted by an exchange, is one run
+            if mg_ and r_[2] == mg_[-1][2] and r_[0] - mg_[-1][1] <= 5:
+                mg_[-1] = (mg_[-1][0], r_[1], r_[2])
+            else:
+                mg_.append(r_)
+        runs_ = mg_
+        if runs_:
+            nm_ = lambda d: "a pawn" if abs(d) == 1 else f"{abs(d)} pawns' worth of material"
+            parts_ = [f"{'White' if d > 0 else 'Black'} was {nm_(d)} up from {plies[a]['num']}{plies[a]['san']}"
+                      + (f" until {plies[b + 1]['num']}{plies[b + 1]['san']}" if b + 1 < len(plies) else "")
+                      for a, b, d in runs_[:3]]
+            story.insert(len(story) - 1 if story else 0, "Material: " + "; ".join(parts_) + ".")
+    except Exception:    # noqa: BLE001
+        pass
     if etypes and level != "beginner":
         story.insert(len(story) - 1 if story else 0, etypes[-1]["text"] if len(etypes) == 1 else
                      "The endgame went through " + ", ".join(f"{t['name'].lower()} (from {t['move']})" for t in etypes) + ".")
