@@ -227,7 +227,7 @@ def thread(g: dict, win: str | None) -> str:
         tail = [q for q in tail if chk and q["ply"] >= chk[0]["ply"]]
         err = [q for q in plies if q["color"] == lose and q.get("cls") in BAD + ("inaccuracy",) and chess.Board(q["fen"]).fullmove_number >= 8]
         if len(chk) >= 4 and chess.Board(tail[0]["fen"]).queens and err:
-            n = sum(q["san"].startswith("K") for q in plies if q["color"] == lose)
+            n = sum(q["san"].startswith("K") for q in plies if q["color"] == lose and q["ply"] >= chk[0]["ply"])
             return (f"The thread of the game: {side[lose]}'s king never castled. From {_nm(dict(chk[0], symbol=''))} on, "
                     + (f"every move by {side[win]} was a check" if len(chk) == len(tail) else f"{len(chk)} of {side[win]}'s {len(tail)} moves were checks") + f", and the king had to move {n} times.")
     for c in "wb":

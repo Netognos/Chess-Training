@@ -9,7 +9,8 @@
 
 ## Every game
     python3 scripts/analyse.py game.pgn --depth fast --me YourName      # about 10 s on 2 cores, less on more cores
-    python3 scripts/analyse.py game.pgn --depth deep --me YourName      # one to two minutes, the most reliable
+    python3 scripts/analyse.py game.pgn --depth deep --me YourName      # one to two minutes
+    python3 scripts/analyse.py game.pgn --depth max --me YourName       # several minutes, every candidate searched on its own
 
 You get an interactive `.html`, a plain `.md` and the `.json`. A Lichess export with clock times also gives "Use of time".
 The same input gives the same report on the same Stockfish program file: searches are fixed by node count, not by time.

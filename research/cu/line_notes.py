@@ -458,7 +458,7 @@ def decorate(g: dict, views: list) -> None:
             if q:
                 m["ask"] = q
                 m["rule"] = ""                         # the question replaces the general rule: one of the two is enough
-            if p.get("easier") and "Most players" not in m["text"] and "fine too" not in m["text"]:
+            if p.get("easier") and "players at this level would play" not in m["text"] and "fine too" not in m["text"]:
                 m["text"] = m["text"].rstrip() + " " + p["easier"]
             if m.get("puzzle") and q and not miss:
                 m["puzzle"]["hint"] = q

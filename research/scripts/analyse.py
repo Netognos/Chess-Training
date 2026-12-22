@@ -48,6 +48,8 @@ def main():
     for ln in r.stdout.splitlines():
         if ln.startswith("FAILED"):
             print(ln, file=sys.stderr)
+    if any(ln.startswith("FAILED") for ln in r.stdout.splitlines()) and not new:
+        sys.exit("the review failed, see above")
     if not new:
         sys.exit((r.stderr.strip().splitlines() or ["no game with moves found in the input"])[-1])
     print(f"{len(new)} game(s) in {time.time() - t:.1f} s")

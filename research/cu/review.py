@@ -1248,11 +1248,54 @@ def _san_after(b, mv, c):
     return a.san(c)
 
 
+def _settle(pool, res, boards, moves, fens, nodes, say, most: int = 8) -> None:
+    """The moves that matter, once more: every candidate and the move played get a full search of their own. A search that
+    splits its effort over five moves can put the wrong one first, and then the advice and its reason are wrong too."""
+    todo = []
+    for i, mv in enumerate(moves):
+        r0, r1 = res.get(fens[i]), res.get(fens[i + 1])
+        if not (r0 and r0.lines and r1 and r1.lines) or boards[i + 1].is_game_over():
+            continue
+        e0, e1 = ev(r0.best, boards[i].turn), ev(r1.best, boards[i + 1].turn)
+        d = (e0["wp"] - e1["wp"]) * (1 if boards[i].turn else -1)
+        if d >= 5 and any(x.pv for x in r0.lines) and r0.best.mate is None:
+            todo.append((d, i))
+    todo = [i for _, i in sorted(todo, reverse=True)[:most]]
+    if not todo:
+        return
+    say(f"settling {len(todo)} moves: every candidate gets its own search")
+    jobs = {}
+    for i in todo:
+        for u in dict.fromkeys([x.pv[0] for x in res[fens[i]].lines[:4] if x.pv] + [moves[i].uci()]):
+            b = boards[i].copy(stack=False)
+            b.push_uci(u)
+            if not b.is_game_over():
+                jobs[(i, u)] = b.fen()
+    fs = list(dict.fromkeys(jobs.values()))
+    got = dict(zip(fs, pool.analyse(fs, nodes=nodes)))
+    for i in todo:
+        new = []
+        for (k, u), f in jobs.items():
+            r = got.get(f)
+            if k != i or not r or not r.best:
+                continue
+            x = r.best
+            new.append(type(x)(rank=0, cp=None if x.cp is None else -x.cp, mate=None if x.mate is None else -x.mate, pv=[u] + list(x.pv), depth=x.depth))
+            if u == moves[i].uci() and i + 1 < len(fens) and res.get(fens[i + 1]):
+                old = res[fens[i + 1]]
+                old.lines = [x] + [y for y in old.lines if y.pv and x.pv and y.pv[0] != x.pv[0]]
+        new.sort(key=lambda x: -x.value)
+        for j, x in enumerate(new):
+            x.rank = j + 1
+        if len(new) >= 2:
+            res[fens[i]].lines = new
+
+
 # deep: the reference, minutes per game. fast: seconds per game; neighbouring positions share their search, so far fewer
 # nodes are needed, and only doubtful moves are searched again.
 DEPTH = {"deep": dict(nodes=None, multipv=5, verify=None, jump=None, block=0, extend=None, verify_max=None, deep_max=None),
          # max: for one game that matters; unstable positions need millions of nodes before the first choice settles
-         "max": dict(nodes=600_000, multipv=5, verify=4_000_000, jump=8_000_000, block=0, extend=200_000, verify_max=40, deep_max=16),
+         "max": dict(nodes=600_000, multipv=5, verify=4_000_000, jump=8_000_000, block=0, extend=200_000, settle=10_000_000, verify_max=40, deep_max=16),
          "fast": dict(nodes=40_000, multipv=3, verify=150_000, jump=600_000, block=16, extend=8_000, verify_max=16, deep_max=6),
          "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=3_000, verify_max=16, deep_max=4)}
 
@@ -1370,6 +1413,8 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
         for f, r_ in zip(sharp[:deep_max], pool.analyse(sharp[:deep_max], nodes=deep_nodes, multipv=mpv, shared=block and 1)):
             if r_ and r_.lines:
                 res[f] = r_
+    if D.get("settle"):
+        _settle(pool, res, boards, moves, fens, D["settle"], say)
     extend_lines(pool, [l_ for r_ in res.values() if r_ for l_ in r_.lines[:2]], [r_.fen for r_ in res.values() if r_
                                                                                   for _ in r_.lines[:2]], D["extend"] or nodes)
     def _phase(x):

@@ -1744,7 +1744,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 sg_ = 1 if q["color"] == "w" else -1
                 b0_ = q["alternatives"][0]["eval"]["wp"] if sg_ > 0 else 100 - q["alternatives"][0]["eval"]["wp"]
                 t0_ = al_["eval"]["wp"] if sg_ > 0 else 100 - al_["eval"]["wp"]
-                notes.append(f"Most players at this level would play {top_[0]} here ({pc(top_[1])}%)"
+                notes.append(f"{'Most' if top_[1] >= 0.5 else 'Many'} players at this level would play {top_[0]} here ({pc(top_[1])}%)"
                              + ("." if t0_ - _mover_wp(q, True) >= 10 else ", but it is no better." if b0_ - t0_ >= 10 else ", and that move was fine too." if b0_ - t0_ < 5 else "."))
         if notes:
             m_["human"] = " ".join(notes)
