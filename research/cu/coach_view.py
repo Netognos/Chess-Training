@@ -24,7 +24,7 @@ BANDS = [(85, "winning"), (65, "clearly better"), (55, "slightly better"), (45, 
 
 RULES = {
     "mate": "Before every move, look at all the opponent's checks: a mate in reply ends the game.",
-    "forcing": "Before you move, list the opponent's checks and captures in reply. One of them was the answer here.",
+    "forcing": "Before you move, list the opponent's checks and captures in reply: the answer is often among them.",
     "tactic": "After your move, look for the opponent's forks, pins and discovered attacks.",
     "missed": "When an enemy piece or pawn is loose, look at the capture first: free material is the first thing to check.",
     "missed_defended": "A defended piece or pawn can still be won: look at what the recapture allows (a fork, a check, a mate threat).",
@@ -349,13 +349,21 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         bw_ = _why_better(p, out["better"]) if out["better"] else ""
         if bw_ and what_ in ("was more precise", "was clearly better"):
             what_ = f"was {'clearly ' if 'clearly' in what_ else ''}better: {bw_}"
+        rp3_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
+        if ":" not in what_ and rp3_ and p.get("cls") in ("mistake", "blunder"):
+            what_ = f"was clearly better: {p['san']} allows {rp3_}"
         out["reason"] = (f"{_mv_name(out['better'])} {what_}" + ("" if ":" in what_ else f"; with it {side_} stays {_band(_mover_wp(p, False))}")
                          if out["better"] else f"{side_} is now {_band(wp1)}")
     else:
         out["cause"] = "plan"
         bw_ = _why_better(p, out["better"]) if out["better"] else ""
         bn_ = _mv_name(out["better"]) if out["better"] else ""
-        out["reason"] = (f"{bn_} was better: {bw_}" if bw_ else
+        rp2_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
+        if not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder"):
+            bw_ = ""
+            out["reason"] = (f"it allows {rp2_}" + (f"; {bn_} was clearly better" if bn_ else "")
+                             + f" (after it {side_} is {_band(wp1)})")
+        out["reason"] = out.get("reason") if (not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder")) else (f"{bn_} was better: {bw_}" if bw_ else
                          f"after it {side_} is {_band(wp1)}; with {bn_} {side_} would stay "
                          f"{_band(_mover_wp(p, False))}" if out["better"] else f"after it {side_} is {_band(wp1)}")
     mv_ = chess.Move.from_uci(p["uci"])
@@ -784,6 +792,13 @@ def build_levels(g: dict) -> dict:
     except Exception:    # noqa: BLE001
         g["plans"] = []
     out = {lv: build(g, level=lv) for lv in LEVELS}
+    if isinstance(g.get("summary"), dict):
+        for col_, key_ in (("w", "white"), ("b", "black")):
+            if key_ in g["summary"]:
+                qs_ = [q for q in g["plies"] if q["color"] == col_]
+                g["summary"][key_].update(inaccuracies=sum(q.get("cls") == "inaccuracy" for q in qs_),
+                                          mistakes=sum(q.get("cls") == "mistake" for q in qs_),
+                                          blunders=sum(q.get("cls") == "blunder" for q in qs_))
     club = dict(out["club"])
     club["levels"] = out
     h = g.get("headers", {})
@@ -979,6 +994,9 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             run, tot, j = [], 0, k
             while j < len(own) and (not run or own[j] - run[-1] <= 6):
                 q = plies[own[j]]
+                if run and any(plies[x].get("cls") in ("mistake", "blunder") and plies[x]["color"] != col_
+                               for x in range(run[-1] + 1, own[j])):
+                    break                          # the opponent gave it back in between: no drift
                 if q.get("cls") in ("inaccuracy", "mistake") and not (facts.get(own[j]) or {}).get("missed"):
                     run.append(own[j]); tot += _cpl(q)
                 elif run and own[j] - run[-1] > 4:
@@ -1019,7 +1037,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             by_cause.setdefault(f["cause"], []).append(i)
         if not by_cause:
             lessons[SIDE[side].lower()] = []
-            continue
+            continue                           # the plan lessons below still apply
         # the lessons follow the key moments of this player first (one ranked list), then the other causes
         mc_ = []
         for m_ in sorted([m for m in moments if m["side"] == SIDE[side] and m["kind"] != "good" and m.get("cause")],
@@ -1046,6 +1064,15 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                                 f" Example, {plies[kx_]['num']}{plies[kx_]['san']}: {ex['reason']}."
                                 if ex.get('reason') else "")))
         lessons[SIDE[side].lower()] = out
+    # lessons against the opponent's plans that worked, for both players
+    from . import plans as PL2
+    for side_c in ("w", "b"):
+        key_ = SIDE[side_c].lower()
+        for x in PL2.lessons_against(g.get("plans") or [], side_c == "w"):
+            if len(lessons.get(key_, [])) >= (2 if level == "beginner" else 4):
+                break
+            lessons.setdefault(key_, []).append(dict(cause=x["cause"], rule=x["rule"], moves=[],
+                                                     text=f"{x['rule']} In this game: {x['example']}"))
     # ---- story
     story = []
     op = g.get("opening") or {}

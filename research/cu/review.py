@@ -1948,6 +1948,18 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                 seen_tr.add(k_)
             keep_.append(sec_)
         q["coach"] = keep_
+    for qi, q in enumerate(plies):
+        later_ = {x["san"].rstrip("+#") for x in plies[qi + 1:qi + 13] if x["color"] == q["color"]}
+        for fld in ("short", "idea", "why", "text"):
+            t_ = q.get(fld)
+            if not t_ or "prepares " not in t_:
+                continue
+            def _prep(m_, later_=later_):
+                return m_.group(0) if m_.group(2).rstrip("+#") in later_ else ""
+            # only for the move's own sentence: 'prepares g4' must come in the game within six moves
+            if fld in ("short",) or t_.startswith(q["san"]):
+                q[fld] = re.sub(r"(; |, |: )?(?:it )?prepares ([A-Za-z0-9=+#]+)(?: \([^)]*\))?", lambda m_: m_.group(0)
+                                if m_.group(2).rstrip("+#") in later_ else "", t_).replace(":.", ".").replace(": ;", ":")
     from .material import balance as _bal
     _PW = {1: "a pawn", 2: "two pawns", 3: "three pawns"}
     for qi, q in enumerate(plies):

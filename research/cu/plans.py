@@ -62,8 +62,8 @@ def find(plies: list) -> list:
             b = chess.Board(q["fen"])
             m = chess.Move.from_uci(q["uci"])
             pt = b.piece_type_at(m.from_square)
-            if pt not in (chess.ROOK, chess.QUEEN):
-                continue
+            if pt not in (chess.ROOK, chess.QUEEN) or b.is_capture(m):
+                continue                          # a recapture does not "take" a file
             f = chess.square_file(m.to_square)
             if chess.square_file(m.from_square) == f:
                 continue
@@ -72,19 +72,27 @@ def find(plies: list) -> list:
             if any(chess.square_file(p) == f for p in a.pieces(chess.PAWN, col)):
                 continue
             later = [k for k in own if k > i and own.index(k) - own.index(i) <= 8]
+            here = m.to_square                     # follow this piece: the one that took the file must use it
             for k in later:
                 qk = plies[k]
                 bk = chess.Board(qk["fen"])
                 mk = chess.Move.from_uci(qk["uci"])
-                if bk.piece_type_at(mk.from_square) in (chess.ROOK, chess.QUEEN) and chess.square_file(mk.to_square) == f \
-                        and chess.square_file(mk.from_square) == f:
+                if bk.piece_at(here) is None or bk.piece_at(here).color != col:
+                    break                          # the piece was traded or taken
+                if mk.from_square != here:
+                    continue
+                here = mk.to_square
+                if chess.square_file(mk.to_square) == f and chess.square_file(mk.from_square) == f:
                     rk = chess.square_rank(mk.to_square)
                     deep = rk >= 5 if col == chess.WHITE else rk <= 2
+                    if deep and qk.get("cls") in ("mistake", "blunder"):
+                        continue                  # an invasion that was a mistake is not a plan that worked
                     if deep and not any(e["kind"] == "file" and e["side"] == col and e.get("file") == f
                                         and abs(e["idx"][0] - i) < 20 for e in ev):
                         fn = chess.FILE_NAMES[f]
-                        ev.append(dict(side=col, kind="file", file=f, idx=[i, k],
-                                       text=f"{SIDE[col]} took the open {fn}-file ({_mv(q)}) and used it to get "
+                        op_ = "open" if not any(chess.square_file(p) == f for p in a.pieces(chess.PAWN, not col)) else "half-open"
+                        ev.append(dict(side=col, kind="file", file=f, idx=[i, k], open=op_,
+                                       text=f"{SIDE[col]} took the {op_} {fn}-file ({_mv(q)}) and used it to get "
                                             f"into the enemy camp ({_mv(qk)})"))
                         break
         # 3. king march: 3+ king moves toward the centre or forward within 6 own moves, queens off
@@ -155,8 +163,8 @@ def short_for(plies: list, events: list) -> dict:
         word = {"storm": "the pawn storm", "file": "the file plan", "king": "the king march",
                 "passer": "the passed pawn run", "break": "the pawn break"}[e["kind"]]
         if e["kind"] == "file":
-            out.setdefault(first, f"takes the open {chess.FILE_NAMES[e['file']]}-file")
-            out.setdefault(last, "goes down the open file into the enemy camp")
+            out.setdefault(first, f"takes the {e.get('open', 'open')} {chess.FILE_NAMES[e['file']]}-file")
+            out.setdefault(last, "goes down the file into the enemy camp")
         elif e["kind"] == "break":
             out.setdefault(first, e["text"].split(" with the pawn break")[0].replace(f"{SIDE[e['side']]} opened", "opens"))
         else:
@@ -164,3 +172,24 @@ def short_for(plies: list, events: list) -> dict:
             if last != first:
                 out.setdefault(last, f"continues {word}")
     return out
+
+
+AGAINST = {
+    "file": "When the opponent takes a file, put your own rook on it or cover the entry squares before the rooks get in.",
+    "storm": "When the pawns come at your king, hit back in the centre or on the other wing at once.",
+    "passer": "Stop a passed pawn early: put a piece on the square in front of it.",
+    "king": "In the endgame the king fights: bring yours forward too, before the enemy king gets in.",
+    "break": "Before the opponent's pawn break comes, get your pieces ready for the file it opens.",
+}
+
+
+def lessons_against(events: list, side: bool) -> list:
+    """Lessons for `side` from the opponent's plans that worked: what to do against them."""
+    out, seen = [], set()
+    for e in events:
+        if e["side"] == side or e["kind"] in seen:
+            continue
+        seen.add(e["kind"])
+        out.append(dict(cause=f"against_{e['kind']}", rule=AGAINST[e["kind"]], example=e["text"] + "."))
+    return out[:2]
+
