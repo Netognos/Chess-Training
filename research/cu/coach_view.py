@@ -1432,15 +1432,18 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         story.append("Opening principles: " + " ".join(g["opening_principles_text"]))
     dm = next((m for m in moments if m["kind"] == "decisive"), None)
     last_ph_ = ["opening"]
+    done_ph_ = set()
     for k in errs:
         q = plies[k]
         me, other = SIDE[q["color"]], ("Black" if q["color"] == "w" else "White")
-        ph0_ = q.get("phase")
-        while last_ph_[0] != ph0_ and _PH_NEXT.get(last_ph_[0]):
-            last_ph_[0] = _PH_NEXT[last_ph_[0]]
-            ps_ = _phase_line(plies, last_ph_[0], plan_ev)
-            if ps_:
-                story.append(ps_)
+        for ph0_ in ("opening", "middlegame", "endgame"):     # each phase summary once, after the phase has ended
+            ends_ = [j for j, qq in enumerate(plies) if qq.get("phase") == ph0_]
+            if ph0_ not in done_ph_ and ends_ and ends_[-1] < k:
+                done_ph_.add(ph0_)
+                ps_ = "" if ph0_ == "opening" and any(x.startswith("After the opening") for x in story) else \
+                    _phase_line(plies, ph0_, plan_ev)
+                if ps_:
+                    story.append(ps_)
         dr_ = next((m for m in moments if m["kind"] == "drift" and m["idx"] == k), None)
         if dr_:
             story.append(dr_["text"].strip())
@@ -1480,11 +1483,6 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 wy_ = _seventh(q["fen"], ru_) or _why_check_hurts(q["fen"], ru_)
                 txt = f"the move allows {rf_['moves'][1]['san']}" + (f" ({wy_})" if wy_ else "") + f"; {txt}"
         ph_ = q.get("phase")
-        while last_ph_[0] != ph_ and _PH_NEXT.get(last_ph_[0]):
-            ps_ = _phase_line(plies, last_ph_[0], plan_ev)   # the phase that just ended, after its own moments
-            if ps_:
-                story.append(ps_)
-            last_ph_[0] = _PH_NEXT[last_ph_[0]]
         if verb != "was the decisive mistake" and txt:
             dep_, cut_ = 0, None                   # the story keeps the gist; the key moment has the full reason
             for ci_, ch_ in enumerate(txt):
@@ -1494,14 +1492,13 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                     break
             txt = txt[:cut_] if cut_ else txt
         story.append(f"{q['num']}{q['san']}{q.get('symbol', '')} {verb}" + (f": {txt}." if txt else "."))
-    ps_ = _phase_line(plies, last_ph_[0], plan_ev)
-    if ps_:
-        story.append(ps_)
-    while _PH_NEXT.get(last_ph_[0]) and any(q.get("phase") == _PH_NEXT[last_ph_[0]] for q in plies):
-        last_ph_[0] = _PH_NEXT[last_ph_[0]]
-        ps_ = _phase_line(plies, last_ph_[0], plan_ev)
-        if ps_:
-            story.append(ps_)
+    for ph0_ in ("opening", "middlegame", "endgame"):
+        if ph0_ not in done_ph_ and any(q.get("phase") == ph0_ for q in plies):
+            done_ph_.add(ph0_)
+            ps_ = "" if ph0_ == "opening" and any(x.startswith("After the opening") for x in story) else \
+                _phase_line(plies, ph0_, plan_ev)
+            if ps_:
+                story.append(ps_)
     last = plies[-1] if plies else None
     if last:
         end_b = chess.Board(last["fen_after"])
