@@ -2086,7 +2086,8 @@ def _opens_bishop(b: chess.Board, a: chess.Board, m: chess.Move, us: chess.Color
     """A pawn move that opens a diagonal for an own bishop (b6 for Bb7 or Ba6, g6 for Bg7)."""
     for sq in b.pieces(chess.BISHOP, us):
         gained = [t for t in a.attacks(sq) if t not in b.attacks(sq) and a.piece_at(t) is None]
-        key_ = any(t in (chess.A6, chess.B7, chess.G7, chess.H6, chess.A3, chess.B2, chess.G2, chess.H3) for t in gained)
+        key_ = chess.square_file(m.from_square) in (1, 6) and \
+            any(t in (chess.A6, chess.B7, chess.G7, chess.H6, chess.A3, chess.B2, chess.G2, chess.H3) for t in gained)
         home_ = sq in ((chess.C1, chess.F1) if us == chess.WHITE else (chess.C8, chess.F8))
         if gained and ((len(gained) >= 2 and b.fullmove_number <= 15 and home_) or key_):
             t = m.from_square if m.from_square in a.attacks(sq) else gained[0]

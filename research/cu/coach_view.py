@@ -403,7 +403,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             if ws:
                 # who uses the weakened squares: the refutation line or the game itself (next 8 plies)
                 used = []
-                seqs = [(ref["moves"][1:] if ref else [])]      # the line shown, so the text and the line agree
+                seqs = [(ref["moves"][1:6] if ref else [])]     # the start of the line shown: a direct use, not a late one
                 for seq in seqs:
                     for mm in seq:
                         if chess.parse_square(mm["uci"][2:4]) in ws and mm not in used:
@@ -1200,7 +1200,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                             better=None, line="", rule="", cause="good", loss=0.0,
                             puzzle=dict(fen=p["fen"], side=SIDE[p["color"]], answer=p["san"],
                                         hint=("Find the move that starts winning material." if kind_ == "shot"
-                                              else "Only one move keeps the advantage."))
+                                              else ("Only one move keeps the advantage." if _mover_wp(p, False) >= 60
+                                                    else "Only one move keeps the balance.")))
                             if kind_ == "shot" or _unique(p, 15) else None))
         if not p.get("symbol"):
             p["symbol"] = "!"                  # the same mark in the move list as in the key moments
@@ -1321,12 +1322,12 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         if len(leak_) >= 3 and lo_ < 60:
             mvs_ = ", ".join(f"{plies[k]['num']}{plies[k]['san']}" for k in leak_[:4])
             lessons.setdefault(SIDE[side].lower(), []).insert(0, dict(
-                cause="conversion", rule="When you are ahead, make the position simpler: trade pieces, keep your pawns "
-                                         "safe and check the opponent's counterplay before every move.",
+                cause="conversion", rule="When you are ahead, keep it simple: no loose pawns, no risky trades into races, "
+                                         "and check the opponent's counterplay before every move.",
                 moves=[plies[k]["ply"] for k in leak_],
                 text=(f"{SIDE[side]} was {'winning' if top_[1] >= 75 else 'clearly better'} after {plies[max(0, top_[0] - 1)]['num']}{plies[max(0, top_[0] - 1)]['san']} but let the edge leak "
-                      f"away with several small errors ({mvs_}). When you are ahead, make the position simpler: trade "
-                      f"pieces, keep your pawns safe and check the opponent's counterplay before every move.")))
+                      f"away with several small errors ({mvs_}). When you are ahead, keep it simple: no loose pawns, no risky "
+                      f"trades into races, and check the opponent's counterplay before every move.")))
     dmm = next((m for m in moments if m["kind"] == "decisive"), None)
     if dmm:
         key_ = dmm["side"].lower()
@@ -1435,6 +1436,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             ps_ = _phase_line(plies, last_ph_[0], plan_ev)
             if ps_:
                 story.append(ps_)
+        if verb != "was the decisive mistake" and txt:
+            txt = txt.split("; ")[0]              # the story keeps the gist; the key moment has the full reason
         story.append(f"{q['num']}{q['san']}{q.get('symbol', '')} {verb}" + (f": {txt}." if txt else "."))
     while _PH_NEXT.get(last_ph_[0]) and any(q.get("phase") == _PH_NEXT[last_ph_[0]] for q in plies):
         last_ph_[0] = _PH_NEXT[last_ph_[0]]
