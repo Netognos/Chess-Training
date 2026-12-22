@@ -1292,9 +1292,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                             better=None, line="", rule="", cause="good", loss=0.0,
                             puzzle=dict(fen=p["fen"], side=SIDE[p["color"]], answer=p["san"],
                                         hint=("Find the move that starts winning material." if kind_ == "shot"
-                                              else ("Find the most precise move." if len(p.get("alternatives") or []) > 1 and
-                                                    _mover_wp(p, False) - (p["alternatives"][1]["eval"]["wp"] if p["color"] == "w"
-                                                                           else 100 - p["alternatives"][1]["eval"]["wp"]) < 25
+                                              else ("Find the most precise move." if len(p.get("alternatives") or []) > 1
                                                     and (p["alternatives"][1]["eval"]["wp"] if p["color"] == "w"
                                                          else 100 - p["alternatives"][1]["eval"]["wp"]) >= 60
                                                     else "Only one move keeps the advantage." if _mover_wp(p, False) >= 60

@@ -375,7 +375,8 @@ def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
         pass
     try:                                          # new pressure: an enemy pawn or piece now attacked more than defended
         bp_ = chess.Board(fen); bp_.push(mv)
-        for t_ in bp_.attacks(mv.to_square):
+        lone_ = b0.is_capture(mv) and bp_.is_attacked_by(them, mv.to_square)
+        for t_ in ([] if lone_ else bp_.attacks(mv.to_square)):     # a capture that is just taken back attacks nothing
             pc_ = bp_.piece_at(t_)
             if pc_ is None or pc_.color == us or pc_.piece_type == chess.KING:
                 continue
