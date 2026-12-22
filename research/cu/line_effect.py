@@ -507,6 +507,20 @@ def _threat_after(b: chess.Board, m0: chess.Move) -> str | None:
                 return None
         except ValueError:
             pass
+        # a single attacked piece that can simply step away: it is attacked, nothing is won yet
+        try:
+            mm_ = x.parse_san(san_)
+            tg_ = mm_.to_square
+            n_thr = sum(1 for q in x.legal_moves if x.is_capture(q) and see_move(x, q) >= 2)
+            if n_thr == 1 and a.piece_type_at(tg_) in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN):
+                for q in a.legal_moves:
+                    if q.from_square != tg_:
+                        continue
+                    w_ = a.copy(stack=False); w_.push(q)
+                    if not w_.is_attacked_by(us, q.to_square):
+                        return f"it attacks the {chess.piece_name(a.piece_type_at(tg_))} on {chess.square_name(tg_)}"
+        except Exception:    # noqa: BLE001
+            pass
     return best_[1]
 
 

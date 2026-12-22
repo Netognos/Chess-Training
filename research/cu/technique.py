@@ -175,7 +175,7 @@ def find(plies: list) -> list:
         if ks_played and q.get("cls") in ("best", "good") and ks_played[0] != "king_up" and 20 < mw_ < 97 \
                 and not (ks_best and q.get("cls") in ("inaccuracy", "mistake", "blunder")):
             k = ks_played[0]
-            al_ = q.get("alts") or []
+            al_ = q.get("alternatives") or []
             if k in ("opposition", "shoulder") and len(al_) >= 2:   # only when it matters: other moves do worse
                 g1 = al_[1]["eval"]["wp"] if col == chess.WHITE else 100 - al_[1]["eval"]["wp"]
                 if g1 >= mw_ - 8:

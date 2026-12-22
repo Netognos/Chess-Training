@@ -311,7 +311,7 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
             if gain and not gain.startswith("mate"):
                 from .material import outcome as _oc3
                 from .coach_view import _concrete_loss as _cl3
-                if _oc3(b.fen(), best.pv[:9], us).net < 1 or \
+                if _oc3(b.fen(), best.pv[:9], us).net < 1 or _oc3(b.fen(), best.pv[:12], us).net < 1 or \
                         _cl3(b.fen(), chess.Move.from_uci(best.pv[0]), list(best.pv), us, "") == "GIVEN":
                     gain = None               # not won by force: late in the line, or pawns pushed into the capture
                 try:                          # the played move wins as much: the gain is no difference
@@ -397,7 +397,7 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                     break
                 if tb_.turn != us and not tb_.is_capture(m_):
                     th_ = _threat_after(tb_, m_)
-                    if th_:
+                    if th_ and th_.startswith("it threatens"):
                         idea = [f"then {tb_.san(m_)} " + th_.replace("it threatens", "threatens", 1)] + idea[:1]
                         break
                 tb_.push(m_)
@@ -468,7 +468,12 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
             r0 = chess.Move.from_uci(rep.pv[0])
             if a.is_capture(r0):
                 pin = pinned_defender(a, r0.to_square, us)
-                if pin:
+                try:
+                    from .material import outcome as _ocp
+                    won_ = _ocp(a.fen(), list(rep.pv[:12]), not us).net >= 1   # the shown line really keeps it
+                except Exception:    # noqa: BLE001
+                    won_ = False
+                if pin and won_:
                     parts.append(f"The point: {pin}, so {rsan} wins material.")
         # what changes, in plans: the opponent's plan after the refutation against ours after the better move
         if cls in ("mistake", "blunder") and not mate_in and best and best.pv:
@@ -730,7 +735,17 @@ def _checks_avoided(b: chess.Board, m: chess.Move) -> str | None:
         x = board.copy(stack=False)
         x.turn = not us
         x.ep_square = None
-        return {x.san(c) for c in x.legal_moves if x.gives_check(c)} if not x.is_check() else set()
+        if x.is_check():
+            return set()
+        out = set()
+        for c in x.legal_moves:
+            if not x.gives_check(c):
+                continue
+            y = x.copy(stack=False); y.push(c)
+            att = y.attackers(us, c.to_square)
+            if not att or (all(y.piece_type_at(t) == chess.KING for t in att) and y.is_attacked_by(not us, c.to_square)):
+                out.add(x.san(c))                  # only checks that do not simply hang the checking piece
+        return out
     before = checks(b)
     a = b.copy(stack=False)
     a.push(m)

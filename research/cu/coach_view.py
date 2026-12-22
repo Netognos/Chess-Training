@@ -348,6 +348,15 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
                         else "endgame")
         what_ = {"endgame_king": "brings the king into play", "endgame_rook": "makes the rook active",
                  "endgame_pawn": "pushes the passed pawn"}.get(out["cause"], "was more precise")
+        if out["cause"] == "endgame_pawn" and out.get("better"):
+            try:
+                bb_ = chess.Board(fen); mb_ = bb_.parse_san(out["better"])
+                rk_ = chess.square_rank(mb_.to_square) if bb_.turn == chess.WHITE else 7 - chess.square_rank(mb_.to_square)
+                if rk_ == 6:
+                    what_ = (f"pushes the passed pawn to {chess.square_name(mb_.to_square)}, one step from queening: "
+                             "the opponent has to drop everything to stop it")
+            except Exception:    # noqa: BLE001
+                pass
         if what_ == "was more precise" and p.get("cls") in ("mistake", "blunder"):
             what_ = "was clearly better"
         bw_ = _why_better(p, out["better"]) if out["better"] else ""
@@ -485,6 +494,9 @@ def short_line(p: dict, fact: dict | None, later: list | None = None) -> str:
         pr_ = _plain_reason(p)
         if pr_ in ("checkmate",) or (pr_ and re.search(r"x|=", p["san"])):
             return f"{p['san']}: {pr_}."
+        qq_ = _quiet_reason(p) if mine_ else ""
+        if qq_:
+            return f"{p['san']}: {qq_}."
         kp_ = all(pc_.piece_type in (chess.KING, chess.PAWN) for pc_ in chess.Board(p["fen"]).piece_map().values())
         if kp_:                                  # a pawn ending: the pawn queens, the mate is far away
             return f"{p['san']}: " + ("keeps the win on track: the pawn will queen." if mine_ else "the pawn can no longer be stopped.")
@@ -616,6 +628,11 @@ def _quiet_reason(p: dict) -> str:
         pt = b.piece_type_at(m.from_square)
         a = b.copy(stack=False); a.push(m)
         from .material import VAL as _V
+        ek_ = b.king(not us)
+        if pt == chess.KING and ek_ is not None and all(b.piece_at(x).color == us for x in b.piece_map() if x != ek_) \
+                and (b.pieces(chess.QUEEN, us) or b.pieces(chess.ROOK, us)) and \
+                chess.square_distance(m.to_square, ek_) < chess.square_distance(m.from_square, ek_):
+            return "the king comes closer to help with the mate"
         if pt == chess.KING and not b.pieces(chess.QUEEN, True) and not b.pieces(chess.QUEEN, False):
             def passed(c):
                 out = []
@@ -630,9 +647,16 @@ def _quiet_reason(p: dict) -> str:
                 if chess.square_distance(m.to_square, sq) < chess.square_distance(m.from_square, sq):
                     return f"the king goes after the passed pawn on {chess.square_name(sq)}"
             for sq in passed(us):
+                fw = 1 if us == chess.WHITE else -1
+                if chess.square_file(m.to_square) in (chess.square_file(sq) - 1, chess.square_file(sq), chess.square_file(sq) + 1) \
+                        and 0 < (chess.square_rank(m.to_square) - chess.square_rank(sq)) * fw <= 2 and \
+                        not b.pieces(chess.ROOK, True) | b.pieces(chess.ROOK, False) | b.pieces(chess.KNIGHT, True) | \
+                        b.pieces(chess.KNIGHT, False) | b.pieces(chess.BISHOP, True) | b.pieces(chess.BISHOP, False):
+                    return f"the king goes in front of its pawn on {chess.square_name(sq)} and clears the way"
                 if chess.square_distance(m.to_square, sq) < chess.square_distance(m.from_square, sq):
                     return f"the king supports the passed pawn on {chess.square_name(sq)}"
-            ep_ = list(b.pieces(chess.PAWN, not us))
+            ep_ = [x for x in b.pieces(chess.PAWN, not us) if not any(b.piece_type_at(d) == chess.PAWN
+                                                                     for d in b.attackers(not us, x))]   # pawn-guarded pawns are not targets
             if ep_:
                 dn = min(chess.square_distance(m.to_square, x) for x in ep_)
                 do = min(chess.square_distance(m.from_square, x) for x in ep_)
@@ -644,6 +668,13 @@ def _quiet_reason(p: dict) -> str:
             if ctr(m.to_square) < ctr(m.from_square) and (heavy_ <= 2 or p.get("phase") == "endgame") \
                     and chess.square_rank(m.to_square) not in (0, 7):
                 return "the king comes towards the centre"
+        if pt in (chess.QUEEN, chess.ROOK) and len(a.piece_map()) <= 4 and not a.pieces(chess.PAWN, not us) \
+                and len(a.pieces(chess.KING, not us)) and all(a.piece_at(x).color == us or a.piece_type_at(x) == chess.KING
+                                                              for x in a.piece_map()):
+            n0 = sum(1 for x in chess.SquareSet(b.attacks(b.king(not us))) if not b.is_attacked_by(us, x))
+            n1 = sum(1 for x in chess.SquareSet(a.attacks(a.king(not us))) if not a.is_attacked_by(us, x))
+            if n1 < n0:
+                return f"the {chess.piece_name(pt)} takes squares from the enemy king (the box gets smaller)"
         if pt == chess.ROOK:
             new = [t for t in a.attacks(m.to_square) if a.piece_at(t) and a.piece_at(t).color != us
                    and a.piece_type_at(t) == chess.PAWN and t not in b.attacks(m.from_square)]
@@ -867,7 +898,7 @@ def _unique(p: dict, gap: float = 10) -> bool:
         return True
     sg = 1 if p["color"] == "w" else -1
     w = [(a["eval"]["wp"] if sg > 0 else 100 - a["eval"]["wp"]) for a in alts[:2]]
-    return w[0] - w[1] >= gap
+    return w[0] - w[1] >= gap and w[1] < 85      # when the second move still wins easily, there is no puzzle
 
 
 def _plain_reason(p: dict) -> str:
@@ -890,7 +921,7 @@ def _plain_reason(p: dict) -> str:
         sg = 1 if p["color"] == "w" else -1
         w0 = alts[0]["eval"]["wp"] if sg > 0 else 100 - alts[0]["eval"]["wp"]
         w1 = alts[1]["eval"]["wp"] if sg > 0 else 100 - alts[1]["eval"]["wp"]
-        only_ = w0 - w1 >= 15 and 10 < w0 < 97
+        only_ = w0 - w1 >= 15 and 10 < w0 < 97 and w1 < 60   # not 'only' when the other move still wins
     if b.is_castling(m):
         return "castles: the king is safe and the rook joins the game"
     if b.is_capture(m):
@@ -1318,7 +1349,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             continue
         w0, w1 = _mover_wp(q, False), _mover_wp(q, True)
         if max(abs(w0 - 50), abs(w1 - 50)) < 14:
-            verb = (f"gave {other} a small edge" if w1 < 47 and _band(w1) != "about equal" else
+            verb = (f"gave {other} a {'clear' if _band(100 - w1) == 'clearly better' else 'small'} edge"
+                    if w1 < 47 and _band(w1) != "about equal" else
                     f"gave away {me}'s {'clear' if _band(w0) == 'clearly better' else 'slight'} edge" if w0 > 53 else "was inaccurate")
         elif w1 >= 55:
             verb = f"let some of {me}'s advantage slip"
@@ -1387,10 +1419,10 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 notes.append(f"{m_['better']} was the natural move at this level too (about {pc(h['best_p'])}% play it).")
         top_ = (h.get("top") or [[None, 0]])[0]
         if m_["kind"] != "good" and top_[0] and top_[0] != q["san"] and top_[0] != m_.get("better") and top_[1] >= 0.25:
-            al_ = next((a for a in (q.get("alts") or []) if a.get("san") == top_[0]), None)
-            if al_ and (q.get("alts") or [None])[0]:
+            al_ = next((a for a in (q.get("alternatives") or []) if a.get("san") == top_[0]), None)
+            if al_ and (q.get("alternatives") or [None])[0]:
                 sg_ = 1 if q["color"] == "w" else -1
-                b0_ = q["alts"][0]["eval"]["wp"] if sg_ > 0 else 100 - q["alts"][0]["eval"]["wp"]
+                b0_ = q["alternatives"][0]["eval"]["wp"] if sg_ > 0 else 100 - q["alternatives"][0]["eval"]["wp"]
                 t0_ = al_["eval"]["wp"] if sg_ > 0 else 100 - al_["eval"]["wp"]
                 notes.append(f"Most players at this level would play {top_[0]} here ({pc(top_[1])}%)"
                              + (", but it is no better." if b0_ - t0_ >= 10 else ", and that move was fine too." if b0_ - t0_ < 5 else "."))
