@@ -1157,6 +1157,8 @@ def build_levels(g: dict) -> dict:
     g["coach_view"] = out["club"]
     try:
         AS_.apply(g, list(out.values()))
+        from . import follow as FO_
+        FO_.apply(g)
     except Exception as e_:    # noqa: BLE001
         g.setdefault("coach_errors", []).append(f"aspects: {e_!r}")
     club = dict(out["club"])

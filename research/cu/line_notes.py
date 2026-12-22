@@ -407,6 +407,15 @@ def decorate(g: dict, views: list) -> None:
             r = re.search(r": it sends the \w+ ((?:[a-h][1-8]-)+)([a-h][1-8])", p.get("short") or "")
             if r and not _goes(g["plies"], p, r.group(2)):
                 p["short"] = f"{p['san']}."             # an engine route the piece did not follow in the game
+            b = chess.Board(p["fen"])
+            m0 = chess.Move.from_uci(p["uci"])
+            j = g["plies"].index(p)
+            pm = chess.Move.from_uci(g["plies"][j - 1]["uci"]) if j else None
+            pc = bool(j) and chess.Board(g["plies"][j - 1]["fen"]).is_capture(pm)
+            nt, _, nw = note(b, m0, pm, pc)
+            p["plain"] = nt                              # what the move does, for the one-move card of the app
+            if nw >= 3 and not nt.startswith(("covers", "defends")) and "to safety" not in nt and re.search(r"out of attack\.$", p.get("short") or ""):
+                p["short"] = p["short"][:-1] + f" and {nt}."
             if _RESTATES.match(p.get("short") or "") and p.get("symbol") != "!":
                 p["short"] = f"{p['san']}."             # the comment only says again what the move is
             continue
