@@ -114,7 +114,7 @@ def main():
                     if nx_:
                         out.append("  - In the game: " + _numbered(nx_[0]["fen"], [q["san"] for q in nx_]))
                 elif ln:
-                    n_ = 12
+                    n_ = 7
                     while n_ < min(len(ln["moves"]), 15) and "x" in ln["moves"][n_ - 1]["san"]:
                         n_ += 1                    # do not stop in the middle of an exchange
                     out.append(f"  - Line ({ln['name']}): " + _numbered(ln["start"], [m["san"] for m in ln["moves"][:n_]]))

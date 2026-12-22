@@ -129,7 +129,15 @@ def find(plies: list) -> list:
             runs.setdefault(key, []).append(i)
         for f, ks in runs.items():
             if len(ks) >= 2:
-                ev.append(dict(side=col, kind="passer", idx=ks,
+                blk_ = False                       # did the defender put a piece in front of it at some point?
+                for k in range(ks[0], min(len(plies), ks[-1] + 2)):
+                    bb_ = chess.Board(plies[k]["fen"])
+                    for sq in bb_.pieces(chess.PAWN, col):
+                        if chess.square_file(sq) == f:
+                            fr_ = sq + (8 if col == chess.WHITE else -8)
+                            if 0 <= fr_ < 64 and bb_.piece_at(fr_) and bb_.piece_at(fr_).color != col:
+                                blk_ = True
+                ev.append(dict(side=col, kind="passer", idx=ks, blockaded=blk_,
                                text=f"{SIDE[col]} ran with the passed {chess.FILE_NAMES[f]}-pawn "
                                     f"({', '.join(_mv(plies[k]) for k in ks[:4])})"))
         # 5. pawn break: a pawn capture that opens a file next to the enemy king or in the centre (first 40 moves)
@@ -189,7 +197,7 @@ def lessons_against(events: list, side: bool) -> list:
     """Lessons for `side` from the opponent's plans that worked: what to do against them."""
     out, seen = [], set()
     for e in events:
-        if e["side"] == side or e["kind"] in seen:
+        if e["side"] == side or e["kind"] in seen or (e["kind"] == "passer" and e.get("blockaded")):
             continue
         seen.add(e["kind"])
         out.append(dict(cause=f"against_{e['kind']}", rule=AGAINST[e["kind"]], example=e["text"] + "."))

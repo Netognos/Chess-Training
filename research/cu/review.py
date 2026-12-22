@@ -410,7 +410,9 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
         except Exception:    # noqa: BLE001
             pass
         mate_in = rep.mate if rep.mate is not None and rep.mate > 0 else None
-        refute = dict(name=f"Why {san} fails: {rsan}", kind="refutation", start=b.fen(),
+        r0x_ = chess.Move.from_uci(rep.pv[0])
+        recap_ = a.is_capture(r0x_) and r0x_.to_square == mv.to_square
+        refute = dict(name=(f"After {san}: {rsan}" if recap_ else f"Why {san} fails: {rsan}"), kind="refutation", start=b.fen(),
                       moves=[dict(san=san, uci=mv.uci(), fen=a.fen())] + line_moves(a.fen(), rep.pv))
         if mate_in:
             parts.append(f"It allows mate in {mate_in}: {line_san(a.fen(), rep.pv, 2 * mate_in)}.")
@@ -421,7 +423,7 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
             parts.append(f"The answer {rsan} wins {loss_what} for the opponent: "
                          f"{line_san(a.fen(), rep.pv, max(8, oc_played.plies - 1))}.")
         else:
-            parts.append(f"After {san}, the opponent answers {rsan} ({line_san(a.fen(), rep.pv, 8)})"
+            parts.append(f"After {san}, the opponent answers {rsan} ({line_san(a.fen(), rep.pv, 5)})"
                          + (": " + "; ".join(x.replace("it ", "", 1).replace("the enemy king", "your king").replace("the opponent", "you").replace("enemy king", "your king")
                                               for x in idea) if idea else
                             "")

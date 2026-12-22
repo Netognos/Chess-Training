@@ -20,7 +20,7 @@ from .tactic_words import motif
 
 SIDE = {"w": "White", "b": "Black"}
 BANDS = [(78, "winning"), (60, "clearly better"), (55, "slightly better"), (45, "about equal"),
-         (37, "slightly worse"), (22, "clearly worse"), (-1, "losing")]
+         (40, "slightly worse"), (22, "clearly worse"), (-1, "losing")]
 
 RULES = {
     "mate": "Before every move, look at all the opponent's checks: a mate in reply ends the game.",
@@ -1206,7 +1206,12 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                             better=None, line="", rule="", cause="good", loss=0.0,
                             puzzle=dict(fen=p["fen"], side=SIDE[p["color"]], answer=p["san"],
                                         hint=("Find the move that starts winning material." if kind_ == "shot"
-                                              else ("Only one move keeps the advantage." if _mover_wp(p, False) >= 60
+                                              else ("Find the most precise move." if len(p.get("alternatives") or []) > 1 and
+                                                    _mover_wp(p, False) - (p["alternatives"][1]["eval"]["wp"] if p["color"] == "w"
+                                                                           else 100 - p["alternatives"][1]["eval"]["wp"]) < 25
+                                                    and (p["alternatives"][1]["eval"]["wp"] if p["color"] == "w"
+                                                         else 100 - p["alternatives"][1]["eval"]["wp"]) >= 60
+                                                    else "Only one move keeps the advantage." if _mover_wp(p, False) >= 60
                                                     else "Only one move keeps the balance.")))
                             if kind_ == "shot" or _unique(p, 15) else None))
         if not p.get("symbol"):
