@@ -156,7 +156,7 @@ def find(plies: list) -> list:
             a.push(m)
             if not any(chess.square_file(p) == f0 for p in a.pieces(chess.PAWN, col)):
                 ev.append(dict(side=col, kind="break", idx=[i],
-                               text=f"{SIDE[col]} opened the {chess.FILE_NAMES[f0]}-file with the pawn break {_mv(q)}"))
+                               text=f"{SIDE[col]} opened the {chess.FILE_NAMES[f0]}-file{'' if not any(chess.square_file(p) == f0 for p in a.pieces(chess.PAWN, not col)) else ' for the rooks (half-open)'} with the pawn break {_mv(q)}"))
     for e in ev:
         e["start"], e["end"] = min(e["idx"]), max(e["idx"])
     ev.sort(key=lambda e: e["start"])

@@ -468,7 +468,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             pass
     if out["cause"] in ("pawn_cover", "plan", "endgame", "endgame_king", "endgame_rook", "endgame_pawn") and best_u:
         own_later = [best_u[2]] if len(best_u) > 2 else []     # the mover's very next move in the best line
-        if p["uci"] in own_later and out.get("better") and p.get("cls") in ("mistake", "blunder") and _mover_wp(p, False) >= 25:
+        if p["uci"] in own_later and out.get("better") and p.get("cls") in ("mistake", "blunder") and _mover_wp(p, False) >= 35 and float(p.get("loss") or 0) >= 10:
             out["cause"] = "order"
             k_ = own_later.index(p["uci"])
             out["reason"] = (f"the move itself is fine, but too early: {_mv_name(out['better'])} first"
@@ -925,7 +925,7 @@ def _king_route(b: chess.Board, frm: int, to: int, enemy: chess.Color, max_steps
         nxt = []
         for sq in frontier:
             for t in chess.SquareSet(chess.BB_KING_ATTACKS[sq]):
-                if t in prev or t in bad or (b.piece_at(t) and t != to):
+                if t in prev or t in bad or (b.piece_at(t) and (t != to or b.color_at(t) != enemy)):
                     continue
                 prev[t] = sq
                 if t == to:
@@ -1733,7 +1733,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 b0_ = q["alternatives"][0]["eval"]["wp"] if sg_ > 0 else 100 - q["alternatives"][0]["eval"]["wp"]
                 t0_ = al_["eval"]["wp"] if sg_ > 0 else 100 - al_["eval"]["wp"]
                 notes.append(f"Most players at this level would play {top_[0]} here ({pc(top_[1])}%)"
-                             + (", but it is no better." if b0_ - t0_ >= 10 else ", and that move was fine too." if b0_ - t0_ < 5 else "."))
+                             + ("." if t0_ - _mover_wp(q, True) >= 10 else ", but it is no better." if b0_ - t0_ >= 10 else ", and that move was fine too." if b0_ - t0_ < 5 else "."))
         if notes:
             m_["human"] = " ".join(notes)
             m_["text"] = (m_["text"].rstrip() + " " + " ".join(notes)).strip()

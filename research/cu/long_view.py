@@ -98,7 +98,7 @@ def notes(plies: list) -> dict:
                 b0 = g.b[k0]
                 parts, w = [], 0
                 if b0.pieces(chess.QUEEN, True) and b0.pieces(chess.QUEEN, False) and not a.queens:
-                    t = _majorities(a)
+                    t = _majorities(a, g.b[min(n, i + 9)])
                     if t:
                         parts.append(f"the queens are off, and what counts now is {t}")
                         w = 4
@@ -143,12 +143,12 @@ def notes(plies: list) -> dict:
     return out
 
 
-def _majorities(b: chess.Board) -> str:
+def _majorities(b: chess.Board, later: chess.Board) -> str:
     """'White's 4 against 3 on the kingside and Black's passed c-pawn': the pawn facts that decide a queenless position."""
     from .positional import _passed
     out = []
     for c in (True, False):
-        ps = [p for p in b.pieces(chess.PAWN, c) if _passed(b, p)]
+        ps = [p for p in b.pieces(chess.PAWN, c) if _passed(b, p) and any(fl(x) == fl(p) and _rk(x, c) >= _rk(p, c) for x in later.pieces(chess.PAWN, c))]   # not one that falls at once
         if ps:
             out.append(f"{SIDE[c]}'s passed {' and '.join(chess.FILE_NAMES[fl(p)] for p in sorted(ps, key=fl)[:2])}-pawn{'s' if len(ps) > 1 else ''}")
             continue
