@@ -344,6 +344,15 @@ def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
         elif da <= -min_w:
             out.append(dict(kind="good_trade", weight=-da, squares=[a, t], good=True,
                             text=f"it trades off the strong enemy {PN[b0.piece_type_at(t)]} on {chess.square_name(t)}"))
+    try:                                          # a new long-term feature the move (and its forced replies) creates
+        before_ = {t for _, _, t in profile_items(fen)}
+        for w_, gf_, t_ in profile_items(b1.fen()):
+            if t_ not in before_ and w_ >= 1.2:
+                out.append(dict(kind="feature_" + t_.split(" ")[1], weight=w_ * 0.7, squares=[], good=(gf_ == us),
+                                text=f"afterwards {t_[0].lower() + t_[1:] if t_.startswith(('White', 'Black')) is False else t_}"))
+                break
+    except Exception:    # noqa: BLE001
+        pass
     tn = _trap_next(b1, us) if (b1.turn != us and len(seq) == 1) else None
     if tn:
         out.append(dict(kind="trap_next", text=f"it prepares a trap: {tn}", weight=1.5, squares=[], good=True))
@@ -409,6 +418,10 @@ def _outpost(b: chess.Board, sq: int) -> bool:
 
 
 def profile(fen: str, limit: int = 3) -> list[str]:
+    return [t for _, _, t in profile_items(fen)[:limit]]
+
+
+def profile_items(fen: str) -> list[tuple]:
     """The main long-term features of a position, strongest first: piece quality (from the network's piece values,
     explained), open files, king safety, passed pawns, king activity in endgames, pieces tied to a defensive job."""
     b = chess.Board(fen)
@@ -448,7 +461,9 @@ def profile(fen: str, limit: int = 3) -> list[str]:
             if k is None:
                 continue
             if chess.square_file(k) in (3, 4) and not b.has_castling_rights(c):
-                openf = [f for f in (2, 3, 4, 5) if not any(chess.square_file(p) == f for p in b.pieces(chess.PAWN, c))]
+                openf = [f for f in (2, 3, 4, 5) if not any(chess.square_file(p) == f for p in b.pieces(chess.PAWN, c))
+                         and (not any(chess.square_file(p) == f for p in b.pieces(chess.PAWN, not c))
+                              or any(chess.square_file(h) == f for h in b.pieces(chess.ROOK, not c) | b.pieces(chess.QUEEN, not c)))]
                 if openf:
                     feats.append((1.5, f"{SIDE[c]}'s king is stuck in the centre with open lines around it "
                                        f"({', '.join(chess.FILE_NAMES[f] + '-file' for f in openf[:2])})"))
@@ -467,7 +482,7 @@ def profile(fen: str, limit: int = 3) -> list[str]:
             outside = bool(others) and min(abs(chess.square_file(p) - x) for x in others) >= 3
             if r >= 4 or prot or outside:
                 tags = [t for t, ok in (("far advanced", r >= 5), ("protected", prot), ("an outside passed pawn", outside)) if ok]
-                feats.append((1.0 + 0.3 * r, f"{SIDE[c]}'s passed pawn on {chess.square_name(p)} ({', '.join(tags) or 'advanced'})"))
+                feats.append((1.0 + 0.3 * r, f"{SIDE[c]} has a passed pawn on {chess.square_name(p)} ({', '.join(tags) or 'advanced'})"))
     # 5. king activity when the queens are off
     if not queens and len(b.piece_map()) <= 16:
         ctr = lambda q: max(abs(chess.square_file(q) - 3.5), abs(chess.square_rank(q) - 3.5))
@@ -489,9 +504,14 @@ def profile(fen: str, limit: int = 3) -> list[str]:
     feats.sort(key=lambda x: -x[0])
     out, seen = [], set()
     for w, t in feats:
-        key = t.split(" ")[0] + t.split(" ")[1]
         if t in seen:
             continue
         seen.add(t)
-        out.append(t)
-    return out[:limit]
+        owner = chess.WHITE if t.startswith("White") else chess.BLACK
+        good_for = owner
+        if re.search(r"king is stuck|broken pawn cover|is tied to stopping", t):
+            good_for = not owner                     # a weakness of the side named
+        if re.search(r"is active \(", t):
+            good_for = owner
+        out.append((w, good_for, t))
+    return out

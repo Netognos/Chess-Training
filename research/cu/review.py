@@ -734,6 +734,8 @@ def _vacated_for(b: chess.Board, m: chess.Move) -> str | None:
             y.push(x)
             if len(y.attacks(x.to_square)) < len(a.attacks(x.from_square)) + 2:
                 continue                 # no real gain in scope: not the reason for the pawn move
+            if any(a.piece_type_at(q_) == chess.PAWN for q_ in a.attackers(not us, m.from_square)):
+                continue                 # an enemy pawn covers the square: the piece cannot use it
             return (f"makes room for the {PIECE_NAMES[a.piece_type_at(x.from_square)]} on "
                     f"{chess.square_name(m.from_square)}")
     return None
@@ -796,8 +798,7 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
     if mt_:
         words.append(f"threatens mate ({mt_})")
     if pt == chess.PAWN and not cap and b.is_attacked_by(not us, m.from_square) and \
-            not b.is_attacked_by(us, m.from_square) and not (a.is_attacked_by(not us, m.to_square)
-                                                          and not a.is_attacked_by(us, m.to_square)):
+            not b.is_attacked_by(us, m.from_square) and not a.is_attacked_by(not us, m.to_square):
         att_ = [a_ for a_ in b.attackers(not us, m.from_square)]
         words.append(f"the attacked pawn steps away from the {PIECE_NAMES[b.piece_type_at(att_[0])]}")
         return "; ".join(words)             # saving the pawn is the point; no other label
@@ -878,7 +879,13 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                     if _pawn_hits(a, m.to_square, not us):
                         txt = ""                  # an enemy pawn can chase it: not a strong square
                 if k == "passed" and not (pt == chess.PAWN and _is_passed(b, m.from_square)):
-                    txt = "advances the pawn majority" if pt == chess.PAWN else f"improves the {PIECE_NAMES[pt]}"
+                    if pt == chess.PAWN:
+                        wing_ = (0, 1, 2, 3) if chess.square_file(m.from_square) <= 3 else (4, 5, 6, 7)
+                        mine_ = sum(1 for p_ in b.pieces(chess.PAWN, us) if chess.square_file(p_) in wing_)
+                        theirs_ = sum(1 for p_ in b.pieces(chess.PAWN, not us) if chess.square_file(p_) in wing_)
+                        txt = "advances the pawn majority" if mine_ > theirs_ else ""
+                    else:
+                        txt = f"improves the {PIECE_NAMES[pt]}"
                 if k == "file" and chess.square_file(m.from_square) == chess.square_file(m.to_square):
                     txt = f"advances the rook on the {chess.FILE_NAMES[chess.square_file(m.to_square)]}-file"
                 if txt:
