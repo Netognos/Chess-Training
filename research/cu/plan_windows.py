@@ -23,7 +23,7 @@ def windows(plies: list, first: int = 12, least: int = 8, most: int = 18) -> lis
     """Quiet stretches [i, j): no mistake or blunder, the game still open, at most a few captures."""
     out, i, n = [], first, len(plies)
     wp = lambda k: (plies[k].get("eval") or {}).get("wp", 50)
-    ok = lambda k: plies[k].get("cls") not in BAD and 12 <= wp(k) <= 88 and plies[k].get("pv") and not plies[k].get("theory_only")
+    ok = lambda k: plies[k].get("cls") not in BAD and 20 <= wp(k) <= 80 and plies[k].get("pv") and not plies[k].get("theory_only")
     while i < n:
         if not ok(i) or plies[i].get("cls") == "book":
             i += 1
@@ -143,7 +143,9 @@ def test(plies: list, pool, nodes: int) -> dict:
     for w in find(plies, None, 5):
         for side in ("white", "black"):
             for p in w[side]:
-                for k in p["at_all"][:1] + p["at_all"][-1:]:
+                if not p["at_all"]:
+                    continue
+                for k in sorted({p["at_all"][0], p["at_all"][len(p["at_all"]) // 2], p["at_all"][-1]}):
                     b = chess.Board(plies[k]["fen"])
                     st = p["steps"].get(k)
                     m = chess.Move.from_uci(st) if st else None
@@ -230,7 +232,7 @@ def find(plies: list, tests: dict | None = None, keep_n: int = 2) -> list:
                     if pb and not any(moves[q].to_square == chess.parse_square(pb[1]) and boards[q].turn == c for q in range(done, min(len(plies), done + 16))):
                         continue
                 cost = (tests or {}).get(f"{k0}:{sn(fr)}{sn(t)}")
-                if tests is not None and (cost is None or cost > 4):
+                if tests is not None and (cost is None or cost > 3):
                     continue
                 own = [q for q in sorted(ks) if boards[q].turn == c]
                 cand.append(dict(at_all=own, steps={q: step[(o, q)] for q in own if (o, q) in step}, what=what, why=why, w=wt, seen=len(ks), done=None if done is None else f"{plies[done]['num']}{plies[done]['san']}",

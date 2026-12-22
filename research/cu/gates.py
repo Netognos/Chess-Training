@@ -126,16 +126,88 @@ def dropped(q: dict) -> tuple[int, str] | None:
     return best
 
 
+def _net(plies: list, i: int, j: int, c: str) -> int:
+    """Material won by side c from before ply i to after ply j."""
+    def bal(b):
+        s = sum(v * (len(b.pieces(t, True)) - len(b.pieces(t, False))) for t, v in VAL.items() if t != chess.KING)
+        return s if c == "w" else -s
+    z = chess.Board(plies[j]["fen"])
+    z.push(chess.Move.from_uci(plies[j]["uci"]))
+    return bal(z) - bal(chess.Board(plies[i]["fen"]))
+
+
+def really_won(plies: list, i: int, t: str) -> str:
+    """'it wins the queen' for a move of the game: counted from before the opponent's last move to after his answer."""
+    m = re.search(r": (?:takes the \w+, and |takes back the \w+, and )?(?:it )?wins (?:back )?(?:a|the|two|three) (pawn|knight|bishop|rook|queen)", t)
+    if not m or i == 0 or i + 1 >= len(plies):
+        return t
+    n = [_net(plies, i - 1, min(len(plies) - 1, i + k), plies[i]["color"]) for k in (1, 3)]
+    return t if min(n) >= min(WORTH[m[1]], 3) else f"{plies[i]['san']}."
+
+
+def loses(q: dict, t: str) -> str:
+    """'it loses a pawn' while the evaluation falls by a rook: say that it is far more, and what goes."""
+    m = re.search(r"it loses (a pawn|two pawns)\b(?!'s)", t, re.I)
+    a = _best(q)
+    if not m or not a:
+        return t
+    x, y = _cp(a["eval"], q["color"]), _cp(q.get("eval_after"), q["color"])
+    if x is None or y is None or x - y < 350:
+        return t
+    ln = next((x_ for x_ in q.get("lines", []) if x_["kind"] == "refutation"), {"moves": []})
+    big = next((z["note"].split(",")[0] for z in ln["moves"][1::2] if re.match(r"wins (the|a) (rook|queen|knight|bishop)|promotes|traps", z.get("note", ""))), "")
+    return t.replace(m[0], m[0][:3] + f"loses far more than {m[1]}" + (f" ({ln['moves'][next(k for k, z in enumerate(ln['moves']) if z.get('note', '').startswith(big))]['san']} {big})" if big else ""), 1)
+
+
+def same_reply(q: dict, t: str) -> str:
+    """'it allows M' is no reason when M is also the answer to the better move; 'X was better: attacks Y' only if Y was not attacked already."""
+    ls = {x["kind"]: x["moves"] for x in q.get("lines", []) if x["kind"] in ("best", "refutation")}
+    r, b = ls.get("refutation") or [], ls.get("best") or []
+    if len(r) > 1 and len(b) > 1 and r[1]["uci"] == b[1]["uci"]:
+        s = re.escape(r[1]["san"])
+        t = re.sub(rf"(?i)it allows {s}(?: \([^)]*\))?(?:, and \w+ is then [^;.]*)?(?:; {s} [^;.]*)?; (\S)", lambda m: m[1], t)
+    m = re.search(r"was (?:clearly )?better: attacks the (\w+) on ([a-h][1-8])", t)
+    if m and b:
+        x = chess.Board(q["fen"])
+        mv = chess.Move.from_uci(b[0]["uci"])
+        if mv in x.legal_moves:
+            was = mv.from_square in x.attackers(x.turn, chess.parse_square(m[2]))
+            if was:
+                t = t.replace(m[0], m[0].split(":")[0], 1)
+    return t
+
+
+def at_once(q: dict, t: str) -> str:
+    """A big, immediate loss is explained by what happens at once, not by the long run."""
+    if float(q.get("loss") or 0) < 15 or "in the long run it" not in t:
+        return t
+    from .line_notes import critical
+    c = critical(q, False, "", most=2)
+    if not c:
+        return t
+    t = re.sub(r"in the long run it (?:[^;(.]|\([^)]*\))*(?:; )?", "", t, count=1)
+    return t if c in t or "Critical" in t else re.sub(r"[;.\s]*$", "", t) + ("; " if not re.search(r": *$", t) else " ") + c + "."
+
+
+def lever(q: dict, t: str) -> str:
+    if not re.search(r": a pawn break\.$", t):
+        return t
+    b = chess.Board(q["fen"])
+    hit = [s for s in chess.SquareSet(chess.BB_PAWN_ATTACKS[b.turn][chess.parse_square(q["uci"][2:4])]) if b.piece_at(s) == chess.Piece(chess.PAWN, not b.turn)]
+    return t if hit else f"{q['san']}."
+
+
 def apply(g: dict, views: list) -> None:
     plies = g["plies"]
     for i, q in enumerate(plies):
         q.pop("slip", None)
         t = q.get("short") or f"{q['san']}."
-        for f in (lambda x: wins(q, x), lambda x: future(plies, i, x), lambda x: near(q, x), lambda x: prepares(q, x)):
+        for f in (lambda x: wins(q, x), lambda x: future(plies, i, x), lambda x: near(q, x), lambda x: prepares(q, x), lambda x: lever(q, x), lambda x: loses(q, x),
+                  lambda x: same_reply(q, x), lambda x: at_once(q, x)):
             t = f(t)
         c = q["color"]
         if q.get("cls") not in BAD:
-            t = attacks(q, t)
+            t = really_won(plies, i, attacks(q, t))
             a, d = _best(q), None
             x, y = _cp((a or {}).get("eval"), c), _cp(q.get("eval_after"), c)
             lost = x is not None and y is not None and x - y >= 150 or (y is None and (_mate(q.get("eval_after"), c) or 0) < 0)
@@ -153,7 +225,8 @@ def apply(g: dict, views: list) -> None:
         for v in views:
             for m in v["moments"]:
                 if m.get("idx") == i:
-                    m["text"] = future(plies, i, wins(q, m["text"]))
+                    m["text"] = at_once(q, same_reply(q, loses(q, future(plies, i, wins(q, m["text"])))))
+                    m["text"] = m["text"][:1].upper() + m["text"][1:]
     for v in views:
         for L in (v.get("lessons") or {}).values():
             for x in L:

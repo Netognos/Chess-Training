@@ -1953,7 +1953,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                                   boards[end_op] if end_op is not None else boards[min(len(boards) - 1, 20)])
     except Exception:    # noqa: BLE001
         osum = None
-    res_ = dict(version=4, headers=h, story=story, phase_story=phase_story_, lessons=lessons_, opening_summary=osum, start_fen=fens[0], end_fen=fens[-1], result=h.get("Result", "*"),
+    res_ = dict(version=4, headers=h, story=story, phase_story=phase_story_, lessons=lessons_, opening_summary=osum, start_fen=fens[0], end_fen=fens[-1], end_line=(dict(name="At the end", kind="end", start=fens[-1], moves=line_moves(fens[-1], res[fens[-1]].lines[0].pv)) if res.get(fens[-1]) and res[fens[-1]].lines else None), result=h.get("Result", "*"),
                 engine=dict(name="Stockfish", nodes=nodes, coach=coach, depth=depth), summary=summary,
                 opening=dict(eco=opening[0], name=opening[1], theory_until=out_of_book),
                 opening_plans=opening_plans,

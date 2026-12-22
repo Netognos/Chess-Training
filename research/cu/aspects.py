@@ -147,7 +147,7 @@ def build(g: dict, windows: list) -> dict:
         low = [q for q in qs if _w(q, c) <= 15]
         slip = sorted([q for q in top if q.get("cls") in BAD and _w(q, c, "eval_after") < 70], key=lambda q: -float(q.get("loss") or 0))
         if top and me == c and not slip and not any(q["ply"] > top[0]["ply"] for q in low):
-            good.append(f"turned the winning position (from {_nm(dict(top[0], symbol=''))}) into a win without letting it slip")
+            good.append(f"turned the winning position (from {_nm(dict(_stable(qs, c) or top[0], symbol=''))}) into a win without letting it slip")
         elif slip:
             bad.append(f"let a winning position slip with {_names(slip)}")
         flag = "time" in ((g.get("headers") or {}).get("Termination") or "").lower()
@@ -171,6 +171,14 @@ def build(g: dict, windows: list) -> dict:
         add("Use of time", t_good, t_bad)
         out[side] = parts
     return out
+
+
+def _stable(qs: list, c: str) -> dict | None:
+    """The first move from which this side stayed winning."""
+    k = len(qs)
+    while k and _w(qs[k - 1], c, "eval_after") >= 72:
+        k -= 1
+    return qs[k] if k < len(qs) else None
 
 
 def _castled(plies: list, c: str) -> bool:
@@ -207,9 +215,9 @@ def thread(g: dict, win: str | None) -> str:
             ln = next((x for x in q.get("lines", []) if x["kind"] == "refutation"), None)
             rep.append((q, ln["moves"][1] if ln and len(ln["moves"]) > 1 else {}))
         sets = [
-            ([q for q, r in rep if "+" in r.get("san", "") or "#" in r.get("san", "") or "mate" in (q.get("short") or "")],
+            ([q for q, r in rep if "+" in r.get("san", "") or "#" in r.get("san", "") or re.search(r"allows (a forced )?mate|walks into mate", q.get("short") or "")],
              f"{side[c]}'s king was the problem: {{}} all ran into checks or mate"),
-            ([q for q, r in rep if r.get("note", "").startswith(("wins", "attacks", "takes")) and "#" not in r.get("san", "")],
+            ([q for q, r in rep if re.match(r"(wins|attacks|takes|traps) (the|a) (knight|bishop|rook|queen)", r.get("note", "")) and "#" not in r.get("san", "")],
              f"loose pieces were {side[c]}'s problem: after {{}} something could be taken or attacked at once"),
             ([q for q in err if "missed chance" in (q.get("short") or "")], f"{side[c]} kept missing chances: {{}}"),
         ]
@@ -274,6 +282,17 @@ def summary(g: dict, view: dict) -> str:
         out.append(f"{'White' if fin > 50 else 'Black'} was still better when it ended.")
     elif not turns and len(plies) > 20:
         out.append("Neither side ever had a clear advantage.")
+    ln = g.get("end_line")
+    if win and ln and not last.is_checkmate() and not flag:
+        from .line_notes import annotate, summary as notes_of
+        annotate(ln)
+        x = notes_of(ln, 0, 1, 6)
+        if x and re.search(r"wins|mate|traps|promotes|threatens", x):
+            first = ln["moves"][0]
+            b0 = chess.Board(ln["start"])
+            lead = f"{b0.fullmove_number}{'.' if b0.turn else '...'}{first['san']}"
+            mt = re.match(r"(\S+#) mate$", x)
+            out.append(f"In the final position there is no defence against mate: {lead} {mt[1]}." if mt and mt[1] != lead else f"In the final position {x}" + (f" after {lead}" if not x.startswith(lead) else "") + ".")
     th = thread(g, win)
     if th:
         out.append(th)
