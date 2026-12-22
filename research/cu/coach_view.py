@@ -353,8 +353,13 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
                 bb_ = chess.Board(fen); mb_ = bb_.parse_san(out["better"])
                 rk_ = chess.square_rank(mb_.to_square) if bb_.turn == chess.WHITE else 7 - chess.square_rank(mb_.to_square)
                 if rk_ == 6:
-                    what_ = (f"pushes the passed pawn to {chess.square_name(mb_.to_square)}, one step from queening: "
-                             "the opponent has to drop everything to stop it")
+                    what_ = (f"pushes the passed pawn to {chess.square_name(mb_.to_square)}, one step from queening, "
+                             "so the opponent has to deal with it at once")
+                    rfx_ = (ref["moves"][1]["san"] if ref and len(ref.get("moves") or []) > 1 else "")
+                    if rfx_ and ref_u and len(ref_u) > 1:
+                        wyx_ = _seventh(fen, ref_u) or _why_check_hurts(fen, ref_u)
+                        if wyx_:
+                            what_ += f"; {p['san']} instead allows {rfx_} ({wyx_})"
             except Exception:    # noqa: BLE001
                 pass
         if what_ == "was more precise" and p.get("cls") in ("mistake", "blunder"):
@@ -1134,8 +1139,13 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         rep = [f"{plies[k]['num']}{plies[k]['san']}" for k in x["idx"] if k != i]
         text = f["reason"][0].upper() + f["reason"][1:] + "." if f.get("reason") else ""
         if rep:
-            text += (f" The same {'chance' if f.get('missed') else 'problem'} was already there at {', '.join(rep)}"
-                     f" (see the move list).")
+            ear_ = [r_ for r_, k in zip(rep, [k for k in x["idx"] if k != i]) if k < i]
+            lat_ = [r_ for r_, k in zip(rep, [k for k in x["idx"] if k != i]) if k > i]
+            if ear_:
+                text += f" The same {'chance' if f.get('missed') else 'problem'} was already there at {', '.join(ear_)}."
+            if lat_:
+                text += f" It came up again at {', '.join(lat_)}."
+            text += " (See the move list.)"
         rule_ = RULES_BEGINNER.get(f.get("cause"), f.get("rule")) if level == "beginner" else f.get("rule")
         if f.get("cause") in ("plan", "endgame", "endgame_king", "endgame_rook", "endgame_pawn"):
             rule_ = ""                         # a general rule would not fit this move: say only what the move does
@@ -1432,9 +1442,14 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             if h.get("played", 1) <= 0.15:
                 notes.append(f"Only about {pc(h['played'])}% of players rated around {h['elo']} find this move.")
         else:
-            if h.get("played", 0) >= 0.2:
+            if h.get("played", 0) >= 0.2 and m_.get("better") and (h.get("best_p") or 0) >= 0.35:
+                notes.append(f"Players rated around {h['elo']} split between {q['san']} (about {pc(h['played'])}%) "
+                             f"and {m_['better']} (about {pc(h['best_p'])}%): both look natural, only one works.")
+            elif h.get("played", 0) >= 0.2:
                 notes.append(f"A natural mistake: about {pc(h['played'])}% of players rated around {h['elo']} play {q['san']} here.")
-            if m_.get("better") and h.get("best_p") is not None and h["best_p"] <= 0.12 and "x" not in m_["better"]:
+            if h.get("played", 0) >= 0.2 and (h.get("best_p") or 0) >= 0.35:
+                pass
+            elif m_.get("better") and h.get("best_p") is not None and h["best_p"] <= 0.12 and "x" not in m_["better"]:
                 notes.append(f"{m_['better']} is hard to find: only about {pc(h['best_p'])}% of players at this level play it.")
             elif m_.get("better") and h.get("best_p") is not None and h["best_p"] >= 0.35:
                 notes.append(f"{m_['better']} was the natural move at this level too (about {pc(h['best_p'])}% play it).")

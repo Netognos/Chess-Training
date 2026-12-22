@@ -311,8 +311,8 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
             if gain and not gain.startswith("mate"):
                 from .material import outcome as _oc3
                 from .coach_view import _concrete_loss as _cl3
-                if _oc3(b.fen(), best.pv[:9], us).net < 1 or _oc3(b.fen(), best.pv[:12], us).net < 1 or \
-                        _cl3(b.fen(), chess.Move.from_uci(best.pv[0]), list(best.pv), us, "") == "GIVEN":
+                if _oc3(b.fen(), best.pv[:7], us).net < 1 or _oc3(b.fen(), best.pv[:12], us).net < 1 or \
+                        _cl3(b.fen(), chess.Move.from_uci(best.pv[0]), list(best.pv[:12]), us, "") == "GIVEN":
                     gain = None               # not won by force: late in the line, or pawns pushed into the capture
                 try:                          # an extra pawn the engine does not value is not won by force
                     if gain and not gain.startswith("mate") and before and before.best and before.best.value is not None \
@@ -2084,7 +2084,8 @@ def _opens_bishop(b: chess.Board, a: chess.Board, m: chess.Move, us: chess.Color
     """A pawn move that opens a diagonal for an own bishop (b6 for Bb7 or Ba6, g6 for Bg7)."""
     for sq in b.pieces(chess.BISHOP, us):
         gained = [t for t in a.attacks(sq) if t not in b.attacks(sq) and a.piece_at(t) is None]
-        if gained and len(gained) >= 2 and b.fullmove_number <= 15:   # a real new diagonal, early in the game
+        key_ = any(t in (chess.A6, chess.B7, chess.G7, chess.H6, chess.A3, chess.B2, chess.G2, chess.H3) for t in gained)
+        if gained and ((len(gained) >= 2 and b.fullmove_number <= 15) or key_):
             t = m.from_square if m.from_square in a.attacks(sq) else gained[0]
             return f"opens the diagonal for the bishop (it can go to {chess.square_name(t)})"
     return ""
