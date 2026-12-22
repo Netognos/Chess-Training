@@ -420,7 +420,8 @@ def profile(fen: str, limit: int = 3) -> list[str]:
     for c in (chess.WHITE, chess.BLACK):
         if minors[c] and minors[not c]:
             hi, lo = max(minors[c]), min(minors[not c])
-            if hi[0] - lo[0] >= 1.5:
+            if hi[0] - lo[0] >= 1.5 and (_outpost(b, hi[1]) or len(safe_squares(b, lo[1])) <= 2 or
+                                         (b.piece_type_at(lo[1]) == chess.BISHOP and _bad_bishop(b, lo[1]))):
                 why_hi = " (an outpost: no pawn can chase it)" if _outpost(b, hi[1]) else ""
                 why_lo = (" (a bad bishop: its own pawns block it)" if b.piece_type_at(lo[1]) == chess.BISHOP and
                           _bad_bishop(b, lo[1]) else f" (only {len(safe_squares(b, lo[1]))} safe squares)"

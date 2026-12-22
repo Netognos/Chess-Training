@@ -82,7 +82,9 @@ def main():
             out.append(f"- Exercise {k} ({pz['side']} to move{', ' + pz['tag'] if pz.get('tag') == 'endgame technique' else ''}): "
                        f"FEN {pz['fen']}. Hint: {pz['hint']}")
         if exs:
-            out.append("- Answers: " + "; ".join(f"{k}. {pz['answer']}" for k, pz in enumerate(exs, 1)))
+            out.append("- Answers: " + "; ".join(f"{k}. {pz['answer']}" + (" (other good moves count too)"
+                                                                          if "more than one" in (pz.get("hint") or "") else "")
+                                             for k, pz in enumerate(exs, 1)))
     if cv and os.environ.get("REVIEW_VIEW", "short") == "short":
         # the default view of the app: one line per move, the full verdict and line only where something happened
         osu = g.get("opening_summary")

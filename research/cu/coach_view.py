@@ -634,7 +634,8 @@ def _phase_line(plies: list, phase: str, plan_ev: list | None = None) -> str:
         try:                                       # the long-term features in the middle of the phase
             from . import positional as POS
             mid_ = plies[(idx0 + idx1) // 2]
-            fs_ = POS.profile(mid_["fen"], 2)
+            bmid_ = chess.Board(mid_["fen"]); bmid_.push(chess.Move.from_uci(mid_["uci"]))
+            fs_ = POS.profile(bmid_.fen(), 2)            # the position after that move
             if fs_:
                 feat_ = f" Around {mid_['num']}{mid_['san']} the main features were: " + "; ".join(fs_) + "."
         except Exception:    # noqa: BLE001
@@ -1351,9 +1352,9 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             if m["kind"] in ("decisive", "mistake", "blunder") and plies[m["idx"]].get("phase") != "opening" \
                     and os.environ.get("REVIEW_POSITIONAL", "1") != "0":
                 from . import positional as POS
-                fs_ = POS.profile(plies[m["idx"]]["fen"], 2)
+                fs_ = POS.profile(plies[m["idx"]]["fen"], 1 if level == "beginner" else 2)
                 if fs_:
-                    m["text"] += " The position: " + "; ".join(fs_) + "."
+                    m["text"] += f" Before {plies[m['idx']]['san']}: " + "; ".join(fs_) + "."
         except Exception:    # noqa: BLE001
             pass
         if m["kind"] == "decisive":

@@ -795,6 +795,12 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
     mt_ = _mate_threat(a, us)
     if mt_:
         words.append(f"threatens mate ({mt_})")
+    if pt == chess.PAWN and not cap and b.is_attacked_by(not us, m.from_square) and \
+            not b.is_attacked_by(us, m.from_square) and not (a.is_attacked_by(not us, m.to_square)
+                                                          and not a.is_attacked_by(us, m.to_square)):
+        att_ = [a_ for a_ in b.attackers(not us, m.from_square)]
+        words.append(f"the attacked pawn steps away from the {PIECE_NAMES[b.piece_type_at(att_[0])]}")
+        return "; ".join(words)             # saving the pawn is the point; no other label
     # new attacks on enemy pieces (undefended, or worth more than the attacker)
     if not cap:
         new = [t for t in a.attacks(m.to_square) if a.color_at(t) == (not us) and a.piece_type_at(t) != chess.KING

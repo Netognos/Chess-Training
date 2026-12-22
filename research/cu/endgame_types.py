@@ -197,6 +197,24 @@ T("rooks_minors", "Rook and minor pieces ending", lambda f, s, w: s[R] >= 1 and 
   "Trade pawns, not pieces, when you are worse; aim for a rook ending or opposite bishops.")
 
 
+def _outside_square(b: chess.Board, col: chess.Color) -> str | None:
+    """A passed pawn of `col` that the enemy king cannot catch (rule of the square, side to move counted)."""
+    ek = b.king(not col)
+    if ek is None:
+        return None
+    for p in b.pieces(chess.PAWN, col):
+        f, r = chess.square_file(p), chess.square_rank(p)
+        if any(chess.square_file(x) == f and (chess.square_rank(x) > r if col == chess.WHITE else chess.square_rank(x) < r)
+               for x in b.piece_map() if x != p):
+            continue                                        # something stands in front of it
+        prom = chess.square(f, 7 if col == chess.WHITE else 0)
+        n = abs(chess.square_rank(prom) - r) - (1 if r == (1 if col == chess.WHITE else 6) else 0)
+        dk = chess.square_distance(ek, prom) - (1 if b.turn != col else 0)
+        if dk > n:
+            return chess.FILE_NAMES[f]
+    return None
+
+
 def classify(b: chess.Board) -> dict | None:
     """The most specific endgame type for this position (or None for middlegame material)."""
     if len(b.piece_map()) > 18:
@@ -212,6 +230,12 @@ def classify(b: chess.Board) -> dict | None:
                 if "colour of your bishop" in d_ and w[B] == 0:
                     d_ = "Keep the knight next to your king and pawns, block passed pawns and avoid open files for the rook."
                 at_ = t["attack"]
+                if t["id"] in ("kpk", "kqk") or (t["id"].startswith("pawn") and len(b.pieces(chess.PAWN, col)) >= 1):
+                    sq_ = _outside_square(b, col)          # the rule of the square: the pawn runs on its own
+                    if sq_:
+                        return dict(id=t["id"], name=t["name"], result="the pawn queens by itself",
+                                    attack=f"Just push the {sq_}-pawn: the enemy king is outside its square and cannot catch it.",
+                                    defend="", stronger=("White" if col == chess.WHITE else "Black"))
                 if t["id"] == "rooks_minors":          # say what the material really is
                     pc = lambda m: 3 * m[N] + 3 * m[B] + 5 * m[R]
                     if pc(s) > pc(w):
