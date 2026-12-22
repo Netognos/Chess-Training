@@ -1994,6 +1994,12 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             q[fld] = _dedup_parts(new_)
     # the coach view: story, key moments, lessons and one plain sentence per move, built from the checked facts
     try:
+        from . import maia as MAIA
+        if os.environ.get("REVIEW_MAIA", "1") != "0":
+            MAIA.annotate(res_["plies"], res_.get("headers") or {})
+    except Exception:    # noqa: BLE001
+        pass
+    try:
         from . import coach_view as CV
         res_["coach_view"] = CV.build_levels(res_)
     except Exception as e:    # noqa: BLE001

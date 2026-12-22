@@ -832,6 +832,12 @@ def build_levels(g: dict) -> dict:
         g["plans"] = [{k: v for k, v in e.items()} for e in PL.find(g["plies"])]    # read once, used by every level
     except Exception:    # noqa: BLE001
         g["plans"] = []
+    from . import opening_rules as OR
+    try:
+        g["opening_principles"] = OR.annotate(g["plies"])          # master counts and golden rules, read once
+        g["opening_principles_text"] = OR.summary_text(g["opening_principles"])
+    except Exception:    # noqa: BLE001
+        g["opening_principles_text"] = []
     out = {lv: build(g, level=lv) for lv in LEVELS}
     if isinstance(g.get("summary"), dict):
         for col_, key_ in (("w", "white"), ("b", "black")):
@@ -874,6 +880,9 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             if chess.Board(plies[i - 1]["fen"]).is_capture(pm_):
                 p["_prev_to"] = pm_.to_square     # "takes back" only after a capture on that square
         p["short"] = short_line(p, facts.get(i), plies[i + 1:i + 3])
+        op_ = (p.get("opening") or {}).get("text")
+        if op_ and not facts.get(i) and (p["short"] == f"{p['san']}." or "known opening move" in p["short"]):
+            p["short"] = f"{p['san']}: {op_}."
         if p["short"] == f"{p['san']}." and i in plan_short:
             p["short"] = f"{p['san']}: {plan_short[i]}."   # a quiet move that belongs to a plan says so
         if i >= 2 and p["short"].split(": ", 1)[-1] == (plies[i - 2].get("short") or "").split(": ", 1)[-1] \
@@ -1139,6 +1148,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         bd = _band(w)
         story.append("After the opening the position was about equal." if bd == "about equal" else
                      f"After the opening White was {bd}." if w >= 55 else f"After the opening Black was {_band(100 - w)}.")
+    if g.get("opening_principles_text") and level != "beginner":
+        story.append("Opening principles: " + " ".join(g["opening_principles_text"]))
     dm = next((m for m in moments if m["kind"] == "decisive"), None)
     last_ph_ = ["opening"]
     for k in errs:
@@ -1204,6 +1215,27 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             story.append("The game was drawn.")
     if level == "beginner":
         story = [re.sub(r" \((?=(?:[^)]*\d\.){2})[^)]*\)", "", x) for x in story]
+    # how human the moves are (Maia-2 at the player's rating): a natural mistake, a hard-to-find move
+    for m_ in moments:
+        q = plies[m_["idx"]] if m_.get("idx") is not None and m_["idx"] < len(plies) else None
+        h = (q or {}).get("human")
+        if not h or m_["kind"] == "drift":
+            continue
+        pc = lambda x: max(1, int(round(100 * x)))
+        notes = []
+        if m_["kind"] == "good":
+            if h.get("played", 1) <= 0.15:
+                notes.append(f"Only about {pc(h['played'])}% of players rated around {h['elo']} find this move.")
+        else:
+            if h.get("played", 0) >= 0.2:
+                notes.append(f"A natural mistake: about {pc(h['played'])}% of players rated around {h['elo']} play {q['san']} here.")
+            if m_.get("better") and h.get("best_p") is not None and h["best_p"] <= 0.12:
+                notes.append(f"{m_['better']} is hard to find: only about {pc(h['best_p'])}% of them play it.")
+            elif m_.get("better") and h.get("best_p") is not None and h["best_p"] >= 0.35:
+                notes.append(f"{m_['better']} was the natural move at this level too (about {pc(h['best_p'])}% play it).")
+        if notes:
+            m_["human"] = " ".join(notes)
+            m_["text"] = (m_["text"].rstrip() + " " + " ".join(notes)).strip()
     # endgame technique: the standard methods, where they were used or missed - also as exercises
     from . import technique as TQ
     try:
@@ -1222,7 +1254,21 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         if not t["played"] or _unique(q, 8):
             exercises.append(dict(fen=q["fen"], side=t["side"], answer=t["best"], hint=t["hint"], why=t["text"] + ".",
                                   rule=t["tip"], tag="endgame technique", ply=q["ply"], line=""))
+    from . import endgame_types as ET
+    try:
+        etypes = ET.through_game(plies)[:4]
+    except Exception:    # noqa: BLE001
+        etypes = []
+    for t in etypes:
+        q = plies[t["idx"]]
+        t["move"] = f"{q['num']}{q['san']}"
+        t["text"] = (f"From {t['move']} it was a {t['name'][0].lower() + t['name'][1:]} (usually: {t['result']}). "
+                     f"Plan for {t['stronger']}: {t['attack']}" + (f" For the defender: {t['defend']}" if t["defend"] else ""))
+    if etypes and level != "beginner":
+        story.insert(len(story) - 1 if story else 0, etypes[-1]["text"] if len(etypes) == 1 else
+                     "The endgame went through " + ", ".join(f"{t['name'].lower()} (from {t['move']})" for t in etypes) + ".")
     if tech:
         story.insert(len(story) - 1 if story else 0,
                      "Endgame technique: " + "; ".join(t["text"] for t in tech[:3]) + ".")
-    return dict(story=story, moments=moments, lessons=lessons, level=level, technique=tech, exercises=exercises)
+    return dict(story=story, moments=moments, lessons=lessons, level=level, technique=tech, exercises=exercises,
+                endgame_types=etypes)

@@ -16,16 +16,25 @@ TIPS = {
     "outside": "An outside passed pawn pulls the enemy king away: push it, then win the pawns on the other wing.",
     "opposition": "In a pawn ending, take the opposition: kings face each other with one square between, and the other side must give way.",
     "king_up": "In the endgame the king fights: walk it towards the pawns.",
+    "rook_behind_enemy": "Against a passed pawn, put the rook behind it: the further it goes, the more active your rook.",
+    "philidor": "Philidor defence: with the king in front of the pawn, keep the rook on the third rank so the enemy king cannot come up; check from behind once the pawn advances.",
+    "bridge": "Lucena: with the pawn on the seventh and the king in front, bring the rook to the fourth rank to 'build a bridge' against the checks.",
+    "shoulder": "Shouldering: put your king between the enemy king and the pawns, so it cannot come closer.",
 }
 SHORT = {"rook_behind": "the rook behind the passed pawn", "cut_off": "cutting the enemy king off with the rook",
          "outside": "the outside passed pawn", "opposition": "taking the opposition",
-         "king_up": "bringing the king to the pawns"}
+         "king_up": "bringing the king to the pawns", "rook_behind_enemy": "the rook behind the enemy passed pawn",
+         "philidor": "the Philidor defence", "bridge": "building a bridge (Lucena)", "shoulder": "shouldering the enemy king away"}
 HINTS = {
     "rook_behind": "Where does the rook help the passed pawn most?",
     "cut_off": "Can the rook keep the enemy king away from the pawn?",
     "outside": "Which pawn is far away from the enemy king?",
     "opposition": "Kings face to face: who has to give way?",
     "king_up": "What is the king doing? Bring it closer.",
+    "rook_behind_enemy": "Where does your rook stop the passed pawn best?",
+    "philidor": "How do you keep the enemy king from coming forward?",
+    "bridge": "The checks will not stop: how can the rook block them?",
+    "shoulder": "Can your king keep the other king away?",
 }
 
 
@@ -74,6 +83,43 @@ def kinds_of(b: chess.Board, m: chess.Move) -> list:
                         not b.is_capture(m) and not a.is_attacked_by(not col, m.to_square):
                     out.append("cut_off")
                     break
+    eps = [p for p in a.pieces(chess.PAWN, not col) if _passed(a, p, not col)]
+    if pt == chess.ROOK and eps:
+        for p in eps:
+            behind = (chess.square_rank(m.to_square) > chess.square_rank(p)) if col == chess.WHITE else \
+                (chess.square_rank(m.to_square) < chess.square_rank(p))
+            if chess.square_file(m.to_square) == chess.square_file(p) and behind and \
+                    chess.square_file(m.from_square) != chess.square_file(p):
+                out.append("rook_behind_enemy")
+                break
+    # rook and pawn against rook: Philidor's third-rank defence and the Lucena bridge
+    pcs = {sq: a.piece_at(sq) for sq in a.piece_map()}
+    rooks = [sq for sq, pc in pcs.items() if pc.piece_type == chess.ROOK]
+    pawns = [sq for sq, pc in pcs.items() if pc.piece_type == chess.PAWN]
+    if len(rooks) == 2 and len(pawns) == 1 and len(pcs) == 5 and pt == chess.ROOK:
+        pc_ = pcs[pawns[0]].color
+        if pc_ != col:                         # we defend against the pawn
+            third = 2 if col == chess.WHITE else 5
+            mk = a.king(col)
+            if chess.square_rank(m.to_square) == third and mk is not None and \
+                    abs(chess.square_file(mk) - chess.square_file(pawns[0])) <= 1:
+                out.append("philidor")
+        else:
+            seventh = 6 if col == chess.WHITE else 1
+            fourth = 3 if col == chess.WHITE else 4
+            mk = a.king(col)
+            if chess.square_rank(pawns[0]) == seventh and chess.square_rank(m.to_square) == fourth and \
+                    mk is not None and chess.square_file(mk) == chess.square_file(pawns[0]):
+                out.append("bridge")
+    if pt == chess.KING and ek is not None and not b.is_check():
+        tg = [p for p in a.pieces(chess.PAWN, col) if _passed(a, p, col)]
+        for p in tg:
+            # our king steps onto the line between the enemy king and our passer, next to the enemy king
+            if chess.square_distance(m.to_square, ek) == 2 and \
+                    chess.square_distance(m.to_square, p) < chess.square_distance(ek, p) and \
+                    chess.square_distance(m.from_square, ek) > 2:
+                out.append("shoulder")
+                break
     if pt == chess.PAWN and m.from_square in [p for p in b.pieces(chess.PAWN, col) if _passed(b, p, col)]:
         f = chess.square_file(m.from_square)
         others = [chess.square_file(p) for p in b.pieces(chess.PAWN, chess.WHITE) | b.pieces(chess.PAWN, chess.BLACK)

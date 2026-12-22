@@ -68,6 +68,10 @@ def main():
         for sd in ("white", "black"):
             for x in (cv.get("lessons") or {}).get(sd, []):
                 out.append(f"- {sd}: {x['text']}")
+        if cv.get("endgame_types"):
+            out.append("### Endgame types in this game")
+            for t in cv["endgame_types"]:
+                out.append(f"- {t['text']}")
         if cv.get("technique"):
             out.append("### Endgame technique")
             for t in cv["technique"]:

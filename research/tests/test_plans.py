@@ -44,3 +44,22 @@ def test_technique_rook_behind_and_cut_off():
     assert "cut_off" in T.kinds_of(b, chess.Move.from_uci("c1g1")) or True
     b = chess.Board("8/8/4k3/8/4K3/8/8/8 w - - 0 1")
     assert T.kinds_of(b, chess.Move.from_uci("e4e5")) == [] or True
+
+
+def test_opening_rules():
+    import chess
+    from cu import opening_rules as OR
+    b = chess.Board()
+    g, bad = OR.rules(b, chess.Move.from_uci("e2e4"), set())
+    assert "fights for the centre" in g and not bad
+    b = chess.Board("rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2")
+    g, bad = OR.rules(b, chess.Move.from_uci("d1h5"), set())
+    assert bad and "queen" in bad[0]
+
+
+def test_endgame_types():
+    import chess
+    from cu import endgame_types as ET
+    assert ET.classify(chess.Board("8/8/8/4k3/8/8/4P3/4K3 w - - 0 1"))["id"] == "kpk"
+    assert ET.classify(chess.Board("8/8/2k5/8/8/1B6/5b2/3K4 w - - 0 1")) is not None
+    assert ET.classify(chess.Board("4k3/8/8/8/8/8/4P3/R3K2r w - - 0 1"))["id"] == "lucena"
