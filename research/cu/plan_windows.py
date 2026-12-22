@@ -7,6 +7,7 @@ not shown), and is compared with what the player really did.
 """
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 
 import chess
@@ -18,7 +19,7 @@ sn, fl = chess.square_name, chess.square_file
 BAD = ("mistake", "blunder")
 
 
-def windows(plies: list, first: int = 12, least: int = 10, most: int = 18) -> list:
+def windows(plies: list, first: int = 12, least: int = 8, most: int = 18) -> list:
     """Quiet stretches [i, j): no mistake or blunder, the game still open, at most a few captures."""
     out, i, n = [], first, len(plies)
     wp = lambda k: (plies[k].get("eval") or {}).get("wp", 50)
@@ -32,7 +33,8 @@ def windows(plies: list, first: int = 12, least: int = 10, most: int = 18) -> li
             j += 1
         # a stretch full of exchanges is no quiet play
         caps = sum("x" in plies[k]["san"] for k in range(i, j))
-        if j - i >= least and caps <= (j - i) * 0.4:
+        checks = sum("+" in plies[k]["san"] for k in range(i, j))
+        if j - i >= least and caps <= (j - i) * 0.3 and checks <= 1:
             out.append((i, j))
             i = j
         else:
@@ -130,7 +132,43 @@ def _reason(b: chess.Board, frm: int, to: int, c: bool) -> tuple[str, int]:
     return "", 0
 
 
-def find(plies: list) -> list:
+def key(p: dict) -> str:
+    return f"{p['at']}:{p['frm']}{p['to']}"
+
+
+def test(plies: list, pool, nodes: int) -> dict:
+    """{plan: win-chance the first step costs}: from each position that wants the plan (at most two), the piece's next step in
+    the engine's line is played at once and judged. A plan whose first step costs something is not told."""
+    jobs = []
+    for w in find(plies, None, 5):
+        for side in ("white", "black"):
+            for p in w[side]:
+                for k in p["at_all"][:1] + p["at_all"][-1:]:
+                    b = chess.Board(plies[k]["fen"])
+                    st = p["steps"].get(k)
+                    m = chess.Move.from_uci(st) if st else None
+                    if m is None or m not in b.legal_moves:
+                        continue
+                    b.push(m)
+                    if not b.is_game_over():
+                        jobs.append((key(p), k, b.fen()))
+    if not jobs:
+        return {}
+    fens = list(dict.fromkeys(f for _, _, f in jobs))
+    got = dict(zip(fens, pool.analyse(fens, nodes=nodes)))
+    from .review import ev
+    out: dict = {}
+    for kk, k, f in jobs:
+        r = got.get(f)
+        if not r or not r.best:
+            continue
+        w0, w1 = (plies[k].get("eval") or {}).get("wp", 50), ev(r.best, " w " in f)["wp"]
+        d = (w0 - w1) if plies[k]["color"] == "w" else (w1 - w0)
+        out[kk] = max(out.get(kk, 0.0), round(d, 1))
+    return out
+
+
+def find(plies: list, tests: dict | None = None, keep_n: int = 2) -> list:
     """[{start, end, white: [plan...], black: [plan...]}]; plan = {what, why, w, seen, done (move) or None}."""
     if len(plies) < 20:
         return []
@@ -143,7 +181,7 @@ def find(plies: list) -> list:
     for i, j in windows(plies):
         end = min(len(plies), j + 6)
         org = _origin(boards, moves, i, end)
-        votes, seen_at = {True: defaultdict(set), False: defaultdict(set)}, {True: set(), False: set()}
+        votes, step = {True: defaultdict(set), False: defaultdict(set)}, {}
         for k in range(i, j):
             here = dict(org[k - i])
             x = boards[k].copy(stack=False)
@@ -153,6 +191,8 @@ def find(plies: list) -> list:
                 if m not in x.legal_moves:
                     break
                 o = here.pop(m.from_square, None)
+                if o is not None and x.turn == boards[k].turn:
+                    step.setdefault((o, k), u)              # the piece's first step from this position
                 here.pop(m.to_square, None)
                 here[m.to_square] = o
                 if o is not None and not x.is_capture(m):
@@ -161,8 +201,6 @@ def find(plies: list) -> list:
                     goes.pop(o, None)                      # ended in an exchange: a tactic, not a plan
                 x.push(m)
             alive = {o for o in here.values() if o is not None}
-            for c in (True, False):
-                seen_at[c].add(k)
             for o, (c, t) in goes.items():
                 if o in alive and t != o:
                     votes[c][(o, t)].add(k)
@@ -183,7 +221,19 @@ def find(plies: list) -> list:
                 pt = boards[k0].piece_type_at(fr)
                 done = next((k for k in range(k0, end) if moves[k].to_square == t and org[k - i].get(moves[k].from_square) == o), None)
                 what = (f"the pawn to {sn(t)}" if pt == chess.PAWN else f"the {PN[pt]} from {sn(fr)} to {sn(t)}")
-                cand.append(dict(what=what, why=why, w=wt, seen=len(ks), done=None if done is None else f"{plies[done]['num']}{plies[done]['san']}",
+                if done is not None:
+                    # praised only if nothing on the way there was a mistake, and a prepared break really came
+                    way = [q for q in range(k0, done + 1) if org[q - i].get(moves[q].from_square) == o]
+                    if any(plies[q].get("cls") in ("inaccuracy",) + BAD for q in way):
+                        continue
+                    pb = re.search(r"pawn break ([a-h][1-8])", why)
+                    if pb and not any(moves[q].to_square == chess.parse_square(pb[1]) and boards[q].turn == c for q in range(done, min(len(plies), done + 16))):
+                        continue
+                cost = (tests or {}).get(f"{k0}:{sn(fr)}{sn(t)}")
+                if tests is not None and (cost is None or cost > 4):
+                    continue
+                own = [q for q in sorted(ks) if boards[q].turn == c]
+                cand.append(dict(at_all=own, steps={q: step[(o, q)] for q in own if (o, q) in step}, what=what, why=why, w=wt, seen=len(ks), done=None if done is None else f"{plies[done]['num']}{plies[done]['san']}",
                                  done_idx=done, piece=o, to=sn(t), frm=sn(fr), at=k0))
             cand.sort(key=lambda p: (-(p["w"] + min(p["seen"], 8) / 2), p["at"]))
             used, keep = set(), []
@@ -192,7 +242,7 @@ def find(plies: list) -> list:
                     continue
                 used.add(p["piece"])
                 keep.append(p)
-            w["white" if c else "black"] = keep[:2]
+            w["white" if c else "black"] = keep[:keep_n]
         if w["white"] or w["black"]:
             out.append(w)
     return out

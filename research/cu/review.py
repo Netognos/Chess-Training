@@ -1375,6 +1375,9 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             return "endgame"
         return ph
     phases = [_phase(x) for x in boards]
+    k_ = next((i for i in range(len(phases) - 5) if all(ph == "endgame" for ph in phases[i:i + 6])), None)
+    if k_ is not None:                             # an endgame stays one, also when a pawn queens
+        phases = phases[:k_] + ["endgame"] * (len(phases) - k_)
     eg_f = [f for f, x, ph in zip(fens, boards, phases) if ph == "endgame" and res.get(f) and res[f].lines]
     if eg_f:
         extend_lines(pool, [res[f].lines[0] for f in eg_f], eg_f, D["extend"] or nodes, target=16)
@@ -1880,7 +1883,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
         end_b = chess.Board(lastq["fen_after"])
         res_ = game.headers.get("Result", "*")
         how = ("checkmate" if end_b.is_checkmate() else "stalemate" if end_b.is_stalemate() else
-               ("White resigned" if res_ == "0-1" else "Black resigned" if res_ == "1-0" else
+               (("White" if res_ == "0-1" else "Black") + " lost on time" if res_ in ("0-1", "1-0") and "time" in game.headers.get("Termination", "").lower() else "White resigned" if res_ == "0-1" else "Black resigned" if res_ == "1-0" else
                 "a draw was agreed" if res_ == "1/2-1/2" else "the game stopped"))
         e_ = lastq["eval_after"]
         ev_ = ("checkmate" if end_b.is_checkmate() else
@@ -2093,6 +2096,11 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             MAIA.annotate(res_["plies"], res_.get("headers") or {})
     except Exception:    # noqa: BLE001
         pass
+    try:
+        from . import plan_windows as PW
+        res_["plan_tests"] = PW.test(res_["plies"], pool, max(nodes, 40_000))
+    except Exception as e:    # noqa: BLE001
+        res_["plan_tests_error"] = repr(e)
     try:
         from . import coach_view as CV
         res_["coach_view"] = CV.build_levels(res_)

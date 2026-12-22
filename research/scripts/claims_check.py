@@ -236,6 +236,16 @@ def game(g, name):
     for i, q in enumerate(pl):
         t = q.get("short") or ""
         line_notes(q, name + " " + q["num"] + q["san"])
+        r = re.search(r": leaves the (\w+) on " + SQ + " to be taken", t)
+        if r:
+            b_, s_ = chess.Board(q["fen"]), chess.parse_square(r.group(2))
+            b_.push(chess.Move.from_uci(q["uci"]))
+            note("hangs a piece", b_.piece_at(s_) == chess.Piece(N[r.group(1)], not b_.turn) and see(b_, s_, b_.turn) >= 3, name + " " + q["num"] + q["san"], t)
+        r = re.search(r": there was a forced mate with (\S+) \(mate in one\)", t)
+        if r:
+            b_ = chess.Board(q["fen"])
+            b_.push_san(r.group(1))
+            note("mate in one", b_.is_checkmate(), name + " " + q["num"] + q["san"], t)
         long_run(q, t, name + " " + q["num"] + q["san"])
         if "can follow a move later" in t:
             continue                                   # speaks about a third position (the preparing move)

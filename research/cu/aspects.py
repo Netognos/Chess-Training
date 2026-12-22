@@ -43,24 +43,29 @@ def _time(plies: list, c: str, h: dict) -> tuple[list, list]:
         spent[q["ply"]] = max(0.0, left - q["clk"] + inc)
         left = q["clk"]
     good, bad = [], []
-    fast, slow = max(2.0, base / 200), base / 20
+    slow = base / 20
+    avg = sum(spent.values()) / max(1, len(spent))
+    fast = max(2.0, min(5.0, avg * 0.5))
     late = [q for q in qs if q.get("clk", base) < max(10, base * 0.08)]
-    err = [q for q in qs if q.get("cls") in BAD and chess.Board(q["fen"]).fullmove_number > 5]      # the first moves are played by heart
-    rushed = [q for q in err if spent.get(q["ply"], 99) <= fast and q.get("clk", 0) > base * 0.2]
+    err = [q for q in qs if (q.get("cls") in BAD or q.get("slip")) and chess.Board(q["fen"]).fullmove_number > 5]   # the first moves are played by heart
+    big = sorted(((spent.get(q["ply"], 0), q) for q in qs), key=lambda x: -x[0])[:2]
+    lost_on_time = "time" in (h.get("Termination") or "").lower() and h.get("Result") == ("0-1" if c == "w" else "1-0")
+    if lost_on_time:
+        w = _w(plies[-1], c, "eval_after")
+        st = "a winning" if w >= 80 else "a better" if w >= 60 else "a level" if w >= 40 else "a worse"
+        bad.append(f"lost on time in {st} position; most of it went on {_nm(big[0][1])} ({big[0][0]:.0f} s) and {_nm(big[1][1])} ({big[1][0]:.0f} s)")
+    rushed = sorted([q for q in err if spent.get(q["ply"], 99) <= fast and q.get("clk", 0) > base * 0.15], key=lambda q: -float(q.get("loss") or 0))
     if rushed:
-        bad.append(f"played {_names(rushed)} within {fast:.0f} seconds while there was plenty of time left")
+        bad.append(f"played {_names(rushed)} in {fast:.0f} seconds or less with time left to think")
     le = [q for q in late if q.get("cls") in BAD]
-    if len(le) >= 1 and len(late) >= 4:
+    if le and len(late) >= 4 and not lost_on_time:
         bad.append(f"ran low on time (under {max(10, base * 0.08):.0f} seconds from {_nm(late[0])}) and then went wrong with {_names(le)}")
-    longest = max(qs, key=lambda q: spent.get(q["ply"], 0))
-    if spent.get(longest["ply"], 0) >= slow:
-        t = spent[longest["ply"]]
+    t, longest = big[0]
+    if t >= slow and not lost_on_time:
         if longest.get("cls") in BAD:
             bad.append(f"thought longest over {_nm(longest)} ({t:.0f} seconds), and it was still a mistake")
-        elif longest.get("cls") in ("best", "good") and not longest["san"].startswith("O-O") and chess.Board(longest["fen"]).legal_moves.count() > 3:
-            good.append(f"took the most time for {_nm(longest)} ({t:.0f} seconds), and found a good move")
-    if not rushed and len(err) >= 2 and not le:
-        good.append("no serious mistake came from moving too fast")
+        elif _only_good(longest):
+            good.append(f"took the most time for {_nm(longest)} ({t:.0f} seconds), and found the only good move")
     return good, bad
 
 
@@ -81,7 +86,7 @@ def build(g: dict, windows: list) -> dict:
         if op:
             s = (g.get("opening_principles") or {}).get(side) or {}
             good, bad = [], []
-            err = [q for q in op if q.get("cls") in BAD]
+            err = sorted([q for q in op if q.get("cls") in BAD], key=lambda q: -float(q.get("loss") or 0))
             if err:
                 bad.append(f"went wrong early with {_names(err)}")
             if s.get("castled"):
@@ -90,9 +95,7 @@ def build(g: dict, windows: list) -> dict:
                 bad.append("the king stayed in the centre while the queens were on the board")
             dv, tr = s.get("developed"), s.get("traded", 0)
             if dv is not None and len(qs) >= 12:
-                if dv >= 4:
-                    good.append("all minor pieces were in play (or traded) by move 12")
-                elif dv <= 2:
+                if dv <= 2:
                     bad.append(f"only {max(0, dv - tr)} of the {4 - tr} remaining minor pieces were developed by move 12")
             if not err and not bad:
                 w = _w(op[-1], c, "eval_after")
@@ -104,7 +107,10 @@ def build(g: dict, windows: list) -> dict:
         # ---- tactics
         good, bad = [], []
         missed = [q for q in qs if "missed chance" in (q.get("short") or "")]
-        cost = [q for q in qs if q.get("cls") in BAD and q not in missed and re.search(r"loses |forced mate|mate in one|wins ", q.get("short") or "")]
+        cost = [q for q in qs if q.get("slip") and "to be taken" in q["short"] or q.get("cls") in BAD and q not in missed and re.search(r"loses |forced mate|mate in one|wins ", q.get("short") or "")]
+        missed += [q for q in qs if q.get("slip") and "forced mate" in q["short"]]
+        cost.sort(key=lambda q: -float(q.get("loss") or 0) - 5 * bool(q.get("slip")))
+        missed.sort(key=lambda q: -float(q.get("loss") or 0))
         found = [q for q in qs if q.get("symbol") == "!" or _only_good(q)]
         if found:
             good.append(f"found the only good move with {_names(found)}")
@@ -129,7 +135,7 @@ def build(g: dict, windows: list) -> dict:
         # ---- endgame
         eg = [q for q in qs if q.get("phase") == "endgame"]
         if len(eg) >= 5:
-            err = [q for q in eg if q.get("cls") in BAD]
+            err = sorted([q for q in eg if q.get("cls") in BAD or q.get("slip")], key=lambda q: -float(q.get("loss") or 0))
             tech = [t for t in (g.get("coach_view") or {}).get("technique", []) if t["side"].lower() == side and t.get("played")]
             add("Endgame", [f"{t['text']}" for t in tech[:2]] or ([f"played {len(eg)} endgame moves without a real mistake"] if not err else []),
                 [f"gave away points with {_names(err)}"] if err else [])
@@ -139,13 +145,27 @@ def build(g: dict, windows: list) -> dict:
         me = {"1-0": "w", "0-1": "b"}.get(res)
         top = [q for q in qs if _w(q, c) >= 85]
         low = [q for q in qs if _w(q, c) <= 15]
-        slip = [q for q in top if q.get("cls") in BAD and _w(q, c, "eval_after") < 70]
+        slip = sorted([q for q in top if q.get("cls") in BAD and _w(q, c, "eval_after") < 70], key=lambda q: -float(q.get("loss") or 0))
         if top and me == c and not slip and not any(q["ply"] > top[0]["ply"] for q in low):
             good.append(f"turned the winning position (from {_nm(dict(top[0], symbol=''))}) into a win without letting it slip")
         elif slip:
             bad.append(f"let a winning position slip with {_names(slip)}")
-        if low and me != (None if res == "1/2-1/2" else ("b" if c == "w" else "w")) and res in ("1-0", "0-1", "1/2-1/2") and (me == c or res == "1/2-1/2"):
-            good.append("kept fighting in a lost position and was rewarded")
+        flag = "time" in ((g.get("headers") or {}).get("Termination") or "").lower()
+        if low and not flag and (me == c or res == "1/2-1/2"):
+            good.append(f"kept fighting in a lost position (from {_nm(dict(low[0], symbol=''))}) and was rewarded")
+        # the winner's lesson: the biggest faster win that was passed by
+        best = None
+        for q in top:
+            a = (q.get("alternatives") or [None])[0]
+            if not a or a["san"] == q["san"] or q in slip or q.get("slip"):
+                continue
+            s_ = 1 if c == "w" else -1
+            x, y = a["eval"].get("cp"), (q.get("eval_after") or {}).get("cp")
+            gain = (x - y) * s_ if x is not None and y is not None else 0
+            if gain >= 250 and (best is None or gain > best[0]):
+                best = (gain, q, a["san"])
+        if best and not slip:
+            bad.append(f"the win could come faster: {best[1]['num']}{best[2]} instead of {best[1]['san']}")
         add("Winning and saving", good, bad)
         t_good, t_bad = _time(plies, c, g.get("headers") or {})
         add("Use of time", t_good, t_bad)
@@ -164,13 +184,50 @@ def _only_good(q: dict) -> bool:
         return False
     b = chess.Board(q["fen"])
     m = chess.Move.from_uci(q["uci"])
-    if b.legal_moves.count() < 4 or b.is_check() or b.is_capture(m):
+    if b.fullmove_number <= 5 or b.legal_moves.count() < 4 or b.is_check() or b.is_capture(m):
         return False
     c = q["color"]
     e = lambda a: a["eval"]["wp"] if c == "w" else 100 - a["eval"]["wp"]
     if e(al[0]) - e(al[1]) < 15 or not 15 < e(al[0]) < 97:
         return False
     return not any(s == m.from_square and v >= 3 for s, v in _hanging(b, b.turn).items())       # moving an attacked piece is no find
+
+
+def thread(g: dict, win: str | None) -> str:
+    """The theme that ran through the game, from counted facts: what the mistakes had in common, or what the winner used."""
+    plies = g["plies"]
+    side = {"w": "White", "b": "Black"}
+    best = (0.0, "")
+    for c in "wb":
+        err = [q for q in plies if q["color"] == c and (q.get("cls") in BAD or q.get("slip"))]
+        if len(err) < 2:
+            continue
+        rep = []
+        for q in err:
+            ln = next((x for x in q.get("lines", []) if x["kind"] == "refutation"), None)
+            rep.append((q, ln["moves"][1] if ln and len(ln["moves"]) > 1 else {}))
+        sets = [
+            ([q for q, r in rep if "+" in r.get("san", "") or "#" in r.get("san", "") or "mate" in (q.get("short") or "")],
+             f"{side[c]}'s king was the problem: {{}} all ran into checks or mate"),
+            ([q for q, r in rep if r.get("note", "").startswith(("wins", "attacks", "takes")) and "#" not in r.get("san", "")],
+             f"loose pieces were {side[c]}'s problem: after {{}} something could be taken or attacked at once"),
+            ([q for q in err if "missed chance" in (q.get("short") or "")], f"{side[c]} kept missing chances: {{}}"),
+        ]
+        for qs, t in sets:
+            qs = sorted(qs, key=lambda q: -float(q.get("loss") or 0))[:3]
+            sc = sum(min(30.0, float(q.get("loss") or 0) or 5) for q in qs) * (1.2 if win and c != win else 1.0)
+            if len(qs) >= 2 and sc > best[0]:
+                best = (sc, t.format(_names(sorted(qs, key=lambda q: q["ply"]))))
+    if best[1] and len(re.findall(r" and |, ", best[1])) == 1:
+        best = (best[0], best[1].replace(" all ran", " both ran"))
+    ev = [e for e in (g.get("plans") or []) if win and e["side"] == (win == "w") and e["kind"] in ("file", "passer", "king")]
+    use = f"{ev[-1]['text']}" if ev else ""
+    out = []
+    if best[1]:
+        out.append("The thread of the game: " + best[1] + ".")
+    if use:
+        out.append(use + ".")
+    return " ".join(out)
 
 
 def summary(g: dict, view: dict) -> str:
@@ -186,28 +243,40 @@ def summary(g: dict, view: dict) -> str:
     out = [f"{n[win]} ({'White' if win == 'w' else 'Black'}) won in {end} moves{' ' + how if how else ''}." if win else
            f"The game ended in a draw after {end} moves{' by stalemate' if last.is_stalemate() else ''}." if g.get("result") == "1/2-1/2" else f"The game has {end} moves and no result."]
     st = lambda v: 1 if v >= 75 else -1 if v <= 25 else 0
+    val = [(q.get("eval_after") or {}).get("wp", 50) for q in plies]
     lead, turns = 0, []
-    for q in plies:
-        s = st((q.get("eval_after") or {}).get("wp", 50))
-        if s and s != lead:
-            turns.append((s, q))
-            lead = s
-    wp_end = (plies[-1].get("eval_after") or {}).get("wp", 50)
+    for q, v in zip(plies, val):
+        if st(v) and st(v) != lead:
+            turns.append((st(v), q))
+            lead = st(v)
     if len(turns) > 1:
-        out.append(f"The lead changed hands {len(turns) - 1} time{'s' if len(turns) > 2 else ''}.")
-    if turns:
-        s, q = turns[-1]
-        side = "w" if s > 0 else "b"
-        if win and side == win:
-            own = q["color"] == side
-            out.append(f"{'White' if side == 'w' else 'Black'} took over for good " + (f"with {q['num']}{q['san']}" if own else f"after {_nm(q)}")
-                       + (f": {q['short'].split(': ', 1)[1].split('; ')[0].rstrip('.')}" if not own and ": " in (q.get("short") or "") else "") + ".")
-        elif win:
-            out.append(f"On the board {'White' if side == 'w' else 'Black'} had the better position at the end; the result came from {'the clock' if flag else 'the resignation'}.")
-        elif g.get("result") == "1/2-1/2" and st(wp_end):
-            out.append(f"{'White' if wp_end > 50 else 'Black'} was still better when it ended.")
-    elif len(plies) > 20:
-        out.append("Neither side ever had a clear advantage" + (" on the board" if win else "") + ".")
+        out.append(f"The winning side changed {len(turns) - 1} time{'s' if len(turns) > 2 else ''}.")
+    fin = val[-1]
+    if win and (fin >= 70 if win == "w" else fin <= 30):
+        # the last time it was still a game: what came next decided it
+        mine = [v if win == "w" else 100 - v for v in val]
+        k = max((i for i, v in enumerate(mine[:-1]) if v < 60), default=-1) + 1
+        while k < len(plies) - 1 and mine[k] < 70:
+            k += 1
+        # the opponent's biggest slip on the way from level to winning
+        cand = [i for i in range(max(0, k - 5), k + 1) if plies[i]["color"] != win and plies[i].get("cls") in BAD]
+        if cand:
+            q = plies[max(cand, key=lambda i: float(plies[i].get("loss") or 0))]
+            w = (q.get("short") or "").split(": ", 1)
+            w = re.sub(r" \([^)]*\)", "", w[1]).split("; ")[0].split(". Better")[0].rstrip(".") if len(w) > 1 else ""
+            a = (q.get("alternatives") or [None])[0]
+            out.append(f"It was decided by {_nm(q)}" + (f": {w}" if w else "") + "." + (f" {a['san']} was the move." if a and a["san"] not in w else ""))
+        elif k < len(plies):
+            out.append(f"{'White' if win == 'w' else 'Black'} was on top from {_nm(dict(plies[k], symbol=''))} on and never let go.")
+    elif win:
+        out.append(f"On the board {'the position was level' if 40 < fin < 60 else ('White' if fin > 50 else 'Black') + ' was better'} at the end; {'the clock decided' if flag else 'the resignation decided'}.")
+    elif g.get("result") == "1/2-1/2" and st(fin):
+        out.append(f"{'White' if fin > 50 else 'Black'} was still better when it ended.")
+    elif not turns and len(plies) > 20:
+        out.append("Neither side ever had a clear advantage.")
+    th = thread(g, win)
+    if th:
+        out.append(th)
     er = {c: [q for q in plies if q["color"] == c and q.get("cls") in BAD] for c in "wb"}
     if er["w"] or er["b"]:
         k = {c: len(er[c]) for c in "wb"}
@@ -219,7 +288,7 @@ def apply(g: dict, views: list) -> None:
     """Plans into the story and the move list; the good/bad overview next to the lessons."""
     from . import plan_windows as PW
     plies = g["plies"]
-    ws = PW.find(plies)
+    ws = PW.find(plies, g.get("plan_tests"))
     g["plan_windows"] = ws
     for w in ws:
         for side in ("white", "black"):

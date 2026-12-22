@@ -434,7 +434,8 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
                 seqs = [(ref["moves"][1:6] if ref else [])]     # the start of the line shown: a direct use, not a late one
                 for seq in seqs:
                     for mm in seq:
-                        if chess.parse_square(mm["uci"][2:4]) in ws and mm not in used:
+                        # only a move of the opponent uses the square (the line starts with the opponent's reply)
+                        if chess.parse_square(mm["uci"][2:4]) in ws and mm not in used and seq.index(mm) % 2 == 0:
                             used.append(mm)
                     if used:
                         break
@@ -1137,7 +1138,8 @@ def build_levels(g: dict) -> dict:
         pass
     out = {lv: build(g, level=lv) for lv in LEVELS}
     from . import long_view as LV_
-    for step_ in (LN.decorate, LV_.apply):
+    from . import gates as GT_
+    for step_ in (LN.decorate, LV_.apply, GT_.apply):
         try:
             step_(g, list(out.values()))
         except Exception as e_:    # noqa: BLE001
@@ -1676,7 +1678,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     if last:
         end_b = chess.Board(last["fen_after"])
         winner = "White" if res == "1-0" else "Black" if res == "0-1" else None
-        how = ("by checkmate" if end_b.is_checkmate() else "after the opponent resigned" if winner else "")
+        how = ("by checkmate" if end_b.is_checkmate() else "on time" if winner and "time" in str((g.get("headers") or {}).get("Termination", "")).lower() else "after the opponent resigned" if winner else "")
         if winner:
             story.append(f"{winner} won {how} on move {end_b.fullmove_number if end_b.turn == chess.BLACK else end_b.fullmove_number - 1}.")
         elif res == "1/2-1/2":

@@ -126,7 +126,7 @@ def kinds_of(b: chess.Board, m: chess.Move) -> list:
         f = chess.square_file(m.from_square)
         others = [chess.square_file(p) for p in b.pieces(chess.PAWN, chess.WHITE) | b.pieces(chess.PAWN, chess.BLACK)
                   if p != m.from_square]
-        if f in (0, 1, 6, 7) and others and min(abs(f - x) for x in others) >= 3:
+        if f in (0, 1, 6, 7) and others and min(abs(f - x) for x in others) >= 3 and not any(_passed(b, p, not col) for p in b.pieces(chess.PAWN, not col)):
             out.append("outside")
     only_kp = all(b.piece_type_at(s) in (chess.KING, chess.PAWN) for s in b.piece_map())
     if pt == chess.KING and only_kp and ek is not None:
@@ -178,7 +178,7 @@ def find(plies: list) -> list:
                 and not (ks_best and q.get("cls") in ("inaccuracy", "mistake", "blunder")):
             k = ks_played[0]
             al_ = q.get("alternatives") or []
-            if k in ("opposition", "shoulder") and len(al_) >= 2:   # only when it matters: other moves do worse
+            if k in ("opposition", "shoulder", "cut_off", "outside") and len(al_) >= 2:   # only when it matters: other moves do worse
                 g1 = al_[1]["eval"]["wp"] if col == chess.WHITE else 100 - al_[1]["eval"]["wp"]
                 if g1 >= mw_ - 8:
                     continue
