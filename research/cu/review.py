@@ -1430,8 +1430,6 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                         cls = "good"                   # a few hundredths in a clear position: engine noise, no mark
                     if cls == "blunder" and cp_loss < 150 and mover1 >= 33:
                         cls = "mistake"
-                    if cls in ("best", "good") and best_uci != mv.uci() and cp_loss >= 80:
-                        cls = "inaccuracy"
                     if cls == "inaccuracy" and cp_loss >= 150:
                         cls = "mistake"
             prev = (fens[i - 1], moves[i - 1].uci()) if i > 0 and boards[i - 1].is_capture(moves[i - 1]) else None

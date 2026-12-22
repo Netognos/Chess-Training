@@ -896,7 +896,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         if rep:
             text += f" The same {'chance' if f.get('missed') else 'problem'} came up at {', '.join(rep)}."
         rule_ = RULES_BEGINNER.get(f.get("cause"), f.get("rule")) if level == "beginner" else f.get("rule")
-        if f.get("cause") in ("plan", "endgame"):
+        if f.get("cause") in ("plan", "endgame", "endgame_king", "endgame_rook", "endgame_pawn"):
             rule_ = ""                         # a general rule would not fit this move: say only what the move does
         line_ = " ".join((f.get("line") or "").split()[:LV["plies"]])
         if level == "beginner":
@@ -992,7 +992,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         biggest = max(mine, key=lambda x: float(plies[x[0]].get("loss") or 0))
         by_cause = {}
         for i, f in mine:
-            if f["cause"] in ("plan", "endgame"):
+            if f["cause"] in ("plan", "endgame", "endgame_king", "endgame_rook", "endgame_pawn"):
                 continue                       # no general lesson fits these: they stay in the move list
             by_cause.setdefault(f["cause"], []).append(i)
         if not by_cause:
@@ -1067,8 +1067,10 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             continue
         w0, w1 = _mover_wp(q, False), _mover_wp(q, True)
         if max(abs(w0 - 50), abs(w1 - 50)) < 14:
-            verb = (f"gave {other} a small edge" if w1 < 47 else f"let the balance slip" if w0 - w1 >= 4
-                    else "was inaccurate")
+            verb = (f"gave {other} a small edge" if w1 < 47 and _band(w1) != "about equal" else
+                    f"gave away {me}'s slight edge" if w0 > 53 else "was inaccurate")
+        elif w1 >= 55:
+            verb = f"let some of {me}'s advantage slip"
         elif w0 >= 55 and w1 < 45:
             verb = f"threw away {me}'s advantage, and now {other} is better"
         elif w0 >= 60:
