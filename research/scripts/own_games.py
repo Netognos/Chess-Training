@@ -65,7 +65,10 @@ def main():
                 x.headers["Site"], x.headers["Source"] = "-", "club"
                 x.headers.pop("GameId", None)
                 for n in x.mainline():
+                    c = n.clock()
                     n.comment = ""
+                    if c is not None:
+                        n.set_clock(c)
                 print(x, file=f, end="\n\n")
     print("wrote", a.out)
 

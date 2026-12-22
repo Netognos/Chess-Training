@@ -1267,6 +1267,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     _SUPPORT_SAID[0] = False
     say = progress or (lambda *_: None)
     moves = list(game.mainline_moves())
+    clocks = [n.clock() for n in game.mainline()]
     boards = [game.board()]
     for m in moves:
         nb = boards[-1].copy()
@@ -1752,6 +1753,10 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
                     p["card_error"] = str(e)
             except Exception as e:    # noqa: BLE001
                 p["assess_error"] = str(e)
+        if before and before.lines:
+            p["pv"] = before.lines[0].pv[:14]
+        if clocks[i] is not None:
+            p["clk"] = clocks[i]
         plies.append(p)
     # a card that did not change since the same side's previous move is marked, so the app can fold it
     # 1) advice that flips without a reason is held steady: the queen-trade line keeps its previous wording while the

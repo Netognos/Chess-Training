@@ -57,8 +57,19 @@ def main():
         cv = cv["levels"][lv_]
     if cv:
         out.append("## Coach view")
+        if cv.get("summary"):
+            out.append(cv["summary"])
         out.append("### The story of the game")
         out += [f"- {x}" for x in cv["story"]]
+        if cv.get("aspects"):
+            for sd in ("white", "black"):
+                out.append(f"### What went well and what did not: {sd.capitalize()} ({h.get(sd.capitalize())})")
+                for x in cv["aspects"][sd]:
+                    out.append(f"- **{x['part']}**" + (" Good: " + "; ".join(x["good"]) + "." if x["good"] else "") + (" To improve: " + "; ".join(x["bad"]) + "." if x["bad"] else ""))
+        if cv.get("plans"):
+            out.append("### The plans in the quiet parts (from several engine lines, with what was played)")
+            for w in cv["plans"]:
+                out.append(f"- {w['start']} to {w['end']}." + "".join(f" {sd.capitalize()}: {w[sd]}." for sd in ("white", "black") if w[sd]))
         out.append("### Key moments")
         for m in cv["moments"]:
             out.append(f"- **{m['title']}** ({m['side']}{', missed chance' if m['kind'] == 'missed' else ''}): {m['text']}"

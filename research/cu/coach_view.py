@@ -1149,6 +1149,12 @@ def build_levels(g: dict) -> dict:
                 g["summary"][key_].update(inaccuracies=sum(q.get("cls") == "inaccuracy" for q in qs_),
                                           mistakes=sum(q.get("cls") == "mistake" for q in qs_),
                                           blunders=sum(q.get("cls") == "blunder" for q in qs_))
+    from . import aspects as AS_
+    g["coach_view"] = out["club"]
+    try:
+        AS_.apply(g, list(out.values()))
+    except Exception as e_:    # noqa: BLE001
+        g.setdefault("coach_errors", []).append(f"aspects: {e_!r}")
     club = dict(out["club"])
     club["levels"] = out
     h = g.get("headers", {})

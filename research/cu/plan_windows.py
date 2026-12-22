@@ -1,0 +1,207 @@
+"""Plans for both sides in quiet stretches, and what became of them.
+
+A plan is something the engine wants again and again: for every position of a quiet stretch its best line is read, and
+each piece is followed to the square where it ends up. A destination that comes back from several different positions is
+a plan; one that shows up once is just a move. Each plan gets a reason that can be checked on the board (no reason: it is
+not shown), and is compared with what the player really did.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+
+import chess
+
+from .long_view import SIDE, _rk, _safe_from_pawns, _weak
+from .positional import PN, _passed
+
+sn, fl = chess.square_name, chess.square_file
+BAD = ("mistake", "blunder")
+
+
+def windows(plies: list, first: int = 12, least: int = 10, most: int = 18) -> list:
+    """Quiet stretches [i, j): no mistake or blunder, the game still open, at most a few captures."""
+    out, i, n = [], first, len(plies)
+    wp = lambda k: (plies[k].get("eval") or {}).get("wp", 50)
+    ok = lambda k: plies[k].get("cls") not in BAD and 12 <= wp(k) <= 88 and plies[k].get("pv") and not plies[k].get("theory_only")
+    while i < n:
+        if not ok(i) or plies[i].get("cls") == "book":
+            i += 1
+            continue
+        j = i
+        while j < n and ok(j) and j - i < most:
+            j += 1
+        # a stretch full of exchanges is no quiet play
+        caps = sum("x" in plies[k]["san"] for k in range(i, j))
+        if j - i >= least and caps <= (j - i) * 0.4:
+            out.append((i, j))
+            i = j
+        else:
+            i = max(i + 1, j if j - i < least else i + 4)
+    return out
+
+
+def _origin(boards: list, moves: list, i: int, j: int) -> list:
+    """For each ply in [i, j]: {square now: square at ply i} for the pieces that are still there."""
+    cur = {s: s for s in boards[i].piece_map()}
+    out = [dict(cur)]
+    for k in range(i, j):
+        b, m = boards[k], moves[k]
+        if b.is_en_passant(m):
+            cur.pop(m.to_square + (-8 if b.turn else 8), None)
+        o = cur.pop(m.from_square, None)
+        cur[m.to_square] = o
+        if b.is_castling(m):
+            r = chess.square_rank(m.from_square)
+            a, z = (chess.square(7, r), chess.square(5, r)) if fl(m.to_square) == 6 else (chess.square(0, r), chess.square(3, r))
+            cur[z] = cur.pop(a, None)
+        out.append(dict(cur))
+    return out
+
+
+def _reason(b: chess.Board, frm: int, to: int, c: bool) -> tuple[str, int]:
+    """Why the piece on frm belongs on to (weight 0: no good reason)."""
+    pt = b.piece_type_at(frm)
+    x = b.copy(stack=False)
+    x.remove_piece_at(frm)
+    x.set_piece_at(to, chess.Piece(pt, c))
+    f = fl(to)
+    foe = [p for p in x.pieces(chess.PAWN, not c)]
+    weak = {p: k for p, k in _weak(x, not c).items() if k == "isolated" or not any(q in x.pieces(chess.PAWN, not c) for q in x.attackers(not c, p))}
+    if pt == chess.PAWN:
+        if _passed(b, frm):
+            return "to bring the passed pawn closer to promotion", 5
+        hit = [p for p in foe if p in x.attacks(to)]
+        if hit:
+            h = min(hit, key=lambda p: abs(fl(p) - 3.5))
+            return f"to challenge the pawn on {sn(h)} and open a file", 5
+        ek = b.king(not c)
+        if ek is not None and abs(fl(ek) - f) <= 1 and _rk(to, c) >= 4 and (b.pieces(chess.QUEEN, c)):
+            return "to go at the enemy king with the pawns", 4
+        step = to + (8 if c else -8)
+        if 0 <= step < 64 and any(p in chess.SquareSet(chess.BB_PAWN_ATTACKS[c][step]) for p in foe):
+            return f"to prepare the pawn break {sn(step)}", 3
+        if _rk(to, c) == 5 and 1 <= f <= 6:
+            return "to gain space", 3
+        return "", 0
+    if pt == chess.KING:
+        if b.queens:
+            return "", 0
+        cen = lambda s: max(abs(fl(s) - 3.5), abs(chess.square_rank(s) - 3.5))
+        near = [p for p in weak if chess.square_distance(to, p) <= 2 < chess.square_distance(frm, p)]
+        if near:
+            return f"to attack the pawn on {sn(near[0])}", 5
+        pas = [p for p in foe if _passed(x, p) and chess.square_distance(to, p) <= 2 < chess.square_distance(frm, p)]
+        if pas:
+            return f"to stop the passed pawn on {sn(pas[0])}", 5
+        return ("to bring the king into play", 4) if cen(to) < cen(frm) or _rk(to, c) > _rk(frm, c) + 1 else ("", 0)
+    if pt == chess.ROOK:
+        own = [p for p in x.pieces(chess.PAWN, c) if fl(p) == f]
+        if _rk(to, c) == 7 and _rk(frm, c) != 7:
+            return "to get a rook to the 7th rank", 5
+        pas = [p for p in own if _passed(x, p) and _rk(p, c) > _rk(to, c)]
+        if pas and f != fl(frm):
+            return f"to stand behind the passed pawn on {sn(pas[0])}", 5
+        if f == fl(frm):
+            return "", 0
+        tg = [p for p in weak if fl(p) == f and not own]
+        if tg:
+            return f"to attack the weak pawn on {sn(tg[0])}", 5
+        if not own:
+            return (f"to take the open {chess.FILE_NAMES[f]}-file" if not any(fl(p) == f for p in foe) else f"to use the half-open {chess.FILE_NAMES[f]}-file"), 4
+        return "", 0
+    hit = [p for p in weak if p in x.attacks(to) and p not in b.attacks(frm)]
+    if pt in (chess.KNIGHT, chess.BISHOP):
+        front = to + (-8 if c else 8)
+        blk = to + (8 if c else -8)
+        if 0 <= blk < 64 and blk in foe and _passed(x, blk):
+            return f"to block the passed pawn on {sn(blk)}", 5
+        if _safe_from_pawns(x, to, c) and 4 <= _rk(to, c) <= 6 and x.is_attacked_by(c, to) and 1 <= f <= 6:
+            return "where no pawn can attack it", 5
+        if hit:
+            return f"to attack the weak pawn on {sn(hit[0])}", 4
+        same = [s for s in x.attacks(to) if x.piece_at(s) == chess.Piece(pt, not c)]
+        if same:
+            return f"to offer a trade of {PN[pt]}s", 3
+        if _rk(frm, c) == 1 and _rk(to, c) > 1:
+            return "to bring it into play", 3
+        return "", 0
+    if hit:
+        return f"to attack the weak pawn on {sn(hit[0])}", 4
+    return "", 0
+
+
+def find(plies: list) -> list:
+    """[{start, end, white: [plan...], black: [plan...]}]; plan = {what, why, w, seen, done (move) or None}."""
+    if len(plies) < 20:
+        return []
+    boards = [chess.Board(q["fen"]) for q in plies]
+    last = boards[-1].copy(stack=False)
+    moves = [chess.Move.from_uci(q["uci"]) for q in plies]
+    last.push(moves[-1])
+    boards.append(last)
+    out = []
+    for i, j in windows(plies):
+        end = min(len(plies), j + 6)
+        org = _origin(boards, moves, i, end)
+        votes, seen_at = {True: defaultdict(set), False: defaultdict(set)}, {True: set(), False: set()}
+        for k in range(i, j):
+            here = dict(org[k - i])
+            x = boards[k].copy(stack=False)
+            goes = {}
+            for u in plies[k]["pv"]:
+                m = chess.Move.from_uci(u)
+                if m not in x.legal_moves:
+                    break
+                o = here.pop(m.from_square, None)
+                here.pop(m.to_square, None)
+                here[m.to_square] = o
+                if o is not None and not x.is_capture(m):
+                    goes[o] = (x.turn, m.to_square)
+                elif o is not None:
+                    goes.pop(o, None)                      # ended in an exchange: a tactic, not a plan
+                x.push(m)
+            alive = {o for o in here.values() if o is not None}
+            for c in (True, False):
+                seen_at[c].add(k)
+            for o, (c, t) in goes.items():
+                if o in alive and t != o:
+                    votes[c][(o, t)].add(k)
+        w = dict(start=i, end=j, white=[], black=[])
+        for c in (True, False):
+            cand = []
+            for (o, t), ks in votes[c].items():
+                # wanted from at least three positions, spread over the stretch: not one line seen twice
+                if len(ks) < 3 or max(ks) - min(ks) < 3:
+                    continue
+                k0 = min(ks)
+                fr = next((s for s, oo in org[k0 - i].items() if oo == o), None)
+                if fr is None or boards[k0].piece_at(fr) is None or fr == t or boards[k0].color_at(fr) != c:
+                    continue
+                why, wt = _reason(boards[k0], fr, t, c)
+                if not wt:
+                    continue
+                pt = boards[k0].piece_type_at(fr)
+                done = next((k for k in range(k0, end) if moves[k].to_square == t and org[k - i].get(moves[k].from_square) == o), None)
+                what = (f"the pawn to {sn(t)}" if pt == chess.PAWN else f"the {PN[pt]} from {sn(fr)} to {sn(t)}")
+                cand.append(dict(what=what, why=why, w=wt, seen=len(ks), done=None if done is None else f"{plies[done]['num']}{plies[done]['san']}",
+                                 done_idx=done, piece=o, to=sn(t), frm=sn(fr), at=k0))
+            cand.sort(key=lambda p: (-(p["w"] + min(p["seen"], 8) / 2), p["at"]))
+            used, keep = set(), []
+            for p in cand:
+                if p["piece"] in used or any(p["why"] == q["why"] for q in keep):
+                    continue
+                used.add(p["piece"])
+                keep.append(p)
+            w["white" if c else "black"] = keep[:2]
+        if w["white"] or w["black"]:
+            out.append(w)
+    return out
+
+
+def text(w: dict, side: str) -> str:
+    """'the rook from a8 to c8, to use the half-open c-file (done with 21...Rac8)' for one side of a stretch."""
+    ps = w[side]
+    if not ps:
+        return ""
+    one = lambda p: f"{p['what']}, {p['why']} ({'played: ' + p['done'] if p['done'] else 'not played'})"
+    return "; ".join(one(p) for p in ps)
