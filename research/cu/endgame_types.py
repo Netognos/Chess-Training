@@ -172,7 +172,7 @@ T("minor_vs_pawns", "Minor piece against pawns", lambda f, s, w: (_is(s, b=1) or
   "the pawns can be dangerous", "Stop the pawns with the piece and pick them off with the king; two connected passed pawns on the 6th beat a minor piece.",
   "Push connected passers together, supported by the king; a rook pawn against a knight is hardest to stop.")
 T("bishop_pair", "Bishop pair in the endgame", lambda f, s, w: s[B] == 2 and w[B] < 2 and s[R] == w[R] and s[Q] == w[Q] == 0, "the bishop pair is an advantage",
-  "Open the position, use the bishops to restrict the knight, create play on both wings.", "Keep the position closed and trade one bishop.")
+  "Open the position, put the bishops on long diagonals and create play on both wings.", "Keep the position closed and trade one bishop.")
 
 # ---------------- queen endings
 T("kqkp", "Queen against pawn", lambda f, s, w: _is(s, q=1) and _is(w) and w[P] == 1 and s[P] == 0, "win, except with a rook or bishop pawn on the 7th",

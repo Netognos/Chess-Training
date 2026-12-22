@@ -1300,7 +1300,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
         e1_ = ev(r1_.best, boards[i_ + 1].turn == chess.WHITE)
         m0_ = e0_["wp"] if boards[i_].turn else 100 - e0_["wp"]
         m1_ = e1_["wp"] if boards[i_].turn else 100 - e1_["wp"]
-        if m0_ - m1_ >= 4.5 and r0_.best.pv and r0_.best.pv[0] != mv_.uci():
+        if m0_ - m1_ >= 4.5:            # also for the first choice: then the search before it was too shallow
             verify += [fens[i_], fens[i_ + 1]]
         elif m1_ - m0_ >= 6 and i_ >= 1:
             # the position got better for the side that moved: the search before it was too shallow, and the

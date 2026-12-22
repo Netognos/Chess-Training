@@ -162,6 +162,17 @@ def find(plies: list) -> list:
     ev.sort(key=lambda e: e["start"])
     ev = [e for e in ev if not (e["kind"] == "file" and e.get("idx") and
                                 plies[e["idx"][0]].get("cls") in ("inaccuracy", "mistake", "blunder"))]
+    def real(e):                               # checks in a decided game are no file plan, nor is a rook that was already in
+        if e["kind"] != "file":
+            return True
+        q0, q1 = plies[e["idx"][0]], plies[e["idx"][-1]]
+        wp = (q0.get("eval") or {}).get("wp", 50)
+        b = chess.Board(q0["fen"])
+        m = chess.Move.from_uci(q0["uci"])
+        r = chess.square_rank(m.from_square) if b.turn else 7 - chess.square_rank(m.from_square)
+        return 8 <= wp <= 92 and not ("+" in q0["san"] and "+" in q1["san"]) and r < 5
+
+    ev = [e for e in ev if real(e)]
     return ev   # a file plan whose first move was an error is not praised
 
 
@@ -193,12 +204,16 @@ AGAINST = {
 }
 
 
-def lessons_against(events: list, side: bool) -> list:
+def lessons_against(events: list, side: bool, plies: list | None = None) -> list:
     """Lessons for `side` from the opponent's plans that worked: what to do against them."""
     out, seen = [], set()
     for e in events:
         if e["side"] == side or e["kind"] in seen or (e["kind"] == "passer" and e.get("blockaded")):
             continue
+        if plies:                                 # a plan that cost this side nothing teaches nothing
+            w = lambda k, key: ((plies[k].get(key) or {}).get("wp") or 0.0) if side else 100 - ((plies[k].get(key) or {}).get("wp") or 0.0)
+            if w(max(0, e["start"] - 1), "eval") - w(min(len(plies) - 1, e["end"] + 2), "eval_after") < 10:
+                continue
         seen.add(e["kind"])
         out.append(dict(cause=f"against_{e['kind']}", rule=AGAINST[e["kind"]], example=e["text"] + "."))
     return out[:2]

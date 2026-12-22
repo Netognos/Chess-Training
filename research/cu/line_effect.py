@@ -465,7 +465,7 @@ def _threat_after(b: chess.Board, m0: chess.Move) -> str | None:
             y.push(mm)
             if y.is_check():
                 # a pawn check that also hits a piece is a fork, not a trap
-                hit = [t for t in y.attacks(mm.to_square) if y.color_at(t) == us and
+                hit = [t for t in y.attacks(mm.to_square) if y.color_at(t) == y.turn and
                        y.piece_type_at(t) in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)]
                 if hit and (best_ is None or best_[0] < 3):
                     t = max(hit, key=lambda q: {2: 3, 3: 3, 4: 5, 5: 9}[y.piece_type_at(q)])

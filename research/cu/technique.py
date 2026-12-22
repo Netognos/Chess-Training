@@ -165,7 +165,9 @@ def find(plies: list) -> list:
             except ValueError:
                 ks_best = []
         mv = f"{q['num']}{q['san']}"
-        if ks_best and q.get("cls") in ("inaccuracy", "mistake", "blunder"):
+        bl = next((x["moves"] for x in q.get("lines", []) if x.get("kind") == "best"), [])
+        won = any((x.get("note") or "").startswith("wins") for x in bl[0:8:2])        # then the point is material, not the method
+        if ks_best and not won and q.get("cls") in ("inaccuracy", "mistake", "blunder"):
             k = ks_best[0]
             out.append(dict(idx=i, side=SIDE[col], kind=k, played=False, move=mv, best=best_san,
                             text=f"{mv} missed {SHORT[k]}: {best_san} was the method",

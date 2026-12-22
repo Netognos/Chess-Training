@@ -258,7 +258,15 @@ def critical(p: dict, missed: bool, said: str = "", most: int = 2) -> str:
         # the first concrete thing that happens, then the heaviest one after it
         if got:
             keep = [got[0]] + sorted(got[1:], key=lambda g: (-g[1], g[0]))[:most - 1]
-            return ("" if kind == "refutation" or missed else f"after {ln['moves'][0]['san']}: " if keep[0][0] else "") + "; ".join(g[2] for g in sorted(keep))
+            lead = ""
+            if keep[0][0] > 1 or (kind == "refutation" and keep[0][0] > 0) or (kind == "best" and not missed and keep[0][0]):
+                b = chess.Board(ln["start"])            # from the move itself to the first critical one: nobody has to guess the line
+                seq = []
+                for k, x in enumerate(ln["moves"][:keep[0][0]]):
+                    seq.append((f"{b.fullmove_number}{'.' if b.turn else '...'}" if b.turn or not k else "") + x["san"])
+                    b.push(chess.Move.from_uci(x["uci"]))
+                lead = f"after {' '.join(seq)}: "
+            return lead + "; ".join(g[2] for g in sorted(keep))
     return ""
 
 
@@ -315,6 +323,26 @@ def easier(p: dict) -> str:
     return ""
 
 
+def _plain(t: str, p: dict) -> str:
+    """Wording that is true but says it the hard way."""
+    t = re.sub(r"allows a forced mate, starting with (\S+#)", r"allows mate in one: \1", t)
+    return re.sub(rf"; the \w+ no longer guards {p['uci'][2:4]}(?=[,.;])", "", t)      # the square it just moved to
+
+
+def _goes(plies: list, p: dict, target: str) -> bool:
+    """The piece that moves with p really reaches the target square within its side's next six moves."""
+    k = next(j for j, q in enumerate(plies) if q is p)
+    s = p["uci"][2:4]
+    for q in plies[k + 1:k + 13]:
+        if s == target:
+            return True
+        if q["uci"][:2] == s:
+            s = q["uci"][2:4]
+        elif q["uci"][2:4] == s:
+            return False
+    return s == target
+
+
 def annotate_game(g: dict) -> None:
     for p in g["plies"]:
         for ln in p.get("lines", []):
@@ -335,6 +363,9 @@ def decorate(g: dict, views: list) -> None:
             foe = any(chess.square_file(x) == f for x in a.pieces(chess.ROOK, a.turn) | a.pieces(chess.QUEEN, a.turn))
             p["short"] = p["short"].replace(r.group(0), f"{'contests' if foe else 'takes'} the open {r.group(2)}-file")
         if p.get("cls") not in ("inaccuracy", "mistake", "blunder"):
+            r = re.search(r": it sends the \w+ ((?:[a-h][1-8]-)+)([a-h][1-8])", p.get("short") or "")
+            if r and not _goes(g["plies"], p, r.group(2)):
+                p["short"] = f"{p['san']}."             # an engine route the piece did not follow in the game
             if _RESTATES.match(p.get("short") or "") and p.get("symbol") != "!":
                 p["short"] = f"{p['san']}."             # the comment only says again what the move is
             continue
@@ -342,6 +373,15 @@ def decorate(g: dict, views: list) -> None:
         if e:
             p["easier"] = e
         sh = p.get("short") or ""
+        # the reply only steps out of an attack: that is no reason
+        sh = re.sub(r"it allows (\S+); \1 (?:moves the attacked \w+ to safety|brings the \w+ to safety); ", "", sh)
+        a = chess.Board(p["fen"])
+        a.push(chess.Move.from_uci(p["uci"]))
+        sh = _plain(sh, p)
+        if a.is_stalemate():
+            al = (p.get("alternatives") or [{}])[0].get("san")
+            sh = f"{p['san']}: stalemate! The game is a draw at once" + (f"; {al} still wins." if al and "missed chance" in sh else ".")
+        p["short"] = sh
         if _BARE.match(sh):
             c = critical(p, False, sh, most=1)
             if c:
@@ -352,9 +392,14 @@ def decorate(g: dict, views: list) -> None:
         for m in hum[4:]:
             m["text"] = re.sub(r"\s{2,}", " ", m["text"].replace(m.pop("human"), "")).strip()
         for m in v["moments"]:
-            if m["kind"] in ("good", "drift") or m.get("idx") is None:
+            if m["kind"] in ("good", "drift", "plan") or m.get("idx") is None:
                 continue
             p = g["plies"][m["idx"]]
+            m["text"] = re.sub(r"It allows (\S+); \1 (?:moves the attacked \w+ to safety|brings the \w+ to safety); (\S)", lambda r: r.group(2).upper(), m["text"])
+            m["text"] = _plain(m["text"], p)
+            if "stalemate!" in (p.get("short") or ""):
+                m["text"] = "S" + p["short"].split(": ", 1)[1][1:]
+                continue
             miss = m["kind"] == "missed"
             c = critical(p, miss, m["text"])
             if c:

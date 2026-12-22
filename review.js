@@ -127,7 +127,7 @@ export function mount(el, data, opts = {}) {
   // ---------- the coach view: story, key moments (with puzzles), lessons
   function coachViewCard() {
     const ls = CV.lessons || {};
-    const kind = { missed: "missed chance", drift: "slow drift", decisive: "decisive", good: "good move", blunder: "blunder", mistake: "mistake", inaccuracy: "inaccuracy" };
+    const kind = { missed: "missed chance", drift: "slow drift", decisive: "decisive", good: "good move", plan: "long-term idea", blunder: "blunder", mistake: "mistake", inaccuracy: "inaccuracy" };
     const lvBtns = CV0.levels ? `<div class="rv-levels">${Object.keys(LV_NAMES).map((k) => `<button class="btn small ${k === st.level ? "" : "secondary"}" data-a="lv:${k}">${LV_NAMES[k]}</button>`).join("")}</div>` : "";
     return `<div class="rv-card rv-coachview"><h3>Coach view</h3>${lvBtns}
       <ul class="rv-list">${(CV.story || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>

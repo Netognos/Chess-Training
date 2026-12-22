@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import chess
 
+from .tactic_words import see_move
+
 from . import book
 
 CENTRE = {chess.D4, chess.E4, chess.D5, chess.E5}
@@ -90,6 +92,9 @@ def annotate(plies: list, upto_move: int = 12) -> dict:
         summ[side]["good"] += [(f"{q['num']}{q['san']}", x) for x in good]
         summ[side]["bad"] += [(f"{q['num']}{q['san']}", x) for x in bad]
         parts = []
+        if bad and (q.get("cls") == "best" or (b.is_capture(m) and see_move(b, m) > 0) or b.gives_check(m)):
+            summ[side]["bad"] = summ[side]["bad"][:len(summ[side]["bad"]) - len(bad)]
+            bad = []                                   # the move has a concrete point that beats the rule of thumb
         if mine and (mine["games"] >= 100 or (mine["games"] >= 10 and tot and mine["games"] >= 0.2 * tot)) and bad:
             summ[side]["bad"] = summ[side]["bad"][:len(summ[side]["bad"]) - len(bad)]
             bad = []                                   # a well-known move: the rule of thumb does not apply here

@@ -1136,10 +1136,12 @@ def build_levels(g: dict) -> dict:
     except Exception:    # noqa: BLE001
         pass
     out = {lv: build(g, level=lv) for lv in LEVELS}
-    try:
-        LN.decorate(g, list(out.values()))
-    except Exception:    # noqa: BLE001
-        pass
+    from . import long_view as LV_
+    for step_ in (LN.decorate, LV_.apply):
+        try:
+            step_(g, list(out.values()))
+        except Exception as e_:    # noqa: BLE001
+            g.setdefault("coach_errors", []).append(f"{step_.__name__}: {e_}")
     if isinstance(g.get("summary"), dict):
         for col_, key_ in (("w", "white"), ("b", "black")):
             if key_ in g["summary"]:
@@ -1325,7 +1327,15 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             ear_ = [r_ for r_, k in zip(rep, [k for k in x["idx"] if k != i]) if k < i]
             lat_ = [r_ for r_, k in zip(rep, [k for k in x["idx"] if k != i]) if k > i]
             if ear_:
-                text += f" The same {'chance' if f.get('missed') else 'problem'} was already there at {', '.join(ear_)}."
+                same_ = [(plies[k].get("alternatives") or [{}])[0].get("uci") for k in x["idx"]]
+                mate1_ = next((plies[k] for k in x["idx"] if k != i and (plies[k].get("eval") or {}).get("mate") in (1, -1)
+                               and ((plies[k]["eval"]["mate"] > 0) == (plies[k]["color"] == "w")) and f.get("missed")), None)
+                if mate1_:
+                    text += f" Even worse, {mate1_['num']}{mate1_['san']} missed mate in one: {mate1_['alternatives'][0]['san']}."
+                elif len(set(same_)) == 1:
+                    text += f" The same {'chance' if f.get('missed') else 'problem'} was already there at {', '.join(ear_)}."
+                else:
+                    text += f" A similar {'chance' if f.get('missed') else 'problem'} came before it at {', '.join(ear_)}."
             if lat_:
                 text += f" It came up again at {', '.join(lat_)}."
             text += " (See the move list.)"
@@ -1415,8 +1425,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 moments.append(dict(ply=plies[run[0]]["ply"], idx=run[0], side=SIDE[col_], kind="drift",
                                     title=f"{plies[run[0]]['num']}{plies[run[0]]['san']}-{plies[run[-1]]['num']}{plies[run[-1]]['san']}",
                                     text=f"{SIDE[col_]} drifted: {mv_s} together cost about {tot / 100:.1f} pawns. "
-                                         "",
-                                    better=None, line="", rule="When the position gets worse move by move, stop and look for the opponent's plan before choosing a move.",
+                                         + "Better: " + ", ".join(f"{(plies[x]['alternatives'] or [{'san': '?'}])[0]['san']} instead of {plies[x]['san']}" for x in run[:3]) + ".",
+                                    better=None, line="", rule="",
                                     cause="drift", loss=float(max(float(plies[x].get("loss") or 0) for x in run)), puzzle=None))
                 seen_ |= set(run)
                 k = own.index(run[-1]) + 1
@@ -1549,7 +1559,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             return bool(chess.Board(q_["fen"]).pieces(chess.ROOK, defender_white))
         ev_ = [e for e in (g.get("plans") or []) if e["kind"] != "break" and (winner_ is None or e["side"] == winner_)
                and (e["kind"] != "file" or _has_rook(e, side_c == "w"))]
-        for x in PL2.lessons_against(ev_, side_c == "w"):
+        for x in PL2.lessons_against(ev_, side_c == "w", plies):
             if len(lessons.get(key_, [])) >= (2 if level == "beginner" else 4):
                 break
             lessons.setdefault(key_, []).append(dict(cause=x["cause"], rule=x["rule"], moves=[],
