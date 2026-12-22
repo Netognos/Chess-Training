@@ -97,7 +97,8 @@ export function mount(el, data, opts = {}) {
       const last = st.j > 0 ? [mv[st.j - 1].uci.slice(0, 2), mv[st.j - 1].uci.slice(2, 4)] : null;
       board.setFen(fen, { last });
       const nx = mv[st.j];
-      board.setArrows(nx ? [{ from: nx.uci.slice(0, 2), to: nx.uci.slice(2, 4), color: L.kind === "refutation" ? "#c0392b" : L.kind === "threat" ? "#e67e22" : L.kind === "plan" ? "#1f6fd1" : L.kind === "tactic" ? "#8e44ad" : "#15781B", opacity: 0.85 }] : []);
+      const cur = st.j ? L.moves[st.j - 1] : null;
+      board.setArrows(nx ? [...(cur?.arrows || []), { from: nx.uci.slice(0, 2), to: nx.uci.slice(2, 4), color: L.kind === "refutation" ? "#c0392b" : L.kind === "threat" ? "#e67e22" : L.kind === "plan" ? "#1f6fd1" : L.kind === "tactic" ? "#8e44ad" : "#15781B", opacity: 0.85 }] : cur?.arrows || []);
       board.setMarks(null);
       return;
     }
@@ -130,7 +131,7 @@ export function mount(el, data, opts = {}) {
     const lvBtns = CV0.levels ? `<div class="rv-levels">${Object.keys(LV_NAMES).map((k) => `<button class="btn small ${k === st.level ? "" : "secondary"}" data-a="lv:${k}">${LV_NAMES[k]}</button>`).join("")}</div>` : "";
     return `<div class="rv-card rv-coachview"><h3>Coach view</h3>${lvBtns}
       <ul class="rv-list">${(CV.story || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-      <h4>Key moments</h4><ol class="rv-moments">${MOM.map((m, i) => `<li><button class="rv-step" data-k="${+m.ply - 1}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.side)} · ${esc(kind[m.kind] || m.kind)}</span><br>${esc(m.text)}</button>${m.puzzle ? ` <button class="btn small secondary" data-a="pz:${i}">Try it as a puzzle</button>` : ""}</li>`).join("")}</ol>
+      <h4>Key moments</h4><ol class="rv-moments">${MOM.map((m, i) => `<li><button class="rv-step" data-k="${+m.ply - 1}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.side)} · ${esc(kind[m.kind] || m.kind)}</span><br>${esc(m.text)}${m.critical ? `<br><span class="small"><b>Critical moves:</b> ${esc(m.critical)}.</span>` : ""}</button>${m.puzzle ? ` <button class="btn small secondary" data-a="pz:${i}">Try it as a puzzle</button>` : ""}</li>`).join("")}</ol>
       ${(CV.endgame_types || []).length ? `<h4>Endgame types</h4><ul class="rv-list">${CV.endgame_types.map((t) => `<li><button class="rv-step" data-k="${t.idx}"><b>${esc(t.name)}</b> <span class="small muted">from ${esc(t.move)} · usually ${esc(t.result)}</span><br><span class="small">Plan for ${esc(t.stronger)}: ${esc(t.attack)}${t.defend ? ` Defender: ${esc(t.defend)}` : ""}</span></button></li>`).join("")}</ul>` : ""}
       ${(CV.technique || []).length ? `<h4>Endgame technique</h4><ul class="rv-list">${CV.technique.map((t) => `<li><button class="rv-step" data-k="${t.idx}"><b>${esc(t.text)}</b><br><span class="small muted">${esc(t.tip)}</span></button></li>`).join("")}</ul>` : ""}
       ${(CV.exercises || []).length && opts.addPuzzles ? `<p><button class="btn small" data-a="addpz">Add ${CV.exercises.length} exercise${CV.exercises.length > 1 ? "s" : ""} from this game to my puzzles</button> <span class="small muted" id="rvAdded"></span></p>` : ""}
@@ -151,9 +152,10 @@ export function mount(el, data, opts = {}) {
       pn.innerHTML = `<div class="rv-card rv-linecard">
         <div class="rv-lhead"><span class="rv-tag l-${L.kind}">${esc(LINE_NAMES[L.kind] || "Line")}</span> ${esc(L.name)}</div>
         <div class="rv-lmoves">${L.moves.map((m, i) => `<button class="rv-lm${i < st.j ? " done" : ""}${i === st.j - 1 ? " cur" : ""}" data-j="${i + 1}">${esc(m.san)}</button>`).join(" ")}</div>
+        ${st.j && L.moves[st.j - 1].note ? `<p class="rv-text"><b>${esc(L.moves[st.j - 1].san)}</b> ${esc(L.moves[st.j - 1].note)}.</p>` : ""}
         <div class="rv-row"><button class="btn small secondary" data-a="lprev">◀ Back</button><button class="btn small" data-a="lnext" ${st.j >= L.moves.length ? "disabled" : ""}>Next move ▶</button><button class="btn small secondary" data-a="lexit">✕ Back to the game</button></div>
         ${L.kind === "threat" ? `<p class="small">The board is the position now, but with the opponent to move: this is what they would do if your move ignored it.</p>` : L.kind === "refutation" ? `<p class="small">First the move played, then the opponent's best answer and how it goes on.</p>` : ""}
-        <p class="small muted">The arrow shows the next move of the line. Use ← → to step, Esc to go back.</p></div>`;
+        <p class="small muted">One arrow is the next move of the line; red arrows show what the last move attacks. Use ← → to step, Esc to go back.</p></div>`;
       return;
     }
     const p = P[st.k];
@@ -224,6 +226,9 @@ export function mount(el, data, opts = {}) {
         <div class="rv-mhead"><span class="rv-big c-${p.cls}">${esc(p.num.replace("...", "…"))} ${esc(p.san)}${esc(p.mark === "missed" ? "" : p.symbol)}</span>
           <span class="rv-badge b-${p.mark === "missed" ? "inaccuracy" : p.cls}">${p.mark === "missed" ? "Missed chance" : CLS_TEXT[p.cls]}</span><span class="rv-ev">${esc(evalStr(p.eval))} → ${esc(evalStr(p.eval_after))}</span></div>
         <p class="rv-text">${esc(p.short || p.text)}</p>
+        ${mom && mom.critical ? `<p class="rv-text small"><b>Critical moves:</b> ${esc(mom.critical)}.</p>` : ""}
+        ${p.easier && !(mom && mom.text.includes(p.easier)) ? `<p class="rv-text small">${esc(p.easier)}</p>` : ""}
+        ${mom && mom.ask ? `<p class="rv-rule"><b>Ask yourself:</b> ${esc(mom.ask)}</p>` : ""}
         ${mom && mom.rule ? `<p class="rv-rule"><b>Rule:</b> ${esc(mom.rule)}</p>` : ""}
         ${linesButtons(p)}
         <div class="rv-row"><button class="btn" data-a="next">Play ${esc(p.num.replace("...", "…"))} ${esc(p.san)} ▶</button><button class="btn small secondary" data-a="full">Full analysis ▾</button></div>

@@ -190,6 +190,44 @@ def long_run(q, t, where):
     note("long run", ok, where, t)
 
 
+def line_notes(q, where):
+    """The note on each move of a shown line, read off the board with this script's own rules."""
+    for ln in q.get("lines", []):
+        b = chess.Board(ln["start"])
+        ms = [chess.Move.from_uci(x["uci"]) for x in ln["moves"]]
+        for k, x in enumerate(ln["moves"]):
+            t, us, m = x.get("note") or "", b.turn, ms[k]
+            a = b.copy(stack=False)
+            a.push(m)
+            w = f"{where} [{ln['kind']} {k + 1} {x['san']}]"
+            for p, sq in re.findall(r"(?:attacks|line of .* to|and) the (\w+) on " + SQ, t):
+                s = chess.parse_square(sq)
+                ok = a.piece_at(s) == chess.Piece(N[p], not us) and a.is_attacked_by(us, s)
+                note("note attacks", ok, w, t, empty=ok and see(a, s, us) <= 0)
+            r = re.search(r"threatens (\S+#)", t)
+            if r:
+                z = a.copy(stack=False)
+                z.push(chess.Move.null())
+                try:
+                    z.push(z.parse_san(r.group(1)))
+                    ok = z.is_checkmate()
+                except ValueError:
+                    ok = False
+                note("note mate threat", ok, w, t)
+            r = re.match(r"wins (?:the|a) (\w+)", t)
+            if r:
+                mat = lambda y: sum(V[i] * (len(y.pieces(i, us)) - len(y.pieces(i, not us))) for i in range(1, 6))
+                z, k2 = b.copy(stack=False), 0
+                for m2 in ms[k:k + 4]:
+                    z.push(m2)
+                    k2 += 1
+                note("note wins", k2 < 2 or mat(z) - mat(b) >= 1 or bool(z.turn == us and k2 % 2), w, t)
+            r = re.search(r"pins the (\w+) on " + SQ, t)
+            if r:
+                note("note pin", a.is_pinned(not us, chess.parse_square(r.group(2))), w, t)
+            b.push(m)
+
+
 def game(g, name):
     pl = g["plies"]
     by = {q["num"] + q["san"]: i for i, q in enumerate(pl)}
@@ -197,6 +235,7 @@ def game(g, name):
     after = lambda i: chess.Board(pl[i]["fen_after"]) if pl[i].get("fen_after") else B[i + 1]
     for i, q in enumerate(pl):
         t = q.get("short") or ""
+        line_notes(q, name + " " + q["num"] + q["san"])
         long_run(q, t, name + " " + q["num"] + q["san"])
         if "can follow a move later" in t:
             continue                                   # speaks about a third position (the preparing move)

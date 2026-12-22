@@ -60,6 +60,22 @@ def test_opening_rules():
 def test_endgame_types():
     import chess
     from cu import endgame_types as ET
-    assert ET.classify(chess.Board("8/8/8/4k3/8/8/4P3/4K3 w - - 0 1"))["id"] == "kpk"
+    assert ET.classify(chess.Board("8/8/8/4k3/8/8/4P3/4K3 w - - 0 1"))["id"] == "kpk_front"
     assert ET.classify(chess.Board("8/8/2k5/8/8/1B6/5b2/3K4 w - - 0 1")) is not None
-    assert ET.classify(chess.Board("4k3/8/8/8/8/8/4P3/R3K2r w - - 0 1"))["id"] == "lucena"
+    assert ET.classify(chess.Board("4k3/8/8/8/8/8/4P3/R3K2r w - - 0 1"))["id"] == "philidor"
+
+
+def test_endgame_types_follow_the_position():
+    import chess
+    from cu import endgame_types as ET
+    for fen, want in (
+            ("8/8/3K4/8/3P4/8/8/3k4 w - - 0 1", "kpk_key"),
+            ("8/8/8/3k4/8/3P4/3K4/8 w - - 0 1", "kpk_front"),
+            ("8/ppp5/8/PPP5/8/8/8/K6k w - - 0 1", "pawn_breakthrough"),
+            ("2K5/2P5/8/4k3/8/8/1r6/3R4 w - - 0 1", "lucena_exact"),
+            ("4k3/8/7r/3KP3/8/8/8/R7 w - - 0 1", "philidor"),
+            ("8/8/8/8/8/1Q6/1kp5/7K w - - 0 1", "q_vs_pawn_draw"),
+            ("8/8/8/8/8/1Q6/3pk3/7K w - - 0 1", "q_vs_pawn_win")):
+        b = chess.Board(fen)
+        assert ET.classify(b)["id"] == want, fen
+        assert ET.classify(b.mirror())["id"] == want, fen + " (colours swapped)"

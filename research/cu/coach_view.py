@@ -1130,7 +1130,16 @@ def build_levels(g: dict) -> dict:
         g["opening_principles_text"] = OR.summary_text(g["opening_principles"])
     except Exception:    # noqa: BLE001
         g["opening_principles_text"] = []
+    from . import line_notes as LN
+    try:
+        LN.annotate_game(g)
+    except Exception:    # noqa: BLE001
+        pass
     out = {lv: build(g, level=lv) for lv in LEVELS}
+    try:
+        LN.decorate(g, list(out.values()))
+    except Exception:    # noqa: BLE001
+        pass
     if isinstance(g.get("summary"), dict):
         for col_, key_ in (("w", "white"), ("b", "black")):
             if key_ in g["summary"]:

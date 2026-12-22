@@ -63,6 +63,8 @@ def main():
         for m in cv["moments"]:
             out.append(f"- **{m['title']}** ({m['side']}{', missed chance' if m['kind'] == 'missed' else ''}): {m['text']}"
                        + (f" Better: {m['better']} ({m['line']})." if m.get("better") else "")
+                       + (f" Critical moves: {m['critical']}." if m.get("critical") else "")
+                       + (f" Ask yourself: {m['ask']}" if m.get("ask") else "")
                        + (f" Rule: {m['rule']}" if m.get("rule") else ""))
         out.append("### Lessons")
         for sd in ("white", "black"):

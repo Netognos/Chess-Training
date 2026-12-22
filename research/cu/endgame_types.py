@@ -197,6 +197,11 @@ T("rooks_minors", "Rook and minor pieces ending", lambda f, s, w: s[R] >= 1 and 
   "Trade pawns, not pieces, when you are worse; aim for a rook ending or opposite bishops.")
 
 
+from . import endgame_types_more as _M    # noqa: E402
+
+TYPES[:0] = _M.MORE                              # decided by the position: tried before the material-only types
+
+
 def _outside_square(b: chess.Board, col: chess.Color) -> str | None:
     """A passed pawn of `col` that the enemy king cannot catch (rule of the square, side to move counted)."""
     ek = b.king(not col)
@@ -223,14 +228,17 @@ def classify(b: chess.Board) -> dict | None:
     col, s, w = _side(f)
     val = lambda m: m[P] + 3 * m[N] + 3 * m[B] + 5 * m[R] + 9 * m[Q]
     even = val(f["w"]) == val(f["b"])
+    views = [_M.View(b, col)] + ([_M.View(b, not col)] if even else [])
     for t in TYPES:
         try:
-            if t["test"](f, s, w):
+            x = next((v for v in views if t["vtest"](v)), None) if "vtest" in t else views[0]
+            if x is not None if "vtest" in t else t["test"](f, s, w):
+                t = {k: (v(x) if callable(v) and k in ("result", "attack", "defend") else v) for k, v in t.items()}
                 d_ = t["defend"]
                 if "colour of your bishop" in d_ and w[B] == 0:
                     d_ = "Keep the knight next to your king and pawns, block passed pawns and avoid open files for the rook."
                 at_ = t["attack"]
-                if t["id"] in ("kpk", "kqk") or (t["id"].startswith("pawn") and len(b.pieces(chess.PAWN, col)) >= 1):
+                if t["id"] in ("kpk", "kqk", "kpk_front") or (t["id"] in ("pawn_outside", "pawn_majority", "pawn_equal", "pawn_down", "pawn_up_one_wing") and len(b.pieces(chess.PAWN, col)) >= 1):
                     sq_ = _outside_square(b, col)          # the rule of the square: the pawn runs on its own
                     if sq_:
                         return dict(id=t["id"], name=t["name"], result="the pawn queens by itself",
@@ -248,7 +256,7 @@ def classify(b: chess.Board) -> dict | None:
                         at_ = "Material is level: the more active rook and king decide; create a target and a passed pawn."
                         d_ = ""
                 return dict(id=t["id"], name=t["name"], result=t["result"], attack=at_, defend=d_,
-                            stronger=("both sides" if even else "White" if col == chess.WHITE else "Black"))
+                            stronger=(("White" if x.c else "Black") if t["id"] in ("pawn_breakthrough", "bad_bishop") else "both sides" if even else "White" if col == chess.WHITE else "Black"))
         except Exception:    # noqa: BLE001
             continue
     return None
