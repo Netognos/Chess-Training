@@ -24,7 +24,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pgn", help="PGN file, or - to read the game from standard input")
     ap.add_argument("--out", default="reports")
-    ap.add_argument("--depth", default="fast", choices=["deep", "fast", "instant"])
+    ap.add_argument("--depth", default="fast", choices=["max", "deep", "fast", "instant"])
     ap.add_argument("--me", default=None, help="your name(s) in the PGN: the board is shown from your side")
     a = ap.parse_args()
     t = time.time()

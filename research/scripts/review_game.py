@@ -58,7 +58,7 @@ def main():
     ap.add_argument("--me", default=None, help="your name(s) in the PGN, comma-separated: the board is shown from your side")
     ap.add_argument("--endgame-min-cp", type=int, default=10,
                     help="in the endgame, show a better move only if it is at least this many centipawns better")
-    ap.add_argument("--depth", default="deep", choices=["deep", "fast", "instant"], help="deep: one to two minutes per game; fast: about 10 s; instant: about 5 s (2 cores)")
+    ap.add_argument("--depth", default="deep", choices=["max", "deep", "fast", "instant"], help="deep: one to two minutes per game; fast: about 10 s; instant: about 5 s (2 cores)")
     ap.add_argument("--skip-existing", action="store_true", help="skip games that already have a review")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)

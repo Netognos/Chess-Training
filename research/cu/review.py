@@ -1251,6 +1251,8 @@ def _san_after(b, mv, c):
 # deep: the reference, minutes per game. fast: seconds per game; neighbouring positions share their search, so far fewer
 # nodes are needed, and only doubtful moves are searched again.
 DEPTH = {"deep": dict(nodes=None, multipv=5, verify=None, jump=None, block=0, extend=None, verify_max=None, deep_max=None),
+         # max: for one game that matters; unstable positions need millions of nodes before the first choice settles
+         "max": dict(nodes=600_000, multipv=5, verify=4_000_000, jump=8_000_000, block=0, extend=200_000, verify_max=40, deep_max=16),
          "fast": dict(nodes=40_000, multipv=3, verify=150_000, jump=600_000, block=16, extend=8_000, verify_max=16, deep_max=6),
          "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=3_000, verify_max=16, deep_max=4)}
 
@@ -1276,6 +1278,10 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     fens = [x.fen() for x in boards]
     live = [f for f, x in zip(fens, boards) if not x.is_game_over()]
     say(f"engine: {len(live)} positions")
+    if os.environ.get("REVIEW_MAIA", "1") != "0":
+        import threading
+        from . import maia as MAIA0
+        threading.Thread(target=MAIA0._load, daemon=True).start()      # the human-move model loads while the engine works
     D = DEPTH[depth]
     nodes = D["nodes"] or nodes
     mpv, block = D["multipv"], D["block"]
@@ -1330,7 +1336,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     small.sort(key=lambda x: -x[0])
     for _, a_, b_ in small:
         verify += [a_, b_]
-    verify = list(dict.fromkeys(verify))[:verify_max + (24 if depth == "deep" else 0)]
+    verify = list(dict.fromkeys(verify))[:verify_max + (24 if depth in ("deep", "max") else 0)]
     if verify:
         say(f"verifying {len(verify) // 2} marked moves with a deeper search")
         for f, r_ in zip(verify, pool.analyse(verify, nodes=vnodes, multipv=mpv, shared=block and 2)):
@@ -1498,17 +1504,20 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
             # the size of the symbol also follows the evaluation in pawns: "??" for a move that costs about two pawns
             # or leaves the mover clearly worse; a pawn thrown away is never just "fine"
             if not decided and not quiet_end and not played_mate and e0.get("mate") is None and e1.get("mate") is None:
+                lop_ = min(abs(e0.get("cp") or 0), abs(e1.get("cp") or 0)) if (e0.get("cp") or 0) * (e1.get("cp") or 0) > 0 else 0
                 if abs(e0.get("cp") or 0) < 300 and best_uci != mv.uci():
                     # in a balanced position the symbol follows the size of the loss in pawns, the same in every section
                     if cp_loss >= 200:
                         cls = "blunder" if mover1 < 60 else "mistake"
                     elif cp_loss >= 90:                # about a pawn
                         cls = "mistake"
-                    elif cp_loss >= 50:
+                    elif cp_loss >= 50 and lop_ < 200:
                         cls = "inaccuracy"
                     elif cls in ("inaccuracy", "mistake", "blunder"):
                         cls = "good"
                 else:
+                    if cls == "inaccuracy" and lop_ >= 200 and cp_loss < 110:
+                        cls = "good"                   # far from equal, a point more or less is within the engine's doubt
                     if cls in ("inaccuracy",) and cp_loss < 30:
                         cls = "good"                   # a few hundredths in a clear position: engine noise, no mark
                     if cls == "blunder" and cp_loss < 150 and mover1 >= 33:
@@ -2099,6 +2108,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, co
     try:
         from . import plan_windows as PW
         res_["plan_tests"] = PW.test(res_["plies"], pool, max(nodes, 40_000))
+        res_["castle_tests"] = PW.castle_test(res_["plies"], pool, max(nodes, 40_000))
     except Exception as e:    # noqa: BLE001
         res_["plan_tests_error"] = repr(e)
     try:
@@ -2182,7 +2192,7 @@ def review_pgn(text: str, nodes: int = 150_000, workers: int | None = None, cach
     import gc
     gc.disable()                                   # short-lived objects only: collecting them costs more than it frees
     try:
-        with EnginePool(workers=workers, cache_path=cache_path if depth == "deep" else None) as pl:
+        with EnginePool(workers=workers, cache_path=cache_path if depth in ("deep", "max") else None) as pl:
             return run(pl)
     finally:
         gc.enable()

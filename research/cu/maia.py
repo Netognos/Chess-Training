@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 
 import chess
 
+_LOCK = threading.Lock()
 _M = {"model": None, "prep": None, "failed": False}
 
 
@@ -46,6 +48,11 @@ def _all_moves() -> dict:
 
 
 def _load() -> bool:
+    with _LOCK:
+        return _load0()
+
+
+def _load0() -> bool:
     if _M["model"] is not None:
         return True
     if _M["failed"]:

@@ -263,6 +263,60 @@ def lever(q: dict, t: str) -> str:
     return t if hit else f"{q['san']}."
 
 
+def even_trade(q: dict, t: str) -> str:
+    """'it allows Bxe4' when Bxe4 is just answered by a recapture: name the move that really hurts, later in the line."""
+    ln = next((x for x in q.get("lines", []) if x["kind"] == "refutation"), None)
+    if not ln or len(ln["moves"]) < 5:
+        return t
+    m = ln["moves"]
+    r = re.escape(m[1]["san"])
+    k = re.search(rf"it allows {r}, and (White|Black) is then ([^;.]*)", t, re.I)
+    if not k or "x" not in m[1]["san"] or m[2]["uci"][2:4] != m[1]["uci"][2:4] or not m[3].get("note"):
+        return t
+    b = chess.Board(ln["start"])
+    n = lambda j: f"{b.fullmove_number + (j + (0 if b.turn else 1)) // 2}{'.' if (j % 2 == 0) == b.turn else '...'}{m[j]['san']}"
+    lead = "After" if k[0][0].isupper() else "after"
+    said = re.escape(m[3]["note"])
+    t = re.sub(rf"; after [^:;]*: [^;]*?{said}(?=[.;])", "", t)          # the same point, said a second time
+    return t.replace(k[0], f"{lead} {n(1)} {m[2]['san']}, {n(3)} {m[3]['note']}, and {k[1]} is {k[2]}", 1)
+
+
+def stops(plies: list, i: int, t: str) -> str:
+    """'it stops X': not when X is still the opponent's best answer."""
+    m = re.search(r": (?:it )?stops (\S+?)(?: \([^)]*\)|,|\.|$)", t)
+    if m and i + 1 < len(plies):
+        a = _best(plies[i + 1])
+        if a and a["san"].rstrip("+#") == m[1].rstrip("+#"):
+            return f"{plies[i]['san']}."
+    return t
+
+
+def castling(q: dict, t: str) -> str:
+    """A king move that gives up castling says just that."""
+    if not q["san"].startswith("K"):
+        return t
+    b = chess.Board(q["fen"])
+    t2 = re.sub(r" ?\(later K\w+ is needed, and the king can no longer castle\)", "", t)
+    if t2 != t and b.has_castling_rights(b.turn):
+        t2 = re.sub(r"it allows \S+?(?=[;,.]|$)", "it gives up castling", t2, count=1, flags=re.I)
+    return t2
+
+
+def also_fine(q: dict, better: str | None) -> str:
+    """Other moves that were as good, the simplest one first: the player need not find the engine's favourite."""
+    al = q.get("alternatives") or []
+    if len(al) < 2 or not better:
+        return ""
+    w = lambda a: a["eval"]["wp"] if q["color"] == "w" else 100 - a["eval"]["wp"]
+    ok = [a["san"] for a in al[1:] if w(al[0]) - w(a) <= 3 and a["san"] not in (q["san"], better)]
+    ok.sort(key=lambda s: not s.startswith("O-O"))
+    if not ok:
+        return ""
+    if ok[0].startswith("O-O"):
+        return f"Simply castling ({ok[0]}) was just as good."
+    return f"{' and '.join(ok[:2])} {'was' if len(ok[:2]) == 1 else 'were'} just as good."
+
+
 def apply(g: dict, views: list) -> None:
     plies = g["plies"]
     for i, q in enumerate(plies):
@@ -270,7 +324,7 @@ def apply(g: dict, views: list) -> None:
         t = q.get("short") or f"{q['san']}."
         for f in (lambda x: wins(q, x), lambda x: future(plies, i, x), lambda x: near(q, x), lambda x: prepares(q, x), lambda x: lever(q, x), lambda x: loses(q, x),
                   lambda x: same_reply(q, x), lambda x: at_once(q, x), lambda x: one_loss(q, x), lambda x: pawn_ending(q, x),
-                  lambda x: walks_in(q, x), lambda x: sequence(plies, x), lambda x: x.replace("##", "#")):
+                  lambda x: walks_in(q, x), lambda x: sequence(plies, x), lambda x: even_trade(q, x), lambda x: castling(q, x), lambda x: stops(plies, i, x), lambda x: x.replace("##", "#")):
             t = f(t)
         c = q["color"]
         if q.get("cls") not in BAD:
@@ -295,12 +349,42 @@ def apply(g: dict, views: list) -> None:
                     pv = plies[i - 1]
                     t = f"{q['san']}: does not punish {pv['num']}{pv['san']}; {a['san']} was the move."
         q["short"] = t
+        x, y = _cp((_best(q) or {}).get("eval"), c), _cp(q.get("eval_after"), c)
+        r = re.search(r"(Better was \S+?), which wins ([^.(]*)", q.get("text") or "")
+        if r and x is not None and y is not None:
+            val = max([WORTH[k] for k in WORTH if k in r[2].split(" for ")[0]] or [1]) - (max([WORTH[k] for k in WORTH if k in r[2].split(" for ")[1]] or [0]) if " for " in r[2] else 0)
+            if x - y < 60 * max(1, val):
+                q["text"] = q["text"].replace(r[0], r[1])
         for v in views:
             for m in v["moments"]:
                 if m.get("idx") == i:
                     m["text"] = at_once(q, same_reply(q, loses(q, future(plies, i, wins(q, m["text"])))))
+                    m["text"] = castling(q, even_trade(q, m["text"]))
+                    if m["kind"] == "good":
+                        al = q.get("alternatives") or []
+                        w2 = (al[1]["eval"]["wp"] if c == "w" else 100 - al[1]["eval"]["wp"]) if len(al) > 1 else 100
+                        w1 = (q.get("eval_after") or {}).get("wp", 50)
+                        w1 = w1 if c == "w" else 100 - w1
+                        if w1 >= 75 and w2 <= 60:
+                            m["text"] += " It was the only move that kept the win."
+                    else:
+                        f_ = also_fine(q, m.get("better"))
+                        if f_ and "just as good" not in m["text"] and "about as good" not in m["text"] and "fine too" not in m["text"]:
+                            m["text"] = m["text"].rstrip() + " " + f_
                     m["text"] = sequence(plies, walks_in(q, pawn_ending(q, one_loss(q, m["text"].replace("It loses", "it loses", 1)))))
                     m["text"] = (m["text"][:1].upper() + m["text"][1:]).replace("##", "#")
+    # the story tells the same mistakes: same corrections, same words
+    for v in views:
+        for k, s in enumerate(v.get("story") or []):
+            m = re.match(r"(\d+\.+)(\S+?)[?!]* .*?: the move ", s)
+            q = next((q for q in plies if m and q["num"] == m[1] and q["san"] == m[2]), None)
+            if q:
+                h, r = s.split(": the move ", 1)
+                r2 = "it " + r
+                for f in (even_trade, castling, one_loss, walks_in, pawn_ending, same_reply):
+                    r2 = f(q, r2)
+                if r2 != "it " + r:
+                    v["story"][k] = f"{h}: {r2}"
     for v in views:
         for L in (v.get("lessons") or {}).values():
             for x in L:

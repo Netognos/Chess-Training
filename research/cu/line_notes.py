@@ -134,6 +134,12 @@ def note(b: chess.Board, m: chess.Move, prev: chess.Move | None = None, prev_cap
     elif chk and not parts:
         parts.append("gives check")
         w = max(w, 1)
+    if not parts and pt != chess.PAWN:
+        lp = [s for s in after if s not in before and a.piece_type_at(s) == chess.PAWN and to in a.attackers(c, s)]
+        if lp and see_square(a, to, not c) <= 0:
+            parts.append(f"attacks the loose pawn on {chess.square_name(lp[0])}")
+            arrows.append(_arrow(to, lp[0], RED))
+            w = max(w, 3)
     # saving something
     if not parts and mine0 and not b.is_check():
         still = _hanging(a, c)
@@ -273,7 +279,15 @@ def critical(p: dict, missed: bool, said: str = "", most: int = 2) -> str:
                     seq.append((f"{b.fullmove_number}{'.' if b.turn else '...'}" if b.turn or not k else "") + x["san"])
                     b.push(chess.Move.from_uci(x["uci"]))
                 lead = f"after {' '.join(seq)}: "
-            return lead + "; ".join(g[2] for g in sorted(keep))
+            out, b, pre, last = [], chess.Board(ln["start"]), {}, None
+            for k, x in enumerate(ln["moves"][:9]):
+                pre[k] = f"{b.fullmove_number}{'.' if b.turn else '...'}{x['san']}"
+                b.push(chess.Move.from_uci(x["uci"]))
+            for g in sorted(keep):
+                gap = last is not None and g[0] - last > 1
+                out.append((f"then {' '.join(pre[j] for j in range(last + 1, g[0]))} and " if gap and g[0] - last <= 4 else "later " if gap else "") + g[2])
+                last = g[0]
+            return lead + "; ".join(out)
     return ""
 
 

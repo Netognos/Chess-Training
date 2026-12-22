@@ -170,6 +170,30 @@ def test(plies: list, pool, nodes: int) -> dict:
     return out
 
 
+def castle_test(plies: list, pool, nodes: int) -> dict:
+    """{ply index: win-chance castling costs} at the serious mistakes of a player who could still castle there."""
+    from .review import ev
+    jobs = []
+    for k, q in enumerate(plies):
+        if q.get("cls") not in ("inaccuracy",) + BAD or len(jobs) >= 10:
+            continue
+        b = chess.Board(q["fen"])
+        for m in b.legal_moves:
+            if b.is_castling(m):
+                a = b.copy(stack=False)
+                a.push(m)
+                jobs.append((k, a.fen()))
+    if not jobs:
+        return {}
+    out: dict = {}
+    for (k, f), r in zip(jobs, pool.analyse([f for _, f in jobs], nodes=nodes)):
+        if r and r.best:
+            w0, w1 = (plies[k].get("eval") or {}).get("wp", 50), ev(r.best, " w " in f)["wp"]
+            d = (w0 - w1) if plies[k]["color"] == "w" else (w1 - w0)
+            out[str(k)] = min(out.get(str(k), 999), round(d, 1))
+    return out
+
+
 def find(plies: list, tests: dict | None = None, keep_n: int = 2) -> list:
     """[{start, end, white: [plan...], black: [plan...]}]; plan = {what, why, w, seen, done (move) or None}."""
     if len(plies) < 20:

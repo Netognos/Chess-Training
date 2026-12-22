@@ -1,5 +1,18 @@
 [
  {
+  "file": "2026.12.22_timur-PIXATEL_vs_Kenon3.json",
+  "white": "timur-PIXATEL",
+  "black": "Kenon3",
+  "date": "2026.12.22",
+  "result": "1-0",
+  "event": "rated rapid game",
+  "moves": 56,
+  "accuracy": {
+   "white": 96.8,
+   "black": 90.3
+  }
+ },
+ {
   "file": "2026-12-09_Netognos_vs_SFJ1987.json",
   "white": "Netognos",
   "black": "SFJ1987",

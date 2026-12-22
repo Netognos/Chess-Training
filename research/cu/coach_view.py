@@ -431,7 +431,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             if ws:
                 # who uses the weakened squares: the refutation line or the game itself (next 8 plies)
                 used = []
-                seqs = [(ref["moves"][1:6] if ref else [])]     # the start of the line shown: a direct use, not a late one
+                seqs = [(ref["moves"][1:4] if ref else [])]     # the start of the line shown: a direct use, not a late one
                 for seq in seqs:
                     for mm in seq:
                         # only a move of the opponent uses the square (the line starts with the opponent's reply)
@@ -656,9 +656,9 @@ def _phase_line(plies: list, phase: str, plan_ev: list | None = None) -> str:
         aims += mine_
     if not aims:
         if tg.get("white"):
-            aims.append(f"White aimed at {tg['white']}")
+            aims.append(f"White's asset was {tg['white']}" if "passed pawn" in tg["white"] else f"White aimed at {tg['white']}")
         if tg.get("black"):
-            aims.append(f"Black at {tg['black']}" if aims else f"Black aimed at {tg['black']}")
+            aims.append(f"Black's asset was {tg['black']}" if "passed pawn" in tg["black"] else f"Black aimed at {tg['black']}")
     span = f"{qs[0]['num']}{qs[0]['san']} to {qs[-1]['num']}{qs[-1]['san']}"
     return (f"The {phase} ({span}): " + ("; ".join(aims) + ". " if aims else "") + f"At its end {end_}.")
 
@@ -1136,7 +1136,9 @@ def build_levels(g: dict) -> dict:
         LN.annotate_game(g)
     except Exception:    # noqa: BLE001
         pass
+    g.pop("_facts", None)
     out = {lv: build(g, level=lv) for lv in LEVELS}
+    g.pop("_facts", None)
     from . import long_view as LV_
     from . import gates as GT_
     for step_ in (LN.decorate, LV_.apply, GT_.apply):
@@ -1172,7 +1174,10 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     for i, p in enumerate(plies):
         if p.get("cls") in ("inaccuracy", "mistake", "blunder"):
             try:
-                facts[i] = analyse_move(p, plies[i - 1] if i else None, plies[i + 1:i + 9])
+                import copy
+                if i not in g.setdefault("_facts", {}):          # the same for all three levels: worked out once
+                    g["_facts"][i] = analyse_move(p, plies[i - 1] if i else None, plies[i + 1:i + 9])
+                facts[i] = copy.deepcopy(g["_facts"][i])
             except Exception:    # noqa: BLE001
                 facts[i] = None
     # per-move short text
