@@ -449,7 +449,8 @@ def _threat_after(b: chess.Board, m0: chess.Move) -> str | None:
                 return f"it threatens {x.san(mm)}" + ("" if x.san(mm).endswith("#") else " mate")
     for mm in x.legal_moves:
         if x.is_capture(mm):
-            g = see_move(x, mm)
+            from .tactic_words import threat_value as _tv
+            g = _tv(x, mm)[0]                  # counts pins: a pinned capturer wins nothing
             if g >= 2 and (best_ is None or g > best_[0]):
                 best_ = (g, f"it threatens {x.san(mm)}, winning material")
         elif x.piece_type_at(mm.from_square) == chess.PAWN and not mm.promotion:
@@ -564,7 +565,12 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
                 lp = line_plan(b.fen(), best.pv, 10).get("white" if us == chess.WHITE else "black", {}).get("facts", [])
                 pc = chess.piece_name(b.piece_type_at(m0.from_square))
                 route = next((f for f in lp if f.startswith(f"the {pc} goes {chess.square_name(m0.from_square)}")), None)
-                if route and chess.square_name(m0.to_square) in route.split(" goes ", 1)[1].split()[0].split("-"):
+                rsq_ = route.split(" goes ", 1)[1].split()[0].split("-") if route else []
+                a0_ = b.copy(stack=False)
+                a0_.push(m0)
+                own_block = any(a0_.piece_at(chess.parse_square(x_)) and a0_.piece_at(chess.parse_square(x_)).color == us
+                                for x_ in rsq_[2:] if re.fullmatch(r"[a-h][1-8]", x_))
+                if route and not own_block and chess.square_name(m0.to_square) in rsq_:
                     # only a route that passes the square the move goes to (a move back and forth is no route)
                     fixed.append(route.replace("the ", "it sends the ", 1).replace(" goes ", " ", 1))
                     continue

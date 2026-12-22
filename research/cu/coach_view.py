@@ -423,7 +423,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         except ValueError:
             pass
     if out["cause"] in ("pawn_cover", "plan", "endgame", "endgame_king", "endgame_rook", "endgame_pawn") and best_u:
-        own_later = [best_u[k] for k in range(2, min(len(best_u), 9), 2)]      # the mover's next moves in the best line
+        own_later = [best_u[2]] if len(best_u) > 2 else []     # the mover's very next move in the best line
         if p["uci"] in own_later and out.get("better"):
             out["cause"] = "order"
             k_ = own_later.index(p["uci"])
@@ -509,9 +509,9 @@ def _own_idea(p: dict) -> str:
     if not m:
         return ""
     r_ = m.group(1).strip()
-    if not re.match(r"(?:it )?(?:wins|attacks|threatens|takes|castles|opens|stops|defends|forks|pins|traps|"
+    if not re.match(r"(?:it )?(?:attacks|threatens|takes|castles|opens|stops|defends|forks|pins|traps|"
                     r"creates a passed|promotes|forces|cuts|blockades|protects|guards|covers)", r_):
-        return ""
+        return ""                              # 'wins X' from an engine line is not said for a move in the game
     return r_[3:] if r_.startswith("it ") else r_
 
 
@@ -830,6 +830,11 @@ def _plain_reason(p: dict) -> str:
         if b.move_stack == [] and p.get("_prev_to") == m.to_square:
             back = True
         txt = f"takes {'back ' if back else ''}the {_PN.get(cap, 'piece')}"
+        if back and p.get("_prev_fen"):
+            from .material import balance as _bl
+            gain_ = _bl(a, b.turn) - _bl(chess.Board(p["_prev_fen"]), b.turn)
+            if gain_ >= 1:
+                txt = f"takes the {_PN.get(cap, 'piece')}, and wins {'a pawn' if gain_ == 1 else 'material'} in the exchange"
         if a.is_check():
             txt += " with check"
         return txt + (" (the only good move)" if only_ and not back else "")
@@ -901,7 +906,10 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             pm_ = chess.Move.from_uci(plies[i - 1]["uci"])
             if chess.Board(plies[i - 1]["fen"]).is_capture(pm_):
                 p["_prev_to"] = pm_.to_square     # "takes back" only after a capture on that square
+                p["_prev_fen"] = plies[i - 1]["fen"]
         p["short"] = short_line(p, facts.get(i), plies[i + 1:i + 3])
+        if "in the line shown" in p["short"]:
+            p["short"] = _fallback(p)              # no line is shown next to the one-liner
         op_ = (p.get("opening") or {}).get("text")
         if op_ and not facts.get(i) and (p["short"] == f"{p['san']}." or "known opening move" in p["short"]):
             p["short"] = f"{p['san']}: {op_}."
@@ -911,6 +919,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 and not facts.get(i) and not re.search(r"mate|lost|known opening", p["short"]):
             p["short"] = _fallback(p)             # the same sentence twice in a row says nothing new
         p.pop("_prev_to", None)
+        p.pop("_prev_fen", None)
         if re.search(r": (keeps the forced mate going|the mate can no longer be stopped|the position is already lost)", p["short"]):
             k_ = (p["color"], p["short"].split(": ", 1)[1])
             mate_seen[k_] = mate_seen.get(k_, 0) + 1
@@ -1142,6 +1151,12 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                                 f" Example, {plies[kx_]['num']}{plies[kx_]['san']}: {ex['reason']}."
                                 if ex.get('reason') else "")))
         lessons[SIDE[side].lower()] = out
+    dmm = next((m for m in moments if m["kind"] == "decisive"), None)
+    if dmm:
+        key_ = dmm["side"].lower()
+        if not any(dmm["title"].rstrip("?!") in x.get("text", "") for x in lessons.get(key_, [])):
+            lessons.setdefault(key_, []).insert(0, dict(cause="decisive", rule=dmm.get("rule") or "", moves=[dmm["ply"]],
+                                                        text=f"The decisive mistake, {dmm['title']}: {dmm['text']}"))
     # lessons against the opponent's plans that worked, for both players
     from . import plans as PL2
     for side_c in ("w", "b"):
@@ -1179,6 +1194,14 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         bd = _band(w)
         story.append("After the opening the position was about equal." if bd == "about equal" else
                      f"After the opening White was {bd}." if w >= 55 else f"After the opening Black was {_band(100 - w)}.")
+    try:
+        we_, be_ = int((g.get("headers") or {}).get("WhiteElo")), int((g.get("headers") or {}).get("BlackElo"))
+        if abs(we_ - be_) >= 400:
+            hi_ = "White" if we_ > be_ else "Black"
+            story.append(f"A big rating gap ({we_} against {be_}): for {hi_} the job is to convert without risk - keep pieces "
+                         f"on, avoid trading into pawn races, take free material and do not give counterplay.")
+    except (TypeError, ValueError):
+        pass
     if g.get("opening_principles_text") and level != "beginner":
         story.append("Opening principles: " + " ".join(g["opening_principles_text"]))
     dm = next((m for m in moments if m["kind"] == "decisive"), None)
@@ -1270,6 +1293,9 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 notes.append(f"{m_['better']} is hard to find: only about {pc(h['best_p'])}% of them play it.")
             elif m_.get("better") and h.get("best_p") is not None and h["best_p"] >= 0.35:
                 notes.append(f"{m_['better']} was the natural move at this level too (about {pc(h['best_p'])}% play it).")
+        top_ = (h.get("top") or [[None, 0]])[0]
+        if m_["kind"] != "good" and top_[0] and top_[0] != q["san"] and top_[0] != m_.get("better") and top_[1] >= 0.25:
+            notes.append(f"Most players at this level would play {top_[0]} here ({pc(top_[1])}%).")
         if notes:
             m_["human"] = " ".join(notes)
             m_["text"] = (m_["text"].rstrip() + " " + " ".join(notes)).strip()
