@@ -57,7 +57,9 @@ def why_reply(fen: str, line: list, best: list | None = None) -> str:
     lead = "it takes back and " if recapture else "it "
     # 1. the reply attacks a piece that was not in danger before: a tempo
     hits = [s for s in b2.pieces(chess.QUEEN, us) | b2.pieces(chess.ROOK, us) | b2.pieces(chess.BISHOP, us) | b2.pieces(chess.KNIGHT, us)
-            if _see(b2, s, not us) > 0 and _see(b1, s, not us) <= 0]
+            if _see(b2, s, not us) > 0 and _see(b1, s, not us) <= 0 and used_in_line(s, line[2:], b2, 4)]
+    if hits and b1.is_capture(rep) and not recapture and _see(b1, rep.to_square, not us) > 0:
+        return ""                                      # the capture itself is the point
     if hits and not b2.is_check():
         hits.sort(key=lambda s: -VAL[b2.piece_type_at(s)])
         nm = " and ".join(f"the {PN[b2.piece_type_at(s)]} on {chess.square_name(s)}" for s in hits[:2])
@@ -81,7 +83,7 @@ def why_reply(fen: str, line: list, best: list | None = None) -> str:
     # 4. the reply takes the last good squares of a piece
     for s in b2.pieces(chess.QUEEN, us) | b2.pieces(chess.ROOK, us) | b2.pieces(chess.BISHOP, us) | b2.pieces(chess.KNIGHT, us):
         n1, n2 = len(safe_squares(b1, s)), len(safe_squares(b2, s))
-        if n2 <= 1 and n1 >= 3 and s not in (chess.A1, chess.H1, chess.A8, chess.H8):
+        if n2 <= 1 and n1 >= 3 and used_in_line(s, line[2:], b2, 6) and not b2.is_check() and s not in (chess.A1, chess.H1, chess.A8, chess.H8):
             return f"{lead}leaves the {PN[b2.piece_type_at(s)]} on {chess.square_name(s)} with {n2 or 'no'} safe square{'s' if n2 != 1 else ''}"
     # 5. a rook that gets in: the 7th rank with something to attack, or an open file
     if b1.piece_type_at(rep.from_square) == chess.ROOK and not b1.is_capture(rep):
@@ -90,3 +92,110 @@ def why_reply(fen: str, line: list, best: list | None = None) -> str:
             t = [s for s in b2.attacks(rep.to_square) if b2.color_at(s) == us and chess.square_rank(s) == r and b2.piece_type_at(s) != chess.KING]
             return "the rook reaches the 7th rank" + (f" and attacks the {PN[b2.piece_type_at(t[0])]} on {chess.square_name(t[0])}" if t else "")
     return ""
+
+
+# ------------------------------------------------------- where the two lines lead: the long-term difference
+def _walk(b: chess.Board, line: list, n: int = 12) -> list:
+    """[(board before, move)] for the legal part of the line, and the final board as last item (board, None)."""
+    x, out = b.copy(stack=False), []
+    for u in line[:n]:
+        m = chess.Move.from_uci(u)
+        if m not in x.legal_moves:
+            break
+        out.append((x.copy(stack=False), m))
+        x.push(m)
+    while out and (x.is_check() or out[-1][0].is_capture(out[-1][1])) and len(out) > 4:
+        x, _ = out.pop()                                # do not judge the middle of an exchange
+    return out + [(x, None)]
+
+
+def _passed(b: chess.Board, s: int) -> bool:
+    from .positional import _passed as P
+    return P(b, s)
+
+
+def _track(w: list, sq: int) -> int | None:
+    """Where the piece that stands on sq in the first board ends up (None: captured)."""
+    for b, m in w[:-1]:
+        if m.to_square == sq and m.from_square != sq:
+            return None
+        if m.from_square == sq:
+            sq = m.to_square
+    return sq
+
+
+def long_term(fen: str, line: list, best: list) -> str:
+    """The lasting thing the opponent gets in the line after the move played and does not get after the better move.
+    One idea with the move that shows it, or ''."""
+    if len(line) < 5 or len(best) < 5:
+        return ""
+    from .positional import SIDE, _outpost
+    b0 = chess.Board(fen)
+    us, them = b0.turn, not b0.turn
+    A, B = _walk(b0, line), _walk(b0, best)
+    a, z = A[-1][0], B[-1][0]
+    if len(A) < 5 or len(B) < 5:
+        return ""
+
+    def num(k: int, w: list) -> str:
+        b, m = w[k]
+        return f"{b.fullmove_number}{'.' if b.turn else '...'}{b.san(m)}"
+
+    def lands(w: list, test) -> list:
+        """Moves of the opponent after which the piece stays where it went until the end, and test() holds there."""
+        out = []
+        for k, (b, m) in enumerate(w[:-1]):
+            if b.turn == them and b.piece_type_at(m.from_square) != chess.PAWN and _track(w[k + 1:], m.to_square) == m.to_square \
+                    and w[-1][0].color_at(m.to_square) == them and test(w[-1][0], m.to_square):
+                out.append((k, m.to_square))
+        return out
+    # a minor piece settles on a square no pawn can attack
+    strong = lambda b, s: b.piece_type_at(s) in (chess.KNIGHT, chess.BISHOP) and _outpost(b, s) and _see(b, s, us) <= 0
+    here = lands(A, strong)
+    if here and not any(s == here[0][1] for _, s in lands(B, strong)):
+        k, s = here[0]
+        return f"lets {SIDE[them]}'s {PN[a.piece_type_at(s)]} settle on {chess.square_name(s)} ({num(k, A)}), where no pawn can chase it"
+    # a new passed pawn for the opponent that is still there at the end
+    pas = lambda b, c: {s for s in b.pieces(chess.PAWN, c) if _passed(b, s) and _see(b, s, not c) <= 0}
+    start = {chess.square_file(s) for s in pas(b0, them)}
+    new = [s for s in pas(a, them) if chess.square_file(s) not in start and
+           chess.square_file(s) not in {chess.square_file(x) for x in pas(z, them)}]
+    if new:
+        s = max(new, key=lambda s: chess.square_rank(s) if them else 7 - chess.square_rank(s))
+        return f"gives {SIDE[them]} a passed pawn on the {chess.FILE_NAMES[chess.square_file(s)]}-file"
+    # a rook on the 7th rank that stays there
+    r7 = 6 if them else 1
+    sev = lambda b, s: b.piece_type_at(s) == chess.ROOK and chess.square_rank(s) == r7
+    here = lands(A, sev)
+    if here and not lands(B, sev) and not any(sev(b0, s) for s in b0.pieces(chess.ROOK, them)):
+        return f"lets {SIDE[them]}'s rook reach the 7th rank ({num(here[0][0], A)}) and stay there"
+    # the king is dragged out
+    if b0.pieces(chess.QUEEN, them) and a.pieces(chess.QUEEN, them):
+        rr = lambda b: chess.square_rank(b.king(us)) if us else 7 - chess.square_rank(b.king(us))
+        if rr(a) >= rr(b0) + 2 and rr(z) <= rr(b0) + 1:
+            return f"lets the king be driven out to {chess.square_name(a.king(us))}"
+    # damaged pawns that stay damaged
+    f_ = lambda b: [chess.square_file(s) for s in b.pieces(chess.PAWN, us)]
+    iso = lambda b: {f for f in f_(b) if f - 1 not in f_(b) and f + 1 not in f_(b)}
+    dbl = lambda b: {f for f in f_(b) if f_(b).count(f) > 1}
+    for name, fn in (("doubled pawns", dbl), ("an isolated pawn", iso)):
+        d = fn(a) - fn(b0) - fn(z)
+        # a weak pawn matters when the opponent can get at it: attacked at the end by a piece, on a half-open file
+        d = {f for f in d if f not in [chess.square_file(x) for x in a.pieces(chess.PAWN, them)] and any(
+            chess.square_file(x) == f and any(a.piece_type_at(y) != chess.PAWN for y in a.attackers(them, x)) for x in a.pieces(chess.PAWN, us))}
+        if d and len(f_(a)) >= 3:
+            return f"leaves {SIDE[us]} with {name} on the {chess.FILE_NAMES[min(d)]}-file, open to attack"
+    return ""
+
+
+def used_in_line(sq: int, line: list, start: chess.Board, plies: int = 6) -> bool:
+    """Does the line (from `start`) do something with the piece on sq: is it taken, or does it have to move?"""
+    x = start.copy(stack=False)
+    for u in line[:plies]:
+        m = chess.Move.from_uci(u)
+        if m not in x.legal_moves:
+            return False
+        if sq in (m.to_square, m.from_square):
+            return True
+        x.push(m)
+    return False

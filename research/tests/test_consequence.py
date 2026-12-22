@@ -23,12 +23,12 @@ def uci(fen, *sans):
 
 def test_recapture_with_tempo():
     fen = "r2q1rk1/pp3ppp/4pn2/2Pp4/3n2b1/3B1NP1/PP1N1PP1/R2Q1RK1 b - - 0 12"
-    assert why_reply(fen, uci(fen, "Nxf3+", "gxf3")) == "it takes back and attacks the bishop on g4"
+    assert why_reply(fen, uci(fen, "Nxf3+", "gxf3", "Bh5", "b4")) == "it takes back and attacks the bishop on g4"
 
 
 def test_pawn_fork_is_named():
     fen = "rnbqk2r/pppp1ppp/3b1n2/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 4"
-    t = why_reply(fen, uci(fen, "a6", "e5"))
+    t = why_reply(fen, uci(fen, "a6", "e5", "Bb4+", "c3", "O-O", "exf6"))
     assert "bishop on d6" in t and "knight on f6" in t and "at the same time" in t
 
 
@@ -56,3 +56,11 @@ def test_claims_checker_is_independent_and_catches_a_false_claim(tmp_path):
     out = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "claims_check.py"), "--show", "1", str(f)],
                          capture_output=True, text=True).stdout
     assert "FALSE holds open file" in out
+
+
+def test_long_run_names_the_side_and_the_move():
+    from cu.consequence import long_term
+    # after a6 the knight reaches d5 for good; after c6 it never can
+    fen = "4k3/pp3p1p/3p2p1/4p3/4P3/2N5/PP3P1P/4K3 b - - 0 1"
+    t = long_term(fen, uci(fen, "a6", "Nd5", "Kd7", "Ke2", "Kc6", "Kd3", "b5"), uci(fen, "Kd7", "Ke2", "Kc6", "Kd3", "a6", "a3", "b5"))
+    assert t == "lets White's knight settle on d5 (2.Nd5), where no pawn can chase it"

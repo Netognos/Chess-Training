@@ -164,6 +164,32 @@ def move_claims(b0, m, t, where):
         features(b, t[t.index("afterwards "):], where)
 
 
+def long_run(q, t, where):
+    """'in the long run it ...': must be visible in the shown line after the move played."""
+    ln = next((l for l in q.get("lines", []) if l["kind"] == "refutation"), None)
+    if "in the long run it " not in t:
+        return
+    b, ends, sans = chess.Board(q["fen"]), [], []
+    for mm in (ln or {}).get("moves", []):
+        m = chess.Move.from_uci(mm["uci"])
+        sans.append(f"{b.fullmove_number}{'.' if b.turn else '...'}{b.san(m)}")
+        b.push(m)
+        ends.append(b.copy(stack=False))
+    ok = bool(ends)
+    r = re.search(r"it gives (White|Black) a passed pawn on the ([a-h])-file", t)
+    if r:
+        ok = ok and any(passed(e, s) for e in ends[2:] for s in e.pieces(1, r.group(1) == "White") if chess.square_file(s) == ord(r.group(2)) - 97)
+    r = re.search(r"it lets (White|Black)'s (\w+) (?:settle on " + SQ + r"|reach the 7th rank) \(([^)]+)\)", t)
+    if r:
+        c = r.group(1) == "White"
+        ok = ok and r.group(4) in sans
+        if ok:
+            e = ends[-1] if len(ends) - sans.index(r.group(4)) < 3 else ends[sans.index(r.group(4)) + 2]
+            sq = [chess.parse_square(r.group(3))] if r.group(3) else [s for s in e.pieces(4, c) if chess.square_rank(s) == (6 if c else 1)]
+            ok = any(e.piece_at(s) == chess.Piece(N[r.group(2)], c) for s in sq)
+    note("long run", ok, where, t)
+
+
 def game(g, name):
     pl = g["plies"]
     by = {q["num"] + q["san"]: i for i, q in enumerate(pl)}
@@ -171,6 +197,7 @@ def game(g, name):
     after = lambda i: chess.Board(pl[i]["fen_after"]) if pl[i].get("fen_after") else B[i + 1]
     for i, q in enumerate(pl):
         t = q.get("short") or ""
+        long_run(q, t, name + " " + q["num"] + q["san"])
         if "can follow a move later" in t:
             continue                                   # speaks about a third position (the preparing move)
         m = re.search(r"(?:the pawn move )?(\S+) was (?:clearly |a little )?(?:better|more precise): (.*)", t)
@@ -218,6 +245,18 @@ def game(g, name):
         if r and r.group(1) + r.group(2) in by:
             features(after(by[r.group(1) + r.group(2)]), r.group(3), name + " story")
         if s.startswith("Material: "):
+            for r in re.finditer(r"from (\d+\.+)(\S+) (White|Black) had (.+?)(?: for (.+?)| more)(?=;|\.$)", s):
+                i = by.get(r.group(1) + r.group(2))
+                if i is None:
+                    continue
+                want = {}
+                for g_, sg in ((r.group(4), 1), (r.group(5) or "", -1)):
+                    for n, p in re.findall(r"(a|\d+) (pawn|knight|bishop|rook|queen)s?", g_):
+                        want[N[p]] = sg * (1 if n == "a" else int(n))
+                c = r.group(3) == "White"
+                diff = lambda b: {t: len(b.pieces(t, c)) - len(b.pieces(t, not c)) for t in range(1, 6)}
+                ok = any({t: v for t, v in diff(after(k)).items() if v} == want for k in range(i, min(i + 9, len(pl))))
+                note("material line", ok, name, r.group(0))
             for part in s[10:].split("; "):
                 r = re.match(r"(White|Black) was .*? from (\d+\.+)(\S+?)(?: until (\d+\.+)(\S+?))?\.?$", part)
                 if not r or r.group(2) + r.group(3) not in by:

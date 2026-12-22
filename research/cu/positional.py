@@ -294,8 +294,29 @@ def ideas(fen: str, uci: str, line: list[str] | None = None, min_w: float = 0.6,
         a = [x for x in a if x.get("good")]
     elif want == "bad":
         a = [x for x in a if not x.get("good")]
+    a = [x for x in a if _confirmed(x, fen, uci, line or [])]
     a.sort(key=lambda x: -x["weight"])
     return a[:3]
+
+
+def _confirmed(x: dict, fen: str, uci: str, line: list) -> bool:
+    """Is the idea used in the engine's line (the attacked piece is taken or has to move, the file is entered, the
+    pawn runs)? A true fact the line never uses is not the point of the move."""
+    from .consequence import used_in_line
+    k = x["kind"]
+    b = chess.Board(fen)
+    b.push(chess.Move.from_uci(uci))
+    if k in ("tie_down", "activate", "frees") or "is much better than" in x["text"]:
+        return False
+    if k in ("pressure", "restrict", "trap", "self_restrict", "own_trap", "loose_pawn", "pin"):
+        return bool(x.get("squares")) and used_in_line(x["squares"][0], line, b, 6)
+    if k == "file":
+        f = chess.square_file(x["squares"][0])
+        return any(chess.square_file(chess.Move.from_uci(u).to_square) == f for u in line[:6])
+    if k.startswith("feature_"):
+        m = re.search(r"passed pawn on ([a-h][1-8])", x["text"])
+        return bool(m) and any(u[:2] == m.group(1) for u in line[:8])
+    return True
 
 
 def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
@@ -397,7 +418,8 @@ def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
         if b0.piece_type_at(mv.from_square) == chess.ROOK and chess.square_file(mv.from_square) != chess.square_file(mv.to_square):
             f_ = chess.square_file(mv.to_square)
             if not any(chess.square_file(p) == f_ for p in b0.pieces(chess.PAWN, True) | b0.pieces(chess.PAWN, False)):
-                enemy_ = [r for r in b0.pieces(chess.ROOK, them) | b0.pieces(chess.QUEEN, them) if chess.square_file(r) == f_]
+                bf1_ = chess.Board(fen); bf1_.push(mv)
+                enemy_ = [r for r in bf1_.pieces(chess.ROOK, them) | bf1_.pieces(chess.QUEEN, them) if chess.square_file(r) == f_]
                 out.append(dict(kind="file", good=True, weight=1.1 if enemy_ else 0.9, squares=[mv.to_square],
                                 text=(f"it contests the open {chess.FILE_NAMES[f_]}-file" if enemy_ else
                                       f"it takes the open {chess.FILE_NAMES[f_]}-file")))

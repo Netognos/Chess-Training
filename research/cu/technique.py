@@ -157,7 +157,7 @@ def find(plies: list) -> list:
         m = chess.Move.from_uci(q["uci"])
         alts = q.get("alternatives") or []
         best_san = alts[0]["san"] if alts else None
-        ks_played = kinds_of(b, m)
+        ks_played = kinds_of(b, m) if b.legal_moves.count() > 1 else []     # a forced move is no technique
         ks_best = []
         if best_san and best_san != q["san"]:
             try:

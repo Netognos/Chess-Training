@@ -397,12 +397,25 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         if bw_ and rp2_ and p.get("cls") in ("mistake", "blunder") and "allows" not in bw_:
             wy_ = _seventh(fen, ref_u) or _why_reply(fen, ref_u, best_u) if ref_u and len(ref_u) > 1 else ""
             if wy_:
-                bw_ += f"; {p['san']} allows {rp2_} ({wy_})"
+                out["reason"] = f"it allows {rp2_} ({wy_}); {bn_} was better: {bw_}"
+                bw_ = ""
         out["reason"] = out.get("reason") if (not bw_ and rp2_ and p.get("cls") in ("mistake", "blunder")) else (f"{bn_} was better: {bw_}" if bw_ else
                          (f"{bn_} was a little more precise ({side_} is {_band(wp1)} either way)"
                           if _band(wp1) == _band(_mover_wp(p, False)) else
                           f"after it {side_} is {_band(wp1)}; with {bn_} {side_} would stay "
                           f"{_band(_mover_wp(p, False))}") if out["better"] else f"after it {side_} is {_band(wp1)}")
+    if out["cause"] in ("plan", "endgame", "endgame_king", "endgame_rook", "endgame_pawn") and best_u and ref_u:
+        try:
+            from .consequence import long_term
+            lt_ = long_term(fen, ref_u, best_u) if 12 < _mover_wp(p, False) < 95 and wp1 > 4 else ""
+        except Exception:    # noqa: BLE001
+            lt_ = ""
+        if lt_:
+            r_ = out["reason"]
+            if re.match(r"(after it \w+ is|.{2,20} was a little more precise)", r_):
+                r_ = f"{_mv_name(out['better'])} was better" if out.get("better") else r_
+            out["reason"] = f"{r_}; in the long run it {lt_}" if r_.startswith("it ") else f"in the long run it {lt_}; {r_}"
+            out["long_term"] = lt_
     mv_ = chess.Move.from_uci(p["uci"])
     if out["cause"] in ("forcing", "quiet_threat", "tactic", "plan", "endgame", "endgame_king", "endgame_rook",
                         "endgame_pawn"):
@@ -455,7 +468,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             pass
     if out["cause"] in ("pawn_cover", "plan", "endgame", "endgame_king", "endgame_rook", "endgame_pawn") and best_u:
         own_later = [best_u[2]] if len(best_u) > 2 else []     # the mover's very next move in the best line
-        if p["uci"] in own_later and out.get("better"):
+        if p["uci"] in own_later and out.get("better") and p.get("cls") in ("mistake", "blunder") and _mover_wp(p, False) >= 25:
             out["cause"] = "order"
             k_ = own_later.index(p["uci"])
             out["reason"] = (f"the move itself is fine, but too early: {_mv_name(out['better'])} first"
@@ -507,6 +520,14 @@ def short_line(p: dict, fact: dict | None, later: list | None = None) -> str:
     """One plain sentence for the move, shown by default. Only what happens in the game is stated as fact."""
     s_ = _short_line(p, fact)
     e0_ = _ev(p.get("eval"))
+    e1_ = _ev(p.get("eval_after"))
+    if e1_.get("mate") is not None and (e1_["mate"] > 0) != (p["color"] == "w") and abs(e1_["mate"]) == 1 and \
+            not (e0_.get("mate") is not None and abs(e0_["mate"]) <= 2) and "mate" not in s_:
+        b_ = chess.Board(p["fen"]); b_.push(chess.Move.from_uci(p["uci"]))
+        for m_ in list(b_.legal_moves):
+            c_ = b_.copy(stack=False); c_.push(m_)
+            if c_.is_checkmate():
+                return f"{p['san']}: walks into mate in one ({b_.san(m_)})."
     if not fact and e0_.get("mate") is None and _mover_wp(p, False) < 6 and not re.search(r"x|=|#", p["san"]):
         return f"{p['san']}: the position is already lost; nothing changes that."
     if e0_.get("mate") is not None and e0_["mate"] != 0 and not fact:
@@ -638,18 +659,7 @@ def _phase_line(plies: list, phase: str, plan_ev: list | None = None) -> str:
         if tg.get("black"):
             aims.append(f"Black at {tg['black']}" if aims else f"Black aimed at {tg['black']}")
     span = f"{qs[0]['num']}{qs[0]['san']} to {qs[-1]['num']}{qs[-1]['san']}"
-    feat_ = ""
-    if phase != "opening" and os.environ.get("REVIEW_POSITIONAL", "1") != "0":
-        try:                                       # the long-term features in the middle of the phase
-            from . import positional as POS
-            mid_ = plies[(idx0 + idx1) // 2]
-            bmid_ = chess.Board(mid_["fen"]); bmid_.push(chess.Move.from_uci(mid_["uci"]))
-            fs_ = POS.profile(bmid_.fen(), 2)            # the position after that move
-            if fs_:
-                feat_ = f" Around {mid_['num']}{mid_['san']} the main features were: " + "; ".join(fs_) + "."
-        except Exception:    # noqa: BLE001
-            pass
-    return (f"The {phase} ({span}): " + ("; ".join(aims) + ". " if aims else "") + f"At its end {end_}." + feat_)
+    return (f"The {phase} ({span}): " + ("; ".join(aims) + ". " if aims else "") + f"At its end {end_}.")
 
 
 def _quiet_reason(p: dict) -> str:
@@ -764,7 +774,7 @@ def _reply_does(fen: str, ref_u: list) -> str:
         if m.to_square == chess.Move.from_uci(ref_u[0]).to_square:
             return ""                              # a recapture says nothing about why the move was bad
         t = move_purpose(b, m)
-        if t and not re.match(r"^(takes|trades|check)", t):
+        if t and not re.match(r"^(takes|trades|check|improves|brings the king|gets out|activates the king|a rook to|play on|pressure on a weak|stops|prepares)", t):
             return t
     except Exception:    # noqa: BLE001
         pass
@@ -777,7 +787,7 @@ def _better_does(p: dict, better: str) -> str:
         from .review import move_purpose
         b = chess.Board(p["fen"]); m = b.parse_san(better)
         t = move_purpose(b, m)
-        if t and len(t) < 90 and not re.search(r"^(improves the|play on the|a rook to an open|pressure on a weak|stops )", t):
+        if t and len(t) < 90 and not re.search(r"^(improves the|play on the|a rook to an open|pressure on a weak|stops |prepares |takes the|trades the|takes back)", t):
             return t
     except Exception:    # noqa: BLE001
         pass
@@ -854,6 +864,11 @@ def _why_better(p: dict, better: str) -> str:
     Without one, the long-term idea of the move (positional) is given if the network sees one."""
     r_ = _why_better0(p, better)
     st_ = re.match(r"stops (\S+)", r_ or "")
+    pr_ = re.match(r"prepares (\S+)", r_ or "")
+    if pr_:
+        bl0_ = next((l for l in p.get("lines", []) if l.get("kind") == "best"), None)
+        if not any(x["san"].rstrip("+") == pr_.group(1).rstrip(".,;+") for x in (bl0_ or {}).get("moves", [])[2::2]):
+            r_ = ""
     if st_:
         rl_ = next((l for l in p.get("lines", []) if l.get("kind") == "refutation"), None)
         if not any(x["san"].rstrip("+") == st_.group(1).rstrip("+") for x in (rl_ or {}).get("moves", [])[1:6]):
@@ -1080,7 +1095,13 @@ def _plain_reason(p: dict) -> str:
                 txt = f"takes the {_PN.get(cap, 'piece')}, and wins {'a pawn' if gain_ == 1 else 'material'} in the exchange"
         if a.is_check():
             txt += " with check"
+        if b.legal_moves.count() == 1:
+            return "the only legal move"
+        if txt in ("takes the pawn", "takes back the pawn", f"takes back the {_PN.get(cap, 'piece')}") and not only_:
+            return ""                              # only restates the move
         return txt + (" (the only good move)" if only_ and not back else "")
+    if b.legal_moves.count() == 1:
+        return "the only legal move"
     if b.is_check():
         qr_ = _quiet_reason(p) if b.piece_type_at(m.from_square) == chess.KING else ""
         return (f"gets out of check: {qr_}" if qr_ else "gets out of check") + (" (the only good move)" if only_ else "")
@@ -1405,15 +1426,6 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 rc_ = POS.race(plies[m["idx"]]["fen"])
                 if rc_:
                     m["text"] += f" The position is {rc_}."
-        except Exception:    # noqa: BLE001
-            pass
-        try:
-            if m["kind"] in ("decisive", "mistake", "blunder") and plies[m["idx"]].get("phase") != "opening" \
-                    and os.environ.get("REVIEW_POSITIONAL", "1") != "0":
-                from . import positional as POS
-                fs_ = POS.profile(plies[m["idx"]]["fen"], 1 if level == "beginner" else 2)
-                if fs_:
-                    m["text"] += f" Before {plies[m['idx']]['san']}: " + "; ".join(fs_) + "."
         except Exception:    # noqa: BLE001
             pass
         if m["kind"] == "decisive":
@@ -1795,17 +1807,25 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                 mg_.append(r_)
         runs_ = mg_
         if runs_:
-            def nm_(d, a):
-                bq_ = chess.Board(plies[a]["fen"]); bq_.push(chess.Move.from_uci(plies[a]["uci"]))
-                same_ = all(len(bq_.pieces(t_, True)) == len(bq_.pieces(t_, False))
-                            for t_ in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN))
-                if same_:
-                    return f"{'a pawn' if abs(d) == 1 else f'{abs(d)} pawns'} up"
-                return f"ahead in material (+{abs(d)}, counting a pawn as 1, a minor piece 3, a rook 5)"
-            parts_ = [f"{'White' if d > 0 else 'Black'} was {nm_(d, a)} from {plies[a]['num']}{plies[a]['san']}"
-                      + (f" until {plies[b + 1]['num']}{plies[b + 1]['san']}" if b + 1 < len(plies) else "")
-                      for a, b, d in runs_[:3]]
-            story.insert(len(story) - 1 if story else 0, "Material: " + "; ".join(parts_) + ".")
+            def has_(b_, c_):                      # what one side has more than the other: 'a rook', 'a bishop and 2 pawns'
+                x_ = []
+                for t_ in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT, chess.PAWN):
+                    n_ = len(b_.pieces(t_, c_)) - len(b_.pieces(t_, not c_))
+                    if n_ > 0:
+                        x_.append(f"a {chess.piece_name(t_)}" if n_ == 1 else f"{n_} {chess.piece_name(t_)}s")
+                return " and ".join([", ".join(x_[:-1]), x_[-1]] if len(x_) > 1 else x_)
+            parts_ = []
+            for a, b, d in sorted(sorted(runs_, key=lambda r_: r_[0] - r_[1])[:2]):
+                e_ = next((k for k in range(a, b + 1) if not (k + 1 < len(plies) and chess.Board(plies[k + 1]["fen"]).is_capture(
+                    chess.Move.from_uci(plies[k + 1]["uci"])))), a)
+                bq_ = chess.Board(plies[e_]["fen"]); bq_.push(chess.Move.from_uci(plies[e_]["uci"]))
+                up_, dn_ = has_(bq_, d > 0), has_(bq_, d < 0)
+                if up_:
+                    parts_.append(f"from {plies[a]['num']}{plies[a]['san']} {'White' if d > 0 else 'Black'} had "
+                                  + (f"{up_} for {dn_}" if dn_ else f"{up_} more"))
+            if parts_:
+                t_ = "; ".join(parts_)
+                story.insert(len(story) - 1 if story else 0, "Material: " + t_ + ".")
     except Exception:    # noqa: BLE001
         pass
     if etypes and level != "beginner":
