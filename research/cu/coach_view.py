@@ -782,13 +782,13 @@ def _mv_name(san: str) -> str:
     return f"the pawn move {san}" if san and san[0] in "abcdefgh" and "x" not in san else san
 
 
-def _pos_idea(p: dict, uci: str, line: list, want: str, later: bool = False) -> str:
+def _pos_idea(p: dict, uci: str, line: list, want: str, later: bool = False, compare: list | None = None) -> str:
     """The long-term idea of a move from the network's piece values (cu/positional), or ''."""
     if os.environ.get("REVIEW_POSITIONAL", "1") == "0":
         return ""
     try:
         from . import positional as POS
-        xs = POS.ideas(p["fen"], uci, line, want=want, later=later)
+        xs = POS.ideas(p["fen"], uci, line, want=want, later=later, compare=compare)
         if not xs:
             return ""
         t = xs[0]["text"]
@@ -805,7 +805,9 @@ def _why_better(p: dict, better: str) -> str:
         return r_
     bl_ = next((l for l in p.get("lines", []) if l.get("kind") == "best"), None)
     if bl_ and bl_.get("moves") and bl_["moves"][0]["san"] == better:
-        return _pos_idea(p, bl_["moves"][0]["uci"], [x["uci"] for x in bl_["moves"][1:]], "good")
+        rf_ = next((l for l in p.get("lines", []) if l.get("kind") == "refutation"), None)
+        cmp_ = [x["uci"] for x in rf_["moves"]] if rf_ and rf_.get("moves") else [p["uci"]]
+        return _pos_idea(p, bl_["moves"][0]["uci"], [x["uci"] for x in bl_["moves"][1:]], "good", compare=cmp_)
     return ""
 
 
@@ -814,7 +816,9 @@ def _why_bad(p: dict) -> str:
     rf_ = next((l for l in p.get("lines", []) if l.get("kind") == "refutation"), None)
     if not rf_ or not rf_.get("moves"):
         return ""
-    return _pos_idea(p, p["uci"], [x["uci"] for x in rf_["moves"][1:]], "bad")
+    bl_ = next((l for l in p.get("lines", []) if l.get("kind") == "best"), None)
+    cmp_ = [x["uci"] for x in bl_["moves"]] if bl_ and bl_.get("moves") else None
+    return _pos_idea(p, p["uci"], [x["uci"] for x in rf_["moves"][1:]], "bad", compare=cmp_)
 
 
 def _why_better0(p: dict, better: str) -> str:

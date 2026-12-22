@@ -254,11 +254,22 @@ def _trap_next(b1: chess.Board, us: chess.Color) -> str | None:
 
 
 def ideas(fen: str, uci: str, line: list[str] | None = None, min_w: float = 0.6, want: str | None = None,
-          later: bool = True) -> list[dict]:
+          later: bool = True, compare: list[str] | None = None) -> list[dict]:
     """Ideas of the move `uci` in position `fen` (line = the engine's continuation after the move, optional).
     Two horizons: right after the move and its forced replies, and a few moves into the line (where the plan leads).
     Each idea is a change the network sees (worth >= min_w) with a reason that can be checked on the board."""
     a = _ideas_at(fen, uci, _quiet_end(fen, line or [], uci), min_w)
+    if compare:                                    # only what the other move does not give as well
+        other = {x["text"] for x in _ideas_at(fen, compare[0], _quiet_end(fen, compare[1:], compare[0]), min_w)}
+        try:
+            bo = chess.Board(fen); bo.push(chess.Move.from_uci(compare[0]))
+            other |= {"afterwards " + t for _, _, t in profile_items(bo.fen())}
+            other |= {"afterwards " + t for _, _, t in profile_items(fen)}
+        except Exception:    # noqa: BLE001
+            pass
+        key_ = lambda t: re.sub(r" \([^)]*\)", "", t)        # the same feature, whatever the detail in brackets
+        ko_ = {key_(t) for t in other}
+        a = [x for x in a if x["text"] not in other and key_(x["text"]) not in ko_]
     full = [uci] + list(line or [])
     if later and len(full) >= 4:
         n = min(len(full), 7)
@@ -273,6 +284,8 @@ def ideas(fen: str, uci: str, line: list[str] | None = None, min_w: float = 0.6,
             bq.push(m)
         if len(ok) >= 3:
             for x in _ideas_at(fen, uci, ok, min_w + 0.3):
+                if x["kind"].startswith("feature_"):
+                    continue                       # a feature far down the line is not the move's own effect
                 if all(x["kind"] != y["kind"] for y in a):
                     a.append(dict(x, weight=x["weight"] * 0.8, later=True))
     if want == "good":
@@ -332,7 +345,7 @@ def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
     # trades: worth of the pieces that left the board (before the exchange)
     gone_us = [s for s in v0 if b0.color_at(s) == us and s not in where and b0.piece_type_at(s) != chess.PAWN]
     gone_th = [s for s in v0 if b0.color_at(s) == them and s not in where and b0.piece_type_at(s) != chess.PAWN]
-    for a in gone_us:
+    for a in (gone_us if b0.is_capture(mv) else []):   # a trade the move itself starts
         t = next((t for t in gone_th if VAL[b0.piece_type_at(t)] == VAL[b0.piece_type_at(a)]), None)
         if t is None:
             continue
@@ -346,7 +359,10 @@ def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
                             text=f"it trades off the strong enemy {PN[b0.piece_type_at(t)]} on {chess.square_name(t)}"))
     try:                                          # a new long-term feature the move (and its forced replies) creates
         before_ = {t for _, _, t in profile_items(fen)}
-        for w_, gf_, t_ in profile_items(b1.fen()):
+        bf_ = chess.Board(fen); bf_.push(mv)          # the move itself, plus a recapture on the same square
+        if len(seq) > 1 and bf_.is_legal(chess.Move.from_uci(seq[1])) and chess.Move.from_uci(seq[1]).to_square == mv.to_square:
+            bf_.push(chess.Move.from_uci(seq[1]))
+        for w_, gf_, t_ in profile_items(bf_.fen()):
             if t_ not in before_ and w_ >= 1.2:
                 out.append(dict(kind="feature_" + t_.split(" ")[1], weight=w_ * 0.7, squares=[], good=(gf_ == us),
                                 text=f"afterwards {t_[0].lower() + t_[1:] if t_.startswith(('White', 'Black')) is False else t_}"))
