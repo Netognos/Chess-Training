@@ -28,6 +28,7 @@ RULES = {
     "tactic": "After your move, look for the opponent's forks, pins and discovered attacks.",
     "missed": "When an enemy piece or pawn is loose, look at the capture first: free material is the first thing to check.",
     "missed_defended": "A defended piece or pawn can still be won: look at what the recapture allows (a fork, a check, a mate threat).",
+    "order": "A good idea at the wrong moment can lose: first ask what the opponent threatens right now.",
     "missed_mate": "Look at your own checks first: a forcing line can end the game.",
     "pawn_ending": "Before trading the last pieces, count the pawn ending: once it is lost, nothing can save it.",
     "queen_trade": "Keep the queens on while the enemy king is exposed; trade them when the enemy king is safe.",
@@ -51,6 +52,7 @@ HINTS = {
     "tactic": "Look for a fork, pin or discovered attack.",
     "missed": "Something is loose. Look at every capture.",
     "missed_defended": "Can you take a defended pawn because the recapture walks into something?",
+    "order": "Right idea, wrong moment.",
     "missed_mate": "Start with the checks.",
     "pawn_ending": "Count the pawn ending before you trade.",
     "queen_trade": "Where is the enemy king?",
@@ -84,6 +86,7 @@ RULES_BEGINNER = {
     "tactic": "Before every move, ask: can my opponent attack two things at once?",
     "missed": "Every move, first look at what you can take for free.",
     "missed_defended": "Before you call a pawn safe, ask what happens after it is taken and taken back.",
+    "order": "Before your plan, check the opponent's threat.",
     "missed_mate": "Every move, first look at your checks.",
     "pawn_ending": "Count the pawn ending before you trade the last pieces.",
     "quiet_threat": "Before every move, ask: what does my opponent want to do next?",
@@ -419,6 +422,14 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
                 out["cause"] = "king_centre"
         except ValueError:
             pass
+    if out["cause"] in ("pawn_cover", "plan", "endgame", "endgame_king", "endgame_rook", "endgame_pawn") and best_u:
+        own_later = [best_u[k] for k in range(2, min(len(best_u), 9), 2)]      # the mover's next moves in the best line
+        if p["uci"] in own_later and out.get("better"):
+            out["cause"] = "order"
+            k_ = own_later.index(p["uci"])
+            out["reason"] = (f"the move itself is fine, but too early: {_mv_name(out['better'])} first"
+                             + (f" ({_why_better(p, out['better'])})" if _why_better(p, out["better"]) else "")
+                             + f", and {p['san']} can follow {'a move later' if k_ == 0 else 'later'}")
     if out["cause"] == "missed" and out.get("better"):
         try:
             bm2_ = b.parse_san(out["better"])
@@ -1193,4 +1204,25 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             story.append("The game was drawn.")
     if level == "beginner":
         story = [re.sub(r" \((?=(?:[^)]*\d\.){2})[^)]*\)", "", x) for x in story]
-    return dict(story=story, moments=moments, lessons=lessons, level=level)
+    # endgame technique: the standard methods, where they were used or missed - also as exercises
+    from . import technique as TQ
+    try:
+        tech = TQ.find(plies)
+    except Exception:    # noqa: BLE001
+        tech = []
+    tech = tech[:2 if level == "beginner" else 6]
+    exercises = []
+    for m_ in moments:
+        if m_.get("puzzle"):
+            exercises.append(dict(fen=m_["puzzle"]["fen"], side=m_["puzzle"]["side"], answer=m_["puzzle"]["answer"],
+                                  hint=m_["puzzle"]["hint"], why=m_.get("text", ""), rule=m_.get("rule", ""),
+                                  tag=m_.get("cause") or "tactic", ply=m_["ply"], line=m_.get("line", "")))
+    for t in tech:
+        q = plies[t["idx"]]
+        if not t["played"] or _unique(q, 8):
+            exercises.append(dict(fen=q["fen"], side=t["side"], answer=t["best"], hint=t["hint"], why=t["text"] + ".",
+                                  rule=t["tip"], tag="endgame technique", ply=q["ply"], line=""))
+    if tech:
+        story.insert(len(story) - 1 if story else 0,
+                     "Endgame technique: " + "; ".join(t["text"] for t in tech[:3]) + ".")
+    return dict(story=story, moments=moments, lessons=lessons, level=level, technique=tech, exercises=exercises)

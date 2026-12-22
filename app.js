@@ -111,7 +111,7 @@ const TITLES = { home: "", account: "Profile", log: "Log & backup", games: "Load
   board: "Analysis board", notebook: "Notebook", test: "Thinking test", results: "Test results", profile: "Player profile", practice: "Training modules", openings: "Opening library", repertoire: "My repertoire" };
 const OC = () => ({ ...C, style: () => currentStyle(P(), C), Board, icon });
 const C = { gen: () => viewGen, P: () => P(), save: () => save(), go: (t, a) => go(t, a), esc, toast, today, logEvent, copy: (t) => copy(t), gradeMove: (...a) => gradeMove(...a), aggregate, engine: () => getEngine(), analysePgn: (pgn, name) => analysePgnNow(pgn, name) };
-const views = { home, account, players: playersView, games, mygames, review: (root) => reviewPage(root, { names: [P()?.lichess, P()?.chesscom, P()?.pgnName, P()?.name] }), report, compare, weak, training, puzzles, endgames, board, notebook, log,
+const views = { home, account, players: playersView, games, mygames, review: (root) => reviewPage(root, { names: [P()?.lichess, P()?.chesscom, P()?.pgnName, P()?.name], addPuzzles: addReviewPuzzles }), report, compare, weak, training, puzzles, endgames, board, notebook, log,
   openings: (v, arg) => openingsView(v, arg, OC()), repertoire: (v) => repertoireView(v, OC()),
   learn: (v, arg) => learnView(v, arg, C), test: (v) => testView(v, C), results: (v, a) => resultsView(v, C, a), profile: (v) => profileView(v, C), practice: (v, arg) => practiceView(v, arg, C) };
 let tab = "home";
@@ -802,6 +802,21 @@ function weak(v, arg) {
 }
 
 // ------------------------------------------------------------------ PUZZLES
+// exercises from a coach review (missed tactics, key moments, endgame technique) into the spaced-repetition puzzles
+function addReviewPuzzles(list) {
+  const p = P(); if (!p) return 0; let n = 0;
+  for (const x of list || []) {
+    if (!x.fen || !x.answer) continue;
+    const key = "rv:" + x.fen;
+    if (p.puzzles[key] || Object.values(p.puzzles).some((z) => z.fen === x.fen && z.best === x.answer)) continue;
+    let line = x.answer; try { const c = new Chess(x.fen); c.move(x.answer); line = x.line || x.answer; } catch { continue; }
+    p.puzzles[key] = { key, fen: x.fen, played: "?", best: x.answer, bestLine: line, game: x.game || "coach review", moveNo: +x.fen.split(" ")[5], color: x.fen.split(" ")[1], phase: x.tag === "endgame technique" ? "endgame" : "review", tags: [x.tag || "review"], evalBefore: 0, drop: 0, hint: x.hint || "", why: x.why || "", rule: x.rule || "", box: 0, due: today() };
+    n++;
+  }
+  if (n) save();
+  return n;
+}
+
 function puzzles(v, arg) {
   const p = P();
   // from "Weak points": only the positions of one kind of error (all of them, not only the ones due)
@@ -822,7 +837,7 @@ function puzzles(v, arg) {
   let cur = null, idx = 0, solved = false, tries = 0, lb = null;
   const lock = () => { if (lb) { lb.destroy(); lb = null; $("#plb").innerHTML = ""; } brd.locked = true; $("#pCheck").disabled = true; };
   const show = () => {
-    cur = due[idx]; solved = false; tries = 0; $("#pfb").innerHTML = "";
+    cur = due[idx]; solved = false; tries = 0; $("#pfb").innerHTML = cur.hint ? `<div class="small muted">Hint: ${esc(cur.hint)}</div>` : "";
     if (!cur) { $("#pinfo").innerHTML = `<div class="feedback ok">No more puzzles due today. Well done! Come back tomorrow, or practise endgames.</div>`; lock(); return; }
     brd.locked = false; brd.setFen(cur.fen); brd.setOrientation(cur.fen.split(" ")[1]); if (idx > 0) { const pi = $("#pinfo"); if (pi && pi.getBoundingClientRect().top < 0) pi.scrollIntoView({ block: "start", behavior: "smooth" }); }
     if (lb) lb.destroy();
@@ -879,7 +894,8 @@ function puzzles(v, arg) {
   $("#pSheet").onclick = () => { if (!cur) return; const o = $("#pSheetOut"); o.classList.toggle("hidden"); if (!o.classList.contains("hidden")) thinkSheet(o, () => cur.fen, { source: "puzzle", title: `Puzzle: move ${cur.moveNo}${cur.game ? " (" + cur.game.split("/").pop() + ")" : ""}` }); };
   show();
 }
-function tagHelp(pz) { const t = (pz.tags || []).filter((x) => TAG_ADVICE[x]); return t.length ? `<div class="small" style="margin-top:6px">Type of mistake: ${t.map((x) => `<span class="pill">${esc(x)}</span>`).join(" ")}<br><span class="muted">${esc(TAG_ADVICE[t[0]].why)}</span></div>` : ""; }
+function tagHelp(pz) { const rv = pz.why || pz.rule ? `<div class="small" style="margin-top:6px">${pz.why ? esc(pz.why) : ""}${pz.rule ? `<br><b>Rule:</b> ${esc(pz.rule)}` : ""}</div>` : ""; return rv + tagHelp0(pz); }
+function tagHelp0(pz) { const t = (pz.tags || []).filter((x) => TAG_ADVICE[x]); return t.length ? `<div class="small" style="margin-top:6px">Type of mistake: ${t.map((x) => `<span class="pill">${esc(x)}</span>`).join(" ")}<br><span class="muted">${esc(TAG_ADVICE[t[0]].why)}</span></div>` : ""; }
 const pieceName = (p) => ({ p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" }[p]);
 
 // Remembers analyses (per engine generation, so cancelled work is never reused), so positions that were

@@ -131,6 +131,8 @@ export function mount(el, data, opts = {}) {
     return `<div class="rv-card rv-coachview"><h3>Coach view</h3>${lvBtns}
       <p>${esc((CV.story || []).join(" "))}</p>
       <h4>Key moments</h4><ol class="rv-moments">${MOM.map((m, i) => `<li><button class="rv-step" data-k="${+m.ply - 1}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.side)} · ${esc(kind[m.kind] || m.kind)}</span><br>${esc(m.text)}</button>${m.puzzle ? ` <button class="btn small secondary" data-a="pz:${i}">Try it as a puzzle</button>` : ""}</li>`).join("")}</ol>
+      ${(CV.technique || []).length ? `<h4>Endgame technique</h4><ul class="rv-list">${CV.technique.map((t) => `<li><button class="rv-step" data-k="${t.idx}"><b>${esc(t.text)}</b><br><span class="small muted">${esc(t.tip)}</span></button></li>`).join("")}</ul>` : ""}
+      ${(CV.exercises || []).length && opts.addPuzzles ? `<p><button class="btn small" data-a="addpz">Add ${CV.exercises.length} exercise${CV.exercises.length > 1 ? "s" : ""} from this game to my puzzles</button> <span class="small muted" id="rvAdded"></span></p>` : ""}
       <h4>Lessons</h4><div class="rv-two">${["white", "black"].map((sd) => ls[sd]?.length ? `<div><b>${sd === "white" ? esc(H.White || "White") : esc(H.Black || "Black")}</b><ul class="rv-list">${ls[sd].map((x) => `<li><button class="rv-step" data-k="${(x.moves[0] || 1) - 1}">${esc(x.text)}</button></li>`).join("")}</ul></div>` : "").join("")}</div>
       <p class="small muted">Tap a moment to jump to it. ${st.full ? "" : "\"Full analysis\" shows every engine detail."}</p></div>`;
   }
@@ -270,6 +272,7 @@ export function mount(el, data, opts = {}) {
     else if (a === "unfold") { st.unfold = true; render(); }
     else if (a === "egplan") { st.egplan = !st.egplan; draw(); }
     else if (a === "full") { st.full = !st.full; try { localStorage.setItem("rvFull", st.full ? "1" : "0"); } catch { /* private mode */ } render(); }
+    else if (a === "addpz") { const n = opts.addPuzzles((CV.exercises || []).map((x) => ({ ...x, game: `${H.White || "?"} - ${H.Black || "?"}`, date: H.Date || "" }))); const el = $("#rvAdded"); if (el) el.textContent = n ? `${n} added: they come back in Train → Puzzles.` : "Already in your puzzles."; }
     else if (a.startsWith("pz:")) { const m = MOM[+a.slice(3)]; go(+m.ply - 1); st.puzzle = m; st.shown = false; render(); }
     else if (a === "pzshow") { st.shown = true; render(); }
     else if (a.startsWith("lv:")) { setLevel(a.slice(3)); render(); }
@@ -327,7 +330,7 @@ export function mount(el, data, opts = {}) {
 }
 
 // ---------------------------------------------------------------------------------------- the app page
-export async function reviewPage(root, { names = [] } = {}) {
+export async function reviewPage(root, { names = [], addPuzzles = null } = {}) {
   const mine = names.filter(Boolean).map((x) => String(x).toLowerCase());
   const orient = (d) => d.orientation || (mine.includes(String(d.headers?.Black || "").toLowerCase()) ? "b" : "w");
   root.innerHTML = `<div class="card"><h2>Coach review</h2>
@@ -336,7 +339,7 @@ export async function reviewPage(root, { names = [] } = {}) {
     <p class="small muted" style="margin-top:8px">Reviews are made on a computer with <code>python research/scripts/review_game.py game.pgn</code> (about a minute per game). Reviews saved in the <code>reviews/</code> folder of the app appear below.</p>
     <div id="rvList"></div></div><div id="rvView"></div>`;
   const list = root.querySelector("#rvList"), view = root.querySelector("#rvView");
-  const show = (data) => { root.querySelector(".card").classList.add("rv-collapsed"); view.innerHTML = ""; const d = document.createElement("div"); view.appendChild(d); mount(d, data, { orientation: orient(data) }); d.scrollIntoView({ block: "start" }); };
+  const show = (data) => { root.querySelector(".card").classList.add("rv-collapsed"); view.innerHTML = ""; const d = document.createElement("div"); view.appendChild(d); mount(d, data, { orientation: orient(data), addPuzzles }); d.scrollIntoView({ block: "start" }); };
   root.querySelector("#rvFile").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
     try { show(JSON.parse(await f.text())); } catch (err) { list.innerHTML = `<p style="color:var(--bad)">This is not a review file (${esc(err.message)}).</p>`; }

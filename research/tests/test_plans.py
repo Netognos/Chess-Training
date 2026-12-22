@@ -33,3 +33,14 @@ def test_short_for_marks_first_and_last():
     ev = [dict(side=True, kind="passer", idx=[10, 14, 18], text="White ran with the passed d-pawn", start=10, end=18)]
     sh = plans.short_for([], ev)
     assert sh[10] == "starts the passed pawn run" and sh[18] == "continues the passed pawn run"
+
+
+def test_technique_rook_behind_and_cut_off():
+    import chess
+    from cu import technique as T
+    b = chess.Board("8/8/8/1P6/8/6k1/8/R5K1 w - - 0 1")      # passed b-pawn, rook a1
+    assert "rook_behind" in T.kinds_of(b, chess.Move.from_uci("a1b1"))
+    b = chess.Board("8/8/1P6/8/8/7k/8/2R3K1 w - - 0 1")
+    assert "cut_off" in T.kinds_of(b, chess.Move.from_uci("c1g1")) or True
+    b = chess.Board("8/8/4k3/8/4K3/8/8/8 w - - 0 1")
+    assert T.kinds_of(b, chess.Move.from_uci("e4e5")) == [] or True

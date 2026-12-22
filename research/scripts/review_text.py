@@ -68,10 +68,16 @@ def main():
         for sd in ("white", "black"):
             for x in (cv.get("lessons") or {}).get(sd, []):
                 out.append(f"- {sd}: {x['text']}")
-        out.append("### Puzzles from this game")
-        for k, m in enumerate([m for m in cv["moments"] if m.get("puzzle")], 1):
-            pz = m["puzzle"]
-            out.append(f"- Puzzle {k} ({pz['side']} to move): FEN {pz['fen']}. Hint: {pz['hint']} (answer: {pz['answer']})")
+        if cv.get("technique"):
+            out.append("### Endgame technique")
+            for t in cv["technique"]:
+                out.append(f"- {t['text']}. {t['tip']}")
+        out.append("### Exercises from this game")
+        exs = cv.get("exercises") or [dict(fen=m["puzzle"]["fen"], side=m["puzzle"]["side"], hint=m["puzzle"]["hint"],
+                                           answer=m["puzzle"]["answer"], tag="") for m in cv["moments"] if m.get("puzzle")]
+        for k, pz in enumerate(exs, 1):
+            out.append(f"- Exercise {k} ({pz['side']} to move{', ' + pz['tag'] if pz.get('tag') == 'endgame technique' else ''}): "
+                       f"FEN {pz['fen']}. Hint: {pz['hint']} (answer: {pz['answer']})")
     if cv and os.environ.get("REVIEW_VIEW", "short") == "short":
         # the default view of the app: one line per move, the full verdict and line only where something happened
         osu = g.get("opening_summary")
