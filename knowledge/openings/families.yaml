@@ -1,0 +1,206 @@
+# Openings that profiles.yaml (written for the app's repertoire advice) does not cover, matched by the first words of the opening's
+# name. white / black: what each side usually plays for. rule: the one thing to remember. use: take the text of a profile.
+- match: ["Englund Gambit Declined"]
+  idea: White does not take on e5 and keeps a normal game. After d5 White has space; after e4 or e3 the centre stays tense.
+  white: ["Take space or develop calmly; there is no need to prove anything", "Nf3 hits the pawn on e5 and develops"]
+  black: ["Trade or support the pawn on e5 and develop fast"]
+  rule: When the gambit is declined the extra pawn is gone from the discussion, so simple development decides.
+- match: ["Englund Gambit"]
+  idea: Black gives a pawn on the first move and hopes for quick traps around b2, f4 and the check on b4. Sound play leaves White with a clear pawn more.
+  white: ["Develop with Nf3, Nc3 and Bf4 and keep the extra pawn only as long as it costs no time", "Answer the check on b4 with Bd2, and after ...Qxb2 play Nc3, never Bc3", "Jump to d5 with the knight when the black queen is on b2"]
+  black: ["Attack the pawn on e5 with ...Nc6 and ...Qe7", "Check on b4 to hit b2 and f4 at the same time"]
+  rule: For White, development is worth more than the pawn; for Black, every quiet move without a threat makes the gambit worse.
+- match: ["Sicilian Defense: Smith-Morra Gambit"]
+  idea: White gives the c-pawn to open the c- and d-file and to get the pieces out faster than Black.
+  white: ["Rooks to c1 and d1, queen to e2, bishop to c4: every piece looks at the centre", "Break with e5 before Black has castled"]
+  black: ["Return the pawn or trade pieces when the pressure gets heavy", "...a6, ...e6 and ...Nge7 take the sting out of Nb5 and Nd5"]
+  rule: White must keep making threats; once Black has castled in peace the extra pawn counts.
+- match: ["Sicilian Defense: Closed"]
+  idea: White does not open the centre and prepares a pawn storm on the kingside with g3, Bg2, d3 and f4.
+  white: ["f4-f5 and g4-g5 against the king", "Keep the centre closed while the pawns run"]
+  black: ["Play on the queenside with ...Rb8 and ...b5-b4", "The bishop on g7 looks at b2 and c3"]
+  rule: Both sides attack on their own wing, so count who arrives first.
+- match: ["Sicilian Defense: McDonnell Attack", "Sicilian Defense: Grand Prix Attack"]
+  idea: An early f4 aims straight at the black king, with the bishop on c4 or b5 and the queen on its way to h4.
+  white: ["f5 to open the f-file and the diagonal of the bishop", "Qe1-h4 and Ng5"]
+  black: ["...e6 and ...d5 to close the diagonal of the bishop and hit the centre", "...Nge7 stops f5"]
+  rule: The counter to a wing attack is the break in the centre.
+- match: ["Sicilian Defense: Bowdler Attack"]
+  idea: White brings the bishop to c4 before the centre is settled. Black gets easy play by hitting it with ...e6 and ...d5.
+  white: ["Keep a retreat for the bishop ready with a4 or c3", "d3 and Nc3 keep the centre firm"]
+  black: ["...e6 and then ...d5 with tempo on the bishop", "...a6 and ...b5 gains space the same way"]
+  rule: A bishop that can be hit by a pawn move costs time.
+- match: ["Sicilian Defense: Wing Gambit"]
+  idea: White gives the b-pawn to pull the c-pawn away from the centre and then builds with d4.
+  white: ["d4 with a full centre", "a3 to open lines on the queenside"]
+  black: ["Take, then strike at once with ...d5"]
+  rule: A quick ...d5 answers most wing gambits.
+- match: ["Sicilian Defense"]
+  idea: Black fights for d4 with the c-pawn. If the pawns are traded there, Black has the half-open c-file and one more centre pawn, while White is ahead in development.
+  white: ["Use the lead in development before the game gets quiet", "Play in the centre and on the kingside"]
+  black: ["Rook to the c-file and pressure on the queenside", "The freeing break is ...d5"]
+  rule: In open Sicilians the side that stops attacking usually starts losing.
+- match: ["Four Knights Game", "Three Knights Opening"]
+  idea: Both sides bring the knights out first. The game is sound and even; the tension is about who can play d4 or ...d5 in a good moment.
+  white: ["Bb5 or d4 to put questions to the centre", "Castle early and open the centre with the king safe"]
+  black: ["Copying works only until a check or a pin: look for ...d5 or ...Nd4", "...Bb4 pins the knight that guards e4"]
+  rule: In symmetrical positions the side to move has the first threat, so do not copy without looking.
+- match: ["Philidor Defense"]
+  idea: Black supports e5 with the d-pawn. The position is solid but a little passive, because the bishop on f8 is shut in.
+  white: ["d4 to open the centre while Black is behind in development", "Bc4 and Ng5 look at f7"]
+  black: ["Keep the centre together with ...Nd7, ...Be7 and ...c6", "Free the game with ...exd4 or, later, ...d5"]
+  rule: Solid does not mean slow; get castled before the centre opens.
+- match: ["Van't Kruijs Opening"]
+  idea: A modest first move with the e-pawn. White lets Black take the centre and hopes to attack it later, often as a French or a Queen's Gambit with an extra move.
+  white: ["d4 and c4 give a normal game", "b3 and Bb2 look at e5"]
+  black: ["Take the centre with ...e5 and ...d5 and develop naturally"]
+  rule: Whoever is offered the centre should take it and then protect it.
+- match: ["Nimzo-Larsen Attack"]
+  idea: The bishop goes to b2 and presses on e5 and g7 from far away. White gives Black the centre as a target.
+  white: ["Pressure on e5 with Bb5, Nf3 or f4", "Trade the dark squares: e3, d4 or c4"]
+  black: ["Hold e5 with ...d6 or ...Bd6 and castle", "...d5 gives a full centre"]
+  rule: The long diagonal decides, so think twice before a pawn move that opens it.
+- match: ["Bishop's Opening"]
+  idea: The bishop comes to c4 at once and looks at f7, while the f-pawn stays free to move.
+  white: ["d3 and Nc3, then f4", "A quick Qf3 or Qh5 only when it really threatens something"]
+  black: ["...Nf6 hits e4 at once", "...c6 and ...d5 takes the centre with tempo on the bishop"]
+  rule: Every attack on f7 with two pieces can be met by simple development.
+- match: ["Hungarian Opening"]
+  idea: White starts with the fianchetto and waits to see how Black sets up. It often turns into a King's Indian or an English with another move order.
+  white: ["Bg2, Nf3, O-O, then hit the centre with c4 or e4"]
+  black: ["Take the centre and develop; there is no pressure yet"]
+  rule: The bishop on g2 is worth most when the centre opens.
+- match: ["Benoni Defense: Old Benoni", "Benoni Defense"]
+  idea: Black hits d4 with the c-pawn. When White pushes to d5 the position gets a space advantage for White and a half-open file or a queenside majority for Black.
+  white: ["Use the space: e4 and the break e5", "Nf3-d2-c4 heads for d6"]
+  black: ["...b5 on the queenside", "Pressure on the e-file and the long diagonal"]
+  rule: White plays in the centre, Black on the queenside.
+- match: ["Nimzowitsch Defense"]
+  idea: Black answers with the knight instead of a pawn and wants to hit the white centre with ...d5 or ...e5.
+  white: ["Take the space with d4 and d5", "Develop calmly; the knight on c6 blocks the c-pawn"]
+  black: ["...d5 at once, often as a Scandinavian with an extra knight move", "...e5 to stop the centre"]
+  rule: A knight in front of the c-pawn needs a pawn break elsewhere.
+- match: ["Old Indian Defense"]
+  idea: Black builds a small, firm centre with ...d6 and ...e5 and keeps the bishop on e7.
+  white: ["Take space with c4 and e4 and keep the tension", "d5 closes the centre and starts play on the queenside"]
+  black: ["...e5, ...c6 and a break with ...d5 or ...b5", "Trade a piece or two: the small position gets easier"]
+  rule: With less space, trades help.
+- match: ["Indian Defense"]
+  idea: Black stops e4 with the knight and decides later between ...g6, ...e6 and ...d6, so the pawn structure is still open.
+  white: ["c4 and Nc3 prepare e4", "Quiet set-ups with Bf4 or Bg5 avoid theory"]
+  black: ["Hit the centre with ...c5 or ...d5", "Fianchetto with ...g6 or ...b6"]
+  rule: Black gives the centre to attack it, so an attack on it has to come.
+- match: ["Queen's Pawn Game: Stonewall Attack"]
+  idea: White locks the centre with pawns on d4, e3, f4 and c3, puts a knight on e5 and attacks the king with the bishop on d3 and the queen.
+  white: ["Knight to e5, then rook to f3 and h3 or the queen to h5", "The bishop on c1 is the problem piece: trade it or bring it to h4 by way of d2 and e1"]
+  black: ["...c5 and ...b6 with ...Ba6 to trade the strong bishop", "Put a knight on e4"]
+  rule: A fixed pawn wall gives an easy plan and a hole next to it, here e4.
+- match: ["Queen's Pawn Game"]
+  idea: White starts with the d-pawn without an early c4. The bishop on c1 often comes out first, and the break e4 or c4 follows later.
+  white: ["Bishop out before e3 shuts it in", "e4 as the main break"]
+  black: ["...c5 hits the centre", "...Bf5 or ...Bg4 solves the problem of the light bishop"]
+  rule: In quiet openings the first good pawn break decides who has the initiative.
+- match: ["Bird Opening: From's Gambit"]
+  idea: Black gives a pawn to open the diagonals to the white king, which the first move has weakened.
+  white: ["Meet the attack on h2 with Nf3 and g3, or give the pawn back with e4", "Trade queens when possible"]
+  black: ["Bishop to d6, queen to h4 or pawn to g5: play with threats"]
+  rule: After the f-pawn has moved, look at every check on the h4-e1 diagonal.
+- match: ["Bird Opening"]
+  idea: The f-pawn takes control of e5, like a Dutch with an extra move. The king is a little weaker for it.
+  white: ["Knight to e5 and rook to f3 for an attack on the king", "The break e4 opens the game"]
+  black: ["...d5 and ...c5 take the centre", "...g6 and ...Bg7 look at e5"]
+  rule: After the f-pawn has moved, look at every check on the h4-e1 diagonal.
+- match: ["Owen Defense", "English Defense"]
+  idea: The bishop goes to b7 and attacks e4 from a distance. White gets a big centre and must keep it standing.
+  white: ["Bd3 and Nc3 hold e4", "d5 shuts the bishop on b7 out"]
+  black: ["...Bb4 and ...f5 or ...c5 attack the centre", "Trade the piece that guards e4"]
+  rule: A big centre is strong while it is protected and weak when it has to move.
+- match: ["Pirc Defense", "Modern Defense", "Robatsch Defense"]
+  use: pirc
+- match: ["Elephant Gambit"]
+  idea: Black strikes in the centre on move two and gives a pawn for quick development. White keeps an advantage by taking and developing.
+  white: ["Take on d5 and develop with tempo; Qe2 makes the pawn on e4 uncomfortable", "Give the pawn back if it wins time"]
+  black: ["...e4 chases the knight", "...Bd6 and a quick castle"]
+  rule: Against a gambit, take and develop.
+- match: ["Mieses Opening"]
+  idea: A quiet first move with the d-pawn. White wants to play a black opening with an extra move.
+  white: ["e4 or g3 with a reversed King's Indian or Pirc"]
+  black: ["Take the centre with ...e5 and ...d5"]
+  rule: An extra move helps only when it is used for a plan.
+- match: ["Horwitz Defense"]
+  idea: A flexible first move with the e-pawn. Black can still choose a French, a Queen's Gambit, a Dutch or a Nimzo-Indian.
+  white: ["c4 or e4, depending on which positions you know better"]
+  black: ["...d5, ...f5 or ...c5 fixes the structure you want"]
+  rule: Move orders matter, so know where you want to end up.
+- match: ["Van Geet Opening"]
+  idea: The knight comes out first and hits d5 and e4. White hopes for a transposition into better known lines.
+  white: ["e4 or d4 next, before the knight is chased"]
+  black: ["...d5 invites e4; ...d4 gains time on the knight"]
+  rule: A knight in front of the c-pawn makes c4 impossible, so the break is e4.
+- match: ["Center Game"]
+  idea: White opens the centre at once and takes back with the queen, which then loses a move when ...Nc6 attacks it.
+  white: ["Queen to e3, castle long and attack on the kingside", "Bishop to d2 and knight to c3"]
+  black: ["Develop with tempo on the queen", "...Bb4 and ...Re8 press on e4"]
+  rule: An early queen gives the opponent free developing moves.
+- match: ["Danish Gambit"]
+  idea: White gives one or two pawns for open diagonals to f7 and g7 and a big lead in development.
+  white: ["Bishops to c4 and b2, queen to b3 or d5", "Castle long and use the d-file"]
+  black: ["Give a pawn back with ...d5: that ends most of the attack", "Trade queens"]
+  rule: The best answer to a double gambit is to return a pawn at the right moment.
+- match: ["Saragossa Opening"]
+  idea: White prepares d4 with the c-pawn and waits. It can become a Caro-Kann or a Slav with colours reversed.
+  white: ["d4 with a firm centre"]
+  black: ["Take the centre with ...e5 or ...d5"]
+  rule: A quiet first move gives the opponent the first word in the centre.
+- match: ["Polish Opening", "Polish Defense"]
+  idea: The b-pawn takes space on the queenside and makes room for the bishop on b2, but it leaves the centre to the opponent.
+  white: ["Bb2 against e5", "a3, c4 and pressure on the queenside"]
+  black: ["...e5 hits b4 at once", "...a5 undermines the pawn"]
+  rule: A wing pawn that runs ahead has to be protected later.
+- match: ["Latvian Gambit"]
+  idea: Black answers the attack on e5 with a counter-attack on e4. It is risky, because the diagonal to the own king opens.
+  white: ["Nxe5 and then Qh5+ or d4: look at every check", "Develop with tempo on the queen"]
+  black: ["...Qf6 and ...fxe4 with quick development"]
+  rule: Never move the f-pawn without checking the diagonal from h5 to e8.
+- match: ["Rapport-Jobava System"]
+  use: jobava
+- match: ["Grob Opening", "Borg Defense"]
+  idea: A pawn move next to the own king that hopes for a quick mistake on the long diagonal. It weakens the kingside for the rest of the game.
+  white: ["The bishop on g2 looks at d5 and b7"]
+  black: ["Answer in the centre and leave the g-pawn for later", "...h5 opens the weakened wing"]
+  rule: The best answer to a wing move is the centre.
+- match: ["Rat Defense"]
+  idea: Black waits with the d-pawn and keeps ...e5, ...g6 and ...f5 in reserve.
+  white: ["Take the full centre with e4 and c4"]
+  black: ["...e5 at once; after a queen trade the king on d8 is not badly placed"]
+  rule: When the opponent waits, take space.
+- match: ["Mikenas Defense"]
+  idea: Black attacks d4 with the knight and invites the pawn to come forward.
+  white: ["d5 gains time on the knight", "c4 and Nf3 with more space"]
+  black: ["...e5 and pressure on the dark squares"]
+  rule: Gain space with tempo when you can hold it.
+- match: ["Barnes Opening", "Kádas Opening", "Ware Opening", "Clemenz Opening", "Amar Opening", "Anderssen's Opening", "Sodium Attack", "Durkin", "Carr Defense", "Goldsmith Defense", "St. George Defense", "Ware Defense", "Barnes Defense", "Fred Defense", "Corn Stalk Defense", "Lemming Defense", "Adams Defense", "Creepy Crawly"]
+  idea: An unusual move at the edge of the board. It gives away the fight for the centre on the first moves but takes the opponent out of the book.
+  white: ["Take the centre and develop", "Look at the squares the odd move has weakened"]
+  black: ["Take the centre and develop", "Look at the squares the odd move has weakened"]
+  rule: Do not try to punish it at once; two centre pawns and three pieces out are the punishment.
+- match: ["Duras Gambit"]
+  idea: Black gives the f-pawn on move one. White takes and has an extra pawn and a safer king.
+  white: ["Take, play d4 and look for Qh5+"]
+  black: ["Develop fast and win the pawn on f5 back"]
+  rule: Never move the f-pawn without checking the diagonal from h5 to e8.
+- match: ["King's Pawn Game: Wayward Queen Attack", "King's Pawn Game: Napoleon Attack"]
+  idea: White brings the queen out on move two to attack f7 and e5. Black gets time by attacking her.
+  white: ["Bc4 with a mate threat on f7; after the defence the queen has to go back"]
+  black: ["...Nc6 protects e5, ...g6 or ...Qe7 covers f7, then ...Nf6 gains time"]
+  rule: Protect f7, attack the queen and develop; there is no need to be afraid.
+- match: ["King's Pawn Game: Damiano Defense"]
+  idea: Black protects e5 with the f-pawn, which weakens the king and takes the best square from the knight.
+  white: ["Nxe5 is possible at once, because taking back allows Qh5+"]
+  black: ["Do not take the knight; ...Qe7 wins the pawn back"]
+  rule: The f-pawn is a guard of the king and not of e5.
+- match: ["King's Pawn Game", "King's Knight Opening"]
+  idea: Both sides have a pawn in the centre and the game is still open. Quick development and castling matter more than any single pawn.
+  white: ["Knights out, bishop to c4 or b5, castle, then d4"]
+  black: ["Protect e5 while developing and look for ...d5"]
+  rule: Knights and bishops first, then the king, then the rooks.

@@ -136,7 +136,7 @@ def main():
     out += coach_view(g, cv, h)
     osu = g.get("opening_summary")
     if osu:
-        out += ["## The opening in general", osu["text"]] + ([f"Typical plans for {osu.get('plans_for') or 'both sides'}: " + "; ".join(osu["plans"]) + "."] if osu.get("plans") else [])
+        out += ["## The opening in general", osu["text"]] + [f"Typical plans for {w}: {'; '.join(ps)}." for w, ps in osu["plans"].items()] + ([f"Remember: {osu['rule']}"] if osu.get("rule") else [])
     out += ["## The moves"] + moves(g, cv) + [f"\nResult: {g.get('result', '')}"]
     txt = "\n".join(out) + "\n"
     if len(sys.argv) > 2:

@@ -279,7 +279,8 @@ export function mount(el, data, opts = {}) {
   function openingCard() {
     const o = data.opening_summary;
     if (!o) return "";
-    return `<div class="rv-card"><h3>The opening in general</h3><p class="rv-text">${esc(o.text)}</p>${o.plans?.length ? `<p class="small"><b>Typical plans for ${esc(o.plans_for || "both sides")}:</b></p><ul class="rv-list">${o.plans.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>`;
+    const plans = Array.isArray(o.plans) ? (o.plans.length ? [[o.plans_for || "both sides", o.plans]] : []) : Object.entries(o.plans || {});
+    return `<div class="rv-card"><h3>The opening in general</h3><p class="rv-text">${esc(o.text)}</p>${plans.map(([who, ps]) => `<p class="small"><b>Typical plans for ${esc(who)}:</b></p><ul class="rv-list">${ps.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}${o.rule ? `<p class="small"><b>Remember:</b> ${esc(o.rule)}</p>` : ""}</div>`;
   }
   // what the engine saw, for who wants the details
   function engineCard(p) {

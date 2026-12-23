@@ -19,8 +19,13 @@ def test_line_plan_rook_behind_passed_pawn():
 
 
 def test_profile_by_eco():
-    assert XP.profile_for("C99")["id"] == "ruy"
-    assert XP.profile_for("A85")["name"].startswith("Dutch")
+    assert "knight on c6" in XP.profile_for("C99")["idea"] and list(XP.profile_for("C99")["plans"]) == ["White"]
+    assert list(XP.profile_for("A85")["plans"]) == ["Black"]
     assert XP.profile_for(None) is None
+    # a family by its name, for both sides; a variation with its own text beats the ECO range; "use" borrows a profile
+    f = XP.profile_for("A40", "Englund Gambit Complex: Hartlaub-Charlick Gambit")
+    assert f["rule"] and set(f["plans"]) == {"White", "Black"}
+    assert "c-pawn to open" in XP.profile_for("B21", "Sicilian Defense: Smith-Morra Gambit Accepted")["idea"]
+    assert XP.profile_for("B00", "Pirc Defense")["plans"]
 
 

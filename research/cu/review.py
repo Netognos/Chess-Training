@@ -1211,16 +1211,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
     key = sorted([p for p in plies if p["cls"] in ("mistake", "blunder")], key=lambda p: -p["loss"])[:6]
     h = dict(game.headers)
     mid_, end_ = DV.divide(boards)
-    from . import explain as XP
-    try:
-        import re as _re_e
-        eco_ = game.headers.get("ECO") if _re_e.match(r"^[A-E]\d\d$", game.headers.get("ECO", "")) else opening[0]
-        at_ = boards[next((x for x in (mid_, end_) if x is not None), len(boards) - 1)]
-        names_ = ST.named_structures(at_)
-        osum = XP.opening_summary(eco_, opening[1], names_[0]["name"] if names_ else None, at_)
-    except Exception:    # noqa: BLE001
-        osum = None
-    res_ = dict(version=5, headers=h, opening_summary=osum, end_fen=fens[-1], end_line=(dict(name="At the end", kind="end", start=fens[-1], moves=line_moves(fens[-1], res[fens[-1]].lines[0].pv)) if res.get(fens[-1]) and res[fens[-1]].lines else None), result=h.get("Result", "*"),
+    res_ = dict(version=5, headers=h, end_fen=fens[-1], end_line=(dict(name="At the end", kind="end", start=fens[-1], moves=line_moves(fens[-1], res[fens[-1]].lines[0].pv)) if res.get(fens[-1]) and res[fens[-1]].lines else None), result=h.get("Result", "*"),
                 engine=dict(name="Stockfish", nodes=nodes, depth=depth), summary=summary,
                 opening=dict(eco=opening[0], name=opening[1], theory_until=out_of_book),
                 key_moments=[p["ply"] for p in sorted(key, key=lambda p: p["ply"])],

@@ -1054,7 +1054,9 @@ def build_levels(g: dict) -> dict:
         g["plans"] = [{k: v for k, v in e.items()} for e in PL.find(g["plies"])]    # read once, used by every level
     except Exception:    # noqa: BLE001
         g["plans"] = []
+    from . import explain as XP
     from . import opening_rules as OR
+    g["opening_summary"] = XP.opening_of(g)
     try:
         g["opening_principles"] = OR.annotate(g["plies"], min((v for v in (g.get("phase_start") or {}).values() if v is not None), default=len(g["plies"])))   # read once
         g["opening_principles_text"] = OR.summary_text(g["opening_principles"]) if chess.Board(g["plies"][0]["fen"]).board_fen() == chess.STARTING_BOARD_FEN else []

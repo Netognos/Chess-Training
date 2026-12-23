@@ -11,6 +11,7 @@ captured); nothing is said that the line or the board does not show.
 """
 from __future__ import annotations
 
+import functools
 import re
 from pathlib import Path
 from types import SimpleNamespace
@@ -228,16 +229,11 @@ def line_plan(fen: str, pv: list[str], plies: int = 16, base_fen: str | None = N
 
 # ------------------------------------------------------------------------------------------------ lessons
 # ------------------------------------------------------------------------------------------------ opening summary
-_PROFILES = None
-
-
-def _profiles() -> list[dict]:
-    global _PROFILES
-    if _PROFILES is None:
-        import yaml
-        p = Path(__file__).resolve().parents[2] / "knowledge" / "openings" / "profiles.yaml"
-        _PROFILES = yaml.safe_load(p.read_text()) if p.exists() else []
-    return _PROFILES
+@functools.lru_cache(maxsize=None)
+def _profiles(name: str = "profiles.yaml") -> list[dict]:
+    import yaml
+    p = Path(__file__).resolve().parents[2] / "knowledge" / "openings" / name
+    return yaml.safe_load(p.read_text()) if p.exists() else []
 
 
 def _eco_in(eco: str, spec: str) -> bool:
@@ -253,17 +249,26 @@ def _eco_in(eco: str, spec: str) -> bool:
     return False
 
 
-def profile_for(eco: str | None) -> dict | None:
-    if not eco or not re.match(r"[A-E]\d\d", eco):
-        return None
-    hits = [p for p in _profiles() if _eco_in(eco, p.get("eco", ""))]
+def profile_for(eco: str | None, name: str | None = None) -> dict | None:
+    """What is known about this opening: {idea, plans: {"White": [...], "Black": [...]}, rule}. A profile of the ECO range, or the
+    family with the longest name that fits (`families.yaml`). A family goes first when it is written for this very variation, or when
+    the ECO range belongs to another opening."""
+    own = [(len(m), f) for f in _profiles("families.yaml") for m in f["match"] if (name or "").startswith(m)]
+    fam = max(own, key=lambda z: z[0]) if own else None
+    hits = [p for p in _profiles() if eco and re.match(r"[A-E]\d\d", eco) and _eco_in(eco, p.get("eco", ""))]
+    if fam and fam[1].get("use"):
+        hits, fam = [p for p in _profiles() if p["id"] == fam[1]["use"]], None
+    known = hits and any(re.split(r"\W", p["name"])[0] in name for p in hits) if fam else False       # is the profile about this opening?
+    if fam and (not known or ":" in max((m for m in fam[1]["match"] if name.startswith(m)), key=len)):
+        return dict(idea=fam[1]["idea"], plans={"White": fam[1].get("white", []), "Black": fam[1].get("black", [])}, rule=fam[1].get("rule", ""))
     if not hits:
         return None
 
     def width(p):
         m = re.findall(r"[A-E](\d\d)", str(p.get("eco", "")))
         return (int(m[-1]) - int(m[0])) if len(m) >= 2 else 0
-    return min(hits, key=width)                 # the most specific profile
+    p = min(hits, key=lambda p: (re.split(r"\W", p["name"])[0] not in (name or ""), width(p)))       # by its name, then the most specific
+    return dict(idea=p.get("idea", ""), plans={"White" if p.get("side") == "w" else "Black": p.get("plans", [])}, rule="")
 
 
 _BLACK_MOVE = re.compile(r"\.\.\.([a-h])(x[a-h])?([1-8])(?![0-9])")
@@ -412,33 +417,38 @@ def _feasible(text: str, b: chess.Board) -> bool:
 
 
 def opening_summary(eco: str | None, name: str | None, structure: str | None = None, board: chess.Board | None = None) -> dict | None:
-    prof = profile_for(eco)
+    """{name, eco, text, plans: {"White": [...], "Black": [...]}, rule}: only what still fits the board at the end of the opening."""
+    prof = profile_for(eco, name)
     if not (prof or name):
         return None
-    lines = []
-    if name:
-        lines.append(f"{name}" + (f" ({eco})" if eco else "") + ".")
+    lines = [f"{name}" + (f" ({eco})" if eco else "") + "."] if name else []
+    plans: dict = {}
     if prof:
-        idea = prof.get("idea", "").strip()
+        idea = prof["idea"].strip()
         if board is not None:
             sents = re.split(r"(?<=[.;])\s+", idea)
-            idea = " ".join(x for x in sents if _feasible(x, board) and not (
+            idea = " ".join(x for n, x in enumerate(sents) if (n == 0 or _feasible(x, board)) and not (
                 re.match(r"In (the )?[A-Z]", x) and not all(w in (name or "") for w in re.findall(r"[A-Z][a-z]+", x.split("(")[0]) if w not in ("In", "The"))))
         lines.append(idea)
-    plans = list(prof.get("plans", [])) if prof else []
-    if board is not None:
-        plans = [x for x in plans if _feasible(x, board)]
-        named = ["Carlsbad", "IQP", "isolated", "Maroczy", "Hedgehog", "Stonewall", "hanging pawns", "minority attack",
-                 "French chain", "King's Indian"]
-        plans = [x for x in plans if not any(n.lower() in x.lower() and n.lower() not in (structure or "").lower()
-                                             for n in named)]
-        # a plan named after another variation or system ("Tartakower (...b6) or Lasker (...Ne4) systems") only
-        # belongs to that variation
+        named = ["Carlsbad", "IQP", "isolated", "Maroczy", "Hedgehog", "Stonewall", "hanging pawns", "minority attack", "French chain", "King's Indian"]
+        # a plan named after another variation or system ("Tartakower (...b6) or Lasker (...Ne4) systems") only belongs to that variation
         ctx = f"{name or ''} {structure or ''}"
-        plans = [x for x in plans if all(w in ctx for w in re.findall(r"\b[A-Z][a-z]{3,}\b", x)
-                                         if w not in ("White", "Black", "Then", "Often", "With", "After", "Play"))]
-    plans = plans[:3]
-    who = ("White" if prof and prof.get("side") == "w" else "Black") if prof else None
-    return dict(name=name, eco=eco, text=" ".join(x for x in lines if x), plans=plans, plans_for=who,
-                profile=prof.get("name") if prof else None)
+        for who, ps in prof["plans"].items():
+            got = [x for x in ps if board is None or _feasible(x, board) and not any(n.lower() in x.lower() and n.lower() not in (structure or "").lower() for n in named)
+                   and all(w in ctx for w in re.findall(r"\b[A-Z][a-z]{3,}\b", x[1:]) if w not in ("White", "Black"))]
+            if got:
+                plans[who] = got[:3]
+    return dict(name=name, eco=eco, text=" ".join(x for x in lines if x), plans=plans, rule=(prof or {}).get("rule", ""))
 
+
+def opening_of(g: dict) -> dict | None:
+    """`opening_summary` for a review: the ECO of the game file when it has one, the board where the opening ended."""
+    from . import structures as ST
+    plies, op, h = g["plies"], g.get("opening") or {}, g.get("headers") or {}
+    eco = h["ECO"] if re.match(r"[A-E]\d\d$", h.get("ECO") or "") else op.get("eco")
+    i = min((v for v in (g.get("phase_start") or {}).values() if v is not None), default=len(plies))
+    b = chess.Board(plies[min(i, len(plies) - 1)]["fen"])
+    if i >= len(plies):
+        b.push(chess.Move.from_uci(plies[-1]["uci"]))
+    names = ST.named_structures(b)
+    return opening_summary(eco, op.get("name"), names[0]["name"] if names else None, b)
