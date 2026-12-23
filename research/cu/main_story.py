@@ -136,8 +136,10 @@ def tell(g: dict, view: dict) -> list:
     if miss and win and "missing chances" not in th:
         w = [q for q in miss if q["color"] != win]
         if w:
-            q = max(w, key=lambda q: _w(q, "eval", q["color"]))
-            won = _w(q, "eval", q["color"]) >= 72
+            won = max(_w(q, "eval", q["color"]) for q in w) >= 72
+            gone = [q for q in w if _w(q, "eval", q["color"]) >= (72 if won else 40) and _w(q, "eval_after", q["color"]) < (68 if won else 35)]
+            q = max(gone, key=lambda q: q.get("loss") or _w(q, "eval", q["color"]) - _w(q, "eval_after", q["color"]), default=None)
+        if w and q:
             out.append(f"{SIDE[q['color']]}'s best chance to {'win' if won else 'save it'} passed with {_nm(q)}{because(q)}.")
     return out
 

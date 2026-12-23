@@ -505,6 +505,9 @@ def honest(q: dict, ms: list) -> None:
         z = re.search(r"[Ii]t loses a (knight|bishop)\b[^.;]*takes the (knight|bishop)\b", t)
         if z and z[1] != z[2]:
             t = t.replace(f"loses a {z[1]}", "loses a piece", 1)
+        now = _cp(q.get("eval_after"), q["color"] == "w")
+        if x is not None and now is not None and x - now < 220 and abs(now) < 300:      # part of it comes back: say no more than it costs
+            t = re.sub(r"([Ii]t loses) a (?:piece|knight|bishop)(?= for |:)(?! for)", r"\1 material", t, count=1)
         if "closer to the centre" in t and b_k(q, a):
             t = re.sub(r": (?:the king gets a better square: )?it is closer to the centre, where a king belongs in the endgame", "", t)
         if x is not None and -25 <= x <= 25:

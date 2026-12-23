@@ -215,6 +215,8 @@ def test(pool, boards: list, at: list, maps: list, nodes: int, play: int = 50_00
                                                  reply=z.best.pv[:6]))
         for s, e, f in tr:
             z = got.get(f)
+            if b.piece_type_at(s) == b.piece_type_at(e) == chess.BISHOP and (chess.square_rank(s) + chess.square_file(s) + chess.square_rank(e) + chess.square_file(e)) % 2:
+                continue                                       # bishops of opposite colours never meet
             if z and z.best and base.best and base.best.cp is not None and z.best.cp is not None:
                 sg = 1 if b.turn == b.color_at(s) else -1
                 d["trades"].append(dict(give=sn(s), get=sn(e), gain=sg * (z.best.cp - base.best.cp)))

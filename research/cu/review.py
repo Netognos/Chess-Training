@@ -1068,7 +1068,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
                 else:
                     if cls == "inaccuracy" and lop_ >= 200 and cp_loss < 110:
                         cls = "good"                   # far from equal, a point more or less is within the engine's doubt
-                    if cls == "inaccuracy" and lop_ >= 300 and cp_loss < 150:
+                    if cls == "inaccuracy" and lop_ >= 300 and cp_loss < 200:
                         cls = "good"                   # won before and won after it
                     if cls in ("inaccuracy",) and cp_loss < 30:
                         cls = "good"                   # a few hundredths in a clear position: engine noise, no mark

@@ -8,7 +8,12 @@ Everything is measured in winning chances (0 to 100) for the side that made the 
 """
 from __future__ import annotations
 
+import re
+
+import chess
+
 from .basics import BAD
+from .material import outcome
 from .scoring import win_pct
 
 
@@ -44,6 +49,37 @@ def measure(q: dict, nx: dict | None) -> dict | None:
     return dict(loss=round(loss, 1), answer=None if answer is None else round(answer, 2), missed=None if missed is None else round(missed, 2), main=main)
 
 
+def _does(nx: dict, z: dict) -> str:
+    """What the answer does, when the board says so with a verb that needs no more explanation."""
+    from .review import move_purpose
+    t = move_purpose(chess.Board(nx["fen"]), chess.Move.from_uci(z["uci"])).split(";")[0].strip(" .")
+    return t if t and len(t) < 90 and re.match(r"(?:attacks|defends|protects|threatens|takes|wins|blocks|opens|gives|pins|develops|covers|guards|puts|stops|prevents|makes|brings|keeps|challenges|frees|supports)\b", t) else ""
+
+
+def quiet_loss(q: dict, nx: dict | None) -> str:
+    """The game is already decided, so the move gets no mark, but a piece was given or left: say it all the same."""
+    us, a0 = q["color"] == "w", (q.get("alternatives") or [None])[0]
+    r = ((nx or {}).get("alternatives") or [None])[0]
+    now, sh = wp(q.get("eval_after"), us), q.get("short") or ""
+    if now is None or q.get("cls") in BAD or not a0 or not r or not r.get("moves") or not a0.get("moves") or 25 < now < 75:
+        return ""
+    best = [m["uci"] for m in a0["moves"]]
+    own = outcome(q["fen"], best[:11], us).net if len(best) > 3 else 0
+    b = chess.Board(nx["fen"])
+    m = chess.Move.from_uci(r["uci"])
+    if b.is_capture(m) and b.piece_type_at(m.to_square) not in (None, chess.PAWN) and r["san"] not in sh:
+        lost = outcome(nx["fen"], [z["uci"] for z in r["moves"]][:11], not us).net
+        was_taking = chess.Board(q["fen"]).is_capture(chess.Move.from_uci(q["uci"]))
+        if lost >= 2.5 and own > -1 and not was_taking and "to be taken" not in sh and "under attack" not in sh:
+            return f"It leaves the {chess.piece_name(b.piece_type_at(m.to_square))} on {chess.square_name(m.to_square)}: {r['san']} takes it. The game was already decided, so it gets no mark"
+    x = chess.Board(q["fen"])
+    m = chess.Move.from_uci(a0["uci"])
+    then = outcome(nx["fen"], [z["uci"] for z in r["moves"]][:11], us).net if len(r["moves"]) > 3 else 0
+    if a0["san"] != q["san"] and x.is_capture(m) and x.piece_type_at(m.to_square) not in (None, chess.PAWN) and own >= 2.5 and own - then >= 2.5 and not x.is_capture(chess.Move.from_uci(q["uci"])) and a0["san"] not in sh:
+        return f"{a0['san']} was there for the taking and wins the {chess.piece_name(x.piece_type_at(m.to_square))}; the game was already decided, so it gets no mark"
+    return ""
+
+
 def _place(sh: str, best: str) -> str:
     """The words in the comment that 'X was the one good move' replaces; nothing when the comment names X in another way."""
     for old in (f"Better: {best}.", f"{best} was clearly better", f"{best} was better"):
@@ -66,7 +102,8 @@ def sentence(q: dict, nx: dict | None, m: dict) -> str:
         if q["uci"][2:4] == (r[0].get("uci") or "")[2:4]:            # taking back is no discovery
             return ""
         if left < 7 and r[0]["san"] not in sh and "only " not in sh:
-            return f"Only {r[0]['san']} punishes it"
+            why = _does(nx, r[0])
+            return f"Only {r[0]['san']} punishes it" + (f": it {why}" if why else "")
     return ""
 
 
@@ -84,6 +121,10 @@ def order(g: dict, views: list) -> None:
 def apply(g: dict, views: list) -> None:
     ps = g["plies"]
     for i, q in enumerate(ps):
+        z = quiet_loss(q, ps[i + 1] if i + 1 < len(ps) else None)
+        if z:
+            sh = (q.get("short") or q["san"]).rstrip(" .")
+            q["short"] = f"{q['san']}: {z[0].lower() + z[1:] if z.startswith('It') else z}." if sh == q["san"] else f"{sh}. {z}."
         m = q.get("main_reason")
         s = sentence(q, ps[i + 1] if i + 1 < len(ps) else None, m) if m and q.get("short") else ""
         if not s:

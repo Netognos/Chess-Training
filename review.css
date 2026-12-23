@@ -120,7 +120,7 @@ body.review-standalone {
 .rv-keys { display: flex; flex-wrap: wrap; gap: 6px; }
 .rv-index { width: 100%; margin-top: 10px; }
 .rv-index tr[data-i] { cursor: pointer; } .rv-index tr[data-i]:hover td { background: var(--soft); }
-.rv-collapsed p, .rv-collapsed #rvList { display: none; }
+.rv-collapsed p, .rv-collapsed #rvList, .rv-collapsed #rvMine { display: none; }
 .board .mark.file { position: absolute; inset: 0; background: rgba(123, 79, 196, .13); pointer-events: none; }
 .review-standalone .hidden { display: none !important; }
 @media (max-width: 860px) { .rv-moves { max-height: 104px; margin-left: 0; } .rv-ctrl, .rv-layers { margin-left: 0; } .rv-graph { height: 64px; } }
@@ -161,3 +161,7 @@ body.review-standalone {
 .rv-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 .rv-career { width: 100%; height: 44px; display: block; margin: 2px 0 6px; } .rv-career polyline { fill: none; stroke: #1f6fd1; stroke-width: 2; vector-effect: non-scaling-stroke; } .rv-career line { stroke: #b5442f; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .rv-compare .rv-alt td { padding: 4px 6px 4px 0; vertical-align: top; } .rv-compare tr.on { background: rgba(31, 111, 209, .1); }
+
+/* coach review on the game page */
+.cr-box { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 4px; }
+.cr-bar { height: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; margin: 8px 0; } .cr-bar i { display: block; height: 100%; background: var(--accent, #2f7d4f); transition: width .6s linear; }

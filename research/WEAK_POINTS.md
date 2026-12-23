@@ -16,6 +16,7 @@ Scores are out of 100 (sheet: `docs/score-sheet.md`); the older rounds were give
 | x11 (patterns, one story, opening ideas, guards) | 48 and 54 | | "wins a bishop" in a drawn line, a story that disagreed with the marks |
 | x12 | | 51 and 41 | one recommended move ran into the same mate; roles in a gambit swapped |
 | x13 (after a deeper check of every recommendation) | 61* and 50 | | pattern taken from a side line, wrong "best chance", five pawns called four |
+| x14 (main reason, made in the app with the browser engine) | | 57 and 53 | hanging pieces passed over in silence, wrong "best chance", "only move" without a reason |
 
 \* this game had been used while building, so only the 50 is blind.
 
@@ -32,7 +33,9 @@ Scores are out of 100 (sheet: `docs/score-sheet.md`); the older rounds were give
 Per part in the three rounds after x10 (x11, x12, x13): correct 11.5, 9, 14.5 of 25; reasons 11.5, 10.5, 11.5 of 20; long view 7.5, 7.5, 7 of 15;
 opening 4.5, 4.5, 6 of 10; pieces 5, 4.5, 6 of 10; easy to read 4.5, 5, 4.5 of 10; what to learn 6.5, 5, 6 of 10.
 
-One tester per round and two games: differences below about 10 points are noise. So the score has stayed between 46 and 56 since x8: new
+x14: correct 13.5, reasons 12, long view 7.5, opening 6, pieces 5, easy to read 5.5, what to learn 5.5. Its general causes were repaired afterwards (not scored again).
+
+One tester per round and two games: differences below about 10 points are noise. So the score has stayed between 46 and 56 since x8 (average per round): new
 features made the review richer, not measurably better. What costs points every time: a sentence that is true on the board but is not the
 main reason, the same moment told in several places, and one or two hard errors per game that only a stronger check finds.
 

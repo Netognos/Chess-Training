@@ -1,7 +1,8 @@
 # Coach review: a game explained by phase, plan and move
 
 A PGN goes in; a review comes out that the app shows under **Analyse → Coach review**, and that also works as one
-`.html` file in any browser, without internet. Setup and commands: `research/REVIEW_SETUP.md`.
+`.html` file in any browser, without internet. In the app a review can be made for any loaded game (**My games**, open a
+game, *Coach review*): the same Python code runs there on the phone, see *In the app* below. Setup and commands: `research/REVIEW_SETUP.md`.
 
 ## What the reader sees
 
@@ -56,12 +57,30 @@ A PGN goes in; a review comes out that the app shows under **Analyse → Coach r
   it was played and what strong players choose.
 * **Human moves** (optional): the Maia-2 model says how many players of that rating would play the move.
 
+## The main reason
+
+A mistake often has several true reasons. `cu/main_reason.py` measures, in winning chances, how much of the loss goes away
+without the opponent's best answer (*answer*), and how much the second best move would have lost as well (*missed*). At 70%
+or more the comment says "X was the one good move"; when one hidden answer makes at least 60% of the loss (and 9% winning
+chances), it says "Only X punishes it". The same numbers choose which pattern is named. `scripts/reason_side_check.py` searches
+every such sentence again.
+
+## In the app
+
+`coachworker.js` starts Python (Pyodide) and Stockfish in one worker; `cu/web.py` replaces the engine pool. Stockfish answers
+without waiting (`tools/build_sync_engine.py`: the search never pauses), so the Python code is the same as on a computer.
+*Normal* is the setting `fast`, *Quick* is `instant`. Differences: Stockfish 19 lite instead of a full Stockfish, no human-move
+model, no remarks about the clock (the app does not keep the clock times). Reviews are kept in IndexedDB per player.
+After a change in `cu/`: `python3 tools/build_coach.py`.
+
 ## Files
 
 | File | What |
 |---|---|
 | `research/scripts/analyse.py` | one command: PGN in, `.html`, `.md` and `.json` out |
 | `research/cu/review.py` | the engine passes, marks and lines (`review_pgn`) |
+| `research/cu/main_reason.py` | which of the true reasons counts most |
+| `research/cu/web.py`, `coach/`, `coachreview.js`, `coachworker.js`, `coachengine.js` | the review inside the app |
 | `research/cu/divide.py` | where the middlegame and the endgame start |
 | `research/cu/patterns.py`, `main_story.py`, `opening_ideas.py` | the pattern behind a mistake; one story; what an opening move aims at |
 | `research/cu/piece_story.py`, `opening_depth.py`, `piece_story.js` | why a piece is worth that much; the opening move next to the others |

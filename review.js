@@ -36,6 +36,7 @@ function pieces(fen) { const b = []; fen.split(" ")[0].split("/").forEach((row, 
 const RAYS = { n: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]], b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
 RAYS.q = RAYS.k = [...RAYS.b, ...RAYS.r];
 // squares the piece can reach in up to three moves while everything else stands still: {square: path}; never over a square where it is lost
+const byPawn = (b, i, me) => { const w = me === me.toUpperCase(), d = w ? 7 : -9, p = w ? "p" : "P", f = i % 8; return (f > 0 && b[i + d] === p) || (f < 7 && b[i + d + 2] === p); };
 function reach(fen, map, sq) {
   const b = pieces(fen), from = idx(sq), t = b[from].toLowerCase(), slide = "brq".includes(t);
   const out = { [from]: [from] };
@@ -47,7 +48,7 @@ function reach(fen, map, sq) {
       while (f >= 0 && f < 8 && r >= 0 && r < 8) {
         const i = r * 8 + f, g = gainOn(map, sq, i);
         if (b[i] && i !== from) break;
-        if (g !== null && g > -0.8 && !(i in out)) { out[i] = [...out[a], i]; next.push(i); }
+        if (g !== null && g > -0.8 && !(i in out)) { out[i] = [...out[a], i]; if (!byPawn(b, i, b[from])) next.push(i); }          // never on from a square where a pawn takes it
         if (!slide) break;
         f += df; r += dr;
       }
@@ -514,16 +515,26 @@ export function mount(el, data, opts = {}) {
 }
 
 // ---------------------------------------------------------------------------------------- the app page
-export async function reviewPage(root, { names = [], addPuzzles = null, onPattern = null } = {}) {
+export async function reviewPage(root, { names = [], addPuzzles = null, onPattern = null, device = null, toGames = null } = {}) {
   const mine = names.filter(Boolean).map((x) => String(x).toLowerCase());
   const orient = (d) => d.orientation || (mine.includes(String(d.headers?.Black || "").toLowerCase()) ? "b" : "w");
   root.innerHTML = `<div class="card"><h2>Coach review</h2>
     <p>Every move of a game explained: what was better, why a move fails (step through the punishing line), the threats, and the plans with arrows on the board.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn secondary" style="cursor:pointer">Open a review file<input type="file" id="rvFile" accept=".json,application/json" hidden></label></div>
-    <p class="small muted" style="margin-top:8px">Reviews are made on a computer with <code>python research/scripts/review_game.py game.pgn</code> (about a minute per game). Reviews saved in the <code>reviews/</code> folder of the app appear below.</p>
+    <p class="small muted" style="margin-top:8px">To review one of your games, open it in <a href="#" id="rvGames">My games</a> and tap a button under "Coach review": it is made on this device. A review file from a computer (<code>research/scripts/review_game.py</code>) can be opened here too.</p>
+    <div id="rvMine"></div>
     <div id="rvList"></div></div><div id="rvView"></div>`;
   const list = root.querySelector("#rvList"), view = root.querySelector("#rvView");
   const show = (data) => { root.querySelector(".card").classList.add("rv-collapsed"); view.innerHTML = ""; const d = document.createElement("div"); view.appendChild(d); mount(d, data, { orientation: orient(data), onPattern, addPuzzles }); d.scrollIntoView({ block: "start" }); };
+  const toG = root.querySelector("#rvGames"); if (toG) toG.onclick = (e) => { e.preventDefault(); toGames?.(); };
+  const mineBox = root.querySelector("#rvMine"), openMine = async (key) => { const d = await device.load(key); if (d) show(d); };
+  const drawMine = async () => {
+    const xs = device ? await device.list() : [];
+    mineBox.innerHTML = xs.length ? `<h3>Made on this device</h3><table class="rv-index"><tr><th>Game</th><th>Accuracy</th><th></th></tr>${xs.map((x, i) => `<tr data-m="${i}" tabindex="0"><td><b>${esc(x.white)}</b> – <b>${esc(x.black)}</b><div class="small muted">${esc([x.date, x.result, x.opening, x.moves + " moves"].filter(Boolean).join(" · "))}</div></td><td>${esc((x.acc || []).map((a) => a ?? "?").join(" / "))}</td><td><button class="btn secondary small" data-del="${i}" aria-label="Remove this review">✕</button></td></tr>`).join("")}</table>` : "";
+    mineBox.querySelectorAll("tr[data-m]").forEach((tr) => { const x = xs[+tr.dataset.m]; tr.onclick = (e) => { if (!e.target.closest("[data-del]")) openMine(x.key); }; tr.onkeydown = (e) => { if (e.key === "Enter" && e.target === tr) openMine(x.key); }; });
+    mineBox.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => { if (b.textContent !== "Remove?") { b.textContent = "Remove?"; return; } await device.remove(xs[+b.dataset.del].key); drawMine(); }));
+  };
+  drawMine(); if (device?.open) openMine(device.open);
   root.querySelector("#rvFile").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
     try { show(JSON.parse(await f.text())); } catch (err) { list.innerHTML = `<p style="color:var(--bad)">This is not a review file (${esc(err.message)}).</p>`; }
@@ -533,10 +544,10 @@ export async function reviewPage(root, { names = [], addPuzzles = null, onPatter
     if (!r.ok) throw new Error();
     const idx = await r.json();
     if (!idx.length) throw new Error();
-    list.innerHTML = `<table class="rv-index"><tr><th>Game</th><th>Date</th><th>Result</th><th>Accuracy</th></tr>${idx.map((x, i) => `<tr data-i="${i}" tabindex="0"><td><b>${esc(x.white)}</b> – <b>${esc(x.black)}</b><div class="small muted">${esc(x.event || "")}</div></td><td>${esc(x.date || "")}</td><td>${esc(x.result || "")}</td><td class="small">${x.accuracy ? `${x.accuracy.white ?? "–"} / ${x.accuracy.black ?? "–"}` : ""}</td></tr>`).join("")}</table>`;
+    list.innerHTML = `<h3>In the app's own folder</h3><table class="rv-index"><tr><th>Game</th><th>Date</th><th>Result</th><th>Accuracy</th></tr>${idx.map((x, i) => `<tr data-i="${i}" tabindex="0"><td><b>${esc(x.white)}</b> – <b>${esc(x.black)}</b><div class="small muted">${esc(x.event || "")}</div></td><td>${esc(x.date || "")}</td><td>${esc(x.result || "")}</td><td class="small">${x.accuracy ? `${x.accuracy.white ?? "–"} / ${x.accuracy.black ?? "–"}` : ""}</td></tr>`).join("")}</table>`;
     list.querySelectorAll("tr[data-i]").forEach((tr) => {
       const open = async () => { const x = idx[+tr.dataset.i]; const rr = await fetch("reviews/" + x.file); show(await rr.json()); };
       tr.onclick = open; tr.onkeydown = (e) => { if (e.key === "Enter") open(); };
     });
-  } catch { list.innerHTML = `<p class="small muted">No reviews in the app's reviews/ folder yet.</p>`; }
+  } catch { list.innerHTML = `<p class="small muted"></p>`; }
 }
