@@ -303,7 +303,7 @@ export function mount(el, data, opts = {}) {
   }
 
   // ---------- the coach view: the game phase by phase, good and bad, key moments (with puzzles), lessons
-  const patternLine = (z) => (z ? `<p class="rv-text rv-pattern"><span class="rv-tag">Pattern</span> <b>${esc(z.name)}.</b> ${esc(z.text)}${z.learn ? ` <span class="muted">${esc(z.learn)}</span>` : ""}</p>` : "");
+  const patternLine = (z) => (z ? `<p class="rv-text rv-pattern"><span class="rv-tag">Pattern</span> <b>${esc(z.name)}.</b> ${esc(z.text)}${z.learn ? ` <span class="muted">${esc(z.learn)}</span>` : ""}${opts.onPattern ? ` <button class="rv-link" data-pattern="${esc(z.key)}">Your record with this pattern</button>` : ""}</p>` : "");
   const KIND = { missed: "missed chance", drift: "slow drift", decisive: "decisive", good: "good move", plan: "long-term idea", blunder: "blunder", mistake: "mistake", inaccuracy: "inaccuracy" };
   // a part of the start page; on a phone only the first parts are open
   const wide = () => !window.matchMedia || window.matchMedia("(min-width: 861px)").matches;
@@ -453,10 +453,11 @@ export function mount(el, data, opts = {}) {
       else if (open || st.sel) { st.sel = open && st.sel !== q ? q : null; st.row = st.at = null; draw(); panel(); }
       return;
     }
-    const t = e.target.closest("[data-at],[data-sel],[data-a],[data-line],[data-row],[data-j],[data-k],[data-pos],[data-alt],[data-cmp]");
+    const t = e.target.closest("[data-pattern],[data-at],[data-sel],[data-a],[data-line],[data-row],[data-j],[data-k],[data-pos],[data-alt],[data-cmp]");
     if (!t || !el.contains(t) || t.closest(".rv-moves")) return;
     const d = t.dataset;
-    if (d.to !== undefined) { go(+d.to); st.sel = mapNow()?.m?.[d.at] ? d.at : null; draw(); panel(); }  // the piece at another moment
+    if (d.pattern) opts.onPattern(d.pattern);
+    else if (d.to !== undefined) { go(+d.to); st.sel = mapNow()?.m?.[d.at] ? d.at : null; draw(); panel(); }  // the piece at another moment
     else if (d.at) { st.at = st.at === idx(d.at) ? null : idx(d.at); draw(); panel(); }
     else if (d.sel) { if (mapNow()?.m?.[d.sel]) { st.sel = d.sel; st.at = null; draw(); panel(); } }
     else if (d.a) act(d.a);
@@ -512,7 +513,7 @@ export function mount(el, data, opts = {}) {
 }
 
 // ---------------------------------------------------------------------------------------- the app page
-export async function reviewPage(root, { names = [], addPuzzles = null } = {}) {
+export async function reviewPage(root, { names = [], addPuzzles = null, onPattern = null } = {}) {
   const mine = names.filter(Boolean).map((x) => String(x).toLowerCase());
   const orient = (d) => d.orientation || (mine.includes(String(d.headers?.Black || "").toLowerCase()) ? "b" : "w");
   root.innerHTML = `<div class="card"><h2>Coach review</h2>
@@ -521,7 +522,7 @@ export async function reviewPage(root, { names = [], addPuzzles = null } = {}) {
     <p class="small muted" style="margin-top:8px">Reviews are made on a computer with <code>python research/scripts/review_game.py game.pgn</code> (about a minute per game). Reviews saved in the <code>reviews/</code> folder of the app appear below.</p>
     <div id="rvList"></div></div><div id="rvView"></div>`;
   const list = root.querySelector("#rvList"), view = root.querySelector("#rvView");
-  const show = (data) => { root.querySelector(".card").classList.add("rv-collapsed"); view.innerHTML = ""; const d = document.createElement("div"); view.appendChild(d); mount(d, data, { orientation: orient(data), addPuzzles }); d.scrollIntoView({ block: "start" }); };
+  const show = (data) => { root.querySelector(".card").classList.add("rv-collapsed"); view.innerHTML = ""; const d = document.createElement("div"); view.appendChild(d); mount(d, data, { orientation: orient(data), onPattern, addPuzzles }); d.scrollIntoView({ block: "start" }); };
   root.querySelector("#rvFile").onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
     try { show(JSON.parse(await f.text())); } catch (err) { list.innerHTML = `<p style="color:var(--bad)">This is not a review file (${esc(err.message)}).</p>`; }

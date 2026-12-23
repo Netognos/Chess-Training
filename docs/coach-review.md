@@ -46,6 +46,7 @@ A PGN goes in; a review comes out that the app shows under **Analyse → Coach r
   best and worst piece of both sides and what the last move changed. Only measurements that agree with real searches are told.
 * **The pattern behind a mistake** (`cu/patterns.py`): double attack, pin, removing the guard, loose piece, back rank, tension between
   pawns, wrong order and so on, with the squares on this board and how to see it next time (advice once per game).
+  The app uses the same rules in `patterns.js` for the player's own games (`patternsview.js`, Train → Patterns); `tests/test_patterns_js.py` keeps both alike.
 * **The story of the game** (`cu/main_story.py`): one paragraph; the lessons come from the pattern that cost each player most.
 * **Every recommended move is searched itself** (`cu/review.py`): advice that fails a deeper search is replaced.
 * **The opening compared** (`cu/opening_depth.py`): next to every move of theory the main move, the second one and a rarer one that

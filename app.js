@@ -15,6 +15,8 @@ import { learnView, LESSONS } from "./learn.js";
 import { LineBuilder, checkLine, sideReport, sideReportHtml, fmt as fmtLine } from "./lines.js";
 import { explainMove, explainHtml } from "./explain.js";
 import { testView, resultsView, profileView, practiceView, TAC_CATS, POS_GROUPS, playerElo, ratingInfo, aiSettings, currentStyle, testSummary } from "./test.js";
+import { patternsView } from "./patternsview.js";
+import { NAMES as PATTERN_NAMES } from "./patterns.js";
 import { openingsView, repertoireView } from "./openingsview.js";
 
 // ------------------------------------------------------------------ state
@@ -103,15 +105,15 @@ const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</sv
 const SECTIONS = {
   home: { label: "Home", tabs: [["home", "Overview"], ["account", "Profile"], ["log", "Log & backup"]] },
   analyse: { label: "Analyse", tabs: [["games", "Load games"], ["mygames", "My games"], ["review", "Coach review"], ["report", "Report"], ["compare", "Compare"]] },
-  train: { label: "Train", tabs: [["learn", "Learn"], ["training", "Plan"], ["weak", "Weak points"], ["puzzles", "Puzzles"], ["practice", "Modules"], ["endgames", "Endgames"], ["board", "Board"], ["notebook", "Notebook"]] },
+  train: { label: "Train", tabs: [["learn", "Learn"], ["training", "Plan"], ["weak", "Weak points"], ["patterns", "Patterns"], ["puzzles", "Puzzles"], ["practice", "Modules"], ["endgames", "Endgames"], ["board", "Board"], ["notebook", "Notebook"]] },
   test: { label: "Test", tabs: [["test", "Test"], ["results", "Results"], ["profile", "Player profile"]] },
   openings: { label: "Openings", tabs: [["openings", "Library"], ["repertoire", "My repertoire"]] },
 };
-const TITLES = { home: "", account: "Profile", log: "Log & backup", games: "Load games", mygames: "My games", review: "Coach review", report: "Report", compare: "Compare players", players: "Players", weak: "Weak points in depth", learn: "Learn chess", training: "Training plan", puzzles: "Puzzles from your games", endgames: "Endgames",
+const TITLES = { home: "", account: "Profile", log: "Log & backup", games: "Load games", mygames: "My games", review: "Coach review", report: "Report", compare: "Compare players", players: "Players", weak: "Weak points in depth", patterns: "Your patterns", learn: "Learn chess", training: "Training plan", puzzles: "Puzzles from your games", endgames: "Endgames",
   board: "Analysis board", notebook: "Notebook", test: "Thinking test", results: "Test results", profile: "Player profile", practice: "Training modules", openings: "Opening library", repertoire: "My repertoire" };
 const OC = () => ({ ...C, style: () => currentStyle(P(), C), Board, icon });
 const C = { gen: () => viewGen, P: () => P(), save: () => save(), go: (t, a) => go(t, a), esc, toast, today, logEvent, copy: (t) => copy(t), gradeMove: (...a) => gradeMove(...a), aggregate, engine: () => getEngine(), analysePgn: (pgn, name) => analysePgnNow(pgn, name) };
-const views = { home, account, players: playersView, games, mygames, review: (root) => reviewPage(root, { names: [P()?.lichess, P()?.chesscom, P()?.pgnName, P()?.name], addPuzzles: addReviewPuzzles }), report, compare, weak, training, puzzles, endgames, board, notebook, log,
+const views = { patterns: (v, arg) => patternsView(v, arg, { ...C, elo: () => playerElo(P()), periodGames: () => periodGames(P()), periodBar: () => periodBarHtml(P()), bindPeriod: (v2, a) => bindPeriodBar(v2, P(), "patterns", a), gameTime }), home, account, players: playersView, games, mygames, review: (root) => reviewPage(root, { names: [P()?.lichess, P()?.chesscom, P()?.pgnName, P()?.name], addPuzzles: addReviewPuzzles, onPattern: (k) => PATTERN_NAMES[k] && go("patterns", { k }) }), report, compare, weak, training, puzzles, endgames, board, notebook, log,
   openings: (v, arg) => openingsView(v, arg, OC()), repertoire: (v) => repertoireView(v, OC()),
   learn: (v, arg) => learnView(v, arg, C), test: (v) => testView(v, C), results: (v, a) => resultsView(v, C, a), profile: (v) => profileView(v, C), practice: (v, arg) => practiceView(v, arg, C) };
 let tab = "home";
@@ -791,11 +793,12 @@ function weak(v, arg) {
   const key = (arg && arg.theme) || p.settings.weakTheme || ranked.find((r) => r.errs.length)?.k || "tactical";
   const elo = playerElo(p);
   const begNote = (p.level === "new" || p.level === "rules") && realGames(p).length < 20 ? `<div class="feedback info" style="margin-bottom:12px"><b>Still learning the game?</b> ${Object.keys(p.games).length} game${Object.keys(p.games).length === 1 ? "" : "s"} is too few to draw conclusions, and much below is advice for club players. For now: don't leave pieces unprotected, take what is free, and look for checks. Practise in Train → Learn and by playing the computer.</div>` : "";
-  v.innerHTML = `${begNote}<div class="card"><h2>What to train first</h2><p class="small muted" style="margin-top:-6px">Your mistakes and blunders, grouped by what went wrong, from most to least costly. Tap one to see the patterns in your games, your own positions, the principles to follow and where to learn more.</p>${periodBarHtml(p)}
+  v.innerHTML = `${begNote}<div class="card"><h2>What to train first</h2><p class="small"><a href="#" id="toPat">Or see the patterns behind them (loose pieces, double attacks, wrong trades…)</a></p><p class="small muted" style="margin-top:-6px">Your mistakes and blunders, grouped by what went wrong, from most to least costly. Tap one to see the patterns in your games, your own positions, the principles to follow and where to learn more.</p>${periodBarHtml(p)}
     <div class="ddrank">${ranked.map((r, i) => `<button class="ddr ${r.k === key ? "on" : ""}" data-theme="${r.k}"><span class="ddn">${i + 1}</span><span><b>${esc(THEMES[r.k].title)}</b><br><span class="small">${r.k === "time" && !r.n && !realGames(p).some((g) => (g.errors || []).some((e) => e.clock != null)) ? "no clock data" : `${r.n} error${r.n === 1 ? "" : "s"} · −${r.lost || "<1"}/game`}</span></span></button>`).join("")}</div>
     <p class="small muted">"−x/game" = points of win chance your own errors of that kind cost you per game (your opponents' errors not subtracted). Start at the top: that's where the most points are.</p></div>
     <div id="ddbody">${deepDiveHtml(p, key, esc, elo, pg)}</div>`;
   bindPeriodBar(v, p, "weak", arg);
+  $("#toPat", v).onclick = (e) => { e.preventDefault(); go("patterns"); };
   v.querySelectorAll("[data-theme]").forEach((b) => (b.onclick = () => { p.settings.weakTheme = b.dataset.theme; save(); go("weak", { theme: b.dataset.theme }); }));
   v.querySelectorAll("[data-ddfen]").forEach((b) => (b.onclick = () => go("board", { fen: b.dataset.ddfen })));
   v.querySelectorAll("[data-ddgo]").forEach((b) => (b.onclick = () => { const a = JSON.parse(b.dataset.ddarg || "null"); go(b.dataset.ddgo, a || undefined); }));
@@ -820,9 +823,12 @@ function addReviewPuzzles(list) {
 function puzzles(v, arg) {
   const p = P();
   // from "Weak points": only the positions of one kind of error (all of them, not only the ones due)
-  const flt = arg && (arg.cause || arg.phase) ? (x) => (arg.cause ? themeOf(x) === arg.cause || (arg.cause === "positional" && themeOf(x) === "opening") : true) && (arg.phase ? x.phase === arg.phase : true) : null;
-  const all = Object.values(p.puzzles).filter((x) => !flt || flt(x));
-  const due = (flt ? all : all.filter((x) => !x.due || x.due <= today())).sort((a, b) => (a.box || 0) - (b.box || 0) || b.drop - a.drop);
+  // from "Patterns": one pattern (or "*": all of them, the name is told afterwards); list: positions from other games
+  const pat = arg && arg.pattern, PNAME = pat && pat !== "*" ? PATTERN_NAMES[pat]?.[0] : "all your patterns, mixed";
+  const flt = pat ? (x) => x.pat && (pat === "*" || x.pat === pat) : arg && (arg.cause || arg.phase) ? (x) => (arg.cause ? themeOf(x) === arg.cause || (arg.cause === "positional" && themeOf(x) === "opening") : true) && (arg.phase ? x.phase === arg.phase : true) : null;
+  const all = (arg && arg.list) || Object.values(p.puzzles).filter((x) => !flt || flt(x));
+  const ready = (x) => !x.due || x.due <= today();
+  const due = pat ? (all.some(ready) ? all.filter(ready) : all.slice()).sort((a, b) => (a.box || 0) - (b.box || 0) || (b.drop || 0) - (a.drop || 0)) : (flt ? all : all.filter((x) => !x.due || x.due <= today())).sort((a, b) => (a.box || 0) - (b.box || 0) || b.drop - a.drop);
   if (!all.length && flt) { v.innerHTML = `<div class="card"><h2>Puzzles from your own games</h2><p>None of your saved puzzles is of this kind yet. Your biggest mistakes become puzzles each time a report is made.</p><button class="btn" id="g">Show all puzzles</button></div>`; $("#g").onclick = () => go("puzzles"); return; }
   if (!all.length) { v.innerHTML = `<div class="card"><h2>Puzzles from your own games</h2><p>Analyse games first: your biggest mistakes become puzzles here.</p><button class="btn" id="g">Import games</button></div>`; $("#g").onclick = () => go("games"); return; }
   const known = all.filter((x) => (x.box || 0) >= 4).length;
@@ -831,10 +837,10 @@ function puzzles(v, arg) {
     <details class="pmore"><summary>More help: read the position, think sheet, explanation, board</summary><div class="row" style="margin-top:8px"><button class="btn secondary" id="pRead">Read the position</button><button class="btn secondary" id="pSheet">Think sheet</button><button class="btn secondary" id="pWhy">Explain the solution</button><button class="btn secondary" id="explore">Open on Board</button></div></details>
     <div id="pWhyOut"></div>
     <div class="card hidden" id="pReadOut" style="margin-top:12px"></div><div class="card hidden" id="pSheetOut" style="margin-top:12px"></div></div>
-    <div><div class="card"><h2>Your mistakes as puzzles</h2>${flt ? `<div class="feedback info small">Only ${arg.cause ? esc(THEMES[arg.cause]?.title.toLowerCase() || arg.cause) : esc(arg.phase) + " mistakes"}. <a href="#" id="pzAll">Show all puzzles</a></div>` : ""}<div class="small muted" id="pzCount">${flt ? `${all.length} positions` : `${due.length} due · ${all.length} total · ${known} known (solved 4 times in a row)${due.length > 10 ? " · Home plans 10 a day; the rest wait their turn" : ""}`}</div></div>
+    <div><div class="card"><h2>Your mistakes as puzzles</h2>${flt ? `<div class="feedback info small">Only ${pat ? `<b>${esc(PNAME)}</b>${arg.list ? ", in positions from other players" : ""}` : arg.cause ? esc(THEMES[arg.cause]?.title.toLowerCase() || arg.cause) : esc(arg.phase) + " mistakes"}. <a href="#" id="pzAll">Show all puzzles</a></div>` : ""}<div class="small muted" id="pzCount">${pat ? `${due.length} position${due.length === 1 ? "" : "s"} in this session` : flt ? `${all.length} positions` : `${due.length} due · ${all.length} total · ${known} known (solved 4 times in a row)${due.length > 10 ? " · Home plans 10 a day; the rest wait their turn" : ""}`}</div></div>
     <div class="card"><h2>How it works</h2><p class="small">Every position comes from your own game, at the moment you went wrong. Put your move <b>and the line you expect</b> on the board: the pieces stay where they are, every move is written down. A move for the other side starts an extra line (another defence or another idea). Press <b>Check my lines</b> and Stockfish judges your main line (★) and the extra lines. Find the best move. Get it right and you'll see it again after 1, 3, 7, 21 and 60 days. Get it wrong and it comes back tomorrow. Ask yourself first: <b>what does my opponent threaten, and what checks, captures and threats do I have?</b></p></div></div></div>`;
   const brd = new Board($("#pb"), { orientation: "w" });
-  let cur = null, idx = 0, solved = false, tries = 0, lb = null;
+  let testing = null, cur = null, idx = 0, solved = false, tries = 0, lb = null;
   const lock = () => { if (lb) { lb.destroy(); lb = null; $("#plb").innerHTML = ""; } brd.locked = true; $("#pCheck").disabled = true; };
   const show = () => {
     cur = due[idx]; solved = false; tries = 0; $("#pfb").innerHTML = cur.hint ? `<div class="small muted">Hint: ${esc(cur.hint)}</div>` : "";
@@ -845,9 +851,16 @@ function puzzles(v, arg) {
     // think-time: let the engine already evaluate the position and the best move
     getEngine().cancel();
     analyseMemo(cur.fen, { movetime: 900 }).then(([b]) => { if (b?.pv[0]) { const c = new Chess(cur.fen); try { c.move({ from: b.pv[0].slice(0, 2), to: b.pv[0].slice(2, 4), promotion: b.pv[0][4] }); if (!c.isGameOver()) analyseMemo(c.fen(), { movetime: 900 }); } catch {} } });
+    // the answer that was stored came from a quick analysis: test it once, and take the engine's move when it does not hold up
+    testing = null;
+    if (cur.pat && !cur.bank && !cur.sure) { const it = cur; testing = (async () => { try {
+      const t = new Chess(it.fen), m = t.move(it.best), g = await gradeMove(it.fen, m.from + m.to + (m.promotion || ""));
+      if (g.drop >= 5 && g.bestLine) { it.best = g.bestLine.split(" ")[0]; it.bestLine = g.bestLine; it.ptext = ""; }
+      it.sure = true; save();
+    } catch (e) { console.warn(e); } })(); }
     const side = cur.fen.split(" ")[1] === "w" ? "White" : "Black";
     const ev = cur.evalBefore, evTxt = Math.abs(ev) >= 90 ? (ev > 0 ? "you have a forced mate" : "you are getting mated") : Math.abs(ev) < 0.7 ? `about equal (Stockfish ${ev > 0 ? "+" : ""}${ev})` : p.level === "new" ? (ev >= 3 ? "you are clearly winning" : ev > 0 ? "you are a bit better" : ev <= -3 ? "you are clearly losing" : "you are a bit worse") : `you are ${ev > 0 ? "better" : "worse"} (Stockfish ${ev > 0 ? "+" : ""}${ev})`;
-    $("#pinfo").innerHTML = `<b>${side === "White" ? "White" : "Black"} to move: find a better move.</b> <span class="small muted">Move ${cur.moveNo} of your game, ${esc(cur.phase)}; ${evTxt}.</span><br><span class="small muted">${cur.played === "?" ? "Your own position." : `In the game you played <b>${esc(cur.played)}</b>${cur.game && cur.game.startsWith("http") ? ` · <a href="${esc(cur.game)}" target="_blank" rel="noopener">game</a>` : ""}.`}</span>`;
+    $("#pinfo").innerHTML = `<b>${side === "White" ? "White" : "Black"} to move: ${cur.spot ? `${esc(cur.spot)} was a mistake. How do you punish it?` : cur.bank ? "find the winning move." : "find a better move."}</b> <span class="small muted">${cur.bank ? `From another game (Lichess puzzle, rated ${cur.r}).` : cur.spot ? `Move ${cur.moveNo} of your game, seen from the other side.` : `Move ${cur.moveNo} of your game, ${esc(cur.phase)}; ${evTxt}.`}</span><br><span class="small muted">${cur.bank ? "" : cur.spot ? "You made this mistake: see what your opponent could do, and you will not allow it again." : cur.played === "?" ? "Your own position." : `In the game you played <b>${esc(cur.played)}</b>${cur.game && cur.game.startsWith("http") ? ` · <a href="${esc(cur.game)}" target="_blank" rel="noopener">game</a>` : ""}.`}</span>`;
     $("#pReadOut").classList.add("hidden"); $("#pSheetOut").classList.add("hidden"); $("#pWhyOut").innerHTML = "";
   };
   $("#pCheck").onclick = async () => {
@@ -876,10 +889,11 @@ function puzzles(v, arg) {
       $("#pfb").innerHTML = `<div class="feedback no"><b>${esc(first.san)}</b> isn't it (you lose ${g.drop.toFixed(0)}% win chance: ${esc(g.verdict)}). ${tries < 2 ? "Change your lines and check again." : "Look at the solution."}${lineHtml}</div>`;
       if (tries >= 2) { srs(cur, false); solved = true; logEvent("puzzle", `Puzzle (move ${cur.moveNo}) not solved`); lock(); } else btn.disabled = false;
     }
+    if (solved && cur.bank && !cur.lastOk && !p.puzzles[cur.key]) p.puzzles[cur.key] = cur;      // not solved: it comes back like your own
     save();
   };
-  $("#hint").onclick = () => { if (!cur) return; const m = new Chess(cur.fen).move(cur.best); $("#pfb").innerHTML = `<div class="feedback info">Hint: look at your ${pieceName(m.piece)} on ${m.from}${m.captured ? " (it can capture something)" : ""}${m.san.includes("+") ? ", with check" : ""}.</div>`; };
-  $("#show").onclick = () => { if (!cur) return; const m = new Chess(cur.fen).move(cur.best); lock(); brd.setFen(cur.fen); brd.setArrows([{ from: m.from, to: m.to }]); if (!solved) { srs(cur, false); save(); solved = true; } $("#pfb").innerHTML = `<div class="feedback info">Solution: <b>${esc(cur.best)}</b>, line ${esc(cur.bestLine)}</div>${tagHelp(cur)}`; brd.locked = true; };
+  $("#hint").onclick = async () => { if (!cur) return; await testing; const m = new Chess(cur.fen).move(cur.best); $("#pfb").innerHTML = `<div class="feedback info">Hint: look at your ${pieceName(m.piece)} on ${m.from}${m.captured ? " (it can capture something)" : ""}${m.san.includes("+") ? ", with check" : ""}.</div>`; };
+  $("#show").onclick = async () => { if (!cur) return; if (testing) { $("#pfb").innerHTML = `<div class="feedback info">Stockfish checks the solution…</div>`; const w = cur; await testing; if (cur !== w) return; } const m = new Chess(cur.fen).move(cur.best); lock(); brd.setFen(cur.fen); brd.setArrows([{ from: m.from, to: m.to }]); if (!solved) { srs(cur, false); save(); solved = true; } $("#pfb").innerHTML = `<div class="feedback info">Solution: <b>${esc(cur.best)}</b>, line ${esc(cur.bestLine)}</div>${tagHelp(cur)}`; brd.locked = true; };
   $("#explore").onclick = () => cur && go("board", { fen: cur.fen });
   $("#next").onclick = () => { idx++; show(); };
   const pa = $("#pzAll"); if (pa) pa.onclick = (e) => { e.preventDefault(); go("puzzles"); };
@@ -894,7 +908,7 @@ function puzzles(v, arg) {
   $("#pSheet").onclick = () => { if (!cur) return; const o = $("#pSheetOut"); o.classList.toggle("hidden"); if (!o.classList.contains("hidden")) thinkSheet(o, () => cur.fen, { source: "puzzle", title: `Puzzle: move ${cur.moveNo}${cur.game ? " (" + cur.game.split("/").pop() + ")" : ""}` }); };
   show();
 }
-function tagHelp(pz) { const rv = pz.why || pz.rule ? `<div class="small" style="margin-top:6px">${pz.why ? esc(pz.why) : ""}${pz.rule ? `<br><b>Rule:</b> ${esc(pz.rule)}` : ""}</div>` : ""; return rv + tagHelp0(pz); }
+function tagHelp(pz) { const n = pz.pat && PATTERN_NAMES[pz.pat], pt = n ? `<div class="small" style="margin-top:6px"><span class="pill">Pattern</span> <b>${esc(n[0])}.</b> ${esc(pz.ptext || "")} <span class="muted">${esc(n[1])}</span></div>` : ""; if (n) return pt; const rv = pz.why || pz.rule ? `<div class="small" style="margin-top:6px">${pz.why ? esc(pz.why) : ""}${pz.rule ? `<br><b>Rule:</b> ${esc(pz.rule)}` : ""}</div>` : ""; return rv + tagHelp0(pz); }
 function tagHelp0(pz) { const t = (pz.tags || []).filter((x) => TAG_ADVICE[x]); return t.length ? `<div class="small" style="margin-top:6px">Type of mistake: ${t.map((x) => `<span class="pill">${esc(x)}</span>`).join(" ")}<br><span class="muted">${esc(TAG_ADVICE[t[0]].why)}</span></div>` : ""; }
 const pieceName = (p) => ({ p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" }[p]);
 

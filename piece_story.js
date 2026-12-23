@@ -21,11 +21,11 @@ export function attacks(b, s) {
   for (const [df, dr] of DIRS[t]) for (let f = fl(s) + df, r = (s >> 3) + dr; f >= 0 && f < 8 && r >= 0 && r < 8; f += df, r += dr) { out.push(r * 8 + f); if (b[r * 8 + f] || t === "n" || t === "k") break; }
   return out;
 }
-const attackers = (b, t, w) => { const o = []; for (let i = 0; i < 64; i++) if (b[i] && white(b[i]) === w && i !== t && attacks(b, i).includes(t)) o.push(i); return o; };
-const put = (b, s, t) => { const x = b.slice(); x[t] = x[s]; x[s] = undefined; return x; };
-const passed = (b, p) => { const w = white(b[p]); return !all(b, L(!w, "p")).some((q) => Math.abs(fl(q) - fl(p)) <= 1 && rk(q, w) > rk(p, w)); };
+export const attackers = (b, t, w) => { const o = []; for (let i = 0; i < 64; i++) if (b[i] && white(b[i]) === w && i !== t && attacks(b, i).includes(t)) o.push(i); return o; };
+export const put = (b, s, t) => { const x = b.slice(); x[t] = x[s]; x[s] = undefined; return x; };
+export const passed = (b, p) => { const w = white(b[p]); return !all(b, L(!w, "p")).some((q) => Math.abs(fl(q) - fl(p)) <= 1 && rk(q, w) > rk(p, w)); };
 // a pawn that no pawn protects and that is weak for good, or attacked more often than protected
-function target(b, p, w) {
+export function target(b, p, w) {
   const d = attackers(b, p, !w);
   if (d.some((q) => kind(b[q]) === "p")) return false;
   const iso = !all(b, L(!w, "p")).some((q) => Math.abs(fl(q) - fl(p)) === 1);

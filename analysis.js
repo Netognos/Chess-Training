@@ -302,6 +302,7 @@ export async function analyseGame(engine, pgn, player, opts = {}, onPos) {
       moveNo: Math.floor(i / 2) + 1, ply: i, phase: ph, label, played: mv.san, best: best ? best.san : null,
       bestLine: pvToSan(fen, evals[i].pv, 6), fen, evalBefore: +(cpB / 100).toFixed(2), evalAfter: +(cpA / 100).toFixed(2),
       drop: +drop.toFixed(1), tags, clock: clk,
+      ...(evals[i + 1].pv && evals[i + 1].pv.length ? { ref: evals[i + 1].pv.slice(0, 10).join(" ") } : {}),   // what the opponent does about it: read by patterns.js
     });
   }
   let opening = H.Opening && H.Opening !== "?" ? H.Opening : null;
