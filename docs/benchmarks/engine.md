@@ -1,6 +1,6 @@
 # Engine benchmark
 
-Raw data: `benchmarks/engine_benchmark.json` (script `research/scripts/bench_engine.py`).
+Raw data: `benchmarks/engine_benchmark.json` (script `research/lab/scripts/bench_engine.py`).
 Machine: 2 CPU cores, 7.8 GB RAM, no GPU. Stockfish 17.1 (x86-64, native), Threads=1 per worker, 2 workers, Hash 64 MB.
 Games: 8 games, 711 plies, 719 positions (`benchmarks/games/`: Kasparov–Deep Blue 1997 (6), Nepomniachtchi–Ding 2023
 game 1, the user's game). Reference: 3M nodes per position, single PV, on the 3 shortest games (215 plies; 9 minutes).

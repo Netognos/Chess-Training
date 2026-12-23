@@ -356,19 +356,22 @@ def apply(g: dict, views: list) -> None:
             a, d = _best(q), None
             x, y = _cp((a or {}).get("eval"), c), _cp(q.get("eval_after"), c)
             lost = x is not None and y is not None and x - y >= 150 or (y is None and (_mate(q.get("eval_after"), c) or 0) < 0)
-            if a and a.get("san") != q["san"] and lost:
+            mt, mn = _mate((a or {}).get("eval"), c), _mate(q.get("eval_after"), c)
+            mated = mn is not None and -5 <= mn < 0 and not (mt and mt < 0)
+            if a and a.get("san") != q["san"] and lost and not mated:
                 d = dropped(q)
             if d:
                 q["slip"] = True
                 t = f"{q['san']}: {d[1]}; {a['san']} was better" + (", although the position was already lost." if (x is not None and x < -400) else ", but the win is not in danger." if y is not None and y > 400 else ".")
             elif a and a.get("san") != q["san"] and "#" not in q["san"]:
-                mt, mn = _mate(a["eval"], c), _mate(q.get("eval_after"), c)
                 if mt and 0 < mt <= 4 and not (mn and mn > 0):
                     q["slip"] = True
                     t = f"{q['san']}: there was a forced mate with {a['san']} ({'mate in one' if mt == 1 else f'mate in {mt}'})."
-                elif mn and -5 <= mn < 0 and not (mt and mt < 0):
+                elif mated:
                     q["slip"] = True
-                    t = f"{q['san']}: allows {'mate in one' if mn == -1 else f'a forced mate in {-mn}'}; {a['san']} held out longer."
+                    nx = _best(plies[i + 1]) if i + 1 < len(plies) else None
+                    how = f" ({plies[i + 1]['num']}{nx['san']})" if nx and _mate(nx.get("eval"), "b" if c == "w" else "w") == -mn else ""
+                    t = f"{q['san']}: allows {'mate in one' if mn == -1 else f'a forced mate in {-mn}'}{how}; {a['san']} held out longer."
                 elif i and plies[i - 1].get("cls") in ("mistake", "blunder") and x is not None and y is not None and x - y >= 60 and x - y >= 0.5 * abs(x) and x > 30:
                     pv = plies[i - 1]
                     t = f"{q['san']}: does not punish {pv['num']}{pv['san']}; {a['san']} was the move."

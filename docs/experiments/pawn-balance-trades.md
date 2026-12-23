@@ -1,7 +1,7 @@
 # Pawn balance: weaknesses, passed pawns and who wants which trade
 
 Code: `structures.pawn_profile`, `pawn_balance`, `describe_balance`; engine check `plan_play.check_trade_ideas`.
-Test: `research/scripts/pawn_balance_tests.py`, results in `benchmarks/plans/`.
+Test: `research/lab/scripts/pawn_balance_tests.py`, results in `benchmarks/plans/`.
 
 ## What is compared, side by side
 

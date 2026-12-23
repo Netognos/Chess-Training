@@ -103,7 +103,7 @@ Status labels: **established** (replicated / large data), **pilot** (small data,
 4. **Data.** 40 human-like mistakes.
 5. **Method.** Each claim checked by a separate deeper search.
 6. **Results.** Truncated engine lines made "wins material" claims wrong in about half of the cases; with *settled lines* (extend until quiet) hanging claims were 12/12 correct. Missed-chance claims: 8/12 correct in the stored run (`data/why_not_stress_v3.csv`); a later fix (our side must make the first capture) was reported as 11/12, but that run's data was not preserved, so we count it as unverified.
-7. **Conclusions.** Settled lines are mandatory for any material claim. Adopted everywhere (`cu/solver.py: settle`).
+7. **Conclusions.** Settled lines are mandatory for any material claim. Adopted everywhere (`lab/solver.py: settle`).
 8. **Limitations.** 40 positions.
 9. **Next.** Re-run the stress test on the new pipeline.
 
@@ -148,4 +148,4 @@ Status labels: **established** (replicated / large data), **pilot** (small data,
 5. **Results.** 37.Rxc6: "Why not b8=Q? b8=Q Nxb8 Rxb8 … with Rxc6 we end with a queen instead of a rook" (the user's explanation). 27.Kg2: "without Kg2, axb7 would be 955 cp worse because of 29...Rxa1+". 32...Na6: "only one good reply for White (Nxb8) vs four after Rh8".
 6. **Conclusions.** Promising, but four hand-picked moves are not an evaluation.
 7. **Limitations.** Picked after the user explained them (selection bias).
-8. **Next.** Implemented as `cu/understand.py`; evaluated in Phase 7 on whole games.
+8. **Next.** Implemented as `lab/understand.py`; evaluated in Phase 7 on whole games.

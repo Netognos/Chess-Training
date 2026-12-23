@@ -1,10 +1,10 @@
 # Training strategy: a puzzle-pattern recognition model
 
-Results of the first run: `recognizer-results.md`. Code: `research/scripts/train_recognizer.py`.
+Results of the first run: `recognizer-results.md`. Code: `research/lab/scripts/train_recognizer.py`.
 
 ## 1. Goal and role in the system
 
-The rule-based detectors (`cu/concepts.py`) explain *with evidence* (squares, pieces, the line), but they miss many
+The rule-based detectors (`lab/concepts.py`) explain *with evidence* (squares, pieces, the line), but they miss many
 patterns (recall 0.4–0.7 for pins, deflections, quiet and defensive moves) and over-report others (precision ≈ 0.53).
 A learned recognizer has the opposite profile: it can rank positions by "this looks like a pin" without being able to
 say why.
@@ -23,7 +23,7 @@ Questions this strategy answers:
 | Item | Choice | Why |
 |---|---|---|
 | Source | Lichess puzzle database (CC0) via the GitHub mirror (24,595 puzzles here); the full database (≈ 5M, themes included) when `database.lichess.org` is reachable | real-game tactics, rated, open licence |
-| Labels | Lichess themes recomputed from the known solution with Lichess's own tagger (`cu/groundtruth.py`) | external labels; the same ones Lichess shows |
+| Labels | Lichess themes recomputed from the known solution with Lichess's own tagger (`lab/groundtruth.py`) | external labels; the same ones Lichess shows |
 | Targets | motif themes only (fork, pin, skewer, discovered attack, deflection, attraction, hanging piece, sacrifice, quiet move, defensive move, trapped piece, back-rank mate, mate, advanced pawn, intermezzo, capturing defender, double check, x-ray, clearance, interference) with ≥ 150 training examples | advantage/equality/length/endgame-type tags are not patterns |
 | Evaluation placeholder | motif tags do not depend on the evaluation, so no engine is needed to label training data (the eval only decides advantage/equality) | labelling 21k puzzles takes ≈ 2 minutes |
 

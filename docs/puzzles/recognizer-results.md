@@ -1,7 +1,7 @@
 # Recognition model — results (run 1)
 
 Strategy: [training-strategy.md](training-strategy.md). Raw numbers: `benchmarks/recognizer/report.json`.
-Script: `research/scripts/train_recognizer.py`.
+Script: `research/lab/scripts/train_recognizer.py`.
 
 ## Setup
 

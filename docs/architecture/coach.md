@@ -1,7 +1,7 @@
 # The coach: knowledge, steps and engine in one analysis
 
-Code: `research/cu/coach.py` (`analyse_position`, `explain_move`, `render_position`, `render_move`).
-Evaluation: `research/scripts/coach_eval.py`. Results: `benchmarks/coach/`.
+Code: `research/lab/coach.py` (`analyse_position`, `explain_move`, `render_position`, `render_move`).
+Evaluation: `research/lab/scripts/coach_eval.py`. Results: `benchmarks/coach/`.
 
 ## The steps, always in this order
 

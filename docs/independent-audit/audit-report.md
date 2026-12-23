@@ -16,7 +16,7 @@ All numbers below come from the raw files or from commands I ran. Paths are rela
 | Endgame claims | Syzygy probes (python-chess) on 10 KB example FENs | all WDL claims correct |
 | Detector probes | `detect_tactics` on positions I built (see §3) | clearance false positive confirmed; quiet-move fires on discovered attacks |
 | Puzzle metrics | recomputed from `benchmarks/puzzles/eval_test*.json` rows, `test.jsonl`, `solver_test*.jsonl` | see §7 |
-| Which code produced which file | re-ran current `cu.concepts.detect_tactics` / `objective_of` on the stored solver lines (no engine) | current code reproduces `solver_test_refined.jsonl` 300/300, but `solver_test.jsonl` only 291/300 |
+| Which code produced which file | re-ran current `lab.concepts.detect_tactics` / `objective_of` on the stored solver lines (no engine) | current code reproduces `solver_test_refined.jsonl` 300/300, but `solver_test.jsonl` only 291/300 |
 | Agent review | cross-tabulated `agent_review/grader_output.json` with `eval_test.json` | see §7 |
 | Representation results | recomputed macro-AUC per label group from `benchmarks/representations.json` | see §4 |
 | Determinism | `analyse_game` on the reference game, 300k nodes, workers=2 vs workers=1, no cache | evals differ at 44/95 plies, best move at 9 plies, classification at 4 plies |
@@ -33,10 +33,10 @@ What was actually built (my reconstruction from the code):
 
 1. **Engine layer** (`research/cu/engine.py`, `gameanalysis.py`, `scoring.py`). A pool of single-threaded Stockfish workers with node limits, a SQLite cache, and Lichess win%/accuracy/classification formulas. It runs two passes: one line for every ply, then MultiPV on the critical plies only.
 2. **Knowledge base** (`knowledge/`). 101 YAML concepts plus the Lichess openings TSV and 36 opening profiles.
-3. **Concept detectors** (`cu/concepts.py`). About 20 rule-based tactical detectors that run on a "settled" engine PV, plus a few pawn-structure facts (isolated, doubled, passed, Carlsbad, IQP, pawn lever).
-4. **Game explanation** (`cu/understand.py`). Per critical move it runs: triage, a null-move "threat" test, motifs on the engine line, contrast with "natural" alternatives by the material left at the end of the line, a counterfactual "move-order" test, the number of good replies, and a mistake refutation with an attacker/defender count. Template sentences are built from these facts.
-5. **Puzzle benchmark** (`cu/solver.py` blind solver, `cu/evaluator.py`, `cu/groundtruth.py`). Ground truth comes from Lichess's own tagger (`third_party/lichess_tagger`) run on the known solution.
-6. **Representation research** (`cu/features.py`, `scripts/representation_experiments.py`). PCA, autoencoder, UMAP and NNUE features, scored on predicting Lichess themes.
+3. **Concept detectors** (`lab/concepts.py`). About 20 rule-based tactical detectors that run on a "settled" engine PV, plus a few pawn-structure facts (isolated, doubled, passed, Carlsbad, IQP, pawn lever).
+4. **Game explanation** (`lab/understand.py`). Per critical move it runs: triage, a null-move "threat" test, motifs on the engine line, contrast with "natural" alternatives by the material left at the end of the line, a counterfactual "move-order" test, the number of good replies, and a mistake refutation with an attacker/defender count. Template sentences are built from these facts.
+5. **Puzzle benchmark** (`lab/solver.py` blind solver, `lab/evaluator.py`, `lab/groundtruth.py`). Ground truth comes from Lichess's own tagger (`third_party/lichess_tagger`) run on the known solution.
+6. **Representation research** (`lab/features.py`, `lab/scripts/representation_experiments.py`). PCA, autoencoder, UMAP and NNUE features, scored on predicting Lichess themes.
 
 Not built: the LLM layer and its grounding checker (`docs/llm/grounding.md` is a design only). There is no strategic or positional detector apart from the pawn facts above, no "several moves, same plan" analysis (directive §3/§6), and no connection to the existing JS coach (ADR-009).
 
@@ -50,9 +50,9 @@ In practice the system is a **rule-based tactical/material annotator on top of S
 
 **Logical gaps that matter:**
 
-1. **The knowledge base does not feed the understanding layer.** `explain_move(pool, kb, …)` takes `kb` but never uses it (`cu/understand.py:307-363`). The opening book is passed in separately. The KB's only runtime uses are opening names, the book index and the evaluator's theme map (`cu/evaluator.py:32`). The arrow "KnowledgeBase → cu.understand" in `docs/architecture/overview.md` does not exist in code.
+1. **The knowledge base does not feed the understanding layer.** `explain_move(pool, kb, …)` takes `kb` but never uses it (`lab/understand.py:307-363`). The opening book is passed in separately. The KB's only runtime uses are opening names, the book index and the evaluator's theme map (`lab/evaluator.py:32`). The arrow "KnowledgeBase → lab.understand" in `docs/architecture/overview.md` does not exist in code.
 2. **The "strategic interpretation" stage is missing.** The directive's pipeline is engine → features → concepts → *strategic interpretation* → text. In the code, every explanation is reduced to the material or mate outcome of a settled line, or to a counterfactual on the same quantity. 16 KB concepts point to detectors that do not exist (§3).
-3. **"Settled line" material is used as the proof of an idea, but settling stops too early.** `settle()` (`cu/solver.py:49`) extends the line only on check, on a capture just made, or on a capture next in the PV. A position with pieces still hanging but a quiet next move counts as "settled". The "wins N points" sentences are therefore unreliable (§5).
+3. **"Settled line" material is used as the proof of an idea, but settling stops too early.** `settle()` (`lab/solver.py:49`) extends the line only on check, on a capture just made, or on a capture next in the PV. A position with pieces still hanging but a quiet next move counts as "settled". The "wins N points" sentences are therefore unreliable (§5).
 4. **Null-move counterfactuals ("threat", "makes X possible") are applied without a relevance test.** This produces claims that are true as counterfactuals but useless or misleading as explanations (§5).
 5. **Reproducibility is not designed in.**
    - The hash is kept between positions of a chunk, and chunking depends on the worker count (`engine.py:146-172`, `:221`).
@@ -75,7 +75,7 @@ Verdict: a reasonable skeleton for a **tactical** explainer. As an architecture 
   - `distant-opposition` example note: "kings on e1/e8 have 5 squares between them (odd)". There are 6 (`chess.between(E1,E8)` has 6 squares). With an odd count and White to move, Black would hold the opposition, so the note contradicts its own definition. The result (win) is right; the stated reason is wrong.
   - `king-activity` example `8/5k2/8/p4p2/5P2/1P2K3/8/8 w`: "outside passer for Black". Neither side has a passed pawn (`pawn_facts` returns none, and a5 is blocked by b3's file neighbour).
 - **Project-specific content in "established knowledge only".** 9 concept explanations cite the developer's reference game: 27.Kg2!!, 36.Rc8/37.Rxc6, 15...a5, 21.Rb6, 12.c5, castling (`knowledge/concepts/tactics.yaml:220,284,300`, `strategy.yaml:68,113,327,342`, `openings.yaml:69`). This breaks `knowledge/README.md` rule 4. It also ties the KB to the same game later used as game-level evidence.
-- **Dangling detector references.** 16 concepts name detectors that do not exist in `cu/concepts.py`: development, tempo, centre, space, king_safety, initiative, prophylaxis, activity, outpost, weak_squares, open_file, pawn_structure, bad_bishop, trade_offer, shared_plan, zugzwang, principles, structure_*. Several tactic names also do not match function names (discovered_attack, trapped_piece, hanging_piece, double_attack). `validate()` does not check this.
+- **Dangling detector references.** 16 concepts name detectors that do not exist in `lab/concepts.py`: development, tempo, centre, space, king_safety, initiative, prophylaxis, activity, outpost, weak_squares, open_file, pawn_structure, bad_bishop, trade_offer, shared_plan, zugzwang, principles, structure_*. Several tactic names also do not match function names (discovered_attack, trapped_piece, hanging_piece, double_attack). `validate()` does not check this.
 - **Coverage.**
   - 0/25 tactical concepts have hand-written example positions. They rely on puzzles attached automatically via the tagger.
   - 4/36 strategy/calculation concepts have examples.
@@ -100,7 +100,7 @@ Verdict: a reasonable skeleton for a **tactical** explainer. As an architecture 
 
 ## 4. Does the PCA approach have a defensible purpose?
 
-**Purpose.** It is defensible as an *exploratory* question: are there redundant features, and do compressed representations group positions by idea? `docs/pca-research/history.md` reconstructs the original NNUE-PCA idea honestly, including its earlier failure (57% vs 50% chance). The experiment (`scripts/representation_experiments.py`) uses good split practice: research split disjoint from test, scalers and PCA fitted on the 80% fit part only, a random kNN baseline, and cost reporting.
+**Purpose.** It is defensible as an *exploratory* question: are there redundant features, and do compressed representations group positions by idea? `docs/pca-research/history.md` reconstructs the original NNUE-PCA idea honestly, including its earlier failure (57% vs 50% chance). The experiment (`lab/scripts/representation_experiments.py`) uses good split practice: research split disjoint from test, scalers and PCA fitted on the 80% fit part only, a random kNN baseline, and cost reporting.
 
 **What the evidence shows** (my recomputation from `benchmarks/representations.json`, n=3000, held-out 600):
 
@@ -281,10 +281,10 @@ Verdict: **not convincing** as evidence of understanding. The strongest honest s
 | 7 | Dev change #1 "as in chess terms" (`docs/puzzles/dev-iterations.md`) | The boundary is the tagger's 200 cp (stated in the same sentence). It aligns the solver with the labeller. |
 | 8 | "Established knowledge only. Research hypotheses from this project live in docs/" (`knowledge/README.md`) | 9 KB explanations cite the project's reference game. |
 | 9 | "Sources and licences are recorded per concept (`sources`)" (`knowledge/README.md`) | 87/101 concepts have `sources: []`. |
-| 10 | `detector`: "function name in research/cu/concepts.py" (`knowledge/schema.json`) | 16+ concepts reference non-existent functions; validation does not check this. |
+| 10 | `detector`: "function name in research/lab/concepts.py" (`knowledge/schema.json`) | 16+ concepts reference non-existent functions; validation does not check this. |
 | 11 | Distant-opposition note "5 squares between them (odd)" (`knowledge/concepts/endgames.yaml`) | There are 6 squares between e1 and e8. |
 | 12 | King-activity note "outside passer for Black" (`knowledge/concepts/endgames.yaml`, `docs/chess-knowledge/endgames/README.md:28`) | No passed pawns in the position. |
-| 13 | Diagram/table: `cu.knowledge.KnowledgeBase` feeds `cu.understand` (`docs/architecture/overview.md`) | `kb` is unused in `explain_move`. |
+| 13 | Diagram/table: `lab.knowledge.KnowledgeBase` feeds `lab.understand` (`docs/architecture/overview.md`) | `kb` is unused in `explain_move`. |
 | 14 | "every claim traceable to an engine line or a board rule" / "Every move, square and number in the text must appear in the facts" (`overview.md`, `understanding-pipeline.md`) | Traceable but wrong: "wins 4 point(s)" (12...Qa5) and "wins 3" (14...Nd7) are false at quiescence; the stored v4 says "Nxf3+ loses 3 points" for an even trade. |
 | 15 | ADR-004 "Fewer but checkable statements" (`docs/decisions/README.md`) | Several checkable statements are false or inverted (contrast sentence; "Ba4 prepares O-O"; "d4 clears d2 for Qxd4"). |
 | 16 | "A note that fails the checker is replaced by the rule-based text" (`docs/llm/grounding.md`) | No checker exists in the code. |
@@ -293,5 +293,5 @@ Verdict: **not convincing** as evidence of understanding. The strongest honest s
 | 19 | "Time: 7.9 s" in `benchmarks/games/netognos_review_v4b_deep.md` | `timing.searched = 0, cached = 132`: a cache replay, not an analysis time. |
 | 20 | Old pipeline "15–40" / "16–27" / "25–40 minutes per game" (`understanding-pipeline.md`, `fast-analysis.md`, `repository-audit.md`) | Mutually inconsistent. The comparison is with research scripts, not the app's 7–12 s analysis. |
 | 21 | Research explanation checks "were checked against the user's own annotations of one game" used as validation (`docs/audit/repository-audit.md` §2) | That game is the development game (in-sample). The KB even cites its moves. |
-| 22 | `det_hanging` docstring "(or defended but worth more than the capturer)"; `det_fork` docstring "is not simply captured" (`cu/concepts.py:171,290`) | Not implemented in the code. |
+| 22 | `det_hanging` docstring "(or defended but worth more than the capturer)"; `det_fork` docstring "is not simply captured" (`lab/concepts.py:171,290`) | Not implemented in the code. |
 | 23 | KB "identify" rules for sacrifice ("within 0.5 pawn of the best"), quiet-move ("alternatives are much worse") and perpetual ("checks that repeat") | The detectors implement none of these conditions. |

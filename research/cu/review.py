@@ -1032,6 +1032,12 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
     extend_lines(pool, [l_ for r_ in res.values() if r_ for l_ in r_.lines[:2]], [r_.fen for r_ in res.values() if r_
                                                                                   for _ in r_.lines[:2]], D["extend"] or nodes)
     phases = DV.names(boards)                      # the rule Lichess uses, no move numbers
+    for r_ in res.values():                                # a rook or a bishop is only promoted to when a queen would be worse
+        ls = r_.lines if r_ else []
+        if ls and ls[0].pv and ls[0].pv[0][4:] in ("r", "b", "n"):
+            k = next((k for k, x in enumerate(ls) if x.pv and x.pv[0] == ls[0].pv[0][:4] + "q"), 0)
+            if k and ls[k].mate == ls[0].mate and abs((ls[k].cp or 0) - (ls[0].cp or 0)) < 30:
+                ls[0], ls[k] = ls[k], ls[0]
     eg_f = [f for f, x, ph in zip(fens, boards, phases) if ph == "endgame" and res.get(f) and res[f].lines]
     if eg_f:
         extend_lines(pool, [res[f].lines[0] for f in eg_f], eg_f, D["extend"] or nodes, target=16)
@@ -1424,15 +1430,16 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
     try:                                           # what every piece is worth here and on the other squares
         tn = D["tests"]                            # nodes for one test of a plan, a trade or a square
         want = ["all"] * len(boards)
+        begin = BR.spots(boards, moves, res, SM.dangers(pool, boards))
         if D.get("maps") == "moves":               # the pieces that move, and every piece where a phase starts or a mistake was made
-            at = {i for _, i in BR.spots(boards, moves, res)} | {0, len(moves)}
+            at = {i for _, i in begin} | {0, len(moves)}
             want = ["all" if i in at or i < len(moves) and plies[i]["cls"] in ("inaccuracy", "mistake", "blunder") else {moves[i].from_square} for i in range(len(boards))]
         mp = SM.maps(pool, boards, want)
         for q, m_ in zip(plies, mp):
             if m_:
                 q["map"] = m_
         res_["end_map"] = mp[-1]
-        res_["briefing_tests"] = BR.test(pool, boards, moves, res, mp, tn)
+        res_["briefing_tests"] = BR.test(pool, boards, moves, begin, mp, tn)
         res_["journeys"] = JN.test(res_["plies"], pool, max(tn // 3, 8_000))
     except Exception as e:    # noqa: BLE001
         res_["briefing_error"] = repr(e)

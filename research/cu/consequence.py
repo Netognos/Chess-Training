@@ -139,12 +139,15 @@ def long_term(fen: str, line: list, best: list) -> str:
 
     def num(k: int, w: list) -> str:
         b, m = w[k]
-        return f"{b.fullmove_number}{'.' if b.turn else '...'}{b.san(m)}"
+        return f"{b.fullmove_number}{'.' if b.turn else '...'}{b.san(m)} in the line"
 
     def lands(w: list, test) -> list:
-        """Moves of the opponent after which the piece stays where it went until the end, and test() holds there."""
-        out = []
+        """Moves of the opponent after which the piece stays where it went until the end, and test() holds there. The end may be
+        cut off before an exchange (`_walk`): a piece that is taken there has not settled."""
+        out, whole = [], [chess.Move.from_uci(u).to_square for u in (line if w is A else best)[:12]]
         for k, (b, m) in enumerate(w[:-1]):
+            if m.to_square in whole[k + 1:] or len(whole) < k + 3:
+                continue
             if b.turn == them and b.piece_type_at(m.from_square) != chess.PAWN and _track(w[k + 1:], m.to_square) == m.to_square \
                     and w[-1][0].color_at(m.to_square) == them and test(w[-1][0], m.to_square):
                 out.append((k, m.to_square))

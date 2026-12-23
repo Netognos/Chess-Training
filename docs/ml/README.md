@@ -20,7 +20,7 @@ it does not find moves. Understanding is the task, as the user asked.
 
 ## Rules and bridge as guidelines
 
-Two auxiliary targets come from our own rule detectors (`research/cu/concepts.py`), run on each solution line:
+Two auxiliary targets come from our own rule detectors (`research/lab/concepts.py`), run on each solution line:
 
 * the detectors' concept names;
 * the **evidence squares** (where the tactic happens).
@@ -47,7 +47,7 @@ The network is not asked to copy them. They are side tasks with a small weight.
 
 | | Idea right (any claim / top guess) | Non-mate | Precision of claims | Claims per puzzle |
 |---|---|---|---|---|
-| Rule detectors (`cu/concepts.py`) | 74% | 55% | 58% | 1.4 |
+| Rule detectors (`lab/concepts.py`) | 74% | 55% | 58% | 1.4 |
 | **Network v2, top guess** | **90%** | **83%** | **90%** | 1.0 |
 | Network v1, top guess | 89% | 81% | 89% | 1.0 |
 | Network, all claims above threshold | 83% | 72% | 87% | 1.1 |

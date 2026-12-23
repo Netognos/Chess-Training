@@ -1,6 +1,6 @@
 # Fast engine analysis
 
-Code: `research/cu/engine.py` (pool + cache), `research/cu/gameanalysis.py` (game analysis),
+Code: `research/cu/engine.py` (pool + cache), `research/lab/gameanalysis.py` (game analysis),
 `research/cu/scoring.py` (Lichess formulas). Benchmarks: `docs/benchmarks/engine.md`.
 
 ## Why the old research pipeline took 15–40 minutes per game
@@ -42,7 +42,7 @@ comments; the Python pipeline adds a persistent position cache.
 | Critical moments | classified moves, swings ≥ 20 win%, only moves (gap ≥ 15 win% to the 2nd move) |
 | Output | JSON per game: per-ply eval, best move, PV (SAN), win%, accuracy, class, reasons, alternatives; eval graph; per-side summary; timing |
 | Background | `scripts/review_game.py` writes a JSON/Markdown file; can be run with `nohup` and its result read later; the cache makes re-runs instant |
-| Understanding layer | separate (`cu/understand.py`), runs only on critical plies |
+| Understanding layer | separate (`lab/understand.py`), runs only on critical plies |
 
 ## Settings trade-off (summary, see the benchmark)
 

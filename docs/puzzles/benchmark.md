@@ -11,13 +11,13 @@ the pieces and target involved, the opponent's defences and why it works — and
 
 | Component | Code | Sees | Produces |
 |---|---|---|---|
-| A. Solver | `research/cu/solver.py`, `scripts/run_solver.py` | the FEN only (the script reads only `id` and `fen` from the puzzle file) | first move, settled line, objective (mate / win material / promote / hold / improve), motifs with evidence squares, key pieces, target, the opponent's best defences, a text built from these facts |
-| B. Evaluator | `research/cu/evaluator.py`, `scripts/run_evaluator.py` | puzzle + Lichess solution + ground-truth themes + the solver's output | per-puzzle scores and summaries by rating band |
-| Ground truth | `research/cu/groundtruth.py` → `third_party/lichess_tagger` | the known solution | Lichess's own theme tags |
+| A. Solver | `research/lab/solver.py`, `lab/scripts/run_solver.py` | the FEN only (the script reads only `id` and `fen` from the puzzle file) | first move, settled line, objective (mate / win material / promote / hold / improve), motifs with evidence squares, key pieces, target, the opponent's best defences, a text built from these facts |
+| B. Evaluator | `research/lab/evaluator.py`, `lab/scripts/run_evaluator.py` | puzzle + Lichess solution + ground-truth themes + the solver's output | per-puzzle scores and summaries by rating band |
+| Ground truth | `research/lab/groundtruth.py` → `third_party/lichess_tagger` | the known solution | Lichess's own theme tags |
 | Independent check of B | separate Claude agent | a sample of puzzles, solutions, ground truth and solver explanations | its own grade per puzzle, compared with B's |
 
 Independence is checked only at the import level by `research/tests/test_independence.py` (no module on the solver
-side imports the tagger or `cu.groundtruth`). The developer had read parts of the tagger's code, and several dev-set
+side imports the tagger or `lab.groundtruth`). The developer had read parts of the tagger's code, and several dev-set
 changes converged on its rules (audit); the solver and the ground-truth `cp` use the same engine.
 
 ## Scores
@@ -35,7 +35,7 @@ changes converged on its rules (audit); the solver and the ground-truth `cp` use
 * **understood** (lenient): valid AND objective AND (motif hit OR the puzzle has no motif theme). Mate puzzles and
   puzzles without a motif tag are credited without any idea being named — so this metric is generous (audit).
 * **strict understood** (added after the audit): non-mate puzzles with a motif tag only; valid AND motif hit.
-  `scripts/strict_metrics.py`.
+  `lab/scripts/strict_metrics.py`.
 
 ## Data and leakage
 

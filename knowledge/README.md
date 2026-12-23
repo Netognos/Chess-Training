@@ -19,7 +19,7 @@ chains such as *pawn structure → minority attack → weak pawn → restricted 
 1. **Own words.** Definitions and explanations are written for this project. No text is copied from
    books, websites or courses. Classical works are cited as the origin of an idea (most are in the
    public domain, e.g. Philidor 1749, Steinitz 1889, Capablanca 1921), but their text is not reproduced.
-2. **Every position is checked.** `scripts/build_knowledge.py` verifies each FEN with python-chess
+2. **Every position is checked.** `lab/scripts/build_knowledge.py` verifies each FEN with python-chess
    (legal, side to move, piece counts); endgame claims with ≤ 4 pieces against Syzygy tablebases;
    larger endgames with Stockfish (recorded as "engine-checked", weaker than tablebase-proven).
    A position that fails its check makes the build fail.

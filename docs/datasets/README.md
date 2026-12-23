@@ -16,7 +16,7 @@
 * `dev`: 20 per band (120). Allowed for developing and debugging detectors.
 * `research`: 3,000 others. Used by the representation experiments (Phase 5), never for the benchmark.
 * All three are disjoint by puzzle id; fixed seed 20261207.
-* Ground-truth themes are recomputed with Lichess's tagger from the known solution (`cu/groundtruth.py`); the evaluation needs an engine eval of the puzzle position (300k nodes) to tell "crushing/advantage/equality" apart, exactly like Lichess's generator.
+* Ground-truth themes are recomputed with Lichess's tagger from the known solution (`lab/groundtruth.py`); the evaluation needs an engine eval of the puzzle position (300k nodes) to tell "crushing/advantage/equality" apart, exactly like Lichess's generator.
 
 ## Known biases
 

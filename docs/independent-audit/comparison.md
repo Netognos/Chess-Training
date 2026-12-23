@@ -38,13 +38,13 @@ triggered by the game grader's finding at 24...Rca7, not only by a test puzzle; 
 | Finding | Correction | Where |
 |---|---|---|
 | 1 Reproducibility | `deterministic=True` default (cleared hash per position, exact cache matches); new test across worker counts | `cu/engine.py`, `tests/test_engine.py` |
-| 2, 3 Metrics + breach | strict metric (non-mate puzzles with a motif); objective reported next to its eval baseline; breach documented; **fresh test sample `test2` run once with the frozen post-audit code** | `scripts/strict_metrics.py`, `scripts/make_fresh_test.py`, `docs/puzzles/*` |
+| 2, 3 Metrics + breach | strict metric (non-mate puzzles with a motif); objective reported next to its eval baseline; breach documented; **fresh test sample `test2` run once with the frozen post-audit code** | `lab/scripts/strict_metrics.py`, `lab/scripts/make_fresh_test.py`, `docs/puzzles/*` |
 | 4 Independence | wording corrected; limitation stated | `docs/puzzles/benchmark.md`, ADR-005 |
-| 5 KB unused / dangling detectors | detected motifs now carry their KB definition and decision rule in `facts`; non-existent detectors set to `null` + `detector_planned`; test that every named detector exists | `cu/understand.py`, `knowledge/concepts/*`, `tests/test_knowledge.py` |
-| 6 False material claims | settle until no loose piece can be taken; material claims must agree with the engine score difference | `cu/solver.py`, `cu/understand.py` |
-| Null-move nonsense | threat skipped if the same move was already possible; move-order claims need a forcing move or a material loss | `cu/understand.py` |
-| Over-firing detectors | removing-the-defender and clearance moved to `EXPERIMENTAL` (not used in output); no quiet move out of check; detector exceptions recorded | `cu/concepts.py` |
-| Inverted 37.Rxc6 sentence | fixed (also found by the second game grader) | `cu/understand.py` |
+| 5 KB unused / dangling detectors | detected motifs now carry their KB definition and decision rule in `facts`; non-existent detectors set to `null` + `detector_planned`; test that every named detector exists | `lab/understand.py`, `knowledge/concepts/*`, `tests/test_knowledge.py` |
+| 6 False material claims | settle until no loose piece can be taken; material claims must agree with the engine score difference | `lab/solver.py`, `lab/understand.py` |
+| Null-move nonsense | threat skipped if the same move was already possible; move-order claims need a forcing move or a material loss | `lab/understand.py` |
+| Over-firing detectors | removing-the-defender and clearance moved to `EXPERIMENTAL` (not used in output); no quiet move out of check; detector exceptions recorded | `lab/concepts.py` |
+| Inverted 37.Rxc6 sentence | fixed (also found by the second game grader) | `lab/understand.py` |
 | 7 Tests | vacuous assertion removed; 43 tests pass | `tests/` |
 | 8 KB errors, game references | notes corrected; references to the project's game removed (test added); sources policy documented; identify rules aligned with detectors | `knowledge/` |
 | 9 LLM checker | docs state "not implemented"; listed as a priority | `docs/llm/grounding.md` |

@@ -1,7 +1,7 @@
 # Understanding pipeline (v5)
 
 Design decided after the user's review of the v2/v3 game notes (experiment E10): *features are not reasons;
-an idea is the difference between two lines.* Implemented in `research/cu/understand.py`.
+an idea is the difference between two lines.* Implemented in `research/lab/understand.py`.
 
 ## Order of checks per move
 
@@ -11,7 +11,7 @@ an idea is the difference between two lines.* Implemented in `research/cu/unders
 | 1 Triage | only legal move, plain recapture that restores material, single way out of check | there is nothing to explain → one line, stop | none |
 | 1b The problem on the board (v5) | pass test **before** the move: what would the opponent play if the mover did nothing? Names the attacked unit and what would be lost (like-for-like trades cancel, no point values); confirmed by the engine (passing must cost ≥ 80 cp per pawn lost). Without a material threat but with a pass cost ≥ 150 cp while not clearly better: "the opponent has the initiative, this move is about defending". Skipped when the move simply takes a piece | "the bishop on e5 is attacked by the pawn on f6; Bd4 deals with that" | 2–3 searches |
 | 2 What the move wants | pass test: the mover moves again (null move for the opponent) — what would it play and what would that win | the threat created | 2 searches |
-| 3 Line motifs | concept detectors on the settled engine line (`cu/concepts.py`) | named tactics with evidence squares | 1–3 searches |
+| 3 Line motifs | concept detectors on the settled engine line (`lab/concepts.py`) | named tactics with evidence squares | 1–3 searches |
 | 4a Real alternatives (v5) | the engine's runner-ups (MultiPV 5) and the other squares of the attacked unit; each one answered with the opponent's idea: a named tactic, a double attack by the first reply, "the attacked unit is still attacked", or the material outcome | "why not Bc7? ...Rc6 attacks the pawn on c3 and the bishop on c7 at once" | 2 per alternative |
 | 4b Plan (v5) | when there is no problem and ≥ 3 moves are within 3% win chance of the best (Lichess win%) or share the same mate sign: the equal moves, a boxed-in unit (≤ 2 safe squares, not on its starting square) and how the engine lines free it, and moves that recur in several lines. Not in book positions | "the position is won: Qa4, Rf3, Re1, Qe2, Qf3 are about equally good; the knight on h8 is boxed in and gets out with Nf7" | 0 (uses 4a's MultiPV) |
 | 4c Contrast | natural alternatives (direct promotion, obvious captures, checks) played out to a settled end; compare final material by piece type | "promoting at once ends with a rook; the sacrifice first ends with a queen" | 2 per alternative |

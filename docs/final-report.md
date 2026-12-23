@@ -21,10 +21,10 @@ Status words: **works** (tested), **pilot** (small evidence), **negative** (test
 | Research code imported, Lichess tagger vendored (AGPL, ground truth only) | `research/`, `third_party/` | done |
 | Knowledge base: 101 concepts (25 tactics, 36 strategy/calculation, 29 endgame, 11 opening structures), 3,865 Lichess opening lines (CC0), 36 opening profiles, relations, 60 CC0 puzzle examples | `knowledge/`, `docs/chess-knowledge/` | works; 18 endgame claims tablebase-verified, 7 engine-checked; strategic detectors missing |
 | Fast engine pipeline: Stockfish pool, node limits, deterministic mode, SQLite cache, dedupe, two passes, Lichess formulas | `research/cu/engine.py`, `gameanalysis.py` | works |
-| Concept detectors (≈ 16 tactical in output, structure facts) | `research/cu/concepts.py` | works for clear tactics, over-reports others |
-| Understanding layer: triage, threat test, contrast, move order, opponent's task, mistake analysis, KB definitions in facts | `research/cu/understand.py`, `scripts/review_game.py` | pilot |
-| Blind puzzle solver + independent evaluator + ground truth | `research/cu/solver.py`, `evaluator.py`, `groundtruth.py` | works; metrics corrected after audit |
-| Representation research (PCA, NNUE-PCA, autoencoder, UMAP) | `research/cu/features.py`, `scripts/representation_experiments.py` | negative result |
+| Concept detectors (≈ 16 tactical in output, structure facts) | `research/lab/concepts.py` | works for clear tactics, over-reports others |
+| Understanding layer: triage, threat test, contrast, move order, opponent's task, mistake analysis, KB definitions in facts | `research/lab/understand.py`, `scripts/review_game.py` | pilot |
+| Blind puzzle solver + independent evaluator + ground truth | `research/lab/solver.py`, `evaluator.py`, `groundtruth.py` | works; metrics corrected after audit |
+| Representation research (PCA, NNUE-PCA, autoencoder, UMAP) | `research/lab/features.py`, `lab/scripts/representation_experiments.py` | negative result |
 | Tests: 43 (scoring, engine, knowledge, concepts, ground truth, independence, integration) | `research/tests/` | pass |
 | Independent audit by a separate agent + comparison + corrections | `docs/independent-audit/` | done |
 | Documentation | `docs/` (index `docs/README.md`) | done |

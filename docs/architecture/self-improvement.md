@@ -1,7 +1,7 @@
 # Self-improving game analysis
 
-Code: `research/cu/dossier.py` (engine facts), `research/cu/decide.py` (claims, verification, long-term plans, text),
-`research/scripts/selfimprove.py` (the loop), `research/scripts/analyse_game.py` (production),
+Code: `research/lab/dossier.py` (engine facts), `research/lab/decide.py` (claims, verification, long-term plans, text),
+`research/lab/scripts/selfimprove.py` (the loop), `research/lab/scripts/analyse_game.py` (production),
 `research/cu/coach_config.json` (the tuned settings). Records: `benchmarks/selfimprove/`.
 
 ## The problem
@@ -182,24 +182,24 @@ Tuning record: `benchmarks/selfimprove/cycle2/` (tune log, configurations, holdo
 ## Running it again
 
 ```
-python research/scripts/selfimprove.py sample                 # once
-python research/scripts/selfimprove.py collect A 120          # and B, H (resumable)
-python research/scripts/selfimprove.py round NAME CFG.json    # score A and B, append to the registry
-python research/scripts/selfimprove.py tune CFG.json          # A tunes, B confirms
-python research/scripts/selfimprove.py render A 12 OUT.md CFG # reports for a new swarm round
-python research/scripts/selfimprove.py final CFG0 CFG1        # holdout: only at the end of a cycle
-python research/scripts/analyse_game.py GAME.pgn OUT.md       # a game with the tuned settings
+python research/lab/scripts/selfimprove.py sample                 # once
+python research/lab/scripts/selfimprove.py collect A 120          # and B, H (resumable)
+python research/lab/scripts/selfimprove.py round NAME CFG.json    # score A and B, append to the registry
+python research/lab/scripts/selfimprove.py tune CFG.json          # A tunes, B confirms
+python research/lab/scripts/selfimprove.py render A 12 OUT.md CFG # reports for a new swarm round
+python research/lab/scripts/selfimprove.py final CFG0 CFG1        # holdout: only at the end of a cycle
+python research/lab/scripts/analyse_game.py GAME.pgn OUT.md       # a game with the tuned settings
 ```
 A new cycle needs fresh positions for its holdout (`sample` with a new seed, from games not used before).
 
 Cycle 2 commands:
 ```
-python research/scripts/selfimprove.py sample2                # more tuning positions + fresh holdout H2
-python research/scripts/selfimprove.py collect A2 100         # and B2, H2
-python research/scripts/selfimprove.py extend A B A2 B2 H2    # reference lines for the fair referee
-python research/scripts/selfimprove.py chance A,A2 CFG.json   # what a guess scores
-python research/scripts/selfimprove.py tune2 CFG.json         # A+A2 tunes, B+B2 confirms
-python research/scripts/selfimprove.py final2 CFG0 CFG1       # H2, once
+python research/lab/scripts/selfimprove.py sample2                # more tuning positions + fresh holdout H2
+python research/lab/scripts/selfimprove.py collect A2 100         # and B2, H2
+python research/lab/scripts/selfimprove.py extend A B A2 B2 H2    # reference lines for the fair referee
+python research/lab/scripts/selfimprove.py chance A,A2 CFG.json   # what a guess scores
+python research/lab/scripts/selfimprove.py tune2 CFG.json         # A+A2 tunes, B+B2 confirms
+python research/lab/scripts/selfimprove.py final2 CFG0 CFG1       # H2, once
 ```
 All engine data of cycles 1 and 2 is now used. A cycle 3 needs new games (no unused championship games are left in
 the collection) or a different kind of check.

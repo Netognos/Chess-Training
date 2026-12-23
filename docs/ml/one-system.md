@@ -1,6 +1,6 @@
 # One system: idea in words for any position (puzzles and real games)
 
-Code: `research/cu/idea_system.py` (`describe(pool, fen)`), bridge tools in `research/cu/bridge.py`
+Code: `research/lab/idea_system.py` (`describe(pool, fen)`), bridge tools in `research/lab/bridge.py`
 (overview, pass_turn, try_move, compare, remove_piece, piece_squares, after_moves, **relations, idea, why_not,
 purpose, describe**). Experiment: `ml/chessml/multi_test.py`, data in `benchmarks/ml/multi_test/`.
 
@@ -16,7 +16,7 @@ purpose, describe**). Experiment: `ml/chessml/multi_test.py`, data in `benchmark
 | Purpose of a move | `idea_system.purpose` (new) | what a quiet move threatens next and what it takes away from the opponent |
 | Shared plan | `describe()` | what the good moves have in common |
 | Why-not | `chessml.hint.why_not` | why the most natural forcing move fails |
-| LLM (optional) | any LLM through `scripts/investigate.py` | chooses the questions and writes the prose |
+| LLM (optional) | any LLM through `lab/scripts/investigate.py` | chooses the questions and writes the prose |
 | Rule checks | `check_multi` + a judge agent | no notation, no destination square of a good move, no dictated moves |
 
 ## Test: positions with several good moves

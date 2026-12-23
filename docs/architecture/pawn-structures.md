@@ -10,11 +10,11 @@ is good, the structure layer says which plan it belongs to.
 |---|---|---|
 | Knowledge | `knowledge/structures/structures.yaml` | 35 named middlegame structures with pattern, key pawn breaks, plans per side, sources; precedence rules; 12 generic rules |
 | Detector | `research/cu/structures.py` | `named_structures`, generic features, `analyse` (plans per colour), `move_vs_plans`, `describe`, `explain_move` |
-| Explanations | `research/cu/understand.py` | `facts["structure"]`; `render` says which plan a good move serves, or that a bad move fits the plan but fails concretely |
-| Bridge | `research/cu/bridge.py` | tools `structure` (plans in this position) and `plan_fit` (one move against the plans) |
-| Game facts | `research/scripts/game_facts.py`, `add_structure.py` | `structure` field per ply; `add_structure.py` adds it to an existing facts file without the engine |
-| Plan check | `research/cu/plan_play.py` | middlegame only: static profile + each plan's status checked by the engine (ready / playable / premature with refutation / not yet with reason), for both sides |
-| Piece values | `research/cu/piece_values.py` | contextual values, synergy, trades; see `docs/experiments/piece-values.md` |
+| Explanations | `research/lab/understand.py` | `facts["structure"]`; `render` says which plan a good move serves, or that a bad move fits the plan but fails concretely |
+| Bridge | `research/lab/bridge.py` | tools `structure` (plans in this position) and `plan_fit` (one move against the plans) |
+| Game facts | `research/lab/scripts/game_facts.py`, `add_structure.py` | `structure` field per ply; `add_structure.py` adds it to an existing facts file without the engine |
+| Plan check | `research/lab/plan_play.py` | middlegame only: static profile + each plan's status checked by the engine (ready / playable / premature with refutation / not yet with reason), for both sides |
+| Piece values | `research/lab/piece_values.py` | contextual values, synergy, trades; see `docs/experiments/piece-values.md` |
 | Tests | `research/tests/test_structures.py`, `test_plan_play.py` | every structure (35) on real positions and mirrored, generic rules, move matching, plan check, scale model |
 
 ## Named structures (35, middlegame)

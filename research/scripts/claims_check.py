@@ -179,7 +179,7 @@ def long_run(q, t, where):
     r = re.search(r"it gives (White|Black) a passed pawn on the ([a-h])-file", t)
     if r:
         ok = ok and any(passed(e, s) for e in ends[2:] for s in e.pieces(1, r.group(1) == "White") if chess.square_file(s) == ord(r.group(2)) - 97)
-    r = re.search(r"it lets (White|Black)'s (\w+) (?:settle on " + SQ + r"|reach the 7th rank) \(([^)]+)\)", t)
+    r = re.search(r"it lets (White|Black)'s (\w+) (?:settle on " + SQ + r"|reach the 7th rank) \(([^) ]+)(?: in the line)?\)", t)
     if r:
         c = r.group(1) == "White"
         ok = ok and r.group(4) in sans

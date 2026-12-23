@@ -1,6 +1,6 @@
 # Phase 5 results: PCA and alternative representations
 
-Script: `research/scripts/representation_experiments.py`. Raw output: `benchmarks/representations.json`.
+Script: `research/lab/scripts/representation_experiments.py`. Raw output: `benchmarks/representations.json`.
 Data: 3,000 Lichess puzzles from the *research* split (disjoint from the benchmark test set); 2,400 to fit, 600
 held out. Labels: Lichess themes recomputed from the known solution (19 themes with ≥ 60 examples).
 
@@ -99,7 +99,7 @@ neilgd positional puzzles already in the app, MIT) is the next test. One random 
 
 # Phase 5b: PCA of Stockfish 15.1's handcrafted evaluation
 
-Script: `research/scripts/sf15_classical_pca.py`. Raw output: `benchmarks/sf15_classical_pca.json`. Same puzzles,
+Script: `research/lab/scripts/sf15_classical_pca.py`. Raw output: `benchmarks/sf15_classical_pca.json`. Same puzzles,
 split (seed 7, 80/20) and labels as Phase 5. Features: the 13 classical terms of SF 15.1's `eval` trace, per side,
 middlegame/endgame and net, from the side to move (78 numbers). 20% of positions have no trace (side to move in
 check: SF15 refuses), filled with 0. Cost 0.6 ms per position.

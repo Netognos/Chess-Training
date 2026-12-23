@@ -1,8 +1,8 @@
 # LLM ↔ engine bridge
 
-Code: `research/cu/bridge.py` (tools and fact store), `research/cu/checker.py` (grounding checker),
-`research/scripts/investigate.py` (CLI that any LLM or agent can drive),
-`research/scripts/gemini_investigator.py` (Gemini function-calling loop; not run here because there is no API key).
+Code: `research/lab/bridge.py` (tools and fact store), `research/lab/checker.py` (grounding checker),
+`research/lab/scripts/investigate.py` (CLI that any LLM or agent can drive),
+`research/lab/scripts/gemini_investigator.py` (Gemini function-calling loop; not run here because there is no API key).
 Prompt: `docs/llm/investigator_prompt.md`. Experiment: `benchmarks/llm_bridge/`.
 
 ## Roles

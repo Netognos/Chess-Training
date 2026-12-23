@@ -180,6 +180,18 @@ def maps(pool, boards: list, want: list) -> list:
     return out
 
 
+def dangers(pool, boards: list) -> list:
+    """[{"d": 1} or {}]: only the danger mark of `maps`, for two evaluations per board."""
+    fens, at = [], []
+    for b in boards:
+        sd = None if b.is_game_over() else _Side(b, b.turn)
+        at.append(len(fens) if sd and sd.ok else None)
+        if at[-1] is not None:
+            fens += [sd.base(), sd.base(True)]
+    got = [max(-1200, min(1200, v)) for v in pool.quick(fens)] if fens else []
+    return [dict(d=1) if i is not None and (1 if b.turn else -1) * (got[i + 1] - got[i]) >= 100 else {} for b, i in zip(boards, at)]
+
+
 def raw_values(quick, b: chess.Board) -> dict:
     """{square: worth in the engine's units} of all pieces and pawns: what the position loses when the piece is taken off, with
     the opponent to move (the side to move keeps the move when it is in danger, see `maps`)."""

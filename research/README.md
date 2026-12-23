@@ -1,13 +1,11 @@
-# research/ — chess-understanding system (Python)
+# research/
 
-* `cu/` — the system built on this branch: `engine.py` (Stockfish pool + cache), `gameanalysis.py` (Lichess-style
-  analysis), `scoring.py`, `knowledge.py`, `concepts.py` (detectors), `understand.py` (game explanations),
-  `solver.py` / `evaluator.py` / `groundtruth.py` (puzzle benchmark), `features.py` (representation research).
-* `nnue_explain/` — earlier research code (NNUE activations, probes, piece values, why_not, teaching layers), kept as is.
-* `scripts/` — runnable entry points (see `docs/architecture/overview.md` → Running); `scripts_legacy/` — old scripts.
+* `cu/` — the game report: `review.py` (engine passes) and the modules that turn it into a coach's text. Overview:
+  `docs/coach-review.md`; how to run it: `REVIEW_SETUP.md`; what is still weak: `WEAK_POINTS.md`.
+* `scripts/` — `analyse.py` (one command for any game) and the checks (`briefing_check.py`, `claims_check.py`,
+  `reason_check.py`, `map_check.py`, `depth_check.py`, `endgame_types_check.py`).
 * `tests/` — `python -m pytest -q` (engine tests need `STOCKFISH`).
-* `engine_patch/` — Stockfish 17.1 patch that dumps NNUE activations (only needed for the NNUE experiments).
+* `lab/` — earlier experiments (puzzle solver, concept detectors, plan claims, learned recognisers) with their own scripts and
+  tests (`python -m pytest -q lab/tests`). The report does not use them; the documents under `docs/` describe them.
+* `nnue_explain/`, `scripts_legacy/`, `engine_patch/`, `review_archive/` — older research, kept as it was.
 * `data/` — downloaded data (not committed): `bash scripts/fetch_data.sh`.
-
-Optional: `--polyglot` for `review_game.py` takes any polyglot opening book (none is shipped: the one used in the
-benchmarks has no clear licence).

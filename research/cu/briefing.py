@@ -35,9 +35,9 @@ def _best(r):
 
 
 # ------------------------------------------------------------------------------------------------ where
-def spots(boards: list, moves: list, res: dict, maps: list | None = None) -> list:
+def spots(boards: list, moves: list, res: dict, danger: list) -> list:
     """[(phase, index)]: the first quiet position of the middlegame and of the endgame (a phase often starts in the middle of an
-    exchange or with a piece under attack). A phase of fewer than four plies is not introduced."""
+    exchange or with a piece under attack; danger = `square_map.dangers`). A phase of fewer than four plies is not introduced."""
     mid, end = DV.divide(boards)
     n, out = len(moves), []
     for ph, i, stop in (("middlegame", mid, end if end is not None else n), ("endgame", end, n)):
@@ -46,7 +46,7 @@ def spots(boards: list, moves: list, res: dict, maps: list | None = None) -> lis
         got = None
         for j in range(i, min(stop - 2, i + 9)):
             b, m = boards[j], _best(res.get(boards[j].fen()))
-            if m is None or b.is_check() or maps and (maps[j] or {}).get("d"):
+            if m is None or b.is_check() or danger[j].get("d"):
                 continue
             if not b.is_capture(m) and not b.gives_check(m):
                 got = j
@@ -79,11 +79,11 @@ def _wp(line, turn: bool) -> dict:
     return ev(line, turn)
 
 
-def test(pool, boards: list, moves: list, res: dict, maps: list, nodes: int) -> list:
-    """The raw numbers for every spot (see `write`)."""
+def test(pool, boards: list, moves: list, at: list, maps: list, nodes: int) -> list:
+    """The raw numbers for every spot of `spots` (see `write`)."""
     from .review import extend_lines
     out = []
-    for ph, i in spots(boards, moves, res, maps):
+    for ph, i in at:
         b = boards[i]
         d = dict(phase=ph, at=i, lines=[], breaks=dict(white=[], black=[]), trades=[], walks=[])
         first = pool.analyse([b.fen()], nodes=4 * nodes, multipv=4)[0]

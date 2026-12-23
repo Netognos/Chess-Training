@@ -148,7 +148,7 @@ Per puzzle, against no description:
 
 # Round 3: optimizing the bridge, and an interactive multi-move test
 
-## Bridge upgrades (`research/cu/bridge.py`, available to any LLM through `scripts/investigate.py`)
+## Bridge upgrades (`research/lab/bridge.py`, available to any LLM through `lab/scripts/investigate.py`)
 
 * **`relations`**: relational facts about the opponent's position along the engine's best line. These are
   under-defended units, overloaded defenders, flight squares, pins and blocked defences. On defensive positions (P1)

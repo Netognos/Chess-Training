@@ -11,7 +11,7 @@ an engine-built rubric and is told *not to add variations or claims beyond these
 
 ## Inputs an LLM may receive
 
-* `facts` from `cu.understand.explain_move` or `cu.solver.Solution` (lines in SAN, motifs with evidence
+* `facts` from `lab.understand.explain_move` or `lab.solver.Solution` (lines in SAN, motifs with evidence
   squares, outcome comparisons, the opponent's good replies, square counts).
 * The matching knowledge-base entries (definition, explanation, decision) for the motifs in `facts`.
 * The player's level (for wording only).

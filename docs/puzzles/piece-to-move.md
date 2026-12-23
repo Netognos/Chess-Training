@@ -1,6 +1,6 @@
 # Puzzles without search: understanding the solution, and finding the piece
 
-Script: `research/scripts/piece_to_move.py`. Raw numbers: `benchmarks/piece_to_move.json`.
+Script: `research/lab/scripts/piece_to_move.py`. Raw numbers: `benchmarks/piece_to_move.json`.
 
 Following the user's framing, the project did not build an engine. Finding the move is the engine's job. Two
 questions are asked here, and neither uses an engine:
