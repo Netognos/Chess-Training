@@ -914,6 +914,30 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
         for f, r_ in zip(sharp[:deep_max], pool.analyse(sharp[:deep_max], nodes=deep_nodes, multipv=mpv, shared=block and 1)):
             if r_ and r_.lines:
                 res[f] = r_
+    # the move that is recommended instead of a marked move is played and searched itself: advice that fails is worse than none
+    for _ in range(2):
+        adv = []
+        for i_, mv_ in enumerate(moves):
+            r0_, r1_ = res.get(fens[i_]), res.get(fens[i_ + 1])
+            if not (r0_ and r0_.best and r0_.best.pv and r1_ and r1_.best) or r0_.best.pv[0] == mv_.uci() or r0_.best.mate is not None:
+                continue
+            w0_, w1_ = ev(r0_.best, boards[i_].turn)["wp"], ev(r1_.best, boards[i_ + 1].turn)["wp"]
+            if (w0_ - w1_ if boards[i_].turn else w1_ - w0_) < 4.5 and r1_.best.mate is None:
+                continue
+            x_ = boards[i_].copy(stack=False)
+            x_.push_uci(r0_.best.pv[0])
+            if not x_.is_game_over():
+                adv.append((i_, x_.fen()))
+        if not adv:
+            break
+        fail = [i_ for (i_, _), r_ in zip(adv, pool.analyse([f for _, f in adv], nodes=vnodes, multipv=1))
+                if r_ and r_.lines and (r_.lines[0].mate or 0) >= 0 and max(-1000, min(1000, res[fens[i_]].best.cp or 0)) + (1000 if r_.lines[0].mate else min(1000, r_.lines[0].cp or 0)) >= 80]
+        if not fail:
+            break
+        say(f"{len(fail)} recommended moves fail a deeper search: looking again")
+        for i_, r_ in zip(fail, pool.analyse([fens[i_] for i_ in fail], nodes=max(jnodes // 2, vnodes * 3), multipv=mpv)):
+            if r_ and r_.lines:
+                res[fens[i_]] = r_
     if D.get("settle"):
         _settle(pool, res, boards, moves, fens, D["settle"], say)
     extend_lines(pool, [l_ for r_ in res.values() if r_ for l_ in r_.lines[:2]], [r_.fen for r_ in res.values() if r_
@@ -1022,6 +1046,11 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
             # at most a mistake ("?"), and the text says the advantage remains
             if cls == "blunder" and mover1 >= 60:
                 cls = "mistake"
+            if cls in ("mistake", "blunder", "inaccuracy") and e0.get("cp") is not None and e1.get("cp") is not None and sgn_ * e0["cp"] >= 300 and sgn_ * e1["cp"] <= 130 and sgn_ * (e0["cp"] - e1["cp"]) >= 300:
+                cls = "blunder"                  # a won position is no longer won
+                big_fall = True
+            else:
+                big_fall = False
             # the size of the symbol also follows the evaluation in pawns: "??" for a move that costs about two pawns
             # or leaves the mover clearly worse; a pawn thrown away is never just "fine"
             if not decided and not quiet_end and not played_mate and e0.get("mate") is None and e1.get("mate") is None:
@@ -1043,10 +1072,14 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
                         cls = "good"                   # won before and won after it
                     if cls in ("inaccuracy",) and cp_loss < 30:
                         cls = "good"                   # a few hundredths in a clear position: engine noise, no mark
-                    if cls == "blunder" and cp_loss < 150 and mover1 >= 33:
+                    if cls == "blunder" and not big_fall and cp_loss < 150 and mover1 >= 33:
                         cls = "mistake"
                     if cls == "inaccuracy" and cp_loss >= 150:
                         cls = "mistake"
+                    if cls == "mistake" and lop_ >= 300 and cp_loss < 200:
+                        cls = "inaccuracy"             # still winning (or still lost) by a lot
+                    if big_fall:
+                        cls = "blunder"
             prev = (fens[i - 1], moves[i - 1].uci()) if i > 0 and boards[i - 1].is_capture(moves[i - 1]) else None
             text, best_line, refute = explain(b, mv, before, after, cls, prev)
             if mate1 and not played_mate and best_uci:

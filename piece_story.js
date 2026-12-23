@@ -108,6 +108,7 @@ export function facts(b, s) {
       const same = pawns.filter((p) => (fl(p) + (p >> 3) - f - (s >> 3)) % 2 === 0);
       if (same.length >= 5) X("colour", 2.5, `${same.length} of its own pawns stand on squares of its colour`);
     }
+    guards(b, s, w, t, a, G);
     const need = a.filter((p) => b[p] && white(b[p]) === w && kind(b[p]) !== "k" && attackers(b, p, foe).length && attackers(b, p, w).length <= attackers(b, p, foe).length);
     if (need.length) { const p = need.reduce((x, y) => (VAL[kind(b[y])] > VAL[kind(b[x])] ? y : x)); G(`need${p}`, 2.5, `it protects ${the(b, p)}, which is attacked`); }
   }
@@ -130,14 +131,49 @@ export function facts(b, s) {
   return { good: good.sort(o), bad: bad.sort(o) };
 }
 
+// what the piece prevents: the quiet half of its work, which is only seen when it is gone
+function guards(b, s, w, t, a, G) {
+  const foe = !w, own = b.indexOf(L(w, "k")), king = b.indexOf(L(foe, "k")), near = (p, q) => Math.max(Math.abs(fl(p) - fl(q)), Math.abs((p >> 3) - (q >> 3)));
+  const alone = (q) => !attackers(b, q, w).some((p) => p !== s);
+  // a square where an enemy knight would hit two big pieces
+  let best = null;
+  for (const n of all(b, L(foe, "n"))) for (const q of attacks(b, n)) {
+    if (!a.includes(q) || (b[q] && white(b[q]) === foe) || !alone(q)) continue;
+    const hit = attacks(put(b, n, q), q).filter((p) => p !== s && b[p] && white(b[p]) === w && "krq".includes(kind(b[p])));
+    if (hit.length >= 2 && (!best || hit.includes(own))) best = { n, q, hit };
+  }
+  if (best) G(`forksq${best.q}`, 5, `it guards ${sn(best.q)}: without it the knight on ${sn(best.n)} could go there and attack ${and(best.hit.slice(0, 2).map((p) => (p === own ? "the king" : the(b, p))))} together`);
+  // the way of an enemy passed pawn
+  for (const p of all(b, L(foe, "p")).filter((q) => rk(q, foe) >= 5 && passed(b, q))) {
+    const step = w ? -8 : 8, way = []; for (let q = p + step; q >= 0 && q < 64; q += step) way.push(q);
+    const q = way.find((x) => a.includes(x) && !attackers(b, x, w).some((y) => y !== s));
+    if (q !== undefined && !way.includes(s)) { G(`path${q}`, 4.5, `it is the only one that guards ${sn(q)}, on the way of the passed pawn on ${sn(p)}`); break; }
+  }
+  // the first rank in front of which its own pawns stand
+  if ((t === "r" || t === "q") && rk(own, w) === 1 && rk(s, w) === 1 && (b.includes(L(foe, "r")) || b.includes(L(foe, "q")))) {
+    const front = [-1, 0, 1].map((d) => (fl(own) + d >= 0 && fl(own) + d < 8 ? own + d + (w ? 8 : -8) : null)).filter((x) => x !== null);
+    const mate = !all(b, L(w, "r")).concat(all(b, L(w, "q"))).some((p) => p !== s && rk(p, w) === 1);
+    if (mate && front.every((q) => b[q] === L(w, "p"))) G("first", 4, "it guards the first rank, where its own king has no way out");
+  }
+  // squares next to the enemy king
+  const out = attacks(b, king).filter((q) => !(b[q] && white(b[q]) === foe)), open = out.filter((q) => !attackers(b, q, w).length), mine = out.filter((q) => a.includes(q) && alone(q));
+  const hunters = [...b.keys()].filter((p) => b[p] && white(b[p]) === w && !"pk".includes(kind(b[p])) && attacks(b, p).some((q) => out.includes(q)));
+  if (mine.length && hunters.length >= 2 && open.length <= 2 && (b.includes(L(w, "q")) || b.includes(L(w, "r")))) G("flight", 4, `it takes ${and(mine.slice(0, 3).map(sn))} away from the enemy king, which has ${open.length ? `only ${open.length} free square${open.length > 1 ? "s" : ""}` : "no free square"} left`);
+  // squares next to its own king that the other side already looks at
+  const hot = attacks(b, own).filter((q) => q !== s && a.includes(q) && near(q, own) === 1 && !(b[q] && white(b[q]) === foe) && attackers(b, q, foe).some((p) => kind(b[p]) !== "k") && !attackers(b, q, w).some((p) => p !== s && p !== own));
+  if (hot.length && b.includes(L(foe, "q"))) G(`shield${hot[0]}`, 3.8, `besides the king it is the only one that guards ${sn(hot[0])}, which ${the(b, attackers(b, hot[0], foe).filter((p) => kind(b[p]) !== "k").sort((x, y) => VAL[kind(b[y])] - VAL[kind(b[x])])[0])} attacks`);
+}
+
 // what changes when the piece on s stands on t: {up: [...], down: [...]}; texts read after "there"
 export function compare(b, s, t) {
   const x = put(b, s, t), A = facts(b, s), B = facts(x, t), has = (l, k) => l.some((z) => z.k === k);
-  const off = { free: "freedom of movement", centre: "its grip on the centre", king: "its aim at the enemy king", post: "a square where no pawn can chase it away", behind: "its place behind the passed pawn", "7th": "the seventh rank", mid: "its place near the centre", cover: "the pawns in front of it" };
+  const off = { free: "freedom of movement", centre: "its grip on the centre", king: "its aim at the enemy king", post: "a square where no pawn can chase it away", behind: "its place behind the passed pawn", "7th": "the seventh rank", mid: "its place near the centre", first: "its watch over the first rank", flight: "its grip on the squares around the enemy king", cover: "the pawns in front of it" };
   const gone = (z) => {
     if (off[z.k]) return `it loses ${off[z.k]}`;
     const q = +z.k.replace(/\D/g, "");
     if (z.k.startsWith("file")) return `it leaves the ${F[q]}-file`;
+    if (z.k.startsWith("forksq")) return `it no longer guards ${sn(q)}, where a knight could attack two pieces`;
+    if (z.k.startsWith("path") || z.k.startsWith("shield")) return `it no longer guards ${sn(q)}${z.k.startsWith("path") ? ", on the way of the passed pawn" : ", next to its own king"}`;
     if (q === t) return null;
     if (z.k.startsWith("fork")) return attacks(x, t).includes(q) ? "it attacks fewer pieces at once" : `it no longer attacks ${the(b, q)}`;
     return z.k.startsWith("need") ? `it no longer protects ${the(b, q)}` : z.k.startsWith("stop") ? `it no longer stops the pawn on ${sn(q)}` : z.k.startsWith("own") ? `it no longer supports the pawn on ${sn(q)}` : `it no longer attacks ${the(b, q)}`;

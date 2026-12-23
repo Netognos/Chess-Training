@@ -254,7 +254,7 @@ export function mount(el, data, opts = {}) {
       <p class="rv-text">${head}${Math.abs(ch) >= 0.4 ? ` The last move (${esc(P[st.k - 1].san)}) changed it by ${signed(ch)}.` : ""}</p>
       ${good.length ? `<p class="rv-text"><b>What it does.</b> ${sentence(good)}</p>` : ""}
       ${bad.length || men.length ? `<p class="rv-text"><b>What holds it back.</b> ${sentence([...bad, ...men.map(esc)])}</p>` : ""}
-      ${best.length ? `<p class="rv-text"><b>Worth more on</b></p><ul class="rv-steps">${best.map((x) => row(x.i, x.g, x.path)).join("")}</ul>` : `<p class="rv-text"><b>Worth more on:</b> no square within three moves. ${level < 0 ? "Something else has to change first." : "It is on its best square for now."}</p>`}
+      ${best.length ? `<p class="rv-text"><b>Worth more on</b></p><ul class="rv-steps">${best.map((x) => row(x.i, x.g, x.path)).join("")}</ul>` : `<p class="rv-text"><b>Worth more on:</b> no square within three moves. ${F.bad.some((x) => x.k === "lost") ? "It is under attack and has no good square." : F.bad.some((x) => x.k === "few") ? "It has nowhere better to go for now." : level < 0 ? "Something else has to change first." : "It is on its best square for now."}</p>`}
       ${worse.length ? `<p class="rv-text"><b>Worth less on</b></p><ul class="rv-steps">${worse.map((x) => row(x.i, x.g)).join("")}</ul>` : ""}
       ${careerPart(st.sel)}
       <p class="small muted">Tap any coloured square to see why. A number is a quick estimate of its worth if it stood there now and the opponent were to move.</p>
@@ -303,6 +303,7 @@ export function mount(el, data, opts = {}) {
   }
 
   // ---------- the coach view: the game phase by phase, good and bad, key moments (with puzzles), lessons
+  const patternLine = (z) => (z ? `<p class="rv-text rv-pattern"><span class="rv-tag">Pattern</span> <b>${esc(z.name)}.</b> ${esc(z.text)}${z.learn ? ` <span class="muted">${esc(z.learn)}</span>` : ""}</p>` : "");
   const KIND = { missed: "missed chance", drift: "slow drift", decisive: "decisive", good: "good move", plan: "long-term idea", blunder: "blunder", mistake: "mistake", inaccuracy: "inaccuracy" };
   // a part of the start page; on a phone only the first parts are open
   const wide = () => !window.matchMedia || window.matchMedia("(min-width: 861px)").matches;
@@ -312,7 +313,8 @@ export function mount(el, data, opts = {}) {
     return `<div class="rv-card rv-coachview"><h3>Coach view</h3>
       ${CV0.levels ? `<div class="rv-levels">${Object.keys(LV_NAMES).map((k) => `<button class="btn small ${k === st.level ? "" : "secondary"}" data-a="lv:${k}">${LV_NAMES[k]}</button>`).join("")}</div>` : ""}
       ${CV.summary ? `<p class="rv-text"><b>${esc(CV.summary)}</b></p>` : ""}
-      ${part("The game, phase by phase", CV.phases ? CV.phases.map((p) => `<div class="rv-ph"><button class="rv-step" data-pos="${p.idx}"><b>${esc(p.title)}</b></button>${p.at !== null && BRIEF[p.at]?.sides?.white ? ` <button class="btn small secondary" data-pos="${p.at}">Big lines for both sides</button>` : ""}<ul class="rv-list">${p.lines.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("") : `<ul class="rv-list">${(CV.story || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`, true)}
+      ${CV.main_story ? `<h4>The story of the game</h4><p class="rv-text">${esc(CV.main_story)}</p>` : ""}
+      ${part("The game, phase by phase", CV.phases ? CV.phases.map((p) => `<div class="rv-ph"><button class="rv-step" data-pos="${p.idx}"><b>${esc(p.title)}</b></button>${p.at !== null && BRIEF[p.at]?.sides?.white ? ` <button class="btn small secondary" data-pos="${p.at}">Big lines for both sides</button>` : ""}<ul class="rv-list">${p.lines.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("") : `<ul class="rv-list">${(CV.story || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`, !CV.main_story)}
       ${part(`Key moments (${MOM.length})`, MOM.length ? `<ol class="rv-moments">${MOM.map((m, i) => `<li><button class="rv-step" data-k="${+m.ply - 1}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.side)} · ${esc(KIND[m.kind] || m.kind)}</span><br>${esc(m.text)}${m.critical ? `<br><span class="small"><b>Critical moves:</b> ${esc(m.critical)}.</span>` : ""}</button>${m.puzzle ? ` <button class="btn small secondary" data-a="pz:${i}">Try it</button>` : ""}</li>`).join("")}</ol>` : "")}
       ${part("What went well, what to improve", CV.aspects ? `<div class="rv-two">${SIDES.map(([sd]) => `<div><b>${esc(sideName(sd))}</b>${(CV.aspects[sd] || []).map((x) => `<div class="small"><b>${esc(x.part)}</b><ul class="rv-list">${x.good.map((t) => `<li><span class="rv-do">+</span> ${esc(t)}</li>`).join("")}${x.bad.map((t) => `<li><span class="rv-dont">−</span> ${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>`).join("")}</div>` : "")}
       ${part("Lessons", SIDES.some(([sd]) => ls[sd]?.length) ? `<div class="rv-two">${SIDES.map(([sd]) => ls[sd]?.length ? `<div><b>${esc(sideName(sd))}</b><ul class="rv-list">${ls[sd].map((x) => `<li>${x.moves?.[0] ? `<button class="rv-step" data-k="${x.moves[0] - 1}">${esc(x.text)}</button>` : esc(x.text)}</li>`).join("")}</ul></div>` : "").join("")}</div>` : "")}
@@ -406,6 +408,7 @@ export function mount(el, data, opts = {}) {
         <div class="rv-mhead"><span class="rv-big c-${p.cls}">${esc(p.num.replace("...", "…"))} ${esc(p.san)}${esc(missed ? "" : p.symbol)}</span>
           <span class="rv-badge b-${missed ? "inaccuracy" : p.cls}">${missed ? "Missed chance" : CLS_TEXT[p.cls]}</span><span class="rv-ev">${esc(evalStr(p.eval))} → ${esc(evalStr(p.eval_after))}</span></div>
         <p class="rv-text">${esc(shortText(p))}</p>
+        ${patternLine(p.pattern)}
         ${mom?.critical ? `<p class="rv-text small"><b>Critical moves:</b> ${esc(mom.critical)}.</p>` : ""}
         ${p.easier && !mom?.text.includes(p.easier) ? `<p class="rv-text small">${esc(p.easier)}</p>` : ""}
         ${mom?.ask ? `<p class="rv-rule"><b>Ask yourself:</b> ${esc(mom.ask)}</p>` : ""}

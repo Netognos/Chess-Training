@@ -81,6 +81,30 @@ def true(b, s, x):
         return q[0] in foe and q[1] == q[0] - up and not b.piece_at(q[1]) and s in chess.SquareSet(chess.BB_PAWN_ATTACKS[not w][q[1]])
     if "which no pawn protects" in x:
         return all(p in foe and p in a and not (b.attackers(not w, p) & foe) for p in q)
+    only = lambda p, but=(): not [z for z in b.attackers(w, p) if z != s and z not in but]                  # noqa: E731
+    if x.startswith("it guards") and "the knight on" in x:
+        n, z = q[1], b.copy(stack=False)
+        if q[0] not in a or not only(q[0]) or b.piece_at(n) != chess.Piece(2, not w) or q[0] not in b.attacks(n):
+            return False
+        z.set_piece_at(q[0], z.remove_piece_at(n))
+        hit = [b.king(w)] if "the king" in x.split("attack")[1] else []
+        hit += q[2:]
+        return len(hit) == 2 and all(p in z.attacks(q[0]) and b.color_at(p) == w and b.piece_type_at(p) >= 4 for p in hit)
+    if x.startswith("it is the only one that guards"):
+        return q[0] in a and only(q[0]) and b.piece_at(q[1]) == chess.Piece(1, not w) and is_passed(b, q[1]) and chess.square_file(q[0]) == chess.square_file(q[1]) and ahead(q[0], q[1], not w)
+    if x.startswith("it guards the first rank"):
+        k = b.king(w)
+        front = [p for p in chess.SquareSet(chess.BB_KING_ATTACKS[k]) if ahead(p, k, w)]
+        return chess.square_rank(k) == chess.square_rank(s) == (0 if w else 7) and all(p in own for p in front) and bool(b.pieces(4, not w) | b.pieces(5, not w))
+    if "away from the enemy king" in x:
+        ring = [p for p in b.attacks(b.king(not w)) if b.color_at(p) != (not w)]
+        left = [p for p in ring if not b.attackers(w, p)]
+        n = 0 if "no free" in x else int(re.search(r"only (\d)", x)[1])
+        return all(p in ring and p in a and only(p) for p in q) and len(left) == n
+    if x.startswith("besides the king"):
+        k = b.king(w)
+        p = named(b, x)
+        return q[0] in a and only(q[0], (k,)) and chess.square_distance(q[0], k) == 1 and p is not None and p in b.attackers(not w, q[0])
     if "at the same time" in x:
         z = re.findall(rf"the (\w+) on ({SQ})", x)
         return len(z) > 1 and all(b.piece_type_at(chess.parse_square(k)) == N[n] and b.color_at(chess.parse_square(k)) != w and chess.parse_square(k) in a for n, k in z)
@@ -132,6 +156,8 @@ def change(b, y, s, t, x):
     """The same for what changes on the way from s (board b) to t (board y)."""
     w = b.color_at(s)
     q = sqs(x)
+    if x.startswith("it no longer guards"):
+        return q[0] in b.attacks(s) and (q[0] not in y.attacks(t) or q[0] == t or "where" in x or "next to" in x or "way" in x)
     if x.startswith(("it no longer attacks", "it no longer protects", "it no longer stops", "it no longer supports")):
         if x.startswith("it no longer supports"):
             return chess.square_distance(q[0], s) == 1 and chess.square_distance(q[0], t) > 1

@@ -419,7 +419,8 @@ def _feasible(text: str, b: chess.Board) -> bool:
     return True
 
 
-def opening_summary(eco: str | None, name: str | None, structure: str | None = None, board: chess.Board | None = None) -> dict | None:
+def opening_summary(eco: str | None, name: str | None, structure: str | None = None, board: chess.Board | None = None,
+                    early: chess.Board | None = None) -> dict | None:
     """{name, eco, text, plans: {"White": [...], "Black": [...]}, rule}: only what still fits the board at the end of the opening."""
     prof = profile_for(eco, name)
     if not (prof or name):
@@ -427,6 +428,12 @@ def opening_summary(eco: str | None, name: str | None, structure: str | None = N
     lines = [f"{name}" + (f" ({eco})" if eco else "") + "."] if name else []
     plans: dict = {}
     if prof:
+        if board is not None and "Gambit" in (name or "") and "gambit" not in (prof["idea"] + str(prof.get("name", ""))).lower():      # the family text does not fit a gambit inside it
+            n = [len((early or board).pieces(chess.PAWN, c)) for c in (True, False)]
+            if n[0] != n[1]:
+                gives, takes = ("White", "Black") if n[0] < n[1] else ("Black", "White")
+                return dict(name=name, eco=eco, text=" ".join(lines + [f"{gives} gives a pawn to bring the pieces out faster" + (f" and to attack before {takes} has castled." if (early or board).king(takes == "White") in (chess.E1, chess.E8) else ".")]),
+                            plans={gives: ["quick development and threats against the weak point next to the king: every quiet move makes the pawn count more"], takes: ["finish development and castle first; giving the pawn back is fine if it ends the attack"]}, rule="In a gambit time counts more than material: ask at every move who is ahead in development.")
         idea = prof["idea"].strip()
         if board is not None:
             sents = re.split(r"(?<=[.;])\s+", idea)
@@ -454,4 +461,6 @@ def opening_of(g: dict) -> dict | None:
     if i >= len(plies):
         b.push(chess.Move.from_uci(plies[-1]["uci"]))
     names = ST.named_structures(b)
-    return opening_summary(eco, op.get("name"), names[0]["name"] if names else None, b)
+    tu = op.get("theory_until")
+    early = chess.Board(plies[min(tu, len(plies) - 1)]["fen"]) if isinstance(tu, int) else b
+    return opening_summary(eco, op.get("name"), names[0]["name"] if names else None, b, early)

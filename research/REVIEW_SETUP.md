@@ -31,6 +31,8 @@ story.py (the game by phase) -> aspects.py (summary, good/bad) -> follow.py (the
 * `scripts/claims_check.py`, `scripts/reason_check.py`, `scripts/briefing_check.py`: independent checks of statements, reasons and the
   big lines (they share only the engine with cu/). `briefing_check.py --engine 2000000` also searches every tested claim much deeper.
 * `scripts/lint_text.py`: broken sentences (loose punctuation, empty brackets) in finished reviews.
+* `scripts/advice_check.py`: is the recommended move still good after a search of millions of nodes? (slow)
+* `scripts/pattern_check.py`: the pattern behind a mistake (`cu/patterns.py`), checked on the board.
 * `scripts/story_check.py`: what one enemy man costs a piece, against real searches (88% the same direction, 7% the opposite).
 * `scripts/story_facts.py`: every sentence of the piece story (`piece_story.js`), checked again with python-chess.
 * `scripts/opening_check.py`: every sentence and number of the opening comparison (`cu/opening_depth.py`).

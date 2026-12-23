@@ -84,7 +84,7 @@ LEVELS = {
     "beginner": dict(min_loss=10, per_side=2, max_moments=5, plies=4, numbers=False,
                      causes={"mate", "forcing", "tactic", "missed", "missed_mate", "missed_check", "pawn_ending", "quiet_threat",
                              "guard", "opening_queen", "king_centre", "pawn_cover"}, big_only=False),
-    "club": dict(min_loss=7, per_side=5, max_moments=11, plies=6, numbers=False, causes=None, big_only=False),
+    "club": dict(min_loss=7, per_side=4, max_moments=7, plies=6, numbers=False, causes=None, big_only=False),
     "advanced": dict(min_loss=5, per_side=5, max_moments=12, plies=10, numbers=True, causes=None, big_only=False),
 }
 RULES_BEGINNER = {
@@ -567,6 +567,9 @@ def short_line(p: dict, fact: dict | None, later: list | None = None) -> str:
         return f"{p['san']}: the position is already lost; nothing changes that."
     if e0_.get("mate") is not None and e0_["mate"] != 0 and not fact:
         mine_ = (e0_["mate"] > 0) == (p["color"] == "w")
+        e1_ = p.get("eval_after") or {}
+        if mine_ and e1_.get("mate") is None and p.get("alternatives") and p["alternatives"][0]["san"] != p["san"]:
+            return f"{p['san']}: still winning, but there was a forced mate: {p['alternatives'][0]['san']}."
         pr_ = _plain_reason(p)
         if pr_ in ("checkmate",) or (pr_ and re.search(r"x|=", p["san"])):
             return f"{p['san']}: {pr_}."
@@ -675,6 +678,8 @@ def _quiet_reason(p: dict) -> str:
                 return out
             for sq in passed(not us):
                 if chess.square_distance(m.to_square, sq) < chess.square_distance(m.from_square, sq):
+                    if chess.square_distance(chess.Move.from_uci(p["uci"]).to_square, sq) > 3:
+                        continue
                     return f"the king goes after the passed pawn on {chess.square_name(sq)}"
             for sq in passed(us):
                 fw = 1 if us == chess.WHITE else -1
@@ -1139,13 +1144,14 @@ def build_levels(g: dict) -> dict:
     from . import gates as GT_
     from . import journey as JN_
     from . import long_view as LV_
+    from . import patterns as PT_
     from . import reasons as RS_
     from . import story as ST_
     try:
         BR_.write(g)
     except Exception as e_:    # noqa: BLE001
         g.setdefault("coach_errors", []).append(f"briefing: {e_!r}")
-    for step_ in (LN.decorate, LV_.apply, JN_.apply, GT_.apply, RS_.apply, ST_.apply):
+    for step_ in (LN.decorate, LV_.apply, JN_.apply, GT_.apply, RS_.apply, PT_.apply, ST_.apply):
         try:
             step_(g, list(out.values()))
         except Exception as e_:    # noqa: BLE001
@@ -1163,6 +1169,8 @@ def build_levels(g: dict) -> dict:
         AS_.apply(g, list(out.values()))
         from . import follow as FO_
         FO_.apply(g)
+        from . import main_story as MS_
+        MS_.apply(g, list(out.values()))
     except Exception as e_:    # noqa: BLE001
         g.setdefault("coach_errors", []).append(f"aspects: {e_!r}")
     g.pop("_later", None)

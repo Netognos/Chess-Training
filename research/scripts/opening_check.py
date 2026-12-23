@@ -24,6 +24,41 @@ def ok(b, m, x):
     own = lambda p, k=None: b.color_at(p) == c and (k is None or b.piece_type_at(p) == k)      # noqa: E731
     foe = lambda p, k=None: a.piece_at(p) is not None and a.color_at(p) != c and (k is None or a.piece_type_at(p) == k)      # noqa: E731
     who = re.search(rf"the (\w+) on ({SQ})", x)
+    pawn = lambda p, k: a.piece_at(p) == chess.Piece(1, k)      # noqa: E731
+    if x.startswith("aims at ") or x.startswith("attacks f7 next") or x.startswith("attacks f2 next"):
+        n = re.search(r"with (\d+)", x)
+        k = a.attackers(not c, q[0])
+        return q[0] in now and pawn(q[0], not c) and ("only the king" not in x or list(k) == [a.king(not c)]) and (not n or int(n[1]) == len(a.attackers(c, q[0])))
+    if x.startswith("goes for the knight"):
+        return foe(q[0], 2) and q[0] in now and q[0] not in was and pawn(q[1], not c) and q[1] in a.attacks(q[0])
+    if x.startswith("attacks the centre pawn"):
+        return pt == 1 and chess.square_file(t) in (2, 5) and pawn(q[0], not c) and q[0] in CEN and q[0] in now
+    if x.startswith("makes it costly"):
+        return pt == 1 and q[0] in now and a.piece_at(q[0]) is None and pawn(chess.D7 if c else chess.D2, not c)
+    if x.startswith("answers the centre from the side"):
+        return pt == 1 and chess.D4 in now and pawn(chess.E4, True) and pawn(chess.D2, True)
+    if x.startswith("puts two pawns side by side"):
+        z = (chess.D4, chess.E4) if c else (chess.D5, chess.E5)
+        return t in z and all(pawn(p, c) and not any(pawn(s, not c) for s in a.attackers(not c, p)) for p in z)
+    if x.startswith("closes the line of the"):
+        return any(b.piece_type_at(s) in (3, 5) and t in chess.SquareSet.between(s, q[0]) for s in b.attackers(not c, q[0]))
+    if x.startswith("chases the knight"):
+        return pt == 1 and foe(q[0], 2) and q[0] in now
+    if x.startswith("asks the bishop"):
+        return pt == 1 and foe(q[0], 3) and q[0] in now and (len(q) < 2 or a.piece_type_at(q[1]) == 2 and q[1] in a.attacks(q[0]))
+    if x.startswith(("keeps the bishop away", "takes the square")):
+        w = [3] if x.startswith("keeps") else [N[z] for z in re.findall(r"knight|bishop", x)]
+        return q[0] in now and all(any(q[0] in b.attacks(s) for s in b.pieces(k, not c)) for k in w)
+    if x.startswith("gives up the square"):
+        r = chess.square_rank(q[0])
+        g = lambda z: any(abs(chess.square_file(p) - chess.square_file(q[0])) == 1 and (chess.square_rank(p) < r if c else chess.square_rank(p) > r) for p in z.pieces(1, c))      # noqa: E731
+        return pt == 1 and g(b) and not g(a)
+    if x.startswith("trades a side pawn"):
+        return pt == 1 and b.is_capture(m) and chess.square_file(m.from_square) in (2, 5) and chess.square_file(t) in (3, 4)
+    if x.startswith("puts the pawn on"):
+        return pt == 3 and pawn(q[0], not c) and q[0] in now
+    if x.startswith("lets ") and "centre pawns first" in x:
+        return pt == 3 and any(pawn(p, not c) for p in CEN) and not any(pawn(p, c) for p in CEN)
     if x.startswith("brings the king to safety"):
         return b.is_castling(m)
     if x == "gives check":
@@ -92,14 +127,14 @@ def main():
                 for s, sh in re.findall(r"(?<!as )(?<!than )(?<!\S)(\S+) \((?:less than )?(\d+)%", t):
                     if s in rows and abs(rows[s]["share"] - int(sh)) > 1:
                         bad[f"share {s} {t[:80]}"] += 1
-                for s in re.findall(r"^(\S+) is the main move|(?:choose|played move is) (\S+) \(", t):
+                for s in re.findall(r"^(\S+) is the main move|^$(\S)", t):
                     if (s[0] or s[1]) != top["san"] and rows[s[0] or s[1]]["games"] < top["games"]:
                         bad[f"main {s} {t[:80]}"] += 1
                 m = re.search(r"The engine prefers (\S+) by", t)
                 if m and rows[m[1]]["ev"] <= min(r["ev"] for r in d["rows"] if "ev" in r):
                     bad[f"engine {t[-60:]}"] += 1
-                m = re.search(r"(\S+) scored (better|worse) for \w+: (\d+)% against (\d+)%", t)
-                if m and (rows[m[1]]["score"] != int(m[3]) or (int(m[3]) > int(m[4])) != (m[2] == "better")):
+                m = re.search(r"(?:^|\. )(\S+) has given", t)
+                if m and any(r["score"] is not None and r["score"] >= rows[m[1]]["score"] + 3 and r["kind"] in ("main", "second") for r in d["rows"] if r["san"] in t.split(".")[0]):
                     bad[f"score {t[-60:]}"] += 1
                 n += 1
     print(f"{n} statements about openings: {sum(bad.values())} false, {sum(unknown.values())} not checked")

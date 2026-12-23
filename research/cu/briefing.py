@@ -666,7 +666,7 @@ def where(b: chess.Board, d: dict, c: bool, phase: str, brk: list, posts: list, 
         if x > y and x >= 2 and (end or x - y >= 2) and len({fl(p) for p in b.pieces(chess.PAWN, c) if fl(p) in fs}) > y:
             if any(_passed(b, p) and wing(p) == z for p in b.pieces(chess.PAWN, c)):
                 continue                                       # the passed pawn says it already
-            w[z].append((2.4 if end else 1.2, f"the majority of {['no', 'one', 'two', 'three', 'four'][min(4, x)]} pawns against {['none', 'one', 'two', 'three', 'four'][min(4, y)]}"))
+            w[z].append((2.4 if end else 1.2, f"the majority of {['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][x]} pawns against {['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][y]}"))
     if b.pieces(chess.ROOK, c):
         for f in range(8):
             if any(fl(p) == f for p in b.pieces(chess.PAWN, c)):
@@ -1140,11 +1140,13 @@ def later(g: dict) -> dict:
                     back = k + 1 < len(plies) and chess.Move.from_uci(plies[k + 1]["uci"]).to_square == chess.Move.from_uci(plies[k]["uci"]).to_square
                     took = k > i and way and way[-1][0] == k - 1 and chess.Board(plies[k - 1]["fen"]).is_capture(chess.Move.from_uci(plies[k - 1]["uci"]))
                     got.append(f"the weak {p} from {sn(s)} was {'traded' if back or took else 'taken'} on move {chess.Board(plies[k]['fen']).fullmove_number}")
+                elif way and any(chess.Board(plies[n]["fen"]).is_check() for n, _ in way):
+                    pass                                       # it had to block a check: no plan
                 elif way and z != s:
                     g0, g1 = SM.value(mp, s), SM.value(plies[min(stop, len(plies) - 1)].get("map"), z)
                     if g0 is not None and g1 is not None:
                         got.append(f"the weak {p} from {sn(s)} went to {sn(z)}" + (f" and got better ({g0} to {g1})" if g1 >= g0 + 0.3 else " without getting better" if g1 <= g0 + 0.1 else ""))
-                elif stop - i >= 14:
+                elif stop - i >= 14 and not _follow(plies, s, i, len(plies))[2]:
                     got.append(f"the weak {p} on {sn(s)} never moved")
             if not brk:
                 x = next((s for s in sts if not s["castle"] and s["piece"] != chess.KING), None)

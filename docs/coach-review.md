@@ -44,6 +44,10 @@ A PGN goes in; a review comes out that the app shows under **Analyse → Coach r
   most, measured by taking them off the board: `cu/piece_story.py`), squares where it would be worth more or less and why, and
   its worth through the game. Tapping another square explains that square. With the layer "Piece values" on, a card shows the
   best and worst piece of both sides and what the last move changed. Only measurements that agree with real searches are told.
+* **The pattern behind a mistake** (`cu/patterns.py`): double attack, pin, removing the guard, loose piece, back rank, tension between
+  pawns, wrong order and so on, with the squares on this board and how to see it next time (advice once per game).
+* **The story of the game** (`cu/main_story.py`): one paragraph; the lessons come from the pattern that cost each player most.
+* **Every recommended move is searched itself** (`cu/review.py`): advice that fails a deeper search is replaced.
 * **The opening compared** (`cu/opening_depth.py`): next to every move of theory the main move, the second one and a rarer one that
   scored well: how often, how they scored, what each does, the usual next moves and pawn structure, the engine's number.
 * **Opening theory**: a move is theory when masters played it at least five times (`knowledge/openings/masters.bin`,
@@ -58,6 +62,7 @@ A PGN goes in; a review comes out that the app shows under **Analyse → Coach r
 | `research/scripts/analyse.py` | one command: PGN in, `.html`, `.md` and `.json` out |
 | `research/cu/review.py` | the engine passes, marks and lines (`review_pgn`) |
 | `research/cu/divide.py` | where the middlegame and the endgame start |
+| `research/cu/patterns.py`, `main_story.py`, `opening_ideas.py` | the pattern behind a mistake; one story; what an opening move aims at |
 | `research/cu/piece_story.py`, `opening_depth.py`, `piece_story.js` | why a piece is worth that much; the opening move next to the others |
 | `research/cu/square_map.py`, `journey.py` | worth of the pieces on every square; where a piece is going |
 | `research/cu/playout.py` | does a plan hold against the best replies? |

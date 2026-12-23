@@ -11,6 +11,7 @@ import chess
 from . import book as BK
 from . import structures as ST
 from .basics import PN
+from .opening_ideas import ideas
 
 CENTRE = (chess.D4, chess.E4, chess.D5, chess.E5)
 HOME = {True: (chess.C1, chess.F1), False: (chess.C8, chess.F8)}
@@ -32,7 +33,15 @@ def _and(a: list) -> str:
 
 
 def does(b: chess.Board, m: chess.Move) -> list:
-    """[(key, clause)] what the move does, most important first; every clause can be checked on the board."""
+    """[(key, clause)] the idea of the move (cu/opening_ideas) and what else it does, most important first."""
+    top, seen = ideas(b, m), set()
+    for _, _, gone in top:
+        seen |= gone
+    return [(k, t) for k, t, _ in top[:2]] + [(k, t) for k, t in plain(b, m) if k.rstrip("0123456789") not in seen]
+
+
+def plain(b: chess.Board, m: chess.Move) -> list:
+    """[(key, clause)] what the move does; every clause can be checked on the board."""
     c, foe = b.turn, not b.turn
     pt, t = b.piece_type_at(m.from_square), m.to_square
     x = b.copy(stack=False)
@@ -105,6 +114,12 @@ def does(b: chess.Board, m: chess.Move) -> list:
         tens = [(p, q) for p in b.pieces(1, c) for q in b.attacks(p) if b.piece_at(q) == chess.Piece(1, foe) and q in CENTRE + (chess.C4, chess.C5)]
         if tens and all(x.piece_at(p) for p, _ in tens) and m.from_square not in [p for p, _ in tens]:
             out.append(("tension", f"keeps the tension between {sn(tens[0][0])} and {sn(tens[0][1])}"))
+    if pt == 1 and b.fullmove_number <= 12:                    # the price of a pawn move: a square that no pawn guards any more
+        for q in CENTRE:
+            if _rk(q, c) in (4, 5) and abs(fl(q) - fl(t)) == 1 and x.piece_at(q) != chess.Piece(1, c) and _rk(q, c) == 4:
+                can = lambda z: any(abs(fl(p) - fl(q)) == 1 and _rk(p, c) < _rk(q, c) for p in z.pieces(1, c))      # noqa: E731
+                if can(b) and not can(x):
+                    out.insert(min(1, len(out)), (f"hole{q}", f"gives up the square {sn(q)}: no pawn of its own can guard it any more"))
     if not out and pt == 1 and fl(t) in (0, 1, 6, 7):
         out.append(("nothing", "brings no piece out and does nothing in the centre"))
     return out
@@ -171,11 +186,6 @@ def compare(b: chess.Board, uci: str) -> dict | None:
     return dict(total=total, rows=rows)
 
 
-def _share(r: dict) -> str:
-    s = r["share"]
-    return "less than 1%" if s < 1 else f"{s:.0f}%"
-
-
 def _difference(p: dict, o: dict, pl: list, ol: list) -> str:
     """What the move p does that o does not, and the other way round (pl, ol: keys and clauses)."""
     kp, ko = {k for k, _ in pl}, {k for k, _ in ol}
@@ -190,53 +200,38 @@ def _difference(p: dict, o: dict, pl: list, ol: list) -> str:
 
 
 def _score(p: dict, o: dict, who: str) -> str:
-    if p["score"] is None or o["score"] is None or min(p["games"], o["games"]) < 50:
+    if p["score"] is None or o["score"] is None or min(p["games"], o["games"]) < 50 or abs(p["score"] - o["score"]) < 3:
         return ""
-    d = p["score"] - o["score"]
-    if abs(d) < 3:
-        return f"The results are about the same ({p['score']}% and {o['score']}% for {who})."
-    return f"{p['san']} scored {'better' if d > 0 else 'worse'} for {who}: {p['score']}% against {o['score']}%."
+    return f"{(p if p['score'] > o['score'] else o)['san']} has given {who} the better results."
 
 
 def text(b: chess.Board, d: dict) -> list:
-    """The difference in words: [paragraph, ...]."""
+    """The difference in words: [paragraph, ...]. The numbers stand in the table."""
     who = "White" if b.turn else "Black"
     p = next(r for r in d["rows"] if r["played"])
     main = d["rows"][0]
     D = {r["san"]: does(b, chess.Move.from_uci(r["uci"])) for r in d["rows"]}
+    o = next((r for r in d["rows"] if r["kind"] == "second"), None) if p is main else main
     out = []
-
-    def against(o: dict, lead: str) -> str:
+    if o is None:
+        out.append(f"{p['san']} is {'what nearly everyone plays here' if p['share'] >= 90 else 'the main move'}.")
+    else:
+        lead = f"{p['san']} is the main move, {o['san']} the second choice." if p is main else f"{o['san']} is the main move; {p['san']} is {'also common' if p['share'] >= 10 else 'rare' if p['games'] else 'not in the games of strong players'}."
         z = [lead]
         x = _difference(p, o, D[p["san"]], D[o["san"]])
         if x:
             z.append(f"The difference: {x}.")
-        s = _score(p, o, who)
-        if s:
-            z.append(s)
+        z.append(_score(p, o, who))
         if p.get("ev") is not None and o.get("ev") is not None and abs(p["ev"] - o["ev"]) >= 0.3:
             z.append(f"The engine prefers {(p if p['ev'] > o['ev'] else o)['san']} by {abs(p['ev'] - o['ev']):.1f}.")
         if b.fullmove_number >= 3 and p["structure"] and o["structure"] and p["structure"] != o["structure"]:
             z.append(f"The usual pawn structures differ: {p['structure']} after {p['san']}, {o['structure']} after {o['san']}.")
-        return " ".join(z)
-
-    if p is main:
-        o = next((r for r in d["rows"] if r["kind"] == "second"), None)
-        if o:
-            out.append(against(o, f"{p['san']} is the main move ({_share(p)} of the games); {o['san']} comes second ({_share(o)})."))
-        else:
-            out.append(f"{p['san']} is {'what nearly everyone plays here' if p['share'] >= 90 else 'the main move'} ({_share(p)} of the games).")
-    elif p["games"]:
-        out.append(against(main, f"{'Most strong players choose' if main['share'] >= 50 else 'The most played move is'} {main['san']} ({_share(main)}); {p['san']} was played in {_share(p)} of the games."))
-    else:
-        out.append(against(main, f"{p['san']} is not in the games of strong players; their most played move is {main['san']} ({_share(main)})."))
+        out.append(" ".join(x for x in z if x))
     r = next((r for r in d["rows"] if r["kind"] == "rare"), None)
-    if r:
-        do = _join([z for _, z in D[r["san"]]][:2])
+    if r and D[r["san"]]:
         s = main["score"]
-        out.append(f"A rarer try is {r['san']} ({_share(r)}, {r['games']:,} games)" + (f": it {do}." if do else ".") + f" It scored {r['score']}% for {who}" +
-                   (f", {'more than' if r['score'] >= s + 3 else 'less than' if r['score'] <= s - 3 else 'about the same as'} {main['san']} ({s}%)" if s is not None else "") +
-                   (", but that is a small number of games." if r["games"] < 150 else "."))
+        well = "" if s is None or abs(r["score"] - s) < 3 else f" It has scored {'better' if r['score'] > s else 'worse'} than {main['san']}" + (", but in few games." if r["games"] < 150 else ".")
+        out.append(f"A rarer try is {r['san']}: it {_join([z for _, z in D[r['san']]][:2])}.{well}")
     return out
 
 
@@ -272,6 +267,6 @@ def short(p: dict) -> str:
         return ""
     r = next(z for z in d["rows"] if z["played"])
     main = d["rows"][0]
-    how = "it is what nearly everyone plays here" if r["share"] >= 90 else "it is the main move here" if r is main else f"a common choice ({_share(r)} of the games); {main['san']} is played most" if r["share"] >= 10 else f"a rare choice ({_share(r)} of the games by strong players); {main['san']} is played most"
+    how = "it is what nearly everyone plays here" if r["share"] >= 90 else "it is the main move here" if r is main else f"a {'common' if r['share'] >= 10 else 'rare'} choice; {main['san']} is played most"
     do = _join(r["does"][:2])
     return f"{p['san']}: {do + '. ' + how[0].upper() + how[1:] if do else how}."

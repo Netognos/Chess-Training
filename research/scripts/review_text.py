@@ -35,7 +35,7 @@ def numbered(fen: str, sans: list) -> str:
 
 
 def coach_view(g, cv, h) -> list:
-    out = ["## Coach view", cv.get("summary") or ""]
+    out = ["## Coach view", cv.get("summary") or ""] + (["### The story of the game", cv["main_story"]] if cv.get("main_story") else [])
     out.append("### The game, phase by phase")
     for p in cv.get("phases") or []:
         out.append(f"**{p['title']}**")
@@ -48,6 +48,7 @@ def coach_view(g, cv, h) -> list:
     for m in cv["moments"]:
         out.append(f"- **{m['title']}** ({m['side']}{', missed chance' if m['kind'] == 'missed' else ''}): {m['text']}"
                    + (f" {'The line' if re.search(r'(?<!\w)' + re.escape(m['better'].rstrip('+#')) + r'(?!\w)', m['text']) else 'Better: ' + m['better']}: {m['line']}." if m.get("better") else "")
+                   + (f" **Pattern: {m['pattern']['name']}.** {' '.join(x for x in (m['pattern']['text'], m['pattern']['learn']) if x)}" if m.get("pattern") else "")
                    + (f" Critical moves: {m['critical']}." if m.get("critical") else "")
                    + (f" Ask yourself: {m['ask']}" if m.get("ask") else "")
                    + (f" Rule: {m['rule']}" if m.get("rule") else ""))

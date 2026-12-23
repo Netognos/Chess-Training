@@ -13,6 +13,11 @@ Scores are out of 100 (sheet: `docs/score-sheet.md`); the older rounds were give
 | x8 | | 55 | six errors, repaired by cause |
 | x9 (piece story, opening compared) | | 50 and 56 | too long, "won a knight" in an even trade, breaks that were none |
 | x10 (after those repairs) | | 57 and 53 | the pattern behind a mistake not named, stock structure text, thin piece reasons |
+| x11 (patterns, one story, opening ideas, guards) | 48 and 54 | | "wins a bishop" in a drawn line, a story that disagreed with the marks |
+| x12 | | 51 and 41 | one recommended move ran into the same mate; roles in a gambit swapped |
+| x13 (after a deeper check of every recommendation) | 61* and 50 | | pattern taken from a side line, wrong "best chance", five pawns called four |
+
+\* this game had been used while building, so only the 50 is blind.
 
 | Part of the sheet | Max | x9 | x10 |
 |---|---|---|---|
@@ -24,9 +29,12 @@ Scores are out of 100 (sheet: `docs/score-sheet.md`); the older rounds were give
 | Easy to read | 10 | 3.5 | 5 |
 | What to learn | 10 | 5 | 6 |
 
-Averages of two unseen games per round, one tester each; differences below about 10 points are noise. Repaired after x10 and not scored
-again: mate on the back rank and two pieces for a rook are named, mirrored structure text (dxe5 for dxe4), knights sent to squares a pawn
-covers, threats through an own piece, empty phrases in the piece cards.
+Per part in the three rounds after x10 (x11, x12, x13): correct 11.5, 9, 14.5 of 25; reasons 11.5, 10.5, 11.5 of 20; long view 7.5, 7.5, 7 of 15;
+opening 4.5, 4.5, 6 of 10; pieces 5, 4.5, 6 of 10; easy to read 4.5, 5, 4.5 of 10; what to learn 6.5, 5, 6 of 10.
+
+One tester per round and two games: differences below about 10 points are noise. So the score has stayed between 46 and 56 since x8: new
+features made the review richer, not measurably better. What costs points every time: a sentence that is true on the board but is not the
+main reason, the same moment told in several places, and one or two hard errors per game that only a stronger check finds.
 
 70 means "usable as my own analysis". The coach is not there yet by this measure. The automatic checks on 36 games: 3,181 statements about
 single moves and 899 about plans and structures, none false; 92 to 100% of the marked moves have a reason that is more than the evaluation.

@@ -482,8 +482,46 @@ def pattern(q: dict) -> str:
     return ""
 
 
+def b_k(q: dict, a: dict) -> bool:
+    """Both are king moves, and the better one does not stand closer to the centre than the one that was played."""
+    b = chess.Board(q["fen"])
+    m, z = chess.Move.from_uci(q["uci"]), chess.Move.from_uci(a["uci"])
+    cen = lambda s: max(abs(fl(s) - 3.5), abs(chess.square_rank(s) - 3.5))                  # noqa: E731
+    return b.piece_type_at(m.from_square) == chess.KING == b.piece_type_at(z.from_square) and cen(z.to_square) >= cen(m.to_square)
+
+
+def honest(q: dict, ms: list) -> None:
+    """What is said about the better move must agree with its evaluation and survive the reply."""
+    a = (q.get("alternatives") or [{}])[0]
+    best = _lines(q)[0]
+    x = _cp(a.get("eval"), q["color"] == "w")
+    rv = [z["uci"] for z in _lines(q)[1]]
+    net = outcome(q["fen"], rv[:13], q["color"] != "w") if len(rv) > 1 else None
+    for o in [q] + ms:
+        k = "short" if o is q else "text"
+        t = o.get(k) or ""
+        if net and net.words() and re.search(r"[Ii]t loses (?:a pawn|two pawns|[a-z]+ pawns' worth of material): [^.;]*(?:\d\.+\S+ takes the (?:queen|rook)|takes the (?:queen|rook))", t):      # the pieces named must be the pieces counted
+            t = re.sub(r"([Ii]t loses) [^:]+:", lambda z: f"{z[1]} {net.words()}:", t, count=1)
+        z = re.search(r"[Ii]t loses a (knight|bishop)\b[^.;]*takes the (knight|bishop)\b", t)
+        if z and z[1] != z[2]:
+            t = t.replace(f"loses a {z[1]}", "loses a piece", 1)
+        if "closer to the centre" in t and b_k(q, a):
+            t = re.sub(r": (?:the king gets a better square: )?it is closer to the centre, where a king belongs in the endgame", "", t)
+        if x is not None and -25 <= x <= 25:
+            t = re.sub(r"(misses \S+), which wins (?:back )?[^;.(]+", r"\1, which holds the draw", t)
+        if len(best) > 1 and best[0]["uci"] == a.get("uci") and best[1]["uci"][2:4] == a["uci"][2:4]:
+            b = chess.Board(q["fen"])
+            m = chess.Move.from_uci(a["uci"])
+            same = b.is_capture(m) and b.piece_type_at(m.to_square) == b.piece_type_at(m.from_square)
+            t = re.sub(r"(" + re.escape(a["san"].rstrip("+")) + r"\+? was (?:clearly )?better(?: \([^)]*\))?): (?:pins|attacks|forks|threatens)[^;.]*", lambda z: z[1] + (f": it trades {PN[b.piece_type_at(m.from_square)]}s" if same else ""), t)
+        o[k] = t
+
+
 def apply(g: dict, views: list) -> None:
     _apply(g, views)
+    for i, q in enumerate(g["plies"]):
+        if q.get("cls") in BAD:
+            honest(q, [m for v in views for m in v["moments"] if m.get("idx") == i])
     for i, q in enumerate(g["plies"]):
         for s_ in (q.get("plan_now") or {}).get("steps") or []:
             t = re.match(r"threatens [RQ][a-h1-8]*([a-h])[1-8]#$", s_.get("why") or "")
