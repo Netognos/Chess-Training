@@ -46,7 +46,7 @@ def play(pool, jobs: list, nodes: int, plies: int = 10, spare: int = 2) -> list:
         if not mine and not theirs:
             break
         got = pool.analyse([s["x"].fen() for s in mine], nodes=nodes, multipv=3) if mine else []
-        rep = pool.analyse([s["x"].fen() for s in theirs], nodes=max(4000, nodes // 2)) if theirs else []
+        rep = pool.analyse([s["x"].fen() for s in theirs], nodes=max(min(4000, nodes), nodes // 2)) if theirs else []
         for s, r in zip(theirs, rep):
             if r and r.best and r.best.pv:
                 push(s, r.best.pv[0])

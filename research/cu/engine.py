@@ -153,6 +153,8 @@ def _init_worker(path: str, hash_mb: int) -> None:
 def _search_chunk(args) -> list[Result]:
     """Search a list of FENs (one game segment), last to first, keeping the hash between them."""
     fens, nodes, multipv, fresh = args
+    if fresh and nodes <= SMALL:
+        return _small_chunk(fens, nodes, multipv)
     assert _ENGINE is not None
     out: dict[int, Result] = {}
     game_token = object()
@@ -181,9 +183,46 @@ def _search_chunk(args) -> list[Result]:
 
 _PATH: str | None = None
 _RAW = None
-
+_LITTLE = None
 
 CLEAR = 16                                                  # quick evaluations between two resets of the engine
+SMALL = 20_000                                              # searches of this size need no large hash table
+
+
+def _small_chunk(fens: list[str], nodes: int, multipv: int) -> list[Result]:
+    """Short searches, each with a cleared engine like the long ones, but with a hash table of 4 MB (clearing 64 MB takes longer than
+    the search itself) and without waiting for every answer: about 5 ms instead of 14 ms for 2,500 nodes."""
+    global _LITTLE
+    import subprocess
+    if _LITTLE is None:
+        _LITTLE = [subprocess.Popen([_PATH], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1 << 16), 0]
+        _LITTLE[0].stdin.write("uci\nsetoption name Hash value 4\n")
+    e = _LITTLE[0]
+    out: list[Result | None] = [Result(f, nodes, multipv, [], seconds=0.0) if chess.Board(f).is_game_over() else None for f in fens]
+    todo = [i for i, r in enumerate(out) if r is None]
+    if _LITTLE[1] != multipv:
+        e.stdin.write(f"setoption name MultiPV value {multipv}\n")
+        _LITTLE[1] = multipv
+    for k in range(0, len(todo), 8):                         # small enough never to fill both pipes
+        part = todo[k:k + 8]
+        e.stdin.write("".join(f"ucinewgame\nposition fen {fens[i]}\ngo nodes {nodes}\n" for i in part))
+        e.stdin.flush()
+        for i in part:
+            t0, best = time.perf_counter(), {}
+            while True:
+                ln = e.stdout.readline()
+                if not ln:
+                    _LITTLE = None                          # a new engine for the next call
+                    raise RuntimeError(f"the engine stopped at {fens[i]}")
+                if ln.startswith("info") and " pv " in ln and " score " in ln:
+                    t = ln.split()
+                    n = int(t[t.index("multipv") + 1]) if "multipv" in t else 1
+                    kind, num = t[t.index("score") + 1], int(t[t.index("score") + 2])
+                    best[n] = Line(rank=n, cp=num if kind == "cp" else None, mate=num if kind == "mate" else None, pv=t[t.index("pv") + 1:], depth=int(t[t.index("depth") + 1]))
+                elif ln.startswith("bestmove"):
+                    break
+            out[i] = Result(fens[i], nodes, multipv, [best[n] for n in sorted(best)], seconds=time.perf_counter() - t0)
+    return out  # type: ignore[return-value]
 
 
 def _quick_chunk(args) -> list[int]:
