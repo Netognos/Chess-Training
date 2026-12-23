@@ -282,13 +282,28 @@ def even_trade(q: dict, t: str) -> str:
 
 
 def stops(plies: list, i: int, t: str) -> str:
-    """'it stops X': not when X is still the opponent's best answer."""
+    """'it stops X': X must be good for the opponent if the move is not played, and no longer his best answer after it."""
     m = re.search(r": (?:it )?stops (\S+?)(?: \([^)]*\)|,|\.|$)", t)
-    if m and i + 1 < len(plies):
+    if not m or m[1] in ("the", "guarding"):
+        return t
+    q = plies[i]
+    if i + 1 < len(plies):
         a = _best(plies[i + 1])
         if a and a["san"].rstrip("+#") == m[1].rstrip("+#"):
-            return f"{plies[i]['san']}."
-    return t
+            return f"{q['san']}."
+    from .engine import quick_here
+    b = chess.Board(q["fen"])
+    now = (q.get("eval") or {}).get("cp")
+    if now is None or b.is_check():
+        return t
+    b.turn, b.ep_square = not b.turn, None
+    try:
+        b.push_san(m[1].rstrip("+#"))
+    except ValueError:
+        return f"{q['san']}."
+    then = quick_here([b.fen()], depth=12)[0]
+    gain = (now - then) if q["color"] == "w" else (then - now)
+    return t if gain >= 120 else f"{q['san']}."
 
 
 def castling(q: dict, t: str) -> str:
@@ -315,6 +330,15 @@ def also_fine(q: dict, better: str | None) -> str:
     if ok[0].startswith("O-O"):
         return f"Simply castling ({ok[0]}) was a good alternative."
     return f"{' and '.join(ok[:2])} {'was a good alternative' if len(ok[:2]) == 1 else 'were good alternatives'}."
+
+
+def polish(q: dict, t: str) -> str:
+    """The same facts in better words; a reason that also holds for the move played is no reason."""
+    t = re.sub(r"([Ii]t allows) (\S+); \2 (\w+s\b[^;.]*)", r"\1 \2, which \3", t)
+    al = (q.get("alternatives") or [{}])[0].get("uci") or ""
+    if al[:2] == q["uci"][:2]:
+        t = re.sub(r"(was (?:clearly )?better|more precise): moves the attacked \w+ to safety", r"\1", t)
+    return re.sub(r"^(\S+): it sends the \w+ [a-h1-8-]+(?=[.;])(; )?", lambda m: f"{m[1]}: " if m[2] else m[1], t)
 
 
 def apply(g: dict, views: list) -> None:
@@ -348,7 +372,7 @@ def apply(g: dict, views: list) -> None:
                 elif i and plies[i - 1].get("cls") in ("mistake", "blunder") and x is not None and y is not None and x - y >= 60 and x - y >= 0.5 * abs(x) and x > 30:
                     pv = plies[i - 1]
                     t = f"{q['san']}: does not punish {pv['num']}{pv['san']}; {a['san']} was the move."
-        q["short"] = t
+        q["short"] = t = polish(q, t)
         x, y = _cp((_best(q) or {}).get("eval"), c), _cp(q.get("eval_after"), c)
         r = re.search(r"(Better was \S+?), which wins ([^.(]*)", q.get("text") or "")
         if r and x is not None and y is not None:
@@ -372,7 +396,7 @@ def apply(g: dict, views: list) -> None:
                         if f_ and "good alternative" not in m["text"] and "about as good" not in m["text"] and "fine too" not in m["text"]:
                             m["text"] = m["text"].rstrip() + " " + f_
                     m["text"] = sequence(plies, walks_in(q, pawn_ending(q, one_loss(q, m["text"].replace("It loses", "it loses", 1)))))
-                    m["text"] = (m["text"][:1].upper() + m["text"][1:]).replace("##", "#")
+                    m["text"] = polish(q, (m["text"][:1].upper() + m["text"][1:]).replace("##", "#"))
     for v in views:
         # a plan for the side that is losing on the board is no help
         keep = []

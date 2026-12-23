@@ -199,3 +199,31 @@ def used_in_line(sq: int, line: list, start: chess.Board, plies: int = 6) -> boo
             return True
         x.push(m)
     return False
+
+
+def prevents(fen: str, better: str, refutation: list) -> str:
+    """How the better move takes the sting out of the line that punishes the move played: it keeps a piece away from the square
+    it goes to there, or it protects what is taken there. '' when the board does not show it."""
+    b = chess.Board(fen)
+    us, m = b.turn, chess.Move.from_uci(better)
+    if m not in b.legal_moves or len(refutation) < 2:
+        return ""
+    a = b.copy(stack=False)
+    a.push(m)
+    x = b.copy(stack=False)
+    for k, u in enumerate(refutation[:6]):
+        r = chess.Move.from_uci(u)
+        if r not in x.legal_moves:
+            break
+        if k % 2:
+            t, pt = r.to_square, x.piece_type_at(r.from_square)
+            here = b.piece_at(r.from_square) == x.piece_at(r.from_square)      # the piece stands there already
+            pawn = b.piece_type_at(m.from_square) == chess.PAWN
+            if here and pawn and pt not in (chess.PAWN, chess.KING) and t in a.attacks(m.to_square) and not x.is_capture(r) \
+                    and not any(b.piece_type_at(q) == chess.PAWN for q in b.attackers(us, t)):
+                return f"keeps the {chess.piece_name(pt)} out of {chess.square_name(t)}"
+            if here and x.is_capture(r) and b.piece_at(t) == x.piece_at(t) and a.piece_at(t) == b.piece_at(t) and b.piece_at(t) is not None \
+                    and t in a.attacks(m.to_square) and t not in b.attacks(m.from_square) and len(b.attackers(us, t)) <= len(b.attackers(not us, t)):
+                return f"protects the {chess.piece_name(b.piece_type_at(t))} on {chess.square_name(t)}"
+        x.push(r)
+    return ""

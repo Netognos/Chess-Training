@@ -632,6 +632,15 @@ def _checks_avoided(b: chess.Board, m: chess.Move) -> str | None:
 _SUPPORT_SAID = [False]       # the explanation of "prepares X" is given once per game
 
 
+def _backs(b: chess.Board, a: chess.Board, m: chess.Move, us: chess.Color) -> int | None:
+    """An own pawn that an enemy pawn attacks and that the moved pawn now protects."""
+    for t in a.attacks(m.to_square):
+        if a.piece_at(t) == chess.Piece(chess.PAWN, us) and t not in b.attacks(m.from_square) and \
+                any(a.piece_type_at(q) == chess.PAWN for q in a.attackers(not us, t)):
+            return t
+    return None
+
+
 def _king_pawn(b: chess.Board, a: chess.Board, m: chess.Move, us: chess.Color) -> str:
     """A pawn move next to the own king: which enemy piece it keeps out, and whether the king gets an escape square."""
     out = []
@@ -715,12 +724,14 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                                                    for x in ST.analyse(b)["features"][us]["passed"]]:
             words.append("pushes the passed pawn")
         elif pt == chess.ROOK and chess.square_rank(m.to_square) == (6 if us else 1):
-            words.append("rook to the 7th rank")
+            words.append("reaches the 7th rank with the rook")
         elif pt == chess.PAWN and m.to_square in (chess.D4, chess.E4, chess.D5, chess.E5) and \
                 chess.square_rank(m.from_square) in ((1, 2) if us else (6, 5)):
             words.append(f"occupies the centre with the pawn on {chess.square_name(m.to_square)}")
         elif pt == chess.PAWN and _opens_bishop(b, a, m, us):
             words.append(_opens_bishop(b, a, m, us))
+        elif pt == chess.PAWN and _backs(b, a, m, us):
+            words.append(f"backs up the pawn on {chess.square_name(_backs(b, a, m, us))}")
         elif pt == chess.PAWN and _supported_advance(a, m, us):
             t = _supported_advance(a, m, us)
             words.append(f"prepares {chess.square_name(t)}" + ("" if _SUPPORT_SAID[0] else " (the pawn will be supported there)"))
@@ -766,7 +777,6 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                     words.append("gains space")
             elif pt == chess.KING:
                 to = m.to_square
-                corner = chess.square_rank(to) in ((0, 1) if us else (6, 7)) and chess.square_file(to) in (0, 7)
                 if b.is_check():
                     words.append("gets the king out of check")
                 elif phase_end and (chess.square_distance(to, chess.E4) + chess.square_distance(to, chess.D5) <
@@ -779,8 +789,9 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                     words.append("a king move back (it waits or defends)")
                 elif _checks_avoided(b, m):
                     words.append(_checks_avoided(b, m))
-                elif corner:
-                    words.append("steps the king into the corner, off the lines the opponent's pieces use")
+                elif chess.square_rank(m.from_square) in ((0,) if us else (7,)) and chess.square_file(to) != chess.square_file(m.from_square) and \
+                        not any(chess.square_file(p_) == chess.square_file(m.from_square) and abs(chess.square_rank(p_) - chess.square_rank(m.from_square)) <= 2 for p_ in b.pieces(chess.PAWN, us)):
+                    words.append(f"takes the king off the {chess.FILE_NAMES[chess.square_file(m.from_square)]}-file, where it has no pawn in front of it")
                 else:
                     words.append(f"brings the king to {chess.square_name(to)}")
             else:
@@ -898,11 +909,11 @@ def _settle(pool, res, boards, moves, fens, nodes, say, most: int = 8) -> None:
 
 # deep: the reference, minutes per game. fast: seconds per game; neighbouring positions share their search, so far fewer
 # nodes are needed, and only doubtful moves are searched again.
-DEPTH = {"deep": dict(nodes=None, multipv=5, verify=None, jump=None, block=0, extend=None, verify_max=None, deep_max=None),
+DEPTH = {"deep": dict(nodes=None, multipv=5, verify=None, jump=None, block=0, extend=None, verify_max=None, deep_max=None, tests=150_000),
          # max: for one game that matters; unstable positions need millions of nodes before the first choice settles
-         "max": dict(nodes=600_000, multipv=5, verify=4_000_000, jump=8_000_000, block=0, extend=200_000, settle=10_000_000, verify_max=40, deep_max=16),
-         "fast": dict(nodes=40_000, multipv=3, verify=150_000, jump=600_000, block=16, extend=8_000, verify_max=16, deep_max=6),
-         "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=3_000, verify_max=16, deep_max=4)}
+         "max": dict(nodes=600_000, multipv=5, verify=4_000_000, jump=8_000_000, block=0, extend=200_000, settle=10_000_000, verify_max=40, deep_max=16, tests=600_000),
+         "fast": dict(nodes=40_000, multipv=3, verify=150_000, jump=600_000, block=16, extend=8_000, verify_max=16, deep_max=6, tests=40_000),
+         "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=3_000, verify_max=16, deep_max=4, tests=15_000, maps="moves")}
 
 
 def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, progress=None, endgame_min_cp: int = 10, deep_max: int = 16,
@@ -1287,7 +1298,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
                 key_moments=[p["ply"] for p in sorted(key, key=lambda p: p["ply"])],
                 phase_start=dict(middlegame=mid_, endgame=end_),      # index of the first position of the phase
                 phase_why=DV.middle_reason(boards[mid_]) if mid_ is not None else None,
-                plies=plies, seconds=round(time.time() - t0, 1))
+                plies=plies)
     # material claims must agree with the evaluation: "wins a knight" with an equal evaluation is a deep or wrong line
     _vals = {"pawn": 1, "pawns": 1, "knight": 3, "bishop": 3, "rook": 5, "queen": 9, "exchange": 2}
     _num = {"a": 1, "the": 1, "two": 2, "three": 3, "four": 4}
@@ -1411,19 +1422,24 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
     from . import journey as JN
     from . import square_map as SM
     try:                                           # what every piece is worth here and on the other squares
-        mp = SM.maps(pool, boards, ["all" for _ in boards])
+        tn = D["tests"]                            # nodes for one test of a plan, a trade or a square
+        want = ["all"] * len(boards)
+        if D.get("maps") == "moves":               # the pieces that move, and every piece where a phase starts or a mistake was made
+            at = {i for _, i in BR.spots(boards, moves, res)} | {0, len(moves)}
+            want = ["all" if i in at or i < len(moves) and plies[i]["cls"] in ("inaccuracy", "mistake", "blunder") else {moves[i].from_square} for i in range(len(boards))]
+        mp = SM.maps(pool, boards, want)
         for q, m_ in zip(plies, mp):
             if m_:
                 q["map"] = m_
         res_["end_map"] = mp[-1]
-        res_["briefing_tests"] = BR.test(pool, boards, moves, res, mp, max(nodes, 40_000))
-        res_["journeys"] = JN.test(res_["plies"], pool, max(nodes // 2, 12_000))
+        res_["briefing_tests"] = BR.test(pool, boards, moves, res, mp, tn)
+        res_["journeys"] = JN.test(res_["plies"], pool, max(tn // 3, 8_000))
     except Exception as e:    # noqa: BLE001
         res_["briefing_error"] = repr(e)
     try:
         from . import plan_windows as PW
-        res_["plan_tests"] = PW.test(res_["plies"], pool, max(nodes, 40_000))
-        res_["castle_tests"] = PW.castle_test(res_["plies"], pool, max(nodes, 40_000))
+        res_["plan_tests"] = PW.test(res_["plies"], pool, tn)
+        res_["castle_tests"] = PW.castle_test(res_["plies"], pool, tn)
     except Exception as e:    # noqa: BLE001
         res_["plan_tests_error"] = repr(e)
     try:
@@ -1431,6 +1447,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
         res_["coach_view"] = CV.build_levels(res_)
     except Exception as e:    # noqa: BLE001
         res_["coach_view_error"] = repr(e)
+    res_["seconds"] = round(time.time() - t0, 1)
     return res_
 
 

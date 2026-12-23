@@ -285,7 +285,9 @@ def critical(p: dict, missed: bool, said: str = "", most: int = 2) -> str:
                 b.push(chess.Move.from_uci(x["uci"]))
             for g in sorted(keep):
                 gap = last is not None and g[0] - last > 1
-                out.append((f"then {' '.join(pre[j] for j in range(last + 1, g[0]))} and " if gap and g[0] - last <= 4 else "later " if gap else "") + g[2])
+                between = [pre[j] if j == last + 1 or "..." not in pre[j] else pre[j].split("...")[1] for j in range(last + 1, g[0])] if gap else []
+                txt = g[2] if not (gap and g[0] - last <= 4 and "..." in g[2].split(" ")[0]) else g[2].split("...", 1)[1]
+                out.append((f"then {' '.join(between)} and " if gap and g[0] - last <= 4 else "later " if gap else "") + txt)
                 last = g[0]
             return lead + "; ".join(out)
     return ""
@@ -318,14 +320,20 @@ def ask(p: dict, missed: bool) -> str:
         r = chess.Move.from_uci(x["uci"])
         if r not in a.legal_moves:
             return ""
+        al = (p.get("alternatives") or [{}])[0].get("uci")
+        more = ""
+        if al and al != p["uci"]:
+            from .consequence import prevents
+            if prevents(p["fen"], al, [z["uci"] for z in ref["moves"]]):
+                more = f" And which move takes that away from {opp} first?"
         if a.gives_check(r):
-            return f"After {p['san']}, which checks does {opp} have?"
+            return f"After {p['san']}, which checks does {opp} have?" + more
         if a.is_capture(r):
-            return f"After {p['san']}, what can {opp} take?"
+            return f"After {p['san']}, what can {opp} take, and what follows?" + more
         if "attacks" in nt or "threatens" in nt or "line of" in nt or "pins" in nt:
-            return f"After {p['san']}, what can {opp} attack with the next move?"
+            return f"After {p['san']}, what can {opp} attack with the next move?" + more
         if a.piece_type_at(r.from_square) == chess.PAWN:
-            return f"After {p['san']}, which pawn move does {opp} want to play?"
+            return f"After {p['san']}, which pawn move does {opp} want to play?" + more
     return ""
 
 
@@ -458,7 +466,7 @@ def decorate(g: dict, views: list) -> None:
                 continue
             miss = m["kind"] == "missed"
             c = critical(p, miss, m["text"])
-            if c:
+            if c and c.split(": ", 1)[-1].split(";")[0] not in m["text"]:
                 m["critical"] = c
                 # a square count says less than what really happens in the line
                 t = re.sub(r" \(it leaves the \w+ on \w\d with (?:\d|no) safe squares?\)", "", m["text"])

@@ -50,10 +50,11 @@ def find(plies: list) -> list:
     out = []
     for i, q in enumerate(plies):
         mp = q.get("map")
-        if not mp or q.get("cls") == "book":
-            continue
+        e = q.get("eval") or {}
+        if not mp or q.get("cls") == "book" or e.get("mate") is not None or abs(e.get("cp") or 0) >= 500:
+            continue                                       # in a decided position the square is not the point
         b = chess.Board(q["fen"])
-        mvs = [("played", chess.Move.from_uci(q["uci"]))]
+        mvs = [("played", chess.Move.from_uci(q["uci"]))] if q.get("cls") not in BAD and "+" not in q["san"] else []
         al = (q.get("alternatives") or [{}])[0]
         if q.get("cls") in BAD and al.get("uci") and al["uci"] != q["uci"]:
             mvs.append(("better", chess.Move.from_uci(al["uci"])))
@@ -118,9 +119,6 @@ def apply(g: dict, views: list) -> None:
     plies, said = g["plies"], set()
     for j in g.get("journeys") or []:
         q = plies[j["i"]]
-        e = q.get("eval") or {}
-        if e.get("mate") is not None or abs(e.get("cp") or 0) >= 500 or "+" in q["san"] and j["who"] == "played":
-            continue                                       # in a decided position, or for a check, the square is not the point
         t, w = text(q, j)
         if not t:
             continue

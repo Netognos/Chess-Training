@@ -71,6 +71,11 @@ class _Side:
     def without(self, s: int, own_turn: bool = False) -> str | None:
         if self.b.is_pinned(self.c, s):
             return None
+        if own_turn:                                            # taking s off may open a line to the enemy king: not a legal position
+            x = self.b.copy(stack=False)
+            x.remove_piece_at(s)
+            if x.attackers_mask(self.c, x.king(not self.c)):
+                return None
         rows, r, f = list(self.rows), chess.square_rank(s), chess.square_file(s)
         rows[r] = rows[r][:f] + "." + rows[r][f + 1:]
         return self.fen(rows, self.rights(s), own_turn)

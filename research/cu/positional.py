@@ -340,7 +340,7 @@ def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
                 out.append(dict(kind="pressure", good=True, weight=0.9 + VAL[pc_.piece_type] * 0.1, squares=[t_],
                                 text=f"it attacks the {PN[pc_.piece_type]} on {chess.square_name(t_)} "
                                      f"{'once' if na1 == 1 else 'twice' if na1 == 2 else f'{na1} times'} "
-                                     f"(defended {nd1} time{'s' if nd1 != 1 else ''})"))
+                                     f"({['not defended', 'defended once', 'defended twice'][nd1] if nd1 <= 2 else f'defended {nd1} times'})"))
                 break
     except Exception:    # noqa: BLE001
         pass

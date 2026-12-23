@@ -795,6 +795,13 @@ def _why_better(p: dict, better: str) -> str:
     """The first reason the engine's move is given ('Why Rc7 (...): it attacks ...') - only a concrete one.
     Without one, the long-term idea of the move (positional) is given if the network sees one."""
     r_ = _why_better0(p, better)
+    rl_ = next((l for l in p.get("lines", []) if l.get("kind") == "refutation"), None)
+    al_ = next((a for a in p.get("alternatives") or [] if a.get("san") == better), None)
+    if rl_ and al_ and not re.match(r"wins|forks|pins|traps|threatens|forces|promotes", r_ or ""):
+        from .consequence import prevents
+        t_ = prevents(p["fen"], al_["uci"], [x["uci"] for x in rl_["moves"]])
+        if t_:                                 # it answers the very line that punishes the move played
+            return t_
     st_ = re.match(r"stops (\S+)", r_ or "")
     pr_ = re.match(r"prepares (\S+)", r_ or "")
     if pr_:
@@ -802,7 +809,6 @@ def _why_better(p: dict, better: str) -> str:
         if not any(x["san"].rstrip("+") == pr_.group(1).rstrip(".,;+") for x in (bl0_ or {}).get("moves", [])[2::2]):
             r_ = ""
     if st_:
-        rl_ = next((l for l in p.get("lines", []) if l.get("kind") == "refutation"), None)
         if not any(x["san"].rstrip("+") == st_.group(1).rstrip("+") for x in (rl_ or {}).get("moves", [])[1:6]):
             r_ = ""
     if r_:
@@ -1044,6 +1050,10 @@ def _plain_reason(p: dict) -> str:
 def build_levels(g: dict) -> dict:
     """The coach view at three levels; the club level also sits at the top level for older viewers."""
     from . import plans as PL
+    from .engine import quick_here
+    from .square_map import values
+    values.cache_clear()
+    quick_here([], fresh=True)
     try:
         g["plans"] = [{k: v for k, v in e.items()} for e in PL.find(g["plies"])]    # read once, used by every level
     except Exception:    # noqa: BLE001
@@ -1060,6 +1070,7 @@ def build_levels(g: dict) -> dict:
     except Exception:    # noqa: BLE001
         pass
     g.pop("_facts", None)
+    g.pop("_later", None)
     out = {lv: build(g, level=lv) for lv in LEVELS}
     g.pop("_facts", None)
     from . import briefing as BR_
@@ -1091,6 +1102,7 @@ def build_levels(g: dict) -> dict:
         FO_.apply(g)
     except Exception as e_:    # noqa: BLE001
         g.setdefault("coach_errors", []).append(f"aspects: {e_!r}")
+    g.pop("_later", None)
     club = dict(out["club"])
     club["levels"] = out
     h = g.get("headers", {})
@@ -1608,7 +1620,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
     for t in etypes:
         q = plies[t["idx"]]
         t["move"] = f"{q['num']}{q['san']}"
-        t["text"] = (f"From {t['move']} it was a {t['name'][0].lower() + t['name'][1:]} (usually: {t['result'].replace(' (usually)', '').replace('usually a ', '')}). "
+        t["text"] = (f"From {t['move']}: {t['name'][0].lower() + t['name'][1:]} (usually: {t['result'].replace(' (usually)', '').replace('usually a ', '')}). "
                      f"Plan for {t['stronger']}: {t['attack']}" + (f" For the defender: {t['defend']}" if t["defend"] else ""))
     return dict(moments=moments, lessons=lessons, level=level, technique=tech, exercises=exercises,
                 endgame_types=etypes)

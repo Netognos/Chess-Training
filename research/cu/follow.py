@@ -100,25 +100,32 @@ def _mating(b0: chess.Board, pv: list, c: bool) -> list:
 
 
 def winner(b0: chess.Board, pv: list, c: bool, cp: int | None = None) -> tuple | None:
-    """(uci, reason of the step, goal) of the capture by which c wins material in the line, or None. The evaluation must
-    show the gain: a line that is cut in the middle of an exchange wins nothing."""
-    from .material import balance, outcome
+    """(uci, reason of the step, goal) of the capture by which c wins material in the line, or None: it takes exactly what is
+    won, it does not just take back, the piece that takes is not taken in turn (or the exchange is what is won), and the
+    evaluation shows the gain."""
+    from .material import VAL, balance, outcome
     net = outcome(b0.fen(), pv[:12], c).net
-    if net < 1 or cp is not None and cp * (1 if c else -1) < 100 * (balance(b0, c) + net) - (250 if net >= 3 else 180):
+    if net < 1 or cp is not None and cp * (1 if c else -1) < 100 * (balance(b0, c) + net) - (250 if net >= 3 else 120):
         return None
-    x = b0.copy(stack=False)
+    x, ms = b0.copy(stack=False), []
     for u in pv[:12]:
         m = chess.Move.from_uci(u)
         if m not in x.legal_moves:
-            return None
-        if x.turn == c and x.is_capture(m):
-            t = chess.PAWN if x.is_en_passant(m) else x.piece_type_at(m.to_square)
-            if {1: 1, 2: 3, 3: 3, 4: 5, 5: 9}[t] >= min(net, 3):
-                here = b0.piece_at(m.to_square) == chess.Piece(t, not c)
-                gain = "a pawn" if net == 1 else "two pawns" if net == 2 and t == chess.PAWN else "the exchange" if net == 2 else f"the {PN[t]}" if here else f"a {PN[t]}"
-                return u, f"takes the {PN[t]}", (f"winning {gain} on {sn(m.to_square)}" if here and gain.startswith("the ") and "exchange" not in gain else
-                               f"winning {gain} " + (f"on {sn(m.to_square)}" if t == chess.PAWN and here else f"with {x.san(m)}, a few moves from now"))
+            break
+        ms.append((x.copy(stack=False), m))
         x.push(m)
+    for k, (y, m) in enumerate(ms):
+        if y.turn != c or not y.is_capture(m):
+            continue
+        t, f = chess.PAWN if y.is_en_passant(m) else y.piece_type_at(m.to_square), y.piece_type_at(m.from_square)
+        back = k + 1 < len(ms) and ms[k + 1][1].to_square == m.to_square and ms[k + 1][0].is_capture(ms[k + 1][1])
+        won = VAL[t] - (VAL[f] if back else 0)
+        took = k and ms[k - 1][0].is_capture(ms[k - 1][1]) and ms[k - 1][1].to_square == m.to_square
+        if won != net or took or k + 1 >= len(ms):
+            continue
+        here = b0.piece_at(m.to_square) == chess.Piece(t, not c)
+        gain = "the exchange" if back else f"the {PN[t]}" if here and t != chess.PAWN else f"a {PN[t]}"
+        return m.uci(), f"takes the {PN[t]}", f"winning {gain} " + (f"on {sn(m.to_square)}" if here else f"with {y.san(m)}, a few moves from now")
     return None
 
 
