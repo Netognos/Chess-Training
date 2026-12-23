@@ -16,7 +16,7 @@ the pieces and target involved, the opponent's defences and why it works — and
 | Ground truth | `research/lab/groundtruth.py` → `third_party/lichess_tagger` | the known solution | Lichess's own theme tags |
 | Independent check of B | separate Claude agent | a sample of puzzles, solutions, ground truth and solver explanations | its own grade per puzzle, compared with B's |
 
-Independence is checked only at the import level by `research/tests/test_independence.py` (no module on the solver
+Independence is checked only at the import level by `research/lab/tests/test_independence.py` (no module on the solver
 side imports the tagger or `lab.groundtruth`). The developer had read parts of the tagger's code, and several dev-set
 changes converged on its rules (audit); the solver and the ground-truth `cp` use the same engine.
 

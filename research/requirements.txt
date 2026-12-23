@@ -1,7 +1,10 @@
+# the coach (cu/, scripts/, tests/)
 chess>=1.10
 numpy
+pyyaml
+onnxruntime    # human-move percentages; without it the review has none
+pytest
+# the older experiments only (lab/, nnue_explain/, scripts_legacy/)
 pandas
 scipy
 scikit-learn
-pyyaml
-pytest

@@ -1,6 +1,6 @@
 # Contextual piece values: what a piece, a pair or a trade is worth in this position
 
-Code: `research/lab/piece_values.py`. Tests: `research/lab/scripts/piece_value_tests.py`, `research/tests/test_plan_play.py`.
+Code: `research/lab/piece_values.py`. Tests: `research/lab/scripts/piece_value_tests.py`, `research/lab/tests/test_plan_play.py`.
 Results: `benchmarks/piece_values/`.
 
 ## The question

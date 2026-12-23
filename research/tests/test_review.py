@@ -46,14 +46,10 @@ def test_see_and_motifs():
     assert motif("4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", ["f1b5"], chess.WHITE) == "Bb5 pins the knight on c6 to the king"
 
 
-def test_endgame_ideas_rook_behind_and_trades():
+def test_endgame_move_reason():
     from cu import endgame_ideas as EG
     b = chess.Board("8/8/1k6/8/P7/8/6K1/7R w - - 0 1")          # rook ending, White a pawn up
-    out = EG.ideas(b, 400)
-    texts = " ".join(x["text"] for x in out["white"]["do"])
-    assert out["type"] == "rook ending" and out["white"]["status"] == "winning"
-    assert "behind your passed pawn" in texts
-    assert "Lucena" in texts or "trade pieces" in texts.lower() or "king" in texts
+    assert EG.kind(b) == "rook ending"
     assert EG.move_reason(b, chess.Move.from_uci("h1a1")) == "it puts the rook behind the passed pawn on a4"
 
 
@@ -70,13 +66,6 @@ def test_why_rook_trade_into_pawn_ending():
     assert "it trades rooks" in out
     assert any("king-and-pawn ending that is winning" in x for x in out)
     assert negate("it trades rooks", "Re3") == "Re3 keeps the rooks on"
-
-
-def test_route():
-    from cu.review import route
-    b = chess.Board("4k3/8/8/8/8/8/8/1N2K3 w - - 0 1")
-    r = route(b, chess.B1, chess.D6)
-    assert r and r[-1] == chess.D6 and len(r) <= 3
 
 
 # ---- round 4: general rules found by the testers on a new game

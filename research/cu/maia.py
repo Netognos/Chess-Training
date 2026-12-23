@@ -125,16 +125,6 @@ def clamp_elo(e) -> int:
     return max(600, min(2600, e))
 
 
-def predict(fen: str, elo_self: int, elo_opp: int) -> dict | None:
-    """{uci: probability} for the side to move at that rating, or None."""
-    if not _load():
-        return None
-    try:
-        return predict_many([(fen, elo_self, elo_opp)])[0]
-    except Exception:    # noqa: BLE001
-        return None
-
-
 def annotate(plies: list, headers: dict) -> bool:
     """Add p['human'] = {elo, played, best_p, top: [[san, p], ...]} to every ply. Returns False if Maia is missing."""
     if not _load():

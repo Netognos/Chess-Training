@@ -2,7 +2,7 @@
 
 Code: `research/lab/dossier.py` (engine facts), `research/lab/decide.py` (claims, verification, long-term plans, text),
 `research/lab/scripts/selfimprove.py` (the loop), `research/lab/scripts/analyse_game.py` (production),
-`research/cu/coach_config.json` (the tuned settings). Records: `benchmarks/selfimprove/`.
+`research/lab/coach_config.json` (the tuned settings). Records: `benchmarks/selfimprove/`.
 
 ## The problem
 

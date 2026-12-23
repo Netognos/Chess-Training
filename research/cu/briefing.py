@@ -321,6 +321,8 @@ def centre(b: chess.Board) -> tuple[str, str]:
 def structure(b: chess.Board, phase: str) -> dict:
     """{name, text}: the pawn structure in words."""
     nm = ST.named_structures(b)
+    if nm and centre(b)[0] == "tension" and re.search(r"\b(locked|closed|blocked)\b", nm[0]["summary"]):
+        nm = []                                                # the pawns can still take each other: nothing is closed yet
     name, s = "", []
     if nm:
         name = nm[0]["name"]
@@ -464,7 +466,8 @@ def _opens(b: chess.Board, e: dict, c: bool) -> str:
             return f"it gives the bishop on {sn(s)} a diagonal"
     f = fl(e["frm"])
     if not any(fl(p) == f for p in x.pieces(chess.PAWN, c)) and b.pieces(chess.ROOK, c):
-        return f"when the pawns are traded the {chess.FILE_NAMES[f]}-file opens for the rooks"
+        half = any(fl(p) == f and sn(p) not in e["hit"] for p in b.pieces(chess.PAWN, not c))
+        return f"it gives the rooks the half-open {chess.FILE_NAMES[f]}-file" if half and e["kind"] != "push" else "" if half else f"when the pawns are traded the {chess.FILE_NAMES[f]}-file opens for the rooks"
     return ""
 
 
@@ -734,8 +737,10 @@ def _worth(b: chess.Board, mp: dict, s: int) -> str:
 
 
 def _home(b: chess.Board, s: int) -> bool:
-    """A knight or bishop that has not left its first square."""
+    """A knight or bishop that has not left its first square, or a rook in its corner that is still shut in."""
     p = b.piece_at(s)
+    if p and p.piece_type == chess.ROOK and _rk(s, p.color) == 1 and fl(s) in (0, 7):
+        return b.has_castling_rights(p.color) or any(fl(q) == fl(s) for q in b.pieces(chess.PAWN, p.color)) and len(b.attacks(s)) <= 4
     return p is not None and s in {(chess.KNIGHT, True): (chess.B1, chess.G1), (chess.KNIGHT, False): (chess.B8, chess.G8),
                                    (chess.BISHOP, True): (chess.C1, chess.F1), (chess.BISHOP, False): (chess.C8, chess.F8)}.get((p.piece_type, p.color), ())
 
@@ -781,8 +786,13 @@ def _strong(b: chess.Board, d: dict, mp: dict | None, c: bool) -> tuple | None:
         r = v / SM.NOMINAL[b.piece_type_at(s)] - (0.12 if b.piece_type_at(s) == chess.QUEEN else 0) - (0 if w else 0.1)
         if r >= (0.95 if w else 9 if _rk(s, c) == 1 else 1.0) and (best is None or r > best[0]):
             best = (r, s, w, v)
-    if not best:
-        return None
+    if not best:                                               # nothing stands out: the one that does most all the same
+        own = [(SM.value(mp, s) / SM.NOMINAL[b.piece_type_at(s)] - (0.12 if b.piece_type_at(s) == chess.QUEEN else 0), s) for s in SM.pieces(b, king=False)
+               if b.color_at(s) == c and SM.value(mp, s) is not None and see_square(b, s, not c) <= 0 and not _home(b, s)]
+        if len(own) < 2:
+            return None
+        s = max(own)[1]
+        return s, f"the {PN[b.piece_type_at(s)]} on {sn(s)} {_worth(b, mp, s)} does the most at the moment", None
     _, s, w, v = best
     return s, f"the {PN[b.piece_type_at(s)]} on {sn(s)} {_worth(b, mp, s)}" + (f": {w}" if w else ""), v
 
@@ -840,7 +850,7 @@ def _weak(b: chess.Board, d: dict, mp: dict | None, c: bool, sts: list, best: in
         return s, f"the {PN[b.piece_type_at(s)]} on {sn(s)} {_worth(b, mp, s)}: it still has to come into play", [], None, False
     tr = max((t for t in d["trades"] if t["give"] == sn(s) and _offer(b, s, chess.parse_square(t["get"]), c)), key=lambda t: t["gain"], default=None)
     good = tr and 25 <= tr["gain"] <= 400
-    return (s, f"the {PN[b.piece_type_at(s)]} on {sn(s)} {_worth(b, mp, s)} does the least" + (", but it is not bad" if SM.value(mp, s) >= .85 * SM.NOMINAL[b.piece_type_at(s)] else "") + (f". Try to trade it {_trade_text(b, d, tr, c)[0]}" if good else ""),
+    return (s, f"the {PN[b.piece_type_at(s)]} on {sn(s)} {_worth(b, mp, s)} does the least of {SIDE[c]}'s pieces" + (", but it stands well" if SM.value(mp, s) > SM.NOMINAL[b.piece_type_at(s)] else "") + (f". Try to trade it {_trade_text(b, d, tr, c)[0]}" if good else ""),
             _trade_text(b, d, tr, c)[1] if good else [], (tr["give"], tr["get"]) if good else None, False)
 
 
@@ -982,11 +992,14 @@ def write(g: dict) -> None:
                 keep = "" if b.piece_type_at(st[0]) == chess.QUEEN or who == c and "wants to trade" in card["stand"] else ". Keep it"
                 if gt and gt[2] == st[0]:                       # the one trade that is worth giving the best piece for
                     keep, gt = f". Give it up only {gt[0].split(' ', 4)[-1]}", None
-                rows.append(dict(k="Strongest piece", t=st[1] + keep, marks=[st[0]]))
-            if wk and (wk[4] or "still has to" in wk[1] or "Try to trade" in wk[1]):
+                rows.append(dict(k="Strongest piece", t=st[1] + (keep if st[2] is not None else ""), marks=[st[0]]))
+            over = (d["lines"][0].get("cp") or 0) * (1 if c else -1)      # a side that is winning easily has no weak piece to mend
+            if wk and over < 700:
                 rows.append(dict(k="Weakest piece", t=wk[1], arrows=wk[2], marks=[wk[0]]))
-            if gt:
+            if gt and over < 700:
                 rows.append(dict(k="Good trade", t=gt[0], arrows=gt[1]))
+            if abs(over) >= 700:                               # decided: how to go on is enough
+                rows = [r for r in rows if r["k"] in ("Where to play", "Wants to play")]
             for r in rows:
                 r["t"] = (r["t"] if re.match(r"[a-h][1-8]|[a-h]x", r["t"]) else r["t"][0].upper() + r["t"][1:]) + "."
                 r["arrows"] = [[sn(a), sn(t)] for a, t in r.get("arrows") or []]

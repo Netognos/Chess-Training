@@ -6,13 +6,12 @@ import re
 
 import chess
 
-from .basics import PN as _N, VAL as _V, passed
+from .basics import BAD, PN as _N, VAL as _V, passed
 from .positional import PN, VAL
 from .reasons import fits
 from .tactic_words import see_square
 
 WORTH = {n: _V[t] for t, n in _N.items() if _V[t]}
-BAD = ("inaccuracy", "mistake", "blunder")
 SAN = r"(?:(?:[KQRBN][a-h1-8]{0,2}x?|[a-h]x)?[a-h][1-8](?:=[QRBN])?|O-O(?:-O)?)[+#]?"
 
 
@@ -423,7 +422,7 @@ def apply(g: dict, views: list) -> None:
                 q["slip"] = True
                 t = f"{q['san']}: {d[1]}; {a['san']} was better" + (", although the position was already lost." if (x is not None and x < -400) else ", but the win is not in danger." if y is not None and y > 400 else ".")
             elif a and a.get("san") != q["san"] and "#" not in q["san"]:
-                if mt and 0 < mt <= 4 and not (mn and mn > 0):
+                if mt and 0 < mt <= 4 and (mt == 1 or not (mn and mn > 0)):
                     q["slip"] = True
                     t = f"{q['san']}: there was a forced mate with {a['san']} ({'mate in one' if mt == 1 else f'mate in {mt}'})."
                 elif mated:

@@ -7,7 +7,9 @@ import chess
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from cu import follow as F    # noqa: E402
-from cu.basics import TYPE    # noqa: E402
+from cu.basics import PN    # noqa: E402
+
+TYPE = {n: t for t, n in PN.items()}
 
 
 def uci(fen, *sans):

@@ -4,7 +4,8 @@ from __future__ import annotations
 import chess
 
 PN = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen", chess.KING: "king"}
-TYPE = {n: t for t, n in PN.items()}
+BAD = ("inaccuracy", "mistake", "blunder")
+SERIOUS = ("mistake", "blunder")
 VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
 VAL_K = {**VAL, chess.KING: 100}                            # for exchanges, where the king takes last
 SIDE = {True: "White", False: "Black", "w": "White", "b": "Black"}
@@ -14,6 +15,11 @@ sn, fl = chess.square_name, chess.square_file
 def rk(s: int, c: bool) -> int:
     """The rank of a square seen from side c, 1 to 8."""
     return chess.square_rank(s) + 1 if c else 8 - chess.square_rank(s)
+
+
+def dark(s: int) -> bool:
+    """A dark square (a1 is one)."""
+    return (fl(s) + chess.square_rank(s)) % 2 == 0
 
 
 def passed(b: chess.Board, s: int, c: bool | None = None) -> bool:

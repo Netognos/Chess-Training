@@ -1,6 +1,6 @@
 """One command for any game: PGN in, full report out.
 
-  STOCKFISH=/path/to/stockfish python3 scripts/analyse.py game.pgn [--out DIR] [--depth fast|instant|deep] [--me NAME]
+  STOCKFISH=/path/to/stockfish python3 scripts/analyse.py game.pgn [--out DIR] [--depth instant|fast|deep|max] [--me NAME]
   cat game.pgn | python3 scripts/analyse.py -
 
 For every game in the file it writes

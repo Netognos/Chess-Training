@@ -8,11 +8,10 @@ import re
 import chess
 
 from . import square_map as SM
-from .basics import PN, SIDE, balance, fl, passed, rk, sn
+from .basics import BAD, PN, SIDE, balance, fl, passed, rk, sn
 from .consequence import _see
 from .material import VAL, outcome
 
-BAD = ("inaccuracy", "mistake", "blunder")
 # "Nf3 was clearly better", with nothing behind it that says why
 OPEN = re.compile(r"((?:[Tt]he pawn move )?((?:[NBRQK][a-h1-8]{0,2}x?|[a-h]x)?[a-h][1-8](?:=[NBRQ])?|O-O(?:-O)?)(\+?) (?:was (?:clearly )?better|was a little more precise|was more precise)|"
                   r"misses ((?:[NBRQK][a-h1-8]{0,2}x?|[a-h]x)?[a-h][1-8](?:=[NBRQ])?|O-O(?:-O)?)(\+?), which was clearly better)((?: \([^)]*\))?)(?=[.;])")
@@ -238,6 +237,10 @@ def hanging(q: dict, fact: dict) -> dict:
             by = f"{r['san'].rstrip('+')}" + (" comes with check" if "+" in r["san"] else " takes it")
             fact.update(cause="guard", missed=False, reason=f"it takes away the guard of the pawn on {sn(s)}: " + (by if r is ref[1] else f"after {ref[1]['san']}, {by}"))
             return fact
+        if pt == chess.PAWN and r is ref[1] and a.color_at(s) == us and "x" in r["san"] and _see(b, s, not us) >= 1 and _see(a, s, not us) >= 1 \
+                and (x.piece_at(s) != a.piece_at(s) or _see(x, s, not us) < 1) and s != m.to_square:
+            fact.update(cause="forcing", missed=False, reason=f"it leaves the pawn on {sn(s)} under attack: {r['san'].rstrip('+')}" + (" takes it with check" if "+" in r["san"] else " takes it"))
+            return fact
         if "x" not in r["san"] or a.color_at(s) != us or VAL.get(pt, 0) < 3 or pt == chess.KING or _see(a, s, not us) < 2:
             continue
         if s == m.to_square and took and VAL[took] >= VAL[pt] - 1:
@@ -284,7 +287,7 @@ def wrong_taker(q: dict, fact: dict) -> dict:
 
 def offers(q: dict, nx: dict | None) -> str:
     """The move leaves a piece where it can be taken, and that is no accident: what happens when it is taken."""
-    if not nx or "#" in q["san"] or q["san"].startswith("O-O"):
+    if not nx or "#" in q["san"]:
         return ""
     b, a, us = chess.Board(q["fen"]), chess.Board(q["fen_after"]), q["color"] == "w"
     wp = lambda e: (e or {}).get("wp", 50) if us else 100 - (e or {}).get("wp", 50)
@@ -298,6 +301,8 @@ def offers(q: dict, nx: dict | None) -> str:
         return ""                                              # a trade that is not finished yet
     al = next((z for z in nx.get("alternatives") or [] if z["uci"][2:4] == sn(s)), None)
     ms = (al or {}).get("moves") or []
+    if not al and nx["uci"][2:4] == sn(s) and nx.get("cls") in BAD:      # it was taken in the game, and that was wrong
+        al, ms = dict(eval=nx.get("eval_after")), _lines(nx)[1]
     if len(ms) < 3 or "+" in ms[0]["san"]:
         return ""
     net = outcome(q["fen_after"], [z["uci"] for z in ms[:9]], not us).net
@@ -308,7 +313,10 @@ def offers(q: dict, nx: dict | None) -> str:
     r = chess.Move.from_uci(ms[1]["uci"])
     back = x.piece_type_at(r.to_square) if x.is_capture(r) and not x.is_en_passant(r) else None
     n = f"{a.fullmove_number}{'.' if a.turn else '...'}{ms[0]['san']}" + (f" {a.fullmove_number + 1}.{ms[1]['san']}" if us else f" {ms[1]['san']}")
-    if net <= 1 and back and VAL[back] >= VAL[pt] - 1:
+    gain = outcome(q["fen_after"], [z["uci"] for z in ms[:9]], us)
+    if gain.net >= 1 and gain.words() and not gain.mate:
+        end = f"{n} wins {gain.words()}"
+    elif net <= 1 and back and VAL[back] >= VAL[pt] - 1:
         end = f"{n} takes {'back' if r.to_square == s else f'the {PN[back]} in return'}"
     elif net <= 1:
         end = f"after {n} the {PN[pt]} is won back"
@@ -347,6 +355,32 @@ def right_moment(plies: list, i: int) -> str:
         if a and a["uci"] == q["uci"] and plies[j]["uci"] != q["uci"] and plies[j].get("cls") in BAD:
             return f"{q['san'].rstrip('+')} had its moment {['', 'one move', 'two moves', 'three moves', 'four moves', 'five moves'][(i - j) // 2]} earlier, on move {chess.Board(plies[j]['fen']).fullmove_number}; now it comes too late"
     return ""
+
+
+def trade(ps: list, i: int) -> str:
+    """A capture that is taken back at once: what was traded for what, and what stays behind (doubled pawns, the two bishops)."""
+    q = ps[i]
+    b, m = chess.Board(q["fen"]), chess.Move.from_uci(q["uci"])
+    cap, pt = b.piece_type_at(m.to_square), b.piece_type_at(m.from_square)
+    if not cap or not b.is_capture(m):
+        return ""
+    chk = " with check" if "+" in q["san"] else ""
+    if i and "x" in ps[i - 1]["san"] and ps[i - 1]["uci"][2:4] == sn(m.to_square):
+        return ""                                              # this one takes back
+    nx = ps[i + 1] if i + 1 < len(ps) else None
+    if not nx or nx["uci"][2:4] != sn(m.to_square) or VAL[cap] != VAL[pt] or cap == chess.PAWN:
+        return f"takes the {PN[cap]}{chk}" if VAL[cap] >= 3 else ""
+    us, z = b.turn, chess.Board(nx["fen_after"])
+    more = []
+    dbl = lambda x, c: {f for f in range(8) if sum(fl(p) == f for p in x.pieces(chess.PAWN, c)) > 1}
+    new = dbl(z, not us) - dbl(b, not us)
+    if new:
+        more.append(f"leaves {SIDE[not us]} with doubled pawns on the {chess.FILE_NAMES[min(new)]}-file")
+    two = lambda x, c: len(x.pieces(chess.BISHOP, c)) == 2
+    if two(z, not us) and not two(z, us) and two(b, us):
+        more.append(f"leaves {SIDE[not us]} the two bishops")
+    what = f"trades {PN[pt]}s" if cap == pt else f"gives the {PN[pt]} for the {PN[cap]}"
+    return what + chk + (", and " + " and ".join(more) if more else "")
 
 
 def keeps(q: dict) -> str:
@@ -420,6 +454,10 @@ def _apply(g: dict, views: list) -> None:
             t = offers(q, ps[i + 1] if i + 1 < len(ps) else None)
             if t:
                 q["short"] = sh = f"{q['san']}{q['symbol'] if q.get('cls') in BAD else ''}: {t}" + ("; " + sh.split(": ", 1)[1] if ": " in sh else ".")
+        if q.get("cls") not in BAD and (": " not in sh or re.search(r": (?:it )?(?:trades|takes) the \w+(?: with check)?\.$|: it trades \w+s\.$", sh)):
+            t = trade(ps, i)
+            if t:
+                q["short"] = sh = f"{q['san']}: {t}."
         t = no_castling(q, ps[i + 1] if i + 1 < len(ps) else None)
         if t and "can no longer castle" not in (ps[i - 1].get("short") or "" if i else ""):
             q["short"] = sh = f"{sh.rstrip('.')}{';' if ': ' in sh else ':'} {t}."

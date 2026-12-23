@@ -393,41 +393,6 @@ def trapped_by(b: chess.Board, mv: chess.Move, pv: list[str]) -> str | None:
     return None
 
 
-def route(b: chess.Board, frm: int, to: int, max_len: int = 3) -> list[int] | None:
-    """Shortest route of the piece on `frm` to `to` (at most max_len moves) over empty squares that no enemy pawn
-    attacks (the last square may hold an enemy piece). Returns the squares after `frm`, or None."""
-    p = b.piece_at(frm)
-    if p is None or p.piece_type == chess.PAWN:
-        return None
-    col = p.color
-    enemy_pawn_att = chess.SquareSet()
-    for q in b.pieces(chess.PAWN, not col):
-        enemy_pawn_att |= b.attacks(q)
-    base = b.copy(stack=False)
-    base.remove_piece_at(frm)
-    prev, frontier = {frm: None}, [frm]
-    for _ in range(max_len):
-        nxt = []
-        for s in frontier:
-            base.set_piece_at(s, p)
-            att = base.attacks(s)
-            base.remove_piece_at(s)
-            for t in att:
-                if t in prev or base.color_at(t) == col:
-                    continue
-                if t != to and (base.piece_at(t) is not None or t in enemy_pawn_att):
-                    continue
-                prev[t] = s
-                if t == to:
-                    path = [t]
-                    while prev[path[-1]] != frm:
-                        path.append(prev[path[-1]])
-                    return list(reversed(path))
-                nxt.append(t)
-        frontier = nxt
-    return None
-
-
 def traps(after: chess.Board, limit: int = 1) -> list[str]:
     """Natural replies of the opponent (developing moves, captures, castling) that walk into mate in one."""
     out = []
@@ -1083,7 +1048,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
             if mate1 and not played_mate and best_uci:
                 if not decided:                   # a mate that is still there next move costs nothing: note, no mark
                     cls = "inaccuracy" if cls in ("best", "good") else cls
-                text = f"{san} misses mate in one: {b.san(chess.Move.from_uci(best_uci))}#. " + text
+                text = f"{san} misses mate in one: {b.san(chess.Move.from_uci(best_uci))}. " + text
             if played_mate:
                 text = f"{san} is checkmate."
                 best_line = None

@@ -10,11 +10,10 @@ import re
 
 import chess
 
-from .basics import PN, sn
+from .basics import BAD, PN, sn
 from . import square_map as SM
 from .consequence import _see
 
-BAD = ("inaccuracy", "mistake", "blunder")
 
 
 def _quiet(b: chess.Board, m: chess.Move) -> bool:

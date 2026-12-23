@@ -12,18 +12,17 @@ from collections import defaultdict
 
 import chess
 
-from .basics import fl, sn
+from .basics import BAD, SERIOUS, fl, sn
 from .long_view import _rk, _safe_from_pawns, _weak
 from .positional import PN, _passed
 
-BAD = ("mistake", "blunder")
 
 
 def windows(plies: list, first: int = 12, least: int = 8, most: int = 18) -> list:
     """Quiet stretches [i, j): no mistake or blunder, the game still open, at most a few captures."""
     out, i, n = [], first, len(plies)
     wp = lambda k: (plies[k].get("eval") or {}).get("wp", 50)
-    ok = lambda k: plies[k].get("cls") not in BAD and 20 <= wp(k) <= 80 and plies[k].get("pv") and not plies[k].get("theory_only")
+    ok = lambda k: plies[k].get("cls") not in SERIOUS and 20 <= wp(k) <= 80 and plies[k].get("pv") and not plies[k].get("theory_only")
     while i < n:
         if not ok(i) or plies[i].get("cls") == "book":
             i += 1
@@ -185,7 +184,7 @@ def castle_test(plies: list, pool, nodes: int) -> dict:
     from .review import ev
     jobs = []
     for k, q in enumerate(plies):
-        if q.get("cls") not in ("inaccuracy",) + BAD or len(jobs) >= 10:
+        if q.get("cls") not in BAD or len(jobs) >= 10:
             continue
         b = chess.Board(q["fen"])
         for m in b.legal_moves:
@@ -260,7 +259,7 @@ def find(plies: list, tests: dict | None = None, keep_n: int = 2) -> list:
                 if done is not None:
                     # praised only if nothing on the way there was a mistake, and a prepared break really came
                     way = [q for q in range(k0, done + 1) if org[q - i].get(moves[q].from_square) == o]
-                    if any(plies[q].get("cls") in ("inaccuracy",) + BAD for q in way):
+                    if any(plies[q].get("cls") in BAD for q in way):
                         continue
                     pb = re.search(r"pawn break ([a-h][1-8])", why)
                     if pb and not any(moves[q].to_square == chess.parse_square(pb[1]) and boards[q].turn == c for q in range(done, min(len(plies), done + 16))):

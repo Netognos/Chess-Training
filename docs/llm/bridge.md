@@ -44,7 +44,7 @@ Prompt: `docs/llm/investigator_prompt.md`. Experiment: `benchmarks/llm_bridge/`.
 
 If a note fails, the LLM gets one rewrite. If it fails again, the rule-based note is shown instead.
 
-Unit tests are in `research/tests/test_checker.py`. Each rule has a planted violation, and the tests also check that a
+Unit tests are in `research/lab/tests/test_checker.py`. Each rule has a planted violation, and the tests also check that a
 correct note passes.
 
 ## Limits found in the first run

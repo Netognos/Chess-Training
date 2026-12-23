@@ -7,9 +7,8 @@ import re
 
 import chess
 
-from .basics import SIDE
+from .basics import BAD, SIDE
 
-BAD = ("inaccuracy", "mistake", "blunder")
 TITLE = {"opening": "Opening", "middlegame": "Middlegame", "endgame": "Endgame"}
 
 
@@ -215,7 +214,7 @@ def _opening(g: dict, view: dict) -> list:
     tu = op.get("theory_until")
     if op.get("name"):
         out.append(f"{op['name']}" + (f" ({op['eco']})" if op.get("eco") else "") + "."
-                   + (f" {SIDE[plies[tu]['color']]} left the master games with {_nm(plies[tu], False)}." if isinstance(tu, int) and 0 < tu < len(plies) else ""))
+                   + (f" {SIDE[plies[tu]['color']]} left the known theory with {_nm(plies[tu], False)}." if isinstance(tu, int) and 0 < tu < len(plies) else ""))
     if view.get("level") != "beginner":
         t = g.get("opening_principles_text") or []
         if any("broke a golden rule" in x or "had not castled" in x for x in t):

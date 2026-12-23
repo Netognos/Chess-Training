@@ -20,7 +20,7 @@ an idea is the difference between two lines.* Implemented in `research/lab/under
 | 7 Mistakes | refutation (settled), attackers vs defenders on the first captured square with pinned defenders counted as paper defenders, the better move and where it leads | why the move fails | 3–4 searches |
 | 8 Text | sentences generated only from the facts of steps 0–7, in the order problem → plan → alternatives → threat → motifs; no point values anywhere | — | none |
 
-Regression yardstick (v5): `research/tests/test_review_positions.py` checks the points a human reviewer expects on the
+Regression yardstick (v5): `research/lab/tests/test_review_positions.py` checks the points a human reviewer expects on the
 old review positions (P1–P4); see `docs/experiments/review-positions.md`.
 
 In fast mode only **critical** moves (inaccuracy or worse, big swings, only moves, missed mate in one) run steps 2–7;

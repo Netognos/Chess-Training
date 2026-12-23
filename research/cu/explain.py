@@ -20,7 +20,6 @@ import chess
 
 from .basics import PN, SIDE, passed as _passed
 
-V = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
 
 
 # ------------------------------------------------------------------------------------------------ the played move

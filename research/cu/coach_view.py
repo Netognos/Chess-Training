@@ -472,7 +472,7 @@ def analyse_move(p: dict) -> dict:
                                          f"can walk in there ({'-'.join(chess.square_name(x) for x in rt_)})"
                                          + (f"; it costs {out['gives']}" if out.get("gives") else ""))
                         out["cause"] = "pawn_cover"
-                if used:
+                if used and not b.is_capture(mv_):             # a pawn that takes something did not leave its post for nothing
                     sqn = ", ".join(chess.square_name(q) for q in ws)
                     them_name = "white" if them == chess.WHITE else "black"
                     out["reason"] = (f"it takes away the pawn guard of {sqn}, and the {them_name} pieces use it "

@@ -9,11 +9,10 @@ import re
 
 import chess
 
-from .basics import fl, passed as _passed, rk as _rk, sn
+from .basics import BAD, SERIOUS, fl, passed as _passed, rk as _rk, sn
 from .line_notes import _hanging
 from .positional import PN
 
-BAD = ("mistake", "blunder")
 
 
 def _nm(q: dict) -> str:
@@ -47,7 +46,7 @@ def _time(plies: list, c: str, h: dict) -> tuple[list, list]:
     avg = sum(spent.values()) / max(1, len(spent))
     fast = max(2.0, min(base / 60, avg * 0.5))
     late = [q for q in qs if q.get("clk", base) < max(10, base * 0.08)]
-    err = [q for q in qs if (q.get("cls") in BAD or q.get("slip")) and _w(q, c) > 8 and _w(q, c, "eval_after") < 92]     # not when all was decided
+    err = [q for q in qs if (q.get("cls") in SERIOUS or q.get("slip")) and _w(q, c) > 8 and _w(q, c, "eval_after") < 92]     # not when all was decided
     big = sorted(((spent.get(q["ply"], 0), q) for q in qs), key=lambda x: -x[0])[:2]
     lost_on_time = "time" in (h.get("Termination") or "").lower() and h.get("Result") == ("0-1" if c == "w" else "1-0")
     if lost_on_time:
@@ -65,12 +64,12 @@ def _time(plies: list, c: str, h: dict) -> tuple[list, list]:
             break
     if rushed:
         bad.append("played " + " and ".join(f"{_nm(q)} in {max(1, spent[q['ply']]):.0f} second{'s' if spent[q['ply']] >= 1.5 else ''}" for q in rushed[:2]) + " with time left to think" + (f" (only {used / 60:.0f} of {base / 60:.0f} minutes were used in the whole game)" if base >= 180 and used < 0.5 * base else ""))
-    le = [q for q in late if q.get("cls") in BAD]
+    le = [q for q in late if q.get("cls") in SERIOUS]
     if le and len(late) >= 4 and not lost_on_time:
         bad.append(f"ran low on time (under {max(10, base * 0.08):.0f} seconds from {_nm(late[0])}) and then went wrong with {_names(le)}")
     t, longest = big[0]
     if t >= slow and not lost_on_time:
-        if longest.get("cls") in BAD:
+        if longest.get("cls") in SERIOUS:
             bad.append(f"thought longest over {_nm(longest)} ({t:.0f} seconds), and it was still a mistake")
         elif _only_good(longest):
             good.append(f"took the most time for {_nm(longest)} ({t:.0f} seconds), and found the only good move")
@@ -99,21 +98,21 @@ def build(g: dict, windows: list) -> dict:
         if op and chess.Board(plies[0]["fen"]).board_fen() == chess.STARTING_BOARD_FEN:
             s = (g.get("opening_principles") or {}).get(side) or {}
             good, bad = [], []
-            err = sorted([q for q in op if q.get("cls") in BAD], key=lambda q: -float(q.get("loss") or 0))
+            err = sorted([q for q in op if q.get("cls") in SERIOUS], key=lambda q: -float(q.get("loss") or 0))
             if err:
                 bad.append(f"went wrong early with {_names(err)}")
             k_ = next((q for q in qs if q["san"].startswith("O-O")), None)
-            if s.get("castled") and not (k_ and k_.get("cls") in BAD):
+            if s.get("castled") and not (k_ and k_.get("cls") in SERIOUS):
                 good.append(f"got the king to safety with {s['castled']}")
             elif s.get("castled"):
                 pass                                           # the mistake is named above
-            elif len(qs) >= 15 and g.get("result") != ("1-0" if c == "w" else "0-1") and not _castled(plies, c) and any(q["cls"] in BAD for q in qs[10:25]) and chess.Board(plies[min(len(plies) - 1, 30)]["fen"]).queens:
+            elif len(qs) >= 15 and g.get("result") != ("1-0" if c == "w" else "0-1") and not _castled(plies, c) and any(q["cls"] in SERIOUS for q in qs[10:25]) and chess.Board(plies[min(len(plies) - 1, 30)]["fen"]).queens:
                 bad.append("the king stayed in the centre while the queens were on the board")
             dv, tr = s.get("developed"), s.get("traded", 0)
             if dv is not None and len(qs) >= 12:
                 if dv <= 2:
                     bad.append(f"{f'only {dv - tr}' if dv > tr else 'neither' if tr == 2 else 'none'} of the {4 - tr} {'remaining ' if tr else ''}minor pieces {'was' if dv - tr == 1 or tr == 2 else 'were'} developed when the opening ended")
-            fb = next((q for q in qs if q.get("cls") in BAD), None)
+            fb = next((q for q in qs if q.get("cls") in SERIOUS), None)
             n1 = chess.Board(fb["fen"]).fullmove_number if fb else 0
             if n1 >= 10 and not err:
                 good.append(f"no real mistake until move {n1}")
@@ -127,7 +126,7 @@ def build(g: dict, windows: list) -> dict:
         # ---- tactics
         good, bad = [], []
         missed = [q for q in qs if "missed chance" in (q.get("short") or "") and _w(q, c) >= 40]      # it would have changed something
-        cost = [q for q in qs if q.get("slip") and re.search(r"to be taken|allows (a forced )?mate", q["short"]) or q.get("cls") in BAD and q not in missed and re.search(r"loses |forced mate|mate in one|wins |trapped", q.get("short") or "")]
+        cost = [q for q in qs if q.get("slip") and re.search(r"to be taken|allows (a forced )?mate", q["short"]) or q.get("cls") in SERIOUS and q not in missed and re.search(r"loses |forced mate|mate in one|wins |trapped", q.get("short") or "")]
         missed += [q for q in qs if q.get("slip") and "there was a forced mate" in q["short"]]
         cost.sort(key=lambda q: -float(q.get("loss") or 0) - 5 * bool(q.get("slip")))
         missed.sort(key=lambda q: -float(q.get("loss") or 0))
@@ -144,7 +143,7 @@ def build(g: dict, windows: list) -> dict:
             bad.append(f"lost material or allowed a tactic with {_names([q for q in cost if q not in mated])}")
         if missed:
             bad.append(f"missed a winning or saving shot at {_names([dict(q, symbol='') for q in missed])}")
-        if not cost and not missed and len(qs) >= 15 and not any(q.get("cls") in BAD for q in qs):
+        if not cost and not missed and len(qs) >= 15 and not any(q.get("cls") in SERIOUS for q in qs):
             good.append("no tactical mistakes")
         add("Tactics", good, bad)
         # ---- plans
@@ -160,7 +159,7 @@ def build(g: dict, windows: list) -> dict:
         # ---- endgame
         eg = [q for q in qs if q.get("phase") == "endgame"]
         if len(eg) >= 5:
-            err = sorted([q for q in eg if q.get("cls") in BAD or q.get("slip")], key=lambda q: -float(q.get("loss") or 0))
+            err = sorted([q for q in eg if q.get("cls") in SERIOUS or q.get("slip")], key=lambda q: -float(q.get("loss") or 0))
             tech = [t for t in (g.get("coach_view") or {}).get("technique", []) if t["side"].lower() == side and t.get("played")]
             add("Endgame", [f"{t['text']}" for t in tech[:2]] or ([f"played {len(eg)} endgame moves without a real mistake"] if not err and any(15 < _w(q, c) < 90 for q in eg[2:]) else []),
                 [f"gave away points with {_names(rest)}"] if (rest := [q for q in err if q not in cost and q not in missed]) else [])
@@ -170,7 +169,7 @@ def build(g: dict, windows: list) -> dict:
         me = {"1-0": "w", "0-1": "b"}.get(res)
         top = [q for q in qs if _w(q, c) >= 85]
         low = [q for q in qs if _w(q, c) <= 15]
-        slip = sorted([q for q in top if q.get("cls") in BAD and _w(q, c, "eval_after") < 70], key=lambda q: -float(q.get("loss") or 0))
+        slip = sorted([q for q in top if q.get("cls") in SERIOUS and _w(q, c, "eval_after") < 70], key=lambda q: -float(q.get("loss") or 0))
         if top and me == c and not slip and not any(q["ply"] > top[0]["ply"] for q in low) and len(qs) - qs.index(_stable(qs, c) or top[0]) >= 8:
             good.append(f"turned the winning position (from {_nm(dict(_stable(qs, c) or top[0], symbol=''))}) into a win without letting it slip")
         elif slip:
@@ -302,16 +301,16 @@ def thread(g: dict, win: str | None) -> str:
         tail = [q for q in plies[-18:] if q["color"] == win]
         chk = [q for q in tail if q["san"][-1] in "+#"]
         tail = [q for q in tail if chk and q["ply"] >= chk[0]["ply"]]
-        err = [q for q in plies if q["color"] == lose and q.get("cls") in BAD + ("inaccuracy",) and q.get("phase") != "opening"]
+        err = [q for q in plies if q["color"] == lose and q.get("cls") in BAD and q.get("phase") != "opening"]
         if len(chk) >= 4 and chess.Board(tail[0]["fen"]).queens and err:
-            n = sum(q["san"].startswith("K") for q in plies if q["color"] == lose and q["ply"] >= chk[0]["ply"])
+            n = sum(q["san"].startswith("K") and chess.Board(q["fen"]).is_check() for q in plies if q["color"] == lose and q["ply"] >= chk[0]["ply"])
             return (f"The thread of the game: {side[lose]}'s king never castled. From {_nm(dict(chk[0], symbol=''))} on, "
                     + (f"every move by {side[win]} was a check" if len(chk) == len(tail) else f"{len(chk)} of {side[win]}'s {len(tail)} moves were checks") + f", and the king had to move {n} times.")
     hunt = _pawn_hunt(plies, lose) if lose else ""
     if hunt:
         return f"The thread of the game: {hunt}."
     for c in "wb":
-        err = [q for q in plies if q["color"] == c and (q.get("cls") in BAD or q.get("slip"))]
+        err = [q for q in plies if q["color"] == c and (q.get("cls") in SERIOUS or q.get("slip"))]
         if len(err) < 2:
             continue
         rep = []
@@ -388,7 +387,7 @@ def summary(g: dict, dec: int | None = None) -> str:
         while k < len(plies) - 1 and mine[k] < 70:
             k += 1
         # the opponent's biggest slip on the way from level to winning
-        cand = [dec] if dec is not None else [i for i in range(max((i for i in range(k + 1) if mine[i] <= 55), default=max(0, k - 5)), k + 1) if plies[i]["color"] != win and plies[i].get("cls") in BAD]
+        cand = [dec] if dec is not None else [i for i in range(max((i for i in range(k + 1) if mine[i] <= 55), default=max(0, k - 5)), k + 1) if plies[i]["color"] != win and plies[i].get("cls") in SERIOUS]
         if cand:
             q = plies[max(cand, key=lambda i: float(plies[i].get("loss") or 0))]
             w = (q.get("short") or "").split(": ", 1)
@@ -427,7 +426,7 @@ def summary(g: dict, dec: int | None = None) -> str:
     out += [x for x in (motif(plies),) if x]
     if not any(x.startswith("It was decided by") for x in out):
         out += _strategy(g, win)
-    er = {c: [q for q in plies if q["color"] == c and q.get("cls") in BAD] for c in "wb"}
+    er = {c: [q for q in plies if q["color"] == c and q.get("cls") in SERIOUS] for c in "wb"}
     if er["w"] or er["b"]:
         k = {c: len(er[c]) for c in "wb"}
         out.append(f"Serious mistakes: White {k['w']}, Black {k['b']}.")
@@ -441,7 +440,7 @@ def _own_lessons(g: dict, v: dict) -> None:
     if m:
         side = m[1].lower()
         c = side[0]
-        err = [q for q in g["plies"] if q["color"] == c and q.get("cls") in BAD and q.get("phase") != "opening"]
+        err = [q for q in g["plies"] if q["color"] == c and q.get("cls") in SERIOUS and q.get("phase") != "opening"]
         # the last moment when castling was possible and sound
         ok = []
         for q in g["plies"]:
@@ -450,7 +449,7 @@ def _own_lessons(g: dict, v: dict) -> None:
             al = q.get("alternatives") or []
             o = next((a for a in al if a["san"].startswith("O-O")), None)
             d = (g.get("castle_tests") or {}).get(str(g["plies"].index(q)))
-            if (o and abs(al[0]["eval"]["wp"] - o["eval"]["wp"]) <= 5) or (d is not None and d <= 5):
+            if _w(q, c) >= 30 and ((o and abs(al[0]["eval"]["wp"] - o["eval"]["wp"]) <= 5) or (d is not None and d <= 5)):      # not when all was lost already
                 ok.append(q)
         err = [q for q in err if any(q is z for z in ok)] or ([ok[-1]] if ok else [])
         t = "Castle before you start anything in the centre: open lines are dangerous for the king that is still there."
@@ -473,7 +472,7 @@ def apply(g: dict, views: list) -> None:
         for side in ("white", "black"):
             for p in w[side]:
                 k = p.get("done_idx")
-                if k is None or plies[k].get("cls") in ("inaccuracy",) + BAD:
+                if k is None or plies[k].get("cls") in BAD:
                     continue
                 q = plies[k]
                 sh = q.get("short") or f"{q['san']}."

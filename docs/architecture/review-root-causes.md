@@ -72,7 +72,7 @@ appeared** that the first game happened not to show:
   for a side with no pieces).
 
 So the rule for the loop is: **every new error class becomes a general check in the linter
-(`research/scripts/review_lint.py`) before it is fixed**, the fix is measured on a dev set of 10 unseen games, and the
+(`research/scripts/claims_check.py` and `lint_text.py` now) before it is fixed**, the fix is measured on a dev set of 10 unseen games, and the
 result is confirmed on a separate **holdout set of 10 other games** (`benchmarks/review_qa/hold10.pgn`) that no fix was
 tuned on. Testers always replay a game they have not seen. A new kind of sentence counts as a new claim and needs its
 own check before it ships.

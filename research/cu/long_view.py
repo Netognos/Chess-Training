@@ -8,14 +8,10 @@ from __future__ import annotations
 
 import chess
 
-from .basics import SIDE, fl, rk as _rk, sn
+from .basics import dark, SIDE, fl, rk as _rk, sn
 from .positional import PN
 
 MINOR = (chess.KNIGHT, chess.BISHOP)
-
-
-def _dark(s: int) -> bool:
-    return (fl(s) + chess.square_rank(s)) % 2 == 0
 
 
 def _safe_from_pawns(b: chess.Board, s: int, c: bool) -> bool:
@@ -99,9 +95,9 @@ def notes(plies: list) -> dict:
                         w = 4
                 for d in (not c, c):                             # who lost a bishop, and which squares it leaves
                     for col in (True, False):
-                        had = [s for s in b0.pieces(chess.BISHOP, d) if _dark(s) == col]
-                        if had and not [s for s in a.pieces(chess.BISHOP, d) if _dark(s) == col] and not parts:
-                            k = g.lands(i, not d, lambda s, t: _dark(s) == col and t == chess.KNIGHT)
+                        had = [s for s in b0.pieces(chess.BISHOP, d) if dark(s) == col]
+                        if had and not [s for s in a.pieces(chess.BISHOP, d) if dark(s) == col] and not parts:
+                            k = g.lands(i, not d, lambda s, t: dark(s) == col and t == chess.KNIGHT)
                             if k is not None and (k, "sq") not in said:
                                 said.add((k, "sq"))
                                 parts.append(f"{SIDE[d]}'s {'dark' if col else 'light'}-squared bishop is gone, so {SIDE[not d]}'s knight "

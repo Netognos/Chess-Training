@@ -14,7 +14,7 @@ from .positional import PN, VAL, safe_squares
 from .material import outcome
 from .tactic_words import see_square
 
-GREEN, RED, BLUE = "#15781B", "#c0392b", "#1f6fd1"
+GREEN, RED = "#15781B", "#c0392b"
 
 
 def _nm(b: chess.Board, s: int) -> str:

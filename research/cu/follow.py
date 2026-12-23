@@ -157,6 +157,11 @@ def goal(b0: chess.Board, e: chess.Board, pv: list, c: bool, ev_: dict, sts: lis
         return f"checkmate (forced, in {abs(mate)})", 9
     cand = []
     ends = {z["path"][-1] for z in sts}                    # the goal must be served by a move that is shown
+    now = b0.copy(stack=False)                             # the board now, with only the steps that are shown
+    for z in sts:
+        pc = now.remove_piece_at(z["path"][0])
+        if pc:
+            now.set_piece_at(z["path"][-1], pc)
     w_ = winner(b0, pv, c, ev_.get("cp"))
     if w_ and any(z.get("win") for z in sts):
         cand.append((w_[2], 8))
@@ -165,19 +170,19 @@ def goal(b0: chess.Board, e: chess.Board, pv: list, c: bool, ev_: dict, sts: lis
             up = [q for q in e.pieces(chess.PAWN, c) if fl(q) == fl(p) and _rk(q, c) > _rk(p, c)]
             if up and any(z["pt"] == chess.PAWN and z["path"][0] == p for z in sts):
                 cand.append((f"pushing the passed {chess.FILE_NAMES[fl(p)]}-pawn towards promotion (from {sn(p)} to {sn(up[0])} in this line)", 7))
-    k0, k1 = b0.king(not c), e.king(not c)
+    k0 = b0.king(not c)
     if b0.queens and e.pieces(chess.QUEEN, c):
-        a0, a1 = len(_ring(b0, k0, c)), len(_ring(e, k1, c))
-        if a1 >= 3 and a1 > a0 and _ring(e, k1, c) & ends:
+        a0, a1 = len(_ring(b0, k0, c)), len(_ring(now, now.king(not c), c))
+        if a1 >= 3 and a1 > a0 and _ring(now, now.king(not c), c) & ends:
             cand.append((f"an attack on the king: {a1} pieces aim at the squares around it instead of {a0}", 6))
     weak = _weak(e, not c)
     best = None
     for p in e.pieces(chess.PAWN, not c):
         if b0.piece_at(p) != chess.Piece(chess.PAWN, not c):
             continue
-        a0, a1 = len(b0.attackers(c, p)), len(e.attackers(c, p))
+        a0, a1 = len(b0.attackers(c, p)), len(now.attackers(c, p))
         pd = any(e.piece_type_at(q) == chess.PAWN for q in e.attackers(not c, p))
-        if a1 > a0 and a1 >= 2 and not pd and set(e.attackers(c, p)) & ends:
+        if a1 > a0 and a1 >= 2 and not pd and set(now.attackers(c, p)) & ends:
             w = (a1 - a0) + (2 if p in weak else 0)
             if best is None or w > best[0]:
                 kind = f"{weak[p]} " if weak.get(p) else ""
@@ -189,7 +194,9 @@ def goal(b0: chess.Board, e: chess.Board, pv: list, c: bool, ev_: dict, sts: lis
         mine = [r for r in e.pieces(chess.ROOK, c) if fl(r) == f]
         if set(mine) & ends and not (e.pawns & mask) and not any(fl(r) == f for r in b0.pieces(chess.ROOK, c)) and \
                 not any(fl(r) == f for r in e.pieces(chess.ROOK, not c) | e.pieces(chess.QUEEN, not c)):
-            cand.append((f"{'control of the open' if not b0.pawns & mask else 'opening the'} {chess.FILE_NAMES[f]}-file{'' if not b0.pawns & mask else ' for the rooks'}", 4))
+            opens = any(z["pt"] == chess.PAWN and f in (fl(z["path"][0]), fl(z["path"][-1])) for z in sts)
+            cand.append((f"control of the open {chess.FILE_NAMES[f]}-file" if not b0.pawns & mask else f"opening the {chess.FILE_NAMES[f]}-file for the rooks" if opens
+                         else f"a rook on the {chess.FILE_NAMES[f]}-file, which opens in this line", 4))
     big = lambda b: sum(len(b.pieces(t, z)) for t in (2, 3, 4, 5) for z in (True, False))
     cp = ev_.get("cp")
     if cp is not None and cp * s >= 200 and big(b0) - big(e) >= 2 and any("trade" in z["why"] for z in sts):

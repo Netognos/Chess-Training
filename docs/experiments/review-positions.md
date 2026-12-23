@@ -1,7 +1,7 @@
 # Re-evaluation of the old review positions (P1–P6), v4 → v5
 
 Positions: `research/review_archive/Explanation_review_sheet_v3.md`. Tool: `research/lab/scripts/explain_position.py --fen ...`
-(1M nodes). Regression tests: `research/tests/test_review_positions.py` (marked `slow`).
+(1M nodes). Regression tests: `research/lab/tests/test_review_positions.py` (marked `slow`).
 
 ## What v4 got wrong
 
