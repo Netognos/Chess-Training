@@ -185,7 +185,11 @@ def rows(b, c, card, where):
                     q = b.copy(stack=False)
                     q.remove_piece_at(a)
                     ok("break frees a bishop", b.piece_at(ps(y[1])) == chess.Piece(3, c) and len(q.attacks(ps(y[1]))) > len(b.attacks(ps(y[1]))), w, t)
-        if k == "Outposts":
+        if k == "Outposts" and t.startswith("None"):
+            free = [(q, z) for q in b.pieces(2, c) for z in b.attacks(q) if b.piece_at(z) is None and 5 <= rel(z, c) <= 6 and 1 <= fl(z) <= 6 and not chase(b, z, c)
+                    and any(b.piece_type_at(p) == 1 for p in b.attackers(c, z)) and not b.is_pinned(c, q)]
+            ok("no outpost", not free, w, f"{t} [{[chess.square_name(q) + chess.square_name(z) for q, z in free]}] {b.fen()}")
+        elif k == "Outposts":
             for part in t.rstrip(".").split("; "):
                 z = re.match(rf"({SQ}): ", part)
                 s = ps(z[1]) if z else s
@@ -207,7 +211,11 @@ def rows(b, c, card, where):
                     if (z[3] or "").startswith("there ") and b.piece_at(path[-1]) is None:
                         facts(b, c, path[0], path[-1], z[3], w)
         if k in ("Strongest piece", "Weakest piece"):
-            z = re.match(rf"The (\w+) on ({SQ}) \(worth", t)
+            if t.startswith("None stands out"):
+                continue
+            z = re.match(rf"(?:None is really weak; t|T)he (\w+) on ({SQ}) \(worth", t)
+            if "still has to come into play" in t:
+                ok("undeveloped", bool(z) and rel(ps(z[2]), c) == 1, w, t)
             ok("piece", bool(z) and b.piece_at(ps(z[2])) == chess.Piece(PN[z[1]], c), w, t)
             if z and k == "Strongest piece":
                 facts(b, c, ps(z[2]), ps(z[2]), t, w)

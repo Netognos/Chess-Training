@@ -58,6 +58,8 @@ def why_reply(fen: str, line: list, best: list | None = None) -> str:
     # 1. the reply attacks a piece that was not in danger before: a tempo
     hits = [s for s in b2.pieces(chess.QUEEN, us) | b2.pieces(chess.ROOK, us) | b2.pieces(chess.BISHOP, us) | b2.pieces(chess.KNIGHT, us)
             if _see(b2, s, not us) > 0 and _see(b1, s, not us) <= 0 and used_in_line(s, line[2:], b2, 4)]
+    if b1.is_capture(rep) and len(line) > 2 and line[2][2:4] == line[1][2:4]:
+        hits = []                                      # the piece that attacks is taken at once
     if hits and b1.is_capture(rep) and not recapture and _see(b1, rep.to_square, not us) > 0:
         return ""                                      # the capture itself is the point
     if hits and not b2.is_check():

@@ -173,7 +173,7 @@ def _new_weak(g: Game, i: int, b0: chess.Board, a: chess.Board, c: bool) -> str:
                 and g.m[k].to_square in g.b[k + 1].attackers(not c, s) and g.b[k + 1].piece_type_at(g.m[k].to_square) != chess.PAWN), None)
     f0 = fl(g.m[i].from_square)
     rook = next((k for k in range(i + 1, end) if g.b[k].turn == c and g.b[k].piece_type_at(g.m[k].from_square) == chess.ROOK and
-                 fl(g.m[k].to_square) == f0 and fl(g.m[k].from_square) != f0), None)
+                 fl(g.m[k].to_square) == f0 and fl(g.m[k].from_square) != f0 and g.p[k].get("cls") not in ("inaccuracy", "mistake", "blunder")), None)
     if any(fl(p) == f0 for p in a.pieces(chess.PAWN, c)):
         rook = None
     if hit:

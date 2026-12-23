@@ -265,6 +265,7 @@ def critical(p: dict, missed: bool, said: str = "", most: int = 2) -> str:
             nt = x.get("note", "")
             if b.turn == who and (kind == "best" or k) and x.get("w", 0) >= (3 if k <= 4 else 5) and \
                     not re.search(r"^(covers|defends)|to safety", nt) and nt not in said and \
+                    not (k <= 1 and re.search(r"(?<!\w)" + re.escape(x["san"].rstrip("+#")) + r"(?!\w)", said) and re.search(r"loses|wins|mate", said)) and \
                     not any(g[3] == nt for g in got):
                 got.append((k, x["w"], f"{b.fullmove_number}{'.' if b.turn else '...'}{x['san']} {nt}", nt))
             b.push(m)

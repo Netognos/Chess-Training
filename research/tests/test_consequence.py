@@ -63,4 +63,4 @@ def test_long_run_names_the_side_and_the_move():
     # after a6 the knight reaches d5 for good; after c6 it never can
     fen = "4k3/pp3p1p/3p2p1/4p3/4P3/2N5/PP3P1P/4K3 b - - 0 1"
     t = long_term(fen, uci(fen, "a6", "Nd5", "Kd7", "Ke2", "Kc6", "Kd3", "b5"), uci(fen, "Kd7", "Ke2", "Kc6", "Kd3", "a6", "a3", "b5"))
-    assert t == "lets White's knight settle on d5 (2.Nd5), where no pawn can chase it"
+    assert t == "lets White's knight settle on d5 (2.Nd5 in the line), where no pawn can chase it"

@@ -176,7 +176,7 @@ def one_loss(q: dict, t: str) -> str:
     said = val(w[0]) - (val(w[1]) if len(w) > 1 else 0)
     if net <= 0 or abs(said - net) <= 1:
         return t
-    return t.replace(m[0], f"it loses {UNIT.get(min(net, 9))}", 1)
+    return re.sub(re.escape(m[0].rstrip()) + r"(?: \(a rook for a minor piece\))?", f"it loses {UNIT.get(min(net, 9))}", t, count=1)
 
 
 def pawn_ending(q: dict, t: str) -> str:
@@ -400,6 +400,10 @@ def apply(g: dict, views: list) -> None:
                             m["text"] = m["text"].rstrip() + " " + f_
                     m["text"] = sequence(plies, walks_in(q, pawn_ending(q, one_loss(q, m["text"].replace("It loses", "it loses", 1)))))
                     m["text"] = polish(q, (m["text"][:1].upper() + m["text"][1:]).replace("##", "#"))
+                    cr = m.get("critical") or ""
+                    core = lambda t: re.sub(r"\W+", " ", t.lower())
+                    if cr and any(len(x) > 12 and core(x) in core(m["text"]) for x in (cr, cr.split(": ", 1)[-1])):
+                        m.pop("critical")                      # it became the reason itself
     for v in views:
         # a plan for the side that is losing on the board is no help
         keep = []

@@ -1060,7 +1060,7 @@ def build_levels(g: dict) -> dict:
         g["plans"] = []
     from . import opening_rules as OR
     try:
-        g["opening_principles"] = OR.annotate(g["plies"])          # master counts and golden rules, read once
+        g["opening_principles"] = OR.annotate(g["plies"], min((v for v in (g.get("phase_start") or {}).values() if v is not None), default=len(g["plies"])))   # read once
         g["opening_principles_text"] = OR.summary_text(g["opening_principles"]) if chess.Board(g["plies"][0]["fen"]).board_fen() == chess.STARTING_BOARD_FEN else []
     except Exception:    # noqa: BLE001
         g["opening_principles_text"] = []
@@ -1426,7 +1426,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                     if _blg(bk_, opp_) - base_ >= 2 and _blg(chess.Board(e_), opp_) - base_ >= 2 and plies[k]["color"] == ("w" if opp_ == chess.WHITE else "b"):
                         seq_ = " ".join((plies[j]["num"] if (plies[j]["color"] == "w" or j == i0_ + 1) else "") + plies[j]["san"]
                                         for j in range(i0_ + 1, k + 1))
-                        m["text"] += f" In the game the opponent cashed in: {seq_}, winning material."
+                        one_ = k == i0_ + 1 and re.search(r"(?<!\w)" + re.escape(plies[k]["san"].rstrip("+#")) + r"(?!\w)", m["text"])
+                        m["text"] += f" {SIDE[plies[k]['color']]} found it at once." if one_ else f" In the game the opponent cashed in: {seq_}, winning material."
                         break
             except Exception:    # noqa: BLE001
                 pass

@@ -24,6 +24,16 @@ def _arrow(a: int, t: int, n: int) -> dict:
     return {"from": sn(a), "to": sn(t), "color": BLUE, "opacity": 0.85, "label": str(n), "layer": "plan"}
 
 
+def short(b: chess.Board, path: list) -> list:
+    """The route without detours: not twice over the same square, and straight there when nothing stands in between."""
+    p = []
+    for s in path:
+        p = p[:p.index(s) + 1] if s in p else p + [s]
+    if len(p) > 2 and b.piece_type_at(p[0]) in (chess.BISHOP, chess.ROOK, chess.QUEEN) and p[-1] in b.attacks(p[0]) and b.piece_at(p[-1]) is None:
+        return [p[0], p[-1]]
+    return p
+
+
 def _ring(b: chess.Board, k: int, c: bool) -> set:
     """Pieces of colour c that attack a square next to the king on k."""
     out = set()
@@ -60,24 +70,27 @@ def steps(b0: chess.Board, pv: list, c: bool, win: tuple | None = None, most: in
                     why = t if w >= 4 else ""
                     if not why:
                         r, w2 = _reason(x, m.from_square, m.to_square, c)
+                        y = re.search(r"pawn on ([a-h][1-8])", r)
+                        if y and b0.piece_at(chess.parse_square(y[1])) != chess.Piece(chess.PAWN, not c):
+                            r = "to open lines with a pawn break" if "challenge" in r else ""        # that pawn is not there yet
+                            w2 = w2 if r else 0
                         why = r if w2 >= 3 else t if w >= 3 else ""
                 k = who.get(m.from_square)
                 if k is not None:                          # the same piece goes on: one route, the last reason counts
                     e = got[k]
                     e["path"].append(m.to_square)
                     e["sans"].append(san)
-                    e["why"] = why or e["why"]
+                    if why:
+                        e["why"], e["upto"] = why, len(e["path"])
                     who[m.to_square] = who.pop(m.from_square)
                 else:
                     who[m.to_square] = len(got)
-                    got.append(dict(path=[m.from_square, m.to_square], sans=[san], why=why, pt=x.piece_type_at(m.from_square)))
+                    got.append(dict(path=[m.from_square, m.to_square], sans=[san], why=why, pt=x.piece_type_at(m.from_square), upto=2))
         prev, pc = m, x.is_capture(m)
         x.push(m)
-    for e in got:                                          # no detours: a route that comes back to a square is cut short
-        p = []
-        for s in e["path"]:
-            p = p[:p.index(s) + 1] if s in p else p + [s]
-        e["path"] = p
+    for e in got:                                          # the route ends where its reason is reached, without detours
+        k = e.pop("upto", len(e["path"]))
+        e["path"], e["sans"] = short(b0, e["path"][:k]), e["sans"][:k - 1]
     out = [e for e in got if e["why"] and len(e["path"]) > 1]
     if len(out) > most:                                    # the winning capture is always shown
         out = out[:most - 1] + [out[-1]] if out[-1].get("win") else out[:most]
@@ -213,7 +226,7 @@ def apply(g: dict) -> None:
             x.push(m)
         side = SIDE[c]
         d = dict(side=side, goal=gl, line=" ".join(line), steps=[
-            dict(n=n, move=(" and ".join(z["sans"][:2]) if z["sans"][0].startswith("O-O") else f"{PN[z['pt']]} {'-'.join(sn(s) for s in z['path'])}" if len(z["path"]) > 2 else z["sans"][-1]), why=z["why"],
+            dict(n=n, move=(" and ".join(z["sans"][:2]) if z["sans"][0].startswith("O-O") else f"{PN[z['pt']]} {'-'.join(sn(s) for s in z['path'])}" if len(z["path"]) > 2 else z["sans"][-1] if len(z["sans"]) == 1 else f"{chess.piece_symbol(z['pt']).upper() if z['pt'] != chess.PAWN else ''}{sn(z['path'][-1])}"), why=z["why"],
                  arrows=[_arrow(a, t, n) for a, t in zip(z["path"], z["path"][1:])]) for n, z in enumerate(sts, 1)])
         key = gl.split(" (")[0]
         if before == key:

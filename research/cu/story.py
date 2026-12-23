@@ -62,6 +62,26 @@ def verb(q: dict, decisive: bool) -> str:
     return f"made {me}'s position worse"
 
 
+def errors(qs: list) -> list:
+    """[(first ply, sentence)] for the mistakes of a phase. The ones that turn the game get their own sentence; between two of
+    those, the ones that only add to what was going on are told together."""
+    out, run = [], {}
+    for i, q, dec in qs:
+        v, me = verb(q, dec), SIDE[q["color"]]
+        t = f"{me} made it worse with {{}}." if v == f"made {me}'s position worse" else f"{me} let some of the advantage slip with {{}}." if v == f"let some of {me}'s advantage slip" else None
+        if t is None:
+            run = {}
+            out.append([i, f"{_nm(q)} {v}.", None])
+        elif t in run:
+            run[t].append(_nm(q))
+        else:
+            run[t] = [_nm(q)]
+            out.append([i, t, run[t]])
+    say = lambda n: " and ".join([", ".join(n[:-1]), n[-1]])
+    one = {i: f"{_nm(q)} {verb(q, dec)}." for i, q, dec in qs}
+    return [(i, t if not n else one[i] if len(n) == 1 else t.format(say(n))) for i, t, n in out]
+
+
 def material(plies: list) -> list:
     """[(from ply, to ply, 'White had a pawn more')] for stretches of at least eight plies, exchanges counted when they are over."""
     from .briefing import _more
@@ -110,14 +130,14 @@ def asked(card: dict) -> list:
     for sd in ("white", "black"):
         rows = {r["k"]: r["t"].rstrip(".") for r in card["sides"].get(sd) or []}
         t = []
-        if rows.get("Where to play"):
+        if rows.get("Where to play") and not rows["Where to play"].startswith("No wing"):
             t.append(rows["Where to play"][0].lower() + rows["Where to play"][1:])
         br = rows.get("Key pawn break")
-        if br and br.split(":")[0] not in " ".join(t):
+        if br and not br.startswith("None") and br.split(":")[0] not in " ".join(t):
             t.append(f"with the break {br.split(':')[0]}")
         if t:
             out.append(f"{sd.capitalize()} had to play {', '.join(t)}.")
-        elif rows.get("Wants to play"):
+        elif rows.get("Wants to play") and not rows["Wants to play"].startswith("Nothing special"):
             first = re.match(r"1\. (.*?)(?:; 2\.|$)", rows["Wants to play"])
             if first:
                 out.append(f"{sd.capitalize()}'s first task was {first[1]}.")
@@ -144,6 +164,11 @@ def phases(g: dict, view: dict) -> list:
         after = BR.later(g)
     except Exception:    # noqa: BLE001
         after = {}
+    seen = set()                                               # what became of a piece is told in one phase only
+    for ph in ("middlegame", "endgame"):
+        for sd, ts in list(after.get(ph, {}).items()):
+            after[ph] = {**after[ph], sd: [t for t in ts if (sd, t) not in seen]}
+            seen |= {(sd, t) for t in ts}
     mom = [m for m in view["moments"] if m.get("idx") is not None]
     mat = material(plies)
     out = []
@@ -161,16 +186,10 @@ def phases(g: dict, view: dict) -> list:
                 ls.append("What came of it: " + " ".join(got))
         elif card and "forced mate" in card["stand"]:
             ls.append(card["stand"])
-        for m in mom:
-            if not a <= m["idx"] < b:
-                continue
-            q = plies[m["idx"]]
-            if m["kind"] == "good":
-                ls.append(f"{_nm(q, False)}! was a strong move.")
-            elif m["kind"] == "drift":
-                ls.append(m["text"].strip())
-            elif m["kind"] != "plan" and q.get("cls") in BAD:
-                ls.append(f"{_nm(q)} {verb(q, m['kind'] == 'decisive')}.")
+        here = [m for m in mom if a <= m["idx"] < b]
+        told = errors([(m["idx"], plies[m["idx"]], m["kind"] == "decisive") for m in here if m["kind"] not in ("good", "drift", "plan") and plies[m["idx"]].get("cls") in BAD])
+        told += [(m["idx"], f"{_nm(plies[m['idx']], False)}! was a strong move." if m["kind"] == "good" else re.sub(r"\. Better: .*$", ".", m["text"].strip())) for m in here if m["kind"] in ("good", "drift")]
+        ls += [t for _, t in sorted(told)]
         for x, y, t in mat:
             if a <= x < b and (y - x) >= 9:
                 ls.append(f"From {_nm(plies[x], False)} on {t}." if y >= n - 2 else f"From {_nm(plies[x], False)} to {_nm(plies[y], False)} {t}.")
@@ -192,7 +211,9 @@ def _opening(g: dict, view: dict) -> list:
         out.append(f"{op['name']}" + (f" ({op['eco']})" if op.get("eco") else "") + "."
                    + (f" {SIDE[plies[tu]['color']]} left the master games with {_nm(plies[tu], False)}." if isinstance(tu, int) and 0 < tu < len(plies) else ""))
     if view.get("level") != "beginner":
-        out += [x for x in g.get("opening_principles_text") or [] if "broke a golden rule" in x or "had not castled" in x]
+        t = g.get("opening_principles_text") or []
+        if any("broke a golden rule" in x or "had not castled" in x for x in t):
+            out.append(" ".join(t))
     return out
 
 

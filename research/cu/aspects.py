@@ -108,7 +108,7 @@ def build(g: dict, windows: list) -> dict:
             dv, tr = s.get("developed"), s.get("traded", 0)
             if dv is not None and len(qs) >= 12:
                 if dv <= 2:
-                    bad.append(f"only {max(0, dv - tr)} of the {4 - tr} remaining minor pieces were developed by move 12")
+                    bad.append(f"only {max(0, dv - tr)} of the {4 - tr} remaining minor pieces were developed when the opening ended (move {s.get('move', 0)})")
             fb = next((q for q in qs if q.get("cls") in BAD), None)
             n1 = chess.Board(fb["fen"]).fullmove_number if fb else 0
             if n1 >= 10 and not err:
@@ -159,7 +159,7 @@ def build(g: dict, windows: list) -> dict:
             err = sorted([q for q in eg if q.get("cls") in BAD or q.get("slip")], key=lambda q: -float(q.get("loss") or 0))
             tech = [t for t in (g.get("coach_view") or {}).get("technique", []) if t["side"].lower() == side and t.get("played")]
             add("Endgame", [f"{t['text']}" for t in tech[:2]] or ([f"played {len(eg)} endgame moves without a real mistake"] if not err and any(15 < _w(q, c) < 90 for q in eg[2:]) else []),
-                [f"gave away points with {_names(err)}"] if err else [])
+                [f"gave away points with {_names(rest)}" if (rest := [q for q in err if q not in cost and q not in missed]) else "the points were lost by tactics, see there"] if err else [])
         # ---- winning won positions, saving lost ones
         good, bad = [], []
         res = g.get("result")
@@ -321,6 +321,7 @@ def summary(g: dict, view: dict) -> str:
             q = plies[max(cand, key=lambda i: float(plies[i].get("loss") or 0))]
             w = (q.get("short") or "").split(": ", 1)
             w = re.sub(r" \([^)]*\)", "", w[1]).split("; ")[0].split(". Better")[0].rstrip(".") if len(w) > 1 else ""
+            w = re.sub(r"^(it loses [^:]*): (\S+)$", r"\1 after \2", w)
             a = (q.get("alternatives") or [None])[0]
             out.append(f"It was decided by {_nm(q)}" + (f": {w}" if w else "") + "." + (f" {a['san']} was the move." if a and a["san"] not in w else ""))
         elif k < len(plies):

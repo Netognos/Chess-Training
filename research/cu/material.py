@@ -201,11 +201,16 @@ def outcome(fen: str, pv: list, col: chess.Color, plies: int = 10, base_fen: str
     oc.net = min(net_end, net_last, net_final) if net_end > 0 else net_end
     oc.plies = end
     # promotions along the used part of the line
-    t = boards[0].copy(stack=False)
-    for m in moves[:end]:
+    for i, m in enumerate(moves[:end]):
         if m.promotion:
-            (oc.promoted if t.turn == col else oc.enemy_promoted).append((chess.square_name(m.to_square), m.promotion))
-        t.push(m)
+            at = m.to_square
+            for z in moves[i + 1:end]:                         # taken again: then only the pawn was given, there is no new piece
+                if z.to_square == at:
+                    at = None
+                    break
+                at = z.to_square if z.from_square == at else at
+            if at is not None:
+                (oc.promoted if boards[i].turn == col else oc.enemy_promoted).append((chess.square_name(m.to_square), m.promotion))
     # pieces that disappeared, base -> end, promotions taken out (the pawn did not "go", it changed)
     p0, p1 = _pieces(base), _pieces(b_end)
     them = not col

@@ -47,7 +47,7 @@ def main():
     with EnginePool() as pool:
         raw = {}
         for b in pos[:250]:
-            for s, v in SM.raw_values(pool.quick, b).items():
+            for s, v in SM.raw_values(pool.quick, b)[0].items():
                 raw.setdefault(chess.piece_name(b.piece_type_at(s)), []).append(v)
         print(f"typical worth, {len(pos[:250])} positions: " + ", ".join(f"{k} {S.median(v):.1f} (middle half {sorted(v)[len(v) // 4]:.1f} to {sorted(v)[3 * len(v) // 4]:.1f})" for k, v in raw.items()))
         items = [(b, s) for b in pos[:a.positions] for s in SM.pieces(b, king=False) if b.color_at(s) != b.turn]

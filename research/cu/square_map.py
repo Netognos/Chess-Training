@@ -114,6 +114,17 @@ def _unit(b: chess.Board) -> float:
     return a / 100 / 208
 
 
+def _scale(b: chess.Board, r: dict, cp: float) -> dict:
+    """{colour: what an average piece is worth here, 1 = usual}. r: {square: worth / usual worth} of the pieces. Near equality both
+    sides share one average. In a decided position every piece of the losing side seems to do nothing and every piece of the winner
+    everything; there each side is measured by its own average, so that its best and its worst piece can still be told apart."""
+    x = {s: max(0.2, min(2.0, v)) for s, v in r.items()}
+    own = {c: [v for s, v in x.items() if b.color_at(s) == c] for c in (True, False)}
+    both = sum(x.values()) / len(x) if x else 1.0
+    k = max(0.0, min(1.0, (abs(cp) - 150) / 250))
+    return {c: max(0.4, min(1.8, (1 - k) * both + k * (sum(own[c]) / len(own[c]) if own[c] else both))) for c in (True, False)}
+
+
 def pieces(b: chess.Board, king: bool | None = None) -> list:
     """Squares of the pieces that get a map; the king only when the queens are off."""
     king = (not b.queens) if king is None else king
@@ -162,16 +173,15 @@ def maps(pool, boards: list, want: list) -> list:
                 x = b.copy(stack=False)
                 x.remove_piece_at(s)
                 raw[s] = sg * (got[i0] * u0 - got[i] * _unit(x)) / TYPICAL[b.piece_type_at(s)]
-        # an average piece on this board counts as normal: far from equal all numbers shrink or grow together
-        mean = sum(max(0.2, min(2.0, r)) for r in raw.values()) / len(raw) if raw else 1.0
-        mean = max(0.5, min(1.6, mean))
-        val = {s: round(NOMINAL[b.piece_type_at(s)] * max(0.0, min(1.6, r / mean)), 1) for s, r in raw.items()}
+        # an average piece on this board counts as normal
+        mean = _scale(b, raw, sum(got[z[0]] for z in job.values()) / len(job))
+        val = {s: round(NOMINAL[b.piece_type_at(s)] * max(0.0, min(1.6, r / mean[b.color_at(s)])), 1) for s, r in raw.items()}
         m = {}
         for c, (i0, _, grids, _) in job.items():
             sg = 1 if c else -1
             for s, g in grids.items():
                 pt = b.piece_type_at(s)
-                k = 0.01 if pt == K else u0 * NOMINAL[pt] / TYPICAL[pt] / mean
+                k = 0.01 if pt == K else u0 * NOMINAL[pt] / TYPICAL[pt] / mean[c]
                 row = ["."] * 64
                 for t, i in g.items():
                     row[t] = STEPS[max(0, min(60, MID + round(10 * sg * (got[i] - got[i0]) * k)))]
@@ -192,9 +202,9 @@ def dangers(pool, boards: list) -> list:
     return [dict(d=1) if i is not None and (1 if b.turn else -1) * (got[i + 1] - got[i]) >= 100 else {} for b, i in zip(boards, at)]
 
 
-def raw_values(quick, b: chess.Board) -> dict:
-    """{square: worth in the engine's units} of all pieces and pawns: what the position loses when the piece is taken off, with
-    the opponent to move (the side to move keeps the move when it is in danger, see `maps`)."""
+def raw_values(quick, b: chess.Board) -> tuple:
+    """({square: worth in the engine's units}, evaluation) of all pieces and pawns: what the position loses when the piece is taken
+    off, with the opponent to move (the side to move keeps the move when it is in danger, see `maps`)."""
     fens, jobs = [], []
     ask = lambda f: (fens.append(f), len(fens) - 1)[1]
     for c in (chess.WHITE, chess.BLACK):
@@ -205,7 +215,7 @@ def raw_values(quick, b: chess.Board) -> dict:
         for turn in ((False, True) if b.turn == c else (False,)):
             jobs.append((c, turn, ask(sd.base(turn)), {s: ask(f) for s in own if (f := sd.without(s, turn))}))
     if not fens or b.is_game_over():
-        return {}
+        return {}, 0
     got = [max(-1200, min(1200, v)) for v in quick(fens)]
     u0, out = _unit(b), {}
     own_turn = {c: i0 for c, turn, i0, _ in jobs if turn}
@@ -218,7 +228,8 @@ def raw_values(quick, b: chess.Board) -> dict:
             x = b.copy(stack=False)
             x.remove_piece_at(s)
             out[s] = sg * (got[i0] * u0 - got[i] * _unit(x))
-    return out
+    base = [got[i0] for _, turn, i0, _ in jobs if not turn]
+    return out, sum(base) / len(base)
 
 
 @lru_cache(maxsize=4096)
@@ -226,10 +237,10 @@ def values(fen: str) -> tuple:
     """((square, worth in points), ...) for all pieces and pawns, on the same scale as the map."""
     from .engine import quick_here
     b = chess.Board(fen)
-    r = {s: v / TYPICAL[b.piece_type_at(s)] for s, v in raw_values(quick_here, b).items()}
-    big = [max(0.2, min(2.0, v)) for s, v in r.items() if b.piece_type_at(s) != chess.PAWN]
-    mean = max(0.5, min(1.6, sum(big) / len(big))) if big else 1.0
-    return tuple((s, NOMINAL[b.piece_type_at(s)] * max(-0.5, min(1.6 if b.piece_type_at(s) != chess.PAWN else 4.0, v / mean))) for s, v in r.items())
+    raw, cp = raw_values(quick_here, b)
+    r = {s: v / TYPICAL[b.piece_type_at(s)] for s, v in raw.items()}
+    mean = _scale(b, {s: v for s, v in r.items() if b.piece_type_at(s) != chess.PAWN}, cp)
+    return tuple((s, NOMINAL[b.piece_type_at(s)] * max(-0.5, min(1.6 if b.piece_type_at(s) != chess.PAWN else 4.0, v / mean[b.color_at(s)]))) for s, v in r.items())
 
 
 def gain(mp: dict | None, s: int, t: int) -> float | None:

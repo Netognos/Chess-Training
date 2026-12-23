@@ -64,28 +64,27 @@ def rules(b: chess.Board, m: chess.Move, moved_before: set) -> tuple[list, list]
     return good, bad
 
 
-def annotate(plies: list, upto_move: int = 12) -> dict:
-    """Add p['opening'] = {games, share, main, main_games, good, bad, text} to the opening plies.
+def annotate(plies: list, stop: int) -> dict:
+    """Add p['opening'] = {games, share, main, main_games, good, bad, text} to the first plies (as long as the master book goes).
+    stop: the ply where the middlegame begins; the golden rules count until there.
     Returns a summary per side: {white: {...}, black: {...}}."""
     moved = {chess.WHITE: set(), chess.BLACK: set()}
     summ = {"white": dict(good=[], bad=[], castled=None), "black": dict(good=[], bad=[], castled=None)}
-    for q in plies:
+    for i, q in enumerate(plies[:max(stop, 30)]):
         b = chess.Board(q["fen"])
-        if b.fullmove_number > upto_move:
-            break
         c = b.turn
         m = chess.Move.from_uci(q["uci"])
         mm = book.master_moves(b)
         tot = sum(x["games"] for x in mm) or 0
         mine = next((x for x in mm if x["uci"] == q["uci"]), None)
         main = mm[0] if mm else None
-        good, bad = rules(b, m, moved[c])
+        good, bad = rules(b, m, moved[c]) if i < stop else ([], [])
         moved[c].add(m.to_square)
         moved[c].discard(m.from_square)
         if m.from_square in moved[c]:
             pass
         side = "white" if c == chess.WHITE else "black"
-        if b.is_castling(m) and summ[side]["castled"] is None:
+        if b.is_castling(m) and i < stop + 6 and summ[side]["castled"] is None:
             summ[side]["castled"] = f"{q['num']}{q['san']}"
         summ[side]["good"] += [(f"{q['num']}{q['san']}", x) for x in good]
         summ[side]["bad"] += [(f"{q['num']}{q['san']}", x) for x in bad]
@@ -109,37 +108,42 @@ def annotate(plies: list, upto_move: int = 12) -> dict:
                 elif sh >= 10:
                     parts.append(f"a common choice ({mine['games']} games by players rated 2200+, {sh:.0f}%); the most played move is {main['san']}")
                 else:
-                    parts.append(f"a rare choice ({mine['games']} games by players rated 2200+, {sh:.0f}%); strong players mostly play {main['san']}")
+                    parts.append(f"a rare choice ({mine['games']} games by players rated 2200+, {f'{sh:.0f}%' if sh >= 1 else 'under 1%'}); strong players mostly play {main['san']}")
             elif main:
                 parts.append(f"not played by strong players here; the usual move is {main['san']}")
         q["opening"] = dict(games=mine["games"] if mine else 0, total=tot, main=main["san"] if main else None,
                             main_games=main["games"] if main else 0, good=good, bad=bad,
                             text="; ".join(bad + [x for x in parts if not re.match(r"a main line|the most played move here|a common choice", x)]), plain="; ".join(good + bad + parts))
     for side in ("white", "black"):
-        last = [q for q in plies if q["color"] == side[0] and chess.Board(q["fen"]).fullmove_number <= upto_move]
+        last = [q for q in plies[:stop] if q["color"] == side[0]]
         if last:
             b = chess.Board(last[-1]["fen"])
             b.push(chess.Move.from_uci(last[-1]["uci"]))
             cc_ = chess.WHITE if side == "white" else chess.BLACK
             summ[side]["developed"] = _developed(b, cc_)
+            summ[side]["move"] = b.fullmove_number if side == "white" else b.fullmove_number - 1
             summ[side]["traded"] = max(0, 4 - len(b.pieces(chess.KNIGHT, cc_)) - len(b.pieces(chess.BISHOP, cc_)))
     return summ
 
 
-def summary_text(summ: dict, upto_move: int = 12) -> list:
+def summary_text(summ: dict) -> list:
+    """One sentence per side about the opening: development, castling, the centre and the golden rules that were broken."""
     out = []
     for side in ("white", "black"):
         s = summ[side]
-        name = side.capitalize()
-        tr_ = s.get("traded", 0)
-        dv_ = s.get('developed', 0) - tr_
-        bits = [(("all minor pieces developed or traded" if dv_ else "all minor pieces traded") + f" by move {upto_move}" if tr_ and dv_ == 4 - tr_ else
-                 f"{dv_} of {'its ' + str(4 - tr_) + ' remaining' if tr_ else '4'} minor pieces developed by move {upto_move}")]
-        bits.append(f"castled with {s['castled']}" if s["castled"] else f"had not castled by move {upto_move}")
-        if s["bad"]:
-            bits.append("broke a golden rule with " + ", ".join(f"{mv} ({why.split(':')[0]})" for mv, why in s["bad"][:3]))
-        centre = [mv for mv, why in s["good"] if why == "fights for the centre"]
+        if "developed" not in s:
+            continue
+        traded = s.get("traded", 0)
+        left, dv = 4 - traded, s["developed"] - traded
+        t = (f"{side.capitalize()} had " + ("traded all minor pieces" if left == 0 else f"all {left} remaining minor pieces out" if dv >= left and traded else "all minor pieces out" if dv >= left
+                                            else f"{max(0, dv) or 'none'} of {f'the {left} remaining' if traded else 'the 4'} minor pieces out")
+             + (f" and castled with {s['castled']}" if s["castled"] else " and had not castled"))
+        centre = [mv for mv, why in s["good"] if "centre" in why and "fights" in why]
         if centre:
-            bits.append("fought for the centre with " + ", ".join(centre[:3]))
-        out.append(f"{name}: " + "; ".join(bits) + ".")
+            t += f"; the fight for the centre: {', '.join(centre[:3])}"
+        if s["bad"]:
+            t += "; broke a golden rule with " + ", ".join(f"{mv} ({why.split(':')[0]})" for mv, why in s["bad"][:3])
+        out.append(t + ".")
+    if out:
+        out[0] = f"When the opening ended (move {max(summ[x].get('move', 0) for x in summ)}), " + out[0]
     return out
