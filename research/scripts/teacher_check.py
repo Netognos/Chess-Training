@@ -30,7 +30,13 @@ bad = moments = steps = long_ = moves = 0
 for f in sys.argv[1:]:
     g = json.load(open(f))
     t = (g.get("coach_view") or {}).get("teach")
+    if g.get("coach_errors"):
+        bad += 1
+        print(os.path.basename(f), g["coach_errors"])
     if not t:
+        if len(g["plies"]) >= 12:
+            bad += 1
+            print(os.path.basename(f), "has no first page")
         continue
     name = os.path.basename(f)[-14:-5]
     words = len(" ".join(t["story"] + [x for m in t["moments"] for x in (m["what"], m["used"], m["better"])] + [x["text"] for x in t["aims"].values()] + [x["rule"] + x["here"] for x in t["habits"].values()]).split())

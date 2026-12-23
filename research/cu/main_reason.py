@@ -126,7 +126,7 @@ def _point(q: dict) -> str:
     from .teacher import _purpose, tell_line
     best = q["alternatives"][0]
     t = _purpose(q["fen"], best["uci"])
-    if t and not re.match(r"improves|takes back", t):
+    if t and not re.match(r"improves|takes back", t) and t != _purpose(q["fen"], q["uci"]):          # a reason that fits both moves is none
         return t
     s, _ = tell_line(q["fen"], [m["uci"] for m in best.get("moves") or []], q["color"] == "w", 1, 4)
     return s

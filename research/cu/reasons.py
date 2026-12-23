@@ -540,6 +540,8 @@ def apply(g: dict, views: list) -> None:
                 if t not in m["text"]:
                     m["text"] = (t[0].upper() + t[1:] + ". " + re.sub(r"^It allows a forced mate[^.]*\. ?", "", m["text"])).strip()
     for i, q in enumerate(g["plies"]):
+        _exact(q, g["plies"][i + 1] if i + 1 < len(g["plies"]) else None)
+    for i, q in enumerate(g["plies"]):
         if q.get("cls") in BAD:
             won_back(g["plies"], i, [m for v in views for m in v["moments"] if m.get("idx") == i])
     for q in g["plies"]:
@@ -555,6 +557,42 @@ def apply(g: dict, views: list) -> None:
             for k in ("text", "critical"):
                 if m.get(k):
                     m[k] = tidy(m[k])
+
+
+def _exact(q: dict, nx: dict | None) -> None:
+    """Three claims in the comment on a normal move, tested again on the board: what it wins, a new passed pawn, a check in a plan."""
+    us, t = q["color"] == "w", q.get("short") or ""
+    b, a = chess.Board(q["fen"]), chess.Board(q["fen_after"])
+    m = chess.Move.from_uci(q["uci"])
+    z = re.search(r"it wins (?!back)([^;.(]+)", t)
+    if z and q.get("cls") not in BAD and nx:
+        pv = [x["uci"] for x in ((nx.get("alternatives") or [{}])[0].get("moves") or [])]
+        o = outcome(q["fen"], [q["uci"]] + pv, us)
+        w = re.sub(r" \([^)]*\)", "", o.words() or "") if o.net >= 1 else ""
+        if pv and w != z[1].strip():
+            cap = b.piece_type_at(m.to_square)
+            new = f"it wins {w}" if w else f"it takes the {chess.piece_name(cap)}" if b.is_capture(m) and cap else ""
+            if new:
+                t = t.replace(z[0], new + (" " if z[0].endswith(" ") else ""), 1)
+    z = re.search(r"(?:, and |; |, | and )?(?:it )?creates a passed pawn(?: on the ([a-h])-file)?", t)
+    if z:
+        f = [z[1]] if z[1] else list("abcdefgh")
+        ok = any("abcdefgh"[chess.square_file(p)] in f and not any(abs(chess.square_file(e) - chess.square_file(p)) <= 1 and (chess.square_rank(e) > chess.square_rank(p)) == us and chess.square_rank(e) != chess.square_rank(p)
+                                                                   for e in a.pieces(chess.PAWN, not us)) for p in a.pieces(chess.PAWN, us))
+        if not ok:
+            t = t.replace(z[0], "", 1)
+    q["short"] = re.sub(r":\s*\.$", ".", tidy(t))
+    for n, s in enumerate((q.get("plan_now") or {}).get("steps") or []):
+        w = s.get("why") or ""
+        if "check" in w:
+            y = a.copy(stack=False)
+            y.push(chess.Move.null()) if not y.is_check() else None
+            try:
+                hit = n == 0 and y.gives_check(y.parse_san(re.sub(r"^\S* ", "", s["move"]).rstrip("+#")))
+            except ValueError:
+                hit = False
+            if not hit:
+                s["why"] = re.sub(r"^gives check and |^check, | with check|, with check", "", w) if re.search(r"gives check and |with check", w) else w
 
 
 def _apply(g: dict, views: list) -> None:

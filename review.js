@@ -249,9 +249,10 @@ export function mount(el, data, opts = {}) {
     if (level >= 0 && !good.length && (level > 0 || F.bad.length) && other.length) {                 // nothing special here: then the other squares are worse, and why
       const tally = {}; let hit = 0; for (const x of other.filter((y) => y.g <= -step)) { const c = compare(b, s, x.i), z = c.taken ? "taken" : c.down[0]?.k?.replace(/\d+/g, ""); if (z === "taken") hit++; else if (z && c.down[0].t) (tally[z] ||= { n: 0, t: c.down[0].t }).n++; }
       const top = Object.values(tally).sort((x, y) => y.n - x.n)[0], worseN = other.filter((y) => y.g <= -step).length;
-      if (hit * 2 >= worseN || (hit && !top)) good.push(`it is safe here, and on ${hit} of the ${other.length} free squares it would be taken`); else if (top) good.push(`it does no special work, but most other squares are worse: there ${esc(top.t)}`); else if (level > 0) good.push("it is safe here and in nobody's way; most other squares are worse"); else if (v !== undefined) good.push("it does no special work now, but no other square is clearly better either");
+      if (hit * 2 >= worseN || (hit && !top)) good.push("it has no special task now, but it is safe here, which most other squares are not"); else if (top) good.push(`it does no special work, but most other squares are worse: there ${esc(top.t)}`); else if (level > 0) good.push("it is safe here and in nobody's way; most other squares are worse"); else if (v !== undefined) good.push("it does no special work now, but no other square is clearly better either");
     }
     if (level < 0 && !F.bad.length && best.length) { const c = compare(b, s, best[0].i); if (c.up[0]) F.bad.push({ k: "miss", t: `other squares give it more to do: on ${name(best[0].i)} ${c.up[0].t}` }); }
+    if (level < 0 && !F.bad.length && v < 0.55 * n) F.bad.push({ k: "miss", t: "it is in trouble: a short look by the engine says that it will be lost or traded badly from here" });
     const bad = F.bad.filter((x) => x.k !== "lost" || v === undefined).slice(0, 3).map((x) => esc(x.t));
     const men = loss.map(([q, d, k]) => `${k === "p" ? `the pawn on ${q} takes squares away from it` : `the ${NAME[b[idx(q)].toLowerCase()]} on ${q} stands in its way`} (without it: ${f1(v - d / 10)})`);
     const row = (i, g, path) => { const c = compare(b, s, i), w = (g > 0 ? c.up : c.down).slice(0, 2).map((x) => x.t), o = (g > 0 ? c.down : []).slice(0, 1).map((x) => x.t);
@@ -266,7 +267,7 @@ export function mount(el, data, opts = {}) {
       <p class="rv-text">${head}${Math.abs(ch) >= 0.4 ? ` The last move (${esc(P[st.k - 1].san)}) changed it by ${signed(ch)}.` : ""}</p>
       ${good.length ? `<p class="rv-text"><b>What it does.</b> ${sentence(good)}</p>` : ""}
       ${bad.length || men.length ? `<p class="rv-text"><b>What holds it back.</b> ${sentence([...bad, ...men.map(esc)])}</p>` : ""}
-      ${best.length ? `<p class="rv-text"><b>Worth more on</b></p><ul class="rv-steps">${best.map((x) => row(x.i, x.g, x.path)).join("")}</ul>` : `<p class="rv-text"><b>Worth more on:</b> no square within three moves. ${F.bad.some((x) => x.k === "lost") ? "It is under attack and has no good square." : F.bad.some((x) => x.k === "few") ? "It has nowhere better to go for now." : level < 0 ? "Something else has to change first." : "It is on its best square for now."}</p>`}
+      ${best.length ? `<p class="rv-text"><b>Worth more on</b></p><ul class="rv-steps">${best.map((x) => row(x.i, x.g, x.path)).join("")}</ul>` : `<p class="rv-text"><b>Worth more on:</b> no square within three moves. ${F.bad.some((x) => x.k === "lost") ? "It is under attack, and no square is clearly better." : F.bad.some((x) => x.k === "few") ? "It has no better square for now." : level < 0 ? "Something else has to change first." : "It is on its best square for now."}</p>`}
       ${worse.length ? `<p class="rv-text"><b>Worth less on</b></p><ul class="rv-steps">${worse.map((x) => row(x.i, x.g)).join("")}</ul>` : ""}
       ${careerPart(st.sel)}
       <p class="small muted">Tap any coloured square to see why. A number is a quick estimate of its worth if it stood there now and the opponent were to move.</p>

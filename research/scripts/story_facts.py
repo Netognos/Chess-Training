@@ -41,7 +41,7 @@ def is_passed(b, p):
 def cheap(b, s, cap=0):
     """can the piece on s be taken with profit?"""
     w, v = b.color_at(s), V[b.piece_type_at(s)]
-    a, d = b.attackers(not w, s), b.attackers(w, s)
+    a, d = chess.SquareSet(z for z in b.attackers(not w, s) if b.piece_type_at(z) == chess.KING or s in b.pin(not w, z)), b.attackers(w, s)      # a pinned piece takes only on its line
     return bool(a) and cap < v and (not d or any(V[b.piece_type_at(q)] < v for q in a))
 
 

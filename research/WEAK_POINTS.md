@@ -17,6 +17,10 @@ Scores are out of 100 (sheet: `docs/score-sheet.md`); the older rounds were give
 | x12 | | 51 and 41 | one recommended move ran into the same mate; roles in a gambit swapped |
 | x13 (after a deeper check of every recommendation) | 61* and 50 | | pattern taken from a side line, wrong "best chance", five pawns called four |
 | x14 (main reason, made in the app with the browser engine) | | 57 and 53 | hanging pieces passed over in silence, wrong "best chance", "only move" without a reason |
+| x15 (first page by a teacher, generation 1) | | 60 and 46 | a recapture called "wins the bishop" at a key moment |
+| x16 (generation 2: fitting lessons, plans in words) | | 56 and 48 | material counted along a line where the loser helps |
+| x17, x18 (generation 3: most stubborn defence) | 65 and 58 | 63 and 56 | no theme over the whole game, event instead of consequence |
+| x20, x21 (generation 4: themes, grouped lessons) | 55 and 63 | 56 and 60 | plan steps for another position, story skips the middle of the game |
 
 \* this game had been used while building, so only the 50 is blind.
 
@@ -35,7 +39,12 @@ opening 4.5, 4.5, 6 of 10; pieces 5, 4.5, 6 of 10; easy to read 4.5, 5, 4.5 of 1
 
 x14: correct 13.5, reasons 12, long view 7.5, opening 6, pieces 5, easy to read 5.5, what to learn 5.5. Its general causes were repaired afterwards (not scored again).
 
-One tester per round and two games: differences below about 10 points are noise. So the score has stayed between 46 and 56 since x8 (average per round): new
+**x17 to x21 together: eight unseen games, four testers, average 59.5** (before: about 52). Per part: correct 16 of 25, reasons 12 of 20, long view 8 of 15,
+opening 5.5 of 10, pieces 5.5 of 10, easy to read 5.5 of 10, what to learn 7 of 10. What 70 needs is on `docs/what-a-70-looks-like.md`; the largest gaps are now
+the long view (the plan that decided the game, also between the big mistakes) and the opening (explain the moves that were played, not the system).
+The errors named in x20 and x21 were repaired afterwards and not scored again.
+
+One tester per round and two games: differences below about 10 points are noise. From x8 to x16 the score stayed between 46 and 56 (average per round): new
 features made the review richer, not measurably better. What costs points every time: a sentence that is true on the board but is not the
 main reason, the same moment told in several places, and one or two hard errors per game that only a stronger check finds.
 

@@ -73,12 +73,20 @@ without waiting (`tools/build_sync_engine.py`: the search never pauses), so the 
 model, no remarks about the clock (the app does not keep the clock times). Reviews are kept in IndexedDB per player.
 After a change in `cu/`: `python3 tools/build_coach.py`.
 
+## The first page
+
+`cu/teacher.py` writes what the reader sees first: the story with cause and effect, the opening of this game, at most three moments in three steps (what goes
+wrong, what happened, better), one aim per side and one habit per player. It searches nothing: every step is a line that the engine gave or that was played.
+Before that `review.py` looks for the most stubborn defence in every punishing line (`_stubborn`), so that "loses a rook" is true after the best defence too.
+`scripts/teacher_check.py` checks the page. Everything else is behind *More detail*. The level it aims at: `what-a-70-looks-like.md`.
+
 ## Files
 
 | File | What |
 |---|---|
 | `research/scripts/analyse.py` | one command: PGN in, `.html`, `.md` and `.json` out |
 | `research/cu/review.py` | the engine passes, marks and lines (`review_pgn`) |
+| `research/cu/teacher.py` | the first page |
 | `research/cu/main_reason.py` | which of the true reasons counts most |
 | `research/cu/web.py`, `coach/`, `coachreview.js`, `coachworker.js`, `coachengine.js` | the review inside the app |
 | `research/cu/divide.py` | where the middlegame and the endgame start |

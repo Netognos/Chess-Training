@@ -5,15 +5,15 @@ knows afterwards why the game went as it did, and what to do differently. The sh
 
 ## Per part
 
-| Part | Now (average of the last rounds) | At 70 the reader gets | How we test it |
+| Part | Now (eight unseen games, 23 December) | At 70 the reader gets | How we test it |
 |---|---|---|---|
-| Correct (25) | 13 | no false sentence about an important moment; at most one small slip | every move, number and "only move" is searched again; an independent tester looks for errors |
-| Reasons (20) | 11.5 | for each key moment three steps: what the move does wrong, how the opponent uses it, what the better move solves | no key moment without all three; no "more follows", no bare "was better" |
-| Long view (15) | 7.5 | one real aim per side, taken from this position, and whether it was reached | the aim agrees with the engine's own first moves; never the same piece as strongest and weakest |
+| Correct (25) | 16 | no false sentence about an important moment; at most one small slip | every move, number and "only move" is searched again; an independent tester looks for errors |
+| Reasons (20) | 12 | for each key moment three steps: what the move does wrong, how the opponent uses it, what the better move solves | no key moment without all three; no "more follows", no bare "was better" |
+| Long view (15) | 8 | one real aim per side, taken from this position, and whether it was reached | the aim agrees with the engine's own first moves; never the same piece as strongest and weakest |
 | Opening (10) | 5.5 | what both sides wanted *in this game*, and how the first mistake follows from it | the text names moves and squares of the game |
-| Pieces (10) | 5 | every card says why the piece is worth more or less than normal | no card that is 0.6 or more away from normal without a reason in that direction |
-| Easy to read (10) | 5 | two minutes: story, three moments, aims, lesson. Each fact once. The rest behind a button | first page at most about 350 words; no move explained twice |
-| Learn (10) | 5.5 | one habit per player, tied to his costliest mistake, with that position to practise | the habit names the move, the piece and the square |
+| Pieces (10) | 5.5 | every card says why the piece is worth more or less than normal | no card that is 0.6 or more away from normal without a reason in that direction |
+| Easy to read (10) | 5.5 | two minutes: story, three moments, aims, lesson. Each fact once. The rest behind a button | first page at most about 350 words; no move explained twice |
+| Learn (10) | 7 | one habit per player, tied to his costliest mistake, with that position to practise | the habit names the move, the piece and the square |
 
 ## The same game at that level
 
@@ -45,5 +45,5 @@ with ...c5. The break came at once; castling came six moves later, when White ha
 **Take with you.** *White:* before you attack a piece, look at what it can take when it leaves (12.c4 Nxe3). *Black:* with the king still in the centre, take
 back with the piece that keeps the lines closed (11...Bxd5). *Practise:* White to move after 11...Nxd5: find the move that comes with an attack on the queen.
 
-**A piece card.** *The bishop on g7 after 13...Bxb2 14.Rb1 Bg7: worth 4.6 (normal 3). More than normal because White has no dark-squared bishop left to
+**A piece card.** *The bishop on g7 after 13...Bxb2 14.Rb1 Bg7: worth clearly more than a bishop on an average square. The reason: White has no dark-squared bishop left to
 oppose it, and no pawn stands in the way on the long diagonal down to b2.*

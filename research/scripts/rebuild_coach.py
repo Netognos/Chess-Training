@@ -27,6 +27,7 @@ def main():
         if isinstance(g, dict) and g.get("plies"):
             if pool:
                 second_pass(g, pool, DEPTH[a.tests])
+            g.pop("coach_errors", None)                    # of the build before
             g["coach_view"] = CV.build_levels(g)
             json.dump(g, open(os.path.join(a.out, os.path.basename(f)), "w"))
     if pool:

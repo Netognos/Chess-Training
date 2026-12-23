@@ -32,8 +32,9 @@ export function target(b, p, w) {
   return (iso && fl(p) !== 0 && fl(p) !== 7) || attackers(b, p, w).length > d.length;
 }
 // the piece on s would be lost for less than it is worth (cap: what it took to get there)
+const onLine = (p, k, s) => { const c = (x, y, z) => (fl(y) - fl(x)) * ((z >> 3) - (x >> 3)) === ((y >> 3) - (x >> 3)) * (fl(z) - fl(x)); return c(p, k, s) && fl(s) >= Math.min(fl(p), fl(k)) && fl(s) <= Math.max(fl(p), fl(k)) && s >> 3 >= Math.min(p >> 3, k >> 3) && s >> 3 <= Math.max(p >> 3, k >> 3); };
 function lost(b, s, cap = 0) {
-  const w = white(b[s]), a = attackers(b, s, !w);
+  const w = white(b[s]), a = attackers(b, s, !w).filter((q) => { const p = kind(b[q]) === "k" ? null : pinner(b, q); return p === null || p === s || attacks(b, p).includes(q) && onLine(p, b.indexOf(L(!w, "k")), s); });     // a pinned piece takes nothing beside its line
   if (!a.length) return null;
   const low = a.reduce((x, y) => (VAL[kind(b[y])] < VAL[kind(b[x])] ? y : x)), v = VAL[kind(b[s])];
   if (cap >= v) return null;
