@@ -6,7 +6,7 @@ import sys
 import chess
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "research"))
-from cu.idea_system import check_multi  # noqa: E402
+from lab.idea_system import check_multi  # noqa: E402
 
 
 def targets(q):

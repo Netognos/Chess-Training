@@ -63,19 +63,6 @@ def test_endgame_kind():
     assert EG.kind(chess.Board("8/5b2/4k3/8/8/4K3/3B4/8 w - - 0 1")) == "opposite-coloured bishops"
 
 
-def test_opening_done_and_assess():
-    from cu import assess as AS
-    assert not AS.opening_done(chess.Board())
-    b = chess.Board("r1bq1rk1/pp2bppp/2n1pn2/3p4/2PP4/2N2N2/PP2BPPP/R2Q1RK1 w - - 0 9")
-    a = AS.assess(b, 20, "middlegame")
-    assert a["white"]["win_condition"] and a["black"]["win_condition"]
-    assert any("development" in x for x in a["black"]["how"])          # the c8 bishop is still at home
-    b = chess.Board("8/5k2/8/8/8/8/5PK1/8 w - - 0 1")
-    a = AS.assess(b, 600, "endgame")
-    assert "passed pawn" in a["white"]["win_condition"] or "convert" in a["white"]["win_condition"]
-    assert not any("attack on the king" in x for x in [a["white"]["win_condition"]] + a["white"]["other_ideas"])
-
-
 def test_why_rook_trade_into_pawn_ending():
     from cu.line_effect import effect, negate
     fen = "8/3k4/3r4/8/8/3R4/5PK1/8 w - - 0 1"
@@ -107,12 +94,6 @@ def test_minor_for_minor_is_a_swap():
     assert material_words([chess.ROOK, chess.PAWN], [chess.BISHOP]) == "the exchange and a pawn"
 
 
-def test_undeveloped_only_on_own_starting_square():
-    from cu.assess import undeveloped
-    b = chess.Board("r1bq1rk1/pp3ppp/2n2n2/2bpp3/8/2P2N1P/PP3PPP/RBBQRNK1 w - - 0 12")   # Bb1, Nf1: moved there
-    assert [chess.square_name(s) for s in undeveloped(b, chess.WHITE)] == ["c1"]
-
-
 def test_passed_pawn_push_follows_the_pawn():
     from cu.line_effect import effect
     # a knight move: nothing about pushing the passed pawn, even with doubled d-pawns
@@ -134,13 +115,6 @@ def test_fork_needs_a_piece_that_is_then_won():
     b = chess.Board("1r2r1k1/p1Q3pp/2p2n2/4pp2/2P5/B2RPPn1/P1N3PP/5R1K b - - 0 29")
     m = motif(b.fen(), [], chess.BLACK)
     assert m is None
-
-
-def test_en_prise_needs_a_legal_capture():
-    from cu.decide import forcing_facts
-    # White is in check: Black's pieces are not "en prise" to White's next move
-    b = chess.Board("6k1/8/8/8/8/2n5/8/R3K2r w - - 0 1")
-    assert not any("is en prise" in f and "Black" in f for f in forcing_facts(b))
 
 
 def test_mistake_names_the_square_it_stopped_guarding():

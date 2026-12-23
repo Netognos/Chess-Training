@@ -75,13 +75,6 @@ def _quiet_end0(fen: str, pv: tuple, plies: int, first: bool, same_square: bool)
     return x, ms[:end]
 
 
-def _mobility(b: chess.Board, col: chess.Color) -> int:
-    x = b.copy(stack=False)
-    x.turn = col
-    x.ep_square = None
-    return sum(1 for m in x.pseudo_legal_moves if x.piece_type_at(m.from_square) != chess.PAWN)
-
-
 def _sq(p):
     if isinstance(p, dict):
         p = p.get("square")
@@ -148,7 +141,7 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
     def _d(x):
         return sum(V[pt] * ((len(x.pieces(pt, who)) - len(x.pieces(pt, them))) - (len(bm.pieces(pt, who)) - len(bm.pieces(pt, them))))
                    for pt in V)
-    bend, msend = _quiet_end(fen, pv, plies, False)
+    _, _ = _quiet_end(fen, pv, plies, False)
     tend = chess.Board(fen)
     for m_ in [chess.Move.from_uci(u) for u in pv[:plies]]:
         if m_ not in tend.legal_moves:
@@ -714,7 +707,6 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
             return " ".join(x_.split()[:4])
         ka_ = {_key(y) for y in ea}
         missing = [x for x in allb if x not in ea and _key(x) not in ka_ and x.startswith(strong)]
-        extra = [x for x in ea if x not in allb and x.startswith(("it trades", "it goes into"))]
         non_mat = [x for x in missing if not x.startswith("it wins")]
         sgn = 1 if us == chess.WHITE else -1                  # evaluations are printed from White's side
         ev_txt = (f" ({sgn * cp_alt / 100:+.1f} instead of {sgn * cp_best / 100:+.1f}, White's view)"

@@ -24,9 +24,3 @@ def test_profile_by_eco():
     assert XP.profile_for(None) is None
 
 
-def test_lessons_group_by_cause():
-    plies = [dict(ply=1, num="1.", san="e4", color="w", cls="best", fen=chess.STARTING_FEN, uci="e2e4", text=""),
-             dict(ply=3, num="2.", san="Qh5", color="w", cls="blunder", loss=30, uci="d1h5", fen=chess.STARTING_FEN,
-                  text="Qh5 is a blunder. The problem: Qh5 no longer guards d4: Nd4 lands there.", lines=[])]
-    ls = XP.lessons(plies)
-    assert ls["white"][0]["cause"] == "guard" and "once" in ls["white"][0]["text"]

@@ -1,6 +1,6 @@
 # Tactics (25 concepts)
 
-Generated from `knowledge/concepts/*.yaml` by `research/scripts/gen_knowledge_docs.py`. Edit the YAML, not this file.
+Generated from `knowledge/concepts/*.yaml` by `research/lab/scripts/gen_knowledge_docs.py`. Edit the YAML, not this file.
 
 ## Pin (`pin`)
 
@@ -9,7 +9,7 @@ Generated from `knowledge/concepts/*.yaml` by `research/scripts/gen_knowledge_do
 The pinned unit still exists but has lost part of its function. It often cannot defend, block or recapture, so everything it guards becomes weaker. Pins are exploited by attacking the pinned unit again (especially with pawns) or by using the squares it no longer controls.
 
 **Preconditions:** a bishop; rook or queen on a line with two enemy units; the rear unit worth more than the front one (or the king)
-**How it is identified:** After the move, a slider attacks an enemy unit and the first unit behind it on the same ray is the king or a unit of higher value. (detector `pin`)
+**How it is identified:** After the move, a slider attacks an enemy unit and the first unit behind it on the same ray is the king or a unit of higher value. (detector `det_pin`)
 **Decision-making:** Count a pinned defender as half a defender at most; attack it again; do not rely on your own pinned pieces to recapture.
 **Misconceptions:** A relatively pinned piece can still move if the resulting loss is smaller than what it wins. A pinned piece still gives check and still attacks squares for the purpose of king moves (it can stop the enemy king).
 **Related:** skewer, x-ray, overloading, removing-the-defender, → winning-material, → mating-attack
@@ -25,7 +25,7 @@ The pinned unit still exists but has lost part of its function. It often cannot 
 The reverse of a pin. Typical with checks along a rank or diagonal; in endgames with a rook or queen against an exposed king and a loose piece.
 
 **Preconditions:** two enemy units on one line; the front one worth more or being the king
-**How it is identified:** After the move a slider attacks an enemy unit and the next unit behind it on the ray is enemy and lower in value; the front unit must move (king) or is worth more. (detector `skewer`)
+**How it is identified:** After the move a slider attacks an enemy unit and the next unit behind it on the ray is enemy and lower in value; the front unit must move (king) or is worth more. (detector `det_skewer`)
 **Decision-making:** Keep the king and loose pieces off the same lines in open positions.
 **Misconceptions:** A skewer only wins material if the rear unit is not defended or is worth more than the attacker.
 **Related:** pin, x-ray, fork, → winning-material
@@ -40,7 +40,7 @@ The reverse of a pin. Typical with checks along a rank or diagonal; in endgames 
 A target counts only if it is undefended, worth more than the attacker, or the king. Knights and pawns fork most often because their attacks cannot be blocked; queen forks often combine a check with an attack on a loose piece.
 
 **Preconditions:** two or more real targets reachable by one unit; the forking unit not simply captured
-**How it is identified:** After the move, the moved unit attacks at least two enemy units that are undefended, more valuable than it, or the king, and it cannot be taken safely. (detector `fork`)
+**How it is identified:** After the move, the moved unit attacks at least two enemy units that are undefended, more valuable than it, or the king, and it cannot be taken safely. (detector `det_fork`)
 **Decision-making:** Before every move, look for squares where your opponent's knight or queen would attack two of your loose units.
 **Misconceptions:** Attacking two defended pieces of equal value is not a fork. A forking piece that can simply be captured is a trade offer, not a fork.
 **Related:** double-attack, decoy, overloading, → winning-material
@@ -55,7 +55,7 @@ A target counts only if it is undefended, worth more than the attacker, or the k
 Wider than a fork. A discovered attack is a common way to create one: the moving unit makes one threat, the unmasked piece another.
 
 **Preconditions:** two threats after one move
-**How it is identified:** After the move, at least two of the opponent's units are newly attacked and en prise, or a mate threat plus one en prise unit. (detector `double_attack`)
+**How it is identified:** After the move, at least two of the opponent's units are newly attacked and en prise, or a mate threat plus one en prise unit.
 **Decision-making:** Look for moves that make two threats at once; defend against the stronger one and check whether the other is real.
 **Misconceptions:** A "threat" that can be ignored (because the opponent has a stronger counter-threat) does not count.
 **Related:** fork, discovered-attack, → winning-material, → mating-attack
@@ -67,7 +67,7 @@ Wider than a fork. A discovered attack is a common way to create one: the moving
 The moving unit is free to make its own threat or capture; if the unmasked attack is a check (discovered check) the opponent must deal with the check first, and the moving unit can go almost anywhere. A double check is the extreme case: only a king move answers it.
 
 **Preconditions:** own slider behind own unit on a line towards an enemy target
-**How it is identified:** After the move, a friendly slider newly attacks an enemy unit through the square the moved unit left. (detector `discovered_attack`)
+**How it is identified:** After the move, a friendly slider newly attacks an enemy unit through the square the moved unit left. (detector `det_discovered`)
 **Decision-making:** Be alert when an enemy slider and your king or queen are on one line with only an enemy unit between them.
 **Misconceptions:** The moving piece itself often looks "hanging"; it is not if the discovered threat is bigger.
 **Related:** double-attack, double-check, x-ray, → winning-material, → mating-attack
@@ -82,7 +82,7 @@ The moving unit is free to make its own threat or capture; if the unmasked attac
 Neither check can be blocked and both checkers cannot be captured at the same time, so the king must move. That makes double check the strongest forcing move and the base of many mating combinations.
 
 **Preconditions:** discovered check where the moving piece also checks
-**How it is identified:** After the move the opponent's king is attacked by two units. (detector `double_check`)
+**How it is identified:** After the move the opponent's king is attacked by two units. (detector `det_double_check`)
 **Decision-making:** When a discovered check is available, look first for the version that is also a double check.
 **Related:** discovered-attack, mating-attack, → mating-attack
 - Puzzle [4HZUe](https://lichess.org/training/4HZUe) (rating 1215): `1rr3k1/6pp/8/3Nqp2/1PQ1p3/P6P/5P2/1K4R1 w - - 1 35`
@@ -111,7 +111,7 @@ Typical in exchanges on one square along a file: a rook behind its own queen, or
 The first capture may lose material on its own; the gain comes on the next move when the now unprotected target falls or a mate square becomes unguarded.
 
 **Preconditions:** a target with exactly one real defender
-**How it is identified:** Our capture removes the only defender of an enemy unit or mating square, and the next move of ours in the line exploits that square. (detector `remove_defender`)
+**How it is identified:** Our capture removes the only defender of an enemy unit or mating square, and the next move of ours in the line exploits that square. (detector `det_remove_defender`)
 **Decision-making:** For every enemy target ask "who defends it?" and whether that defender can be taken or exchanged.
 **Related:** deflection, overloading, pin, → winning-material, → mating-attack
 - Puzzle [0KOm6](https://lichess.org/training/0KOm6) (rating 1336): `2kr3r/1b3p1p/1P2p1p1/3p4/P4PPP/2bpP3/3N3R/R3K3 w Q - 0 22`
@@ -125,7 +125,7 @@ The first capture may lose material on its own; the gain comes on the next move 
 Unlike capturing the defender, the defender survives but is lured to a square where it no longer does its job. Often a sacrifice that the opponent must accept.
 
 **Preconditions:** an enemy unit with an important defensive duty; a forcing move that makes it leave
-**How it is identified:** In the solution line, an enemy unit that guarded a square/unit captures or moves away because it is forced, and the next move exploits what it guarded. (detector `deflection`)
+**How it is identified:** In the solution line, an enemy unit that guarded a square/unit captures or moves away because it is forced, and the next move exploits what it guarded. (detector `det_deflection`)
 **Decision-making:** When a defender has one important duty, look for a forcing move that pulls it elsewhere.
 **Related:** decoy, overloading, removing-the-defender, → winning-material, → mating-attack
 - Puzzle [0uEyC](https://lichess.org/training/0uEyC) (rating 886): `r3n1k1/1b2bpp1/1q5p/3pNB2/p1pP1PPP/Pn2P3/1PQ5/1R1R2K1 w - - 1 25`
@@ -139,7 +139,7 @@ Unlike capturing the defender, the defender survives but is lured to a square wh
 The decoying move is normally a sacrifice on the target square. Lichess calls this "attraction".
 
 **Preconditions:** a square where an enemy unit would be vulnerable; a forcing way to bring it there
-**How it is identified:** In the line, an enemy unit captures onto a square and our next move attacks it there with a decisive threat. (detector `decoy`)
+**How it is identified:** In the line, an enemy unit captures onto a square and our next move attacks it there with a decisive threat. (detector `det_decoy`)
 **Decision-making:** Ask where you would like the enemy king or queen to stand, and whether a sacrifice can bring it there.
 **Related:** deflection, fork, mating-attack, → winning-material, → mating-attack
 - Puzzle [6c8RO](https://lichess.org/training/6c8RO) (rating 1215): `r4r1k/2p3pp/4Q3/p2P1p2/Pp4b1/1q4P1/1P6/K4R1R w - - 2 29`
@@ -153,7 +153,7 @@ The decoying move is normally a sacrifice on the target square. Lichess calls th
 Attacking one of the things it guards forces it to choose; the other task then fails.
 
 **Preconditions:** one defender guarding two units or squares
-**How it is identified:** One enemy unit is the only defender of two different units/squares that we attack or can attack. (detector `overloading`)
+**How it is identified:** One enemy unit is the only defender of two different units/squares that we attack or can attack. (detector `det_overloading`)
 **Decision-making:** Map which enemy unit defends what; a unit with two jobs is a target.
 **Related:** deflection, removing-the-defender, → winning-material
 
@@ -178,7 +178,7 @@ The interposed unit is often sacrificed; whichever way it is captured, one enemy
 The point of the first move is the second: the vacated square or opened line is what the attack needs.
 
 **Preconditions:** own unit occupying a square/line that another own unit needs
-**How it is identified:** In the line, our next move goes to or through the square our first move left. (detector `clearance`)
+**How it is identified:** In the line, our next move goes to or through the square our first move left. (detector `det_clearance`)
 **Decision-making:** If a key square is occupied by your own piece, think about moving it away with tempo.
 **Related:** interference, discovered-attack, → mating-attack, → winning-material
 - Puzzle [2lSLi](https://lichess.org/training/2lSLi) (rating 1280): `8/3q2kr/4p1b1/1p1pPpP1/p1pP1BpR/P1P1K3/1P5Q/8 w - - 0 61`
@@ -189,10 +189,10 @@ The point of the first move is the second: the vacated square or opened line is 
 
 **Definition.** Instead of the expected move (usually a recapture), a forcing move is played first, and the expected move follows later under better circumstances.
 
-Typical: a check or a bigger threat before recapturing. The opponent's planned sequence is disturbed. 36.Rc8 in the project's reference game is a related idea (a move inserted before promoting).
+Typical: a check or a bigger threat before recapturing. The opponent's planned sequence is disturbed.
 
 **Preconditions:** an expected move that can wait; a forcing move available
-**How it is identified:** An obvious recapture or reply was available, but the line inserts a check/threat first and then plays it. (detector `zwischenzug`)
+**How it is identified:** An obvious recapture or reply was available, but the line inserts a check/threat first and then plays it. (detector `det_zwischenzug`)
 **Decision-making:** Before recapturing automatically, check for checks and threats that improve the trade.
 **Related:** desperado, removing-the-defender, → winning-material
 - Puzzle [1yu9m](https://lichess.org/training/1yu9m) (rating 1094): `1k2r3/1pp1n1p1/1q3p2/pP2p2Q/P3P3/B1PP2P1/8/1K1n1R2 w - - 0 29`
@@ -217,7 +217,7 @@ Common in mutual-attack positions with several pieces en prise.
 Bishops on a2/h7-type squares, knights on the rim and queens that grab pawns are frequent victims. A pawn move that cuts off the retreat often decides.
 
 **Preconditions:** a piece with few squares; all of them controlled
-**How it is identified:** The enemy piece is attacked by a cheaper unit or is undefended, and every move of it lands on an attacked square. (detector `trapped_piece`)
+**How it is identified:** The enemy piece is attacked by a cheaper unit or is undefended, and every move of it lands on an attacked square. (detector `det_trapped`)
 **Decision-making:** Count a piece's safe squares before sending it deep into enemy territory.
 **Related:** restriction, → winning-material
 - Puzzle [0FAGI](https://lichess.org/training/0FAGI) (rating 1047): `r1r3k1/pQ3p2/2N1pq1p/3p2p1/3n4/7P/P4PP1/R3R1K1 w - - 0 26`
@@ -231,7 +231,7 @@ Bishops on a2/h7-type squares, knights on the rim and queens that grab pawns are
 Taking a hanging piece is the simplest tactic; "loose pieces drop off" (a maxim attributed to John Nunn) describes why undefended units are the raw material of most tactics.
 
 **Preconditions:** an enemy unit attacked more often than defended; or attacked by a cheaper unit
-**How it is identified:** Our capture wins material and the settled line keeps the gain. (detector `hanging_piece`)
+**How it is identified:** Our capture wins material and the settled line keeps the gain. (detector `det_hanging`)
 **Decision-making:** Check every capture the opponent leaves you; check that you do not leave any.
 **Misconceptions:** A piece is not hanging if taking it loses something bigger (a trap or a back-rank mate).
 **Related:** fork, double-attack, → winning-material
@@ -243,10 +243,10 @@ Taking a hanging piece is the simplest tactic; "loose pieces drop off" (a maxim 
 
 **Definition.** A king on its first rank shut in by its own pawns can be mated by a rook or queen on that rank.
 
-The defending side needs a piece that guards the back rank, or "luft" (a pawn move that gives the king a square). Many tactics deflect or overload the back-rank defender. In the project's reference game, 27.Kg2!! removed a latent back-rank check before Rb7.
+The defending side needs a piece that guards the back rank, or "luft" (a pawn move that gives the king a square). Many tactics deflect or overload the back-rank defender.
 
 **Preconditions:** king on the back rank; escape squares blocked by own pawns; few defenders of the rank
-**How it is identified:** Mate (or a decisive check) on the king's first rank with the king boxed in by own units. (detector `back_rank`)
+**How it is identified:** Mate (or a decisive check) on the king's first rank with the king boxed in by own units. (detector `det_back_rank`)
 **Decision-making:** In heavy-piece positions, make luft in time; count back-rank defenders before trading.
 **Related:** deflection, overloading, mating-attack, → mating-attack
 - Puzzle [2Yhfi](https://lichess.org/training/2Yhfi) (rating 405): `4r2k/p2R4/5pQp/6p1/2p5/8/Pb4PP/7K b - - 0 38`
@@ -257,10 +257,10 @@ The defending side needs a piece that guards the back rank, or "luft" (a pawn mo
 
 **Definition.** Tactics whose point is to promote a pawn: deflecting the blocker, sacrificing a rook for the guard of the queening square, or an in-between move before promoting.
 
-The reference game 36.Rc8 / 37.Rxc6 is an example: the rook is given for the knight that guards b8, because promoting at once (b8=Q Nxb8 Rxb8) would leave only a rook.
+Typical example: a rook is given for the knight that guards the queening square, because promoting at once and letting the knight take would leave only a rook.
 
 **Preconditions:** a passed pawn one or two steps from promotion
-**How it is identified:** The line contains a promotion and the first move removes or deflects a guard of the promotion square. (detector `promotion`)
+**How it is identified:** The line contains a promotion and the first move removes or deflects a guard of the promotion square. (detector `det_promotion`)
 **Decision-making:** Count guards of the queening square; remove them first.
 **Misconceptions:** Promoting at once is not always best: compare what is left after the recapture.
 **Related:** deflection, removing-the-defender, zwischenzug, → winning-material
@@ -275,7 +275,7 @@ The reference game 36.Rc8 / 37.Rxc6 is an example: the rook is given for the kni
 A real sacrifice is not regained by force at once (that is an exchange combination); positional sacrifices give lasting compensation (initiative, king attack, structure).
 
 **Preconditions:** material given up; compensation that the engine confirms
-**How it is identified:** Material balance in the line drops by at least 2 within 3 plies while the move stays within 0.5 pawn of the best. (detector `sacrifice`)
+**How it is identified:** Material drops by at least 2 within our first three moves (after the opponent's reply, not in the middle of an exchange), our moved piece is taken without immediate recapture, and the line ends level or better or in mate (the detector does not check the 0.5-pawn condition). (detector `det_sacrifice`)
 **Decision-making:** Count the gain concretely; for positional sacrifices name the compensation.
 **Misconceptions:** A "sacrifice" that wins the material back by force two moves later is a combination not a positional sacrifice.
 **Related:** exchange-sacrifice, initiative, mating-attack, → mating-attack, → initiative
@@ -301,7 +301,7 @@ Played to destroy a pawn structure, remove a key defender, gain a strong minor p
 Knowing the final pattern lets a player work backwards: which squares must be covered, which defenders removed. Lichess names the patterns and its tagger recognises them from the final position.
 
 **Preconditions:** weakened king; more attackers than defenders near it
-**How it is identified:** The engine announces mate; the final position is matched to a named pattern. (detector `mate`)
+**How it is identified:** The engine announces mate; the final position is matched to a named pattern. (detector `det_mate`)
 **Decision-making:** When the opponent's king is weak, count attackers versus defenders around it.
 **Related:** back-rank, double-check, decoy, king-safety
 - Puzzle [nbX5s](https://lichess.org/training/nbX5s) (rating 401): `5rk1/1p5p/p3brp1/2Qp4/8/2P5/P1B3RP/5RK1 b - - 0 31`
@@ -316,7 +316,7 @@ Knowing the final pattern lets a player work backwards: which squares must be co
 A key defensive resource for the side that is behind in material.
 
 **Preconditions:** exposed king; a checking piece that cannot be blocked or caught
-**How it is identified:** The engine line consists of checks that repeat; evaluation 0.00. (detector `perpetual`)
+**How it is identified:** Evaluation within 0.3 pawn and our first three moves in the line all give check (the detector does not test repetition). (detector `det_perpetual`)
 **Decision-making:** When losing, look for checks on an exposed king; when winning, keep your king covered.
 **Related:** defensive-resources, mating-attack, → draw
 
@@ -327,7 +327,7 @@ A key defensive resource for the side that is behind in material.
 Lichess "defensive move" puzzles reward finding the only move that keeps the balance; the hardest defensive moves are quiet ones.
 
 **Preconditions:** the side is under threat
-**How it is identified:** The position is worse/threatened and exactly one move keeps the evaluation. (detector `defensive`)
+**How it is identified:** The position is worse/threatened and exactly one move keeps the evaluation. (detector `det_defensive`)
 **Decision-making:** When under attack, list every forcing move for both sides before choosing a passive defence.
 **Related:** perpetual-check, fortress, prophylaxis, → draw
 - Puzzle [0GkwE](https://lichess.org/training/0GkwE) (rating 816): `8/8/3R3p/3kp1pP/6P1/5K2/8/8 b - - 0 45`
@@ -341,7 +341,7 @@ Lichess "defensive move" puzzles reward finding the only move that keeps the bal
 Hard to find because forcing-move search skips it.
 
 **Preconditions:** a threat that the opponent cannot meet
-**How it is identified:** The first move of the winning line is not a capture or check, and alternatives are much worse. (detector `quiet`)
+**How it is identified:** The first move is not a capture, check or promotion, does not directly attack an enemy piece, is not a move out of check, and the line wins >= 2 points or mates (the detector does not compare with alternatives). (detector `det_quiet`)
 **Decision-making:** After checking captures and checks, look for moves that add an unstoppable second threat.
 **Related:** prophylaxis, trapped-piece, → winning-material, → mating-attack
 - Puzzle [3guzo](https://lichess.org/training/3guzo) (rating 607): `8/8/6K1/p7/7P/1k6/8/8 b - - 2 53`

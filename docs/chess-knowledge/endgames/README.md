@@ -1,6 +1,6 @@
 # Endgames (29 concepts)
 
-Generated from `knowledge/concepts/*.yaml` by `research/scripts/gen_knowledge_docs.py`. Edit the YAML, not this file.
+Generated from `knowledge/concepts/*.yaml` by `research/lab/scripts/gen_knowledge_docs.py`. Edit the YAML, not this file.
 
 ## General endgame principles (`endgame-principles`)
 
@@ -110,7 +110,7 @@ Works when the attacking king has a triangle available and the defending king do
 Decisive in pawn endings; also appears in middlegames with blocked positions. Engines' null-move pruning can misjudge zugzwang positions, so the pass test in this project is not used for them.
 
 **Preconditions:** few useful moves
-**How it is identified:** Same position, different result for the two sides to move (tablebase), or pass value > best move value. (detector `zugzwang`)
+**How it is identified:** Same position, different result for the two sides to move (tablebase), or pass value > best move value.
 **Decision-making:** Keep spare tempo moves; count them for both sides.
 **Related:** opposition, triangulation, tempo
 

@@ -1,9 +1,11 @@
 """Engine layer: FEN handling, UCI communication, MultiPV, cache correctness, reproducibility, PGN parsing."""
-import pytest
+import io
+
 import chess
+import chess.pgn
+import pytest
 
 from cu.engine import Cache, EnginePool, Line, Result, position_key
-from cu.gameanalysis import Settings, analyse_game, game_positions
 
 pytestmark = pytest.mark.engine
 
@@ -26,12 +28,6 @@ def test_cache_reuses_deeper_and_wider(tmp_path):
     assert hit and hit.cached and len(hit.lines) == 2
     assert c.get(fen, "x", 1_000_000, 1) is None   # needs more nodes than stored
     assert c.get(fen, "y", 100_000, 1) is None     # other engine binary
-
-
-def test_pgn_parsing():
-    g, fens, moves = game_positions(PGN)
-    assert len(fens) == 8 and moves[-1][0] == "Qxf7#"
-    assert chess.Board(fens[-1]).is_checkmate()
 
 
 def test_search_and_multipv(pool):
@@ -62,19 +58,29 @@ def test_dedupe_and_cache_hits(pool):
     assert pool.stats["cached"] - before["cached"] >= 1
 
 
-def test_game_analysis_end_to_end(pool):
-    r = analyse_game(pool, PGN, Settings(nodes=50_000, critical_nodes=100_000))
-    assert len(r["plies"]) == 7
-    assert r["plies"][-1]["eval_white_after"] == 10_000          # mate on the board
-    black_errors = [p for p in r["plies"] if p["mover"] == "black" and p["cls"]]
-    assert black_errors, "3...Nf6?? allows mate and must be flagged"
-    assert r["eval_graph"][-1] >= 97      # win% is clipped at +-1000 cp like lila
+def _fens():
+    g = chess.pgn.read_game(io.StringIO(PGN))
+    b, out = g.board(), []
+    for m in g.mainline_moves():
+        out.append(b.fen())
+        b.push(m)
+    return out
+
+
+def test_quick_evaluations(pool):
+    """Thousands of short searches: White's view, the same for any number of workers, and right about a hanging queen."""
+    fens = _fens() * 60
+    a = pool.quick(fens)
+    b = EnginePool(workers=1, path=pool.path).quick(fens)
+    assert a == b and len(a) == len(fens)
+    up = "rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+    assert pool.quick([up])[0] > 300 and pool.quick([up.replace(" w ", " b ")])[0] > 300
 
 
 def test_deterministic_mode_independent_of_worker_count(pool):
     """Audit finding: with hash sharing, results depended on the number of workers. Deterministic mode must not."""
     from cu.engine import EnginePool
-    g, fens, moves = game_positions(PGN)
+    fens = _fens()
     a = EnginePool(workers=1, path=pool.path, deterministic=True).analyse(fens, nodes=30_000)
     b = EnginePool(workers=2, path=pool.path, deterministic=True).analyse(fens, nodes=30_000)
     assert [x.best.pv[0] if x.best else None for x in a] == [x.best.pv[0] if x.best else None for x in b]

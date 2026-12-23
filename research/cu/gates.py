@@ -303,7 +303,7 @@ def castling(q: dict, t: str) -> str:
 
 
 def also_fine(q: dict, better: str | None) -> str:
-    """Other moves that were as good, the simplest one first: the player need not find the engine's favourite."""
+    """Other moves within a third of a pawn, the simplest one first: the player need not find the engine's favourite."""
     al = q.get("alternatives") or []
     if len(al) < 2 or not better:
         return ""
@@ -313,8 +313,8 @@ def also_fine(q: dict, better: str | None) -> str:
     if not ok:
         return ""
     if ok[0].startswith("O-O"):
-        return f"Simply castling ({ok[0]}) was just as good."
-    return f"{' and '.join(ok[:2])} {'was' if len(ok[:2]) == 1 else 'were'} just as good."
+        return f"Simply castling ({ok[0]}) was a good alternative."
+    return f"{' and '.join(ok[:2])} {'was a good alternative' if len(ok[:2]) == 1 else 'were good alternatives'}."
 
 
 def apply(g: dict, views: list) -> None:
@@ -369,29 +369,11 @@ def apply(g: dict, views: list) -> None:
                             m["text"] += " It was the only move that kept the win."
                     else:
                         f_ = also_fine(q, m.get("better"))
-                        if f_ and "just as good" not in m["text"] and "about as good" not in m["text"] and "fine too" not in m["text"]:
+                        if f_ and "good alternative" not in m["text"] and "about as good" not in m["text"] and "fine too" not in m["text"]:
                             m["text"] = m["text"].rstrip() + " " + f_
                     m["text"] = sequence(plies, walks_in(q, pawn_ending(q, one_loss(q, m["text"].replace("It loses", "it loses", 1)))))
                     m["text"] = (m["text"][:1].upper() + m["text"][1:]).replace("##", "#")
-    # the story tells the same mistakes: same corrections, same words
     for v in views:
-        for k, s in enumerate(v.get("story") or []):
-            m = re.match(r"(\d+\.+)(\S+?)[?!]* .*?: the move ", s)
-            q = next((q for q in plies if m and q["num"] == m[1] and q["san"] == m[2]), None)
-            if q:
-                h, r = s.split(": the move ", 1)
-                r2 = "it " + r
-                for f in (even_trade, castling, one_loss, walks_in, pawn_ending, same_reply):
-                    r2 = f(q, r2)
-                if r2 != "it " + r:
-                    v["story"][k] = f"{h}: {r2}"
-    for v in views:
-        for L in (v.get("lessons") or {}).values():
-            for x in L:
-                m = re.search(r"Example, (\d+\.+)(\S+): ", x["text"])
-                q = next((q for q in plies if m and q["num"] == m[1] and q["san"] == m[2].rstrip(":")), None)
-                if q:
-                    x["text"] = walks_in(q, pawn_ending(q, one_loss(q, wins(q, x["text"]))))
         # a plan for the side that is losing on the board is no help
         keep = []
         for e in v.get("endgame_types") or []:

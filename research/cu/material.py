@@ -225,11 +225,6 @@ def outcome(fen: str, pv: list, col: chess.Color, plies: int = 10, base_fen: str
     return oc
 
 
-def gain_words(fen: str, pv: list, col: chess.Color, plies: int = 10, base_fen: str | None = None) -> str:
-    """'' or the words for what `col` gains along the line ('mate', 'a pawn', 'the exchange', ...)."""
-    return outcome(fen, pv, col, plies, base_fen).words()
-
-
 def forcing_cut(fen: str, pv: list, n: int = 7, cap: int = 13) -> list:
     """The first n plies of a line, extended while the line goes on with captures, checks or promotions
     (the immediate consequence of a move, without cutting a forcing sequence in half)."""

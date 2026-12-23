@@ -1,6 +1,6 @@
 # Strategy (36 concepts)
 
-Generated from `knowledge/concepts/*.yaml` by `research/scripts/gen_knowledge_docs.py`. Edit the YAML, not this file.
+Generated from `knowledge/concepts/*.yaml` by `research/lab/scripts/gen_knowledge_docs.py`. Edit the YAML, not this file.
 
 ## Development (`development`)
 
@@ -9,7 +9,7 @@ Generated from `knowledge/concepts/*.yaml` by `research/scripts/gen_knowledge_do
 In the opening every move should usually develop a piece, fight for the centre or prepare castling. Moving the same piece twice, early queen raids and many pawn moves cost development time (tempi).
 
 **Preconditions:** opening phase; pieces on their starting squares
-**How it is identified:** Count minor pieces off their home squares, castling done, rooks connected. (detector `development`)
+**How it is identified:** Count minor pieces off their home squares, castling done, rooks connected.
 **Decision-making:** In the opening, prefer moves that develop with a purpose; justify any second move of the same piece.
 **Misconceptions:** Development is not counting pieces off the back rank; a piece developed to a bad square still has to move again.
 **Related:** tempo, initiative, king-safety, centre-control, → initiative
@@ -21,7 +21,7 @@ In the opening every move should usually develop a piece, fight for the centre o
 
 Attacking a piece so it must move, developing with a threat, or making the opponent waste moves gains time. Losing a tempo (moving a piece twice without need) gives the opponent time. In endgames, tempo moves (spare pawn moves) decide zugzwang battles.
 
-**How it is identified:** After our move the opponent's best reply is moving an attacked piece back (or defending it) without improving. (detector `tempo`)
+**How it is identified:** After our move the opponent's best reply is moving an attacked piece back (or defending it) without improving.
 **Decision-making:** Look for developing moves that also attack.
 **Misconceptions:** A tempo is only worth something if the extra move is useful.
 **Related:** development, initiative, zugzwang, → initiative
@@ -32,7 +32,7 @@ Attacking a piece so it must move, developing with a threat, or making the oppon
 
 Pieces in the centre reach both wings; a strong centre restricts the opponent. Control can be by occupation (classical) or by attacking it from a distance (hypermodern: Nimzowitsch, Réti).
 
-**How it is identified:** Count attacks and occupation of d4/d5/e4/e5 for both sides. (detector `centre`)
+**How it is identified:** Count attacks and occupation of d4/d5/e4/e5 for both sides.
 **Decision-making:** In the opening, fight for the centre with pawns and pieces; if the opponent builds a big centre, prepare a break against it.
 **Misconceptions:** A big pawn centre that cannot be supported becomes a target.
 **Related:** space, development, pawn-break, → space, → initiative
@@ -45,7 +45,7 @@ Pieces in the centre reach both wings; a strong centre restricts the opponent. C
 More space means more squares for manoeuvring; the cramped side should trade pieces or break with a pawn lever.
 
 **Preconditions:** pawns advanced past the middle
-**How it is identified:** Count safe squares in the opponent's half behind/among own pawns (the space feature in research/nnue_explain/features.py). (detector `space`)
+**How it is identified:** Count safe squares in the opponent's half behind/among own pawns (the space feature in research/nnue_explain/features.py).
 **Decision-making:** With more space avoid trades; with less space trade pieces and prepare a break.
 **Misconceptions:** Space without a plan does not win; overextended pawns can become weak.
 **Related:** centre-control, pawn-break, restriction, → restriction
@@ -54,10 +54,10 @@ More space means more squares for manoeuvring; the cramped side should trade pie
 
 **Definition.** How well the king is shielded from attack (pawn shelter, defenders, open lines towards it).
 
-A king in the centre with open files, or a shelter with pawns moved forward, invites tactics. In the reference game, castling was the critical safety decision.
+A king in the centre with open files, or a shelter with pawns moved forward, invites tactics.
 
 **Preconditions:** middlegame with queens
-**How it is identified:** Shelter pawns in front of the king, number of enemy attackers on the king zone, open/half-open files towards the king. (detector `king_safety`)
+**How it is identified:** Shelter pawns in front of the king, number of enemy attackers on the king zone, open/half-open files towards the king.
 **Decision-making:** Castle early in open positions; do not push the shelter pawns without a reason.
 **Misconceptions:** A king without a pawn shield is not lost if the opponent has no pieces to attack it.
 **Related:** castling, mating-attack, initiative, → mating-attack
@@ -80,7 +80,7 @@ Castle on the side where the pawn shelter is intact and where the opponent is no
 The side with the initiative chooses the plan; the defender reacts. It is temporary and must be converted (into material, a better structure or an attack) before it runs out.
 
 **Preconditions:** active pieces; targets in the opponent's camp
-**How it is identified:** Pass test (null move) shows the opponent would gain a lot if we passed; our moves keep creating threats. (detector `initiative`)
+**How it is identified:** Pass test (null move) shows the opponent would gain a lot if we passed; our moves keep creating threats.
 **Decision-making:** Keep making threats; avoid slow moves that let the opponent consolidate.
 **Misconceptions:** Initiative is not material; it fades if not used.
 **Related:** tempo, development, sacrifice, → mating-attack, → winning-material
@@ -90,10 +90,10 @@ The side with the initiative chooses the plan; the defender reacts. It is tempor
 
 **Definition.** A move that prevents the opponent's plan or threat before it happens.
 
-Ask "what does my opponent want to do?" and stop it. In the reference game 21.Rb6 stopped ...Nd6 (the rook covers d6). Nimzowitsch made it a central idea.
+Ask "what does my opponent want to do?" and stop it. Nimzowitsch made it a central idea.
 
 **Preconditions:** an identifiable opponent plan
-**How it is identified:** Pass test: the opponent's best move if we passed is worth much less after our move. (detector `prophylaxis`)
+**How it is identified:** Pass test: the opponent's best move if we passed is worth much less after our move.
 **Decision-making:** Before choosing your plan, find the opponent's plan.
 **Misconceptions:** Prophylaxis is not passivity: it removes the opponent's only good plan.
 **Related:** restriction, quiet-move, defensive-resources, → restriction
@@ -115,7 +115,7 @@ Blockading pawns, taking away squares from a knight, fixing pawns on the colour 
 
 Active pieces attack targets and defend from a distance; coordinated pieces protect each other and aim at the same sector. The worst-placed piece is usually the one to improve.
 
-**How it is identified:** Mobility and attacks on the opponent's half/king zone; pieces defending each other. (detector `activity`)
+**How it is identified:** Mobility and attacks on the opponent's half/king zone; pieces defending each other.
 **Decision-making:** Improve the worst piece when no concrete action exists.
 **Misconceptions:** Mobility counts squares activity asks whether the squares matter.
 **Related:** outpost, open-file, worst-piece, → initiative
@@ -138,7 +138,7 @@ In quiet positions this often is the best plan. The research layer measures piec
 Knights benefit most; an outpost knight on the 5th or 6th rank can be worth more than a rook.
 
 **Preconditions:** a hole in the enemy pawn structure
-**How it is identified:** Square on ranks 4–6 (from our side), not attackable by enemy pawns now or later, supported by our pawn. (detector `outpost`)
+**How it is identified:** Square on ranks 4–6 (from our side), not attackable by enemy pawns now or later, supported by our pawn.
 **Decision-making:** Create and occupy outposts; trade the enemy piece that could challenge it.
 **Related:** weak-square, piece-activity, knight-vs-bishop, → piece-activity
 
@@ -149,7 +149,7 @@ Knights benefit most; an outpost knight on the 5th or 6th rank can be worth more
 Created by pawn advances; they become outposts for the opponent. A complex of weak squares of one colour is especially serious when the bishop of that colour is gone.
 
 **Preconditions:** pawns advanced or exchanged
-**How it is identified:** For each square, check whether any own pawn on an adjacent file can still reach a covering square. (detector `weak_squares`)
+**How it is identified:** For each square, check whether any own pawn on an adjacent file can still reach a covering square.
 **Decision-making:** Think before moving pawns: every pawn move leaves squares behind.
 **Related:** outpost, colour-complex, pawn-structure, → outpost
 
@@ -171,7 +171,7 @@ The side with the bishop (or knight) for those squares can occupy them freely.
 Rooks and queens belong on open and half-open files; doubling rooks on them and entering the 7th rank are standard plans. Half-open files point at enemy pawn targets (minority attack, pressure on backward pawns).
 
 **Preconditions:** pawn exchanges have opened files
-**How it is identified:** Files without own pawns; heavy pieces placed on them. (detector `open_file`)
+**How it is identified:** Files without own pawns; heavy pieces placed on them.
 **Decision-making:** Fight for the open file; contest it before the opponent doubles on it.
 **Related:** rook-activity, seventh-rank, minority-attack, → seventh-rank, → piece-activity
 
@@ -192,7 +192,7 @@ Two rooks on the 7th often create mating threats or win pawns.
 
 Weaknesses (isolated, doubled, backward, hanging pawns), majorities, chains and levers are features of the structure. Philidor's remark that pawns are the soul of chess refers to this.
 
-**How it is identified:** Pawn islands, isolated/doubled/backward/passed pawns per side (research/nnue_explain/teach3.py pawn_facts). (detector `pawn_structure`)
+**How it is identified:** Pawn islands, isolated/doubled/backward/passed pawns per side (research/nnue_explain/teach3.py pawn_facts). (detector `pawn_facts`)
 **Decision-making:** Plan by structure: which pawn breaks exist, which squares and files they open.
 **Related:** isolated-pawn, doubled-pawns, backward-pawn, passed-pawn, pawn-majority, pawn-chain, pawn-break, → plan
 **Sources:** F.-A. D. Philidor Analyse du jeu des Échecs (1749, public domain)
@@ -203,7 +203,7 @@ Weaknesses (isolated, doubled, backward, hanging pawns), majorities, chains and 
 
 It cannot be defended by pawns, and the square in front of it is a natural blockade/outpost for the opponent. In the middlegame an isolated queen's pawn gives space and open files for an attack; in the endgame it is usually a weakness.
 
-**How it is identified:** pawn_facts.isolated (detector `pawn_structure`)
+**How it is identified:** pawn_facts.isolated (detector `pawn_facts`)
 **Decision-making:** Against an IQP blockade the square in front and trade pieces; with an IQP attack before the endgame arrives.
 **Misconceptions:** An IQP is not simply bad: with pieces on the board it gives activity.
 **Related:** pawn-structure, blockade, outpost, → weak-square
@@ -215,7 +215,7 @@ It cannot be defended by pawns, and the square in front of it is a natural block
 
 Usually a static weakness (less mobile, cannot protect each other), sometimes compensated by an open file or central control.
 
-**How it is identified:** pawn_facts.doubled (detector `pawn_structure`)
+**How it is identified:** pawn_facts.doubled (detector `pawn_facts`)
 **Decision-making:** Accept doubled pawns only for something concrete (an open file, the bishop pair, development).
 **Misconceptions:** Doubled pawns that control key central squares can be an asset.
 **Related:** pawn-structure
@@ -237,7 +237,7 @@ Typical target on a half-open file; the square in front is an outpost for the op
 
 Its power grows as pieces are traded. A protected passed pawn (defended by a pawn) and an outside passed pawn (far from the other pawns) are especially strong. "Passed pawns must be pushed" (a saying attributed to Nimzowitsch's circle) and blockading them is the main defence.
 
-**How it is identified:** pawn_facts.passed (detector `pawn_structure`)
+**How it is identified:** pawn_facts.passed (detector `pawn_facts`)
 **Decision-making:** Push it with support; against it, blockade with a piece (ideally a knight) on the square in front.
 **Misconceptions:** A passed pawn that is firmly blockaded may be a weakness.
 **Related:** blockade, outside-passed-pawn, protected-passed-pawn, promotion-tactic, → promotion-tactic
@@ -246,9 +246,9 @@ Its power grows as pieces are traded. A protected passed pawn (defended by a paw
 
 **Definition.** More pawns than the opponent on one wing.
 
-A healthy majority can create a passed pawn by advancing (candidate pawn first). In the reference game White's queenside majority (3 vs 2) after 12.c5 was the strategic plan.
+A healthy majority can create a passed pawn by advancing (candidate pawn first).
 
-**How it is identified:** Pawn counts on files a–c and f–h. (detector `pawn_structure`)
+**How it is identified:** Pawn counts on files a–c and f–h. (detector `pawn_facts`)
 **Decision-making:** Advance the majority with the candidate pawn (the one without an opposing pawn on its file) first.
 **Related:** passed-pawn, minority-attack, pawn-break, → passed-pawn
 
@@ -256,10 +256,10 @@ A healthy majority can create a passed pawn by advancing (candidate pawn first).
 
 **Definition.** Advancing fewer pawns against a pawn majority on a wing to create weaknesses there (e.g. b4–b5 against a6/b7/c6 in the Carlsbad structure).
 
-The goal is not a passed pawn but a weak enemy pawn (isolated or backward on a half-open file) that becomes a long-term target. In the reference game 15...a5 was a lever of this kind that broke up White's connected queenside pawns.
+The goal is not a passed pawn but a weak enemy pawn (isolated or backward on a half-open file) that becomes a long-term target.
 
 **Preconditions:** fewer pawns on a wing; a half-open file behind them
-**How it is identified:** Pawn lever by the side with fewer pawns on that wing; after the exchanges the opponent's pawn islands increase. (detector `pawn_lever`)
+**How it is identified:** Pawn lever by the side with fewer pawns on that wing; after the exchanges the opponent's pawn islands increase. (detector `det_pawn_lever`)
 **Decision-making:** In a Carlsbad structure White plays Rb1, b4, b5; Black counters in the centre or on the kingside.
 **Misconceptions:** It is not about winning a pawn at once; it is about creating a permanent target.
 **Related:** pawn-break, backward-pawn, isolated-pawn, open-file, → isolated-pawn, → backward-pawn
@@ -272,7 +272,7 @@ The goal is not a passed pawn but a weak enemy pawn (isolated or backward on a h
 The main way to change a closed or semi-closed position. Timing matters: the side that opens the position should have its pieces ready for the files and diagonals that open.
 
 **Preconditions:** pawns in contact or about to be
-**How it is identified:** A non-capturing pawn move whose destination attacks an enemy pawn. (detector `pawn_lever`)
+**How it is identified:** A non-capturing pawn move whose destination attacks an enemy pawn. (detector `det_pawn_lever`)
 **Decision-making:** Identify the breaks in the structure first (e.g. ...c5 and ...f6 against a French chain); prepare them with pieces.
 **Related:** pawn-structure, open-file, minority-attack, → open-file, → initiative
 
@@ -307,7 +307,7 @@ The blockader stops the pawn and often enjoys a safe square. Knights are the bes
 A bad bishop can still be useful defending those pawns or when it gets outside the chain (London: Bf4 before e3). In endgames a bad bishop against a good knight or bishop is often decisive.
 
 **Preconditions:** fixed central pawns
-**How it is identified:** Share of own pawns (central first) on the bishop's square colour; bishop mobility. (detector `bad_bishop`)
+**How it is identified:** Share of own pawns (central first) on the bishop's square colour; bishop mobility.
 **Decision-making:** Trade your bad bishop or get it outside the chain before fixing the pawns.
 **Misconceptions:** A "bad" bishop outside the pawn chain is active.
 **Related:** knight-vs-bishop, colour-complex, opposite-coloured-bishops
@@ -340,7 +340,7 @@ Worth around half a pawn in open positions; the two bishops cover both colours a
 
 Trade when ahead in material, when cramped, when the opponent's attacking pieces are dangerous, or to remove a strong enemy piece; avoid trades when attacking or when the opponent is cramped. A trade that leads to a winning or drawn pawn ending must be calculated, not guessed.
 
-**How it is identified:** Equal-value trade offers; engine comparison with the trade forced. (detector `trade_offer`)
+**How it is identified:** Equal-value trade offers; engine comparison with the trade forced.
 **Decision-making:** Ask which remaining pieces benefit from the trade.
 **Misconceptions:** Not every trade "simplifies": trading the wrong piece hands over the key squares.
 **Related:** transformation, space, endgame-principles, → transformation
@@ -402,7 +402,7 @@ Most club-level losses come from one-move oversights; a fixed routine prevents m
 
 Several engine moves can serve the same plan; explaining a move means naming the plan it serves. The project's "shared idea" check looks for a theme common to several near-equal moves.
 
-**How it is identified:** Themes shared by several close engine lines (research/nnue_explain/coach.py). (detector `shared_plan`)
+**How it is identified:** Themes shared by several close engine lines (research/nnue_explain/coach.py).
 **Decision-making:** Choose a plan from the structure, then the move.
 **Misconceptions:** The engine's top move is one expression of a plan; others may serve it equally.
 **Related:** pawn-structure, worst-piece, prophylaxis

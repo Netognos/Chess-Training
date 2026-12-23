@@ -99,11 +99,12 @@ def _mating(b0: chess.Board, pv: list, c: bool) -> list:
     return out
 
 
-def winner(b0: chess.Board, pv: list, c: bool) -> tuple | None:
-    """(uci, reason of the step, goal) of the capture by which c wins material in the line, or None."""
-    from .material import outcome
+def winner(b0: chess.Board, pv: list, c: bool, cp: int | None = None) -> tuple | None:
+    """(uci, reason of the step, goal) of the capture by which c wins material in the line, or None. The evaluation must
+    show the gain: a line that is cut in the middle of an exchange wins nothing."""
+    from .material import balance, outcome
     net = outcome(b0.fen(), pv[:12], c).net
-    if net < 1:
+    if net < 1 or cp is not None and cp * (1 if c else -1) < 100 * (balance(b0, c) + net) - (250 if net >= 3 else 180):
         return None
     x = b0.copy(stack=False)
     for u in pv[:12]:
@@ -129,7 +130,7 @@ def goal(b0: chess.Board, e: chess.Board, pv: list, c: bool, ev_: dict, sts: lis
         return f"checkmate (forced, in {abs(mate)})", 9
     cand = []
     ends = {z["path"][-1] for z in sts}                    # the goal must be served by a move that is shown
-    w_ = winner(b0, pv, c)
+    w_ = winner(b0, pv, c, ev_.get("cp"))
     if w_ and any(z.get("win") for z in sts):
         cand.append((w_[2], 8))
     for p in b0.pieces(chess.PAWN, c):
@@ -192,7 +193,7 @@ def apply(g: dict) -> None:
         if mt and (mt > 0) == c:                           # a forced mate is no plan with reasons: show the way itself
             sts, e = _mating(b0, pv, c), b0
         else:
-            sts, e = steps(b0, pv, c, winner(b0, pv, c))
+            sts, e = steps(b0, pv, c, winner(b0, pv, c, ev_.get("cp")))
         gl, w = goal(b0, e, pv, c, ev_, sts)
         if not sts or not gl:
             continue                                       # half an explanation is what we had before

@@ -1,6 +1,6 @@
 # Openings (11 concepts)
 
-Generated from `knowledge/concepts/*.yaml` by `research/scripts/gen_knowledge_docs.py`. Edit the YAML, not this file.
+Generated from `knowledge/concepts/*.yaml` by `research/lab/scripts/gen_knowledge_docs.py`. Edit the YAML, not this file.
 
 ## Opening principles (`opening-principles`)
 
@@ -9,7 +9,7 @@ Generated from `knowledge/concepts/*.yaml` by `research/scripts/gen_knowledge_do
 These guidelines save time; theory knows many exceptions, each justified by a concrete reason (a pawn grab that cannot be punished, a tempo-gaining queen move).
 
 **Preconditions:** first 10–15 moves
-**How it is identified:** Principle tags per move (research/nnue_explain/teach.py principle_tags). (detector `principles`)
+**How it is identified:** Principle tags per move (research/nnue_explain/teach.py principle_tags).
 **Decision-making:** When out of book, choose the principled move and check it tactically.
 **Misconceptions:** Book moves that break a principle are justified by concrete play not exceptions to "understanding".
 **Related:** development, centre-control, castling, tempo
@@ -21,7 +21,7 @@ These guidelines save time; theory knows many exceptions, each justified by a co
 
 White's main plan is the minority attack (b4–b5) to leave Black a weak c-pawn; alternatives are central play with f3 and e4, or a kingside attack. Black looks for kingside play (…Ne4, …f5) or the …c5 break.
 
-**How it is identified:** White pawn d4 and no c-pawn; Black pawns d5 and c6/c7, no e-pawn. (detector `structure_carlsbad`)
+**How it is identified:** White pawn d4 and no c-pawn; Black pawns d5 and c6/c7, no e-pawn. (detector `structure`)
 **Decision-making:** White: Rb1, b4, b5; Black: Ne4/f5 or a timely …b5.
 **Plans:** minority attack b4-b5; central break e4 after f3; kingside attack
 **Breaks:** b4-b5; e3-e4; ...c6-c5; ...f7-f5
@@ -38,7 +38,7 @@ White's main plan is the minority attack (b4–b5) to leave Black a weak c-pawn;
 
 The IQP side has space, open files and outposts on e5/c5; it attacks (d4-d5 break, kingside). The other side blockades d5/d4, trades pieces and aims for an endgame where the pawn is weak.
 
-**How it is identified:** Isolated d-pawn on the board. (detector `structure_iqp`)
+**How it is identified:** Isolated d-pawn on the board. (detector `structure`)
 **Decision-making:** With the IQP keep pieces and attack; against it trade and blockade.
 **Plans:** d4-d5 break; kingside attack with Bd3/Qd3 battery; rook lift
 **Breaks:** d4-d5
@@ -53,7 +53,7 @@ The IQP side has space, open files and outposts on e5/c5; it attacks (d4-d5 brea
 
 **Definition.** White plays d4, Bf4, e3, Nf3, c3, Bd3, Nbd2 regardless of Black's setup, the bishop developed outside the pawn chain.
 
-Solid and easy to learn. Black's most testing answer is an early …c5 (often with …Nc6, …Qb6 against b2), before White completes the setup; …Bd6 challenges the f4 bishop. In the project's reference game Black used …Bg4 (pinning Nf3 once e3 is played) and …Bd6.
+Solid and easy to learn. Black's most testing answer is an early …c5 (often with …Nc6, …Qb6 against b2), before White completes the setup; …Bd6 challenges the f4 bishop. Black can also pin the f3 knight with …Bg4 (effective once e3 is played) and challenge the f4 bishop with …Bd6.
 
 **How it is identified:** Opening name from the Lichess list or the move pattern d4 + Bf4 early.
 **Decision-making:** As Black hit d4 early with ...c5; as White meet ...Qb6 with Qb3 or Qc1/Nbd2 preparations.

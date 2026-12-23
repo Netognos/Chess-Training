@@ -2,13 +2,13 @@
 
 How it works
 ------------
-1. Stockfish's `eval` command prints an NNUE-derived value for every piece: how much the network thinks that piece
-   is worth where it stands. We read it before and after a move (and after the short forced follow-up).
+1. Every piece has a worth where it stands: what the position loses without it (cu/square_map.py, the same numbers as
+   the map in the viewer). We read it before and after a move (and after the short forced follow-up).
 2. Pieces are tracked through the moves, so we know how each piece's worth changed.
 3. The biggest changes are explained with board facts that a player can check: safe squares of a piece (restricted,
    trapped, freed), a strong piece traded for a weak one, pawn-structure changes (passed / weak pawns, majorities,
    space), king shelter, and pawn races (who queens first).
-4. Only changes the network also sees (value change above a threshold) become words, so the idea named is the one
+4. Only changes the engine also sees (worth changed above a threshold) become words, so the idea named is the one
    that matters, not a geometric accident.
 
 Public: ideas(fen, uci, line=None) -> list of dict(kind, text, weight, squares).
@@ -16,11 +16,7 @@ Public: ideas(fen, uci, line=None) -> list of dict(kind, text, weight, squares).
 """
 from __future__ import annotations
 
-import os
 import re
-import subprocess
-import threading
-from functools import lru_cache
 
 import chess
 
@@ -30,64 +26,10 @@ VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUE
 SIDE = {chess.WHITE: "White", chess.BLACK: "Black"}
 
 
-class _Eval:
-    """One persistent Stockfish process for `eval` (fast, no search)."""
-    _lock = threading.Lock()
-    _proc = None
-
-    @classmethod
-    def piece_values(cls, fen: str) -> dict[int, float]:
-        with cls._lock:
-            if cls._proc is None or cls._proc.poll() is not None:
-                path = os.environ.get("STOCKFISH", "/home/claude/engines/sf17/src/stockfish")
-                cls._proc = subprocess.Popen([path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
-                cls._proc.stdin.write("uci\n")
-                cls._proc.stdin.flush()
-                while "uciok" not in cls._proc.stdout.readline():
-                    pass
-            p = cls._proc
-            p.stdin.write(f"position fen {fen}\neval\nisready\n")
-            p.stdin.flush()
-            lines = []
-            while True:
-                ln = p.stdout.readline()
-                if not ln or "readyok" in ln:
-                    break
-                lines.append(ln.rstrip("\n"))
-        return _parse(lines)
-
-
-def _parse(lines: list[str]) -> dict[int, float]:
-    """The 'NNUE derived piece values' board: 8 ranks, each a piece row and a value row (from White's view)."""
-    try:
-        i0 = next(i for i, l in enumerate(lines) if "NNUE derived piece values" in l)
-    except StopIteration:
-        return {}
-    rows = [l for l in lines[i0 + 1:i0 + 1 + 26] if l.startswith("|")]
-    out = {}
-    for r in range(8):
-        if 2 * r + 1 >= len(rows):
-            break
-        vals = rows[2 * r + 1].strip("|").split("|")
-        for f, v in enumerate(vals):
-            v = v.strip()
-            if v and re.match(r"^[+-]?\d", v):
-                out[chess.square(f, 7 - r)] = float(v)
-    return out
-
-
-@lru_cache(maxsize=4096)
 def piece_values(fen: str) -> tuple:
-    """((square, value), ...) with value from the piece owner's point of view (positive = worth more)."""
-    b = chess.Board(fen)
-    raw = _Eval.piece_values(fen)
-    res = []
-    for sq, v in raw.items():
-        pc = b.piece_at(sq)
-        if pc is None or pc.piece_type == chess.KING:
-            continue
-        res.append((sq, v if pc.color == chess.WHITE else -v))
-    return tuple(res)
+    """((square, worth), ...) in points, from its owner's view: the same numbers as the piece-square map shows."""
+    from .square_map import values
+    return values(fen)
 
 
 def safe_squares(b: chess.Board, sq: int) -> list[int]:
@@ -159,16 +101,6 @@ def _quiet_end(fen: str, line: list[str], first: str, maxp: int = 6) -> list[str
     return out
 
 
-def _pawn_facts(b: chess.Board, c: chess.Color) -> dict:
-    from . import structures as STR
-    w = STR.weak_pawns(b, c)
-    pas = [p["square"] if isinstance(p, dict) else p for p in STR.passed_pawns(b, c)]
-    space = sum(1 for sq in chess.SQUARES if (chess.square_rank(sq) >= 4 if c else chess.square_rank(sq) <= 3)
-                and any(b.piece_type_at(a) == chess.PAWN for a in b.attackers(c, sq)))
-    return dict(weak={k: set(v if isinstance(v, (list, set, tuple)) else []) for k, v in (w or {}).items()},
-                passed=set(pas), space=space)
-
-
 def _passed(b: chess.Board, sq: int) -> bool:
     c = b.color_at(sq)
     f, r = chess.square_file(sq), chess.square_rank(sq)
@@ -188,7 +120,6 @@ def _explain(b0, b1, s0, s1, dv, us) -> dict | None:
     pc = b0.piece_at(s0)
     own = pc.color == us
     nm = f"{PN[pc.piece_type]} on {chess.square_name(s1)}"
-    owner = "its" if own else "the enemy"
     if pc.piece_type == chess.PAWN:
         p0, p1 = _passed(b0, s0), _passed(b1, s1)
         if p1 and not p0 and dv > 0:
@@ -385,7 +316,6 @@ def _ideas_at(fen: str, uci: str, seq: list[str], min_w: float) -> list[dict]:
         bf_ = chess.Board(fen); bf_.push(mv)          # the move itself, plus a recapture on the same square
         if len(seq) > 1 and bf_.is_legal(chess.Move.from_uci(seq[1])) and chess.Move.from_uci(seq[1]).to_square == mv.to_square:
             bf_.push(chess.Move.from_uci(seq[1]))
-        to_n_ = chess.square_name(mv.to_square)
         for w_, gf_, t_ in profile_items(bf_.fen()):
             if "is much better than" in t_:
                 continue                           # a piece comparison is a reason only for the piece that moved
@@ -491,10 +421,6 @@ def _outpost(b: chess.Board, sq: int) -> bool:
     return True
 
 
-def profile(fen: str, limit: int = 3) -> list[str]:
-    return [t for _, _, t in profile_items(fen)[:limit]]
-
-
 def profile_items(fen: str) -> list[tuple]:
     """The main long-term features of a position, strongest first: piece quality (from the network's piece values,
     explained), open files, king safety, passed pawns, king activity in endgames, pieces tied to a defensive job."""
@@ -573,7 +499,6 @@ def profile_items(fen: str) -> list[tuple]:
         for r_ in b.pieces(chess.ROOK, c):
             for p in b.pieces(chess.PAWN, not c):
                 if chess.square_file(p) == chess.square_file(r_) and _passed(b, p):
-                    rp = chess.square_rank(p) if not c == chess.WHITE else 7 - chess.square_rank(p)
                     if (7 - chess.square_rank(p) if c == chess.BLACK else chess.square_rank(p)) >= 0 and \
                             (chess.square_rank(p) >= 5 if c == chess.BLACK else chess.square_rank(p) <= 2):
                         feats.append((1.5, f"{SIDE[c]}'s rook on {chess.square_name(r_)} is tied to stopping the pawn on "

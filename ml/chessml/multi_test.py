@@ -39,7 +39,7 @@ def positions():
 
 def build():
     from cu.engine import EnginePool
-    from cu.idea_system import describe
+    from lab.idea_system import describe
     from chessml.hint import load_model
     net = load_model()
     pos = positions()
@@ -49,7 +49,7 @@ def build():
         for p in pos:
             b = chess.Board(p["fen"])
             deep = pool.analyse([p["fen"]], nodes=3_000_000, multipv=8)[0].lines
-            from cu.idea_system import _wp
+            from lab.idea_system import _wp
             w0 = _wp(deep[0])
             scores = {b.san(chess.Move.from_uci(ln.pv[0])): round(_wp(ln), 1) for ln in deep}
             good = [m for m, w in scores.items() if w0 - w <= 5.0]
@@ -65,7 +65,7 @@ def build():
 
 def grade(paths):
     from cu.engine import EnginePool
-    from cu.idea_system import _wp
+    from lab.idea_system import _wp
     key = json.load(open(KEYP))
     rep = {}
     with EnginePool(workers=2) as pool:

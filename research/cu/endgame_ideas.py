@@ -238,7 +238,6 @@ def ideas(b: chess.Board, white_cp: float | None) -> dict:
             add(dont, "Don't stalemate: always leave the enemy king a square when it is not in check" +
                 (", especially with the queen a knight's move away." if piece == "queen" else "."))
         if bare_me and not b.pieces(chess.PAWN, col):
-            out_side_note = True
             their_pieces = [q for q in b.piece_map().values() if q.color == them and q.piece_type not in (chess.KING, chess.PAWN)]
             if not their_pieces and b.pieces(chess.PAWN, them):
                 p_ = max(b.pieces(chess.PAWN, them), key=lambda s_: chess.square_rank(s_) if them else 7 - chess.square_rank(s_))

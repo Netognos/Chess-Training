@@ -144,7 +144,8 @@ _ENGINE: chess.engine.SimpleEngine | None = None
 
 
 def _init_worker(path: str, hash_mb: int) -> None:
-    global _ENGINE
+    global _ENGINE, _PATH
+    _PATH = path
     _ENGINE = chess.engine.SimpleEngine.popen_uci(path)
     _ENGINE.configure({"Threads": 1, "Hash": hash_mb})
 
@@ -176,6 +177,50 @@ def _search_chunk(args) -> list[Result]:
                               pv=[m.uci() for m in info["pv"]], depth=info.get("depth", 0)))
         out[i] = Result(fen, nodes, multipv, lines, seconds=time.perf_counter() - t0)
     return [out[i] for i in range(len(fens))]
+
+
+_PATH: str | None = None
+_RAW = None
+
+
+def _quick_chunk(args) -> list[int]:
+    """Very short searches of many positions, White's view in centipawns (mate = 3000). The engine gets the positions in
+    blocks without waiting for each answer, so one position takes about 0.3 ms instead of 2 ms."""
+    global _RAW
+    import subprocess
+    fens, depth = args
+    if _RAW is None:
+        _RAW = subprocess.Popen([_PATH], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1 << 16)
+        _RAW.stdin.write("uci\nsetoption name Hash value 1\n")
+    _RAW.stdin.write("ucinewgame\nisready\n")                # the same answer whatever was searched before
+    _RAW.stdin.flush()
+    while "readyok" not in _RAW.stdout.readline():
+        pass
+    out = []
+    for k in range(0, len(fens), 48):                       # small enough never to fill both pipes
+        part = fens[k:k + 48]
+        _RAW.stdin.write("".join(f"position fen {f}\ngo depth {depth}\n" for f in part))
+        _RAW.stdin.flush()
+        for f in part:
+            v = 0
+            while True:
+                ln = _RAW.stdout.readline()
+                if not ln:
+                    raise RuntimeError("the engine stopped during the quick evaluations")
+                if ln.startswith("info") and " score " in ln:
+                    kind, num = ln.split(" score ", 1)[1].split()[:2]
+                    v = int(num) if kind == "cp" else 3000 if int(num) > 0 else -3000
+                elif ln.startswith("bestmove"):
+                    break
+            out.append(max(-3000, min(3000, v)) * (1 if f.split()[1] == "w" else -1))
+    return out
+
+
+def quick_here(fens: list[str], depth: int = 1) -> list[int]:
+    """The same as EnginePool.quick, in this process (for writing texts without a pool)."""
+    global _PATH
+    _PATH = _PATH or find_stockfish()
+    return _quick_chunk((fens, depth))
 
 
 def _quit_worker() -> None:  # pragma: no cover - called at pool shutdown
@@ -249,6 +294,11 @@ class EnginePool:
             self.stats["searched"] += len(flat)
         self.stats["seconds"] += time.perf_counter() - t0
         return results  # type: ignore[return-value]
+
+    def quick(self, fens: list[str], depth: int = 1) -> list[int]:
+        """Centipawns from White's view after a very short search (captures are played out), for thousands of positions."""
+        parts = [fens[i:i + 192] for i in range(0, len(fens), 192)]        # fixed blocks: independent of the worker count
+        return [v for part in self.pool.map(_quick_chunk, [(p, depth) for p in parts], chunksize=1) for v in part]
 
     def close(self) -> None:
         self.pool.close()

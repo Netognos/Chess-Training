@@ -1,0 +1,1347 @@
+[
+ {
+  "id": "bad_bishop_vs_knight",
+  "fen": "2r3k1/3b1p1p/4p1p1/1p1p4/1P1N4/P3P1P1/5P1P/2R3K1 w - - 0 1",
+  "truth": "Black's bishop d7 is hemmed in by its own light-square pawns; White's knight d4 is centralised.",
+  "checks": [
+   {
+    "check": "value d7 < value d4",
+    "ok": true,
+    "got": "9.02 vs 15.8",
+    "unstable": true
+   }
+  ],
+  "V_white": 6.37,
+  "E_white": 100.0,
+  "singles": {
+   "Black rook c8": {
+    "v": 6.84,
+    "v_short": 6.63,
+    "unstable": false,
+    "scaled": 2.2
+   },
+   "Black bishop d7": {
+    "v": 9.02,
+    "v_short": 9.5,
+    "unstable": true,
+    "scaled": 2.9
+   },
+   "White knight d4": {
+    "v": 15.8,
+    "v_short": 14.84,
+    "unstable": true,
+    "scaled": 5.2
+   },
+   "White rook c1": {
+    "v": 17.41,
+    "v_short": 16.33,
+    "unstable": true,
+    "scaled": 5.7
+   }
+  },
+  "synergy": {
+   "white": [],
+   "black": []
+  },
+  "trades": {
+   "white": [
+    {
+     "give": "White knight d4",
+     "get": "Black bishop d7",
+     "gain": 6.87,
+     "gain_expected": 0.0,
+     "nominal_gain": 0,
+     "unstable": true
+    },
+    {
+     "give": "White knight d4",
+     "get": "Black rook c8",
+     "gain": 4.13,
+     "gain_expected": 0.0,
+     "nominal_gain": 2,
+     "unstable": true
+    },
+    {
+     "give": "White rook c1",
+     "get": "Black rook c8",
+     "gain": -6.72,
+     "gain_expected": -50.3,
+     "nominal_gain": 0,
+     "unstable": true
+    },
+    {
+     "give": "White rook c1",
+     "get": "Black bishop d7",
+     "gain": -12.71,
+     "gain_expected": -100.0,
+     "nominal_gain": -2,
+     "unstable": true
+    }
+   ],
+   "black": [
+    {
+     "give": "Black bishop d7",
+     "get": "White rook c1",
+     "gain": 12.71,
+     "gain_expected": 100.0,
+     "nominal_gain": 2,
+     "unstable": true
+    },
+    {
+     "give": "Black rook c8",
+     "get": "White rook c1",
+     "gain": 6.72,
+     "gain_expected": 50.3,
+     "nominal_gain": 0,
+     "unstable": true
+    },
+    {
+     "give": "Black rook c8",
+     "get": "White knight d4",
+     "gain": -4.13,
+     "gain_expected": -0.0,
+     "nominal_gain": -2,
+     "unstable": true
+    },
+    {
+     "give": "Black bishop d7",
+     "get": "White knight d4",
+     "gain": -6.87,
+     "gain_expected": -0.0,
+     "nominal_gain": 0,
+     "unstable": true
+    }
+   ]
+  },
+  "text": "A tactic is in progress (the engine's line starts with Rxc8+), so these values show what the tactic depends on, not the lasting worth of the pieces.",
+  "symmetry_max_diff": 1.1
+ },
+ {
+  "id": "good_and_bad_bishop",
+  "fen": "2r3k1/1p1b1p1p/1np1p1p1/3pP3/3P1P2/2PB2P1/1P5P/2B2RK1 w - - 0 1",
+  "truth": "White's pawns are all on dark squares: bishop c1 (dark) is bad, bishop d3 (light) is good.",
+  "checks": [
+   {
+    "check": "value c1 < value d3",
+    "ok": true,
+    "got": "7.87 vs 8.02",
+    "unstable": false
+   }
+  ],
+  "V_white": 0.4,
+  "E_white": 50.5,
+  "singles": {
+   "Black rook c8": {
+    "v": 10.67,
+    "v_short": 10.58,
+    "unstable": false,
+    "scaled": 4.4
+   },
+   "Black bishop d7": {
+    "v": 8.79,
+    "v_short": 8.84,
+    "unstable": false,
+    "scaled": 3.6
+   },
+   "Black knight b6": {
+    "v": 8.39,
+    "v_short": 8.26,
+    "unstable": false,
+    "scaled": 3.4
+   },
+   "White bishop d3": {
+    "v": 8.02,
+    "v_short": 7.89,
+    "unstable": false,
+    "scaled": 3.3
+   },
+   "White rook f1": {
+    "v": 9.81,
+    "v_short": 9.85,
+    "unstable": false,
+    "scaled": 4.0
+   },
+   "White bishop c1": {
+    "v": 7.87,
+    "v_short": 7.93,
+    "unstable": false,
+    "scaled": 3.2
+   }
+  },
+  "synergy": {
+   "white": [
+    {
+     "a": "White rook f1",
+     "b": "White bishop d3",
+     "control": "White bishop c1",
+     "synergy": 0.95,
+     "value_a_with_b": 5.84,
+     "value_a_without_b": 4.89,
+     "unstable": false
+    },
+    {
+     "a": "White rook f1",
+     "b": "White bishop c1",
+     "control": "White bishop d3",
+     "synergy": -0.95,
+     "value_a_with_b": 4.89,
+     "value_a_without_b": 5.84,
+     "unstable": false
+    }
+   ],
+   "black": [
+    {
+     "a": "Black rook c8",
+     "b": "Black bishop d7",
+     "control": "Black knight b6",
+     "synergy": 0.71,
+     "value_a_with_b": 5.73,
+     "value_a_without_b": 5.02,
+     "unstable": false
+    },
+    {
+     "a": "Black rook c8",
+     "b": "Black knight b6",
+     "control": "Black bishop d7",
+     "synergy": -0.71,
+     "value_a_with_b": 5.02,
+     "value_a_without_b": 5.73,
+     "unstable": false
+    }
+   ]
+  },
+  "trades": {
+   "white": [
+    {
+     "give": "White bishop c1",
+     "get": "Black rook c8",
+     "gain": 7.42,
+     "gain_expected": 49.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "White bishop d3",
+     "get": "Black rook c8",
+     "gain": 7.16,
+     "gain_expected": 49.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "White bishop c1",
+     "get": "Black knight b6",
+     "gain": 2.12,
+     "gain_expected": 44.8,
+     "nominal_gain": 0,
+     "unstable": false
+    },
+    {
+     "give": "White rook f1",
+     "get": "Black rook c8",
+     "gain": 0.83,
+     "gain_expected": 5.6,
+     "nominal_gain": 0,
+     "unstable": true
+    }
+   ],
+   "black": [
+    {
+     "give": "Black knight b6",
+     "get": "White rook f1",
+     "gain": 6.75,
+     "gain_expected": 50.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "Black bishop d7",
+     "get": "White rook f1",
+     "gain": 6.36,
+     "gain_expected": 50.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "Black bishop d7",
+     "get": "White bishop d3",
+     "gain": 0.54,
+     "gain_expected": 0.6,
+     "nominal_gain": 0,
+     "unstable": false
+    },
+    {
+     "give": "Black bishop d7",
+     "get": "White bishop c1",
+     "gain": 0.09,
+     "gain_expected": 0.2,
+     "nominal_gain": 0,
+     "unstable": false
+    }
+   ]
+  },
+  "text": "White would welcome trading the bishop c1 for the Black knight b6 (about +0.9 on the usual scale, +45 points of expected score).",
+  "symmetry_max_diff": 0.5
+ },
+ {
+  "id": "bishop_pair",
+  "fen": "r4rk1/pp3ppp/2n1bn2/8/8/1P1B4/PB1N1PPP/R4RK1 w - - 0 1",
+  "truth": "Open position: each white bishop is worth more while the other bishop is on the board than after losing the knight d2 instead (the bishop pair).",
+  "checks": [
+   {
+    "check": "synergy b2+d3 (control d2) > 0",
+    "ok": false,
+    "got": "-0.09 (with 3.9, without 3.99)",
+    "unstable": false
+   },
+   {
+    "check": "synergy d3+b2 (control d2) > 0",
+    "ok": true,
+    "got": "0.27 (with 3.86, without 3.59)",
+    "unstable": false
+   }
+  ],
+  "V_white": 0.66,
+  "E_white": 51.5,
+  "singles": {
+   "Black rook f8": {
+    "v": 10.29,
+    "v_short": 10.58,
+    "unstable": false,
+    "scaled": 4.1
+   },
+   "Black rook a8": {
+    "v": 10.4,
+    "v_short": 9.68,
+    "unstable": true,
+    "scaled": 4.1
+   },
+   "Black knight f6": {
+    "v": 8.9,
+    "v_short": 9.08,
+    "unstable": false,
+    "scaled": 3.5
+   },
+   "Black bishop e6": {
+    "v": 9.51,
+    "v_short": 9.63,
+    "unstable": false,
+    "scaled": 3.8
+   },
+   "Black knight c6": {
+    "v": 8.93,
+    "v_short": 9.37,
+    "unstable": true,
+    "scaled": 3.5
+   },
+   "White bishop d3": {
+    "v": 9.36,
+    "v_short": 9.22,
+    "unstable": false,
+    "scaled": 3.7
+   },
+   "White knight d2": {
+    "v": 8.77,
+    "v_short": 9.0,
+    "unstable": false,
+    "scaled": 3.5
+   },
+   "White bishop b2": {
+    "v": 9.76,
+    "v_short": 9.78,
+    "unstable": false,
+    "scaled": 3.9
+   },
+   "White rook f1": {
+    "v": 10.13,
+    "v_short": 10.22,
+    "unstable": false,
+    "scaled": 4.0
+   },
+   "White rook a1": {
+    "v": 10.07,
+    "v_short": 9.99,
+    "unstable": false,
+    "scaled": 4.0
+   }
+  },
+  "synergy": {
+   "white": [
+    {
+     "a": "White rook f1",
+     "b": "White bishop d3",
+     "control": "White knight d2",
+     "synergy": 1.04,
+     "value_a_with_b": 5.03,
+     "value_a_without_b": 3.99,
+     "unstable": false
+    },
+    {
+     "a": "White rook f1",
+     "b": "White knight d2",
+     "control": "White bishop d3",
+     "synergy": -1.04,
+     "value_a_with_b": 3.99,
+     "value_a_without_b": 5.03,
+     "unstable": false
+    },
+    {
+     "a": "White rook a1",
+     "b": "White bishop d3",
+     "control": "White knight d2",
+     "synergy": 0.82,
+     "value_a_with_b": 4.87,
+     "value_a_without_b": 4.05,
+     "unstable": false
+    },
+    {
+     "a": "White rook a1",
+     "b": "White knight d2",
+     "control": "White bishop d3",
+     "synergy": -0.82,
+     "value_a_with_b": 4.05,
+     "value_a_without_b": 4.87,
+     "unstable": false
+    }
+   ],
+   "black": [
+    {
+     "a": "Black knight c6",
+     "b": "Black knight f6",
+     "control": "Black bishop e6",
+     "synergy": -0.61,
+     "value_a_with_b": 2.64,
+     "value_a_without_b": 3.25,
+     "unstable": false
+    },
+    {
+     "a": "Black knight c6",
+     "b": "Black bishop e6",
+     "control": "Black knight f6",
+     "synergy": 0.61,
+     "value_a_with_b": 3.25,
+     "value_a_without_b": 2.64,
+     "unstable": false
+    },
+    {
+     "a": "Black knight f6",
+     "b": "Black bishop e6",
+     "control": "Black knight c6",
+     "synergy": 0.58,
+     "value_a_with_b": 3.22,
+     "value_a_without_b": 2.64,
+     "unstable": false
+    },
+    {
+     "a": "Black knight f6",
+     "b": "Black knight c6",
+     "control": "Black bishop e6",
+     "synergy": -0.58,
+     "value_a_with_b": 2.64,
+     "value_a_without_b": 3.22,
+     "unstable": false
+    }
+   ]
+  },
+  "trades": {
+   "white": [
+    {
+     "give": "White knight d2",
+     "get": "Black rook f8",
+     "gain": 7.11,
+     "gain_expected": 48.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "White knight d2",
+     "get": "Black rook a8",
+     "gain": 7.08,
+     "gain_expected": 48.5,
+     "nominal_gain": 2,
+     "unstable": true
+    },
+    {
+     "give": "White bishop d3",
+     "get": "Black rook a8",
+     "gain": 6.81,
+     "gain_expected": 48.5,
+     "nominal_gain": 2,
+     "unstable": true
+    },
+    {
+     "give": "White bishop d3",
+     "get": "Black rook f8",
+     "gain": 6.74,
+     "gain_expected": 48.5,
+     "nominal_gain": 2,
+     "unstable": false
+    }
+   ],
+   "black": [
+    {
+     "give": "Black knight f6",
+     "get": "White rook a1",
+     "gain": 6.95,
+     "gain_expected": 51.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "Black knight f6",
+     "get": "White rook f1",
+     "gain": 6.68,
+     "gain_expected": 51.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "Black knight c6",
+     "get": "White rook a1",
+     "gain": 6.12,
+     "gain_expected": 51.5,
+     "nominal_gain": 2,
+     "unstable": true
+    },
+    {
+     "give": "Black bishop e6",
+     "get": "White rook a1",
+     "gain": 6.05,
+     "gain_expected": 51.5,
+     "nominal_gain": 2,
+     "unstable": false
+    }
+   ]
+  },
+  "text": "The White rook f1 works together with the White bishop d3: it is worth about 2.0 with it and 1.6 without it (control: losing the knight d2 instead). White would welcome trading the knight d2 for the Black bishop e6 (about +0.8 on the usual scale, +46 points of expected score).",
+  "symmetry_max_diff": 0.7
+ },
+ {
+  "id": "battery_h7",
+  "fen": "r1b2rk1/ppq2ppp/2n5/8/8/3B4/PPQ2PPP/R1B2RK1 w - - 0 1",
+  "truth": "Queen c2 and bishop d3 aim at h7 together: the queen is worth more with the d3 bishop than with the c1 bishop.",
+  "checks": [
+   {
+    "check": "synergy c2+d3 (control c1) > 0",
+    "ok": true,
+    "got": "1.16 (with 7.7, without 6.54)",
+    "unstable": false
+   }
+  ],
+  "V_white": 4.43,
+  "E_white": 100.0,
+  "singles": {
+   "Black rook f8": {
+    "v": 6.55,
+    "v_short": 6.4,
+    "unstable": false,
+    "scaled": 3.4
+   },
+   "Black bishop c8": {
+    "v": 5.29,
+    "v_short": 5.11,
+    "unstable": false,
+    "scaled": 2.8
+   },
+   "Black rook a8": {
+    "v": 5.69,
+    "v_short": 5.72,
+    "unstable": false,
+    "scaled": 3.0
+   },
+   "Black queen c7": {
+    "v": 9.03,
+    "v_short": 9.6,
+    "unstable": true,
+    "scaled": 4.7
+   },
+   "Black knight c6": {
+    "v": 9.44,
+    "v_short": 9.38,
+    "unstable": false,
+    "scaled": 4.9
+   },
+   "White bishop d3": {
+    "v": 12.51,
+    "v_short": 12.69,
+    "unstable": false,
+    "scaled": 6.5
+   },
+   "White queen c2": {
+    "v": 15.95,
+    "v_short": 15.94,
+    "unstable": false,
+    "scaled": 8.3
+   },
+   "White rook f1": {
+    "v": 10.83,
+    "v_short": 10.63,
+    "unstable": false,
+    "scaled": 5.6
+   },
+   "White bishop c1": {
+    "v": 10.26,
+    "v_short": 10.47,
+    "unstable": false,
+    "scaled": 5.3
+   },
+   "White rook a1": {
+    "v": 10.53,
+    "v_short": 10.47,
+    "unstable": false,
+    "scaled": 5.5
+   }
+  },
+  "synergy": {
+   "white": [
+    {
+     "a": "White queen c2",
+     "b": "White bishop d3",
+     "control": "White bishop c1",
+     "synergy": 1.16,
+     "value_a_with_b": 7.7,
+     "value_a_without_b": 6.54,
+     "unstable": false
+    },
+    {
+     "a": "White queen c2",
+     "b": "White bishop c1",
+     "control": "White bishop d3",
+     "synergy": -1.16,
+     "value_a_with_b": 6.54,
+     "value_a_without_b": 7.7,
+     "unstable": false
+    },
+    {
+     "a": "White queen c2",
+     "b": "White rook f1",
+     "control": "White rook a1",
+     "synergy": -0.59,
+     "value_a_with_b": 8.21,
+     "value_a_without_b": 8.8,
+     "unstable": false
+    },
+    {
+     "a": "White queen c2",
+     "b": "White rook a1",
+     "control": "White rook f1",
+     "synergy": 0.59,
+     "value_a_with_b": 8.8,
+     "value_a_without_b": 8.21,
+     "unstable": false
+    }
+   ],
+   "black": [
+    {
+     "a": "Black queen c7",
+     "b": "Black bishop c8",
+     "control": "Black knight c6",
+     "synergy": -6.4,
+     "value_a_with_b": 2.11,
+     "value_a_without_b": 8.51,
+     "unstable": false
+    },
+    {
+     "a": "Black queen c7",
+     "b": "Black knight c6",
+     "control": "Black bishop c8",
+     "synergy": 6.4,
+     "value_a_with_b": 8.51,
+     "value_a_without_b": 2.11,
+     "unstable": false
+    },
+    {
+     "a": "Black knight c6",
+     "b": "Black rook f8",
+     "control": "Black rook a8",
+     "synergy": -1.09,
+     "value_a_with_b": 6.93,
+     "value_a_without_b": 8.02,
+     "unstable": true
+    },
+    {
+     "a": "Black knight c6",
+     "b": "Black rook a8",
+     "control": "Black rook f8",
+     "synergy": 1.09,
+     "value_a_with_b": 8.02,
+     "value_a_without_b": 6.93,
+     "unstable": true
+    }
+   ]
+  },
+  "trades": {
+   "white": [
+    {
+     "give": "White bishop c1",
+     "get": "Black knight c6",
+     "gain": 7.98,
+     "gain_expected": 0.0,
+     "nominal_gain": 0,
+     "unstable": false
+    },
+    {
+     "give": "White bishop d3",
+     "get": "Black knight c6",
+     "gain": 7.69,
+     "gain_expected": 0.0,
+     "nominal_gain": 0,
+     "unstable": false
+    },
+    {
+     "give": "White bishop c1",
+     "get": "Black queen c7",
+     "gain": 7.3,
+     "gain_expected": 0.0,
+     "nominal_gain": 6,
+     "unstable": false
+    },
+    {
+     "give": "White rook a1",
+     "get": "Black knight c6",
+     "gain": 7.3,
+     "gain_expected": 0.0,
+     "nominal_gain": -2,
+     "unstable": false
+    }
+   ],
+   "black": [
+    {
+     "give": "Black bishop c8",
+     "get": "White queen c2",
+     "gain": 14.1,
+     "gain_expected": 100.0,
+     "nominal_gain": 6,
+     "unstable": false
+    },
+    {
+     "give": "Black knight c6",
+     "get": "White queen c2",
+     "gain": 13.15,
+     "gain_expected": 100.0,
+     "nominal_gain": 6,
+     "unstable": false
+    },
+    {
+     "give": "Black rook f8",
+     "get": "White queen c2",
+     "gain": 11.91,
+     "gain_expected": 100.0,
+     "nominal_gain": 4,
+     "unstable": false
+    },
+    {
+     "give": "Black rook a8",
+     "get": "White queen c2",
+     "gain": 11.91,
+     "gain_expected": 100.0,
+     "nominal_gain": 4,
+     "unstable": false
+    }
+   ]
+  },
+  "text": "A tactic is in progress (the engine's line starts with Bxh7+), so these values show what the tactic depends on, not the lasting worth of the pieces. White's bishops are not equal here: on the usual scale (bishop = 3) the bishop on d3 is worth about 6.5 and the one on c1 about 5.3. The White queen c2 works together with the White bishop d3: it is worth about 4.0 with it and 3.4 without it (control: losing the bishop c1 instead). The Black queen c7 does the same job as the Black bishop c8: it is worth about 1.1 with it and 4.4 without it (control: losing the knight c6 instead).",
+  "symmetry_max_diff": 1.2
+ },
+ {
+  "id": "lone_defender_f6",
+  "fen": "r1b2rk1/pp3ppp/2n2n2/q5B1/8/2NB4/PPQ2PPP/R4RK1 w - - 0 1",
+  "truth": "Knight f6 is Black's only kingside defender against the Qc2/Bd3 battery: it is worth more than knight c6, and White prefers trading the g5 bishop for it over trading the bishop for c6.",
+  "checks": [
+   {
+    "check": "value c6 < value f6",
+    "ok": false,
+    "got": "5.81 vs 5.48",
+    "unstable": true
+   },
+   {
+    "check": "trade g5xf6 better than g5xc6",
+    "ok": true,
+    "got": "-0.91 vs -3.64",
+    "unstable": false
+   }
+  ],
+  "V_white": 3.84,
+  "E_white": 99.6,
+  "singles": {
+   "Black rook f8": {
+    "v": 6.43,
+    "v_short": 6.91,
+    "unstable": true,
+    "scaled": 3.4
+   },
+   "Black bishop c8": {
+    "v": 5.89,
+    "v_short": 5.89,
+    "unstable": false,
+    "scaled": 3.1
+   },
+   "Black rook a8": {
+    "v": 6.74,
+    "v_short": 6.49,
+    "unstable": false,
+    "scaled": 3.5
+   },
+   "Black knight f6": {
+    "v": 5.48,
+    "v_short": 5.66,
+    "unstable": false,
+    "scaled": 2.9
+   },
+   "Black knight c6": {
+    "v": 5.81,
+    "v_short": 6.97,
+    "unstable": true,
+    "scaled": 3.0
+   },
+   "White bishop g5": {
+    "v": 12.37,
+    "v_short": 12.36,
+    "unstable": false,
+    "scaled": 6.5
+   },
+   "Black queen a5": {
+    "v": 9.81,
+    "v_short": 9.92,
+    "unstable": false,
+    "scaled": 5.1
+   },
+   "White bishop d3": {
+    "v": 10.41,
+    "v_short": 10.46,
+    "unstable": false,
+    "scaled": 5.4
+   },
+   "White knight c3": {
+    "v": 9.55,
+    "v_short": 8.98,
+    "unstable": true,
+    "scaled": 5.0
+   },
+   "White queen c2": {
+    "v": 14.76,
+    "v_short": 14.44,
+    "unstable": false,
+    "scaled": 7.7
+   },
+   "White rook f1": {
+    "v": 10.02,
+    "v_short": 9.77,
+    "unstable": false,
+    "scaled": 5.2
+   },
+   "White rook a1": {
+    "v": 10.04,
+    "v_short": 9.82,
+    "unstable": false,
+    "scaled": 5.2
+   }
+  },
+  "synergy": {
+   "white": [
+    {
+     "a": "White queen c2",
+     "b": "White knight c3",
+     "control": "White bishop g5",
+     "synergy": -1.41,
+     "value_a_with_b": 5.91,
+     "value_a_without_b": 7.32,
+     "unstable": false
+    },
+    {
+     "a": "White bishop d3",
+     "b": "White bishop g5",
+     "control": "White knight c3",
+     "synergy": 1.38,
+     "value_a_with_b": 4.97,
+     "value_a_without_b": 3.59,
+     "unstable": true
+    },
+    {
+     "a": "White bishop d3",
+     "b": "White knight c3",
+     "control": "White bishop g5",
+     "synergy": -1.38,
+     "value_a_with_b": 3.59,
+     "value_a_without_b": 4.97,
+     "unstable": true
+    },
+    {
+     "a": "White knight c3",
+     "b": "White bishop g5",
+     "control": "White bishop d3",
+     "synergy": 1.23,
+     "value_a_with_b": 4.11,
+     "value_a_without_b": 2.88,
+     "unstable": false
+    }
+   ],
+   "black": [
+    {
+     "a": "Black queen a5",
+     "b": "Black bishop c8",
+     "control": "Black knight f6",
+     "synergy": 1.07,
+     "value_a_with_b": 6.82,
+     "value_a_without_b": 5.75,
+     "unstable": false
+    },
+    {
+     "a": "Black queen a5",
+     "b": "Black knight f6",
+     "control": "Black bishop c8",
+     "synergy": -1.07,
+     "value_a_with_b": 5.75,
+     "value_a_without_b": 6.82,
+     "unstable": false
+    },
+    {
+     "a": "Black queen a5",
+     "b": "Black knight c6",
+     "control": "Black bishop c8",
+     "synergy": -0.7,
+     "value_a_with_b": 5.75,
+     "value_a_without_b": 6.45,
+     "unstable": true
+    },
+    {
+     "a": "Black queen a5",
+     "b": "Black rook f8",
+     "control": "Black rook a8",
+     "synergy": -0.57,
+     "value_a_with_b": 5.49,
+     "value_a_without_b": 6.06,
+     "unstable": true
+    }
+   ]
+  },
+  "trades": {
+   "white": [
+    {
+     "give": "White bishop d3",
+     "get": "Black queen a5",
+     "gain": 8.59,
+     "gain_expected": 0.4,
+     "nominal_gain": 6,
+     "unstable": true
+    },
+    {
+     "give": "White rook f1",
+     "get": "Black queen a5",
+     "gain": 7.91,
+     "gain_expected": 0.4,
+     "nominal_gain": 4,
+     "unstable": true
+    },
+    {
+     "give": "White knight c3",
+     "get": "Black queen a5",
+     "gain": 7.28,
+     "gain_expected": 0.4,
+     "nominal_gain": 6,
+     "unstable": true
+    },
+    {
+     "give": "White rook a1",
+     "get": "Black queen a5",
+     "gain": 6.82,
+     "gain_expected": 0.4,
+     "nominal_gain": 4,
+     "unstable": true
+    }
+   ],
+   "black": [
+    {
+     "give": "Black knight f6",
+     "get": "White queen c2",
+     "gain": 13.74,
+     "gain_expected": 99.6,
+     "nominal_gain": 6,
+     "unstable": false
+    },
+    {
+     "give": "Black bishop c8",
+     "get": "White queen c2",
+     "gain": 12.92,
+     "gain_expected": 99.6,
+     "nominal_gain": 6,
+     "unstable": false
+    },
+    {
+     "give": "Black knight c6",
+     "get": "White queen c2",
+     "gain": 12.26,
+     "gain_expected": 99.6,
+     "nominal_gain": 6,
+     "unstable": false
+    },
+    {
+     "give": "Black rook a8",
+     "get": "White queen c2",
+     "gain": 11.89,
+     "gain_expected": 99.6,
+     "nominal_gain": 4,
+     "unstable": true
+    }
+   ]
+  },
+  "text": "A tactic is in progress (the engine's line starts with Bxf6), so these values show what the tactic depends on, not the lasting worth of the pieces. White's bishops are not equal here: on the usual scale (bishop = 3) the bishop on g5 is worth about 6.5 and the one on d3 about 5.4. The White queen c2 does the same job as the White knight c3: it is worth about 3.1 with it and 3.8 without it (control: losing the bishop g5 instead). The Black queen a5 works together with the Black bishop c8: it is worth about 3.6 with it and 3.0 without it (control: losing the knight f6 instead).",
+  "symmetry_max_diff": 0.3
+ },
+ {
+  "id": "ahead_trades",
+  "fen": "r2r2k1/p4ppp/2n1bn2/8/8/2N1BN2/PP3PPP/R2R2K1 w - - 0 1",
+  "truth": "White is a clean pawn up: equal trades help White.",
+  "checks": [
+   {
+    "check": "most equal trades gain for the side ahead",
+    "ok": true,
+    "got": "10/13 positive",
+    "unstable": false
+   }
+  ],
+  "V_white": 2.26,
+  "E_white": 90.5,
+  "singles": {
+   "Black rook d8": {
+    "v": 9.35,
+    "v_short": 9.34,
+    "unstable": false,
+    "scaled": 3.7
+   },
+   "Black rook a8": {
+    "v": 11.44,
+    "v_short": 11.22,
+    "unstable": false,
+    "scaled": 4.5
+   },
+   "Black knight f6": {
+    "v": 7.06,
+    "v_short": 6.99,
+    "unstable": false,
+    "scaled": 2.8
+   },
+   "Black bishop e6": {
+    "v": 7.54,
+    "v_short": 7.94,
+    "unstable": false,
+    "scaled": 3.0
+   },
+   "Black knight c6": {
+    "v": 7.81,
+    "v_short": 8.28,
+    "unstable": true,
+    "scaled": 3.1
+   },
+   "White knight f3": {
+    "v": 9.67,
+    "v_short": 9.08,
+    "unstable": true,
+    "scaled": 3.8
+   },
+   "White bishop e3": {
+    "v": 10.16,
+    "v_short": 9.98,
+    "unstable": false,
+    "scaled": 4.0
+   },
+   "White knight c3": {
+    "v": 9.83,
+    "v_short": 9.62,
+    "unstable": false,
+    "scaled": 3.9
+   },
+   "White rook d1": {
+    "v": 11.37,
+    "v_short": 11.17,
+    "unstable": false,
+    "scaled": 4.5
+   },
+   "White rook a1": {
+    "v": 11.77,
+    "v_short": 11.71,
+    "unstable": false,
+    "scaled": 4.7
+   }
+  },
+  "synergy": {
+   "white": [
+    {
+     "a": "White bishop e3",
+     "b": "White rook d1",
+     "control": "White rook a1",
+     "synergy": -0.45,
+     "value_a_with_b": 3.56,
+     "value_a_without_b": 4.01,
+     "unstable": false
+    },
+    {
+     "a": "White bishop e3",
+     "b": "White rook a1",
+     "control": "White rook d1",
+     "synergy": 0.45,
+     "value_a_with_b": 4.01,
+     "value_a_without_b": 3.56,
+     "unstable": false
+    },
+    {
+     "a": "White knight f3",
+     "b": "White rook d1",
+     "control": "White rook a1",
+     "synergy": -0.34,
+     "value_a_with_b": 3.2,
+     "value_a_without_b": 3.54,
+     "unstable": false
+    },
+    {
+     "a": "White knight f3",
+     "b": "White rook a1",
+     "control": "White rook d1",
+     "synergy": 0.34,
+     "value_a_with_b": 3.54,
+     "value_a_without_b": 3.2,
+     "unstable": false
+    }
+   ],
+   "black": [
+    {
+     "a": "Black knight c6",
+     "b": "Black rook d8",
+     "control": "Black rook a8",
+     "synergy": 3.19,
+     "value_a_with_b": 6.3,
+     "value_a_without_b": 3.11,
+     "unstable": false
+    },
+    {
+     "a": "Black knight c6",
+     "b": "Black rook a8",
+     "control": "Black rook d8",
+     "synergy": -3.19,
+     "value_a_with_b": 3.11,
+     "value_a_without_b": 6.3,
+     "unstable": false
+    },
+    {
+     "a": "Black rook a8",
+     "b": "Black knight c6",
+     "control": "Black knight f6",
+     "synergy": -2.92,
+     "value_a_with_b": 7.01,
+     "value_a_without_b": 9.93,
+     "unstable": true
+    },
+    {
+     "a": "Black knight c6",
+     "b": "Black knight f6",
+     "control": "Black bishop e6",
+     "synergy": -0.72,
+     "value_a_with_b": 3.91,
+     "value_a_without_b": 4.63,
+     "unstable": false
+    }
+   ]
+  },
+  "trades": {
+   "white": [
+    {
+     "give": "White knight c3",
+     "get": "Black rook a8",
+     "gain": 8.54,
+     "gain_expected": 9.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "White knight f3",
+     "get": "Black rook a8",
+     "gain": 8.25,
+     "gain_expected": 9.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "White bishop e3",
+     "get": "Black rook a8",
+     "gain": 7.64,
+     "gain_expected": 9.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "White bishop e3",
+     "get": "Black rook d8",
+     "gain": 6.57,
+     "gain_expected": 9.5,
+     "nominal_gain": 2,
+     "unstable": false
+    }
+   ],
+   "black": [
+    {
+     "give": "Black knight f6",
+     "get": "White rook a1",
+     "gain": 7.45,
+     "gain_expected": 90.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "Black knight f6",
+     "get": "White rook d1",
+     "gain": 6.8,
+     "gain_expected": 90.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "Black bishop e6",
+     "get": "White rook a1",
+     "gain": 6.62,
+     "gain_expected": 90.5,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "Black knight c6",
+     "get": "White rook a1",
+     "gain": 6.47,
+     "gain_expected": 90.5,
+     "nominal_gain": 2,
+     "unstable": true
+    }
+   ]
+  },
+  "text": "Black's rooks are not equal here: on the usual scale (bishop = 3) the rook on a8 is worth about 4.5 and the one on d8 about 3.7. The Black knight c6 works together with the Black rook d8: it is worth about 2.5 with it and 1.2 without it (control: losing the rook a8 instead). White would welcome trading the rook a1 for the Black rook a8 (about +1.7 on the usual scale, +10 points of expected score).",
+  "symmetry_max_diff": 0.4
+ },
+ {
+  "id": "bishop_vs_knight_open",
+  "fen": "3r2k1/pp2qppp/4n3/8/8/4B3/PP2QPPP/3R2K1 w - - 0 1",
+  "truth": "Open board with pawns on both wings: the bishop is a little better than the knight; Black's knight-for-bishop trade is welcome to Black (soft expectation).",
+  "checks": [
+   {
+    "check": "Black gains by trading e6 for e3",
+    "ok": true,
+    "got": 0.32,
+    "unstable": false
+   }
+  ],
+  "V_white": 0.29,
+  "E_white": 50.4,
+  "singles": {
+   "Black rook d8": {
+    "v": 10.87,
+    "v_short": 10.27,
+    "unstable": true,
+    "scaled": 5.4
+   },
+   "Black queen e7": {
+    "v": 13.58,
+    "v_short": 13.43,
+    "unstable": false,
+    "scaled": 6.7
+   },
+   "Black knight e6": {
+    "v": 10.36,
+    "v_short": 10.22,
+    "unstable": false,
+    "scaled": 5.1
+   },
+   "White bishop e3": {
+    "v": 9.8,
+    "v_short": 9.87,
+    "unstable": false,
+    "scaled": 4.8
+   },
+   "White queen e2": {
+    "v": 13.68,
+    "v_short": 14.1,
+    "unstable": true,
+    "scaled": 6.7
+   },
+   "White rook d1": {
+    "v": 10.63,
+    "v_short": 10.59,
+    "unstable": false,
+    "scaled": 5.2
+   }
+  },
+  "synergy": {
+   "white": [],
+   "black": []
+  },
+  "trades": {
+   "white": [
+    {
+     "give": "White bishop e3",
+     "get": "Black queen e7",
+     "gain": 19.71,
+     "gain_expected": 49.6,
+     "nominal_gain": 6,
+     "unstable": false
+    },
+    {
+     "give": "White rook d1",
+     "get": "Black queen e7",
+     "gain": 9.7,
+     "gain_expected": 49.6,
+     "nominal_gain": 4,
+     "unstable": true
+    },
+    {
+     "give": "White bishop e3",
+     "get": "Black rook d8",
+     "gain": 7.69,
+     "gain_expected": 49.6,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "White queen e2",
+     "get": "Black queen e7",
+     "gain": 4.84,
+     "gain_expected": 49.6,
+     "nominal_gain": 0,
+     "unstable": true
+    }
+   ],
+   "black": [
+    {
+     "give": "Black knight e6",
+     "get": "White queen e2",
+     "gain": 12.1,
+     "gain_expected": 50.4,
+     "nominal_gain": 6,
+     "unstable": false
+    },
+    {
+     "give": "Black rook d8",
+     "get": "White queen e2",
+     "gain": 9.0,
+     "gain_expected": 50.4,
+     "nominal_gain": 4,
+     "unstable": false
+    },
+    {
+     "give": "Black knight e6",
+     "get": "White rook d1",
+     "gain": 7.75,
+     "gain_expected": 50.4,
+     "nominal_gain": 2,
+     "unstable": false
+    },
+    {
+     "give": "Black knight e6",
+     "get": "White bishop e3",
+     "gain": 0.32,
+     "gain_expected": 0.4,
+     "nominal_gain": 0,
+     "unstable": false
+    }
+   ]
+  },
+  "text": "A tactic is in progress (the engine's line starts with Bxa7), so these values show what the tactic depends on, not the lasting worth of the pieces.",
+  "symmetry_max_diff": 1.5
+ }
+]

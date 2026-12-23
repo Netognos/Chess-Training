@@ -17,9 +17,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "research"))
 import chess  # noqa: E402
-from cu import concepts as C  # noqa: E402
-from cu.evaluator import theme_map  # noqa: E402
-from cu.knowledge import KnowledgeBase  # noqa: E402
+from lab import concepts as C  # noqa: E402
+from lab.evaluator import theme_map  # noqa: E402
+from lab.knowledge import KnowledgeBase  # noqa: E402
 
 from .encode import encode, squares_mask  # noqa: E402
 

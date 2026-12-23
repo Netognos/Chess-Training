@@ -1,17 +1,23 @@
 // Coach review: shows a game reviewed by research/scripts/review_game.py move by move.
 // "Next" plays a move first; then the text explains it, on the position it leads to. Arrows: green = what was better,
-// orange = what the opponent threatens now, blue = what the player who just moved wants next (reason and goal in the
-// card next to it). st.k = number of moves played: P[st.k - 1] is the move being explained, P[st.k] the next one. Every line (better move, why the move fails, the
-// plan, the threat) can be stepped through on the board.
+// orange = what the opponent threatens now, blue = what the player who just moved wants next (reason and goal in the card).
+// st.k = number of moves played: P[st.k - 1] is the move being explained, P[st.k] the next one. Where the middlegame and the
+// endgame start, a card gives the big lines for both sides. Tapping a piece shows what it is worth here and on every other
+// square. Every line (better move, why the move fails, the threat) can be stepped through on the board.
 //   mount(el, data, opts)   one review (also used by the self-contained .html files)
 //   reviewPage(root)        the app page: reviews in reviews/index.json, or open a review file
 import { Board } from "./board.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CLS_TEXT = { best: "Best", good: "Good", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder", book: "Theory" };
-const LAYERS = [["best", "Better move"], ["threat", "Threat"], ["plan", "Plan (explained below)"], ["opening", "Plans after the opening"], ["steps", "Long-term steps"], ["zones", "Strong / weak zones"]];
-const LINE_NAMES = { best: "Better move", refutation: "Why it fails", plan: "The plan", threat: "The threat", alt: "Alternative", tactic: "The tactic" };
-const STATUS = { winning: "winning", better: "better", equal: "about equal", worse: "worse", losing: "losing" };
+const LAYERS = [["best", "Better move"], ["threat", "Threat"], ["plan", "Plan (explained below)"], ["values", "Piece values"]];
+const LINE_NAMES = { best: "Better move", refutation: "Why it fails", threat: "The threat", alt: "Alternative", tactic: "The tactic", end: "What would follow" };
+const LINE_COLORS = { refutation: "#c0392b", threat: "#e67e22", tactic: "#8e44ad" };
+const PHASES = { opening: "Opening", middlegame: "Middlegame", endgame: "Endgame" };
+const PIECE = { n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
+const NORMAL = { n: 3, b: 3, r: 5, q: 9 };
+const FILES = "abcdefgh";
+const SIDES = [["white", "White"], ["black", "Black"]];
 
 function evalStr(e) {
   if (!e) return "";
@@ -20,26 +26,63 @@ function evalStr(e) {
   return e.cp === null || e.cp === undefined ? "" : (e.cp >= 0 ? "+" : "") + (e.cp / 100).toFixed(1);
 }
 
+// ---------- what a piece is worth on every square (research/cu/square_map.py)
+const STEPS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";       // -3.0 ... +3.0 in steps of 0.1
+const idx = (sq) => (+sq[1] - 1) * 8 + FILES.indexOf(sq[0]);
+const name = (i) => FILES[i % 8] + (Math.floor(i / 8) + 1);
+function gainOn(map, sq, i) { const row = map?.m?.[sq]; return !row || row[i] === "." ? null : (STEPS.indexOf(row[i]) - 30) / 10; }
+function pieces(fen) { const b = []; fen.split(" ")[0].split("/").forEach((row, r) => { let f = 0; for (const ch of row) { if (/\d/.test(ch)) f += +ch; else { b[(7 - r) * 8 + f] = ch; f++; } } }); return b; }
+const RAYS = { n: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]], b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
+RAYS.q = RAYS.k = [...RAYS.b, ...RAYS.r];
+// squares the piece can reach in up to three moves while everything else stands still: {square: path}; never over a square where it is lost
+function reach(fen, map, sq) {
+  const b = pieces(fen), from = idx(sq), t = b[from].toLowerCase(), slide = "brq".includes(t);
+  const out = { [from]: [from] };
+  let front = [from];
+  for (let n = 0; n < 3; n++) {
+    const next = [];
+    for (const a of front) for (const [df, dr] of RAYS[t]) {
+      let f = (a % 8) + df, r = Math.floor(a / 8) + dr;
+      while (f >= 0 && f < 8 && r >= 0 && r < 8) {
+        const i = r * 8 + f, g = gainOn(map, sq, i);
+        if (b[i] && i !== from) break;
+        if (g !== null && g > -0.8 && !(i in out)) { out[i] = [...out[a], i]; next.push(i); }
+        if (!slide) break;
+        f += df; r += dr;
+      }
+    }
+    front = next;
+  }
+  delete out[from];
+  return out;
+}
+
 export function mount(el, data, opts = {}) {
   const P = data.plies || [];
   const N = P.length;
   const H = data.headers || {};
-  let full0 = false; try { full0 = localStorage.getItem("rvFull") === "1"; } catch { full0 = false; }
-  const st = { k: 0, line: null, j: 0, step: null, layers: new Set(["best", "threat", "plan"]), F: {}, orient: opts.orientation || data.orientation || "w", full: full0, puzzle: null, shown: false };
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
+  const st = { k: 0, line: null, j: 0, row: null, sel: null, layers: new Set(["best", "threat", "plan"]), orient: opts.orientation || data.orientation || "w", full: store.get("rvFull") === "1", puzzle: null, shown: false };
+  if (store.get("rvValues") === "1") st.layers.add("values");
   const CV0 = data.coach_view || null;
   const LV_NAMES = { beginner: "Beginner (under 1200)", club: "Club (1200–1800)", advanced: "Advanced (1800+)" };
-  let lv0 = null; try { lv0 = localStorage.getItem("rvLevel"); } catch { lv0 = null; }
-  const mySide = (opts.orientation || data.orientation || "w") === "b" ? "black" : "white";
-  st.level = lv0 || CV0?.default_level?.[mySide] || "club";
+  const mySide = st.orient === "b" ? "black" : "white";
+  st.level = store.get("rvLevel") || CV0?.default_level?.[mySide] || "club";
   let CV = CV0 ? (CV0.levels?.[st.level] || CV0) : null;
-  let MOM = CV ? CV.moments || [] : [];
-  const setLevel = (lv) => { st.level = lv; CV = CV0.levels?.[lv] || CV0; MOM = CV.moments || []; try { localStorage.setItem("rvLevel", lv); } catch { /* private mode */ } };
+  let MOM = CV?.moments || [];
+  const setLevel = (lv) => { st.level = lv; CV = CV0.levels?.[lv] || CV0; MOM = CV.moments || []; store.set("rvLevel", lv); };
+  // index of the first position of a phase (older review files counted from 1)
+  const phaseAt = (ph) => { const v = data.phase_start?.[ph]; return v === null || v === undefined ? null : (data.version || 0) >= 5 ? v : v - 1; };
+  const BRIEF = Object.fromEntries((data.briefing || []).map((c) => [c.ply, c]));
+  const mapNow = () => (st.line ? null : P[st.k] ? P[st.k].map : data.end_map);
+  const fenNow = () => P[st.k]?.fen || data.end_fen || P[N - 1]?.fen_after;
+  const sideName = (sd) => H[sd === "white" ? "White" : "Black"] || (sd === "white" ? "White" : "Black");
   el.classList.add("rv");
   el.innerHTML = `
     <div class="rv-head">
       <div class="rv-players"><b>${esc(H.White || "White")}</b> – <b>${esc(H.Black || "Black")}</b> <span class="rv-res">${esc(data.result || H.Result || "")}</span></div>
       <div class="rv-meta">${esc([H.Event, H.Date].filter((x) => x && x !== "?" && !/\?\?/.test(x)).join(" · "))}</div>
-      <div class="rv-sum">${["white", "black"].map((c) => { const s = data.summary?.[c] || {}; return `<span class="rv-side"><i class="rv-dot ${c}"></i>${c === "white" ? "White" : "Black"}: <b>${s.accuracy ?? "–"}%</b> accuracy · <span class="c-inaccuracy">${s.inaccuracies ?? 0} ?!</span> <span class="c-mistake">${s.mistakes ?? 0} ?</span> <span class="c-blunder">${s.blunders ?? 0} ??</span></span>`; }).join("")}</div>
+      <div class="rv-sum" title="Accuracy: 100% means that every move was as good as the engine's">${SIDES.map(([c, n]) => { const s = data.summary?.[c] || {}; return `<span class="rv-side"><i class="rv-dot ${c}"></i>${n}: <b>${s.accuracy ?? "–"}%</b> accuracy · <span class="c-inaccuracy">${s.inaccuracies ?? 0} ?!</span> <span class="c-mistake">${s.mistakes ?? 0} ?</span> <span class="c-blunder">${s.blunders ?? 0} ??</span></span>`; }).join("")}</div>
     </div>
     <div class="rv-graph" title="Winning chances for White (click to jump)"></div>
     <div class="rv-main">
@@ -57,15 +100,18 @@ export function mount(el, data, opts = {}) {
     </div>`;
   const $ = (s) => el.querySelector(s);
   const board = new Board($(".rv-board"), { orientation: st.orient, interactive: false });
+  const over = document.createElement("div");
+  over.className = "rv-over";
+  $(".rv-board").appendChild(over);
 
   // ---------- evaluation graph
   function graph() {
     const W = 600, Hh = 90;
-    const pts = [P.length ? P[0].eval : null, ...P.map((p) => p.eval_after)].map((e, i) => [i, e ? e.wp : 50]);
+    const pts = [N ? P[0].eval : null, ...P.map((p) => p.eval_after)].map((e, i) => [i, e ? e.wp : 50]);
     const x = (i) => (i / Math.max(1, pts.length - 1)) * W, y = (w) => Hh - (w / 100) * Hh;
     const area = `M0,${Hh} ` + pts.map(([i, w]) => `L${x(i).toFixed(1)},${y(w).toFixed(1)}`).join(" ") + ` L${W},${Hh} Z`;
     const marks = P.map((p, i) => ["mistake", "blunder", "inaccuracy"].includes(p.cls) ? `<circle cx="${x(i + 1).toFixed(1)}" cy="${y(p.eval_after?.wp ?? 50).toFixed(1)}" r="3.2" class="g-${p.cls}"/>` : "").join("");
-    const ph = ["middlegame", "endgame"].map((k) => data.phase_start?.[k] ? `<line x1="${x(data.phase_start[k] - 1)}" x2="${x(data.phase_start[k] - 1)}" y1="0" y2="${Hh}" class="g-phase"/><text x="${x(data.phase_start[k] - 1) + 3}" y="11" class="g-ptxt">${k}</text>` : "").join("");
+    const ph = ["middlegame", "endgame"].map((k) => { const i = phaseAt(k); return i === null ? "" : `<line x1="${x(i)}" x2="${x(i)}" y1="0" y2="${Hh}" class="g-phase"/><text x="${x(i) + 3}" y="11" class="g-ptxt">${k}</text>`; }).join("");
     $(".rv-graph").innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><rect width="${W}" height="${Hh}" class="g-bg"/><path d="${area}" class="g-area"/><line x1="0" x2="${W}" y1="${Hh / 2}" y2="${Hh / 2}" class="g-mid"/>${ph}${marks}<line class="g-cur" x1="0" x2="0" y1="0" y2="${Hh}"/></svg>`;
     $(".rv-graph svg").addEventListener("click", (e) => { const r = e.currentTarget.getBoundingClientRect(); go(Math.round(((e.clientX - r.left) / r.width) * N)); });
   }
@@ -75,9 +121,11 @@ export function mount(el, data, opts = {}) {
   function moves() {
     let h = "";
     P.forEach((p, i) => {
-      if (p.color === "w" || i === 0) h += `<span class="rv-num">${p.num.replace("...", "…")}</span>`;
+      const ph = ["middlegame", "endgame"].find((x) => phaseAt(x) === i);
+      if (ph) h += `<span class="rv-phase">${PHASES[ph]}</span>`;
+      if (p.color === "w" || i === 0 || ph) h += `<span class="rv-num">${p.num.replace("...", "…")}</span>`;
       const missed = p.mark === "missed";
-      h += `<button class="rv-mv c-${missed ? "inaccuracy" : p.cls}${p.coach ? " has-coach" : ""}" data-k="${i}" title="${missed ? "Missed chance" : esc(CLS_TEXT[p.cls])}${p.loss ? ` (−${p.loss}%)` : ""}">${esc(p.san)}${missed ? `<sup>○</sup>` : p.symbol ? `<sup>${p.symbol}</sup>` : ""}</button>`;
+      h += `<button class="rv-mv c-${missed ? "inaccuracy" : p.cls}" data-k="${i}" title="${missed ? "Missed chance" : esc(CLS_TEXT[p.cls])}${p.loss ? ` (−${p.loss}%)` : ""}">${esc(p.san)}${missed ? "<sup>○</sup>" : p.symbol ? `<sup>${p.symbol}</sup>` : ""}</button>`;
     });
     h += `<span class="rv-result">${esc(data.result || "")}</span>`;
     $(".rv-moves").innerHTML = h;
@@ -91,63 +139,109 @@ export function mount(el, data, opts = {}) {
     $(".rv-evaltxt").textContent = evalStr(e);
     $(".rv-evalbar").classList.toggle("flip", st.orient === "b");
   }
+  function overlay() {
+    const map = mapNow(), sq = st.sel, b = map ? pieces(fenNow()) : [];
+    let h = "";
+    if (map && !(st.puzzle && !st.shown)) for (let v = 0; v < 64; v++) {
+      const i = st.orient === "w" ? (7 - Math.floor(v / 8)) * 8 + (v % 8) : Math.floor(v / 8) * 8 + (7 - (v % 8));
+      let cls = "", txt = "";
+      if (sq) {
+        const g = gainOn(map, sq, i), val = map.v?.[sq];
+        if (name(i) === sq) { cls = "here"; txt = val ?? ""; }
+        else if (g !== null) {
+          cls = g >= 0.6 ? "up2" : g >= 0.2 ? "up1" : g > -0.3 ? "eq" : g > -1 ? "dn1" : "dn2";
+          txt = val === undefined ? (g > 0 ? "+" : g < 0 ? "−" : "") + Math.abs(g).toFixed(1) : Math.max(0, val + g).toFixed(1);
+        }
+      } else if (st.layers.has("values") && b[i]) {
+        const val = map.v?.[name(i)], n = NORMAL[b[i].toLowerCase()];
+        if (val !== undefined && n) { cls = "val " + (val >= n * 1.08 ? "hi" : val <= n * 0.92 ? "lo" : ""); txt = val.toFixed(1); }
+      }
+      h += `<span class="${cls}">${txt === "" ? "" : `<b>${txt}</b>`}</span>`;
+    }
+    over.innerHTML = h;
+  }
   function draw() {
     if (st.line) {
       const L = st.line, mv = L.moves;
-      const fen = st.j === 0 ? L.start : mv[st.j - 1].fen;
-      const last = st.j > 0 ? [mv[st.j - 1].uci.slice(0, 2), mv[st.j - 1].uci.slice(2, 4)] : null;
-      board.setFen(fen, { last });
-      const nx = mv[st.j];
-      const cur = st.j ? L.moves[st.j - 1] : null;
-      board.setArrows(nx ? [...(cur?.arrows || []), { from: nx.uci.slice(0, 2), to: nx.uci.slice(2, 4), color: L.kind === "refutation" ? "#c0392b" : L.kind === "threat" ? "#e67e22" : L.kind === "plan" ? "#1f6fd1" : L.kind === "tactic" ? "#8e44ad" : "#15781B", opacity: 0.85 }] : cur?.arrows || []);
-      board.setMarks(null);
+      const cur = st.j ? mv[st.j - 1] : null, nx = mv[st.j];
+      board.setFen(cur ? cur.fen : L.start, { last: cur ? [cur.uci.slice(0, 2), cur.uci.slice(2, 4)] : null });
+      board.setArrows([...(cur?.arrows || []), ...(nx ? [{ from: nx.uci.slice(0, 2), to: nx.uci.slice(2, 4), color: LINE_COLORS[L.kind] || "#15781B", opacity: 0.85 }] : [])]);
+      board.setMarks(null); overlay();
       return;
     }
     const done = P[st.k - 1], now = P[st.k];
-    const fen = now ? now.fen : data.end_fen || (done && done.fen_after);
-    board.setFen(fen, { last: done ? [done.uci.slice(0, 2), done.uci.slice(2, 4)] : null });
+    board.setFen(fenNow(), { last: done ? [done.uci.slice(0, 2), done.uci.slice(2, 4)] : null });
     evalBar(done ? done.eval_after : now?.eval);
+    overlay();
     if (st.puzzle && !st.shown) { board.setArrows([]); board.setMarks(null); return; }
-    if (st.step !== null && st.F[st.step]) {
-      const s = st.F[st.step];
-      board.setArrows(s.arrows || []); board.setMarks(s.marks && Object.keys(s.marks).length ? s.marks : null); return;
+    if (st.sel) {                                  // one piece: the way to its best square
+      const b = bestSquares()[0];
+      board.setArrows(b ? b.path.slice(1).map((t, n) => ({ from: name(b.path[n]), to: name(t), color: "#1f6fd1", opacity: 0.85 })) : []);
+      board.setMarks(null);
+      return;
+    }
+    if (st.row) {                                  // one line of the briefing
+      board.setArrows((st.row.arrows || []).map(([a, b]) => ({ from: a, to: b, color: "#1f6fd1", opacity: 0.85 })));
+      board.setMarks(st.row.marks?.length ? Object.fromEntries(st.row.marks.map((s) => [s, "hl"])) : null);
+      return;
     }
     const arrows = [];
     if (done && st.layers.has("best")) arrows.push(...(done.arrows || []).filter((a) => a.layer === "best"));
     if (now && st.layers.has("threat")) arrows.push(...(now.arrows || []).filter((a) => a.layer === "threat").map((a) => ({ ...a, dash: true })));
-    if (done && done.plan_now && st.layers.has("plan")) for (const x of done.plan_now.steps) arrows.push(...x.arrows);
-    const p = now || {};                       // everything below describes the position on the board
-    if (st.layers.has("steps")) for (const s of p.steps || []) for (const a of s.arrows || []) arrows.push({ ...a, opacity: 0.55, dash: true });
-    if (st.egplan && p.endgame?.plan) for (const sd of ["white", "black"]) for (const a of p.endgame.plan[sd]?.arrows || []) arrows.push({ ...a, color: sd === "white" ? "#2f80ed" : "#16a085", dash: true });
-    if (p.opening_plans && data.opening_plans && st.layers.has("opening")) for (const sd of Object.values(data.opening_plans.sides || {})) for (const a of sd.arrows || []) arrows.push(a);
+    if (done?.plan_now && st.layers.has("plan") && !BRIEF[st.k]) for (const x of done.plan_now.steps) arrows.push(...x.arrows);
     board.setArrows(arrows);
-    const mk = {};
-    if (st.layers.has("zones") && p.assess?.marks) Object.assign(mk, p.assess.marks);
-    if (st.layers.has("steps") && p.marks) Object.assign(mk, p.marks);
-    board.setMarks(Object.keys(mk).length ? mk : null);
+    board.setMarks(null);
   }
 
-  // ---------- the coach view: story, key moments (with puzzles), lessons
+  // ---------- one piece: its worth here and elsewhere
+  function bestSquares() {
+    const map = mapNow();
+    return Object.entries(reach(fenNow(), map, st.sel)).map(([i, path]) => ({ i: +i, path, g: gainOn(map, st.sel, +i) })).filter((x) => x.g >= 0.2)
+      .sort((a, b) => b.g - a.g || a.path.length - b.path.length).slice(0, 3);
+  }
+  function pieceCard() {
+    const map = mapNow();
+    if (!st.sel || !map?.m?.[st.sel]) return "";
+    const t = pieces(fenNow())[idx(st.sel)].toLowerCase(), v = map.v?.[st.sel], n = NORMAL[t], best = bestSquares();
+    const num = (g) => v === undefined ? `+${g.toFixed(1)}` : (v + g).toFixed(1);
+    return `<div class="rv-card rv-piece"><h3>The ${PIECE[t]} on ${st.sel}${v === undefined ? "" : `: worth ${v.toFixed(1)}`}</h3>
+      <p class="rv-text">${v === undefined ? (t === "k" ? "The numbers show how much better or worse (in pawns) the position gets with the king there." : "This piece is pinned: the numbers show what it gains or loses on the squares it can still use.") : `A normal ${PIECE[t]} is worth ${n}. This one does ${v >= n * 1.08 ? "more than most" : v <= n * 0.92 ? "less than it could" : "what you expect of it"}.`}
+      ${best.length ? ` Better squares within three moves: ${best.map((x) => `<b>${name(x.i)}</b> (${num(x.g)}, ${["one move", "two moves", "three moves"][x.path.length - 2]}${x.path.length > 2 ? ` via ${x.path.slice(1, -1).map(name).join(", ")}` : ""})`).join(", ")}.` : " It has no better square within three moves."}</p>
+      <p class="small muted">Green squares are better for it, red ones worse. Each number is what it would be worth there if it stood there now and the opponent were to move, so a square where it is simply taken scores low.</p>
+      <button class="btn small secondary" data-a="unsel">✕ Close</button></div>`;
+  }
+
+  // ---------- the big lines at the start of a phase
+  function briefCard(c) {
+    if (!c) return "";
+    const rows = (sd) => (c.sides?.[sd] || []).map((r, i) => `<li><button class="rv-step${st.row === r ? " on" : ""}" data-row="${c.ply}:${sd}:${i}"><b>${esc(r.k)}.</b> ${esc(r.t)}</button></li>`).join("");
+    return `<div class="rv-card rv-brief"><h3>The ${c.phase} starts here</h3>
+      <p class="small muted">${esc(c.start ? c.start[0].toUpperCase() + c.start.slice(1) + "." : "")}</p>
+      <p class="rv-text">${esc(c.stand)}</p>
+      ${c.structure?.text ? `<p class="rv-text"><b>Pawn structure${c.structure.name ? `: ${esc(c.structure.name)}` : ""}.</b> ${esc(c.structure.text)}</p>` : ""}
+      ${c.type ? `<p class="rv-text"><b>Type of ending: ${esc(c.type.name)}</b> (usually: ${esc(String(c.type.result).replace(/^usually /, ""))}). ${c.type.stronger === "both sides" ? "For both sides" : `For ${esc(c.type.stronger)}`}: ${esc(c.type.attack)}${c.type.defend ? ` For the defender: ${esc(c.type.defend)}` : ""}</p>` : ""}
+      ${c.sides?.white ? `<div class="rv-two">${SIDES.map(([sd, n]) => `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${n}</b></div><ul class="rv-steps">${rows(sd)}</ul></div>`).join("")}</div><p class="small muted">Tap a line to see it on the board, or tap a piece to see its best squares.</p>` : ""}</div>`;
+  }
+
+  // ---------- the coach view: the game phase by phase, good and bad, key moments (with puzzles), lessons
+  const KIND = { missed: "missed chance", drift: "slow drift", decisive: "decisive", good: "good move", plan: "long-term idea", blunder: "blunder", mistake: "mistake", inaccuracy: "inaccuracy" };
   function coachViewCard() {
-    const ls = CV.lessons || {};
-    const kind = { missed: "missed chance", drift: "slow drift", decisive: "decisive", good: "good move", plan: "long-term idea", blunder: "blunder", mistake: "mistake", inaccuracy: "inaccuracy" };
-    const lvBtns = CV0.levels ? `<div class="rv-levels">${Object.keys(LV_NAMES).map((k) => `<button class="btn small ${k === st.level ? "" : "secondary"}" data-a="lv:${k}">${LV_NAMES[k]}</button>`).join("")}</div>` : "";
-    return `<div class="rv-card rv-coachview"><h3>Coach view</h3>${lvBtns}
+    const ls = CV.lessons || {}, ex = CV.exercises || [];
+    return `<div class="rv-card rv-coachview"><h3>Coach view</h3>
+      ${CV0.levels ? `<div class="rv-levels">${Object.keys(LV_NAMES).map((k) => `<button class="btn small ${k === st.level ? "" : "secondary"}" data-a="lv:${k}">${LV_NAMES[k]}</button>`).join("")}</div>` : ""}
       ${CV.summary ? `<p class="rv-text"><b>${esc(CV.summary)}</b></p>` : ""}
-      <ul class="rv-list">${(CV.story || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
-      ${CV.aspects ? `<h4>What went well, what to improve</h4><div class="rv-two">${["white", "black"].map((sd) => `<div><b>${esc(sd === "white" ? H.White || "White" : H.Black || "Black")}</b>${(CV.aspects[sd] || []).map((x) => `<div class="small"><b>${esc(x.part)}</b><ul class="rv-list">${x.good.map((t) => `<li><span class="rv-do">+</span> ${esc(t)}</li>`).join("")}${x.bad.map((t) => `<li><span class="rv-dont">−</span> ${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>`).join("")}</div>` : ""}
-      ${(CV.plans || []).length ? `<h4>Plans in the quiet parts</h4><ul class="rv-list">${CV.plans.map((w) => `<li><button class="rv-step" data-k="${w.idx}"><b>${esc(w.start)} to ${esc(w.end)}</b>${["white", "black"].map((sd) => w[sd] ? `<br><span class="small"><b>${sd === "white" ? "White" : "Black"}:</b> ${esc(w[sd])}</span>` : "").join("")}</button></li>`).join("")}</ul>` : ""}
-      <h4>Key moments</h4><ol class="rv-moments">${MOM.map((m, i) => `<li><button class="rv-step" data-k="${+m.ply - 1}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.side)} · ${esc(kind[m.kind] || m.kind)}</span><br>${esc(m.text)}${m.critical ? `<br><span class="small"><b>Critical moves:</b> ${esc(m.critical)}.</span>` : ""}</button>${m.puzzle ? ` <button class="btn small secondary" data-a="pz:${i}">Try it as a puzzle</button>` : ""}</li>`).join("")}</ol>
+      ${CV.phases ? `<h4>The game, phase by phase</h4>${CV.phases.map((p) => `<div class="rv-ph"><button class="rv-step" data-pos="${p.idx}"><b>${esc(p.title)}</b></button>${p.at !== null && BRIEF[p.at]?.sides?.white ? ` <button class="btn small secondary" data-pos="${p.at}">Big lines for both sides</button>` : ""}<ul class="rv-list">${p.lines.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}` : `<ul class="rv-list">${(CV.story || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`}
+      <h4>Key moments</h4><ol class="rv-moments">${MOM.map((m, i) => `<li><button class="rv-step" data-k="${+m.ply - 1}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.side)} · ${esc(KIND[m.kind] || m.kind)}</span><br>${esc(m.text)}${m.critical ? `<br><span class="small"><b>Critical moves:</b> ${esc(m.critical)}.</span>` : ""}</button>${m.puzzle ? ` <button class="btn small secondary" data-a="pz:${i}">Try it</button>` : ""}</li>`).join("")}</ol>
+      ${CV.aspects ? `<h4>What went well, what to improve</h4><div class="rv-two">${SIDES.map(([sd]) => `<div><b>${esc(sideName(sd))}</b>${(CV.aspects[sd] || []).map((x) => `<div class="small"><b>${esc(x.part)}</b><ul class="rv-list">${x.good.map((t) => `<li><span class="rv-do">+</span> ${esc(t)}</li>`).join("")}${x.bad.map((t) => `<li><span class="rv-dont">−</span> ${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>`).join("")}</div>` : ""}
       ${(CV.endgame_types || []).length ? `<h4>Endgame types</h4><ul class="rv-list">${CV.endgame_types.map((t) => `<li><button class="rv-step" data-k="${t.idx}"><b>${esc(t.name)}</b> <span class="small muted">from ${esc(t.move)} · usually ${esc(t.result)}</span><br><span class="small">Plan for ${esc(t.stronger)}: ${esc(t.attack)}${t.defend ? ` Defender: ${esc(t.defend)}` : ""}</span></button></li>`).join("")}</ul>` : ""}
-      ${(CV.technique || []).length ? `<h4>Endgame technique</h4><ul class="rv-list">${CV.technique.map((t) => `<li><button class="rv-step" data-k="${t.idx}"><b>${esc(t.text)}</b><br><span class="small muted">${esc(t.tip)}</span></button></li>`).join("")}</ul>` : ""}
-      ${(CV.exercises || []).length && opts.addPuzzles ? `<p><button class="btn small" data-a="addpz">Add ${CV.exercises.length} exercise${CV.exercises.length > 1 ? "s" : ""} from this game to my puzzles</button> <span class="small muted" id="rvAdded"></span></p>` : ""}
-      <h4>Lessons</h4><div class="rv-two">${["white", "black"].map((sd) => ls[sd]?.length ? `<div><b>${sd === "white" ? esc(H.White || "White") : esc(H.Black || "Black")}</b><ul class="rv-list">${ls[sd].map((x) => `<li><button class="rv-step" data-k="${(x.moves[0] || 1) - 1}">${esc(x.text)}</button></li>`).join("")}</ul></div>` : "").join("")}</div>
-      <p class="small muted">Tap a moment to jump to it. ${st.full ? "" : "\"Full analysis\" shows every engine detail."}</p></div>`;
+      ${SIDES.some(([sd]) => ls[sd]?.length) ? `<h4>Lessons</h4><div class="rv-two">${SIDES.map(([sd]) => ls[sd]?.length ? `<div><b>${esc(sideName(sd))}</b><ul class="rv-list">${ls[sd].map((x) => `<li>${x.moves?.[0] ? `<button class="rv-step" data-k="${x.moves[0] - 1}">${esc(x.text)}</button>` : esc(x.text)}</li>`).join("")}</ul></div>` : "").join("")}</div>` : ""}
+      ${ex.length && opts.addPuzzles ? `<p><button class="btn small" data-a="addpz">Add ${ex.length} exercise${ex.length > 1 ? "s" : ""} from this game to my puzzles</button> <span class="small muted" id="rvAdded"></span></p>` : ""}
+      <p class="small muted">Tap a moment or a phase to jump to it.</p></div>`;
   }
 
   // ---------- the explanation panel
   // lines about the move just played, and the threat in the position it leads to
-  function linesNow() { const d = P[st.k - 1], n = P[st.k]; return [...((d && d.lines) || []).filter((l) => l.kind !== "threat"), ...((n && n.lines) || []).filter((l) => l.kind === "threat")]; }
+  function linesNow() { const d = P[st.k - 1], n = P[st.k]; return [...((d && d.lines) || []).filter((l) => l.kind !== "threat"), ...((n && n.lines) || []).filter((l) => l.kind === "threat"), ...(!n && data.end_line?.moves?.length ? [data.end_line] : [])]; }
   // a move without a comment of its own still says what it does
   function shortText(p) { const t = p.short || p.text || ""; return /^[^:]{2,9}\.$/.test(t) && p.plain ? `${p.san}: ${p.plain}.` : t; }
   function planNow(p) {
@@ -159,126 +253,64 @@ export function mount(el, data, opts = {}) {
       <ol class="rv-nm">${d.steps.map((x) => `<li><b>${esc(x.move)}</b> <span class="muted">— ${esc(x.why)}</span></li>`).join("")}</ol>
       <p class="small muted">The blue arrows have the same numbers. Best play for both sides: ${esc(d.line)}</p></div>`;
   }
-  function linesButtons() {
-    const ls = linesNow();
-    if (!ls.length) return "";
-    return `<div class="rv-lines">${ls.map((l, i) => `<button class="btn small secondary rv-line l-${l.kind}" data-line="${i}">▶ ${esc(l.name)}</button>`).join("")}</div>`;
-  }
-  function panel() {
-    const pn = $(".rv-panel");
-    if (st.line) {
-      const L = st.line;
-      pn.innerHTML = `<div class="rv-card rv-linecard">
+  function lineCard(L) {
+    const cur = st.j ? L.moves[st.j - 1] : null;
+    return `<div class="rv-card rv-linecard">
         <div class="rv-lhead"><span class="rv-tag l-${L.kind}">${esc(LINE_NAMES[L.kind] || "Line")}</span> ${esc(L.name)}</div>
         <div class="rv-lmoves">${L.moves.map((m, i) => `<button class="rv-lm${i < st.j ? " done" : ""}${i === st.j - 1 ? " cur" : ""}" data-j="${i + 1}">${esc(m.san)}</button>`).join(" ")}</div>
-        ${st.j && L.moves[st.j - 1].note ? `<p class="rv-text"><b>${esc(L.moves[st.j - 1].san)}</b> ${esc(L.moves[st.j - 1].note)}.</p>` : ""}
-        <div class="rv-row"><button class="btn small secondary" data-a="lprev">◀ Back</button><button class="btn small" data-a="lnext" ${st.j >= L.moves.length ? "disabled" : ""}>Next move ▶</button><button class="btn small secondary" data-a="lexit">✕ Back to the game</button></div>
+        ${cur?.note ? `<p class="rv-text"><b>${esc(cur.san)}</b> ${esc(cur.note)}.</p>` : ""}
+        <div class="rv-row"><button class="btn small secondary" data-a="prev">◀ Back</button><button class="btn small" data-a="next" ${st.j >= L.moves.length ? "disabled" : ""}>Next move ▶</button><button class="btn small secondary" data-a="lexit">✕ Back to the game</button></div>
         ${L.kind === "threat" ? `<p class="small">The board is the position now, but with the opponent to move: this is what they would do if your move ignored it.</p>` : L.kind === "refutation" ? `<p class="small">First the move played, then the opponent's best answer and how it goes on.</p>` : ""}
         <p class="small muted">One arrow is the next move of the line; red arrows show what the last move attacks. Use ← → to step, Esc to go back.</p></div>`;
-      return;
-    }
-    const now = P[st.k];
-    if (st.puzzle && now && +st.puzzle.ply === +now.ply) {
-      const pz = st.puzzle.puzzle;
-      pn.innerHTML = `<div class="rv-card rv-puzzle"><h3>Puzzle: ${esc(pz.side)} to move</h3>
+  }
+  function puzzleCard(m) {
+    const pz = m.puzzle;
+    return `<div class="rv-card rv-puzzle"><h3>Puzzle: ${esc(pz.side)} to move</h3>
         <p>Find the best move. <span class="muted">Hint: ${esc(pz.hint || "")}</span></p>
-        ${st.shown ? `<p class="rv-text"><b>Answer: ${esc(pz.answer)}</b>. ${esc(st.puzzle.text || "")}</p>${st.puzzle.line ? `<p class="small muted">${esc(st.puzzle.line)}</p>` : ""}${st.puzzle.rule ? `<p class="rv-rule"><b>Rule:</b> ${esc(st.puzzle.rule)}</p>` : ""}` : `<button class="btn" data-a="pzshow">Show the answer</button>`}
+        ${st.shown ? `<p class="rv-text"><b>Answer: ${esc(pz.answer)}</b>. ${esc(m.text || "")}</p>${m.line ? `<p class="small muted">${esc(m.line)}</p>` : ""}${m.rule ? `<p class="rv-rule"><b>Rule:</b> ${esc(m.rule)}</p>` : ""}` : `<button class="btn" data-a="pzshow">Show the answer</button>`}
         <div class="rv-row"><button class="btn small secondary" data-a="pzexit">Back to the review</button></div></div>`;
-      return;
-    }
-    const start = st.k === 0;
-    const p = P[Math.max(0, st.k - 1)];        // the move being explained (on the start page: none yet)
-    if (!p) { pn.innerHTML = ""; return; }
-    const pos = now || {};                     // the position on the board
-    const endCard = now ? "" : `<div class="rv-card"><h3>Final position: ${esc(data.result || "")}</h3>
+  }
+  function endCard() {
+    return `<div class="rv-card"><h3>Final position: ${esc(data.result || "")}</h3>
         ${data.key_moments?.length ? `<p>Turning points:</p><div class="rv-keys">${data.key_moments.map((ply) => { const q = P[ply - 1]; return q ? `<button class="btn small secondary" data-k="${ply - 1}">${esc(q.num + q.san + q.symbol)} <span class="muted">−${q.loss}%</span></button>` : ""; }).join("")}</div>` : ""}
-        <p class="small muted">Reviewed with Stockfish (${(data.engine?.nodes || 0).toLocaleString()} nodes per position) and the Chess Coach plan layer${data.seconds ? ` in ${data.seconds} s` : ""}.</p></div>`;
-    const side = p.color === "w" ? "White" : "Black";
-    st.F = {};
-    if (st.unfold && pos.assess) pos.assess = { ...pos.assess, same_as: null };
-    const os_ = data.opening_summary;
-    const openCard = st.k === 0 && os_ ? `<div class="rv-card"><h3>The opening</h3><p>${esc(os_.text)}</p>${os_.plans?.length ? `<p class="small"><b>Typical plans for ${esc(os_.plans_for || "")}:</b></p><ul class="rv-list">${os_.plans.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${["white", "black"].map((sd) => os_.structure_plans?.[sd]?.length ? `<p class="small"><b>Plans in this structure for ${sd === "white" ? "White" : "Black"}:</b> ${os_.structure_plans[sd].map(esc).join("; ")}</p>` : "").join("")}</div>` : "";
-    const ls_ = CV0 ? null : data.lessons;     // one lessons list: the coach view's
-    const lessonCard = (st.k === 0 || st.k === N) && ls_ && (ls_.white?.length || ls_.black?.length) ? `<div class="rv-card"><h3>Lessons from this game</h3><div class="rv-two">${["white", "black"].map((sd) => ls_[sd]?.length ? `<div><b>${sd === "white" ? "White" : "Black"}</b><ul class="rv-list">${ls_[sd].map((x) => `<li><button class="rv-step" data-k="${(x.moves[0] || 1) - 1}">${esc(x.text)}</button></li>`).join("")}</ul></div>` : "").join("")}</div></div>` : "";
-    const phCard = st.k === 0 && data.phase_story?.length ? `<div class="rv-card"><h3>The game in phases</h3><ul class="rv-list">${data.phase_story.map((x) => `<li><button class="rv-step" data-k="${x.ply - 1}">${esc(x.text)}</button></li>`).join("")}</ul></div>` : "";
-    const storyCard = st.k === 0 && data.story?.length ? `<div class="rv-card rv-story"><h3>Turning points of the game</h3><ul class="rv-list">${data.story.map((x) => `<li><button class="rv-step" data-k="${x.ply - 1}">${esc(x.text)}</button></li>`).join("")}</ul><p class="small muted">Tap one to jump to it.</p></div>` : "";
-    const fb = (key, obj, label) => { st.F[key] = obj; const has = (obj.arrows && obj.arrows.length) || (obj.marks && Object.keys(obj.marks).length); return has ? `<button class="rv-step${st.step === key ? " on" : ""}" data-step="${key}">${esc(label)}</button>` : `<span class="rv-step plain">${esc(label)}</span>`; };
-    const theoryCard = p.cls === "book" && p.theory?.alternatives?.length ? `<p class="small muted">Other master moves here: ${p.theory.alternatives.map((a) => `${esc(a.san)} (${a.games}${a.score != null ? `, ${a.score}%` : ""})`).join(", ")}.</p>` : "";
-    const ul = (xs, cls = "rv-list") => xs?.length ? `<ul class="${cls}">${xs.map((x) => `<li>${esc(x[0].toUpperCase() + x.slice(1))}</li>`).join("")}</ul>` : "";
-    const assessBlock = (a, sd, extra = "") => !a ? "" : `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${sd === "white" ? "White" : "Black"}</b>${extra}</div>
-      <div class="rv-win"><b>Win condition:</b> ${esc(a.win_condition)}.</div>
-      ${a.other_ideas?.length ? `<div class="small muted">Also: ${esc(a.other_ideas.join("; "))}.</div>` : ""}
-      ${a.strengths?.length ? `<div class="rv-do">Stronger</div>${ul(a.strengths)}` : ""}
-      ${a.weaknesses?.length ? `<div class="rv-dont">Weaker</div>${ul(a.weaknesses)}` : ""}
-      ${a.how?.length ? `<div class="rv-how">How to play</div>${ul(a.how)}` : ""}
-      ${a.avoid?.length ? `<div class="rv-dont">Avoid</div>${ul(a.avoid)}` : ""}</div>`;
-    const me = (pos.color || "w") === "w" ? "white" : "black", opp = me === "white" ? "black" : "white";
-    const ch = pos.assess && pos.assess.changed;
-    const chList = (sd) => ch ? [...ch.new[sd].map((t) => `<li>${esc(t)}</li>`), ...ch.gone[sd].map((t) => `<li class="muted"><s>${esc(t)}</s></li>`)].join("") : "";
-    const changedCard = ch && !pos.opening_plans && !st.unfold ? `<div class="rv-card"><h3>How to play: what changed since ${esc(ch.since)}</h3><div class="rv-two">${["white", "black"].map((sd) => chList(sd) ? `<div><b>${sd === "white" ? "White" : "Black"}</b><ul>${chList(sd)}</ul></div>` : "").join("")}</div><button class="btn small secondary" data-a="unfold">Full card</button></div>` : "";
-    const cd = pos.card;
-    const cardBlock = (sd) => { const x = cd[sd]; return `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${sd === "white" ? "White" : "Black"}</b></div><p><b>Goal:</b> ${esc(x.goal)}</p>${x.plan.length ? `<p class="small"><b>Plan</b> (engine line):</p><ul class="rv-list">${x.plan.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}${x.watch.length ? `<p class="small"><b>Watch out:</b> ${x.watch.map(esc).join("; ")}</p>` : ""}</div>`; };
-    const planCard = cd && !pos.opening_plans ? (cd.same_as && !st.unfold ? `<div class="rv-card rv-fold"><b>Plan card:</b> <span class="muted">unchanged since ${esc(cd.same_as)}.</span> <button class="btn small secondary" data-a="unfold">Show</button></div>` : `<div class="rv-card"><h3>How to play this position${cd.after ? ` <span class="muted small">(after ${esc(cd.after)})</span>` : ""}</h3><div class="rv-two">${cardBlock(me)}${cardBlock(opp)}</div>${cd.line ? `<p class="small muted">Engine line: ${esc(cd.line)}</p>` : ""}</div>`) : "";
-    const assessCard = planCard ? planCard : changedCard ? changedCard : pos.assess && !pos.opening_plans && pos.assess.same_as ? `<div class="rv-card rv-fold"><b>How to play this position:</b> <span class="muted">unchanged since ${esc(pos.assess.same_as)}.</span> <button class="btn small secondary" data-a="unfold">Show</button></div>` : pos.assess && !pos.opening_plans ? `<div class="rv-card"><h3>How to play this position</h3>${pos.assess.after ? `<p class="small muted">Read after the exchange ${esc(pos.assess.after)}.</p>` : ""}<div class="rv-two">${assessBlock(pos.assess[me], me, " <span class='small muted'>(to move)</span>")}${assessBlock(pos.assess[opp], opp)}</div><p class="small muted">Turn on "Strong / weak zones" to see on the board where each side is stronger (tinted) and the weak pawns (ringed).</p></div>` : "";
-    const op = pos.opening_plans && data.opening_plans ? data.opening_plans : null;
-    const opCard = op ? `<div class="rv-card rv-opcard"><h3>Plans after the opening${op.name ? `: ${esc(op.name)}` : ""}</h3>
-      ${op.structure ? `<p class="small">Pawn structure: <b>${esc(op.structure)}</b>.</p>` : ""}
-      <div class="rv-two">${["white", "black"].map((sd) => { const v = op.sides?.[sd]; if (!v) return ""; return `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${sd === "white" ? "White" : "Black"}</b></div>
-        ${v.assess ? `<div class="rv-win"><b>Win condition:</b> ${esc(v.assess.win_condition)}.</div>${v.assess.how?.length ? `<div class="rv-how">How to play</div>${ul(v.assess.how)}` : ""}${v.assess.strengths?.length ? `<div class="rv-do">Stronger</div>${ul(v.assess.strengths)}` : ""}${v.assess.weaknesses?.length ? `<div class="rv-dont">Weaker</div>${ul(v.assess.weaknesses)}` : ""}${v.assess.avoid?.length ? `<div class="rv-dont">Avoid</div>${ul(v.assess.avoid)}` : ""}` : ""}
-        ${v.next_moves?.length ? `<div class="rv-how">Next moves <span class="rv-sw rv-sw-${sd}"></span></div><ol class="rv-nm">${v.next_moves.map((x) => `<li><b>${esc(x.san)}</b> <span class="muted">— ${esc(x.purpose)}</span></li>`).join("")}</ol>` : v.engine_moves?.length ? `<p class="small">Engine's way: <b>${esc(v.engine_moves.join(", "))}</b></p>` : ""}
-        ${v.structure_plans?.length ? `<div class="rv-how">Structure ideas</div>` : ""}
-        ${(v.plan || []).map((t) => `<p class="small">${esc(t)}</p>`).join("")}
-        ${v.structure_plans?.length ? `<ul class="rv-steps">${v.structure_plans.map((x, i) => `<li>${fb("o" + sd + i, x, x.text)}</li>`).join("")}</ul>` : ""}
-        ${(v.steps || []).length ? `<ul class="rv-steps">${v.steps.map((x, i) => `<li>${fb("q" + sd + i, x, x.text[0].toUpperCase() + x.text.slice(1))}</li>`).join("")}</ul>` : ""}
-        <button class="btn small secondary rv-line l-plan" data-line="op:${sd}">▶ ${esc(v.line?.name || "Line")}</button></div>`; }).join("")}</div>
-      <p class="small muted">Turn on "Plans after the opening" for each side's next moves on the board (blue White, green Black). Tap an idea to show it on the board.</p></div>` : "";
-    const eg = pos.endgame;
-    const egPlan = eg && eg.plan ? `<div class="rv-card"><h3>Concrete plan (engine line)</h3><p class="small muted">${esc(eg.plan.line)}</p>${["white", "black"].map((sd) => eg.plan[sd]?.text ? `<p>${esc(eg.plan[sd].text)}</p>` : "").join("")}<button class="btn small secondary" data-a="egplan">Show on the board</button></div>` : "";
-    const egCard = eg && eg.same_as && !st.unfold ? `<div class="rv-card rv-fold"><b>Endgame ideas:</b> <span class="muted">unchanged since ${esc(eg.same_as)}.</span> <button class="btn small secondary" data-a="unfold">Show</button></div>` : eg && (eg.white?.do?.length || eg.black?.do?.length || eg.white?.dont?.length || eg.black?.dont?.length) ? `<div class="rv-card"><h3>Endgame ideas: ${esc(eg.type)}</h3><div class="rv-two">${["white", "black"].map((sd) => { const v = eg[sd]; if (!v) return ""; return `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${sd === "white" ? "White" : "Black"}</b> <span class="small muted">(${STATUS[v.status] || v.status})</span></div>
-        ${v.do.length ? `<div class="rv-do">Do</div><ul class="rv-steps">${v.do.map((x, i) => `<li>${fb("d" + sd + i, x, x.text)}</li>`).join("")}</ul>` : ""}
-        ${v.dont.length ? `<div class="rv-dont">Don't</div><ul class="rv-steps">${v.dont.map((x, i) => `<li>${fb("n" + sd + i, x, x.text)}</li>`).join("")}</ul>` : ""}</div>`; }).join("")}</div></div>` : "";
-    const cvCard = CV && (start || !now) ? coachViewCard() : "";
-    const mom = MOM.find((m) => +m.ply === +p.ply);
-    if (start) {
-      pn.innerHTML = `<div class="rv-card"><div class="rv-row"><button class="btn" data-a="next">Start with move 1 ▶</button><button class="btn small secondary" data-a="full">${st.full ? "Short view ▴" : "Full analysis ▾"}</button></div>
-        <p class="small muted">Each move is played on the board first and explained after it. Blue arrows show what that player wants next; the card gives the reason and the goal.</p></div>${cvCard}${st.full ? `${openCard}${phCard}${storyCard}${lessonCard}` : ""}`;
+        <p class="small muted">Reviewed with Stockfish (${(data.engine?.nodes || 0).toLocaleString()} nodes per position)${data.seconds ? ` in ${data.seconds} s` : ""}.</p></div>`;
+  }
+  // the opening in general: its idea and the usual plans
+  function openingCard() {
+    const o = data.opening_summary;
+    if (!o) return "";
+    return `<div class="rv-card"><h3>The opening in general</h3><p class="rv-text">${esc(o.text)}</p>${o.plans?.length ? `<p class="small"><b>Typical plans for ${esc(o.plans_for || "both sides")}:</b></p><ul class="rv-list">${o.plans.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>`;
+  }
+  // what the engine saw, for who wants the details
+  function engineCard(p) {
+    const th = p.cls === "book" && p.theory?.alternatives?.length ? `<p class="small muted">Other master moves here: ${p.theory.alternatives.map((a) => `${esc(a.san)} (${a.games}${a.score != null ? `, ${a.score}%` : ""})`).join(", ")}.</p>` : "";
+    return `<div class="rv-card"><h3>Engine details</h3>
+        <div class="rv-sub">${p.color === "w" ? "White" : "Black"} · ${esc(p.phase)}${p.loss ? ` · gives away ${p.loss}% winning chances` : ""}</div>
+        <p class="rv-text">${esc(p.text)}</p>${th}${p.why ? `<p class="rv-why">${esc(p.why)}</p>` : ""}${p.idea ? `<p class="rv-why rv-idea">${esc(p.idea)}</p>` : ""}
+        ${p.alternatives?.length ? `<p class="small"><b>What the engine considered instead of ${esc(p.san)}</b></p><table class="rv-alt">${p.alternatives.map((a, i) => `<tr data-alt="${i}"><td><b>${esc(a.san)}</b></td><td class="rv-ev">${esc(evalStr(a.eval))}</td><td class="small muted">${esc(a.line)}</td></tr>`).join("")}</table>` : ""}</div>`;
+  }
+  function panel() {
+    const pn = $(".rv-panel"), now = P[st.k], p = P[st.k - 1], piece = pieceCard();
+    if (st.line) { pn.innerHTML = lineCard(st.line); return; }
+    if (st.puzzle && now && +st.puzzle.ply === +now.ply) { pn.innerHTML = puzzleCard(st.puzzle); return; }
+    if (!p) {                                      // the start page
+      pn.innerHTML = `${piece}<div class="rv-card"><div class="rv-row"><button class="btn" data-a="next" ${N ? "" : "disabled"}>Start with move 1 ▶</button></div>
+        <p class="small muted">Each move is played on the board first and explained after it. Blue arrows show what that player wants next; the card gives the reason and the goal. Tap any piece to see what it is worth and where it would stand better.</p></div>${CV ? coachViewCard() : ""}${openingCard()}`;
       return;
     }
-    if (!st.full) {
-      pn.innerHTML = `
+    const mom = MOM.find((m) => +m.ply === +p.ply), missed = p.mark === "missed", brief = BRIEF[st.k], ls = linesNow();
+    pn.innerHTML = `${piece}
       <div class="rv-card">
-        <div class="rv-mhead"><span class="rv-big c-${p.cls}">${esc(p.num.replace("...", "…"))} ${esc(p.san)}${esc(p.mark === "missed" ? "" : p.symbol)}</span>
-          <span class="rv-badge b-${p.mark === "missed" ? "inaccuracy" : p.cls}">${p.mark === "missed" ? "Missed chance" : CLS_TEXT[p.cls]}</span><span class="rv-ev">${esc(evalStr(p.eval))} → ${esc(evalStr(p.eval_after))}</span></div>
+        <div class="rv-mhead"><span class="rv-big c-${p.cls}">${esc(p.num.replace("...", "…"))} ${esc(p.san)}${esc(missed ? "" : p.symbol)}</span>
+          <span class="rv-badge b-${missed ? "inaccuracy" : p.cls}">${missed ? "Missed chance" : CLS_TEXT[p.cls]}</span><span class="rv-ev">${esc(evalStr(p.eval))} → ${esc(evalStr(p.eval_after))}</span></div>
         <p class="rv-text">${esc(shortText(p))}</p>
-        ${mom && mom.critical ? `<p class="rv-text small"><b>Critical moves:</b> ${esc(mom.critical)}.</p>` : ""}
-        ${p.easier && !(mom && mom.text.includes(p.easier)) ? `<p class="rv-text small">${esc(p.easier)}</p>` : ""}
-        ${mom && mom.ask ? `<p class="rv-rule"><b>Ask yourself:</b> ${esc(mom.ask)}</p>` : ""}
-        ${mom && mom.rule ? `<p class="rv-rule"><b>Rule:</b> ${esc(mom.rule)}</p>` : ""}
-        ${linesButtons()}
-        <div class="rv-row"><button class="btn" data-a="next" ${now ? "" : "disabled"}>Next move ▶</button><button class="btn small secondary" data-a="full">Full analysis ▾</button></div>
-      </div>${planNow(p)}${endCard}${cvCard}`;
-      return;
-    }
-    const coach = p.coach || [];
-    const lt = coach.find((c) => c.title === "Long-term plan");
-    const other = coach.filter((c) => c.title !== "Long-term plan" && c.title !== "The move played");
-    pn.innerHTML = `
-      <div class="rv-card">
-        <div class="rv-mhead"><span class="rv-big c-${p.cls}">${esc(p.num.replace("...", "…"))} ${esc(p.san)}${esc(p.symbol)}</span>
-          <span class="rv-badge b-${p.cls}">${CLS_TEXT[p.cls]}</span><span class="rv-ev">${esc(evalStr(p.eval))} → ${esc(evalStr(p.eval_after))}</span></div>
-        <div class="rv-sub">played by ${side} · ${esc(p.phase)}${p.loss ? ` · gives away ${p.loss}% winning chances` : ""}</div>
-        <p class="rv-text">${esc(p.text)}</p>${theoryCard}
-        ${p.why ? `<p class="rv-why">${esc(p.why)}</p>` : ""}
-        ${p.idea ? `<p class="rv-why rv-idea">${esc(p.idea)}</p>` : ""}
-        ${(() => { const mp = coach.find((c) => c.title === "The move played"); return mp && /hands the opponent|pawn break|strong square|rook to a file|weak pawn|wing|useful trade|passed pawn/.test(mp.text) ? `<p class="rv-text small"><b>Coach:</b> ${esc(mp.text)}</p>` : ""; })()}
-        ${linesButtons()}
-        <div class="rv-row"><button class="btn" data-a="next" ${now ? "" : "disabled"}>Next move ▶</button><button class="btn small secondary" data-a="full">Short view ▴</button></div>
-      </div>
-      ${planNow(p)}${endCard}${opCard}${assessCard}${egPlan}${egCard}${cvCard}
-      ${pos.steps?.length ? `<div class="rv-card"><h3>Long-term steps for ${pos.color === "w" ? "White" : "Black"}</h3>${pos.steps_after ? `<p class="small muted">Read after the exchanges ${esc(pos.steps_after)}.</p>` : ""}<ol class="rv-steps">${pos.steps.map((s, i) => `<li>${fb("s" + i, s, s.text[0].toUpperCase() + s.text.slice(1))}</li>`).join("")}</ol><p class="small muted">Purple dashed arrows: the route for each step (tap one to see only that step). Turn on "Long-term steps" to see them all.</p></div>`
-        : lt ? `<div class="rv-card"><h3>Long-term plan for ${side}</h3><p>${esc(lt.text)}</p></div>` : ""}
-      ${other.length ? `<div class="rv-card"><h3>The position</h3>${other.map((c) => `<div class="rv-sec"><b>${esc(c.title)}.</b> ${esc(c.text)}</div>`).join("")}</div>` : ""}
-      ${p.alternatives?.length ? `<div class="rv-card"><h3>What the engine considered instead of ${esc(p.san)}</h3><table class="rv-alt">${p.alternatives.map((a, i) => `<tr data-alt="${i}"><td><b>${esc(a.san)}</b></td><td class="rv-ev">${esc(evalStr(a.eval))}</td><td class="small muted">${esc(a.line)}</td></tr>`).join("")}</table></div>` : ""}`;
+        ${mom?.critical ? `<p class="rv-text small"><b>Critical moves:</b> ${esc(mom.critical)}.</p>` : ""}
+        ${p.easier && !mom?.text.includes(p.easier) ? `<p class="rv-text small">${esc(p.easier)}</p>` : ""}
+        ${mom?.ask ? `<p class="rv-rule"><b>Ask yourself:</b> ${esc(mom.ask)}</p>` : ""}
+        ${mom?.rule ? `<p class="rv-rule"><b>Rule:</b> ${esc(mom.rule)}</p>` : ""}
+        ${ls.length ? `<div class="rv-lines">${ls.map((l, i) => `<button class="btn small secondary rv-line l-${l.kind}" data-line="${i}">▶ ${esc(l.name)}</button>`).join("")}</div>` : ""}
+        <div class="rv-row"><button class="btn" data-a="next" ${now ? "" : "disabled"}>Next move ▶</button><button class="btn small secondary" data-a="full">Engine details ${st.full ? "▴" : "▾"}</button></div>
+      </div>${brief ? briefCard(brief) : planNow(p)}${st.full ? engineCard(p) : ""}${now ? "" : endCard() + (CV ? coachViewCard() : "")}`;
   }
 
   // ---------- navigation
@@ -288,41 +320,45 @@ export function mount(el, data, opts = {}) {
     const cur = el.querySelector(".rv-mv.cur");
     if (cur && opts.scrollMoves !== false) { const box = $(".rv-moves"); const r = cur.offsetTop - box.offsetTop; if (r < box.scrollTop || r > box.scrollTop + box.clientHeight - 30) box.scrollTop = r - 40; }
   }
-  function go(k) { st.k = Math.max(0, Math.min(N, k)); st.line = null; st.step = null; st.unfold = false; st.puzzle = null; render(); }
-  function openLine(L) { st.line = L; st.j = L.kind === "refutation" && P[st.k - 1] && L.moves[0]?.uci === P[st.k - 1].uci ? 1 : 0; render(); }
+  function go(k) { Object.assign(st, { k: Math.max(0, Math.min(N, k)), line: null, row: null, sel: null, puzzle: null }); render(); }
+  function openLine(L) { st.line = L; st.sel = st.row = null; st.j = L.kind === "refutation" && P[st.k - 1] && L.moves[0]?.uci === P[st.k - 1].uci ? 1 : 0; render(); }
   function act(a) {
     if (a === "next") { if (st.line) { st.j = Math.min(st.line.moves.length, st.j + 1); render(); } else go(st.k + 1); }
-    else if (a === "prev") { if (st.line) { if (st.j === 0) { st.line = null; render(); } else { st.j--; render(); } } else go(st.k - 1); }
+    else if (a === "prev") { if (st.line) { if (st.j === 0) st.line = null; else st.j--; render(); } else go(st.k - 1); }
     else if (a === "first") go(0);
     else if (a === "last") go(N);
     else if (a === "flip") { st.orient = st.orient === "w" ? "b" : "w"; board.setOrientation(st.orient); render(); }
-    else if (a === "lnext") act("next");
-    else if (a === "lprev") act("prev");
     else if (a === "lexit") { st.line = null; render(); }
-    else if (a === "unfold") { st.unfold = true; render(); }
-    else if (a === "egplan") { st.egplan = !st.egplan; draw(); }
-    else if (a === "full") { st.full = !st.full; try { localStorage.setItem("rvFull", st.full ? "1" : "0"); } catch { /* private mode */ } render(); }
-    else if (a === "addpz") { const n = opts.addPuzzles((CV.exercises || []).map((x) => ({ ...x, game: `${H.White || "?"} - ${H.Black || "?"}`, date: H.Date || "" }))); const el = $("#rvAdded"); if (el) el.textContent = n ? `${n} added: they come back in Train → Puzzles.` : "Already in your puzzles."; }
+    else if (a === "unsel") { st.sel = null; render(); }
+    else if (a === "full") { st.full = !st.full; store.set("rvFull", st.full ? "1" : "0"); render(); }
+    else if (a === "addpz") { const n = opts.addPuzzles((CV.exercises || []).map((x) => ({ ...x, game: `${H.White || "?"} - ${H.Black || "?"}`, date: H.Date || "" }))); const t = $("#rvAdded"); if (t) t.textContent = n ? `${n} added: they come back in Train → Puzzles.` : "Already in your puzzles."; }
     else if (a.startsWith("pz:")) { const m = MOM[+a.slice(3)]; go(+m.ply - 1); st.puzzle = m; st.shown = false; render(); }
     else if (a === "pzshow") { st.shown = true; render(); }
     else if (a.startsWith("lv:")) { setLevel(a.slice(3)); render(); }
-    else if (a === "pzexit") { go(st.k + 1); }
+    else if (a === "pzexit") go(st.k + 1);
   }
   el.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-a],[data-line],[data-step],[data-j],[data-k],[data-alt]");
+    const s = e.target.closest(".rv-board .sq");
+    if (s) {                                       // a piece: its map; the same piece or an empty square: close it
+      const q = s.dataset.sq, open = mapNow()?.m?.[q] && !(st.puzzle && !st.shown);
+      if (open || st.sel) { st.sel = open && st.sel !== q ? q : null; st.row = null; draw(); panel(); }
+      return;
+    }
+    const t = e.target.closest("[data-a],[data-line],[data-row],[data-j],[data-k],[data-pos],[data-alt]");
     if (!t || !el.contains(t) || t.closest(".rv-moves")) return;
-    const p = P[st.k - 1];
-    if (t.dataset.a) act(t.dataset.a);
-    else if (t.dataset.line !== undefined) openLine(t.dataset.line.startsWith("op:") ? data.opening_plans.sides[t.dataset.line.slice(3)].line : linesNow()[+t.dataset.line]);
-    else if (t.dataset.step !== undefined) { st.step = st.step === t.dataset.step ? null : t.dataset.step; render(); }
-    else if (t.dataset.j !== undefined) { st.j = +t.dataset.j; render(); }
-    else if (t.dataset.k !== undefined) go(+t.dataset.k + 1);       // a move: play it, then explain it
-    else if (t.dataset.alt !== undefined) {
-      const a = p.alternatives[+t.dataset.alt];
+    const d = t.dataset;
+    if (d.a) act(d.a);
+    else if (d.line !== undefined) openLine(linesNow()[+d.line]);
+    else if (d.row !== undefined) { const [c, sd, i] = d.row.split(":"); const r = BRIEF[c].sides[sd][+i]; st.row = st.row === r ? null : r; st.sel = null; draw(); panel(); }
+    else if (d.j !== undefined) { st.j = +d.j; render(); }
+    else if (d.pos !== undefined) go(+d.pos);              // a position: nothing is played
+    else if (d.k !== undefined) go(+d.k + 1);              // a move: play it, then explain it
+    else if (d.alt !== undefined) {
+      const p = P[st.k - 1], a = p.alternatives[+d.alt];
       openLine({ name: `${a.san}: ${a.line}`, kind: "alt", start: p.fen, moves: a.moves || altMoves(p.fen, a.line) });
     }
   });
-  el.querySelectorAll("[data-layer]").forEach((c) => (c.onchange = () => { c.checked ? st.layers.add(c.dataset.layer) : st.layers.delete(c.dataset.layer); draw(); }));
+  el.querySelectorAll("[data-layer]").forEach((c) => (c.onchange = () => { c.checked ? st.layers.add(c.dataset.layer) : st.layers.delete(c.dataset.layer); if (c.dataset.layer === "values") store.set("rvValues", c.checked ? "1" : "0"); draw(); }));
   const key = (e) => {
     if (!document.body.contains(el)) { document.removeEventListener("keydown", key); return; }
     if (e.target.closest && e.target.closest("input,textarea,select")) return;
@@ -330,7 +366,7 @@ export function mount(el, data, opts = {}) {
     else if (e.key === "ArrowLeft") { act("prev"); e.preventDefault(); }
     else if (e.key === "Home") act("first");
     else if (e.key === "End") act("last");
-    else if (e.key === "Escape" && st.line) act("lexit");
+    else if (e.key === "Escape") { if (st.line) act("lexit"); else if (st.sel) act("unsel"); }
     else if (e.key === "f") act("flip");
   };
   document.addEventListener("keydown", key);

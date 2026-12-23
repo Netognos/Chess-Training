@@ -24,7 +24,7 @@
   match:
     white: {has: [d4], lacks: [c], not: [e4]}
     black: {has: [d5, "c6|c7"], lacks: [e]}
-  summary: White has a half-open c-file, Black a half-open e-file. Both sides have three pawns on the queenside against two, or the reverse, so the play splits by wing.
+  summary: White has the half-open c-file, Black the half-open e-file. So White usually plays on the queenside and Black on the kingside or in the centre.
   plans:
     white:
       - {kind: break, to: b5, via: [b4, a4], text: "minority attack: b4-b5 against c6, to leave Black a weak c-pawn or an isolated d-pawn"}
@@ -46,7 +46,7 @@
   match:
     white: {has: [d4], lacks: [c, e], not: [d3, d2], single: [d]}
     black: {lacks: [d]}
-  summary: The side with the isolated d-pawn has space, open lines and outposts on e5 and c5; the other side has the square in front of the pawn (d5) and a static target.
+  summary: White has an isolated pawn on d4. It gives space, open lines and good squares on e5 and c5, but no pawn can protect it, and the square in front of it (d5) belongs to Black.
   plans:
     white:
       - {kind: break, to: d5, text: "the d4-d5 break to open lines when the pieces are ready"}
@@ -68,7 +68,7 @@
   match:
     white: {has: [c4, d4], lacks: [b, e]}
     black: {lacks: [c, d]}
-  summary: Two pawns side by side on c4 and d4 with no neighbours. They control a lot of space but cannot be defended by other pawns.
+  summary: White's pawns on c4 and d4 stand side by side with no neighbours. They control a lot of space, but no other pawn can protect them.
   plans:
     white:
       - {kind: break, to: d5, text: "d4-d5 at the right moment to open lines for the pieces"}
@@ -151,7 +151,7 @@
   match:
     white: {has: [d5], lacks: [c], not: [e5]}
     black: {has: [c5, d6], lacks: [e]}
-  summary: White has a central majority and space; Black has a queenside majority, the half-open e-file and a long dark diagonal.
+  summary: White has a central majority and space; Black has a queenside majority and the half-open e-file, usually with a bishop on the long dark diagonal.
   plans:
     white:
       - {kind: break, to: e5, via: [f4], text: "e4-e5 (often after f4), using the central majority"}
@@ -170,7 +170,7 @@
   match:
     white: {has: [c4, e4], lacks: [d]}
     black: {has: [d6], lacks: [c], not: [b6]}
-  summary: Pawns on c4 and e4 control d5 and make Black's freeing breaks hard.
+  summary: White's pawns on c4 and e4 control d5 and make Black's freeing breaks hard.
   plans:
     white:
       - {kind: outpost, squares: [d5], text: "a knight on d5"}
@@ -247,7 +247,7 @@
   match:
     white: {has: [d4, e3, f4]}
     black: {}
-  summary: Pawns on d4, e3 and f4 give a firm grip on e5 but leave e4 to the opponent and a hole-filled dark-square complex.
+  summary: White's pawns on d4, e3 and f4 give a firm grip on e5, but they leave e4 to Black and weaken the dark squares around them.
   plans:
     white:
       - {kind: outpost, squares: [e5], text: "a knight on e5"}
@@ -345,7 +345,7 @@
   match:
     white: {has: [e4], lacks: [d], not: [c4]}
     black: {has: [d6, g6, e7], lacks: [c]}
-  summary: Black's fianchettoed bishop on the long diagonal and the half-open c-file face White's e4 pawn and the d5 hole.
+  summary: Black has the half-open c-file and usually a strong bishop on the long diagonal; White has the pawn on e4 and the hole on d5.
   plans:
     white:
       - {kind: attack, wing: kingside, text: "kingside attack with h4-h5 and Bh6 to trade the long-diagonal bishop"}
@@ -421,7 +421,7 @@
   match:
     white: {has: [d5], lacks: [c]}
     black: {has: [c5, d6], lacks: [a, b]}
-  summary: Black is a pawn down but has the half-open a- and b-files and the long diagonal; White has an extra queenside pawn.
+  summary: Black has the half-open a- and b-files and pressure on the long diagonal; White has an extra queenside pawn.
   plans:
     white:
       - {kind: break, to: e5, via: [f4], text: "e4-e5 to activate the centre and blunt the long diagonal"}
@@ -476,7 +476,7 @@
   match:
     white: {has: [c2, c3, d4, e5]}
     black: {has: [d5, e6]}
-  summary: White has doubled c-pawns and the bishop pair; Black has the better structure and attacks the c-pawns.
+  summary: White has doubled c-pawns, usually in return for the bishop pair; Black has the better structure and attacks the c-pawns.
   plans:
     white:
       - {kind: attack, wing: kingside, text: "kingside attack on the dark squares Black has weakened"}
@@ -494,7 +494,7 @@
   match:
     white: {has: [c3, c4, d4]}
     black: {}
-  summary: White has doubled c-pawns, a big centre and the bishop pair; Black blockades and targets c4.
+  summary: White has doubled c-pawns and a big centre, usually with the bishop pair; Black blocks the centre and attacks c4.
   plans:
     white:
       - {kind: break, to: e4, via: [f3, e3], text: "f3 and e4 to build the centre and open lines for the bishops"}
@@ -511,7 +511,7 @@
   match:
     white: {has: [c5, d4], lacks: [e]}
     black: {has: [d5, e6], lacks: [c]}
-  summary: White has pushed c4-c5 for a queenside majority and the d6 square; Black gets e4 and plays for ...e5 or ...b6.
+  summary: White has pushed c4-c5 for a queenside majority and the d6 square; Black gets the e4 square and plays for ...e5 or ...b6.
   plans:
     white:
       - {kind: break, to: b5, via: [b4], text: "b4-b5 to advance the queenside majority and make a passed pawn"}
@@ -586,7 +586,7 @@
   match:
     white: {has: [c4, d3, e4], lacks: [], not: [d4]}
     black: {not: [d5, d4]}
-  summary: Pawns on c4, d3 and e4 control d5 for good; the play goes to the wings with b4 and f4.
+  summary: White's pawns on c4, d3 and e4 control d5 for good; the play goes to the wings with b4 and f4.
   plans:
     white:
       - {kind: outpost, squares: [d5], text: "a knight on d5"}
@@ -605,7 +605,7 @@
   match:
     white: {has: [c4, d4]}
     black: {has: [d6, f5, g6], not: [e5]}
-  summary: Black has pawns on d6, f5 and g6 with the long-diagonal bishop and aims for ...e5; White has queenside space.
+  summary: Black has pawns on d6, f5 and g6 and aims for ...e5; White has queenside space.
   plans:
     white:
       - {kind: break, to: d5, text: "d4-d5 to gain space and take e6 and c6"}
@@ -659,8 +659,8 @@
   name: Symmetric centre with an open c-file
   openings: [Exchange Slav, Exchange Caro-Kann]
   match:
-    white: {has: [d4], lacks: [c]}
-    black: {has: [d5], lacks: [c]}
+    white: {has: [d4], lacks: [c], not: [e5], single: [d]}
+    black: {has: [d5], lacks: [c], not: [e4], single: [d]}
   summary: Symmetric d-pawns and an open c-file. The fight is for the c-file and for e5 and e4.
   plans:
     white:

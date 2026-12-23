@@ -23,10 +23,6 @@ def _developed(b: chess.Board, c: bool) -> int:
                                                 b.piece_at(sq).piece_type in (chess.KNIGHT, chess.BISHOP)))
 
 
-def _n(x: int) -> str:
-    return "tens of thousands of" if x >= 65535 else f"{x}"
-
-
 def rules(b: chess.Board, m: chess.Move, moved_before: set) -> tuple[list, list]:
     """(good, bad) golden-rule notes for move m in position b."""
     c = b.turn

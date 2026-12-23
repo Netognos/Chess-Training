@@ -1,7 +1,6 @@
 """Review a game (or every game in a PGN file) for the Chess Coach app.
 
-usage: python research/scripts/review_game.py GAME.pgn [--out reviews/] [--nodes 150000] [--coach middlegame|all|none]
-                                              [--side white|black] [--workers N] [--html]
+usage: python research/scripts/review_game.py GAME.pgn [--out reviews/] [--depth max|deep|fast|instant] [--me NAME] [--html]
 
 Writes one JSON per game into the output folder (default: reviews/ at the repo root), updates reviews/index.json
 (the list the app shows under Analyse -> Coach review), and with --html also a single self-contained .html file per
@@ -49,9 +48,6 @@ def main():
     ap.add_argument("pgn")
     ap.add_argument("--out", default=os.path.join(REPO, "reviews"))
     ap.add_argument("--nodes", type=int, default=150_000, help="engine nodes per position (150k ≈ depth 16-18)")
-    ap.add_argument("--coach", default="none", choices=["middlegame", "all", "none"],
-                    help="where the full coach runs (the engine part runs on every move)")
-    ap.add_argument("--side", default=None, help="run the full coach only for this side's moves (faster)")
     ap.add_argument("--workers", type=int, default=None, help="Stockfish processes (default: one per core)")
     ap.add_argument("--cache", default=DEFAULT_CACHE)
     ap.add_argument("--html", action="store_true", help="also write a self-contained .html per game")
@@ -81,7 +77,7 @@ def main():
     else:
         src = open(a.pgn, encoding="utf-8", errors="replace").read()
     data = review_pgn(src, nodes=a.nodes, workers=a.workers,
-                      cache_path=a.cache, coach=a.coach, side=a.side, depth=a.depth, endgame_min_cp=a.endgame_min_cp, progress=lambda m: print(m, flush=True))
+                      cache_path=a.cache, depth=a.depth, endgame_min_cp=a.endgame_min_cp, progress=lambda m: print(m, flush=True))
     idx_path = os.path.join(a.out, "index.json")
     idx = json.load(open(idx_path)) if os.path.exists(idx_path) else []
     me = [x.strip().lower() for x in (a.me or "").split(",") if x.strip()]

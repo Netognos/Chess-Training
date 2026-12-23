@@ -12,7 +12,7 @@ from collections import defaultdict
 
 import chess
 
-from .long_view import SIDE, _rk, _safe_from_pawns, _weak
+from .long_view import _rk, _safe_from_pawns, _weak
 from .positional import PN, _passed
 
 sn, fl = chess.square_name, chess.square_file
@@ -113,7 +113,6 @@ def _reason(b: chess.Board, frm: int, to: int, c: bool) -> tuple[str, int]:
         return "", 0
     hit = [p for p in weak if p in x.attacks(to) and p not in b.attacks(frm)]
     if pt in (chess.KNIGHT, chess.BISHOP):
-        front = to + (-8 if c else 8)
         blk = to + (8 if c else -8)
         if 0 <= blk < 64 and blk in foe and _passed(x, blk):
             return f"to block the passed pawn on {sn(blk)}", 5
@@ -121,15 +120,25 @@ def _reason(b: chess.Board, frm: int, to: int, c: bool) -> tuple[str, int]:
             return "where no pawn can attack it", 5
         if hit:
             return f"to attack the weak pawn on {sn(hit[0])}", 4
-        same = [s for s in x.attacks(to) if x.piece_at(s) == chess.Piece(pt, not c)]
-        if same:
-            return f"to offer a trade of {PN[pt]}s", 3
         if _rk(frm, c) == 1 and _rk(to, c) > 1:
             return "to bring it into play", 3
+        if x.attackers(c, to) and any(x.piece_at(s) == chess.Piece(pt, not c) for s in x.attacks(to)):
+            return f"to offer a trade of {PN[pt]}s", 3
         return "", 0
     if hit:
         return f"to attack the weak pawn on {sn(hit[0])}", 4
     return "", 0
+
+
+def as_verb(r: str) -> str:
+    """'to use the open c-file' as what a move does: 'uses the open c-file'."""
+    if r.startswith("where "):
+        return "goes " + r
+    m = re.match(r"to (\w+) (.*)$", r)
+    if not m:
+        return r
+    s = lambda v: "goes" if v in ("go", "stand") else v + "s"
+    return f"{s(m[1])} " + re.sub(r"\band open\b", "and opens", m[2])
 
 
 def key(p: dict) -> str:
@@ -273,11 +282,3 @@ def find(plies: list, tests: dict | None = None, keep_n: int = 2) -> list:
             out.append(w)
     return out
 
-
-def text(w: dict, side: str) -> str:
-    """'the rook from a8 to c8, to use the half-open c-file (done with 21...Rac8)' for one side of a stretch."""
-    ps = w[side]
-    if not ps:
-        return ""
-    one = lambda p: f"{p['what']}, {p['why']} ({'played: ' + p['done'] if p['done'] else 'not played'})"
-    return "; ".join(one(p) for p in ps)

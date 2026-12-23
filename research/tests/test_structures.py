@@ -92,80 +92,11 @@ def test_outpost():
     assert chess.E5 not in S.outposts(b, chess.WHITE)             # ...f6 is still possible
 
 
-def _serves(fen, san):
-    b = chess.Board(fen)
-    return S.move_vs_plans(b, b.parse_san(san))
-
-
-def test_minority_attack_move():
-    r = _serves(NAMED["carlsbad"], "b4")
-    assert any(x["source"] == "carlsbad" and x["why"] == "prepares the break" for x in r["serves"])
-
-
-def test_knight_to_outpost_in_caro():
-    b = chess.Board("r1b1k2r/pp1n1ppp/2p1pn2/8/3P4/3B1N2/PPP2PPP/R3K2R w KQkq - 0 1")
-    r = S.move_vs_plans(b, b.parse_san("Ne5"))
-    assert any(x["why"] == "puts a piece on the outpost" for x in r["serves"])
-
-
-def test_queen_is_not_an_outpost_piece():
-    b = chess.Board("r1b1k2r/pp1n1ppp/2p1pn2/8/3P4/3B1Q2/PPP2PPP/R3K2R w KQkq - 0 1")
-    r = S.move_vs_plans(b, b.parse_san("Qe3"))
-    assert not any("outpost" in x["why"] for x in r["serves"])
-
-
-def test_c5_break_in_french():
-    b = chess.Board()
-    for m in ["e4", "e6", "d4", "d5", "e5"]:
-        b.push_san(m)
-    r = S.move_vs_plans(b, b.parse_san("c5"))
-    assert any(x["why"] == "plays the break" for x in r["serves"])
-
-
-def test_castling_does_not_weaken_shelter():
-    b = chess.Board("rnbqk2r/ppp2p1p/5np1/3pp3/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1")
-    r = S.move_vs_plans(b, b.parse_san("O-O"))
-    assert not any("shelter" in c for c in r["changes"])
-
-
-def test_pawn_capture_that_breaks_shelter():
-    # gxf3 after ...Nxf3+ doubles the f-pawns in front of the castled king
-    b = chess.Board("r2q1rk1/pp3ppp/4p3/2Pp4/8/3B1n2/PP1N1PP1/R2Q1RK1 w - - 0 13")
-    r = S.move_vs_plans(b, b.parse_san("gxf3"))
-    assert any("doubled pawns on the f-file" in c for c in r["changes"])
-    assert any("shelter" in c for c in r["changes"])
-
-
-def test_capture_with_pending_recapture_has_no_changes():
-    b = chess.Board("rnbqkbnr/pp2pppp/2p5/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 0 3")
-    r = S.move_vs_plans(b, b.parse_san("dxe4"))
-    assert r["recapture_pending"] and r["changes"] == []
-
-
-def test_recapture_is_not_winning_a_weak_pawn():
-    b = chess.Board()
-    for m in ["e4", "c6", "d4", "d5", "Nc3", "dxe4"]:
-        b.push_san(m)
-    r = S.move_vs_plans(b, b.parse_san("Nxe4"))
-    assert not any(x["why"].startswith("wins") for x in r["serves"])
-
-
 def test_majority_only_when_simplified():
     b = chess.Board("rnbqkbnr/pp3ppp/2p1p3/8/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 1")
     assert not any(p["kind"] == "majority" for c in (True, False) for p in S.analyse(b)["plans"][c])
     e = chess.Board("6k1/pp3ppp/2p1p3/8/3P4/8/PPP2PPP/6K1 w - - 0 1")
     assert any(p["kind"] == "majority" for c in (True, False) for p in S.analyse(e)["plans"][c])
-
-
-def test_describe_text():
-    t = S.describe(chess.Board(NAMED["carlsbad"]))
-    assert "Carlsbad" in t and "minority attack" in t
-
-
-def test_rook_behind_passed_pawn():
-    b = chess.Board("6k1/1P3ppp/8/8/8/8/5PPP/R5K1 w - - 0 1")
-    r = S.move_vs_plans(b, b.parse_san("Rb1"))
-    assert any(x["why"] == "puts a heavy piece behind the passed pawn" for x in r["serves"])
 
 
 def test_no_piece_plans_without_the_pieces():

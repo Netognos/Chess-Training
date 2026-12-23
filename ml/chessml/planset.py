@@ -5,7 +5,7 @@ usage: python -m chessml.planset PGN_DIR OUT_DIR [--engine-games 260] [--nodes 1
 Two parts, both split by game (hash of the game header) into train / val / test:
 
 plans.jsonl   every middlegame position (ply 16-90) of every game, no engine. Label: which kinds of plan the side to
-              move actually carries out with its next three moves (research/cu/structures.move_vs_plans on each),
+              move actually carries out with its next three moves (research/lab/structures.move_vs_plans on each),
               plus structural features. Used for "does the model know what plans look like in real games".
 engine.jsonl  every middlegame position of a subset of games, with engine labels:
               - kind: tactic (one forcing move stands out: win% gap >= 10 and the best move is a capture, check or
@@ -28,9 +28,9 @@ import chess
 import chess.pgn
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "research"))
-from cu import structures as ST  # noqa: E402
+from lab import structures as ST  # noqa: E402
 from cu.engine import EnginePool  # noqa: E402
-from cu.plan_play import phase  # noqa: E402
+from lab.plan_play import phase  # noqa: E402
 from cu.scoring import win_pct  # noqa: E402
 
 KINDS = ["break", "passed", "outpost", "file", "target", "attack", "trade", "prophylaxis"]

@@ -13,7 +13,6 @@ from .line_notes import _hanging
 from .positional import PN
 
 BAD = ("mistake", "blunder")
-TACTIC = ("forcing", "tactic", "quiet_threat", "mate", "hanging", "guard", "trap", "recapture", "exchange")
 
 
 def _nm(q: dict) -> str:
@@ -55,7 +54,6 @@ def _time(plies: list, c: str, h: dict) -> tuple[list, list]:
         st = "a winning" if w >= 80 else "a better" if w >= 60 else "a level" if w >= 40 else "a worse"
         bad.append(f"lost on time in {st} position; most of it went on {_nm(big[0][1])} ({big[0][0]:.0f} s) and {_nm(big[1][1])} ({big[1][0]:.0f} s)")
     rushed = sorted([q for q in err if spent.get(q["ply"], 99) <= fast and q.get("clk", 0) > base * 0.15], key=lambda q: -float(q.get("loss") or 0))
-    final = next((q["clk"] for q in reversed(qs) if "clk" in q), 0)
     used = sum(spent.values())
     if len(err) >= 3 and base >= 180 and used < 0.45 * (base + inc * len(qs)) and not rushed:
         bad.append(f"used only {used / 60:.0f} of about {(base + inc * len(qs)) / 60:.0f} minutes and made {len(err)} serious mistakes: there was time to check")
@@ -81,6 +79,11 @@ def _time(plies: list, c: str, h: dict) -> tuple[list, list]:
 def build(g: dict, windows: list) -> dict:
     """{white: [{part, good: [...], bad: [...]}], black: [...]}"""
     plies, out = g["plies"], {}
+    from .briefing import later
+    try:
+        came = later(g)
+    except Exception:    # noqa: BLE001
+        came = {}
     for side, c in (("white", "w"), ("black", "b")):
         qs = [q for q in plies if q["color"] == c]
         parts = []
@@ -90,8 +93,8 @@ def build(g: dict, windows: list) -> dict:
             if good or bad:
                 parts.append(dict(part=name, good=good[:3], bad=bad[:3]))
 
-        # ---- opening: first 12 moves or the opening phase
-        op = [q for q in qs if q.get("phase") == "opening" or chess.Board(q["fen"]).fullmove_number <= 10]
+        # ---- opening
+        op = [q for q in qs if q.get("phase") == "opening"]
         if op and chess.Board(plies[0]["fen"]).board_fen() == chess.STARTING_BOARD_FEN:
             s = (g.get("opening_principles") or {}).get(side) or {}
             good, bad = [], []
@@ -108,7 +111,7 @@ def build(g: dict, windows: list) -> dict:
                     bad.append(f"only {max(0, dv - tr)} of the {4 - tr} remaining minor pieces were developed by move 12")
             fb = next((q for q in qs if q.get("cls") in BAD), None)
             n1 = chess.Board(fb["fen"]).fullmove_number if fb else 0
-            if n1 >= 10:
+            if n1 >= 10 and not err:
                 good.append(f"no real mistake until move {n1}")
             if not err and not bad:
                 w = _w(op[-1], c, "eval_after")
@@ -130,8 +133,11 @@ def build(g: dict, windows: list) -> dict:
         won = [q for q in qs if q.get("cls") in ("best", "good") and re.search(r": (it )?(wins|threatens .*#|gives check and attacks)|missed.*punish", q.get("short") or "") and q not in found]
         if won:
             good.append(f"took the chances that came with {_names(won)}")
-        if cost:
-            bad.append(f"lost material or allowed a tactic with {_names(cost)}")
+        mated = [q for q in cost if re.search(r"mate", q.get("short") or "")]
+        if mated:
+            bad.append(f"allowed a forced mate with {_names(mated)}")
+        if [q for q in cost if q not in mated]:
+            bad.append(f"lost material or allowed a tactic with {_names([q for q in cost if q not in mated])}")
         if missed:
             bad.append(f"missed a winning or saving shot at {_names([dict(q, symbol='') for q in missed])}")
         if not cost and not missed and len(qs) >= 15 and not any(q.get("cls") in BAD for q in qs):
@@ -142,9 +148,11 @@ def build(g: dict, windows: list) -> dict:
         for w in windows:
             for p in w[side]:
                 (good if p["done"] else bad).append((p["w"], f"{p['what']}, {p['why']}" + (f" ({p['done']})" if p["done"] else f" (around move {chess.Board(plies[p['at']]['fen']).fullmove_number})")))
-        g1 = [t for _, t in sorted(good, key=lambda x: -x[0])][:2]
-        b1 = [t for _, t in sorted(bad, key=lambda x: -x[0])][:2]
-        add("Plans", [f"carried out a good plan: {t}" for t in g1], [f"did not get to: {t}" for t in b1])
+        g1 = [t for _, t in sorted(good, key=lambda x: -x[0])][:1]
+        b1 = [t for _, t in sorted(bad, key=lambda x: -x[0])][:1]
+        done = [x for ph in ("middlegame", "endgame") for x in (came.get(ph) or {}).get(side, [])]
+        add("Plans", [x for x in done if re.search(r"^the break .* came with [^,]*$|got better|as planned", x)][:1] + [f"carried out a good plan: {t}" for t in g1],
+            [x for x in done if re.search(r"never came|never moved|bad moment", x)][:1] + [f"did not get to: {t}" for t in b1])
         # ---- endgame
         eg = [q for q in qs if q.get("phase") == "endgame"]
         if len(eg) >= 5:
@@ -262,6 +270,23 @@ def thread(g: dict, win: str | None) -> str:
     return " ".join(out)
 
 
+def _strategy(g: dict, win: str | None) -> list:
+    """What became of the big lines of the middlegame, for the loser (both sides after a draw): one sentence."""
+    from .briefing import later
+    try:
+        got = later(g).get("middlegame") or {}
+    except Exception:    # noqa: BLE001
+        return []
+    out = []
+    for c, sd in (("w", "white"), ("b", "black")):
+        if c == win:
+            continue
+        xs = [x for x in got.get(sd) or [] if re.search(r"never came|never moved|without getting better|bad moment", x)][:2]
+        if xs:
+            out.append(f"{sd.capitalize()}'s plan in the middlegame did not work out: {' and '.join(xs)}.")
+    return out[:1]
+
+
 def summary(g: dict, view: dict) -> str:
     """The game in a few sentences: how it ended, what decided it, how often the lead changed hands."""
     plies, h = g["plies"], g.get("headers") or {}
@@ -282,7 +307,7 @@ def summary(g: dict, view: dict) -> str:
             turns.append((st(v), q))
             lead = st(v)
     if len(turns) > 1:
-        out.append(f"The winning side changed {len(turns) - 1} time{'s' if len(turns) > 2 else ''}.")
+        out.append(f"The winning side changed {'once' if len(turns) == 2 else 'twice' if len(turns) == 3 else f'{len(turns) - 1} times'}.")
     fin = val[-1]
     if win and (fin >= 70 if win == "w" else fin <= 30):
         # the last time it was still a game: what came next decided it
@@ -321,6 +346,7 @@ def summary(g: dict, view: dict) -> str:
     th = thread(g, win)
     if th:
         out.append(th)
+    out += _strategy(g, win)
     er = {c: [q for q in plies if q["color"] == c and q.get("cls") in BAD] for c in "wb"}
     if er["w"] or er["b"]:
         k = {c: len(er[c]) for c in "wb"}
@@ -379,5 +405,3 @@ def apply(g: dict, views: list) -> None:
         v["aspects"] = asp
         v["summary"] = summary(g, v)
         _own_lessons(g, v)
-        v["plans"] = [dict(idx=w["start"], start=_nm(dict(plies[w["start"]], symbol="")), end=_nm(dict(plies[w["end"] - 1], symbol="")),
-                           white=PW.text(w, "white"), black=PW.text(w, "black")) for w in ws]

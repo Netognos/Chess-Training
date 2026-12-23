@@ -18,7 +18,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "research"))
-from cu import concepts as C  # noqa: E402
+from lab import concepts as C  # noqa: E402
 
 from .encode import NB, NM, encode, squares_mask  # noqa: E402
 

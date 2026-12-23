@@ -318,7 +318,7 @@ def guard_left(b: chess.Board, m: chess.Move) -> str | None:
         if a.color_at(q) != col or a.piece_type_at(q) == chess.KING or q == m.to_square:
             continue
         if b.attackers(col, q) and len(b.attackers(col, q)) == 1 and a.attackers(not col, q) and not a.attackers(col, q):
-            return (f"{a.san(chess.Move.null()) if False else ''}{chess.piece_symbol(pt).upper() if pt != chess.PAWN else ''}"
+            return (f"{chess.piece_symbol(pt).upper() if pt != chess.PAWN else ''}"
                     f"{chess.square_name(m.to_square)} stops guarding the {chess.piece_name(a.piece_type_at(q))} on "
                     f"{chess.square_name(q)}")
     return None
