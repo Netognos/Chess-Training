@@ -81,7 +81,7 @@ def _view(b: chess.Board, color: chess.Color) -> tuple[set[str], set[int]]:
 
 def _mirror_text(s: str) -> str:
     """Plan text written for White, rewritten for Black: squares mirrored, White/Black swapped, '...' dropped."""
-    s = re.sub(r"\b([a-h])([1-8])\b", lambda m: m.group(1) + str(9 - int(m.group(2))), s)
+    s = re.sub(r"(?<![0-9])([a-h])([1-8])(?![0-9a-z])", lambda m: m.group(1) + str(9 - int(m.group(2))), s)
     s = s.replace("White", "\0").replace("Black", "White").replace("\0", "Black")
     s = s.replace("white", "\0").replace("black", "white").replace("\0", "black")
     s = re.sub(r"\bdark(?=-|\b)", "\0", s)                      # the colours of the squares change too
@@ -405,6 +405,9 @@ def _generic_plans(b: chess.Board, color: chess.Color, me: dict, opp: dict) -> l
 def _valid_item(b: chess.Board, c: chess.Color, p: dict) -> bool:
     """A template plan must fit this board: an outpost square not holding an own pawn and safe from enemy pawns,
     a break square a pawn of this side can still reach (own pawn behind it on that file, square not blocked by a pawn)."""
+    for t in re.findall(r"knight (?:on|to) ([a-h][1-8])", p.get("text") or ""):
+        if b.attackers_mask(not c, chess.parse_square(t)) & b.pieces_mask(chess.PAWN, not c):
+            return False
     if p["kind"] == "outpost" and p.get("squares"):
         ok = [s for s in p["squares"] if not (b.piece_type_at(chess.parse_square(s)) == chess.PAWN
                                               and b.color_at(chess.parse_square(s)) == c)

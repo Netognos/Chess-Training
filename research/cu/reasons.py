@@ -444,8 +444,63 @@ def tidy(t: str) -> str:
     return re.sub(r"\s+([.,;])(?!\.)", r"\1", re.sub(r" {2,}", " ", t)).strip()
 
 
+def won_back(ps: list, i: int, ms: list) -> None:
+    """'misses Qxd2, which wins a knight': that knight had just taken a piece there, so nothing is won."""
+    q = ps[i]
+    u = ((q.get("alternatives") or [{}])[0].get("uci") or "")[2:4]
+    for x in ps[max(0, i - 3):i]:
+        b, m = chess.Board(x["fen"]), chess.Move.from_uci(x["uci"])
+        if u and x["color"] != q["color"] and x["uci"][2:4] == u and (b.piece_type_at(m.to_square) or 1) > 1 and chess.Board(q["fen"]).piece_at(m.to_square):
+            for o in [q] + ms:
+                k = "short" if o is q else "text"
+                o[k] = re.sub(r"which wins a (?:knight|bishop|rook|queen)(?= *[.;(]|$)", "which wins the piece back", o.get(k) or "", count=1)
+
+
+def pattern(q: dict) -> str:
+    """The name of what goes wrong: mate on the back rank, or two pieces given for a rook."""
+    ref = _lines(q)[1]
+    if not ref:
+        return ""
+    b, us = chess.Board(ref[0]["fen"]), q["color"] == "w"
+    last = chess.Board(ref[-1]["fen"])
+    if last.is_checkmate() and last.turn == us:
+        k, m = last.king(us), chess.Move.from_uci(ref[-1]["uci"])
+        own = [s for s in chess.SquareSet(chess.BB_KING_ATTACKS[k]) if last.piece_at(s) == chess.Piece(chess.PAWN, us) and rk(s, us) == 2]
+        if rk(k, us) == 1 and rk(m.to_square, us) == 1 and last.piece_type_at(m.to_square) in (chess.ROOK, chess.QUEEN) and len(own) >= 2:
+            pw = [sn(s) for s in own]
+            return f"it allows mate on the back rank ({' '.join(x['san'] for x in ref[1:6])}): the pawns on {', '.join(pw[:-1])} and {pw[-1]} leave the king no way out"
+        return ""
+    if b.turn == us or len(ref) < 4:
+        return ""
+    n = lambda x, c, t: len(x.pieces(t, c))                                      # noqa: E731
+    a, z = chess.Board(q["fen"]), chess.Board(ref[min(len(ref), 5) - 1]["fen"])
+    minor = [n(a, c, 2) + n(a, c, 3) - n(z, c, 2) - n(z, c, 3) for c in (us, not us)]
+    rook = [n(a, c, 4) - n(z, c, 4) for c in (us, not us)]
+    if minor == [2, 0] and rook == [0, 1] and n(a, us, 5) - n(z, us, 5) == n(a, not us, 5) - n(z, not us, 5):
+        p = n(a, not us, 1) - n(z, not us, 1) - (n(a, us, 1) - n(z, us, 1))
+        return f"it gives two pieces for a rook{' and a pawn' if p == 1 else f' and {p} pawns' if p > 1 else ''}: while there are many pieces on the board, two minor pieces do more than the rook"
+    return ""
+
+
 def apply(g: dict, views: list) -> None:
     _apply(g, views)
+    for i, q in enumerate(g["plies"]):
+        for s_ in (q.get("plan_now") or {}).get("steps") or []:
+            t = re.match(r"threatens [RQ][a-h1-8]*([a-h])[1-8]#$", s_.get("why") or "")
+            if t:                                              # only when no own man stands on that file
+                b = chess.Board(q["fen_after"])
+                if any(b.color_at(x) == (q["color"] == "w") for x in range("abcdefgh".index(t[1]), 64, 8) if rk(x, q["color"] == "w") > 1):
+                    s_["why"] = f"to put the rook on the {t[1]}-file"
+        t = pattern(q) if q.get("cls") in BAD and "missed chance" not in (q.get("short") or "") else ""
+        if t:
+            better_ = (q.get("alternatives") or [{}])[0].get("san")
+            q["short"] = f"{q['san']}{q.get('symbol') or ''}: {t}." + (f" Better: {better_}." if better_ and better_ != q["san"] else "")
+            for m in [m for v in views for m in v["moments"] if m.get("idx") == i]:
+                if t not in m["text"]:
+                    m["text"] = (t[0].upper() + t[1:] + ". " + re.sub(r"^It allows a forced mate[^.]*\. ?", "", m["text"])).strip()
+    for i, q in enumerate(g["plies"]):
+        if q.get("cls") in BAD:
+            won_back(g["plies"], i, [m for v in views for m in v["moments"] if m.get("idx") == i])
     for q in g["plies"]:
         for k in ("short", "why", "idea"):
             if q.get(k):
@@ -480,6 +535,12 @@ def _apply(g: dict, views: list) -> None:
         t = no_castling(q, ps[i + 1] if i + 1 < len(ps) else None)
         if t and "castling" not in sh and "can no longer castle" not in (ps[i - 1].get("short") or "" if i else ""):
             q["short"] = sh = f"{sh.rstrip('.')}{';' if ': ' in sh else ':'} {t}."
+        nx = ps[i + 1] if i + 1 < len(ps) else None
+        m0, b0 = chess.Move.from_uci(q["uci"]), chess.Board(q["fen"])
+        pb = re.search(r"prepares the pawn break ([a-h])[1-8]", sh)
+        if pb and b0.piece_type_at(m0.from_square) == chess.PAWN and "abcdefgh".index(pb[1]) == chess.square_file(m0.to_square):
+            t = f"gives up the pawn on {q['uci'][2:4]}" if nx and nx["uci"][2:4] == q["uci"][2:4] and not chess.Board(nx["fen"]).attackers(b0.turn, m0.to_square) else ""
+            q["short"] = sh = f"{q['san']}: {t}." if t else f"{q['san']}."
         if q.get("cls") not in BAD:
             continue
         t = right_moment(ps, i)

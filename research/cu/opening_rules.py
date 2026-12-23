@@ -73,7 +73,7 @@ def annotate(plies: list, stop: int) -> dict:
         b = chess.Board(q["fen"])
         c = b.turn
         m = chess.Move.from_uci(q["uci"])
-        mm = book.master_moves(b)
+        mm = book.counted(b)
         tot = sum(x["games"] for x in mm) or 0
         mine = next((x for x in mm if x["uci"] == q["uci"]), None)
         main = mm[0] if mm else None
@@ -95,22 +95,17 @@ def annotate(plies: list, stop: int) -> dict:
             summ[side]["bad"] = summ[side]["bad"][:len(summ[side]["bad"]) - len(bad)]
             bad = []                                   # a well-known move: the rule of thumb does not apply here
         if tot >= 20:
-            capped = bool(main and main["games"] >= 65535)   # counts are capped in the book: shares mean nothing then
             if mine:
                 sh = 100 * mine["games"] / tot
-                if capped and mine["games"] >= 65535:
-                    parts.append("a main line, played in tens of thousands of games by players rated 2200+")
-                elif main and main["uci"] == q["uci"]:
+                if main and main["uci"] == q["uci"]:
                     parts.append(f"the most played move here ({sh:.0f}% of the games by players rated 2200+)")
-                elif capped:
-                    parts.append(f"a less common choice; {main['san']} is played far more")
                 elif sh >= 10:
                     parts.append(f"a common choice ({sh:.0f}% of the games by players rated 2200+); the most played move is {main['san']}")
                 else:
                     parts.append(f"a rare choice ({mine['games']} of the {tot} games by players rated 2200+ with this position); strong players mostly play {main['san']}")
             elif main:
                 parts.append(f"not played by strong players here; the usual move is {main['san']}")
-        q["opening"] = dict(text="; ".join(bad + [x for x in parts if not re.match(r"a main line|the most played move here|a common choice", x)]))
+        q["opening"] = dict(text="; ".join(bad + [x for x in parts if not re.match(r"the most played move here|a common choice", x)]))
     for side in ("white", "black"):
         last = [q for q in plies[:stop] if q["color"] == side[0]]
         if last:

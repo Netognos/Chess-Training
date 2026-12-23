@@ -138,6 +138,9 @@ def asked(card: dict) -> list:
         if rows.get("Where to play"):
             t.append(rows["Where to play"][0].lower() + rows["Where to play"][1:])
         br = rows.get("Key pawn break")
+        way = re.match(r"([a-h])(\d)-\1(\d)", br or "") if isinstance(br, str) else None
+        if br and not (way and abs(int(way[2]) - int(way[3])) <= 2):
+            br = None                                          # a capture that is on the board, or a pawn that still has to walk
         if br and "but not yet" not in br and br.split(":")[0] not in " ".join(t):
             t.append(f"with the break {br.split(':')[0]}")
         if t:
@@ -214,7 +217,7 @@ def _opening(g: dict, view: dict) -> list:
     tu = op.get("theory_until")
     if op.get("name"):
         out.append(f"{op['name']}" + (f" ({op['eco']})" if op.get("eco") else "") + "."
-                   + (f" {SIDE[plies[tu]['color']]} left the known theory with {_nm(plies[tu], False)}." if isinstance(tu, int) and 0 < tu < len(plies) else ""))
+                   + (f" {SIDE[plies[tu]['color']]} started a path of its own with {_nm(plies[tu], False)}: hardly any strong player has had the position after it." if isinstance(tu, int) and 0 < tu < len(plies) else ""))
     if view.get("level") != "beginner":
         t = g.get("opening_principles_text") or []
         if any("broke a golden rule" in x or "had not castled" in x for x in t):

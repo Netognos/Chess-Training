@@ -66,6 +66,24 @@ def master_moves(b: chess.Board) -> list[dict]:
     return out
 
 
+def counted(b: chess.Board) -> list[dict]:
+    """master_moves with the capped counts repaired: there the games of the position after the move are added up (score for the
+    side that moves, %), most played first."""
+    ms = master_moves(b)
+    for z in ms:
+        if not z["capped"]:
+            continue
+        x = b.copy(stack=False)
+        x.push_uci(z["uci"])
+        ch = master_moves(x)
+        k = [y for y in ch if y["score"] is not None]
+        z["games"] = max(z["games"], sum(y["games"] for y in ch))
+        if k and not any(y["capped"] for y in ch):
+            z["score"] = round(100 - sum(y["games"] * y["score"] for y in k) / sum(y["games"] for y in k))
+    ms.sort(key=lambda z: -z["games"])
+    return ms
+
+
 def opening_name(b: chess.Board) -> tuple[str | None, str | None]:
     v = named().get(_key(b))
     return (v[0], v[1]) if v else (None, None)
@@ -80,7 +98,7 @@ def named_moves(b: chess.Board) -> set[str]:
 
 def theory(b: chess.Board, mv: chess.Move) -> dict:
     """Is the move theory here? {book: bool, games, score, total, alternatives, named}"""
-    ms = master_moves(b)
+    ms = counted(b)
     total = sum(x["games"] for x in ms)
     hit = next((x for x in ms if x["uci"] == mv.uci()), None)
     in_named = mv.uci() in named_moves(b)

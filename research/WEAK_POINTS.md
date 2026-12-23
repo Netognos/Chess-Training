@@ -1,16 +1,34 @@
 # Weak points of the coach, and what each one needs
 
-State of 23 December 2026, after nine rounds with testers on games that were not used for building (the last four are in the table). The testers are AI agents with an
+State of 23 December 2026, after ten rounds with testers on games that were not used for building (the last six are in the table). The testers are AI agents with an
 engine in different roles (chess trainer, club player, fact checker, code auditor). They were asked to be strict.
+
+Scores are out of 100 (sheet: `docs/score-sheet.md`); the older rounds were given out of 10 and are multiplied by 10.
 
 | Round | Trainer | Club player / checker | What was wrong most |
 |---|---|---|---|
-| x5 | 4 | 5 | 10 of 16 plans failed when played out |
-| x6 | 5 and 4 | 5 and 6 | plans, the kings, structure changes, no single story |
-| x7 | 4.5 and 4 | 5 and 4.5 | wrong turning point, stock sentences that did not fit the board |
-| x8 (after the fixes above) | | 5.5 | six errors, all repaired by cause since; not scored again |
+| x5 | 40 | 50 | 10 of 16 plans failed when played out |
+| x6 | 50 and 40 | 50 and 60 | plans, the kings, structure changes, no single story |
+| x7 | 45 and 40 | 50 and 45 | wrong turning point, stock sentences that did not fit the board |
+| x8 | | 55 | six errors, repaired by cause |
+| x9 (piece story, opening compared) | | 50 and 56 | too long, "won a knight" in an even trade, breaks that were none |
+| x10 (after those repairs) | | 57 and 53 | the pattern behind a mistake not named, stock structure text, thin piece reasons |
 
-7 means "usable as my own analysis". The coach is not there yet by this measure. The automatic checks on 36 games: 3,181 statements about
+| Part of the sheet | Max | x9 | x10 |
+|---|---|---|---|
+| Correct | 25 | 15.5 | 16.5 |
+| The reasons | 20 | 10.5 | 10.5 |
+| The long view | 15 | 7 | 7 |
+| The opening | 10 | 6 | 5.5 |
+| The pieces | 10 | 5.5 | 4.5 |
+| Easy to read | 10 | 3.5 | 5 |
+| What to learn | 10 | 5 | 6 |
+
+Averages of two unseen games per round, one tester each; differences below about 10 points are noise. Repaired after x10 and not scored
+again: mate on the back rank and two pieces for a rook are named, mirrored structure text (dxe5 for dxe4), knights sent to squares a pawn
+covers, threats through an own piece, empty phrases in the piece cards.
+
+70 means "usable as my own analysis". The coach is not there yet by this measure. The automatic checks on 36 games: 3,181 statements about
 single moves and 899 about plans and structures, none false; 92 to 100% of the marked moves have a reason that is more than the evaluation.
 These checks only see what they can test on the board; they do not judge whether a reason is the main one.
 

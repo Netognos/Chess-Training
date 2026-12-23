@@ -622,7 +622,8 @@ def _short_line(p: dict, fact: dict | None) -> str:
     san = p["san"]
     cls = p.get("cls")
     if cls == "book":
-        return f"{san}: a known opening move."
+        from .opening_depth import short
+        return short(p) or f"{san}: a known opening move."
     if fact and cls in ("inaccuracy", "mistake", "blunder"):
         sym = {"inaccuracy": "?!", "mistake": "?", "blunder": "??"}[cls]
         if fact.get("missed"):
@@ -1202,9 +1203,12 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             if chess.Board(plies[i - 1]["fen"]).is_capture(pm_):
                 p["_prev_to"] = pm_.to_square     # "takes back" only after a capture on that square
                 k_ = i - 1                            # the exchange starts with the first capture of the chain
-                while k_ > 0 and chess.Board(plies[k_ - 1]["fen"]).is_capture(chess.Move.from_uci(plies[k_ - 1]["uci"])) \
-                        and k_ > i - 6:
-                    k_ -= 1
+                for j_ in range(i - 2, max(-1, i - 9), -1):      # checks in between belong to the exchange
+                    bj_, mj_ = chess.Board(plies[j_]["fen"]), chess.Move.from_uci(plies[j_]["uci"])
+                    if bj_.is_capture(mj_):
+                        k_ = j_
+                    elif not (bj_.is_check() or bj_.gives_check(mj_)):
+                        break
                 p["_prev_fen"] = plies[k_]["fen"]
                 j_ = i + 1                            # the game's own exchange must stay won
                 while j_ < len(plies) and j_ < i + 7:
@@ -1686,5 +1690,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         t["move"] = f"{q['num']}{q['san']}"
         t["text"] = (f"From {t['move']}: {t['name'][0].lower() + t['name'][1:]} (usually: {t['result'].replace(' (usually)', '').replace('usually a ', '')}). "
                      f"Plan for {t['stronger']}: {t['attack']}" + (f" For the defender: {t['defend']}" if t["defend"] else ""))
+    for k_ in lessons:                                     # one or two lessons are remembered, five are not
+        lessons[k_] = lessons[k_][:{"beginner": 1, "club": 2}.get(level, 3)]
     return dict(moments=moments, lessons=lessons, level=level, technique=tech, exercises=exercises,
                 endgame_types=etypes)

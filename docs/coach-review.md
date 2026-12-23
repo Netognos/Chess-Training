@@ -40,6 +40,12 @@ A PGN goes in; a review comes out that the app shows under **Analyse → Coach r
 * **Reasons can be checked on the board.** `scripts/briefing_check.py`, `claims_check.py` and `reason_check.py` take the
   statements out of the text again and test them without the code that wrote them.
 * A mistake is judged by a deeper search of the positions before and after it, so a mark is never the noise of a short one.
+* **The story of a piece** (`piece_story.js`, tap a piece): what it does, what holds it back (with the enemy men that cost it
+  most, measured by taking them off the board: `cu/piece_story.py`), squares where it would be worth more or less and why, and
+  its worth through the game. Tapping another square explains that square. With the layer "Piece values" on, a card shows the
+  best and worst piece of both sides and what the last move changed. Only measurements that agree with real searches are told.
+* **The opening compared** (`cu/opening_depth.py`): next to every move of theory the main move, the second one and a rarer one that
+  scored well: how often, how they scored, what each does, the usual next moves and pawn structure, the engine's number.
 * **Opening theory**: a move is theory when masters played it at least five times (`knowledge/openings/masters.bin`,
   over-the-board games of players rated 2200+; looked up for the first 30 half-moves), or when it is a named line. The first move out of theory says how often
   it was played and what strong players choose.
@@ -52,6 +58,7 @@ A PGN goes in; a review comes out that the app shows under **Analyse → Coach r
 | `research/scripts/analyse.py` | one command: PGN in, `.html`, `.md` and `.json` out |
 | `research/cu/review.py` | the engine passes, marks and lines (`review_pgn`) |
 | `research/cu/divide.py` | where the middlegame and the endgame start |
+| `research/cu/piece_story.py`, `opening_depth.py`, `piece_story.js` | why a piece is worth that much; the opening move next to the others |
 | `research/cu/square_map.py`, `journey.py` | worth of the pieces on every square; where a piece is going |
 | `research/cu/playout.py` | does a plan hold against the best replies? |
 | `research/cu/briefing.py`, `structures.py` | the big lines at the start of a phase; pawn structures and their plans |

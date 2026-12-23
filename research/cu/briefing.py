@@ -490,7 +490,14 @@ def _break_text(b: chess.Board, e: dict, c: bool) -> str:
         a.push(m)
         r = chess.Move.from_uci(e["reply"][0]) if e["reply"] else None
         ans = a.san(r) if r and r in a.legal_moves else ""
-        return t + ". It is the break this structure asks for, but not yet" + (f": now {ans} is a good answer" if ans else "")
+        first = ""                                             # the best move of the other side that was played before it in the test
+        for z in b.legal_moves if x.turn != b.turn else []:
+            y = b.copy(stack=False)
+            y.push(z)
+            if y.board_fen() == x.board_fen():
+                first = b.san(z)
+        when = f"after {first} {e['san']}" if first else "now"
+        return t + ". It is the break this structure asks for, but not yet" + (f": {when} {ans} is a good answer" if ans else "")
     pre, last, x = list(e.get("pre") or []), {}, b.copy(stack=False)
     for u in e.get("prep") or []:
         m = chess.Move.from_uci(u)
@@ -1110,6 +1117,9 @@ def later(g: dict) -> dict:
             got, sts, brk = [], steps(b, d, c), breaks(b, d, c)
             if brk:
                 e = brk[0]
+                if e["kind"] != "push" or abs(chess.square_rank(e["frm"]) - chess.square_rank(e["to"])) > 2:
+                    brk = []                               # a capture that was on the board, or a pawn that still had to walk: not a break that 'came'
+            if brk:
                 k = next((k for k in range(i, min(len(plies), stop + 6)) if chess.Board(plies[k]["fen"]).turn == c and chess.Move.from_uci(plies[k]["uci"]).to_square == e["to"]
                           and chess.Board(plies[k]["fen"]).piece_type_at(chess.Move.from_uci(plies[k]["uci"]).from_square) == chess.PAWN
                           and fl(chess.Move.from_uci(plies[k]["uci"]).from_square) == fl(e["frm"])), None)

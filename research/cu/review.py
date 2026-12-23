@@ -1039,6 +1039,8 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
                 else:
                     if cls == "inaccuracy" and lop_ >= 200 and cp_loss < 110:
                         cls = "good"                   # far from equal, a point more or less is within the engine's doubt
+                    if cls == "inaccuracy" and lop_ >= 300 and cp_loss < 150:
+                        cls = "good"                   # won before and won after it
                     if cls in ("inaccuracy",) and cp_loss < 30:
                         cls = "good"                   # a few hundredths in a clear position: engine noise, no mark
                     if cls == "blunder" and cp_loss < 150 and mover1 >= 33:
@@ -1321,6 +1323,8 @@ def second_pass(g: dict, pool: EnginePool, D: dict) -> None:
     from . import follow as FO
     from . import journey as JN
     from . import plan_windows as PW
+    from . import opening_depth as OD
+    from . import piece_story as PS
     from . import square_map as SM
     plies, tn = g["plies"], D["tests"]                         # tn: nodes for one test of a plan, a trade or a square
     moves = [chess.Move.from_uci(q["uci"]) for q in plies]
@@ -1335,6 +1339,8 @@ def second_pass(g: dict, pool: EnginePool, D: dict) -> None:
             at = {i for _, i in begin} | {0, len(moves)}
             want = ["all" if i in at or i < len(moves) and plies[i]["cls"] in ("inaccuracy", "mistake", "blunder") else {moves[i].from_square} for i in range(len(boards))]
         mp = SM.maps(pool, boards, want)
+        PS.factors(pool, boards, mp)
+        OD.add(plies, boards, pool, 60_000 if D.get("maps") != "moves" else 15_000)
         for q, m_ in zip(plies, mp):
             q.pop("map", None)
             if m_:

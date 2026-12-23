@@ -345,6 +345,10 @@ def _pieces_ok(text: str, b: chess.Board) -> bool:
             return False
         if not _reach(b, col, pt, chess.parse_square(m.group(3))):
             return False
+    for m in re.finditer(r"([Kk]night|[Bb]ishop|[Rr]ook)[^.;]*?\b([a-h][1-8])-([a-h][1-8])", text):      # a route starts where the piece stands
+        pc = b.piece_at(chess.parse_square(m.group(2)))
+        if pc is None or chess.piece_name(pc.piece_type) != m.group(1).lower():
+            return False
     for m in _BISHOP_TO.finditer(text):
         sqs = [chess.parse_square(x) for x in m.groups()[1:] if x]
         light = m.group(1) == "light"

@@ -211,7 +211,7 @@ def maps(pool, boards: list, want: list) -> list:
                         d = points(pt, rel.get(s, 1.0) + d * u0 / TYPICAL[pt] / mean[c]) - points(pt, rel.get(s, 1.0))
                     row[t] = STEPS[max(0, min(60, MID + round(10 * d)))]
                 m[chess.square_name(s)] = "".join(row)
-        out.append(dict(v={chess.square_name(s): round(points(b.piece_type_at(s), r), 1) for s, r in rel.items()}, m=m) | (dict(d=1) if danger else {}))
+        out.append(dict(v={chess.square_name(s): round(points(b.piece_type_at(s), r), 1) for s, r in rel.items()}, m=m, k=[round(mean[c], 3) for c in (True, False)]) | (dict(d=1) if danger else {}))
     return out
 
 

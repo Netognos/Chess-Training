@@ -89,7 +89,7 @@ def moves(g, cv) -> list:
 
     def flush():
         if quiet:
-            out.append("- " + " ".join(quiet))
+            out.append("- " + " · ".join(quiet))
             quiet.clear()
         if book:
             out.append(f"- **{book[0]}**" + (f" to **{book[-1]}** known opening moves." if len(book) > 1 else " a known opening move."))
@@ -103,14 +103,28 @@ def moves(g, cv) -> list:
         sh = p.get("short") or ""
         sh = sh.split(": ", 1)[1] if ": " in sh else ""
         plan = p.get("plan_now") if (p.get("plan_now") and not p["plan_now"].get("same") and i + 1 not in cards) else None
+        cmp_ = p.get("compare")
+        if cmp_ and p["cls"] == "book" and not m:
+            flush()
+            out.append(f"- **{mv}** {sh}")
+            if not cmp_["rows"][0]["played"]:              # the main move needs no comparison here; the app shows it
+                out += [f"  - {t}" for t in cmp_["text"]]
+            continue
         if (not sh or "a known opening move" in sh) and isinstance(tu, int) and p["ply"] <= tu and not m:
             book.append(mv)
             continue
         if not sh and not m and not plan and not p.get("structure_now") and p["cls"] not in BAD:
             quiet.append(mv if p["color"] == "w" or not quiet else p["san"])
             continue
+        if not m and not plan and not p.get("structure_now") and p["cls"] not in BAD and not p.get("symbol"):
+            quiet.append(f"**{mv}** {sh}".rstrip("."))
+            if len(quiet) >= 6:
+                flush()
+            continue
         flush()
         show = m or p["cls"] in BAD or p.get("symbol") == "!"
+        if m and p["cls"] in BAD:
+            sh = "(key moment, explained above)"
         out.append((f"- **{mv}{p['symbol']}** {sh}" + (f"  ({ev(p['eval'])} -> {ev(p['eval_after'])})" if show else "")).rstrip())
         if p["cls"] in ("mistake", "blunder") or m and m["kind"] not in ("plan", "good"):
             kinds = ("best", "refutation") if "(missed chance)" in (p.get("short") or "") else ("refutation", "best")
@@ -120,6 +134,8 @@ def moves(g, cv) -> list:
                 while n < min(len(ln["moves"]), 15) and "x" in ln["moves"][n - 1]["san"]:
                     n += 1                             # do not stop in the middle of an exchange
                 out.append(f"  - Line ({ln['name']}): " + numbered(ln["start"], [z["san"] for z in ln["moves"][:n]]))
+        if cmp_:
+            out += [f"  - {t}" for t in cmp_["text"]]
         sn = p.get("structure_now")
         if sn:
             out.append(f"  - **{sn['title']}.** {sn['text']}" + "".join(f" For {sd.capitalize()}: {'; '.join(sn[sd])}." for sd in SIDES if sn[sd]))
