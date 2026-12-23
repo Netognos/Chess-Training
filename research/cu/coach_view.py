@@ -291,6 +291,9 @@ def analyse_move(p: dict) -> dict:
             conc_ = _concrete_loss(fen, chess.Move.from_uci(p["uci"]), ref_u, them)
             if conc_ and conc_ != "GIVEN" and not (mot_ref and out["cause"] == "tactic"):
                 out["reason"] = f"it loses {what}: {conc_}"
+            left_ = _left_hanging(b, chess.Move.from_uci(p["uci"]), rep_mv)
+            if left_:
+                out["reason"], out["cause"], out["plain"] = f"{left_}: {reply}", "forcing", True
             # in an endgame, say where the enemy king walks in
             if p.get("phase") == "endgame" and ref:
                 kb = chess.Board(ref["start"])
@@ -411,7 +414,7 @@ def analyse_move(p: dict) -> dict:
             out["long_term"] = lt_
     mv_ = chess.Move.from_uci(p["uci"])
     if out["cause"] in ("forcing", "quiet_threat", "tactic", "plan", "endgame", "endgame_king", "endgame_rook",
-                        "endgame_pawn"):
+                        "endgame_pawn") and not out.pop("plain", False):
         from .tactic_words import guard_left, weakened_squares
         gl = guard_left(b, mv_) if out["cause"] in ("forcing", "quiet_threat", "tactic") else None
         if gl:
@@ -937,6 +940,22 @@ def _concrete_loss(fen: str, mv: chess.Move, pv: list, col: chess.Color) -> str:
         if rest[0][2] not in a.attacks(mv.to_square):
             txt += f"; the {_PN.get(a.piece_type_at(mv.to_square), 'piece')} no longer guards {chess.square_name(rest[0][2])}"
     return txt
+
+
+def _left_hanging(b: chess.Board, m: chess.Move, reply: chess.Move | None) -> str:
+    """The reply simply takes a piece that was under attack before the move and still is: 'it leaves the queen on b6 under attack'."""
+    from .tactic_words import see_square
+    if reply is None or reply.to_square in (m.to_square, m.from_square):
+        return ""
+    t, us = reply.to_square, b.turn
+    pc = b.piece_at(t)
+    if pc is None or pc.color != us or pc.piece_type in (chess.PAWN, chess.KING) or see_square(b, t, not us) < 3:
+        return ""
+    a = b.copy(stack=False)
+    a.push(m)
+    if a.piece_at(t) != pc or a.is_check() or see_square(a, t, not us) < 3:
+        return ""
+    return f"it leaves the {_PN[pc.piece_type]} on {chess.square_name(t)} under attack"
 
 
 def _won_squares(fen: str, pv: list, col: chess.Color) -> set:

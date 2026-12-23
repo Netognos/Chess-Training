@@ -326,7 +326,7 @@ def structure(b: chess.Board, phase: str) -> dict:
         if pas:
             s.append(f"{SIDE[c]} has {'a passed pawn' if len(pas) == 1 else 'passed pawns'} on {_names(pas[:2])}")
     for c in (True, False):
-        w = [z for z in weak_pawns(b, c) if phase == "endgame" or fl(z[0]) not in (0, 7)]
+        w = [z for z in weak_pawns(b, c) if (phase == "endgame" or fl(z[0]) not in (0, 7)) and not (nm and f"pawn on {sn(z[0])}" in s[0])]        # the structure's own text says it
         if w:
             k = w[0][1]
             same = [p for p, z in w if z == k][:2]
@@ -862,7 +862,7 @@ def _because(b: chess.Board, who: bool, castles: bool = False) -> list:
 
 REASON = {"few": "ten or fewer queens, rooks, bishops and knights are left", "white out": "White's pieces have left the first rank",
           "black out": "Black's pieces have left the last rank", "both out": "the pieces of both sides have left the back rank",
-          "mixed": "the two armies have run into each other all over the board"}
+          "mixed": "the pieces of both sides are in contact with each other"}
 
 
 def write(g: dict) -> None:
