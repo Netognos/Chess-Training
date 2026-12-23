@@ -511,7 +511,8 @@ def _apply(g: dict, views: list) -> None:
         if q["cls"] != "inaccuracy" and re.match(r"\S+: (?:the pawn move )?" + re.escape((san or "").rstrip("+")) + r"\+? was (?:clearly )?better[^;]*(?:; it costs[^;]*)?$", q.get("short") or ""):
             from .line_notes import critical                   # it says only what was better: also say what the move runs into
             c = critical(q, False, q["short"], most=1)
-            if c and c.split(": ", 1)[-1] not in q["short"] and not re.match(r"\d+\.+" + re.escape(san), c):
+            told = any(c.split(": ", 1)[-1] in (m.get("critical") or "") for m in ms) if c else True      # the key moment shows it next to the text
+            if c and not told and c.split(": ", 1)[-1] not in q["short"] and not re.match(r"\d+\.+" + re.escape(san), c):
                 q["short"] = q["short"].rstrip(".") + f"; {c}."
         if not any(OPEN.search(x or "") for x in [q.get("short")] + [m["text"] for m in ms]):
             continue

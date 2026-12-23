@@ -11,7 +11,7 @@
     python3 scripts/analyse.py game.pgn --depth instant --me YourName   # 7 to 17 s
     python3 scripts/analyse.py game.pgn --depth fast --me YourName      # 13 to 30 s
     python3 scripts/analyse.py game.pgn --depth deep --me YourName      # 45 s to a little over two minutes
-    python3 scripts/analyse.py game.pgn --depth max --me YourName       # several minutes; the most important marked moves get a search per candidate
+    python3 scripts/analyse.py game.pgn --depth max --me YourName       # about eight minutes; the most important marked moves get a search per candidate
 
 Times: six games of 45 to 138 half-moves on 2 slow server cores. The engine part (about two thirds) gets shorter with every core.
 

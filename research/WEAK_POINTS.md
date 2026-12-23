@@ -1,6 +1,6 @@
 # Weak points of the coach, and what each one needs
 
-State of 23 December 2026, after eight rounds with testers on games that were not used for building. The testers are AI agents with an
+State of 23 December 2026, after nine rounds with testers on games that were not used for building (the last four are in the table). The testers are AI agents with an
 engine in different roles (chess trainer, club player, fact checker, code auditor). They were asked to be strict.
 
 | Round | Trainer | Club player / checker | What was wrong most |
@@ -42,7 +42,7 @@ These checks only see what they can test on the board; they do not judge whether
 - Needs: running the coach over some hundred of your own games (one night with `--depth fast`) and a small profile file.
 
 ## 6. Speed
-- Measured on 2 slow server cores, games of 45 to 138 half-moves: instant 6 to 17 s, fast 13 to 30 s, deep 45 s to two minutes, max about ten
+- Measured on 2 slow server cores, games of 45 to 138 half-moves: instant 6 to 17 s, fast 13 to 30 s, deep 45 s to two minutes, max about eight
   minutes.
 - About a third is text work on one core (3 to 4 s), the rest is the engine, which gets faster with every core.
 - A couple of seconds needs 8 or more cores, and the text work spread over cores.
