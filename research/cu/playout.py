@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import chess
 
-SLACK, SLACK_WP = 45, 3.0                                    # a step may cost this much: centipawns, or win chance in a decided position
+SLACK, SLACK_WP, SLACK_MAX = 45, 3.0, 120                   # a step may cost 45 centipawns; in a decided position 3% win chance, never more than 120
 
 
 def _score(line, turn: bool) -> tuple:
@@ -16,6 +16,10 @@ def _score(line, turn: bool) -> tuple:
     if cp is None:
         cp = 3000 if (e.get("mate") or 0) > 0 or e["wp"] > 50 else -3000
     return max(-3000, min(3000, cp)), e["wp"]
+
+
+def _fine(cp: float, wp: float) -> bool:
+    return cp <= SLACK or wp <= SLACK_WP and cp <= SLACK_MAX
 
 
 def play(pool, jobs: list, nodes: int, plies: int = 10, spare: int = 2) -> list:
@@ -67,7 +71,7 @@ def play(pool, jobs: list, nodes: int, plies: int = 10, spare: int = 2) -> list:
                 s["on"] = False
                 continue
             sg, top = (1 if s["c"] else -1), s["known"][r.best.pv[0]]
-            ok = next((u for u in s["cand"] if u in s["known"] and (sg * (top[0] - s["known"][u][0]) <= SLACK or sg * (top[1] - s["known"][u][1]) <= SLACK_WP)), None)
+            ok = next((u for u in s["cand"] if u in s["known"] and _fine(sg * (top[0] - s["known"][u][0]), sg * (top[1] - s["known"][u][1]))), None)
             if ok:
                 s["want"].remove(ok)
                 s["held"].append(ok)

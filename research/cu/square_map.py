@@ -493,7 +493,8 @@ def held_back(b: chess.Board, s: int) -> str:
             own.sort(key=lambda p: (b.piece_type_at(p) != chess.PAWN, -_rk(p, c)))
             nm = [f"the {PN[b.piece_type_at(p)]} on {sn(p)}" for p in own[:2]]
             if all(b.piece_type_at(p) == chess.PAWN for p in own[:2]):
-                return f"its own pawn{'s' if len(own) > 1 else ''} on {' and '.join(sn(p) for p in own[:2])} block{'s' if len(own) == 1 else ''} it"
+                one = len(own) == 1
+                return f"its own pawn{'' if one else 's'} on {' and '.join(sn(p) for p in own[:2])} " + (f"block{'s' if one else ''} it" if n <= 2 else f"stand{'s' if one else ''} in its way")
             return f"{' and '.join(nm)} stand{'s' if len(nm) == 1 else ''} in its way"
         same = [p for p in b.pieces(chess.PAWN, c) if chess.BB_SQUARES[p] & SQUARE_COLOUR[s]]
         if len(same) >= 5:

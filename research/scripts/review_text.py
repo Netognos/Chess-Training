@@ -3,6 +3,7 @@
 usage: python research/scripts/review_text.py reviews/GAME.json [OUT.md]        (REVIEW_LEVEL=beginner|club|advanced)
 """
 import json
+import re
 import os
 import sys
 
@@ -46,7 +47,7 @@ def coach_view(g, cv, h) -> list:
     out.append("### Key moments")
     for m in cv["moments"]:
         out.append(f"- **{m['title']}** ({m['side']}{', missed chance' if m['kind'] == 'missed' else ''}): {m['text']}"
-                   + (f" Better: {m['better']} ({m['line']})." if m.get("better") else "")
+                   + (f" {'The line' if re.search(r'(?<!\w)' + re.escape(m['better'].rstrip('+#')) + r'(?!\w)', m['text']) else 'Better: ' + m['better']}: {m['line']}." if m.get("better") else "")
                    + (f" Critical moves: {m['critical']}." if m.get("critical") else "")
                    + (f" Ask yourself: {m['ask']}" if m.get("ask") else "")
                    + (f" Rule: {m['rule']}" if m.get("rule") else ""))
@@ -68,14 +69,16 @@ def coach_view(g, cv, h) -> list:
 def briefing(c) -> list:
     """The big lines at the start of a phase."""
     out = [f"### The {c['phase']} starts here", f"({c['start']}) {c['stand']}"]
+    if c.get("kings"):
+        out.append(f"- **The kings.** {c['kings']}")
     if c["structure"]["text"]:
         out.append(f"- **Pawn structure{': ' + c['structure']['name'] if c['structure']['name'] else ''}.** {c['structure']['text']}")
     if c.get("type"):
         t = c["type"]
-        out.append(f"- **Type of ending: {t['name']}** (usually: {str(t['result']).removeprefix('usually ')}). For {t['stronger']}: {t['attack']}" + (f" For the defender: {t['defend']}" if t["defend"] else ""))
+        out.append(f"- **Type of ending: {t['name']}** {'' if 'depends' in str(t['result']) else f" (usually: {str(t['result']).removeprefix('usually ')})"}. For {t['stronger']}: {t['attack']}" + (f" For the defender: {t['defend']}" if t["defend"] else ""))
     for sd in SIDES:
         out += [f"- {sd.capitalize()}. **{r['k']}:** {r['t']}" for r in c["sides"].get(sd) or []]
-    return out + ["### The moves go on"]
+    return out + ["(What is not listed, such as a pawn break, an outpost or a weak piece, is not there at the moment.)", "### The moves go on"]
 
 
 def moves(g, cv) -> list:
@@ -103,7 +106,7 @@ def moves(g, cv) -> list:
         if (not sh or "a known opening move" in sh) and isinstance(tu, int) and p["ply"] <= tu and not m:
             book.append(mv)
             continue
-        if not sh and not m and not plan and p["cls"] not in BAD:
+        if not sh and not m and not plan and not p.get("structure_now") and p["cls"] not in BAD:
             quiet.append(mv if p["color"] == "w" or not quiet else p["san"])
             continue
         flush()
@@ -117,6 +120,9 @@ def moves(g, cv) -> list:
                 while n < min(len(ln["moves"]), 15) and "x" in ln["moves"][n - 1]["san"]:
                     n += 1                             # do not stop in the middle of an exchange
                 out.append(f"  - Line ({ln['name']}): " + numbered(ln["start"], [z["san"] for z in ln["moves"][:n]]))
+        sn = p.get("structure_now")
+        if sn:
+            out.append(f"  - **The pawn structure is now: {sn['name']}.** {sn['text']}" + "".join(f" {sd.capitalize()} usually plays: {'; '.join(sn[sd])}." for sd in SIDES if sn[sd]))
         if plan:
             out.append(f"  - {plan['side']}'s plan from here: {plan['goal']}. " + " ".join(f"{s['n']}. {s['move']} ({s['why']})." for s in plan["steps"]))
     flush()

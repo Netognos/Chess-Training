@@ -12,6 +12,7 @@ import chess
 
 from .basics import PN, sn
 from . import square_map as SM
+from .consequence import _see
 
 BAD = ("inaccuracy", "mistake", "blunder")
 
@@ -103,6 +104,10 @@ def text(q: dict, j: dict) -> tuple[str, int]:
             top = SM.best_square(b, mp, s)
             best = top and top[1] <= j["g"] + 0.1
             x = f" ({num(j['g'])})" if num(j["g"]) else ""
+            if chess.square_rank(s) == (0 if b.turn else 7) and q.get("phase") == "opening" and b.piece_type_at(s) in (chess.KNIGHT, chess.BISHOP):
+                return f"develops the {p}: {w[0][1]}", 3
+            if _see(b, s, not b.turn) >= 1:                    # it had to go anyway
+                return f"the {p} has to leave {j['s']}; on {j['t']} {w[0][1]}", 3
             return f"the {p} gets {'its best square' if best else 'a better square'}{x}: {w[0][1]}", 4 if w[0][0] >= 3 else 3
     return "", 0
 

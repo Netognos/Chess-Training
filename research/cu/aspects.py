@@ -44,7 +44,7 @@ def _time(plies: list, c: str, h: dict) -> tuple[list, list]:
     good, bad = [], []
     slow = base / 20
     avg = sum(spent.values()) / max(1, len(spent))
-    fast = max(2.0, min(5.0, avg * 0.5))
+    fast = max(2.0, min(base / 60, avg * 0.5))
     late = [q for q in qs if q.get("clk", base) < max(10, base * 0.08)]
     err = [q for q in qs if (q.get("cls") in BAD or q.get("slip"))]
     big = sorted(((spent.get(q["ply"], 0), q) for q in qs), key=lambda x: -x[0])[:2]
@@ -63,7 +63,7 @@ def _time(plies: list, c: str, h: dict) -> tuple[list, list]:
             bad.append(f"spent {spent[q['ply']]:.0f} of the last {had:.0f} seconds on {_nm(q)}")
             break
     if rushed:
-        bad.append(f"played {_names(rushed)} in {fast:.0f} seconds or less with time left to think" + (f" (only {used / 60:.0f} of {base / 60:.0f} minutes were used in the whole game)" if base >= 180 and used < 0.5 * base else ""))
+        bad.append("played " + " and ".join(f"{_nm(q)} in {max(1, spent[q['ply']]):.0f} second{'s' if spent[q['ply']] >= 1.5 else ''}" for q in rushed[:2]) + " with time left to think" + (f" (only {used / 60:.0f} of {base / 60:.0f} minutes were used in the whole game)" if base >= 180 and used < 0.5 * base else ""))
     le = [q for q in late if q.get("cls") in BAD]
     if le and len(late) >= 4 and not lost_on_time:
         bad.append(f"ran low on time (under {max(10, base * 0.08):.0f} seconds from {_nm(late[0])}) and then went wrong with {_names(le)}")
@@ -101,14 +101,17 @@ def build(g: dict, windows: list) -> dict:
             err = sorted([q for q in op if q.get("cls") in BAD], key=lambda q: -float(q.get("loss") or 0))
             if err:
                 bad.append(f"went wrong early with {_names(err)}")
-            if s.get("castled"):
+            k_ = next((q for q in qs if q["san"].startswith("O-O")), None)
+            if s.get("castled") and not (k_ and k_.get("cls") in BAD):
                 good.append(f"got the king to safety with {s['castled']}")
+            elif s.get("castled"):
+                pass                                           # the mistake is named above
             elif len(qs) >= 15 and g.get("result") != ("1-0" if c == "w" else "0-1") and not _castled(plies, c) and any(q["cls"] in BAD for q in qs[10:25]) and chess.Board(plies[min(len(plies) - 1, 30)]["fen"]).queens:
                 bad.append("the king stayed in the centre while the queens were on the board")
             dv, tr = s.get("developed"), s.get("traded", 0)
             if dv is not None and len(qs) >= 12:
                 if dv <= 2:
-                    bad.append(f"only {max(0, dv - tr)} of the {4 - tr} remaining minor pieces were developed when the opening ended")
+                    bad.append(f"{f'only {dv - tr}' if dv > tr else 'none'} of the {4 - tr} remaining minor pieces {'was' if dv - tr == 1 else 'were'} developed when the opening ended")
             fb = next((q for q in qs if q.get("cls") in BAD), None)
             n1 = chess.Board(fb["fen"]).fullmove_number if fb else 0
             if n1 >= 10 and not err:
@@ -356,9 +359,10 @@ def summary(g: dict) -> str:
             q = plies[max(cand, key=lambda i: float(plies[i].get("loss") or 0))]
             w = (q.get("short") or "").split(": ", 1)
             w = re.sub(r" \([^)]*\)", "", w[1]).split("; ")[0].split(". Better")[0].rstrip(".") if len(w) > 1 else ""
-            w = re.sub(r"^(it loses [^:]*): (\S+)$", r"\1 after \2", w)
+            r = re.match(r"it (loses|allows|leaves|misses|goes into|walks into) ([^:;]*?)(?:: .*)?(?:, and more follows.*|, starting with .*)?$", w)
+            past = {"loses": "lost", "allows": "allowed", "leaves": "left", "misses": "missed", "goes into": "went into", "walks into": "walked into"}
             a = (q.get("alternatives") or [None])[0]
-            out.append(f"It was decided by {_nm(q)}" + (f": {w}" if w else "") + "." + (f" {a['san']} was the move." if a and a["san"] not in w else ""))
+            out.append(f"It was decided by {_nm(q)}" + (f", which {past[r[1]]} {r[2]}" if r else f": {w}" if w else "") + "." + (f" {a['san']} was the move." if a and a["san"] not in w else ""))
         elif k < len(plies):
             out.append(f"{'White' if win == 'w' else 'Black'} was on top from {_nm(dict(plies[k], symbol=''))} on and never let go.")
     elif win:
@@ -419,7 +423,7 @@ def _own_lessons(g: dict, v: dict) -> None:
         r = next((x for p in v["aspects"][side] if p["part"] == "Use of time" for x in p["bad"] if x.startswith(("played ", "used only"))), None)
         if r:
             t = "Before every move, take ten seconds to look at the opponent's checks and captures."
-            ls.setdefault(side, []).insert(1, dict(cause="time", rule=t, moves=[], text=f"{t} You {r}."))
+            ls.setdefault(side, []).insert(1, dict(cause="time", rule=t, moves=[], text=f"{t} The clock left you that time (see Use of time)."))
         ls[side] = ls.get(side, [])[:4]
 
 

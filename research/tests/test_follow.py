@@ -7,6 +7,7 @@ import chess
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from cu import follow as F    # noqa: E402
+from cu.basics import TYPE    # noqa: E402
 
 
 def uci(fen, *sans):
@@ -50,4 +51,4 @@ def test_reasons_name_pieces_that_are_there():
             b.push(chess.Move.from_uci(q["uci"]))
             for s in d["steps"]:
                 for n, sq in re.findall(r"attacks the (?:loose )?(pawn|knight|bishop|rook|queen) on ([a-h][1-8])", s["why"]):
-                    assert b.piece_at(chess.parse_square(sq)) == chess.Piece(F.NUM[n], b.turn), (q["san"], s)
+                    assert b.piece_at(chess.parse_square(sq)) == chess.Piece(TYPE[n], b.turn), (q["san"], s)

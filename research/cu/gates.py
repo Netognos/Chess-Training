@@ -8,10 +8,12 @@ import chess
 
 from .basics import PN as _N, VAL as _V
 from .positional import PN, VAL
+from .reasons import fits
 from .tactic_words import see_square
 
 WORTH = {n: _V[t] for t, n in _N.items() if _V[t]}
 BAD = ("inaccuracy", "mistake", "blunder")
+SAN = r"(?:(?:[KQRBN][a-h1-8]{0,2}x?|[a-h]x)?[a-h][1-8](?:=[QRBN])?|O-O(?:-O)?)[+#]?"
 
 
 def _cp(e: dict | None, c: str) -> int | None:
@@ -60,7 +62,7 @@ def wins(q: dict, t: str) -> str:
                   for n, w in re.findall(r"(a|the|two|three)? ?(pawn|knight|bishop|rook|queen)s?", m.group(2).split(" for ")[0]))
         back = sum(WORTH.get(w, 0) for w in re.findall(r"(pawn|knight|bishop|rook|queen)", m.group(2).split(" for ")[1])) if " for " in m.group(2) else 0
         need = 60 * max(1, val - back)
-        if x - y >= need or (abs(x) > 700 and abs(y) > 500):
+        if x - y >= need or (abs(x) > 700 and abs(y) > 500) or fits(q, val - back):
             return m.group(0)
         why = _idea(q)
         return f"misses {m.group(1)}: {why}" if why else f"misses {m.group(1)}, which was clearly better"
@@ -348,6 +350,20 @@ def also_fine(q: dict, better: str | None) -> str:
 def polish(q: dict, t: str) -> str:
     """The same facts in better words; a reason that also holds for the move played is no reason."""
     t = re.sub(r"([Ii]t allows) (\S+); \2 (\w+s\b[^;.]*)", r"\1 \2, which \3", t)
+    best = next((x["moves"] for x in q.get("lines", []) if x["kind"] == "best"), [])
+    if len(best) > 1 and "was clearly better" in t:            # the same answer comes after the better move too
+        t = re.sub(r"[Ii]t allows " + re.escape(best[1]["san"]) + r"(?: \([^)]*\))?, and [^;.]*; ", "", t)
+    # the better move prepares the very move that was played
+    t = re.sub(r"(?:[Tt]he (?:pawn )?move )?(\S+) was (?:clearly )?better(?: \([^)]*\))?: threatens " + re.escape(q["san"]) + r"[^.;]*",
+               lambda m: f"too early: {m[1]} first, and then {q['san']} is a real threat", t)
+    # the move in brackets is the same one, or one that comes later
+    t = re.sub(r"(it (?:allows|misses) (" + SAN + r"), which wins [^;.(]*)\(\2 (\w+s\b)", r"\1(it \3", t)
+    t = re.sub(r"(?<![\w(])(" + SAN + r") \((" + SAN + r") (forks|pins|attacks|opens|wins|takes|traps|gives|threatens|pulls|unpins|discovers|deflects)\b",
+               lambda m: f"{m[1]} (it {m[3]}" if m[1].rstrip("+#") == m[2].rstrip("+#") else f"{m[1]} (then {m[2]} {m[3]}", t)
+    t = re.sub(r"(was (?:clearly )?better(?: \([^)]*\))?|was a little more precise): (?:check|gains a little space[^.;]*)(?=[.;])", r"\1", t)
+    if re.search(r"the position (?:is already lost; nothing changes that|stays lost whatever is played)", t):
+        a = _best(q)                                           # nothing to learn from it
+        return f"{q['san']}{q.get('symbol') or ''}: {a['san']} was better, but the position was already lost." if q.get("cls") in BAD and a and a["san"] != q["san"] else f"{q['san']}."
     al = (q.get("alternatives") or [{}])[0].get("uci") or ""
     if al[:2] == q["uci"][:2]:
         t = re.sub(r"(was (?:clearly )?better|more precise): moves the attacked \w+ to safety", r"\1", t)

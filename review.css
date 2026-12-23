@@ -59,15 +59,21 @@ body.review-standalone {
 .g-cur { stroke: #1f6fd1; stroke-width: 2.5; }
 .g-inaccuracy { fill: var(--c-inaccuracy); } .g-mistake { fill: var(--c-mistake); } .g-blunder { fill: var(--c-blunder); }
 .rv-main { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 18px; align-items: start; }
-@media (max-width: 860px) { .rv-main { grid-template-columns: 1fr; } }
+/* a phone: the board stays in view, the explanation comes right under it, the move list last */
+@media (max-width: 860px) {
+  .rv-main { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .rv-left { display: contents; }
+  .rv-boardwrap { order: 1; position: sticky; top: calc(var(--hdr, 52px) + 7px + var(--sub, 46px)); z-index: 5; background: var(--bg, #fff); padding: 4px 0; width: min(100%, 38vh); margin: 0 auto; }
+  .review-standalone .rv-boardwrap { top: 0; width: min(100%, 52vh); }
+  .rv-ctrl { order: 2; } .rv-panel { order: 3; margin-top: 6px; } .rv-layers { order: 4; } .rv-moves { order: 5; }
+}
 .rv-left { position: sticky; top: 8px; }
-@media (max-width: 860px) { .rv-left { position: static; } }
 .rv-boardwrap { display: grid; grid-template-columns: 18px 1fr; gap: 6px; }
 .rv-board .board, .rv-board.board { max-width: none; }
 .rv-evalbar { position: relative; background: #3a3a3a; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column-reverse; }
 .rv-evalbar.flip { flex-direction: column; }
 .rv-evalfill { background: #f2f2f2; transition: height .25s; }
-.rv-evaltxt { position: absolute; left: 0; right: 0; bottom: 3px; font-size: 9px; text-align: center; color: #555; font-weight: 700; writing-mode: vertical-rl; transform: rotate(180deg); }
+.rv-evaltxt { position: absolute; left: 0; right: 0; bottom: 3px; font-size: 10.5px; text-align: center; color: #555; font-weight: 700; writing-mode: vertical-rl; transform: rotate(180deg); }
 .rv-ctrl { display: flex; gap: 6px; margin: 10px 0 6px 24px; }
 .rv-b { flex: 1; padding: 9px 0; font-size: 17px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
 .rv-b:hover { border-color: var(--accent); }
@@ -148,3 +154,5 @@ body.review-standalone {
 .rv-brief { border-left: 4px solid var(--brass, #b8892b); } .rv-piece { border-left: 4px solid #1f6fd1; }
 .rv-ph { margin: 0 0 10px; }
 .rv-board .sq { cursor: pointer; }
+.rv-part { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+.rv-part > summary { cursor: pointer; font-weight: 700; font-size: 15.5px; padding: 4px 0; }

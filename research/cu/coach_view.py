@@ -17,7 +17,9 @@ import re
 import chess
 
 from .basics import PN as _PN, SIDE, passed as _is_passed
+from .consequence import _see
 from .material import forcing_cut, outcome
+from .reasons import no_recapture
 from .tactic_words import motif
 
 BANDS = [(78, "winning"), (60, "clearly better"), (55, "slightly better"), (45, "about equal"),
@@ -29,6 +31,7 @@ RULES = {
     "tactic": "After your move, look for the opponent's forks, pins and discovered attacks.",
     "missed": "When an enemy piece or pawn is loose, look at the capture first: free material is the first thing to check.",
     "count": "Before you take, count the guards of that square, also sideways, along the diagonals and behind other pieces.",
+    "recapture": "When something of yours is taken, first look whether you can take back.",
     "missed_defended": "A defended piece or pawn can still be won: look at what the recapture allows (a fork, a check, a mate threat).",
     "order": "The right move at the wrong moment can be a mistake: check which move order works before you play.",
     "missed_mate": "Look at your own checks first: a forcing line can end the game.",
@@ -54,6 +57,7 @@ HINTS = {
     "tactic": "Look for a fork, pin or discovered attack.",
     "missed": "Something is loose. Look at every capture.",
     "count": "Which enemy pieces guard the square where you want to take?",
+    "recapture": "Something was just taken.",
     "missed_defended": "Can you take a defended pawn because the recapture walks into something?",
     "order": "Right idea, wrong moment.",
     "missed_mate": "Start with the checks.",
@@ -132,10 +136,25 @@ def _ucis(ln: dict | None) -> list[str]:
     return [m["uci"] for m in ln["moves"]] if ln else []
 
 
+def _only_threats(fen: str, pv: list, c: bool) -> bool:
+    """The first two moves of side c in this line are checks, captures or attacks on something that would fall."""
+    b = chess.Board(fen)
+    for i, u in enumerate(pv[:4]):
+        m = chess.Move.from_uci(u)
+        if m not in b.legal_moves:
+            return False
+        ok = b.turn != c or b.is_capture(m) or b.gives_check(m)
+        b.push(m)
+        if not ok and not any(_see(b, s, c) >= 1 for s in b.attacks(m.to_square) if b.color_at(s) == (not c) and b.piece_type_at(s) != chess.KING):
+            return False
+    return len(pv) >= 8
+
+
 def _sans(ln: dict | None, n: int = 6) -> str:
-    """'42...Ra2 43.Kg3 Ra4' style, n plies."""
+    """'42...Ra2 43.Kg3 Ra4' style: n plies, and more when they end in the middle of an exchange."""
     if not ln:
         return ""
+    n = len(forcing_cut(ln["start"], [m["uci"] for m in ln["moves"]], n, n + 6))
     b = chess.Board(ln["start"])
     out = []
     for i, m in enumerate(ln["moves"][:n]):
@@ -192,6 +211,8 @@ def analyse_move(p: dict) -> dict:
             pass
     # what the move played gives the opponent (the refutation line starts with the move played)
     oc_ref = outcome(fen, forcing_cut(fen, ref_u, 7), them) if ref_u else None   # the immediate consequence only
+    if ref_u and not (oc_ref.gain or oc_ref.mate) and _only_threats(fen, ref_u, them):
+        oc_ref = outcome(fen, forcing_cut(fen, ref_u, 9), them)       # g4, g5 and then the knight falls: longer, but forced
     oc_best = outcome(fen, best_u[:12], us) if best_u else None
     if oc_best and oc_best.gain and not oc_best.mate and (outcome(fen, best_u[:9], us).net < 1 or
                                                          _concrete_loss(fen, chess.Move.from_uci(best_u[0]), best_u, us) == "GIVEN"):
@@ -830,7 +851,8 @@ def _why_better0(p: dict, better: str) -> str:
     al_ = next((a for a in p.get("alternatives") or [] if a.get("san") == better), None)
     if al_:
         from .consequence import takes_guard
-        g_ = takes_guard(p["fen"], al_["uci"])
+        from .reasons import king_first
+        g_ = takes_guard(p["fen"], al_["uci"]) or king_first(p)
         if g_:
             return g_
     m = re.match(r"Why (\S+) \([^)]*\): ([^;.]+)", p.get("why") or "")
@@ -1033,13 +1055,10 @@ def _plain_reason(p: dict) -> str:
         if b.move_stack == [] and p.get("_prev_to") == m.to_square:
             back = True
         txt = f"takes {'back ' if back else ''}the {_PN.get(cap, 'piece')}"
-        if back and p.get("_prev_fen"):
-            from .material import balance as _bl
-            gain_ = _bl(a, b.turn) - _bl(chess.Board(p["_prev_fen"]), b.turn)
-            if p.get("_end_fen"):
-                gain_ = min(gain_, _bl(chess.Board(p["_end_fen"]), b.turn) - _bl(chess.Board(p["_prev_fen"]), b.turn))
-            if gain_ >= 1 and _mover_wp(p, True) >= 25:   # no 'wins' when the trade leaves a lost position
-                txt = f"takes the {_PN.get(cap, 'piece')}" + (f": the exchange has won {'a pawn' if gain_ == 1 else 'two pawns' if gain_ == 2 else 'a piece'}" if gain_ <= 4 else "")
+        if back and p.get("_chain") and _mover_wp(p, True) >= 25:      # no 'wins' when the trades leave a lost position
+            oc_ = outcome(p["_prev_fen"], p["_chain"], b.turn, plies=len(p["_chain"]))
+            if oc_.net >= 1 and oc_.words():
+                txt = f"takes the {_PN.get(cap, 'piece')}; in these trades {'White' if b.turn else 'Black'} has won {oc_.words()}"
         if a.is_check():
             txt += " with check"
         if b.legal_moves.count() == 1:
@@ -1066,6 +1085,9 @@ def _plain_reason(p: dict) -> str:
 
 def build_levels(g: dict) -> dict:
     """The coach view at three levels; the club level also sits at the top level for older viewers."""
+    for q in g["plies"]:
+        if q.get("symbol") == "!":                             # given again below, when it still deserves it
+            q["symbol"] = ""
     from . import plans as PL
     from .square_map import values
     values.cache_clear()
@@ -1094,12 +1116,13 @@ def build_levels(g: dict) -> dict:
     from . import gates as GT_
     from . import journey as JN_
     from . import long_view as LV_
+    from . import reasons as RS_
     from . import story as ST_
     try:
         BR_.write(g)
     except Exception as e_:    # noqa: BLE001
         g.setdefault("coach_errors", []).append(f"briefing: {e_!r}")
-    for step_ in (LN.decorate, LV_.apply, JN_.apply, GT_.apply, ST_.apply):
+    for step_ in (LN.decorate, LV_.apply, JN_.apply, GT_.apply, RS_.apply, ST_.apply):
         try:
             step_(g, list(out.values()))
         except Exception as e_:    # noqa: BLE001
@@ -1137,7 +1160,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             try:
                 import copy
                 if i not in g.setdefault("_facts", {}):          # the same for all three levels: worked out once
-                    g["_facts"][i] = analyse_move(p)
+                    g["_facts"][i] = no_recapture(plies, i, analyse_move(p))
                 facts[i] = copy.deepcopy(g["_facts"][i])
             except Exception:    # noqa: BLE001
                 facts[i] = None
@@ -1167,7 +1190,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                     if not (bj_.is_capture(mj_) or mj_.promotion):
                         break
                     j_ += 1
-                p["_end_fen"] = plies[j_]["fen"] if j_ < len(plies) else None
+                p["_chain"] = [plies[x_]["uci"] for x_ in range(k_, j_)]
         p["short"] = short_line(p, facts.get(i), plies[i + 1:i + 3])
         if "in the line shown" in p["short"]:
             p["short"] = _fallback(p)              # no line is shown next to the one-liner
@@ -1199,7 +1222,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             p["short"] = _fallback(p)             # the same sentence twice in a row says nothing new
         p.pop("_prev_to", None)
         p.pop("_prev_fen", None)
-        p.pop("_end_fen", None)
+        p.pop("_chain", None)
         if re.search(r": (keeps the forced mate going|the mate can no longer be stopped|the position is already lost)", p["short"]):
             k_ = (p["color"], p["short"].split(": ", 1)[1])
             mate_seen[k_] = mate_seen.get(k_, 0) + 1
@@ -1269,6 +1292,8 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             vt_g = _VG.get(b.piece_type_at(mv.to_square), 1); vf_g = _VG.get(b.piece_type_at(mv.from_square), 1)
             if (not b.is_attacked_by(not b.turn, mv.to_square) and vt_g >= 3) or vt_g - vf_g >= 2:
                 continue
+        if ((p.get("human") or {}).get("played") or 0) >= 0.5:
+            continue                                           # most players at this level find it
         kept_ = abs(_mover_wp(p, False) - _mover_wp(p, True)) <= 6
         if w0 - w1 >= 15 and kept_ and not (b.is_capture(mv) and prev_cap) and len(list(b.legal_moves)) > 3 and 10 < w0 < 97:
             goods.append((w0 - w1, i, "gap"))
@@ -1346,7 +1371,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                        if _bl(chess.Board(plies[k]["fen"]), col_) - _bl(chess.Board(p["fen"]), col_) >= 2), None)
             seq_ = " ".join((f"{plies[k]['num']}" if (plies[k]["color"] == "w" or k == i) else "") + plies[k]["san"]
                             for k in range(i, k_)) if k_ else ""
-            text_ = (f"It starts the sequence that wins material in the game ({seq_})." if seq_ else "A strong move.")
+            text_ = f"A strong move: {seq_} follows and wins material." if seq_ else "A strong move."
         else:
             own_ = _why_better(p, p["san"]) or _plain_reason(p)
             sg_ = 1 if p["color"] == "w" else -1
@@ -1444,7 +1469,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
                         seq_ = " ".join((plies[j]["num"] if (plies[j]["color"] == "w" or j == i0_ + 1) else "") + plies[j]["san"]
                                         for j in range(i0_ + 1, k + 1))
                         one_ = k == i0_ + 1 and re.search(r"(?<!\w)" + re.escape(plies[k]["san"].rstrip("+#")) + r"(?!\w)", m["text"])
-                        m["text"] += f" {SIDE[plies[k]['color']]} found it at once." if one_ else f" In the game the opponent cashed in: {seq_}, winning material."
+                        m["text"] += f" {SIDE[plies[k]['color']]} found it at once." if one_ else f" In the game the opponent cashed in: {seq_}, " + ("and the pawn became a queen." if "=" in plies[k]["san"] else "winning material.")
                         break
             except Exception:    # noqa: BLE001
                 pass

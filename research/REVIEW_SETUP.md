@@ -1,7 +1,7 @@
 # Review any game: setup and steps
 
 ## Once
-1. Python 3.11+; `pip install python-chess numpy onnxruntime` (see also `requirements.txt`).
+1. Python 3.11+; `pip install python-chess pyyaml numpy onnxruntime` (see also `requirements.txt`).
 2. Stockfish 17 or newer: download it from stockfishchess.org and set `STOCKFISH` to the program file.
 3. Human-move percentages (optional): `pip install maia2 torch onnx`. The first review writes `data/maia2_rapid.onnx`; after that
    only `onnxruntime` is needed. Without it the review simply has no percentages.
@@ -11,7 +11,7 @@
     python3 scripts/analyse.py game.pgn --depth instant --me YourName   # 10 to 15 s on 2 cores, a few seconds on a normal laptop
     python3 scripts/analyse.py game.pgn --depth fast --me YourName      # 15 to 25 s on 2 cores
     python3 scripts/analyse.py game.pgn --depth deep --me YourName      # one to two minutes
-    python3 scripts/analyse.py game.pgn --depth max --me YourName       # several minutes, every candidate searched on its own
+    python3 scripts/analyse.py game.pgn --depth max --me YourName       # several minutes; the most important marked moves get a search per candidate
 
 You get an interactive `.html`, a plain `.md` and the `.json`. A Lichess export with clock times also gives "Use of time".
 The same input gives the same report on the same Stockfish program file: searches are fixed by node count, not by time.
@@ -19,6 +19,7 @@ The same input gives the same report on the same Stockfish program file: searche
 ## How the report is made (cu/)
 engine.py (search) -> review.py (marks, lines) -> divide.py (phases) -> square_map.py (worth of every piece on every square) ->
 briefing.py (big lines at the start of a phase, each break, trade and square tested) -> journey.py (where a piece is going) ->
+playout.py (every plan is played out against the best replies; what does not hold is not shown) ->
 plan_windows.py (plans that several engine lines share) -> coach_view.py (key moments, lessons) -> line_notes.py (what each move of a
 line does) -> long_view.py (what a trade or square changed later) -> gates.py (drops what the board, evaluation or game contradicts) ->
 story.py (the game by phase) -> aspects.py (summary, good/bad) -> follow.py (the plan after each move). More: `docs/coach-review.md`.
@@ -26,8 +27,9 @@ story.py (the game by phase) -> aspects.py (summary, good/bad) -> follow.py (the
 ## Testing without fooling yourself
 * `scripts/own_games.py --pool tune|test`: fixed split of real games; only `tune` may be looked at while building.
 * `scripts/claims_check.py`, `scripts/reason_check.py`, `scripts/briefing_check.py`: independent checks of statements, reasons and the
-  big lines (no code shared with cu/). `briefing_check.py --engine 2000000` also searches every tested claim much deeper.
+  big lines (they share only the engine with cu/). `briefing_check.py --engine 2000000` also searches every tested claim much deeper.
 * `scripts/map_check.py`: the piece-square map against a search a thousand times longer.
 * `scripts/depth_check.py DEEP FAST`: what a faster setting loses.
 * `scripts/endgame_types_check.py`: endgame advice on random positions.
-* `scripts/rebuild_coach.py`: new wording on old analyses, about one second per game.
+* `scripts/rebuild_coach.py`: new wording on old analyses, about two seconds per game; `--tests fast` also repeats the piece map, the
+  cards and the plan tests. Both need Stockfish, but not a new analysis of the moves.

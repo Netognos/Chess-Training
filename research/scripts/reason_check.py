@@ -18,7 +18,7 @@ def kind(q):
         return "none"
     concrete = [p for p in re.split(r"; |, and |: ", body) if not EVAL.search(p) and not re.search(r"\ballows \S+$|^it allows \S+$|was (clearly |much )?better", p.rstrip("."))]
     concrete = [p for p in concrete if len(p.split()) > 2]
-    if concrete:
+    if concrete or "does not take back" in body:
         return "reason"
     return "circular" if "allows" in body else "eval only"
 

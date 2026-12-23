@@ -32,13 +32,14 @@ A PGN goes in; a review comes out that the app shows under **Analyse → Coach r
   3-3-5-9 scale (an average piece on this board has the usual value). The map puts the piece on every other square and
   asks again; captures are played out, so a square where it is simply taken scores low. All texts use this one measure
   (`cu/square_map.py`, checked by `scripts/map_check.py`).
-* **Plans and breaks are tested.** A break is "ready" only if playing it at once costs nothing; otherwise the text says
-  what comes first or why it fails. A better square, a trade and a plan step are each searched before they are named.
+* **Plans and breaks are played out.** Every step of a plan, a break or a way to an outpost is played against the best replies
+  (`cu/playout.py`); a step that costs something is left out, or named as a longer plan when only the moment is wrong. A break is
+  "ready" only if playing it at once costs nothing.
 * **Reasons can be checked on the board.** `scripts/briefing_check.py`, `claims_check.py` and `reason_check.py` take the
   statements out of the text again and test them without the code that wrote them.
 * A mistake is judged by a deeper search of the positions before and after it, so a mark is never the noise of a short one.
 * **Opening theory**: a move is theory when masters played it at least five times (`knowledge/openings/masters.bin`,
-  over-the-board games of players rated 2200+), or when it is a named line. The first move out of theory says how often
+  over-the-board games of players rated 2200+; looked up for the first 30 half-moves), or when it is a named line. The first move out of theory says how often
   it was played and what strong players choose.
 * **Human moves** (optional): the Maia-2 model says how many players of that rating would play the move.
 
@@ -50,13 +51,16 @@ A PGN goes in; a review comes out that the app shows under **Analyse → Coach r
 | `research/cu/review.py` | the engine passes, marks and lines (`review_pgn`) |
 | `research/cu/divide.py` | where the middlegame and the endgame start |
 | `research/cu/square_map.py`, `journey.py` | worth of the pieces on every square; where a piece is going |
+| `research/cu/playout.py` | does a plan hold against the best replies? |
 | `research/cu/briefing.py`, `structures.py` | the big lines at the start of a phase; pawn structures and their plans |
 | `research/cu/plan_windows.py`, `follow.py` | plans several engine lines share; the plan after each move (blue arrows) |
 | `research/cu/coach_view.py`, `line_notes.py`, `long_view.py`, `consequence.py` | key moments, the words for a move, long-term effects |
 | `research/cu/story.py`, `aspects.py` | the game by phase; summary, good and bad per part |
+| `research/cu/basics.py` | names, values and small board questions for all modules |
 | `research/cu/gates.py` | drops or corrects what the board, the evaluation or the game contradicts |
 | `research/cu/endgame_types.py`, `endgame_types_more.py`, `technique.py` | 107 types of endings with their plans; standard methods |
 | `research/cu/maia.py` | the human-move model |
+| `knowledge/openings/profiles.yaml`, `families.yaml` | the idea and the usual plans of an opening, by ECO range and by name |
 | `review.js`, `review.css`, `review.bundle.js` | the viewer; the bundle is made with `sh tools/build_review.sh` |
 | `.github/workflows/review-games.yml` | reviews every PGN uploaded into `games/` |
 | `reviews/` | the reviews the app lists |
@@ -70,4 +74,4 @@ the middlegame and of the endgame), `phase_why`, `briefing[]` (the cards), `coac
 details), `lines[]`, `alternatives[]`, `plan_now`, `human`, `arrows[]`, `map` (`v`: worth per piece; `m`: 64 characters per piece,
 one per square from a1 to h8, `.` = not possible, otherwise the change in steps of 0.1 from -3.0 to +3.0 in the alphabet
 0-9A-Za-z). The raw engine tests (`briefing_tests`, `journeys`, `plan_tests`, `castle_tests`) stay in the file, so
-`scripts/rebuild_coach.py` can write new texts without an engine search of its own.
+`scripts/rebuild_coach.py` can write new texts without analysing the moves again (it asks Stockfish only for quick evaluations).

@@ -39,7 +39,7 @@
   idea: Black fights for d4 with the c-pawn. If the pawns are traded there, Black has the half-open c-file and one more centre pawn, while White is ahead in development.
   white: ["Use the lead in development before the game gets quiet", "Play in the centre and on the kingside"]
   black: ["Rook to the c-file and pressure on the queenside", "The freeing break is ...d5"]
-  rule: In open Sicilians the side that stops attacking usually starts losing.
+  rule: White is ahead in development and Black has the better pawns, so White has to act before the endgame.
 - match: ["Four Knights Game", "Three Knights Opening"]
   idea: Both sides bring the knights out first. The game is sound and even; the tension is about who can play d4 or ...d5 in a good moment.
   white: ["Bb5 or d4 to put questions to the centre", "Castle early and open the centre with the king safe"]
@@ -129,9 +129,9 @@
   rule: An extra move helps only when it is used for a plan.
 - match: ["Horwitz Defense"]
   idea: A flexible first move with the e-pawn. Black can still choose a French, a Queen's Gambit, a Dutch or a Nimzo-Indian.
-  white: ["c4 or e4, depending on which positions you know better"]
+  white: ["c4 and Nc3 build a broad centre", "e4 as soon as Black allows it"]
   black: ["...d5, ...f5 or ...c5 fixes the structure you want"]
-  rule: Move orders matter, so know where you want to end up.
+  rule: Look at the centre pawns after move five; they tell which opening it has become.
 - match: ["Van Geet Opening"]
   idea: The knight comes out first and hits d5 and e4. White hopes for a transposition into better known lines.
   white: ["e4 or d4 next, before the knight is chased"]

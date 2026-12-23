@@ -217,7 +217,16 @@ def _outside_square(b: chess.Board, col: chess.Color) -> str | None:
 
 
 def classify(b: chess.Board) -> dict | None:
-    """The most specific endgame type for this position (None when it is no endgame by the Lichess rule)."""
+    """The most specific endgame type for this position (None when it is no endgame by the Lichess rule), with its words explained."""
+    t = _classify(b)
+    for k in ("attack", "defend") if t else ():
+        if "opposition" in t[k]:
+            t[k] = t[k].replace("the opposition", "the opposition (the kings face each other with one square between them, and the one who has to move must give way)", 1)
+            break
+    return t
+
+
+def _classify(b: chess.Board) -> dict | None:
     if phase(b) != "endgame":
         return None
     f = facts(b)

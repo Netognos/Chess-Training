@@ -134,14 +134,14 @@ def asked(card: dict) -> list:
     for sd in ("white", "black"):
         rows = {r["k"]: r["t"].rstrip(".") for r in card["sides"].get(sd) or []}
         t = []
-        if rows.get("Where to play") and not rows["Where to play"].startswith("No wing"):
+        if rows.get("Where to play"):
             t.append(rows["Where to play"][0].lower() + rows["Where to play"][1:])
         br = rows.get("Key pawn break")
-        if br and not br.startswith("None") and br.split(":")[0] not in " ".join(t):
+        if br and "but not yet" not in br and br.split(":")[0] not in " ".join(t):
             t.append(f"with the break {br.split(':')[0]}")
         if t:
             out.append(f"{sd.capitalize()} had to play {', '.join(t)}.")
-        elif rows.get("Wants to play") and not rows["Wants to play"].startswith("Nothing special"):
+        elif rows.get("Wants to play"):
             first = re.match(r"1\. (.*?)(?:; 2\.|$)", rows["Wants to play"])
             if first:
                 out.append(f"{sd.capitalize()}'s first task was {first[1]}.")
