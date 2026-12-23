@@ -34,7 +34,26 @@ def numbered(fen: str, sans: list) -> str:
     return " ".join(out)
 
 
+def first_page(cv, h) -> list:
+    """The page that the app opens with (cu/teacher.py); the rest of the coach view is closed there under 'More detail'."""
+    T = cv["teach"]
+    out = ["## First page", "### The story of the game", " ".join(T["story"])]
+    if T.get("opening"):
+        out += ["### The opening in this game", T["opening"]]
+    if T["moments"]:
+        out.append(f"### The {['', 'moment', 'two moments', 'three moments'][len(T['moments'])]} that decided it")
+    for m in T["moments"]:
+        out.append(f"- **{m['title']}** ({m['turn']})")
+        out += [f"  - {k}: {m[f]}" for k, f in (("What goes wrong", "what"), ("What happened", "used"), ("Better", "better")) if m[f]]
+    for k, t, f in (("aims", "What to aim for when the middlegame starts", lambda x: x["text"]), ("habits", "Take with you", lambda x: x["rule"] + " " + x["here"] + " [button: try it on the board]")):
+        if T.get(k):
+            out += [f"### {t}"] + [f"- {sd.capitalize()} ({h.get(sd.capitalize())}): {f(T[k][sd])}" for sd in SIDES if sd in T[k]]
+    return out
+
+
 def coach_view(g, cv, h) -> list:
+    if cv.get("teach") and not os.environ.get("REVIEW_ALL"):
+        return first_page(cv, h)
     out = ["## Coach view", cv.get("summary") or ""] + (["### The story of the game", cv["main_story"]] if cv.get("main_story") else [])
     out.append("### The game, phase by phase")
     for p in cv.get("phases") or []:
@@ -71,6 +90,9 @@ def coach_view(g, cv, h) -> list:
     return out
 
 
+MORE = ("Strongest piece", "Good trade", "Wants to play")          # behind a button in the app
+
+
 def briefing(c) -> list:
     """The big lines at the start of a phase."""
     out = [f"### The {c['phase']} starts here", f"({c['start']}) {c['stand']}"]
@@ -82,7 +104,7 @@ def briefing(c) -> list:
         t = c["type"]
         out.append(f"- **Type of ending: {t['name']}** {'' if 'depends' in str(t['result']) else f" (usually: {str(t['result']).removeprefix('usually ')})"}. For {t['stronger']}: {t['attack']}" + (f" For the defender: {t['defend']}" if t["defend"] else ""))
     for sd in SIDES:
-        out += [f"- {sd.capitalize()}. **{r['k']}:** {r['t']}" for r in c["sides"].get(sd) or []]
+        out += [f"- {sd.capitalize()}. **{r['k']}:** {r['t']}" for r in c["sides"].get(sd) or [] if r["k"] not in MORE]
     return out + ["### The moves go on"]
 
 
@@ -112,8 +134,8 @@ def moves(g, cv) -> list:
         if cmp_ and p["cls"] == "book" and not m:
             flush()
             out.append(f"- **{mv}** {sh}")
-            if not cmp_["rows"][0]["played"]:              # the main move needs no comparison here; the app shows it
-                out += [f"  - {t}" for t in cmp_["text"]]
+            if not cmp_["rows"][0]["played"] and " is also common" not in " ".join(cmp_["text"]):              # the main move needs no comparison here; the app shows it
+                out += [f"  - {t}" for t in cmp_["text"] if not t.startswith("A rarer try")]
             continue
         if (not sh or "a known opening move" in sh) and isinstance(tu, int) and p["ply"] <= tu and not m:
             book.append(mv)
@@ -140,7 +162,7 @@ def moves(g, cv) -> list:
                     n += 1                             # do not stop in the middle of an exchange
                 out.append(f"  - Line ({ln['name']}): " + numbered(ln["start"], [z["san"] for z in ln["moves"][:n]]))
         if cmp_:
-            out += [f"  - {t}" for t in cmp_["text"]]
+            out += [f"  - {t}" for t in cmp_["text"] if not t.startswith("A rarer try")]        # behind "other tries" in the app
         sn = p.get("structure_now")
         if sn:
             out.append(f"  - **{sn['title']}.** {sn['text']}" + "".join(f" For {sd.capitalize()}: {'; '.join(sn[sd])}." for sd in SIDES if sn[sd]))

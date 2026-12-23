@@ -181,7 +181,7 @@ def goal(b0: chess.Board, e: chess.Board, pv: list, c: bool, ev_: dict, sts: lis
         if b0.piece_at(p) != chess.Piece(chess.PAWN, not c):
             continue
         a0, a1 = len(b0.attackers(c, p)), len(now.attackers(c, p))
-        pd = any(e.piece_type_at(q) == chess.PAWN for q in e.attackers(not c, p))
+        pd = any(x_.piece_type_at(q) == chess.PAWN for x_ in (b0, e) for q in x_.attackers(not c, p))      # protected now is protected
         if a1 > a0 and a1 >= 2 and not pd and set(now.attackers(c, p)) & ends:
             w = (a1 - a0) + (2 if p in weak else 0)
             if best is None or w > best[0]:

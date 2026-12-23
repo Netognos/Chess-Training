@@ -639,7 +639,9 @@ def _short_line(p: dict, fact: dict | None) -> str:
         return f"{san}: {m.group(1)}."
     t = p.get("text") or ""
     if "keeps the win" in t:
-        return f"{san}: keeps the win."
+        from .teacher import _purpose
+        w = _purpose(p["fen"], p["uci"]) if p.get("fen") and p.get("uci") else ""
+        return f"{san}: {w}." if w and not w.startswith("improves") else f"{san}: keeps the win."
     if "stays lost" in t:
         return f"{san}: the position stays lost whatever is played."
     why = re.match(rf"Why {re.escape(san)} \([^)]*\): ((?:[^;.]|[.](?=[0-9]))+)", p.get("why") or "")   # only a reason for THIS move
@@ -1086,7 +1088,7 @@ def _plain_reason(p: dict) -> str:
         if back and p.get("_chain") and _mover_wp(p, True) >= 25:      # no 'wins' when the trades leave a lost position
             oc_ = outcome(p["_prev_fen"], p["_chain"], b.turn, plies=len(p["_chain"]))
             if oc_.net >= 1 and oc_.words():
-                txt = f"takes the {_PN.get(cap, 'piece')}; in these trades {'White' if b.turn else 'Black'} has won {oc_.words()}"
+                txt = f"takes the {_PN.get(cap, 'piece')}"            # the balance of a long exchange is told once, on the first page
         if a.is_check():
             txt += " with check"
         if b.legal_moves.count() == 1:
@@ -1172,6 +1174,8 @@ def build_levels(g: dict) -> dict:
         FO_.apply(g)
         from . import main_story as MS_
         MS_.apply(g, list(out.values()))
+        from . import teacher as TE_
+        TE_.apply(g, list(out.values()))
     except Exception as e_:    # noqa: BLE001
         g.setdefault("coach_errors", []).append(f"aspects: {e_!r}")
     g.pop("_later", None)

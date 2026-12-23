@@ -65,7 +65,7 @@ def test_story_and_text_report(game, tmp_path, capsys):
     finally:
         sys.argv = old
     t = capsys.readouterr().out
-    assert "The middlegame starts here" in t and "phase by phase" in t
+    assert "The middlegame starts here" in t and "The story of the game" in t
 
 
 def test_the_viewer_gets_what_it_needs(game):

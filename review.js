@@ -233,15 +233,26 @@ export function mount(el, data, opts = {}) {
       <svg class="rv-career" viewBox="0 0 300 44" preserveAspectRatio="none" role="img" aria-label="Its worth through the game"><polyline points="${c.map((p) => `${X(p).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ")}"/>${now ? `<line x1="${X(now)}" x2="${X(now)}" y1="0" y2="44"/>` : ""}</svg>`;
   }
   // why it is worth that much here, with what was measured (map.f: what one enemy man costs it)
+  const openFiles = (b) => [0, 1, 2, 3, 4, 5, 6, 7].filter((f) => ![1, 2, 3, 4, 5, 6].some((r) => b[r * 8 + f]?.toLowerCase() === "p")).length;
   function pieceCard() {
     const map = mapNow(), b = pieces(fenNow());
     if (!st.sel || !map?.m?.[st.sel]) return "";
     const s = idx(st.sel), t = b[s].toLowerCase(), v = map.v?.[st.sel], n = NORMAL[t], best = bestSquares(), F = facts(b, s);
     const num = (g) => (v === undefined ? signed(g) : f1(v + g)), P1 = PIECE[t], loss = map.f?.[st.sel] || [];
-    const level = v === undefined ? 0 : v >= n * 1.08 ? 1 : v <= n * 0.92 ? -1 : 0;
+    // the fair comparison: the same piece on the other squares of this position (a rook may be worth 6 everywhere)
+    const other = [...map.m[st.sel]].map((_, i) => i).filter((i) => !b[i] && i !== s).map((i) => ({ i, g: gainOn(map, st.sel, i) })).filter((x) => x.g !== null), safe = other.filter((x) => x.g > -0.5 * n).map((x) => x.g).sort((x, y) => x - y);
+    const avg = v === undefined || safe.length < 6 ? null : Math.max(0, v + safe[safe.length >> 1]), gap = avg === null ? 0 : v - avg, step = { r: 0.5, q: 0.8 }[t] || 0.4;
+    const level = v === undefined ? 0 : avg === null ? (v >= n * 1.08 ? 1 : v <= n * 0.92 ? -1 : 0) : gap >= step ? 1 : gap <= -step ? -1 : 0;
     const head = v === undefined ? (t === "k" ? "The numbers show how much better or worse (in pawns) the position gets with the king there." : "This piece is pinned: the numbers show what it gains or loses on the squares it can still use.")
-      : `A normal ${P1} is worth ${n}. This one is worth ${level > 0 ? "more" : level < 0 ? "less" : "about that"}${v === 0 ? ": it does nothing at the moment, or it is lost" : ""}.${F.bad[0]?.k === "lost" ? ` <b>Careful: ${esc(F.bad[0].t)}.</b>` : ""}`;
-    const good = F.good.slice(0, 3).map((x) => esc(x.t)), bad = F.bad.filter((x) => x.k !== "lost" || v === undefined).slice(0, 3).map((x) => esc(x.t));
+      : `${avg === null ? `A normal ${P1} is worth ${n}. This one is worth ${level > 0 ? "more" : level < 0 ? "less" : "about that"}` : `On an average square of this position ${t === "q" ? "the queen" : `such a ${P1}`} would be worth ${avg.toFixed(1)} (${n} in the textbook${avg - n >= 0.7 && t === "r" && openFiles(b) ? `; rooks count for more here: ${openFiles(b)} open file${openFiles(b) > 1 ? "s" : ""}` : avg - n >= 0.7 && t === "b" && b.filter((x) => x && x.toLowerCase() === "p").length <= 10 ? "; bishops count for more here: few pawns stand in the way" : ""}): this one stands ${level > 0 ? "better than that" : level < 0 ? "worse than that" : "about average"}`}${v === 0 ? ": it does nothing at the moment, or it is lost" : ""}.${F.bad[0]?.k === "lost" ? ` <b>Careful: ${esc(F.bad[0].t)}.</b>` : ""}`;
+    const good = F.good.slice(0, 3).map((x) => esc(x.t));
+    if (level >= 0 && !good.length && (level > 0 || F.bad.length) && other.length) {                 // nothing special here: then the other squares are worse, and why
+      const tally = {}; let hit = 0; for (const x of other.filter((y) => y.g <= -step)) { const c = compare(b, s, x.i), z = c.taken ? "taken" : c.down[0]?.k?.replace(/\d+/g, ""); if (z === "taken") hit++; else if (z && c.down[0].t) (tally[z] ||= { n: 0, t: c.down[0].t }).n++; }
+      const top = Object.values(tally).sort((x, y) => y.n - x.n)[0], worseN = other.filter((y) => y.g <= -step).length;
+      if (hit * 2 >= worseN || (hit && !top)) good.push(`it is safe here, and on ${hit} of the ${other.length} free squares it would be taken`); else if (top) good.push(`it does no special work, but most other squares are worse: there ${esc(top.t)}`); else if (level > 0) good.push("it is safe here and in nobody's way; most other squares are worse"); else if (v !== undefined) good.push("it does no special work now, but no other square is clearly better either");
+    }
+    if (level < 0 && !F.bad.length && best.length) { const c = compare(b, s, best[0].i); if (c.up[0]) F.bad.push({ k: "miss", t: `other squares give it more to do: on ${name(best[0].i)} ${c.up[0].t}` }); }
+    const bad = F.bad.filter((x) => x.k !== "lost" || v === undefined).slice(0, 3).map((x) => esc(x.t));
     const men = loss.map(([q, d, k]) => `${k === "p" ? `the pawn on ${q} takes squares away from it` : `the ${NAME[b[idx(q)].toLowerCase()]} on ${q} stands in its way`} (without it: ${f1(v - d / 10)})`);
     const row = (i, g, path) => { const c = compare(b, s, i), w = (g > 0 ? c.up : c.down).slice(0, 2).map((x) => x.t), o = (g > 0 ? c.down : []).slice(0, 1).map((x) => x.t);
       return `<li><button class="rv-step${st.at === i ? " on" : ""}" data-at="${name(i)}"><b>${name(i)}: ${num(g)}</b> <span class="muted">(${signed(g)}${path && path.length > 2 ? `, via ${path.slice(1, -1).map(name).join(", ")}` : ""})</span>${w.length ? ` ${esc(w.join("; "))}` : g > 0 ? "" : ""}${o.length ? `<span class="muted">; but ${esc(o[0])}</span>` : ""}</button></li>`; };
@@ -293,14 +304,14 @@ export function mount(el, data, opts = {}) {
   // ---------- the big lines at the start of a phase
   function briefCard(c) {
     if (!c) return "";
-    const rows = (sd) => (c.sides?.[sd] || []).map((r, i) => `<li><button class="rv-step${st.row === r ? " on" : ""}" data-row="${c.ply}:${sd}:${i}"><b>${esc(r.k)}.</b> ${esc(r.t)}</button></li>`).join("");
+    const MORE = ["Strongest piece", "Good trade", "Wants to play"], rows = (sd, more) => (c.sides?.[sd] || []).map((r, i) => MORE.includes(r.k) !== !!more ? "" : `<li><button class="rv-step${st.row === r ? " on" : ""}" data-row="${c.ply}:${sd}:${i}"><b>${esc(r.k)}.</b> ${esc(r.t)}</button></li>`).join("");
     return `<div class="rv-card rv-brief"><h3>The ${c.phase} starts here</h3>
       <p class="small muted">${esc(c.start ? c.start[0].toUpperCase() + c.start.slice(1) + "." : "")}</p>
       <p class="rv-text">${esc(c.stand)}</p>
       ${c.kings ? `<p class="rv-text"><b>The kings.</b> ${esc(c.kings)}</p>` : ""}
       ${c.structure?.text ? `<p class="rv-text"><b>Pawn structure${c.structure.name ? `: ${esc(c.structure.name)}` : ""}.</b> ${esc(c.structure.text)}</p>` : ""}
       ${c.type ? `<p class="rv-text"><b>Type of ending: ${esc(c.type.name)}</b> ${/depends/.test(c.type.result) ? "" : ` (usually: ${esc(String(c.type.result).replace(/^usually /, ""))})`}. ${c.type.stronger === "both sides" ? "For both sides" : `For ${esc(c.type.stronger)}`}: ${esc(c.type.attack)}${c.type.defend ? ` For the defender: ${esc(c.type.defend)}` : ""}</p>` : ""}
-      ${c.sides?.white ? `<div class="rv-two">${SIDES.map(([sd, n]) => `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${n}</b></div><ul class="rv-steps">${rows(sd)}</ul></div>`).join("")}</div><p class="small muted">Tap a line to see it on the board, or tap a piece to see its best squares.</p>` : ""}</div>`;
+      ${c.sides?.white ? `<div class="rv-two">${SIDES.map(([sd, n]) => `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${n}</b></div><ul class="rv-steps">${rows(sd)}</ul>${rows(sd, true) ? `<details class="rv-part"><summary>More</summary><ul class="rv-steps">${rows(sd, true)}</ul></details>` : ""}</div>`).join("")}</div><p class="small muted">Tap a line to see it on the board, or tap a piece to see its best squares.</p>` : ""}</div>`;
   }
 
   // ---------- the coach view: the game phase by phase, good and bad, key moments (with puzzles), lessons
@@ -310,17 +321,31 @@ export function mount(el, data, opts = {}) {
   const wide = () => !window.matchMedia || window.matchMedia("(min-width: 861px)").matches;
   const part = (title, html, open = false) => html ? `<details class="rv-part"${open || wide() ? " open" : ""}><summary>${title}</summary>${html}</details>` : "";
   const moments = (main) => { const l = MOM.map((m, i) => [m, i]).filter(([m]) => main === null || !!m.main === main); return l.length ? `<ol class="rv-moments">${l.map(([m, i]) => `<li><button class="rv-step" data-k="${+m.ply - 1}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.side)} · ${esc(KIND[m.kind] || m.kind)}</span><br>${esc(m.text)}${m.critical ? `<br><span class="small"><b>Critical moves:</b> ${esc(m.critical)}.</span>` : ""}</button>${m.puzzle ? ` <button class="btn small secondary" data-a="pz:${i}">Try it</button>` : ""}</li>`).join("")}</ol>` : ""; };
-  function coachViewCard() {
-    const ls = CV.lessons || {}, ex = CV.exercises || [];
-    return `<div class="rv-card rv-coachview"><h3>Coach view</h3>
-      ${CV0.levels ? `<div class="rv-levels">${Object.keys(LV_NAMES).map((k) => `<button class="btn small ${k === st.level ? "" : "secondary"}" data-a="lv:${k}">${LV_NAMES[k]}</button>`).join("")}</div>` : ""}
-      ${CV.summary ? `<p class="rv-text"><b>${esc(CV.summary)}</b></p>` : ""}
-      ${CV.main_story ? `<h4>The story of the game</h4><p class="rv-text">${esc(CV.main_story)}</p>` : ""}
+  // the first page, told by a teacher (research/cu/teacher.py): story, three moments in three steps, one aim per side, one habit
+  function teachPart(T) {
+    const both = (o, f) => SIDES.map(([sd]) => (o?.[sd] ? `<div><b>${esc(sideName(sd))}</b>${f(o[sd], sd)}</div>` : "")).join("");
+    const go = (i, t) => `<button class="rv-link" data-k="${i}">${t}</button>`;
+    return `<h4>The story of the game</h4><p class="rv-text">${esc(T.story.join(" "))}</p>
+      ${T.opening ? `<h4>The opening in this game</h4><p class="rv-text">${esc(T.opening)}</p>` : ""}
+      ${T.moments.length ? `<h4>${["", "The moment", "The two moments", "The three moments"][T.moments.length]} that decided it</h4>${T.moments.map((m) => `<div class="rv-three"><p class="rv-text"><button class="rv-step" data-k="${m.idx}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.turn)}</span></button></p>
+        ${[["What goes wrong", m.what], ["What happened", m.used], ["Better", m.better]].filter((x) => x[1]).map(([h, t]) => `<p class="rv-text"><b>${h}.</b> ${esc(t)}</p>`).join("")}</div>`).join("")}` : ""}
+      ${T.aims?.white || T.aims?.black ? `<h4>What to aim for when the middlegame starts</h4><div class="rv-two">${both(T.aims, (x) => `<p class="rv-text">${esc(x.text)} ${go(x.idx, "Show the position")}</p>`)}</div>` : ""}
+      ${T.habits?.white || T.habits?.black ? `<h4>Take with you</h4><div class="rv-two">${both(T.habits, (x) => `<p class="rv-text">${esc(x.rule)} <span class="muted">${esc(x.here)}</span> ${go(x.idx, "Try it on the board")}</p>`)}</div>` : ""}`;
+  }
+  function detail(told) {
+    const ls = CV.lessons || {};
+    return `      ${CV.main_story && !told ? `<h4>The story of the game</h4><p class="rv-text">${esc(CV.main_story)}</p>` : ""}
       ${part("The game, phase by phase", CV.phases ? CV.phases.map((p) => `<div class="rv-ph"><button class="rv-step" data-pos="${p.idx}"><b>${esc(p.title)}</b></button>${p.at !== null && BRIEF[p.at]?.sides?.white ? ` <button class="btn small secondary" data-pos="${p.at}">Big lines for both sides</button>` : ""}<ul class="rv-list">${p.lines.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("") : `<ul class="rv-list">${(CV.story || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`, !CV.main_story)}
-      ${MOM.some((m) => m.main) ? part(`The ${["", "moment", "two moments", "three moments"][MOM.filter((m) => m.main).length]} that decided the game`, moments(true), true) + part(`Other moments (${MOM.filter((m) => !m.main).length})`, moments(false)) : part(`Key moments (${MOM.length})`, moments(null))}
+      ${told ? part(`All moments (${MOM.length})`, moments(null)) : MOM.some((m) => m.main) ? part(`The ${["", "moment", "two moments", "three moments"][MOM.filter((m) => m.main).length]} that decided the game`, moments(true), true) + part(`Other moments (${MOM.filter((m) => !m.main).length})`, moments(false)) : part(`Key moments (${MOM.length})`, moments(null))}
       ${part("What went well, what to improve", CV.aspects ? `<div class="rv-two">${SIDES.map(([sd]) => `<div><b>${esc(sideName(sd))}</b>${(CV.aspects[sd] || []).map((x) => `<div class="small"><b>${esc(x.part)}</b><ul class="rv-list">${x.good.map((t) => `<li><span class="rv-do">+</span> ${esc(t)}</li>`).join("")}${x.bad.map((t) => `<li><span class="rv-dont">−</span> ${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>`).join("")}</div>` : "")}
       ${part("Lessons", SIDES.some(([sd]) => ls[sd]?.length) ? `<div class="rv-two">${SIDES.map(([sd]) => ls[sd]?.length ? `<div><b>${esc(sideName(sd))}</b><ul class="rv-list">${ls[sd].map((x) => `<li>${x.moves?.[0] ? `<button class="rv-step" data-k="${x.moves[0] - 1}">${esc(x.text)}</button>` : esc(x.text)}</li>`).join("")}</ul></div>` : "").join("")}</div>` : "")}
-      ${part("The type of ending and its plan", (CV.endgame_types || []).length ? `<ul class="rv-list">${CV.endgame_types.map((t) => `<li><button class="rv-step" data-k="${t.idx}"><b>${esc(t.name)}</b> <span class="small muted">from ${esc(t.move)}${/depends/.test(t.result) ? "" : ` · usually ${esc(t.result)}`}</span><br><span class="small">Plan for ${esc(t.stronger)}: ${esc(t.attack)}${t.defend ? ` Defender: ${esc(t.defend)}` : ""}</span></button></li>`).join("")}</ul>` : "")}
+      ${part("The type of ending and its plan", (CV.endgame_types || []).length ? `<ul class="rv-list">${CV.endgame_types.map((t) => `<li><button class="rv-step" data-k="${t.idx}"><b>${esc(t.name)}</b> <span class="small muted">from ${esc(t.move)}${/depends/.test(t.result) ? "" : ` · usually ${esc(t.result)}`}</span><br><span class="small">Plan for ${esc(t.stronger)}: ${esc(t.attack)}${t.defend ? ` Defender: ${esc(t.defend)}` : ""}</span></button></li>`).join("")}</ul>` : "")}`;
+  }
+  function coachViewCard() {
+    const ex = CV.exercises || [];
+    return `<div class="rv-card rv-coachview"><h3>Coach view</h3>
+      ${CV0.levels ? `<div class="rv-levels">${Object.keys(LV_NAMES).map((k) => `<button class="btn small ${k === st.level ? "" : "secondary"}" data-a="lv:${k}">${LV_NAMES[k]}</button>`).join("")}</div>` : ""}
+      ${CV.teach ? teachPart(CV.teach) + `<details class="rv-part"><summary>More detail: phases, all moments, strengths, endings</summary>${CV.summary ? `<p class="rv-text">${esc(CV.summary)}</p>` : ""}${detail(true)}</details>` : (CV.summary ? `<p class="rv-text"><b>${esc(CV.summary)}</b></p>` : "") + detail(false)}
       ${ex.length && opts.addPuzzles ? `<p><button class="btn small" data-a="addpz">Add ${ex.length} exercise${ex.length > 1 ? "s" : ""} from this game to my puzzles</button> <span class="small muted" id="rvAdded"></span></p>` : ""}
       <p class="small muted">Tap a moment or a phase to jump to it.</p></div>`;
   }

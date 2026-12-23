@@ -934,8 +934,8 @@ def _because(b: chess.Board, who: bool, castles: bool = False) -> list:
     return [t for k, t in out if t]
 
 
-REASON = {"few": "ten or fewer queens, rooks, bishops and knights are left", "white out": "White's pieces have left the first rank",
-          "black out": "Black's pieces have left the last rank", "both out": "the pieces of both sides have left the back rank",
+REASON = {"few": "ten or fewer queens, rooks, bishops and knights are left", "white out": "few pieces are left on White's first rank",
+          "black out": "few pieces are left on Black's last rank", "both out": "few pieces are left on the back ranks",
           "mixed": "the pieces of both sides are in contact with each other"}
 
 

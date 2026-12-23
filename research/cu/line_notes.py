@@ -118,7 +118,8 @@ def note(b: chess.Board, m: chess.Move, prev: chess.Move | None = None, prev_cap
     if not parts and pt != chess.PAWN:
         lp = [s for s in after if s not in before and a.piece_type_at(s) == chess.PAWN and to in a.attackers(c, s)]
         if lp and see_square(a, to, not c) <= 0:
-            parts.append(f"attacks the loose pawn on {chess.square_name(lp[0])}")
+            free = not a.is_attacked_by(not c, lp[0])
+            parts.append(f"attacks the {'loose ' if free else ''}pawn on {chess.square_name(lp[0])}" + ("" if free else ", which is attacked more often than protected"))
             arrows.append(_arrow(to, lp[0], RED))
             w = max(w, 3)
     # saving something

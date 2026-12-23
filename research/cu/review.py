@@ -794,13 +794,60 @@ def _settle(pool, res, boards, moves, fens, nodes, say, most: int = 8) -> None:
             res[fens[i]].lines = new
 
 
+def _stubborn(pool, res, boards, moves, fens, nodes, say, most: int = 24) -> None:
+    """What a mistake really costs is seen after the most stubborn defence. In a short search the end of a line is loose: the losing
+    side helps. So the defender's first two moves in the punishing line, and in the better line, are searched again with several
+    candidates; among moves that are equally good for him the one that gives up least material goes into the line."""
+    from .material import outcome
+    jobs = []
+    for i, mv in enumerate(moves):
+        r0, r1 = res.get(fens[i]), res.get(fens[i + 1])
+        if not (r0 and r0.lines and r1 and r1.lines) or boards[i + 1].is_game_over():
+            continue
+        e0, e1 = ev(r0.best, boards[i].turn), ev(r1.best, boards[i + 1].turn)
+        d = (e0["wp"] - e1["wp"]) * (1 if boards[i].turn else -1)
+        if d < 5:
+            continue
+        for ln, fen in ((r1.lines[0], fens[i + 1]), (r0.lines[0], fens[i])):
+            if ln.mate is None and len(ln.pv) >= 3:
+                jobs.append((d, ln, fen))
+    jobs = sorted(jobs, key=lambda x: -x[0])[:2 * most]
+    if not jobs:
+        return
+    say(f"the most stubborn defence in {len(jobs)} lines")
+    for at in (1, 3):
+        ask = []
+        for _, ln, fen in jobs:
+            b = chess.Board(fen)
+            ok = len(ln.pv) > at
+            for u in ln.pv[:at]:
+                m = chess.Move.from_uci(u)
+                if m not in b.legal_moves:
+                    ok = False
+                    break
+                b.push(m)
+            if ok and not b.is_game_over() and b.legal_moves.count() > 1:
+                ask.append((ln, fen, b.fen()))
+        fs = list(dict.fromkeys(f for _, _, f in ask))
+        got = dict(zip(fs, pool.analyse(fs, nodes=nodes, multipv=3)))
+        for ln, fen, f in ask:
+            r = got.get(f)
+            if not r or not r.best or r.best.mate is not None or r.best.cp is None:
+                continue
+            us = chess.Board(fen).turn                              # the side that profits
+            good = [x for x in r.lines if x.cp is not None and x.pv and x.cp >= r.best.cp - 40]
+            cost = lambda x: outcome(fen, list(ln.pv[:at]) + list(x.pv), us, plies=9).net            # noqa: E731, B023
+            x = min(good, key=lambda x: (cost(x), -x.cp))
+            ln.pv = list(ln.pv[:at]) + list(x.pv)
+
+
 # deep: the reference, minutes per game. fast: seconds per game; neighbouring positions share their search, so far fewer
 # nodes are needed, and only doubtful moves are searched again.
 DEPTH = {"deep": dict(nodes=None, multipv=5, verify=None, jump=None, block=0, extend=None, verify_max=None, deep_max=None, tests=150_000, play=50_000),
          # max: for one game that matters; unstable positions need millions of nodes before the first choice settles
          "max": dict(nodes=600_000, multipv=5, verify=4_000_000, jump=8_000_000, block=0, extend=200_000, settle=10_000_000, verify_max=40, deep_max=16, tests=600_000, play=200_000),
-         "fast": dict(nodes=40_000, multipv=3, verify=150_000, jump=600_000, block=16, extend=8_000, verify_max=16, deep_max=6, tests=40_000, play=12_000),
-         "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=3_000, verify_max=16, deep_max=4, tests=12_000, play=2_500, maps="moves")}
+         "fast": dict(nodes=40_000, multipv=3, verify=250_000, jump=600_000, block=16, extend=20_000, stubborn=80_000, verify_max=16, deep_max=6, tests=40_000, play=12_000),
+         "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=6_000, stubborn=30_000, verify_max=16, deep_max=4, tests=12_000, play=2_500, maps="moves")}
 
 
 def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, progress=None, endgame_min_cp: int = 10, deep_max: int = 16,
@@ -940,6 +987,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
                 res[fens[i_]] = r_
     if D.get("settle"):
         _settle(pool, res, boards, moves, fens, D["settle"], say)
+    _stubborn(pool, res, boards, moves, fens, D.get("stubborn") or min(400_000, (vnodes or 300_000)), say)
     extend_lines(pool, [l_ for r_ in res.values() if r_ for l_ in r_.lines[:2]], [r_.fen for r_ in res.values() if r_
                                                                                   for _ in r_.lines[:2]], D["extend"] or nodes)
     phases = DV.names(boards)                      # the rule Lichess uses, no move numbers
@@ -1017,7 +1065,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
                        if th["games"] else f"{san} is a known opening line."))
             best_line = refute = None
         else:
-            cls = CLS[next(i_ for i_, lim_ in enumerate((2, 5, 10, 15, 999)) if loss <= lim_)]
+            cls = CLS[next(i_ for i_, lim_ in enumerate((2, 6.5, 10, 15, 999)) if loss <= lim_)]
             mate1 = before and before.best and before.best.mate == 1
             played_mate = boards[i + 1].is_checkmate()
             if played_mate:

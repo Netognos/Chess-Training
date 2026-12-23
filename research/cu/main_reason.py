@@ -118,8 +118,29 @@ def order(g: dict, views: list) -> None:
                 q["main_reason"] = m
 
 
+BARE = re.compile(r"((?:the pawn move )?(\S+) was (?:clearly )?better)(?= \(|[;.]|$)(?!: )")
+
+
+def _point(q: dict) -> str:
+    """What the better move does, for a comment that only names it."""
+    from .teacher import _purpose, tell_line
+    best = q["alternatives"][0]
+    t = _purpose(q["fen"], best["uci"])
+    if t and not re.match(r"improves|takes back", t):
+        return t
+    s, _ = tell_line(q["fen"], [m["uci"] for m in best.get("moves") or []], q["color"] == "w", 1, 4)
+    return s
+
+
 def apply(g: dict, views: list) -> None:
     ps = g["plies"]
+    for q in ps:
+        if q.get("cls") in BAD and q.get("alternatives") and q["alternatives"][0]["san"] != q["san"]:
+            m = BARE.search(q.get("short") or "")
+            if m and m[2] == q["alternatives"][0]["san"] and f"{m[2]} {''}" and not re.search(re.escape(m[1]) + r"[^.;]*: ", q["short"]):
+                t = _point(q)
+                if t:
+                    q["short"] = q["short"][:m.end(1)] + ": " + ("it " if not t[0].isdigit() and not t.startswith("after") else "") + t + q["short"][m.end(1):]
     for i, q in enumerate(ps):
         z = quiet_loss(q, ps[i + 1] if i + 1 < len(ps) else None)
         if z:
