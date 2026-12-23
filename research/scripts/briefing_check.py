@@ -203,7 +203,7 @@ def rows(b, c, card, where):
                     ok("outpost reached", path[-1] == s and len(path) - 1 == ["one move", "two moves", "three moves"].index(z[3]) + 1, w, part)
                     hops(b, path, w, part)
         if k == "Wants to play":
-            for part in re.split(r"; (?=\d\. )", t.rstrip(".")):
+            for part in re.split(r"; (?=\d\. )|\. Longer plan[^:]*: ", t.rstrip(".")):
                 z = re.match(rf"\d\. ([NBRQK]?)((?:{SQ}-)+{SQ})(?: \((.*)\))?$", part)
                 if z and z[1]:
                     path = [ps(q) for q in z[2].split("-")]

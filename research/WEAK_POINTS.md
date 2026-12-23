@@ -1,47 +1,52 @@
 # Weak points of the coach, and what each one needs
 
-From five rounds of testers on games the coach was not built on (22 Dec 2026). Overall scores: 5-6 on the locked games, 6.3 on the
-final report before its last fixes. 7 means "usable as the analysis of the game".
+State of 23 December 2026, after eight rounds with testers on games that were not used for building. The testers are AI agents with an
+engine in different roles (chess trainer, club player, fact checker, code auditor). They were asked to be strict.
 
-## 1. The strategic story of a game (biggest gap)
-- Now: plans come from squares that several engine lines share, plus what trades and squares changed later. Correct, but they are
-  separate facts. Testers missed "this is what the game was about" in calm games.
-- Do: recognise the pawn structure at each phase change, attach its standard plans, keep only those the engine lines support, and
-  follow one plan per side through the game.
-- Needs: about 60-80 structure descriptions with plans (36 exist now), and 100-200 games annotated by strong players to compare with.
+| Round | Trainer | Club player / checker | What was wrong most |
+|---|---|---|---|
+| x5 | 4 | 5 | 10 of 16 plans failed when played out |
+| x6 | 5 and 4 | 5 and 6 | plans, the kings, structure changes, no single story |
+| x7 | 4.5 and 4 | 5 and 4.5 | wrong turning point, stock sentences that did not fit the board |
+| x8 (after the fixes above) | | 5.5 | six wrong sentences, all repaired by cause since |
 
-## 2. The reason behind a good move
-- Now: "X was better: attacks the pawn" is true but sometimes not the point.
-- Do: remove or change one thing at a time (take the threat away, pass a move) and see which change removes the advantage. That is the reason.
-- Needs: 5-10 extra engine searches per key moment (deep mode only).
+7 means "usable as my own analysis". The coach is not there yet by this measure. The automatic checks on 36 games: 3,181 statements about
+single moves and 899 about plans and structures, none false; 93 to 100% of the marked moves have a reason that is more than the evaluation.
+These checks only see what they can test on the board; they do not judge whether a reason is the main one.
 
-## 3. Same fact told several times
-- Now: a mistake appears in the story, key moment, lesson and move list.
-- Do: tell it fully once and link to it elsewhere; shorten the story to 4-6 lines.
-- Needs: a layout decision and a pass over the texts, no new data.
+## 1. The main reason, not just a true one (biggest gap)
+- Now: about 6% of the marked moves have no reason at all. Of the others, testers call roughly one in six "true, but not the point".
+- Do: take one thing away at a time (the threat, a guard, one enemy piece) and search again; what makes the advantage disappear is the reason.
+- Needs: 5-10 extra searches for each key moment, only in the deep settings. No new data.
 
-## 4. Engine certainty
-- Now: in wild positions even 4 million nodes put a wrong move first. The deepest setting now gives every candidate its own 10-million-node search.
-- Do: use that for all marked moves in deep mode too, and say "close call" when the gap is small.
-- Needs: computer time: more cores, or a cloud engine.
+## 2. One long-term story per game
+- Now: the big lines at each phase, structure changes, passed pawns, lost castling and the plan after a move are there and played out by the
+  engine. They are still separate facts; the summary has one thread and one turning point.
+- Do: follow the main feature (a weak pawn, a bad piece, an open file) from where it starts to where it decides, in four or five sentences.
+- Needs: 100 to 200 games with comments by strong players to compare with, and a reader who plays at 2000 or better.
 
-## 5. Moves in positions that are already decided
-- Now: big slips are named when they lose a piece or allow mate; others stay silent.
-- Do: add the "last practical chance" and "simplest win" for each side.
-- Needs: a rule based on human-move percentages (available) plus testing.
+## 3. Structures and typical plans
+- Now: 36 pawn structures and 42 opening families. A plan is left out when its pieces or pawns are not on the board.
+- Do: test the typical plan with the engine as well, as is done for the big lines.
+- Needs: 30 to 40 more structure descriptions; about 0.5 s of engine time each.
 
-## 6. Lessons and training advice
-- Now: three kinds are good (castling, time, checks and captures); others are general rules.
-- Do: collect the same mistake across a player's games and base advice on what returns.
-- Needs: running the coach over some hundred of your 6,875 usable games (a night of computing in fast mode) and a small profile file.
+## 4. Certainty of the engine
+- Now: a line shows one defence. In a few cases another defence loses less ("half right" in the tests).
+- Do: give the reply its own second line for every loss that is claimed, as is done for plans.
+- Needs: more computing time in the deep settings.
 
-## 7. Speed
-- Measured on 2 cores: instant about 6 s, fast about 10 s, deep 1-2 minutes, max about 7 minutes per game.
-- "instant" adds more wrong marks (23 extra against 10 for fast, in 481 moves).
-- A couple of seconds needs: 8 or more cores (the search is already split in independent blocks), and the remaining 3-4 s of Python text work
-  moved to a faster form or spread over cores.
+## 5. Lessons
+- Now: a lesson comes from one game. "Look at checks and captures" fits two of three blitz games.
+- Do: collect the same mistake over many games and train that.
+- Needs: running the coach over some hundred of your own games (one night with `--depth fast`) and a small profile file.
 
-## 8. How it is tested
-- The testers are AI with an engine, not human coaches; scores differ by about one point between testers.
-- Needs: 5-10 reports read by a real coach or strong club players, with the same score sheet.
+## 6. Speed
+- Measured on 2 slow server cores, games of 45 to 138 half-moves: instant 6 to 17 s, fast 13 to 30 s, deep 45 s to two minutes, max about ten
+  minutes.
+- About a third is text work on one core (3 to 4 s), the rest is the engine, which gets faster with every core.
+- A couple of seconds needs 8 or more cores, and the text work spread over cores.
+
+## 7. How it is tested
+- AI testers differ by about one point from each other and find new things every round.
+- Needs: 5 to 10 reports read by a real coach or by strong club players, with the same score sheet (`agentloop` briefs can be reused).
 - Few usable games below 1200 (about 50).

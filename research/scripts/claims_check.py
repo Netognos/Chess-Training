@@ -234,7 +234,7 @@ def game(g, name):
     B = [chess.Board(q["fen"]) for q in pl]
     after = lambda i: chess.Board(pl[i]["fen_after"]) if pl[i].get("fen_after") else B[i + 1]
     for i, q in enumerate(pl):
-        t = q.get("short") or ""
+        t = re.sub(r"(\S+?)([,:]?(?: which wins [^;.(]*)?) \(it (pins|forks|attacks|opens|traps|discovers)", r"\1\2 (\1 \3", q.get("short") or "")      # 'it' is the move before the bracket
         line_notes(q, name + " " + q["num"] + q["san"])
         r = re.search(r": leaves the (\w+) on " + SQ + " to be taken", t)
         if r:

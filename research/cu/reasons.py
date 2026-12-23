@@ -399,7 +399,17 @@ def keeps(q: dict) -> str:
 
 
 SURE = (king_first, _order, _traps, _guard, _material, _file)      # said also when the text has a vague reason
-ALL = SURE + (_square,)
+
+
+def _takes(q: dict) -> str:
+    """The last resort: the better move takes something."""
+    b, m = chess.Board(q["fen"]), chess.Move.from_uci(q["alternatives"][0]["uci"])
+    if not b.is_capture(m) or chess.Move.from_uci(q["uci"]).to_square == m.to_square:
+        return ""
+    return f"takes the {PN[b.piece_type_at(m.to_square) or chess.PAWN]} on {sn(m.to_square)}" + (" with check" if b.gives_check(m) else "")
+
+
+ALL = SURE + (_square, _takes)
 VAGUE = re.compile(r"(was (?:clearly )?better(?: \([^)]*\))?|was (?:a little )?more precise|misses [^\s;,:]+)(?:: |, which )"
                    r"(gains a little space|makes the \w+ active|improves|develops|makes room|the \w+ (?:gets|is on its way|stands better)|brings|gets more room|it covers|restricts|advances|occupies|gains space|offers)[^.;]*")
 

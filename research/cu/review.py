@@ -982,6 +982,8 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
         th = theo[i]
         san = b.san(mv)
         arrows, lines = [], []
+        if th["book"] and loss >= 15 and (th.get("games") or 0) < 100:
+            th = theo[i] = dict(th, book=False)                # a blunder with a name is still a blunder
         if th["book"]:
             cls, loss = "book", 0.0
             nm = BK.opening_name(boards[i + 1])

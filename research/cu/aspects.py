@@ -369,7 +369,7 @@ def summary(g: dict, dec: int | None = None) -> str:
     flag = (h.get("Termination") or "").lower().startswith("time")
     how = "by checkmate" if last.is_checkmate() else "on time" if flag else "by resignation" if win else ""
     out = [f"{n[win]} ({'White' if win == 'w' else 'Black'}) won in {end} moves{' ' + how if how else ''}." if win else
-           f"The game ended in a draw after {end} moves{' by stalemate' if last.is_stalemate() else ''}." if g.get("result") == "1/2-1/2" else f"The game has {end} moves and no result."]
+           f"The game ended in a draw after {end} moves{' by stalemate' if last.is_stalemate() else ''}." if g.get("result") == "1/2-1/2" else f"The game has {end} move{'s' if end != 1 else ''} and no result."]
     st = lambda v: 1 if v >= 75 else -1 if v <= 25 else 0
     val = [(q.get("eval_after") or {}).get("wp", 50) for q in plies]
     lead, turns = 0, []
@@ -395,7 +395,7 @@ def summary(g: dict, dec: int | None = None) -> str:
             u = re.search(r"and (White|Black) is ((?:a|two|three) \w+(?: \w+)? ahead)", w)
             if u:
                 w = f"it leaves {u[1]} {u[2]}"
-            r = re.match(r"it (loses|allows|leaves|misses|goes into|walks into|takes away|does not take back) ?([^:;,]*?)(?:[:,] .*)?$", w)
+            r = re.match(r"(?:it )?(loses|allows|leaves|misses|goes into|walks into|takes away|does not take back) ?([^:;,]*?)(?:[:,] .*)?$", w)
             past = {"loses": "lost", "allows": "allowed", "leaves": "left", "misses": "missed", "goes into": "went into", "walks into": "walked into", "takes away": "took away", "does not take back": "did not take back"}
             a = (q.get("alternatives") or [None])[0]
             out.append(f"It was decided by {_nm(q)}" + (f", which {past[r[1]]} {r[2]}" if r else f": {w}" if w and "better" not in w and "stays" not in w else "") + "." + (f" {a['san']} was the move." if a and a["san"] not in w else ""))
