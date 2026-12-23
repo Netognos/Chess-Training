@@ -430,6 +430,8 @@ def apply(g: dict, views: list) -> None:
                     nx = _best(plies[i + 1]) if i + 1 < len(plies) else None
                     how = f" ({plies[i + 1]['num']}{nx['san']})" if nx and _mate(nx.get("eval"), "b" if c == "w" else "w") == -mn else ""
                     t = f"{q['san']}: allows {'mate in one' if mn == -1 else f'a forced mate in {-mn}'}{how}; {a['san']} held out longer."
+                    if q.get("cls") in ("best", "good"):
+                        q["cls"] = "inaccuracy"                    # a "Good" badge next to "allows a forced mate" contradicts itself
                 elif i and plies[i - 1].get("cls") in ("mistake", "blunder") and x is not None and y is not None and x - y >= 60 and x - y >= 0.5 * abs(x) and x > 30:
                     pv = plies[i - 1]
                     t = f"{q['san']}: does not punish {pv['num']}{pv['san']}; {a['san']} was the move."
@@ -437,6 +439,9 @@ def apply(g: dict, views: list) -> None:
         if r:
             t = t if (c, r[1]) not in once else f"{q['san']}."     # said once
             once.add((c, r[1]))
+        b_ = _best(q)
+        if q.get("cls") in ("inaccuracy", "mistake", "blunder") and b_ and b_.get("san") != q["san"] and re.fullmatch(r"\S+\.", t.strip()):
+            t = f"{q['san']}: {'not the most precise' if q.get('cls') == 'inaccuracy' else 'this costs a lot'}; {b_['san']} was better."   # never a mark without a word
         q["short"] = t = polish(q, t)
         x, y = _cp((_best(q) or {}).get("eval"), c), _cp(q.get("eval_after"), c)
         r = re.search(r"(Better was \S+?), which wins ([^.(]*)", q.get("text") or "")

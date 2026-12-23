@@ -80,7 +80,7 @@ def move_reason(b: chess.Board, m: chess.Move) -> str | None:
             if f_ != chess.square_file(m.from_square) and abs(f_ - chess.square_file(ek)) == 1 and \
                     not any(a.piece_type_at(chess.square(f_, r)) == chess.PAWN for r in range(8)):
                 return "it cuts the enemy king off along the file"
-    if pt == chess.KING:
+    if pt == chess.KING and not b.pieces(chess.QUEEN, not us):     # with the enemy queen still on, a king walk is no "activation"
         ps = _passers(b, us) + _passers(b, not us)
         if ps:
             p = min(ps, key=lambda s: chess.square_distance(m.to_square, s))

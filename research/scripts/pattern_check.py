@@ -47,6 +47,9 @@ def holds(key, t, b, san, foe):
             n = [{"once": 1, "twice": 2}.get(w) or int(w.split()[0]) for w in re.findall(r"once|twice|\d+ times", t)]
             return here(b, x) and [len(b.attackers(not foe, x[1])), len(b.attackers(foe, x[1]))] == n
         return here(b, x) and here(b, m[1]) and m[1][1] in b.attackers(not foe, x[1]) and bool(b.attackers(foe, x[1])) and V[m[1][0]] < V[x[0]]
+    if key == "pinmove":
+        x = m[0], m[1], m[2]
+        return all(here(b, z) for z in x) and x[0][1] in chess.SquareSet(chess.between(x[1][1], x[2][1])) and x[1][1] in b.attackers(not foe, x[0][1])
     if key == "enprise":
         return here(b, m[0]) and (len(m) < 2 or m[1][1] in b.attackers(not foe, m[0][1])) and ("nothing" not in t or not b.attackers(foe, m[0][1]))
     if key == "pin":

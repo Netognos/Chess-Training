@@ -92,7 +92,7 @@ def _desc(b: chess.Board, sq: int) -> str:
     return f"the {NAME[b.piece_type_at(sq)]} on {chess.square_name(sq)}" if b.piece_type_at(sq) != chess.KING else "the king"
 
 
-def motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> str | None:
+def _motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> str | None:
     """The first tactical idea in a line for side `who`: mate, fork, discovered attack/check, pin, or a winning check.
     Returns a short phrase such as 'Qg6+ forks the king and the rook on h7'."""
     b = chess.Board(fen)
@@ -330,3 +330,25 @@ def weakened_squares(b: chess.Board, m: chess.Move) -> list[int]:
         if not own_pawn_guard:
             out.append(q)
     return out
+
+
+def motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> str | None:
+    """As _motif, but when the idea comes later in the line, the moves before it are named too
+    ("after Qxf5+ Kd6, Qf6+ forks the king and the rook on h8"), so the claim is true on the board it is read on."""
+    z = _motif(fen, line, who, max_moves)
+    if not z:
+        return z
+    b, sans = chess.Board(fen), []
+    for u in line:
+        try:
+            m = chess.Move.from_uci(u)
+        except ValueError:
+            break
+        if m not in b.legal_moves:
+            break
+        sans.append(b.san(m))
+        b.push(m)
+    head = z.split(" ")[0]
+    if head in sans and sans.index(head) > 0:
+        return f"after {' '.join(sans[:sans.index(head)])}, {z}"
+    return z

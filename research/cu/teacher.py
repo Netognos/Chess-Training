@@ -355,6 +355,9 @@ def story(g: dict, view: dict, picks: list) -> list:
         o += _centre(chess.Board(ps[k - 1]["fen_after"]))
     out.append(o + ("." if early else f". After {chess.Board(ps[k - 1]['fen']).fullmove_number} moves {'the position was about equal' if st == 'about equal' else 'White was ' + st if 'better' in st or st == 'winning' else 'Black was ' + state(e, 'b')}."))
     free = sorted(_free(ps))
+    gains = _gains(ps, picks)
+    gains = sorted(sorted(gains, key=lambda x: -("queen" in x[1]) * 3 - ("rook" in x[1]) * 2)[:3])
+    free = sorted(free + [(i, i, t) for i, t in gains])
     ks = [next(((i, q["san"].rstrip("+#")) for i, q in enumerate(ps) if q["color"] == c and q["san"].startswith("O-O")), None) for c in "wb"]
     race = ""
     if all(ks) and ks[0][1] != ks[1][1]:
@@ -391,7 +394,7 @@ def story(g: dict, view: dict, picks: list) -> list:
         out.append(th[0].upper() + th[1:].rstrip(".") + ".")
     elif win:
         mat = [(x, t) for x, y, t in material(ps) if y > last and y - x >= 9 and t.startswith(SIDE[win]) and ", " not in t]
-        if mat:
+        if mat and not gains:
             x, t = mat[-1]
             t = f"From move {chess.Board(ps[min(x, len(ps) - 1)]['fen']).fullmove_number} on {t}."
             out.insert(len(out) - 1, t) if x < last and len(out) > 2 else out.append(t)
@@ -421,6 +424,29 @@ def _free(ps: list) -> list:
         z = next((q for q in ps[i:i + 8] if q["color"] == c and q["uci"][2:4] == s and "x" in q["san"]), None)
         return f"; it came only with {_nm(z, False)}." if z else ", and did not."
     return [(got[0], got[-1], f"{SIDE[c]} could have taken the {PN[p]} on {s} {['', '', 'twice', 'three times', 'four times', 'five times'][min(len(got), 5)]} between move {chess.Board(ps[got[0]]['fen']).fullmove_number} and move {chess.Board(ps[got[-1]]['fen']).fullmove_number}{later(s, c, got[-1])}") for (s, p), c, got in out]
+
+
+def _gains(ps: list, told: list) -> list:
+    """[(index, 'Black won a rook for a knight with 25...Nxf1.')]: every exchange of the game that ended at least two pawns in favour of
+    one side, unless the mistake just before it is told already."""
+    from .material import outcome
+    out, i = [], 0
+    while i < len(ps):
+        if not chess.Board(ps[i]["fen"]).is_capture(chess.Move.from_uci(ps[i]["uci"])):
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(ps) and chess.Board(ps[j + 1]["fen"]).is_capture(chess.Move.from_uci(ps[j + 1]["uci"])):
+            j += 1
+        ucis = [q["uci"] for q in ps[i:j + 1]]
+        for c in "wb":
+            o = outcome(ps[i]["fen"], ucis, c == "w", plies=len(ucis))
+            if o.net >= 2 and o.words():
+                k = next((x for x in range(i, j + 1) if ps[x]["color"] == c), i)
+                if _w(ps[k], "eval", c) >= 35 and not any(-1 <= k - t <= 3 for t in told):      # the last captures of a lost side decide nothing
+                    out.append((k, f"{SIDE[c]} won {re.sub(r' [(][^)]*[)]', '', o.words())} with {_nm(ps[k], False)}."))
+        i = j + 1
+    return out
 
 
 def _bridge(ps: list, a: int, z: int, was: float) -> list:
@@ -608,7 +634,7 @@ def _came(ps: list, i: int, c: str, own: list, me_home: bool) -> str:
 
 
 # ------------------------------------------------------------------ one habit per player
-SURE = {"allowed": ("backrank", "net", "square", "opposition", "tradepawn", "ending", "promote", "tworook", "fork", "tempo"),
+SURE = {"allowed": ("backrank", "net", "pinmove", "square", "opposition", "tradepawn", "ending", "promote", "tworook", "fork", "tempo"),
         "missed": ("backrank", "net", "promote", "fork", "trapped", "square", "opposition")}
 
 
@@ -705,14 +731,24 @@ def opening(g: dict, main: list = ()) -> str:
         out.append(f"{'White' if d > 0 else 'Black'} was {'a pawn' if abs(d) == 1 else 'two pawns'} ahead")
     t = ". ".join(x[0].upper() + x[1:] for x in out) + "."
     z = (g.get("opening_summary") or {}).get("plans") or {}
-    want = [f"{sd} wants {z[sd][0][0].lower() + z[sd][0][1:] if not re.match(r'[A-Z][a-h1-8]|O-O|Queen|King', z[sd][0]) else z[sd][0]}" for sd in ("White", "Black") if z.get(sd) and len(z[sd][0]) < 90 and "odd move" not in z[sd][0]] if isinstance(z, dict) else []
-    t = (f"The usual plan: {'; '.join(w.replace(' wants ', ': ', 1) for w in want)}. " if want else "") + t
-    dev1 = next((q for q in ps[:min(k, 16)] if (q.get("compare") or {}).get("text") and re.search(r" is rare| is not in the games", q["compare"]["text"][0])), None)
-    if dev1:
-        x = re.sub(r"The engine prefers .*$", "", dev1["compare"]["text"][0]).strip()
-        x = x.split("The difference: ", 1)
-        if len(x) == 2 and len(x[1]) < 230:
-            t += f" The first unusual move was {_nm(dev1, False)}: {x[1]}"
+    want = []
+    for sd in ("White", "Black"):
+        p = ((z.get(sd) if isinstance(z, dict) else None) or [""])[0]
+        toks = re.findall(r"(?:\.\.\.)?([NBRQK]?[a-h][1-8])\b", p)
+        if not toks or len(p) > 90 or "odd move" in p:
+            continue
+        it = next((q for q in ps[:36] if q["color"] == sd[0].lower() and re.sub(r"[+#x]", "", q["san"]) in toks), None)
+        q_ = p if re.match(r"\.\.\.|[NBRQK]?[a-h][1-8]|Queen", p) else p[0].lower() + p[1:]
+        want.append(f"{sd}'s usual plan ({q_.rstrip('.')}) " + (f"began with {_nm(it, False)}." if it else "did not come in this game." if not any(re.sub(r"[+#x]", "", q["san"]) in toks for q in ps if q["color"] == sd[0].lower()) else "came much later."))
+    t = t + (" " + " ".join(want) if want else "")
+    said = ""
+    for c in "wb":
+        q = next((q for q in ps[:min(k, 16)] if q["color"] == c and (q.get("compare") or {}).get("text") and re.search(r" is rare| is not in the games", q["compare"]["text"][0])), None)
+        x = re.sub(r"The engine prefers .*$", "", q["compare"]["text"][0]).strip().split("The difference: ", 1) if q else []
+        if len(x) == 2 and len(x[1]) < 210:
+            y = re.sub(r"^" + re.escape(q["san"].rstrip("+#")) + r"\+? ", "", x[1])
+            said += f" {SIDE[c]}'s first unusual move, {_nm(q, False)}, {y}"
+    t += said
     bad = [(i, q) for i, q in enumerate(ps[:k]) if q.get("cls") in SERIOUS]
     if bad and max(bad, key=lambda z: float(z[1].get("loss") or 0))[0] in main:
         bad = []                                               # that move has a card of its own just below
@@ -721,6 +757,7 @@ def opening(g: dict, main: list = ()) -> str:
         w = _clause(g, i)
         a = (q.get("alternatives") or [None])[0]
         pw = _purpose(q["fen"], a["uci"]) if a and a["san"] != q["san"] else ""
+        pw = "" if "escape square" in pw else pw
         t += f" The move to remember is {_nm(q)}" + (f": {w}" if w else "") + "." + (f" {_num(chess.Board(q['fen']))}{a['san']} {pw}." if pw else "")
     return t
 

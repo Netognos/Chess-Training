@@ -1,7 +1,7 @@
 // Lichess Syzygy tablebases (positions with up to 7 pieces): perfect knowledge of win / draw / loss.
 // Used in the endgame trainer so the computer side plays the most testing move instead of "any move that wins / holds".
 import { Chess } from "./vendor/chess.js";
-import { instructivePick, pickVaried, givesMaterial, pressurePick } from "./defend.js";
+import { instructivePick, pickVaried, givesMaterial, pressurePick, losesSoon, allowsPromotion } from "./defend.js";
 import { isKPK, probeKPK } from "./kpk.js";
 
 const URL = "https://tablebase.lichess.ovh/standard?fen=";
@@ -69,22 +69,16 @@ export async function testingMove(fen, { seen } = {}) {
     const pick = cands.find((m) => m.uci === u) || cands.slice().sort((a, b) => len(b) - len(a))[0];
     return { move: pick, best, tb: t };
   }
-  // can't win (a drawing exercise): make real winning tries. Never hand over material ("still a draw" for the
-  // tablebase, but the lesson would be over); among the safe drawing moves, the most practical pressure (defend.js),
-  // and of the few best of those, the one that leaves you the fewest good answers
-  let pool = cands.filter((m) => !givesMaterial(fen, m.uci));
+  // can't win (a drawing exercise): make real winning tries. Every move is "draw" for the tablebase, so it can't choose:
+  // never hand over material, not now and not to a fork or check a move later, never let a pawn queen, never stalemate;
+  // among what is left, the most practical pressure (defend.js), at random among the best ones so repeats vary.
+  // (Not "the move that leaves the fewest good answers": that picks exactly the moves where the one good answer is a tactic.)
+  const ok = (m) => !givesMaterial(fen, m.uci) && !losesSoon(fen, m.uci) && !allowsPromotion(fen, m.uci) && !m.stalemate;
+  let pool = cands.filter(ok);
+  if (!pool.length) pool = cands.filter((m) => !givesMaterial(fen, m.uci));
   if (!pool.length) pool = cands;
-  const tries = [];
-  { let rest = pool.map((m) => m.uci); for (let i = 0; i < 3 && rest.length; i++) { const u = pressurePick(fen, rest, Math.random, seen); tries.push(u); rest = rest.filter((x) => x !== u); } }
-  let fewest = Infinity, ties = [];
-  for (const u of tries) {
-    const m = pool.find((x) => x.uci === u);
-    const a = await probe(after(fen, u)); if (!a || !a.moves?.length) continue;
-    const top = Math.max(...a.moves.map(moveScore));
-    const nGood = a.moves.filter((x) => moveScore(x) === top).length;
-    if (nGood < fewest) { fewest = nGood; ties = [m]; } else if (nGood === fewest) ties.push(m);
-  }
-  return { move: ties.length ? pickVaried(ties) : pool.find((x) => x.uci === tries[0]) || pool[0], best, tb: t };
+  const u = pressurePick(fen, pool.map((m) => m.uci), Math.random, seen);
+  return { move: pool.find((x) => x.uci === u) || pool[0], best, tb: t };
 }
 
 // Grade a move that was played in `fen`: did it keep the best possible result?

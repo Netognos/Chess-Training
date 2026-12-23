@@ -12,6 +12,7 @@ export const NAMES = {
   fork: ["Double attack", "Look for one move that attacks two things: loose pieces, the king and the queen are the usual targets."],
   skewer: ["Skewer", "Two pieces on one line, the big one in front: when it steps away, the one behind it falls."],
   pin: ["Pin", "A pinned piece does not really guard anything: do not count it as a defender."],
+  pinmove: ["Moving a pinned piece", "Before you move a piece, look behind it: when an enemy bishop, rook or queen lines up with something more valuable, moving it opens the line."],
   discovered: ["Discovered attack", "When a piece stands in front of a bishop, rook or queen, ask what opens when it moves away."],
   guard: ["Removing the guard", "Ask what each enemy piece protects; take or chase that piece, and what it protected falls."],
   overload: ["Overloaded guard", "One piece with two jobs can do only one of them: make it choose."],
@@ -197,6 +198,7 @@ function quiet(q, b, a, x, m, bm, ref, best, us, net) {
     if (r0 && r0.check && !r0.cap) return ["check", `${r0.san} comes with check${c && c[1] ? `, and later ${then}` : ""}`];
     if (hit !== undefined) return [hit === m.to ? "tempo" : "chase", `${r0.san} attacks ${the(y0, hit)}${hit === m.to ? ", which has only just come there" : " and wins time"}${c ? `; later ${then}` : ""}`];
     if (passer || trade) return passer || trade;
+    if (c && c[1] > 3) return ["further", ""]; // a capture far down the line is not what the player had to see
     return ["further", c ? `${c[1] ? `after ${ref.ms.slice(0, Math.min(c[1], 2)).map((y) => y.san).join(" ")}${c[1] > 2 ? " and the moves that follow" : ""}, ` : ""}${then}` : ""];
   }
   const hang = men(b, us).filter((s) => K(b[s]) !== "k" && see(b, s, !us) >= 1 && a[s] === b[s] && see(a, s, !us) >= 1).find((s) => bm.from === s || (x[s] === b[s] && see(x, s, !us) < 1));
@@ -230,6 +232,12 @@ export function find(q) {
   if (allow && !SHOCK.includes(allow[0]) && lose - Math.max(0, keep) < 1) allow = null;
   const one = [["allowed", allow], ["missed", miss]];
   got.push(...(q.missedFirst || (miss && SHOCK.includes(miss[0]) && !(allow && SHOCK.includes(allow[0]))) ? one.reverse() : one).filter((z) => z[1]));
+  // the moved piece stood in a line: the enemy bishop, rook or queen now takes what was behind it (…Nxd5?? Bxd8)
+  const r0 = ref.ms[0];
+  if (r0 && r0.cap && "brq".includes(r0.p) && m.to !== r0.to && W[r0.cap] > W[m.p] && between(r0.from, r0.to).includes(m.from) && (W[r0.cap] > W[r0.p] || !attackers(a, r0.to, us).length)) got.unshift(["allowed", ["pinmove", `the ${PN[m.p]} on ${sn(m.from)} stood between the ${PN[r0.p]} on ${sn(r0.from)} and ${the(b, r0.to)}; after ${m.san}, ${r0.san} takes it`, 0]]);
+  // you take something "free", but a check later in the line wins it back (the Elephant trap: Nxd5?? Nxd5 Bxd8 Bb4+)
+  const chk = ref.ms.slice(1, 6).find((y) => y.w !== us && y.check && !y.mate);
+  if (m.cap && chk && got.length && ["enprise", "count", "loose"].includes(got[0][1][0]) && lose >= 1) got[0] = ["allowed", ["check", `you win something with ${m.san}, but after ${ref.ms.slice(0, ref.ms.indexOf(chk)).map((y) => y.san).join(" ")} the check ${chk.san} wins it back with interest`, 0]];
   if (!got.length && bm.p === "p" && bm.cap === "p" && ref.ms[0] && ref.ms[0].cap === "p" && ref.ms[0].p === "p" && ref.ms[0].from === bm.to) got.push(["missed", ["tension", `the pawns on ${sn(bm.from)} and ${sn(bm.to)} could take each other; ${m.san} leaves the choice to the other side, which takes first`, 0]]);
   let how, k, text;
   if (got.length) { const at = got[0][1][2]; how = got[0][0]; [k, text] = got[0][1]; if (at && !["net", "backrank"].includes(k)) text = `${how === "missed" ? `after ${bm.san}` : "a move later"}, ${text}`; }

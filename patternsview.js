@@ -204,9 +204,9 @@ export function patternsView(v, arg, C) {
   v.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { C.go("patterns", { ...arg, k: b.dataset.k }); }));
   v.querySelectorAll("[data-fen]").forEach((b) => (b.onclick = () => C.go("board", { fen: b.dataset.fen })));
   on("#ptAll", () => C.go("patterns", { ...arg, all: true }));
-  const own = (rows, pattern) => { p.patternStart ||= {}; for (const r of rows) p.patternStart[r.k] ||= C.today(); const n = addTraining(p, rows, C.today()); C.save(); const any = Object.values(p.puzzles).some((x) => x.pat && (pattern === "*" || x.pat === pattern)); if (!any) { C.toast("No position of this pattern can be used as an exercise yet."); return; } if (n) C.logEvent("puzzle", `${plural(n, "exercise")} added: ${pattern === "*" ? "your top patterns" : NAMES[pattern][0]}`); C.go("puzzles", { pattern }); };
+  const own = (rows, pattern) => { p.patternStart ||= {}; for (const r of rows) p.patternStart[r.k] ||= C.today(); const n = addTraining(p, rows, C.today()); C.save(); const any = Object.values(p.puzzles).some((x) => x.pat && (pattern === "*" || pattern.split(",").includes(x.pat))); if (!any) { C.toast("No position of this pattern can be used as an exercise yet."); return; } if (n) C.logEvent("puzzle", `${plural(n, "exercise")} added: ${pattern === "*" || pattern.includes(",") ? "your top patterns" : NAMES[pattern][0]}`); C.go("puzzles", { pattern }); };
   on("#ptTrain", () => own([sel], sel.k));
-  on("#ptMix", () => own(D.rows.slice(0, 5), "*"));
+  on("#ptMix", () => own(D.rows.slice(0, 5), D.rows.slice(0, 5).map((r) => r.k).join(",")));
   on("#ptBank", async () => {
     const k = sel ? sel.k : arg.k, m = v.querySelector("#ptMsg"), gen = C.gen(); m.textContent = "Looking for positions around your rating…";
     const list = await trainList(k, C.elo() || 1400, C.today()); if (gen !== C.gen()) return;

@@ -183,7 +183,7 @@ export function patterns(key, D) {
     const fam = {}; for (const e of E) { const f = e.g.opening || "?"; fam[f] = (fam[f] || 0) + 1; }
     const all3 = Object.entries(fam).sort((a, b) => b[1] - a[1]), tf = all3.slice(0, 3), rest = all3.slice(3).reduce((a, x) => a + x[1], 0);
     out.push(`Where (${E.length} errors): ${tf.map(([f, c]) => `${f === "?" ? "no opening name" : f} (${c})`).join(", ")}${rest ? `, and ${rest} in ${all3.length - 3} other opening${all3.length - 3 === 1 ? "" : "s"}` : ""}.`);
-    const early = E.filter((e) => e.moveNo <= 8).length; if (early) out.push(`${early} came in the first 8 moves, inside known theory: worth looking up the line.`);
+    const early = E.filter((e) => e.moveNo <= 8 && !(e.tags || []).some((t) => /tactic|mate|hung/.test(t))).length; if (early) out.push(`${early} came in the first 8 moves, where the opening theory usually still applies: worth looking up the line.`);
     const castleBest = E.filter((e) => /^O-O/.test(e.best || "")).length; if (castleBest) out.push(`In ${castleBest} Stockfish wanted you to castle.`);
   }
   if (key === "technique") {

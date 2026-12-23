@@ -90,6 +90,9 @@ def review(pgn: str, depth: str = "instant", progress=None) -> str:
     g = chess.pgn.read_game(io.StringIO(pgn))
     if g is None or not list(g.mainline_moves()):
         raise ValueError("no moves in this game")
-    data = R.review_game(g, WebPool(), 150_000, progress, 10, depth=depth)
+    POOL = WebPool()
+    data = R.review_game(g, POOL, 150_000, progress, 10, depth=depth)
+    from . import threats
+    threats.add(data, POOL, 36_000)                          # the orange arrows, with short searches
     data["web"] = True
     return json.dumps(data, separators=(",", ":"))

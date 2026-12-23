@@ -365,7 +365,8 @@ function lessonView(v, id, C) {
         if (!left.includes(m.to)) nMv++;
         if (!left.includes(m.to)) fb("info", E.targets.length > 1 || /two|jumps|walk/i.test(E.msg) || m.piece === "k" ? `${m.captured ? Cap(say(m).replace(/^the /, "your ")) : `You moved ${say(m)}`}. Keep going.` : `${m.captured ? Cap(say(m).replace(/^the /, "your ")) : `You moved ${say(m)}`}: a legal move, but not to the star. Keep going from here, or start again.`);
         else { left = left.filter((s) => s !== m.to); nMv++; const over = E.par && !left.length && nMv > E.par; if (over) miss();
-          const rate = !E.par ? "★ Well done!" : nMv <= E.par ? `★★★ Perfect: all stars in ${nMv} moves, the shortest way!` : nMv <= E.par + 2 ? `★★ All stars in ${nMv} moves. The shortest way takes ${E.par}: can you find it? (Try this exercise again.)` : `★ All stars in ${nMv} moves. It can be done in ${E.par}: plan the route before you move.`;
+          const what = E.targets.length > 1 ? "all stars" : "the star", mvs = (n) => `${n} move${n === 1 ? "" : "s"}`;
+          const rate = !E.par ? "★ Well done!" : nMv <= E.par ? `★★★ Perfect: ${what} in ${mvs(nMv)}, the shortest way!` : nMv <= E.par + 2 ? `★★ ${what[0].toUpperCase() + what.slice(1)} in ${mvs(nMv)}. The shortest way takes ${E.par}: can you find it? (Try this exercise again.)` : `★ ${what[0].toUpperCase() + what.slice(1)} in ${mvs(nMv)}. It can be done in ${E.par}: plan the route before you move.`;
           fb("ok", left.length ? `★ Got it! ${left.length} to go${E.par ? ` · move ${nMv}, target ${E.par}` : ""}.` : rate); }
         // you keep the move: White to move again (the black pieces stand still in these exercises)
         const parts = brd.fen().split(" "); parts[1] = "w"; parts[3] = "-";
@@ -399,7 +400,7 @@ function lessonView(v, id, C) {
         // why it's wrong, when we can tell: the piece you took was protected, or your piece can now be taken
         const back = brd.chess.moves({ verbose: true }).find((x) => x.to === m.to && x.captured);
         const VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 99 };
-        const why = m.captured && back ? ` That ${PN[m.captured]} was protected: ${back.san} takes your ${PN[m.piece]} back${VAL[m.piece] > VAL[m.captured] ? `, and your ${PN[m.piece]} is worth more` : ""}.` : back ? ` After it, your ${PN[m.piece]} can be taken (${back.san}).` : "";
+        const why = m.captured && back ? ` That ${PN[m.captured]} was protected: ${back.san} takes your ${PN[m.piece]} back${VAL[m.piece] > VAL[m.captured] ? `, and your ${PN[m.piece]} is worth more` : ""}.` : back && (() => { const t = new Chess(brd.chess.fen()); t.move(back); const re = t.moves({ verbose: true }).some((y) => y.to === m.to && y.captured); return !re || VAL[back.piece] < VAL[m.piece]; })() ? ` After it, your ${PN[m.piece]} can be taken (${back.san}) and you lose material.` : "";
         fb("bad", `You played ${C.esc(say(m))}. That's not it here.${C.esc(why)}${!why && E.hint ? ` Hint: ${C.esc(E.hint)}` : ""} Try again.`);
         setTimeout(() => brd.setFen(E.fen), 1600);
       }
@@ -482,9 +483,47 @@ function miniView(v, id, C) {
   v.querySelector("#mlv").onchange = (e) => { rec.level = +e.target.value; C.save(); start(); };
   v.querySelector("#mre").onclick = start;
   v.querySelector("#mback").onclick = () => C.go("learn");
+  // exact search under the mini-game's own rules (a promotion ends the game; in "stop" games all black pawns gone wins):
+  // the hint must win the mini-game, not normal chess (in normal chess Nb3 "covers a1"; here …a1 already wins)
+  const miniVal = (c, mv) => { // +1 White wins, -1 loses, 0 draw, null = game goes on
+    if (mv && mv.promotion) { if (mv.color === "b") return -1; if (G.goal === "queen") return 1; }   // as check(): your promotion ends only a "queen" game
+    if (G.goal === "stop" && pawns(c, "b") === 0 && pieces(c, "b") === 0) return 1;
+    if (G.goal === "queen" && pieces(c, "w") === 0) return pieces(c, "b") > 0 ? -1 : 0;
+    if (c.isCheckmate()) return c.turn() === "b" ? 1 : -1;
+    if (c.isStalemate() || c.isInsufficientMaterial()) return 0;
+    return null; };
+  const solve = (fen0, maxPly, until) => {
+    const TT = new Map(); let out = false, nodes = 0; const c = new Chess(fen0);
+    const ab = (d, a, b) => {
+      if ((++nodes & 255) === 0 && Date.now() > until) out = true;
+      if (out) return 0;
+      const key = c.hash(), hit = TT.get(key);
+      if (hit && (hit.d >= d || hit.v !== 0)) return hit.v;        // a win or loss found is final; a 0 only for that depth
+      if (d === 0) return 0;
+      const white = c.turn() === "w"; let best = white ? -2 : 2;
+      const ms = c.moves({ verbose: true }).sort((x, y) => (!!y.promotion - !!x.promotion) || (!!y.captured - !!x.captured));
+      for (const m of ms) {
+        const mv = c.move(m); const z = miniVal(c, mv); const v = z !== null ? z : ab(d - 1, a, b); c.undo();
+        if (white) { if (v > best) best = v; if (best > a) a = best; } else { if (v < best) best = v; if (best < b) b = best; }
+        if (a >= b || out) break;
+      }
+      if (best === 2 || best === -2) best = 0;
+      if (!out) TT.set(key, { v: best, d }); return best; };
+    let res = null;
+    for (let d = 1; d <= maxPly; d += 2) {
+      const wins = [], safe = [];
+      for (const m of c.moves({ verbose: true })) { const mv = c.move(m); const z = miniVal(c, mv); const v = z !== null ? z : ab(d - 1, -2, 2); c.undo(); if (out) return res; if (v === 1) wins.push(m); if (v >= 0) safe.push(m); }
+      wins.sort((x, y) => (y.promotion === "q") - (x.promotion === "q"));
+      res = { wins, safe, depth: d }; if (wins.length) return res;
+    }
+    return res; };
   v.querySelector("#mhint").onclick = async () => {
     if (over) return; fb("info", "Thinking…");
-    try { const fen0 = brd.chess.fen(); const [l] = await eng.analyse(fen0, { depth: 14, movetime: 800, tag: "hint" }); const san = sanOf(fen0, { from: l.pv[0].slice(0, 2), to: l.pv[0].slice(2, 4), promotion: l.pv[0][4] });
+    try { const fen0 = brd.chess.fen();
+      const r = solve(fen0, 13, Date.now() + 2500);
+      if (r && r.wins.length) { const m = r.wins[0]; brd.setArrows([{ from: m.from, to: m.to }]); fb("info", `Try <b>${C.esc(m.san)}</b> (the green arrow): with best play it wins this mini-game${r.depth > 1 ? ` in ${Math.ceil(r.depth / 2)} moves` : ""}.`); return; }
+      const [l0] = await eng.analyse(fen0, { depth: 14, movetime: 800, multipv: 5, tag: "hint" }).then((ls) => [ls.find((x) => x && x.pv && (!r || !r.safe.length || r.safe.some((m) => m.from + m.to === x.pv[0].slice(0, 4)))) || ls[0]]);
+      const l = l0; const san = sanOf(fen0, { from: l.pv[0].slice(0, 2), to: l.pv[0].slice(2, 4), promotion: l.pv[0][4] });
       brd.setArrows([{ from: l.pv[0].slice(0, 2), to: l.pv[0].slice(2, 4) }]); fb("info", `Try <b>${C.esc(san)}</b> (the green arrow)${hintWhy(fen0, l.pv)}.`); } catch { fb("info", "No hint available right now."); }
   };
   start();
@@ -523,7 +562,7 @@ function playView(v, C) {
   };
   const end = (res, msg) => {
     over = true; st.moves = []; brd.locked = true; v.querySelector("#pst").textContent = "Game over";
-    const winsHere = (p.learn.games || []).filter((x) => x.level === st.level && x.res === "win").length + (res === "win" ? 1 : 0);
+    const winsHere = (p.learn.games || []).filter((x) => x.level === st.level && x.res === "win" && !(st.gid && x.gid === st.gid)).length + (res === "win" ? 1 : 0);
     const upOk = res === "win" && st.level < LEVELS.length;
     fb(res === "win" ? "ok" : res === "loss" ? "bad" : "info", `${msg}${upOk ? `<div class="small" style="margin-top:4px">${winsHere >= 2 ? `That's ${winsHere} wins at this level: time to go one up.` : "One win at this level. Win once more, then go one level up (or try it now)."}</div>` : ""}<div class="row" style="gap:8px;margin-top:8px">${upOk ? `<button class="btn small ${winsHere >= 2 ? "" : "secondary"}" id="gup">Try level ${st.level + 1}</button>` : ""}${!(upOk && winsHere >= 2) ? `<button class="btn small" id="gagain">Play again</button>` : ""}<button class="btn secondary small" id="grev">Look at my mistakes</button></div>`);
     const ag = v.querySelector("#gagain"); if (ag) ag.onclick = () => start(false);
@@ -534,7 +573,9 @@ function playView(v, C) {
       const pgn = g.pgn();
       C.analysePgn(pgn, p.name);
     };
-    (p.learn.games ||= []).push({ level: st.level, res, date: C.today(), moves: brd.chess.history().length }); C.save();
+    // one result per game: taking back after the end and finishing again replaces it (no farming the level-up)
+    { const gs = (p.learn.games ||= []), rec2 = { level: st.level, res, date: C.today(), moves: brd.chess.history().length, gid: st.gid }, k2 = gs.findIndex((x) => st.gid && x.gid === st.gid);
+      if (k2 >= 0) gs[k2] = rec2; else gs.push(rec2); } C.save();
     C.logEvent && C.logEvent("training", `Game vs computer level ${st.level}: ${res}`);
     const up = v.querySelector("#gup"); if (up) up.onclick = () => { st.level++; st.stay = false; C.save(); C.go("learn", { play: true }); };
   };
@@ -562,7 +603,7 @@ function playView(v, C) {
   };
   brd.onMove = () => { fb("", ""); if (status()) return; pick(); };
   brd.onIllegal = (from, to, pc) => { if (pc.color !== st.color) return; const why = whyIllegal(brd.chess, from, to, pc); if (why) return fb("info", why); fb("info", `The ${PN[pc.type]} can't go there${brd.chess.inCheck() ? " (you're in check: first get out of check)" : ""}. ${HOW[pc.type]}`); };
-  const start = (resume) => { gen++; over = false; brd.setFen(new Chess().fen()); brd.setOrientation(st.color); brd.locked = false; fb("", "");
+  const start = (resume) => { gen++; over = false; if (!resume || !st.gid) st.gid = Date.now(); brd.setFen(new Chess().fen()); brd.setOrientation(st.color); brd.locked = false; fb("", "");
     if (resume && st.moves && st.moves.length) { for (const mv of st.moves) { try { brd.chess.move(mv); } catch { break; } } brd.render(); fb("info", "Your game continues where you left it."); }
     status(); if (!over && brd.chess.turn() !== st.color) pick(); };
   v.querySelector("#gnew").onclick = () => start(false);

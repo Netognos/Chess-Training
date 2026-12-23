@@ -1,7 +1,7 @@
 // Coach reviews made on this device: one at a time, in the background, kept in IndexedDB (they are too big for localStorage).
 // The work itself happens in coachworker.js. Reviews belong to a player and a game: key "<player>|<game>".
 const MB = 26;                                              // first use: Python, the coach and the opening book
-export const DEPTHS = { fast: { name: "Normal", perPly: 900 }, instant: { name: "Quick", perPly: 420 } };
+export const DEPTHS = { fast: { name: "Normal", perPly: 1300 }, instant: { name: "Quick", perPly: 600 } };
 
 let dbp = null;
 const db = () => (dbp ||= new Promise((res, rej) => {

@@ -52,6 +52,7 @@ NAMES = {
     "lever": ("Pawn break", "Ask at every move which pawn push opens the position, for you and for the other side."),
     "chase": ("The opponent gains time", "After choosing a move, ask what the other side can attack next: a move that attacks something gives your opponent a free move."),
     "gain": ("Attack with gain of time", "Between two good moves, choose the one that attacks something: the other side has to answer it."),
+    "pinmove": ("Moving a pinned piece", "Before you move a piece, look behind it: when an enemy bishop, rook or queen lines up with something more valuable, moving it opens the line."),
     "further": ("Look one move further", "Follow the captures until nobody can take any more, and only then judge the position."),
     "passer": ("Passed pawn", "A passed pawn must be pushed or stopped: ask at every trade who gets one."),
     "tempo": ("Losing time to an attack", "Do not put a piece where a cheaper one can hit it: the opponent makes a useful move and yours has to move again."),
@@ -273,6 +274,12 @@ def find(q: dict) -> dict | None:
     says = "misses" in (q.get("short") or "") or "missed" in (q.get("short") or "")
     first = [("missed", miss), ("allowed", allow)] if says and main != "answer" or main == "missed" else [("allowed", allow), ("missed", miss)]
     got += [z for z in first if z[1]]
+    if len(ref) > 1:                                           # the moved piece stood in a line (…Nxd5?? Bxd8); same rule as patterns.js
+        r = chess.Move.from_uci(ref[1])
+        if r in a.legal_moves and a.is_capture(r) and a.piece_type_at(r.from_square) in (B, R, Q) and r.to_square != m.to_square \
+                and a.piece_type_at(r.to_square) and W[a.piece_type_at(r.to_square)] > W[b.piece_type_at(m.from_square)] and m.from_square in chess.SquareSet(chess.between(r.from_square, r.to_square)) \
+                and (W[a.piece_type_at(r.to_square)] > W[a.piece_type_at(r.from_square)] or not a.is_attacked_by(us, r.to_square)):       # not when it is simply taken back
+            got.insert(0, ("allowed", ("pinmove", f"the {PN[b.piece_type_at(m.from_square)]} on {sn(m.from_square)} stood between the {PN[a.piece_type_at(r.from_square)]} on {sn(r.from_square)} and {_the(b, r.to_square)}; after {q['san']}, {a.san(r)} takes it", 0)))
     if not got and b.piece_type_at(bm.from_square) == P and b.is_capture(bm) and len(ref) > 1 and b.piece_type_at(bm.to_square) == P:
         r = chess.Move.from_uci(ref[1])
         if a.is_capture(r) and a.piece_type_at(r.from_square) == P and r.from_square == bm.to_square:

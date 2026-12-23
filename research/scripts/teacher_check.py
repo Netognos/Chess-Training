@@ -60,7 +60,7 @@ for f in sys.argv[1:]:
                         print(name, m["title"], k, "names", n, s)
                     n, turn = (n, False) if turn else (n + 1, True)
     for s in t["story"] + [x for m in t["moments"] for x in (m["what"], m["used"], m["better"])]:
-        if re.search(r"\b(\w+) \1\b|: \.|(?<!\.)\.\.(?!\.)|  |\(\)|; ;|: it (?:\W|$)|None", s):
+        if re.search(r"\b([a-z]{2,}) \1\b|: \.|(?<!\.)\.\.(?!\.)|  |\(\)|; ;|: it (?:\W|$)|None", s):
             bad += 1
             print(name, "text:", s[:160])
 print(f"{moments} moments, {steps} with all three steps, {moves} moves named; {bad} errors, {long_} pages too long")

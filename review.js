@@ -547,7 +547,7 @@ export async function reviewPage(root, { names = [], addPuzzles = null, onPatter
   root.innerHTML = `<div class="card"><h2>Coach review</h2>
     <p>Every move of a game explained: what was better, why a move fails (step through the punishing line), the threats, and the plans with arrows on the board.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn secondary" style="cursor:pointer">Open a review file<input type="file" id="rvFile" accept=".json,application/json" hidden></label></div>
-    <p class="small muted" style="margin-top:8px">To review one of your games, open it in <a href="#" id="rvGames">My games</a> and tap a button under "Coach review": it is made on this device. A review file from a computer (<code>research/scripts/review_game.py</code>) can be opened here too.</p>
+    <p class="small muted" style="margin-top:8px">To review one of your games, open it in <a href="#" id="rvGames">My games</a> and tap a button under "Coach review": it is made on this device. A review file from a computer (<code>research/scripts/review_game.py</code>) can be opened here too. For a deeper review without a computer: upload the PGN on github.com to the folder <code>games/</code> of this app's repository; a few minutes later it is in the list below.</p>
     <div id="rvMine"></div>
     <div id="rvList"></div></div><div id="rvView"></div>`;
   const list = root.querySelector("#rvList"), view = root.querySelector("#rvView");
