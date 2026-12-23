@@ -1145,13 +1145,14 @@ def build_levels(g: dict) -> dict:
     from . import journey as JN_
     from . import long_view as LV_
     from . import patterns as PT_
+    from . import main_reason as MR_
     from . import reasons as RS_
     from . import story as ST_
     try:
         BR_.write(g)
     except Exception as e_:    # noqa: BLE001
         g.setdefault("coach_errors", []).append(f"briefing: {e_!r}")
-    for step_ in (LN.decorate, LV_.apply, JN_.apply, GT_.apply, RS_.apply, PT_.apply, ST_.apply):
+    for step_ in (LN.decorate, LV_.apply, JN_.apply, GT_.apply, RS_.apply, MR_.order, PT_.apply, MR_.apply, ST_.apply):
         try:
             step_(g, list(out.values()))
         except Exception as e_:    # noqa: BLE001

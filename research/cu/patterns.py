@@ -269,7 +269,9 @@ def find(q: dict) -> dict | None:
         x.push(bm)
         if outcome(a.fen(), ref[1:11], not us).net - max(0, outcome(x.fen(), best[1:11], not us).net) < 1:
             allow = ()
-    first = [("missed", miss), ("allowed", allow)] if "misses" in (q.get("short") or "") or "missed" in (q.get("short") or "") else [("allowed", allow), ("missed", miss)]
+    main = (q.get("main_reason") or {}).get("main")              # what the numbers say (cu/main_reason.py), else what the comment says
+    says = "misses" in (q.get("short") or "") or "missed" in (q.get("short") or "")
+    first = [("missed", miss), ("allowed", allow)] if says and main != "answer" or main == "missed" else [("allowed", allow), ("missed", miss)]
     got += [z for z in first if z[1]]
     if not got and b.piece_type_at(bm.from_square) == P and b.is_capture(bm) and len(ref) > 1 and b.piece_type_at(bm.to_square) == P:
         r = chess.Move.from_uci(ref[1])
