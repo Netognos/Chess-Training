@@ -23,7 +23,7 @@ function evalStr(e) {
   if (!e) return "";
   if (e.mate === 0) return "#";
   if (e.mate !== null && e.mate !== undefined) return e.mate > 0 ? `#${e.mate}` : `#-${-e.mate}`;
-  return e.cp === null || e.cp === undefined ? "" : (e.cp >= 0 ? "+" : "") + (e.cp / 100).toFixed(1);
+  return e.cp === null || e.cp === undefined ? "" : Math.abs(e.cp) < 5 ? "0.0" : (e.cp > 0 ? "+" : "") + (e.cp / 100).toFixed(1);
 }
 
 // ---------- what a piece is worth on every square (research/cu/square_map.py)
