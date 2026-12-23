@@ -18,7 +18,7 @@ import chess
 
 from .basics import PN as _PN, SIDE, passed as _is_passed
 from .consequence import _see
-from .material import forcing_cut, outcome
+from .material import _quiet, _walk, forcing_cut, outcome
 from .reasons import hanging, must_take, no_recapture, wrong_taker
 from .tactic_words import motif
 
@@ -150,11 +150,24 @@ def _only_threats(fen: str, pv: list, c: bool) -> bool:
     return len(pv) >= 8
 
 
+def _rest(fen: str, pv: list, n: int) -> int:
+    """Where a line can stop: after n plies, later when an exchange is going on, earlier when a piece was just offered."""
+    bs, ms = _walk(fen, pv)
+    ok = lambda k: _quiet(bs, ms, k) and not (k and bs[k - 1].is_capture(ms[k - 1]) and _see(bs[k], ms[k - 1].to_square, bs[k].turn) >= 2)
+    n = min(n, len(ms))
+    k = n
+    while k < min(len(ms), n + 6) and not ok(k) and (bs[k].is_check() or bs[k].is_capture(ms[k])):
+        k += 1
+    if ok(k):
+        return k
+    return next((j for j in range(n, 2, -1) if ok(j)), n)
+
+
 def _sans(ln: dict | None, n: int = 6) -> str:
-    """'42...Ra2 43.Kg3 Ra4' style: n plies, and more when they end in the middle of an exchange."""
+    """'42...Ra2 43.Kg3 Ra4' style: about n plies, to a point where nothing is hanging."""
     if not ln:
         return ""
-    n = len(forcing_cut(ln["start"], [m["uci"] for m in ln["moves"]], n, n + 6))
+    n = _rest(ln["start"], [m["uci"] for m in ln["moves"]], n)
     b = chess.Board(ln["start"])
     out = []
     for i, m in enumerate(ln["moves"][:n]):

@@ -357,6 +357,11 @@ def right_moment(plies: list, i: int) -> str:
     return ""
 
 
+def x_type(q: dict) -> int:
+    """The kind of piece that makes move q."""
+    return chess.Board(q["fen"]).piece_type_at(chess.parse_square(q["uci"][:2]))
+
+
 def trade(ps: list, i: int) -> str:
     """A capture that is taken back at once: what was traded for what, and what stays behind (doubled pawns, the two bishops)."""
     q = ps[i]
@@ -376,11 +381,15 @@ def trade(ps: list, i: int) -> str:
     new = dbl(z, not us) - dbl(b, not us)
     if new:
         more.append(f"leaves {SIDE[not us]} with doubled pawns on the {chess.FILE_NAMES[min(new)]}-file")
+    r = chess.Move.from_uci(nx["uci"])
+    f0 = fl(r.from_square)
+    if x_type(nx) == chess.PAWN and any(fl(z_) == f0 for z_ in z.pieces(chess.ROOK, not us)) and not any(fl(p) == f0 for p in z.pieces(chess.PAWN, not us)):
+        more.append(f"opens the {chess.FILE_NAMES[f0]}-file for {SIDE[not us]}'s rook")
     two = lambda x, c: len(x.pieces(chess.BISHOP, c)) == 2
     if two(z, not us) and not two(z, us) and two(b, us):
         more.append(f"leaves {SIDE[not us]} the two bishops")
     what = f"trades {PN[pt]}s" if cap == pt else f"gives the {PN[pt]} for the {PN[cap]}"
-    return what + chk + (", and " + " and ".join(more) if more else "")
+    return what + chk + (", and " + " and ".join(more[:2]) if more else "")
 
 
 def keeps(q: dict) -> str:
@@ -469,7 +478,7 @@ def _apply(g: dict, views: list) -> None:
             if t:
                 q["short"] = sh = f"{q['san']}: {t}."
         t = no_castling(q, ps[i + 1] if i + 1 < len(ps) else None)
-        if t and "can no longer castle" not in (ps[i - 1].get("short") or "" if i else ""):
+        if t and "castling" not in sh and "can no longer castle" not in (ps[i - 1].get("short") or "" if i else ""):
             q["short"] = sh = f"{sh.rstrip('.')}{';' if ': ' in sh else ':'} {t}."
         if q.get("cls") not in BAD:
             continue
@@ -499,6 +508,11 @@ def _apply(g: dict, views: list) -> None:
                 o[k] = VAGUE.sub(lambda m: f"{m[1]}, which {t}" if m[1].startswith("misses") and re.match(r"wins|protects|traps", t) else f"{m[1]}: {t}", o.get(k) or "", count=1)
                 o[k] = re.sub(r"\b" + re.escape(san) + r" (?:makes the \w+ active|improves the \w+|brings the \w+ [^;.]*); with it", f"{san} {t}; with it", o[k])
                 o[k] = re.sub(r"(^\S+: |^)[Ii]n the long run [^;]*; (?=\S+(?: \S+){0,3} was (?:clearly )?better)", r"\1", o[k])
+        if q["cls"] != "inaccuracy" and re.match(r"\S+: (?:the pawn move )?" + re.escape((san or "").rstrip("+")) + r"\+? was (?:clearly )?better[^;]*(?:; it costs[^;]*)?$", q.get("short") or ""):
+            from .line_notes import critical                   # it says only what was better: also say what the move runs into
+            c = critical(q, False, q["short"], most=1)
+            if c and c.split(": ", 1)[-1] not in q["short"] and not re.match(r"\d+\.+" + re.escape(san), c):
+                q["short"] = q["short"].rstrip(".") + f"; {c}."
         if not any(OPEN.search(x or "") for x in [q.get("short")] + [m["text"] for m in ms]):
             continue
         other = bool(re.search(r"\bit (?:allows|loses|leaves|gives|takes|weakens|does not)|in the long run", q.get("short") or ""))

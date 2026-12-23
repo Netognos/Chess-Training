@@ -136,6 +136,8 @@ def apply(g: dict, views: list) -> None:
             if ": " not in sh or BLAND.search(sh):
                 q["short"] = f"{q['san']}: {t}."
             elif w >= 5 and len(sh) < 90 and not re.search(r"mate|wins|only good move|forks|pins|traps", sh):
+                if re.sub(r"^it ", "", t.split(": ", 1)[-1]) in sh:
+                    t = t.split(": ", 1)[0]                    # the reason has been given
                 q["short"] = sh.rstrip(".") + f"; {t}."
             else:
                 continue

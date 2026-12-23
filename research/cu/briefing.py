@@ -670,9 +670,9 @@ def where(b: chess.Board, d: dict, c: bool, phase: str, brk: list, posts: list, 
     for p in b.pieces(chess.PAWN, c):
         if _passed(b, p):
             w[wing(p)].append((3 if end else 1.6, f"the passed pawn on {sn(p)}"))
-    if brk:
+    if brk and not brk[0].get("late"):                         # a break that does not work yet is no reason to play there
         e = brk[0]
-        w[wing(e["to"])].append((0.5 if e.get("late") else 2.4, f"the break {sn(e['frm'])}-{sn(e['to'])}" if e["kind"] == "push" else f"the break {e['san']}"))
+        w[wing(e["to"])].append((2.4, f"the break {sn(e['frm'])}-{sn(e['to'])}" if e["kind"] == "push" else f"the break {e['san']}"))
     if posts:
         w[wing(posts[0][0])].append((1.0, f"the outpost on {sn(posts[0][0])}"))
     # what the engine really does there: only used to weigh the wings
