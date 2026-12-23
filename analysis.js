@@ -24,7 +24,6 @@ function balAfter(fen, pv, n, color) {
 function kingSquare(fen, color) { const c = new Chess(fen); for (const row of c.board()) for (const p of row) if (p && p.type === "k" && p.color === color) return p.square; return null; }
 const sqDist = (a, b) => Math.max(Math.abs(a.charCodeAt(0) - b.charCodeAt(0)), Math.abs(+a[1] - +b[1]));
 function pieceList(fen) { return fen.split(" ")[0].replace(/[\d/]/g, ""); }
-export function nonPawnMaterial(fen) { let s = 0; for (const c of pieceList(fen)) { const p = c.toLowerCase(); if (p !== "p" && p !== "k") s += VAL[p]; } return s; }
 // Game phases as Lichess divides them (scalachess Divider.scala, MIT licence, © Thibault Duplessis):
 // middlegame = first position with ≤ 10 major/minor pieces, or a sparse back rank (< 4 pieces on a player's
 // first rank), or "mixedness" > 150; endgame = first position with ≤ 6 major/minor pieces.
@@ -58,7 +57,6 @@ export function divide(fens) {
   if (mid !== null && end !== null && mid >= end) mid = null;
   return { mid, end };
 }
-export function phaseOf(fen, ply) { if (nonPawnMaterial(fen) <= 26) return "endgame"; return ply < 20 ? "opening" : "middlegame"; }
 export function endgameType(fen) {
   const k = new Set();
   for (const c of pieceList(fen)) { const p = c.toLowerCase(); if ("nb".includes(p)) k.add("minor"); else if (p === "r") k.add("rook"); else if (p === "q") k.add("queen"); }

@@ -87,6 +87,8 @@ def find(plies: list) -> list:
                     deep = rk >= 5 if col == chess.WHITE else rk <= 2
                     if deep and qk.get("cls") in ("inaccuracy", "mistake", "blunder"):
                         continue                  # an invasion that was a mistake is not a plan that worked
+                    if bk.is_capture(mk) and k + 1 < len(plies) and plies[k + 1]["uci"][2:4] == qk["uci"][2:4]:
+                        continue                  # a trade on the file is no way in
                     if deep and not any(e["kind"] == "file" and e["side"] == col and e.get("file") == f
                                         and abs(e["idx"][0] - i) < 20 for e in ev):
                         fn = chess.FILE_NAMES[f]

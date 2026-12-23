@@ -183,24 +183,24 @@ _PATH: str | None = None
 _RAW = None
 
 
+CLEAR = 16                                                  # quick evaluations between two resets of the engine
+
+
 def _quick_chunk(args) -> list[int]:
     """Very short searches of many positions, White's view in centipawns (mate = 3000). The engine gets the positions in
-    blocks without waiting for each answer, so one position takes about 0.3 ms instead of 2 ms."""
+    blocks without waiting for each answer, so one position takes about 0.4 ms instead of 2 ms. The engine corrects its
+    evaluation by what it learned from the positions before; after hundreds of boards with a piece missing that is wrong by
+    pawns (1 in 100 evaluations by more than three). So it is told to forget after every `clear` positions."""
     global _RAW
     import subprocess
-    fens, depth, *keep = args
+    fens, depth, clear = args
     if _RAW is None:
         _RAW = subprocess.Popen([_PATH], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1 << 16)
         _RAW.stdin.write("uci\nsetoption name Hash value 1\n")
-    if not keep:                                            # the same answer whatever was searched before
-        _RAW.stdin.write("ucinewgame\nisready\n")
-        _RAW.stdin.flush()
-        while "readyok" not in _RAW.stdout.readline():
-            pass
     out = []
     for k in range(0, len(fens), 48):                       # small enough never to fill both pipes
         part = fens[k:k + 48]
-        _RAW.stdin.write("".join(f"position fen {f}\ngo depth {depth}\n" for f in part))
+        _RAW.stdin.write("".join(("ucinewgame\n" if (k + j) % clear == 0 else "") + f"position fen {f}\ngo depth {depth}\n" for j, f in enumerate(part)))
         _RAW.stdin.flush()
         for f in part:
             v = 0
@@ -218,17 +218,11 @@ def _quick_chunk(args) -> list[int]:
     return out
 
 
-def quick_here(fens: list[str], depth: int = 1, fresh: bool = False) -> list[int]:
-    """The same as EnginePool.quick, in this process (for writing texts without a pool). fresh: forget earlier searches; done
-    once per game, so that the texts of a game do not depend on the games before it."""
+def quick_here(fens: list[str], depth: int = 1) -> list[int]:
+    """The same as EnginePool.quick, in this process (for writing texts without a pool)."""
     global _PATH
     _PATH = _PATH or find_stockfish()
-    return _quick_chunk((fens, depth) if fresh or _RAW is None else (fens, depth, True))
-
-
-def _quit_worker() -> None:  # pragma: no cover - called at pool shutdown
-    if _ENGINE:
-        _ENGINE.quit()
+    return _quick_chunk((fens, depth, CLEAR))
 
 
 # ---------------------------------------------------------------------------- pool
@@ -298,10 +292,10 @@ class EnginePool:
         self.stats["seconds"] += time.perf_counter() - t0
         return results  # type: ignore[return-value]
 
-    def quick(self, fens: list[str], depth: int = 1) -> list[int]:
+    def quick(self, fens: list[str], depth: int = 1, clear: int = CLEAR) -> list[int]:
         """Centipawns from White's view after a very short search (captures are played out), for thousands of positions."""
         parts = [fens[i:i + 192] for i in range(0, len(fens), 192)]        # fixed blocks: independent of the worker count
-        return [v for part in self.pool.map(_quick_chunk, [(p, depth) for p in parts], chunksize=1) for v in part]
+        return [v for part in self.pool.map(_quick_chunk, [(p, depth, clear) for p in parts], chunksize=1) for v in part]
 
     def close(self) -> None:
         self.pool.close()

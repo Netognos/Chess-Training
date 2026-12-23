@@ -55,6 +55,17 @@ def why_reply(fen: str, line: list, best: list | None = None) -> str:
     b1, b2 = bs                                       # after the move, after the reply (we are to move)
     recapture = b0.is_capture(mv) and rep.to_square == mv.to_square
     lead = "it takes back and " if recapture else "it "
+    # 0. the reply takes on a square that a piece used to guard; now only a pawn in front of the king can take back
+    if b1.is_capture(rep) and not recapture:
+        t, k = rep.to_square, b1.king(us)
+        guards = [s for s in b1.attackers(us, t) if s != k]
+        was = [s for s in b0.attackers(us, t) if b0.piece_type_at(s) not in (chess.PAWN, chess.KING)]
+        if mv.from_square in was and guards and all(b1.piece_type_at(s) == chess.PAWN and chess.square_distance(s, k) <= 1 for s in guards) \
+                and b1.pieces(chess.QUEEN, not us) and chess.square_file(k) not in (3, 4) and len(line) > 2 and line[2][2:4] == chess.square_name(t):
+            return f"now only the {chess.FILE_NAMES[chess.square_file(guards[0])]}-pawn can take back on {chess.square_name(t)}, and that opens the king's cover for good"
+    g = "" if recapture else takes_guard(b1.fen(), rep.uci())
+    if g:
+        return f"it {g}"
     # 1. the reply attacks a piece that was not in danger before: a tempo
     hits = [s for s in b2.pieces(chess.QUEEN, us) | b2.pieces(chess.ROOK, us) | b2.pieces(chess.BISHOP, us) | b2.pieces(chess.KNIGHT, us)
             if _see(b2, s, not us) > 0 and _see(b1, s, not us) <= 0 and used_in_line(s, line[2:], b2, 4)]
@@ -206,9 +217,37 @@ def used_in_line(sq: int, line: list, start: chess.Board, plies: int = 6) -> boo
     return False
 
 
-def prevents(fen: str, better: str, refutation: list) -> str:
+def takes_guard(fen: str, uci: str) -> str:
+    """The capture removes a guard: 'takes the knight that guards the bishop on g4', or 'pulls the pawn away from guarding the bishop on
+    c5' (the piece that takes back was the guard). Only when what is left behind can then really be won. '' otherwise."""
+    b = chess.Board(fen)
+    m = chess.Move.from_uci(uci)
+    if m not in b.legal_moves or not b.is_capture(m) or b.is_en_passant(m):
+        return ""
+    us, t, taken = b.turn, m.to_square, b.piece_type_at(m.to_square)
+    a = b.copy(stack=False)
+    a.push(m)
+    prey = [s for s in chess.SquareSet(b.occupied_co[not us]) if s != t and VAL.get(b.piece_type_at(s), 0) >= 3 and b.piece_type_at(s) != chess.KING
+            and a.attackers(us, s) - chess.SquareSet([t]) and _see(b, s, us) <= 0]
+    back = [r for r in a.legal_moves if r.to_square == t]
+    r = min(back, key=lambda r: VAL.get(a.piece_type_at(r.from_square), 99)) if back else None
+    for s in sorted(prey, key=lambda s: -VAL[b.piece_type_at(s)]):
+        if t in b.attackers(not us, s) and _see(a, s, us) >= 2 and not (r and r.from_square == s):
+            return f"takes the {PN[taken]} that guards the {PN[b.piece_type_at(s)]} on {chess.square_name(s)}"
+    if r is None:
+        return ""
+    c = a.copy(stack=False)
+    c.push(r)
+    for s in sorted(prey, key=lambda s: -VAL[b.piece_type_at(s)]):
+        if s != r.from_square and s in b.attacks(r.from_square) and s not in c.attacks(t) and _see(c, s, us) >= 2:
+            return f"pulls the {PN[b.piece_type_at(r.from_square)]} away from guarding the {PN[b.piece_type_at(s)]} on {chess.square_name(s)}"
+    return ""
+
+
+def prevents(fen: str, better: str, refutation: list, line: list | None = None) -> str:
     """How the better move takes the sting out of the line that punishes the move played: it keeps a piece away from the square
-    it goes to there, or it protects what is taken there. '' when the board does not show it."""
+    it goes to there, or it protects what is taken there. '' when the board does not show it, or when the piece gets there after the
+    better move as well (line: the engine's line that starts with it)."""
     b = chess.Board(fen)
     us, m = b.turn, chess.Move.from_uci(better)
     if m not in b.legal_moves or len(refutation) < 2:
@@ -226,6 +265,8 @@ def prevents(fen: str, better: str, refutation: list) -> str:
             pawn = b.piece_type_at(m.from_square) == chess.PAWN
             if here and pawn and pt not in (chess.PAWN, chess.KING) and t in a.attacks(m.to_square) and not x.is_capture(r) \
                     and not any(b.piece_type_at(q) == chess.PAWN for q in b.attackers(us, t)):
+                if any(v[2:4] == chess.square_name(t) for v in (line or [])[1::2]):
+                    continue
                 return f"keeps the {chess.piece_name(pt)} out of {chess.square_name(t)}"
             if here and x.is_capture(r) and b.piece_at(t) == x.piece_at(t) and a.piece_at(t) == b.piece_at(t) and b.piece_at(t) is not None \
                     and t in a.attacks(m.to_square) and t not in b.attacks(m.from_square) and len(b.attackers(us, t)) <= len(b.attackers(not us, t)):

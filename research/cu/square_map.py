@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+import math
+
 import chess
 
 NOMINAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9}
@@ -125,6 +127,17 @@ def _scale(b: chess.Board, r: dict, cp: float) -> dict:
     return {c: max(0.4, min(1.8, (1 - k) * both + k * (sum(own[c]) / len(own[c]) if own[c] else both))) for c in (True, False)}
 
 
+TOP = {N: 0.6, B: 0.6, R: 0.45, Q: 0.3}                    # how far above its usual worth a piece can come
+
+
+def points(pt: int, r: float) -> float:
+    """Worth in points of a piece that does r times what an average one does. The ends are bent: a queen that decides the game is
+    not shown as 14 points, and a piece that does nothing at the moment still has something left (it can move or be traded)."""
+    if r >= 1:
+        return NOMINAL[pt] * (1 + TOP[pt] * math.tanh((r - 1) / TOP[pt]))
+    return NOMINAL[pt] * (1 - 0.85 * math.tanh((1 - r) / 0.85))
+
+
 def pieces(b: chess.Board, king: bool | None = None) -> list:
     """Squares of the pieces that get a map; the king only when the queens are off."""
     king = (not b.queens) if king is None else king
@@ -136,13 +149,15 @@ def maps(pool, boards: list, want: list) -> list:
     want[i]: "all" (every piece gets its map), a set of squares (only these; the values are for all pieces), or None.
     In danger = passing would cost a pawn or more: then the side to move keeps the move for its piece values, or one hanging
     piece would make all its other pieces look bad."""
-    fens, jobs = [], []
+    fens, jobs, base = [], [], set()                           # base: what everything else on a board is compared with
     index: dict = {}
 
-    def ask(f):
+    def ask(f, whole=False):
         if f not in index:
             index[f] = len(fens)
             fens.append(f)
+        if whole:
+            base.add(index[f])
         return index[f]
 
     for b, w in zip(boards, want):
@@ -154,11 +169,15 @@ def maps(pool, boards: list, want: list) -> list:
                     continue
                 own = [s for s in pieces(b) if b.color_at(s) == c]
                 rem = lambda turn: {s: ask(f) for s in own if b.piece_type_at(s) != K and (f := sd.without(s, turn))}
-                job[c] = (ask(sd.base()), rem(False),
+                job[c] = (ask(sd.base(), True), rem(False),
                           {s: {t: ask(f) for t, f in sd.squares(s).items()} for s in own if w == "all" or s in w},
-                          (ask(sd.base(True)), rem(True)) if b.turn == c else None)
+                          (ask(sd.base(True), True), rem(True)) if b.turn == c else None)
         jobs.append(job)
-    got = [max(-1200, min(1200, v)) for v in pool.quick(fens)] if fens else []        # beyond 12 pawns nothing changes any more
+    order = sorted(base)
+    got = [0] * len(fens)
+    for ids, clear in ((order, 1), ([i for i in range(len(fens)) if i not in base], 16)):
+        for i, v in zip(ids, pool.quick([fens[i] for i in ids], clear=clear) if ids else []):
+            got[i] = max(-1200, min(1200, v))                  # beyond 12 pawns nothing changes any more
     out = []
     for b, job in zip(boards, jobs):
         if not job:
@@ -175,18 +194,22 @@ def maps(pool, boards: list, want: list) -> list:
                 raw[s] = sg * (got[i0] * u0 - got[i] * _unit(x)) / TYPICAL[b.piece_type_at(s)]
         # an average piece on this board counts as normal
         mean = _scale(b, raw, sum(got[z[0]] for z in job.values()) / len(job))
-        val = {s: round(NOMINAL[b.piece_type_at(s)] * max(0.0, min(1.6, r / mean[b.color_at(s)])), 1) for s, r in raw.items()}
+        rel = {s: r / mean[b.color_at(s)] for s, r in raw.items()}
         m = {}
         for c, (i0, _, grids, _) in job.items():
             sg = 1 if c else -1
             for s, g in grids.items():
                 pt = b.piece_type_at(s)
-                k = 0.01 if pt == K else u0 * NOMINAL[pt] / TYPICAL[pt] / mean[c]
                 row = ["."] * 64
                 for t, i in g.items():
-                    row[t] = STEPS[max(0, min(60, MID + round(10 * sg * (got[i] - got[i0]) * k)))]
+                    d = sg * (got[i] - got[i0])
+                    if pt == K:
+                        d *= 0.01
+                    else:                                      # the difference between two worths on the same bent scale
+                        d = points(pt, rel.get(s, 1.0) + d * u0 / TYPICAL[pt] / mean[c]) - points(pt, rel.get(s, 1.0))
+                    row[t] = STEPS[max(0, min(60, MID + round(10 * d)))]
                 m[chess.square_name(s)] = "".join(row)
-        out.append(dict(v={chess.square_name(s): v for s, v in val.items()}, m=m) | (dict(d=1) if danger else {}))
+        out.append(dict(v={chess.square_name(s): round(points(b.piece_type_at(s), r), 1) for s, r in rel.items()}, m=m) | (dict(d=1) if danger else {}))
     return out
 
 
@@ -198,7 +221,7 @@ def dangers(pool, boards: list) -> list:
         at.append(len(fens) if sd and sd.ok else None)
         if at[-1] is not None:
             fens += [sd.base(), sd.base(True)]
-    got = [max(-1200, min(1200, v)) for v in pool.quick(fens)] if fens else []
+    got = [max(-1200, min(1200, v)) for v in pool.quick(fens, clear=1)] if fens else []
     return [dict(d=1) if i is not None and (1 if b.turn else -1) * (got[i + 1] - got[i]) >= 100 else {} for b, i in zip(boards, at)]
 
 
@@ -240,7 +263,7 @@ def values(fen: str) -> tuple:
     raw, cp = raw_values(quick_here, b)
     r = {s: v / TYPICAL[b.piece_type_at(s)] for s, v in raw.items()}
     mean = _scale(b, {s: v for s, v in r.items() if b.piece_type_at(s) != chess.PAWN}, cp)
-    return tuple((s, NOMINAL[b.piece_type_at(s)] * max(-0.5, min(1.6 if b.piece_type_at(s) != chess.PAWN else 4.0, v / mean[b.color_at(s)]))) for s, v in r.items())
+    return tuple((s, max(-0.5, min(4.0, v / mean[b.color_at(s)])) if b.piece_type_at(s) == chess.PAWN else points(b.piece_type_at(s), v / mean[b.color_at(s)])) for s, v in r.items())
 
 
 def gain(mp: dict | None, s: int, t: int) -> float | None:

@@ -10,6 +10,7 @@ import re
 
 import chess
 
+from . import playout as PO
 from .line_notes import note
 from .long_view import SIDE, _rk, _weak
 from .plan_windows import _reason
@@ -44,12 +45,15 @@ def _ring(b: chess.Board, k: int, c: bool) -> set:
 
 def steps(b0: chess.Board, pv: list, c: bool, win: tuple | None = None, most: int = 3) -> tuple[list, chess.Board]:
     """The next quiet moves of side c in the line, one entry per piece, and the position at the end of the line."""
-    x, got, who, prev, pc = b0.copy(stack=False), [], {}, None, False
+    x, got, who, prev, pc = b0.copy(stack=False), [], {}, None, False        # who: {square: entry of the piece that stands there}
     stop = False
     for u in pv[:12]:
         m = chess.Move.from_uci(u)
         if m not in x.legal_moves:
             break
+        k = who.pop(m.from_square, None) if x.turn == c else None
+        if x.turn != c or x.is_capture(m):
+            who.pop(m.to_square, None)                     # taken: whoever stands there now is another piece
         if x.turn == c and not stop:
             if x.is_check() or x.is_capture(m):
                 if x.is_check():
@@ -75,23 +79,24 @@ def steps(b0: chess.Board, pv: list, c: bool, win: tuple | None = None, most: in
                             r = "to open lines with a pawn break" if "challenge" in r else ""        # that pawn is not there yet
                             w2 = w2 if r else 0
                         why = r if w2 >= 3 else t if w >= 3 else ""
-                k = who.get(m.from_square)
                 if k is not None:                          # the same piece goes on: one route, the last reason counts
                     e = got[k]
                     e["path"].append(m.to_square)
                     e["sans"].append(san)
                     if why:
                         e["why"], e["upto"] = why, len(e["path"])
-                    who[m.to_square] = who.pop(m.from_square)
+                    who[m.to_square] = k
                 else:
                     who[m.to_square] = len(got)
-                    got.append(dict(path=[m.from_square, m.to_square], sans=[san], why=why, pt=x.piece_type_at(m.from_square), upto=2))
+                    got.append(dict(path=[m.from_square, m.to_square], sans=[san], why=why, pt=x.piece_type_at(m.from_square), upto=2, castle=x.is_castling(m)))
         prev, pc = m, x.is_capture(m)
         x.push(m)
     for e in got:                                          # the route ends where its reason is reached, without detours
         k = e.pop("upto", len(e["path"]))
         e["path"], e["sans"] = short(b0, e["path"][:k]), e["sans"][:k - 1]
     out = [e for e in got if e["why"] and len(e["path"]) > 1]
+    can = PO.possible(b0, [(e["path"], bool(e.get("win")), bool(e.get("castle"))) for e in out], c)
+    out = [e for e in out if any(e["path"] is p for p in can)]
     if len(out) > most:                                    # the winning capture is always shown
         out = out[:most - 1] + [out[-1]] if out[-1].get("win") else out[:most]
     return out, x
@@ -182,7 +187,7 @@ def goal(b0: chess.Board, e: chess.Board, pv: list, c: bool, ev_: dict, sts: lis
         mine = [r for r in e.pieces(chess.ROOK, c) if fl(r) == f]
         if set(mine) & ends and not (e.pawns & mask) and not any(fl(r) == f for r in b0.pieces(chess.ROOK, c)) and \
                 not any(fl(r) == f for r in e.pieces(chess.ROOK, not c) | e.pieces(chess.QUEEN, not c)):
-            cand.append((f"control of the open {chess.FILE_NAMES[f]}-file", 4))
+            cand.append((f"{'control of the open' if not b0.pawns & mask else 'opening the'} {chess.FILE_NAMES[f]}-file{'' if not b0.pawns & mask else ' for the rooks'}", 4))
     big = lambda b: sum(len(b.pieces(t, z)) for t in (2, 3, 4, 5) for z in (True, False))
     cp = ev_.get("cp")
     if cp is not None and cp * s >= 200 and big(b0) - big(e) >= 2:
@@ -194,29 +199,61 @@ def goal(b0: chess.Board, e: chess.Board, pv: list, c: bool, ev_: dict, sts: lis
     return max(cand, key=lambda z: z[1]) if cand else ("", 0)
 
 
-def apply(g: dict) -> None:
-    plies = g["plies"]
-    last: dict = {}
-    for i, q in enumerate(plies):
-        q.pop("plan_now", None)
-        nx = plies[i + 1] if i + 1 < len(plies) else None
-        side_ = q["color"] == "w"
-        before, last[side_] = last.get(side_), None        # "stays the same" only right after that player's last plan
-        pv = (nx.get("pv") if nx else [m["uci"] for m in (g.get("end_line") or {}).get("moves", [])]) or []
-        if len(pv) < 4 and not (q.get("eval_after") or {}).get("mate") or q.get("cls") == "book" and nx and nx.get("cls") == "book":
+def _plan(q: dict, pv: list) -> tuple:
+    """(steps, goal, board after the move) of the player who made move q, read from the line pv that follows; ([], "", board): none."""
+    b0 = chess.Board(q["fen"])
+    c = b0.turn
+    b0.push(chess.Move.from_uci(q["uci"]))
+    ev_ = q.get("eval_after") or {}
+    mt = ev_.get("mate")
+    if mt and (mt > 0) == c:                               # a forced mate is no plan with reasons: show the way itself
+        sts, e = _mating(b0, pv, c), b0
+    else:
+        sts, e = steps(b0, pv, c, winner(b0, pv, c, ev_.get("cp")))
+    gl = goal(b0, e, pv, c, ev_, sts)[0]
+    return (sts, gl, b0) if sts and gl else ([], "", b0)   # half an explanation is worse than none
+
+
+def _line(g: dict, i: int) -> list:
+    """The engine's line after move i, or [] where no plan is looked for."""
+    plies, q = g["plies"], g["plies"][i]
+    nx = plies[i + 1] if i + 1 < len(plies) else None
+    pv = (nx.get("pv") if nx else [m["uci"] for m in (g.get("end_line") or {}).get("moves", [])]) or []
+    if len(pv) < 4 and not (q.get("eval_after") or {}).get("mate") or q.get("cls") == "book" and nx and nx.get("cls") == "book":
+        return []
+    return pv
+
+
+def test(g: dict, pool, nodes: int) -> None:
+    """Plans that the engine's lines promise are played out against the best replies (`playout`); q["after"] is the line that held.
+    The tail of a line is never searched deeply: without this test about half of the later steps lose something."""
+    jobs, at = [], []
+    for i, q in enumerate(g["plies"]):
+        q.pop("after", None)
+        pv = _line(g, i)
+        if not pv or (q.get("eval_after") or {}).get("mate") or not _plan(q, pv)[0]:
             continue
         b0 = chess.Board(q["fen"])
-        c = b0.turn
         b0.push(chess.Move.from_uci(q["uci"]))
-        ev_ = q.get("eval_after") or {}
-        mt = ev_.get("mate")
-        if mt and (mt > 0) == c:                           # a forced mate is no plan with reasons: show the way itself
-            sts, e = _mating(b0, pv, c), b0
-        else:
-            sts, e = steps(b0, pv, c, winner(b0, pv, c, ev_.get("cp")))
-        gl, w = goal(b0, e, pv, c, ev_, sts)
-        if not sts or not gl:
-            continue                                       # half an explanation is what we had before
+        jobs.append(dict(fen=b0.fen(), c=not b0.turn, reply=pv[0], want=pv[1:10:2]))
+        at.append(q)
+    for q, r in zip(at, PO.play(pool, jobs, nodes) if jobs else []):
+        q["after"] = r["line"]
+    g["plans_played_out"] = True
+
+
+def apply(g: dict) -> None:
+    last: dict = {}
+    for i, q in enumerate(g["plies"]):
+        q.pop("plan_now", None)
+        c = q["color"] == "w"
+        before, last[c] = last.get(c), None                # "stays the same" only right after that player's last plan
+        pv = _line(g, i)
+        if g.get("plans_played_out") and not (q.get("eval_after") or {}).get("mate"):
+            pv = q.get("after") or []
+        sts, gl, b0 = _plan(q, pv) if pv else ([], "", None)
+        if not sts:
+            continue
         line, x = [], b0.copy(stack=False)
         for u in pv[:8]:
             m = chess.Move.from_uci(u)
@@ -224,8 +261,7 @@ def apply(g: dict) -> None:
                 break
             line.append((f"{x.fullmove_number}.{'' if x.turn else '..'}" if x.turn or not line else "") + x.san(m))
             x.push(m)
-        side = SIDE[c]
-        d = dict(side=side, goal=gl, line=" ".join(line), steps=[
+        d = dict(side=SIDE[c], goal=gl, line=" ".join(line), steps=[
             dict(n=n, move=(" and ".join(z["sans"][:2]) if z["sans"][0].startswith("O-O") else f"{PN[z['pt']]} {'-'.join(sn(s) for s in z['path'])}" if len(z["path"]) > 2 else z["sans"][-1] if len(z["sans"]) == 1 else f"{chess.piece_symbol(z['pt']).upper() if z['pt'] != chess.PAWN else ''}{sn(z['path'][-1])}"), why=z["why"],
                  arrows=[_arrow(a, t, n) for a, t in zip(z["path"], z["path"][1:])]) for n, z in enumerate(sts, 1)])
         key = gl.split(" (")[0]

@@ -214,7 +214,7 @@ export function mount(el, data, opts = {}) {
   // ---------- the big lines at the start of a phase
   function briefCard(c) {
     if (!c) return "";
-    const rows = (sd) => (c.sides?.[sd] || []).map((r, i) => `<li><button class="rv-step${st.row === r ? " on" : ""}" data-row="${c.ply}:${sd}:${i}"><b>${esc(r.k)}.</b> ${esc(r.t)}</button></li>`).join("");
+    const rows = (sd) => (c.sides?.[sd] || []).map((r, i) => r.k === "Not here now" ? `<li class="small muted">${esc(r.k)}: ${esc(r.t.charAt(0).toLowerCase() + r.t.slice(1))}</li>` : `<li><button class="rv-step${st.row === r ? " on" : ""}" data-row="${c.ply}:${sd}:${i}"><b>${esc(r.k)}.</b> ${esc(r.t)}</button></li>`).join("");
     return `<div class="rv-card rv-brief"><h3>The ${c.phase} starts here</h3>
       <p class="small muted">${esc(c.start ? c.start[0].toUpperCase() + c.start.slice(1) + "." : "")}</p>
       <p class="rv-text">${esc(c.stand)}</p>

@@ -108,7 +108,7 @@ def build(g: dict, windows: list) -> dict:
             dv, tr = s.get("developed"), s.get("traded", 0)
             if dv is not None and len(qs) >= 12:
                 if dv <= 2:
-                    bad.append(f"only {max(0, dv - tr)} of the {4 - tr} remaining minor pieces were developed when the opening ended (move {s.get('move', 0)})")
+                    bad.append(f"only {max(0, dv - tr)} of the {4 - tr} remaining minor pieces were developed when the opening ended")
             fb = next((q for q in qs if q.get("cls") in BAD), None)
             n1 = chess.Board(fb["fen"]).fullmove_number if fb else 0
             if n1 >= 10 and not err:
@@ -122,7 +122,7 @@ def build(g: dict, windows: list) -> dict:
             add("Opening", good, bad)
         # ---- tactics
         good, bad = [], []
-        missed = [q for q in qs if "missed chance" in (q.get("short") or "") and _w(q, c) >= 25]      # it would have changed something
+        missed = [q for q in qs if "missed chance" in (q.get("short") or "") and _w(q, c) >= 40]      # it would have changed something
         cost = [q for q in qs if q.get("slip") and re.search(r"to be taken|allows (a forced )?mate", q["short"]) or q.get("cls") in BAD and q not in missed and re.search(r"loses |forced mate|mate in one|wins |trapped", q.get("short") or "")]
         missed += [q for q in qs if q.get("slip") and "there was a forced mate" in q["short"]]
         cost.sort(key=lambda q: -float(q.get("loss") or 0) - 5 * bool(q.get("slip")))
@@ -133,7 +133,7 @@ def build(g: dict, windows: list) -> dict:
         won = [q for q in qs if q.get("cls") in ("best", "good") and re.search(r": (it )?(wins|threatens .*#|gives check and attacks)|missed.*punish", q.get("short") or "") and q not in found]
         if won:
             good.append(f"took the chances that came with {_names(won)}")
-        mated = [q for q in cost if re.search(r"mate", q.get("short") or "")]
+        mated = [q for q in cost if re.search(r"\bmate\b|checkmate", q.get("short") or "")]
         if mated:
             bad.append(f"allowed a forced mate with {_names(mated)}")
         if [q for q in cost if q not in mated]:
@@ -167,7 +167,7 @@ def build(g: dict, windows: list) -> dict:
         top = [q for q in qs if _w(q, c) >= 85]
         low = [q for q in qs if _w(q, c) <= 15]
         slip = sorted([q for q in top if q.get("cls") in BAD and _w(q, c, "eval_after") < 70], key=lambda q: -float(q.get("loss") or 0))
-        if top and me == c and not slip and not any(q["ply"] > top[0]["ply"] for q in low):
+        if top and me == c and not slip and not any(q["ply"] > top[0]["ply"] for q in low) and len(qs) - qs.index(_stable(qs, c) or top[0]) >= 8:
             good.append(f"turned the winning position (from {_nm(dict(_stable(qs, c) or top[0], symbol=''))}) into a win without letting it slip")
         elif slip:
             bad.append(f"let a winning position slip with {_names(slip)}")
@@ -192,6 +192,38 @@ def build(g: dict, windows: list) -> dict:
         add("Use of time", t_good, t_bad)
         out[side] = parts
     return out
+
+
+def _pawn_hunt(plies: list, c: str) -> str:
+    """The loser won pawns on one wing and lost his king on the other: material against attack, told with the moves."""
+    from .material import balance
+    me = c == "w"
+    ks = [i for i, q in enumerate(plies) if q["color"] == c and q.get("cls") in ("mistake", "blunder") and float(q.get("loss") or 0) >= 15 and _w(q, c, "eval_after") < 30]
+    if not ks:
+        return ""
+    i = ks[-1] if _w(plies[ks[-1]], c) >= 35 else max(ks, key=lambda k: float(plies[k]["loss"]))
+    b = chess.Board(plies[i]["fen"])
+    k = b.king(me)
+    if balance(b, me) < 1 or not b.pieces(chess.QUEEN, not me) or chess.square_file(k) in (3, 4):
+        return ""
+    ref = next((x for x in plies[i].get("lines", []) if x["kind"] == "refutation"), None)
+    if not ref or not any(m["san"][-1] in "+#" for m in ref["moves"][1:8:2]) and not re.search(r"\bmate\b", plies[i].get("short") or ""):
+        return ""
+    far = []
+    for q in plies[max(0, i - 26):i + 1]:
+        x, m = chess.Board(q["fen"]), chess.Move.from_uci(q["uci"])
+        if q["color"] == c and x.is_capture(m) and x.piece_type_at(m.to_square) == chess.PAWN and x.piece_type_at(m.from_square) != chess.PAWN \
+                and abs(chess.square_file(m.to_square) - chess.square_file(k)) >= 4:
+            far.append(_nm(dict(q, symbol="")))
+    near = [s for s, p in b.piece_map().items() if p.color == me and p.piece_type not in (chess.PAWN, chess.KING) and chess.square_distance(s, k) <= 2]
+    foe = {s for t in chess.SQUARES if chess.square_distance(t, k) <= 2 for s in b.attackers(not me, t) if b.piece_type_at(s) not in (chess.PAWN, chess.KING)}
+    away = [s for s in b.pieces(chess.QUEEN, me) if chess.square_distance(s, k) >= 4]
+    if len(far) < 2 or not away or len(foe) < 2 or len(near) > len(foe):
+        return ""
+    side, other = ("White", "Black") if me else ("Black", "White")
+    who = [f"the {chess.piece_name(t)}" for t in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT) if any(b.piece_type_at(s) == t for s in foe)]
+    return (f"{side} took pawns on the other wing ({', '.join(far[-3:])}) and was ahead, but the queen on {chess.square_name(away[0])} was then far from the king, "
+            f"which {other} attacked with {' and '.join([', '.join(who[:-1]), who[-1]] if len(who) > 1 else who)} (move {b.fullmove_number})")
 
 
 def _stable(qs: list, c: str) -> dict | None:
@@ -238,6 +270,9 @@ def thread(g: dict, win: str | None) -> str:
             n = sum(q["san"].startswith("K") for q in plies if q["color"] == lose and q["ply"] >= chk[0]["ply"])
             return (f"The thread of the game: {side[lose]}'s king never castled. From {_nm(dict(chk[0], symbol=''))} on, "
                     + (f"every move by {side[win]} was a check" if len(chk) == len(tail) else f"{len(chk)} of {side[win]}'s {len(tail)} moves were checks") + f", and the king had to move {n} times.")
+    hunt = _pawn_hunt(plies, lose) if lose else ""
+    if hunt:
+        return f"The thread of the game: {hunt}."
     for c in "wb":
         err = [q for q in plies if q["color"] == c and (q.get("cls") in BAD or q.get("slip"))]
         if len(err) < 2:
@@ -249,7 +284,7 @@ def thread(g: dict, win: str | None) -> str:
         sets = [
             ([q for q, r in rep if chess.Board(q["fen"]).queens and "+" in r.get("san", "") and float(q.get("loss") or 0) >= 15 or "#" in r.get("san", "") or re.search(r"allows (a forced )?mate|walks into mate", q.get("short") or "")],
              f"{side[c]}'s king was the problem: {{}} all ran into checks or mate"),
-            ([q for q, r in rep if re.match(r"(wins|attacks|takes|traps) (the|a) (knight|bishop|rook|queen)", r.get("note", "")) and "#" not in r.get("san", "")],
+            ([q for q, r in rep if re.match(r"(wins|attacks|takes|traps) (the|a) (knight|bishop|rook|queen)", r.get("note", "")) and "#" not in r.get("san", "") and re.search(r"loses |traps ", q.get("short") or "")],
              f"loose pieces were {side[c]}'s problem: after {{}} something could be taken or attacked at once"),
             ([q for q in err if "missed chance" in (q.get("short") or "")], f"{side[c]} kept missing chances: {{}}"),
         ]
@@ -347,7 +382,10 @@ def summary(g: dict, view: dict) -> str:
     th = thread(g, win)
     if th:
         out.append(th)
-    out += _strategy(g, win)
+    from .story import motif
+    out += [x for x in (motif(plies),) if x]
+    if not any(x.startswith("It was decided by") for x in out):
+        out += _strategy(g, win)
     er = {c: [q for q in plies if q["color"] == c and q.get("cls") in BAD] for c in "wb"}
     if er["w"] or er["b"]:
         k = {c: len(er[c]) for c in "wb"}

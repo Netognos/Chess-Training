@@ -163,7 +163,7 @@ def rows(b, c, card, where):
         if z:
             n = {"none": 0, "one": 1, "two": 2, "three": 3, "four": 4}
             ok("majority", any((sum(fl(p) in fs for p in b.pieces(1, c)), sum(fl(p) in fs for p in b.pieces(1, foe))) == (n[z[1]], n[z[2]]) or n[z[1]] == 4 and sum(fl(p) in fs for p in b.pieces(1, c)) >= 4
-                               for fs in (range(0, 3), range(5, 8))), w, t)
+                               for fs in (range(0, 3), range(5, 8), range(0, 4), range(4, 8))), w, t)
         z = re.search(r"at which (two|three|four|five|six|seven) pieces already aim", t)
         if z:
             ring = [s for s in chess.SQUARES if chess.square_distance(s, b.king(foe)) == 1]

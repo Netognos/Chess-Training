@@ -269,7 +269,8 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                 loss_what = None
             elif nb_ >= 1:
                 d_ = oc_played.net - nb_          # name only what this move gives away beyond the better move
-                loss_what = "a pawn" if d_ == 1 else f"{d_} pawns' worth of material"
+                if oc_played.net < 3 or d_ < 2:
+                    loss_what = "a pawn" if d_ == 1 else f"{d_} pawns' worth of material"
         ld = lost_defender(b, mv)
         idea = [x for x in answer_idea(a.fen(), rep.pv, not us) if not x.startswith("(") and not x.startswith("it wins")][:2]
         try:                                  # a pawn that lands on the 7th rank: queening threat (and a fork)
@@ -909,11 +910,11 @@ def _settle(pool, res, boards, moves, fens, nodes, say, most: int = 8) -> None:
 
 # deep: the reference, minutes per game. fast: seconds per game; neighbouring positions share their search, so far fewer
 # nodes are needed, and only doubtful moves are searched again.
-DEPTH = {"deep": dict(nodes=None, multipv=5, verify=None, jump=None, block=0, extend=None, verify_max=None, deep_max=None, tests=150_000),
+DEPTH = {"deep": dict(nodes=None, multipv=5, verify=None, jump=None, block=0, extend=None, verify_max=None, deep_max=None, tests=150_000, play=50_000),
          # max: for one game that matters; unstable positions need millions of nodes before the first choice settles
-         "max": dict(nodes=600_000, multipv=5, verify=4_000_000, jump=8_000_000, block=0, extend=200_000, settle=10_000_000, verify_max=40, deep_max=16, tests=600_000),
-         "fast": dict(nodes=40_000, multipv=3, verify=150_000, jump=600_000, block=16, extend=8_000, verify_max=16, deep_max=6, tests=40_000),
-         "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=3_000, verify_max=16, deep_max=4, tests=15_000, maps="moves")}
+         "max": dict(nodes=600_000, multipv=5, verify=4_000_000, jump=8_000_000, block=0, extend=200_000, settle=10_000_000, verify_max=40, deep_max=16, tests=600_000, play=200_000),
+         "fast": dict(nodes=40_000, multipv=3, verify=150_000, jump=600_000, block=16, extend=8_000, verify_max=16, deep_max=6, tests=40_000, play=12_000),
+         "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=3_000, verify_max=16, deep_max=4, tests=15_000, play=5_000, maps="moves")}
 
 
 def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, progress=None, endgame_min_cp: int = 10, deep_max: int = 16,
@@ -1424,31 +1425,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
             MAIA.annotate(res_["plies"], res_.get("headers") or {})
     except Exception:    # noqa: BLE001
         pass
-    from . import briefing as BR
-    from . import journey as JN
-    from . import square_map as SM
-    try:                                           # what every piece is worth here and on the other squares
-        tn = D["tests"]                            # nodes for one test of a plan, a trade or a square
-        want = ["all"] * len(boards)
-        begin = BR.spots(boards, moves, res, SM.dangers(pool, boards))
-        if D.get("maps") == "moves":               # the pieces that move, and every piece where a phase starts or a mistake was made
-            at = {i for _, i in begin} | {0, len(moves)}
-            want = ["all" if i in at or i < len(moves) and plies[i]["cls"] in ("inaccuracy", "mistake", "blunder") else {moves[i].from_square} for i in range(len(boards))]
-        mp = SM.maps(pool, boards, want)
-        for q, m_ in zip(plies, mp):
-            if m_:
-                q["map"] = m_
-        res_["end_map"] = mp[-1]
-        res_["briefing_tests"] = BR.test(pool, boards, moves, begin, mp, tn)
-        res_["journeys"] = JN.test(res_["plies"], pool, max(tn // 3, 8_000))
-    except Exception as e:    # noqa: BLE001
-        res_["briefing_error"] = repr(e)
-    try:
-        from . import plan_windows as PW
-        res_["plan_tests"] = PW.test(res_["plies"], pool, tn)
-        res_["castle_tests"] = PW.castle_test(res_["plies"], pool, tn)
-    except Exception as e:    # noqa: BLE001
-        res_["plan_tests_error"] = repr(e)
+    second_pass(res_, pool, D)
     try:
         from . import coach_view as CV
         res_["coach_view"] = CV.build_levels(res_)
@@ -1456,6 +1433,47 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
         res_["coach_view_error"] = repr(e)
     res_["seconds"] = round(time.time() - t0, 1)
     return res_
+
+
+def second_pass(g: dict, pool: EnginePool, D: dict) -> None:
+    """After the moves are judged: what every piece is worth here and on the other squares, the big lines at the start of a phase and
+    the plans, each of them tested. Works on a finished review as well (scripts/rebuild_coach.py --tests)."""
+    from . import briefing as BR
+    from . import follow as FO
+    from . import journey as JN
+    from . import plan_windows as PW
+    from . import square_map as SM
+    plies, tn = g["plies"], D["tests"]                         # tn: nodes for one test of a plan, a trade or a square
+    moves = [chess.Move.from_uci(q["uci"]) for q in plies]
+    boards = [chess.Board(q["fen"]) for q in plies]
+    boards.append(boards[-1].copy(stack=False))
+    boards[-1].push(moves[-1])
+
+    def pieces():
+        want = ["all"] * len(boards)
+        begin = BR.spots(boards, moves, [q.get("pv") for q in plies], SM.dangers(pool, boards))
+        if D.get("maps") == "moves":                           # the pieces that move, and every piece where a phase starts or a mistake was made
+            at = {i for _, i in begin} | {0, len(moves)}
+            want = ["all" if i in at or i < len(moves) and plies[i]["cls"] in ("inaccuracy", "mistake", "blunder") else {moves[i].from_square} for i in range(len(boards))]
+        mp = SM.maps(pool, boards, want)
+        for q, m_ in zip(plies, mp):
+            q.pop("map", None)
+            if m_:
+                q["map"] = m_
+        g["end_map"] = mp[-1]
+        g["briefing_tests"] = BR.test(pool, boards, moves, begin, mp, tn, D["play"])
+        g["journeys"] = JN.test(plies, pool, max(tn // 3, 8_000))
+
+    def plans():
+        FO.test(g, pool, D["play"])
+        g["plan_tests"] = PW.test(plies, pool, tn)
+        g["castle_tests"] = PW.castle_test(plies, pool, tn)
+    for name, part in (("briefing_error", pieces), ("plan_tests_error", plans)):
+        g.pop(name, None)
+        try:
+            part()
+        except Exception as e:    # noqa: BLE001
+            g[name] = repr(e)
 
 
 def _opens_bishop(b: chess.Board, a: chess.Board, m: chess.Move, us: chess.Color) -> str:

@@ -28,6 +28,7 @@ RULES = {
     "forcing": "Before you move, list the opponent's checks and captures in reply: the answer is often among them.",
     "tactic": "After your move, look for the opponent's forks, pins and discovered attacks.",
     "missed": "When an enemy piece or pawn is loose, look at the capture first: free material is the first thing to check.",
+    "count": "Before you take, count the guards of that square, also sideways, along the diagonals and behind other pieces.",
     "missed_defended": "A defended piece or pawn can still be won: look at what the recapture allows (a fork, a check, a mate threat).",
     "order": "The right move at the wrong moment can be a mistake: check which move order works before you play.",
     "missed_mate": "Look at your own checks first: a forcing line can end the game.",
@@ -52,6 +53,7 @@ HINTS = {
     "forcing": "What does the opponent's best capture or check do here?",
     "tactic": "Look for a fork, pin or discovered attack.",
     "missed": "Something is loose. Look at every capture.",
+    "count": "Which enemy pieces guard the square where you want to take?",
     "missed_defended": "Can you take a defended pawn because the recapture walks into something?",
     "order": "Right idea, wrong moment.",
     "missed_mate": "Start with the checks.",
@@ -276,10 +278,13 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             rep_forcing = True
         out["cause"] = ("tactic" if mot_ref and re.search(r"fork|pin|discover|double", mot_ref) else
                         "forcing" if rep_forcing else "quiet_threat")
+        if b.is_capture(chess.Move.from_uci(p["uci"])) and rep_mv is not None and rep_mv.to_square == chess.Move.from_uci(p["uci"]).to_square and oc_ref.net >= 3:
+            out["cause"] = "count"                # the capture itself was wrong: a guard was overlooked
         what = oc_ref.words()
         if nb_ >= 1:
             d_ = oc_ref.net - nb_
-            what = "a pawn" if d_ == 1 else f"{d_} pawns' worth of material"
+            if oc_ref.net < 3 or d_ < 2:              # a whole piece stays a piece, even if the better move also costs a pawn
+                what = "a pawn" if d_ == 1 else f"{d_} pawns' worth of material"
         if oc_ref.promoted and not oc_ref.won:
             out["reason"] = f"after {reply}, the opponent's pawn gets through and promotes"
         else:
@@ -322,7 +327,8 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             why_ = mot_best or f"if {trick.group(1)}, then {trick.group(2)}"
             out["reason"] += f"; and it misses {out['better']}, which wins {'back ' if oc_best.back() else ''}{oc_best.words()} ({why_})"
             out["also_missed"] = True
-            out["cause"] = "missed"               # the missed tactic is the bigger lesson than the quiet threat
+            if oc_best.net >= oc_ref.net:
+                out["cause"] = "missed"           # the missed tactic is the bigger lesson than the quiet threat
     elif oc_best and (oc_best.mate or (oc_best.gain and oc_best.net - max(0, outcome(fen, ref_u[:13], us).net if ref_u else 0) >= 1)):
         bm_ = chess.Move.from_uci(best_u[0])
         out["cause"] = ("missed_mate" if oc_best.mate else "missed" if b.is_capture(bm_) else
@@ -797,9 +803,9 @@ def _why_better(p: dict, better: str) -> str:
     r_ = _why_better0(p, better)
     rl_ = next((l for l in p.get("lines", []) if l.get("kind") == "refutation"), None)
     al_ = next((a for a in p.get("alternatives") or [] if a.get("san") == better), None)
-    if rl_ and al_ and not re.match(r"wins|forks|pins|traps|threatens|forces|promotes", r_ or ""):
+    if rl_ and al_ and not re.match(r"wins|forks|pins|traps|threatens|forces|promotes|takes the \w+ that guards|pulls", r_ or ""):
         from .consequence import prevents
-        t_ = prevents(p["fen"], al_["uci"], [x["uci"] for x in rl_["moves"]])
+        t_ = prevents(p["fen"], al_["uci"], [x["uci"] for x in rl_["moves"]], [x["uci"] for x in al_.get("moves") or []])
         if t_:                                 # it answers the very line that punishes the move played
             return t_
     st_ = re.match(r"stops (\S+)", r_ or "")
@@ -832,6 +838,12 @@ def _why_bad(p: dict) -> str:
 
 
 def _why_better0(p: dict, better: str) -> str:
+    al_ = next((a for a in p.get("alternatives") or [] if a.get("san") == better), None)
+    if al_:
+        from .consequence import takes_guard
+        g_ = takes_guard(p["fen"], al_["uci"])
+        if g_:
+            return g_
     m = re.match(r"Why (\S+) \([^)]*\): ([^;.]+)", p.get("why") or "")
     if not m or m.group(1) != better:
         return ""
@@ -1022,7 +1034,7 @@ def _plain_reason(p: dict) -> str:
             if p.get("_end_fen"):
                 gain_ = min(gain_, _bl(chess.Board(p["_end_fen"]), b.turn) - _bl(chess.Board(p["_prev_fen"]), b.turn))
             if gain_ >= 1 and _mover_wp(p, True) >= 25:   # no 'wins' when the trade leaves a lost position
-                txt = f"takes the {_PN.get(cap, 'piece')}, and wins {'a pawn' if gain_ == 1 else 'material'} in the exchange"
+                txt = f"takes the {_PN.get(cap, 'piece')}" + (f": the exchange has won {'a pawn' if gain_ == 1 else 'two pawns' if gain_ == 2 else 'a piece'}" if gain_ <= 4 else "")
         if a.is_check():
             txt += " with check"
         if b.legal_moves.count() == 1:
@@ -1050,10 +1062,8 @@ def _plain_reason(p: dict) -> str:
 def build_levels(g: dict) -> dict:
     """The coach view at three levels; the club level also sits at the top level for older viewers."""
     from . import plans as PL
-    from .engine import quick_here
     from .square_map import values
     values.cache_clear()
-    quick_here([], fresh=True)
     try:
         g["plans"] = [{k: v for k, v in e.items()} for e in PL.find(g["plies"])]    # read once, used by every level
     except Exception:    # noqa: BLE001

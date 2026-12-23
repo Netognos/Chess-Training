@@ -110,9 +110,12 @@ def material(plies: list) -> list:
     runs = sorted(sorted(runs, key=lambda r: -(r[1] - r[0]) * min(3, abs(r[2])))[:3])
     for a, b, d in runs:
         e = next((k for k in range(a, b + 1) if not (k + 1 < len(plies) and bs[k + 1].is_capture(chess.Move.from_uci(plies[k + 1]["uci"])))), a)
-        x = _more(bs[e + 1], d > 0)
+        x, y = _more(bs[e + 1], d > 0), _more(bs[b + 1], d > 0)
         if not x:
             continue
+        if x != y:                                             # other pieces at the end than at the start: say what stayed the same
+            piece = lambda t: re.sub(r"\b(knight|bishop)", "piece", t)
+            x = piece(x) if piece(x) == piece(y) else f"material worth about {['', 'one pawn', 'two pawns', 'three pawns', 'four pawns', 'five pawns', 'six pawns'][min(6, abs(d))]} more"
         w = sum(_w(q) for q in plies[a:b + 1]) / (b - a + 1)
         t = f"{'White' if d > 0 else 'Black'} had {x}"
         if (w < 35) if d > 0 else (w > 65):
@@ -217,19 +220,6 @@ def _opening(g: dict, view: dict) -> list:
     return out
 
 
-def ending(g: dict) -> str:
-    plies = g["plies"]
-    last = chess.Board(plies[-1]["fen"])
-    last.push(chess.Move.from_uci(plies[-1]["uci"]))
-    res = g.get("result") or ""
-    n = last.fullmove_number if not last.turn else last.fullmove_number - 1
-    if res in ("1-0", "0-1"):
-        w = "White" if res == "1-0" else "Black"
-        flag = "time" in str((g.get("headers") or {}).get("Termination", "")).lower()
-        return f"{w} won {'by checkmate' if last.is_checkmate() else 'on time' if flag else 'because the opponent resigned'} on move {n}."
-    return "The game was drawn." if res == "1/2-1/2" else ""
-
-
 def recurring(plies: list) -> str:
     """A better move that kept coming back: one idea to learn to look for."""
     from collections import defaultdict
@@ -241,10 +231,38 @@ def recurring(plies: list) -> str:
     return (f"A recurring idea: {k[2]} was the better move for {SIDE[k[0]]} {len(at)} times (instead of {', '.join(at[:4])})." if len(at) >= 3 else "")
 
 
+def motif(plies: list) -> str:
+    """The trick that came back in this game, missed or allowed, by name: one thing to recognise next time."""
+    from .consequence import takes_guard
+    got = {"taking a guard away": [], "the fork": [], "the pin": [], "the discovered attack": []}
+    for i, q in enumerate(plies):
+        if q.get("cls") not in BAD:
+            continue
+        a = (q.get("alternatives") or [{}])[0]
+        ref = next((x for x in q.get("lines", []) if x["kind"] == "refutation"), None)
+        t = takes_guard(q["fen"], a["uci"]) if a.get("uci") else ""
+        if t:
+            got["taking a guard away"].append(f"{q['num']}{a['san']} {t}")
+        elif ref and len(ref["moves"]) > 1 and i + 1 < len(plies) and (t := takes_guard(plies[i + 1]["fen"], ref["moves"][1]["uci"])):
+            got["taking a guard away"].append(f"{plies[i + 1]['num']}{ref['moves'][1]['san']} {t}")
+        for name, w in (("the fork", "forks"), ("the pin", "pins"), ("the discovered attack", "opens a discovered attack")):
+            m = re.search(rf"\((\S+) {w} ([^)]*)\)", q.get("short") or "")
+            if m:
+                got[name].append(f"{m[1]} {w} {m[2]} (move {chess.Board(q['fen']).fullmove_number})")
+    name, all_ = max(got.items(), key=lambda kv: len(kv[1]))
+    seen, ex = set(), []
+    for t in all_:                                             # allowed on one move and missed on the next: one trick
+        k = re.sub(r" \(move \d+\)$", "", t.split(" ", 1)[1])
+        if k not in seen:
+            seen.add(k)
+            ex.append(t)
+    return f"The trick of this game was {name}: {'; '.join(ex[:3])}." if len(ex) >= 2 else ""
+
+
 def apply(g: dict, views: list) -> None:
     for v in views:
         ps = phases(g, v)
-        extra = [x for x in (recurring(g["plies"]), ending(g)) if x]
+        extra = [x for x in (recurring(g["plies"]),) if x]
         if ps:
             ps[-1]["lines"] += extra
         v["phases"] = ps

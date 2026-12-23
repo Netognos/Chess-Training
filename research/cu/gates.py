@@ -29,6 +29,17 @@ def _best(q: dict) -> dict | None:
     return (q.get("alternatives") or [None])[0]
 
 
+def _idea(q: dict) -> str:
+    """The point of the better move when it wins nothing by force: 'if 13.Nxc3, Bxd1 wins a queen for a bishop'."""
+    ln = next((x for x in q.get("lines", []) if x["kind"] == "best"), None)
+    ms = (ln or {}).get("moves", [])
+    if len(ms) < 3 or ms[2].get("w", 0) < 5 or not re.match(r"wins|traps|threatens|forks|takes the \w+ in return, and", ms[2].get("note", "")):
+        return ""
+    b = chess.Board(ln["start"])
+    b.push(chess.Move.from_uci(ms[0]["uci"]))
+    return f"if {b.fullmove_number}{'.' if b.turn else '...'}{ms[1]['san']}, {ms[2]['san']} {ms[2]['note']}"
+
+
 def wins(q: dict, t: str) -> str:
     """'it misses X, which wins the queen': only when the evaluation shows about that much."""
     a = _best(q)
@@ -50,7 +61,8 @@ def wins(q: dict, t: str) -> str:
         need = 60 * max(1, val - back)
         if x - y >= need or (abs(x) > 700 and abs(y) > 500):
             return m.group(0)
-        return f"misses {m.group(1)}, which was clearly better"
+        why = _idea(q)
+        return f"misses {m.group(1)}: {why}" if why else f"misses {m.group(1)}, which was clearly better"
     return re.sub(r"misses (\S+), which wins (?:back )?([^(;.]+?)( \([^)]*\))?(?=[;.]|$)", fix, t)
 
 

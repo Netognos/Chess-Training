@@ -10,6 +10,7 @@ import re
 import chess
 
 from .positional import PN, VAL, safe_squares
+from .material import outcome
 from .tactic_words import see_square
 
 GREEN, RED, BLUE = "#15781B", "#c0392b", "#1f6fd1"
@@ -78,7 +79,7 @@ def note(b: chess.Board, m: chess.Move, prev: chess.Move | None = None, prev_cap
             parts.append("takes back")
             w = 1
         elif gain >= 1:
-            parts.append(f"wins the {PN[cap]}" if back <= 0 else f"wins a {PN[cap]} for a {PN[pt]}" if cap != pt else f"takes the {PN[cap]}")
+            parts.append(f"wins the {PN[cap]}" if back <= 0 else f"takes the {PN[cap]}" if cap == pt or VAL[pt] > VAL[cap] else f"wins a {PN[cap]} for a {PN[pt]}")
             w = 5 if gain >= 2 else 3
         elif gain <= -2 and not after:
             parts.append(f"gives the {PN[pt]} for the {PN[cap]}")
@@ -215,6 +216,21 @@ def annotate(line: dict, plies: int = 12) -> None:
             if t.startswith("wins ") and not _stays_won(b, line["moves"][k:k + 6]):
                 cap = b.piece_type_at(m.to_square) or chess.PAWN       # the line gives it back: no more than a capture
                 t, w = re.sub(r"^wins [^,]*", f"takes the {PN[cap]}", t), (w if "," in t else 1)
+            if t.startswith("wins ") and k and pc and prev.to_square != m.to_square:
+                # the opponent has just taken something elsewhere: this is the other half of an exchange
+                y = chess.Board(line["start"])
+                y0 = y.copy(stack=False)
+                for z in line["moves"][:k - 1]:
+                    y.push(chess.Move.from_uci(z["uci"]))
+                lost = VAL[y.piece_type_at(prev.to_square) or chess.PAWN]
+                if lost >= 3:
+                    cap = b.piece_type_at(m.to_square) or chess.PAWN
+                    net = outcome(y0.fen(), [z["uci"] for z in line["moves"]], b.turn, plies=k + 1).net
+                    t = f"takes the {PN[cap]} in return" + (f", and {'White' if b.turn else 'Black'} is {'a pawn' if net == 1 else 'two pawns' if net == 2 else 'a piece' if net in (3, 4) else 'a rook or more'} ahead" if net >= 1 else "")
+                    w = 6 if net >= 2 else 2
+            nx = line["moves"][k + 1]["uci"] if k + 1 < len(line["moves"]) else ""
+            if "passed pawn on" in t and nx[2:4] == chess.square_name(m.to_square):
+                t = re.sub(r"(, )?makes a passed pawn on [a-h][1-8]", "", t)          # it is taken at once
             if t:
                 x["note"], x["w"] = t, w
                 if ar:
@@ -325,7 +341,7 @@ def ask(p: dict, missed: bool) -> str:
         more = ""
         if al and al != p["uci"]:
             from .consequence import prevents
-            if prevents(p["fen"], al, [z["uci"] for z in ref["moves"]]):
+            if prevents(p["fen"], al, [z["uci"] for z in ref["moves"]], [z["uci"] for z in (best or {}).get("moves", [])]):
                 more = f" And which move takes that away from {opp} first?"
         if a.gives_check(r):
             return f"After {p['san']}, which checks does {opp} have?" + more
