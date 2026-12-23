@@ -1012,7 +1012,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
             cls, loss = "book", 0.0
             nm = BK.opening_name(boards[i + 1])
             text = (f"Theory{': ' + nm[0] + ' ' + nm[1] if nm[1] else ''}. "
-                    + (f"Masters played {san} {'more than 65,000' if th.get('capped') else th['games']} times here"
+                    + ((f"{san} is one of the most played moves here" if th.get('capped') else f"Masters played {san} {th['games']} times here")   # capped count: no number that the compare table contradicts
                        + (f" (the side that played it scored {th['score']}%)" if th.get("score") is not None else "") + "."
                        if th["games"] else f"{san} is a known opening line."))
             best_line = refute = None
@@ -1441,7 +1441,10 @@ def review_pgn(text: str, nodes: int = 150_000, workers: int | None = None, cach
         out = []
         for g in games:
             try:
-                out.append(review_game(g, pl, nodes, progress, endgame_min_cp, depth=depth))
+                r_ = review_game(g, pl, nodes, progress, endgame_min_cp, depth=depth)
+                from . import threats                     # orange arrows: what the side that just moved threatens
+                threats.add(r_, pl, nodes)
+                out.append(r_)
             except Exception as e:    # noqa: BLE001  (one broken game must not lose the others)
                 if progress:
                     progress(f"FAILED {g.headers.get('White')} - {g.headers.get('Black')}: {e!r}")

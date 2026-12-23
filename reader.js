@@ -187,13 +187,13 @@ export function readPosition(fen) {
   if (!queensOn && !piecesOn) H.push("A pure pawn ending: the king is your strongest piece now. Bring it forward to the pawns (opposition, key squares, the square of a passed pawn).");
   if (queensOn && ks[opp].verdict === "weak") H.push(`The ${side(opp).toLowerCase()} king is weak: bring pieces toward it (queen + one piece is often enough) and open lines toward it.`);
   if (queensOn && ks[me].verdict === "weak") H.push("Your own king is weak: be careful with pawn moves around it, and trading queens takes away the danger.");
-  if (ps[me].passed.length) H.push(`You have a passed pawn (${ps[me].passed.join(", ")}). ${piecesOn ? "Support it (a rook behind it) and push it when it's safe." : "Escort it with your king and push it when it's safe."}`);
+  if (ps[me].passed.length) H.push(`You have a passed pawn (${ps[me].passed.join(", ")}). ${(mat.w.r || 0) + (mat.b.r || 0) > 0 ? "Support it (a rook behind it) and push it when it's safe." : piecesOn ? "Support it with your pieces and king and push it when it's safe." : "Escort it with your king and push it when it's safe."}`);
   if (ps[opp].passed.length) H.push(`The opponent has a passed pawn (${ps[opp].passed.join(", ")}). ${piecesOn ? "Block it with a piece directly in front of it (a knight is ideal)." : "Stop it with your king: can it still reach the square in front of the pawn (rule of the square)?"}`);
   if (ps[opp].isolated.length) H.push(`Target the weak pawn(s) ${ps[opp].isolated.join(", ")}: ${piecesOn ? "attack them with pieces and occupy the square in front of them." : "go after them with your king."}`);
   const myRooks = all.filter((p) => p.color === me && p.type === "r");
   const goodFiles = openFiles.concat(halfOpen[me]);
   if (myRooks.length && goodFiles.length && !myRooks.some((r) => goodFiles.includes(r.square[0]))) H.push(`Rooks belong on open files: ${goodFiles.join(", ")}.`);
-  for (const q of R.pinned) H.push(q.color === me ? `Your ${NAME[q.type]} on ${q.square} is pinned to your king: it can't move. Can you unpin it, or does your opponent attack it again?` : `The ${NAME[q.type]} on ${q.square} is pinned to its king: it can't move or take anything. Attack it again!`);
+  for (const q of R.pinned) H.push(q.color === me ? `Your ${NAME[q.type]} on ${q.square} is pinned to your king: it can't leave the line between the attacker and your king (at most it slides along that line). Can you unpin it, or does your opponent attack it again?` : `The ${NAME[q.type]} on ${q.square} is pinned to its king: it can't leave that line, so it can't take or guard anything off it. Attack it again!`);
   if (act[me]?.worst && act[me].worst.mob <= 2) H.push(`Improve your worst piece: the ${NAME[act[me].worst.type]} on ${act[me].worst.square} has only ${act[me].worst.mob} move${act[me].worst.mob === 1 ? "" : "s"}. Where would it be better?`);
   if (mat[me].b >= 2 && mat[opp].b < 2) H.push("You have the bishop pair: open the position (pawn breaks).");
   if (!H.length) H.push("No direct tactics: find your worst piece and improve it, or a pawn break that frees your position.");

@@ -106,3 +106,30 @@ export function pressurePick(fen, ucis, rnd = Math.random, seen = null) {
   const best = sc.filter((x) => x.s >= top - 0.75);
   return best[Math.floor(rnd() * best.length)].u;
 }
+
+// Does this move let the opponent win material by force a move later (a fork, a skewer, a check that picks up a piece)?
+// After the move, for some reply of the opponent, every answer of ours still leaves something to be taken.
+export function losesSoon(fen, uci, maxReplies = 40) {
+  const c = new Chess(fen);
+  let m; try { m = c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" }); } catch { return false; }
+  if (!m) return false;
+  const replies = c.moves({ verbose: true });
+  // checks and captures first: that is where forks come from
+  replies.sort((a, b) => (/[+#]/.test(b.san) - /[+#]/.test(a.san)) || (!!b.captured - !!a.captured));
+  for (const r of replies.slice(0, maxReplies)) {
+    if (!/[+#]/.test(r.san) && !r.captured) continue;
+    const t = new Chess(c.fen()); t.move(r);
+    if (t.isCheckmate()) return true;
+    const ours = t.moves({ verbose: true });
+    if (ours.length && ours.every((a) => givesMaterial(t.fen(), a.from + a.to + (a.promotion || "")) && !a.captured)) return true;
+  }
+  return false;
+}
+// Does this move let the opponent promote a pawn right away?
+export function allowsPromotion(fen, uci) {
+  const c = new Chess(fen);
+  try { c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] || "q" }); } catch { return false; }
+  // allowed unless the new piece can be taken at once without losing the piece that takes it
+  return c.moves({ verbose: true }).some((x) => x.promotion && !(() => { const t = new Chess(c.fen()); t.move(x);
+    return t.moves({ verbose: true }).some((y) => { if (y.to !== x.to || !y.captured) return false; const u = new Chess(t.fen()); u.move(y); return !u.moves({ verbose: true }).some((z) => z.to === x.to && z.captured) || y.piece === "p"; }); })());
+}

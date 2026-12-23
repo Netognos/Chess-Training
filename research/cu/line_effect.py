@@ -687,6 +687,8 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
         t.push(mv)
     _, qm = _quiet_end(b.fen(), best.pv, 10, False)
     seq = b.variation_san(qm[:8]) if len(qm) > 1 else ""
+    _seen = set()                                          # "it attacks the bishop on g4; attacks the bishop on g4" once
+    eb = [x for x in eb if not ((k_ := re.sub(r"^it ", "", x)) in _seen or _seen.add(k_))]
     txt = f"Why {san}" + (f" ({seq})" if seq else "") + ": " + "; ".join(eb)
     if late:
         txt += "; in the end " + "; ".join(x.replace("it ", "it ", 1) for x in late)

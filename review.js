@@ -519,7 +519,7 @@ export async function reviewPage(root, { names = [], addPuzzles = null, onPatter
   root.innerHTML = `<div class="card"><h2>Coach review</h2>
     <p>Every move of a game explained: what was better, why a move fails (step through the punishing line), the threats, and the plans with arrows on the board.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><label class="btn secondary" style="cursor:pointer">Open a review file<input type="file" id="rvFile" accept=".json,application/json" hidden></label></div>
-    <p class="small muted" style="margin-top:8px">Reviews are made on a computer with <code>python research/scripts/review_game.py game.pgn</code> (about a minute per game). Reviews saved in the <code>reviews/</code> folder of the app appear below.</p>
+    <p class="small muted" style="margin-top:8px"><b>A review of your own game</b> takes a deeper engine than a phone can run in a few seconds, so it is made on GitHub: on github.com open this app's repository, folder <code>games/</code>, <i>Add file → Upload files</i>, and upload the PGN (that works from a phone too; in My games you can copy a game's PGN). A few minutes later its review appears in the list below. On a computer: <code>python research/scripts/review_game.py game.pgn</code>.</p>
     <div id="rvList"></div></div><div id="rvView"></div>`;
   const list = root.querySelector("#rvList"), view = root.querySelector("#rvView");
   const show = (data) => { root.querySelector(".card").classList.add("rv-collapsed"); view.innerHTML = ""; const d = document.createElement("div"); view.appendChild(d); mount(d, data, { orientation: orient(data), onPattern, addPuzzles }); d.scrollIntoView({ block: "start" }); };

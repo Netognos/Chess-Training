@@ -7,7 +7,7 @@ import { diagnose, nextStepsFrom } from "./coach.js";
 import { ENDGAMES, REPERTOIRES, TAG_ADVICE } from "./data.js";
 import { readPosition } from "./reader.js";
 import { probe, testingMove, gradeTB, moveScore } from "./tb.js";
-import { instructivePick, pickVaried, givesMaterial, pressurePick } from "./defend.js";
+import { instructivePick, pickVaried, givesMaterial, pressurePick, losesSoon, allowsPromotion } from "./defend.js";
 import { mountExplorer, lichessToken, setLichessToken } from "./explorer.js";
 import { familyTableHtml, bindFamilyTable } from "./openingtable.js";
 import { THEMES, themeData, deepDiveHtml, themeOf } from "./deepdive.js";
@@ -89,7 +89,7 @@ function newPlayer(d) {
     createdAt: today(), games: {}, reports: [], puzzles: {}, endgames: {}, customEndgames: [], notebook: [], log: [], nextSteps: [], repertoire: { white: "", vsE4: "", vsD4: "", notes: "" }, settings: { movetime: 150 } };
   S.current = id; save(); return id;
 }
-function srs(item, ok) { setTimeout(() => { const el = document.getElementById("pzCount"); const p = P(); if (el && p && !/positions$/.test(el.textContent)) { const all = Object.values(p.puzzles || {}); el.textContent = `${all.filter((x) => !x.due || x.due <= today()).length} due · ${all.length} total · ${all.filter((x) => (x.box || 0) >= 4).length} known (solved 4 times in a row)`; } }, 0); item.attempts = (item.attempts || 0) + 1; if (ok) { item.successes = (item.successes || 0) + 1; item.box = Math.min((item.box || 0) + 1, 5); } else item.box = 1; item.due = addDays(INTERVALS[item.box]); item.last = today(); item.lastOk = ok; }
+function srs(item, ok) { setTimeout(() => { const el = document.getElementById("pzCount"); const p = P(); if (el && p && !/positions( in this session)?$/.test(el.textContent)) { const all = Object.values(p.puzzles || {}); el.textContent = `${all.filter((x) => !x.due || x.due <= today()).length} due · ${all.length} total · ${all.filter((x) => (x.box || 0) >= 4).length} known (solved 4 times in a row)`; } }, 0); item.attempts = (item.attempts || 0) + 1; if (ok) { item.successes = (item.successes || 0) + 1; item.box = Math.min((item.box || 0) + 1, 5); } else item.box = 1; item.due = addDays(INTERVALS[item.box]); item.last = today(); item.lastOk = ok; }
 
 // ------------------------------------------------------------------ routing
 const ICONS = {
@@ -267,7 +267,7 @@ function playersView(v) {
   if (!ps.length) { go("home"); return; }
   v.innerHTML = `<div class="card"><p class="small muted" style="margin-top:0">Everyone saved in this browser. Deleting a player removes their games, puzzles, tests and notes. Want to keep a copy? Make a backup first (Home → Log &amp; backup).</p>
     <div class="plist">${ps.map((x) => `<div class="prow" style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line, #ddd)">
-      <div style="flex:1;min-width:0"><b>${esc(x.name)}</b>${x.id === S.current ? ` <span class="small muted">(active)</span>` : ""}<div class="small muted">${Object.keys(x.games || {}).length} game${Object.keys(x.games || {}).length === 1 ? "" : "s"}${x.lichess ? " · Lichess " + esc(x.lichess) : ""}${x.chesscom ? " · Chess.com " + esc(x.chesscom) : ""}</div></div>
+      <div style="flex:1;min-width:0"><b>${esc(x.name)}</b>${x.id === S.current ? ` <span class="small muted">(active)</span>` : ""}<div class="small muted">${Object.values(x.games || {}).filter((g) => !g.vsComputer).length} game${Object.values(x.games || {}).filter((g) => !g.vsComputer).length === 1 ? "" : "s"}${x.lichess ? " · Lichess " + esc(x.lichess) : ""}${x.chesscom ? " · Chess.com " + esc(x.chesscom) : ""}</div></div>
       ${x.id === S.current ? "" : `<button class="btn secondary small" data-sw="${x.id}">Switch to</button>`}
       <button class="btn danger small" data-del="${x.id}">Delete</button></div>`).join("")}</div>
     <p style="margin-top:12px"><button class="btn secondary" id="plNew">+ New player</button></p></div>`;
@@ -824,8 +824,9 @@ function puzzles(v, arg) {
   const p = P();
   // from "Weak points": only the positions of one kind of error (all of them, not only the ones due)
   // from "Patterns": one pattern (or "*": all of them, the name is told afterwards); list: positions from other games
-  const pat = arg && arg.pattern, PNAME = pat && pat !== "*" ? PATTERN_NAMES[pat]?.[0] : "all your patterns, mixed";
-  const flt = pat ? (x) => x.pat && (pat === "*" || x.pat === pat) : arg && (arg.cause || arg.phase) ? (x) => (arg.cause ? themeOf(x) === arg.cause || (arg.cause === "positional" && themeOf(x) === "opening") : true) && (arg.phase ? x.phase === arg.phase : true) : null;
+  const pat = arg && arg.pattern, pats = pat && pat.includes(",") ? pat.split(",") : null;
+  const PNAME = pats ? `your top ${pats.length} patterns, mixed` : pat && pat !== "*" ? PATTERN_NAMES[pat]?.[0] : "all your patterns, mixed";
+  const flt = pat ? (x) => x.pat && (pat === "*" || (pats ? pats.includes(x.pat) : x.pat === pat)) : arg && (arg.cause || arg.phase) ? (x) => (arg.cause ? themeOf(x) === arg.cause || (arg.cause === "positional" && themeOf(x) === "opening") : true) && (arg.phase ? x.phase === arg.phase : true) : null;
   const all = (arg && arg.list) || Object.values(p.puzzles).filter((x) => !flt || flt(x));
   const ready = (x) => !x.due || x.due <= today();
   const due = pat ? (all.some(ready) ? all.filter(ready) : all.slice()).sort((a, b) => (a.box || 0) - (b.box || 0) || (b.drop || 0) - (a.drop || 0)) : (flt ? all : all.filter((x) => !x.due || x.due <= today())).sort((a, b) => (a.box || 0) - (b.box || 0) || b.drop - a.drop);
@@ -837,13 +838,13 @@ function puzzles(v, arg) {
     <details class="pmore"><summary>More help: read the position, think sheet, explanation, board</summary><div class="row" style="margin-top:8px"><button class="btn secondary" id="pRead">Read the position</button><button class="btn secondary" id="pSheet">Think sheet</button><button class="btn secondary" id="pWhy">Explain the solution</button><button class="btn secondary" id="explore">Open on Board</button></div></details>
     <div id="pWhyOut"></div>
     <div class="card hidden" id="pReadOut" style="margin-top:12px"></div><div class="card hidden" id="pSheetOut" style="margin-top:12px"></div></div>
-    <div><div class="card"><h2>Your mistakes as puzzles</h2>${flt ? `<div class="feedback info small">Only ${pat ? `<b>${esc(PNAME)}</b>${arg.list ? ", in positions from other players" : ""}` : arg.cause ? esc(THEMES[arg.cause]?.title.toLowerCase() || arg.cause) : esc(arg.phase) + " mistakes"}. <a href="#" id="pzAll">Show all puzzles</a></div>` : ""}<div class="small muted" id="pzCount">${pat ? `${due.length} position${due.length === 1 ? "" : "s"} in this session` : flt ? `${all.length} positions` : `${due.length} due · ${all.length} total · ${known} known (solved 4 times in a row)${due.length > 10 ? " · Home plans 10 a day; the rest wait their turn" : ""}`}</div></div>
-    <div class="card"><h2>How it works</h2><p class="small">Every position comes from your own game, at the moment you went wrong. Put your move <b>and the line you expect</b> on the board: the pieces stay where they are, every move is written down. A move for the other side starts an extra line (another defence or another idea). Press <b>Check my lines</b> and Stockfish judges your main line (★) and the extra lines. Find the best move. Get it right and you'll see it again after 1, 3, 7, 21 and 60 days. Get it wrong and it comes back tomorrow. Ask yourself first: <b>what does my opponent threaten, and what checks, captures and threats do I have?</b></p></div></div></div>`;
+    <div><div class="card"><h2>${arg && arg.list ? "Positions from other games" : "Your mistakes as puzzles"}</h2>${flt ? `<div class="feedback info small">Only ${pat ? `<b>${esc(PNAME)}</b>${arg.list ? ", in positions from other players" : ""}` : arg.cause ? esc(THEMES[arg.cause]?.title.toLowerCase() || arg.cause) : esc(arg.phase) + " mistakes"}. <a href="#" id="pzAll">Show all puzzles</a></div>` : ""}<div class="small muted" id="pzCount">${pat ? `${due.length} position${due.length === 1 ? "" : "s"} in this session` : flt ? `${all.length} positions` : `${due.length} due · ${all.length} total · ${known} known (solved 4 times in a row)${due.length > 10 ? " · Home plans 10 a day; the rest wait their turn" : ""}`}</div></div>
+    <div class="card"><h2>How it works</h2><p class="small">${arg && arg.list ? "These positions come from other players' games (Lichess puzzles) with the same pattern as your mistakes." : "Every position comes from your own game, at the moment you went wrong."} Put your move <b>and the line you expect</b> on the board: the pieces stay where they are, every move is written down. A move for the other side starts an extra line (another defence or another idea). Press <b>Check my lines</b> and Stockfish judges your main line (★) and the extra lines. Find the best move. Get it right and you'll see it again after 1, 3, 7, 21 and 60 days. Get it wrong and it comes back tomorrow. Ask yourself first: <b>what does my opponent threaten, and what checks, captures and threats do I have?</b></p></div></div></div>`;
   const brd = new Board($("#pb"), { orientation: "w" });
   let testing = null, cur = null, idx = 0, solved = false, tries = 0, lb = null;
   const lock = () => { if (lb) { lb.destroy(); lb = null; $("#plb").innerHTML = ""; } brd.locked = true; $("#pCheck").disabled = true; };
   const show = () => {
-    cur = due[idx]; solved = false; tries = 0; $("#pfb").innerHTML = cur.hint ? `<div class="small muted">Hint: ${esc(cur.hint)}</div>` : "";
+    cur = due[idx]; solved = false; tries = 0; $("#pfb").innerHTML = cur?.hint ? `<div class="small muted">Hint: ${esc(cur.hint)}</div>` : "";
     if (!cur) { $("#pinfo").innerHTML = `<div class="feedback ok">No more puzzles due today. Well done! Come back tomorrow, or practise endgames.</div>`; lock(); return; }
     brd.locked = false; brd.setFen(cur.fen); brd.setOrientation(cur.fen.split(" ")[1]); if (idx > 0) { const pi = $("#pinfo"); if (pi && pi.getBoundingClientRect().top < 0) pi.scrollIntoView({ block: "start", behavior: "smooth" }); }
     if (lb) lb.destroy();
@@ -860,7 +861,7 @@ function puzzles(v, arg) {
     } catch (e) { console.warn(e); } })(); }
     const side = cur.fen.split(" ")[1] === "w" ? "White" : "Black";
     const ev = cur.evalBefore, evTxt = Math.abs(ev) >= 90 ? (ev > 0 ? "you have a forced mate" : "you are getting mated") : Math.abs(ev) < 0.7 ? `about equal (Stockfish ${ev > 0 ? "+" : ""}${ev})` : p.level === "new" ? (ev >= 3 ? "you are clearly winning" : ev > 0 ? "you are a bit better" : ev <= -3 ? "you are clearly losing" : "you are a bit worse") : `you are ${ev > 0 ? "better" : "worse"} (Stockfish ${ev > 0 ? "+" : ""}${ev})`;
-    $("#pinfo").innerHTML = `<b>${side === "White" ? "White" : "Black"} to move: ${cur.spot ? `${esc(cur.spot)} was a mistake. How do you punish it?` : cur.bank ? "find the winning move." : "find a better move."}</b> <span class="small muted">${cur.bank ? `From another game (Lichess puzzle, rated ${cur.r}).` : cur.spot ? `Move ${cur.moveNo} of your game, seen from the other side.` : `Move ${cur.moveNo} of your game, ${esc(cur.phase)}; ${evTxt}.`}</span><br><span class="small muted">${cur.bank ? "" : cur.spot ? "You made this mistake: see what your opponent could do, and you will not allow it again." : cur.played === "?" ? "Your own position." : `In the game you played <b>${esc(cur.played)}</b>${cur.game && cur.game.startsWith("http") ? ` · <a href="${esc(cur.game)}" target="_blank" rel="noopener">game</a>` : ""}.`}</span>`;
+    $("#pinfo").innerHTML = `<b>${side === "White" ? "White" : "Black"} to move: ${cur.spot ? `${esc(cur.spot)} was a mistake. How do you punish it?` : cur.bank ? "find the winning move." : "find a better move."}</b> <span class="small muted">${cur.bank ? `From another game (Lichess puzzle, rated ${cur.r}).` : String(cur.key || "").startsWith("rv:") ? `From the coach review of ${esc(cur.game || "a game")}, move ${cur.moveNo}.` : cur.spot ? `Move ${cur.moveNo} of your game, seen from the other side.` : `Move ${cur.moveNo} of your game, ${esc(cur.phase)}; ${evTxt}.`}</span><br><span class="small muted">${cur.bank ? "" : cur.spot ? "You made this mistake: see what your opponent could do, and you will not allow it again." : String(cur.key || "").startsWith("rv:") ? "" : cur.played === "?" ? "Your own position." : `In the game you played <b>${esc(cur.played)}</b>${cur.game && cur.game.startsWith("http") ? ` · <a href="${esc(cur.game)}" target="_blank" rel="noopener">game</a>` : ""}.`}</span>`;
     $("#pReadOut").classList.add("hidden"); $("#pSheetOut").classList.add("hidden"); $("#pWhyOut").innerHTML = "";
   };
   $("#pCheck").onclick = async () => {
@@ -971,6 +972,8 @@ function endgames(v, arg) {
       begin();
     }));
     probe(e.fen).then((t) => { if (cur === e) $("#src").textContent = t ? (t.local ? "Perfect play: built-in endgame database (king and pawn against king), also offline." : t.saved ? "Perfect play: Lichess tablebase (saved on this device, so it also works offline)." : "Perfect play: Lichess tablebase. Positions you play are saved, so later they also work offline.") : (new Chess(e.fen).board().flat().filter(Boolean).length > 7 ? "Played by Stockfish (the endgame database covers up to 7 pieces; this position starts with more)." : navigator.onLine ? "Played by Stockfish: the Lichess tablebase can't be reached right now, so play isn't always perfect. Positions you played online before are saved and stay perfect." : "Played by Stockfish (you're offline and this position hasn't been saved yet: play it once online for perfect play)."); });
+    { const f = e.fen.split(" "); f[1] = f[1] === "w" ? "b" : "w"; f[3] = "-"; let bad = false; try { bad = new Chess(f.join(" ")).inCheck(); } catch { bad = false; }
+      if (bad) { over = true; $("#efb").innerHTML = `<div class="feedback no">Not a legal position: the side that is not to move is in check (its king could simply be taken). Change it on the Board.</div>`; return; } }
     { const c0 = new Chess(e.fen); if (c0.isGameOver()) { over = true; $("#efb").innerHTML = `<div class="feedback no">This position is already over (${c0.isCheckmate() ? "checkmate" : c0.isStalemate() ? "stalemate: the side to move has no legal move" : "a draw"}), so there is nothing to play. Pick another one.</div>`; return; } }
     if (e.question) $("#efb").innerHTML = `<div class="feedback info small">Answer the question first; then you can move.</div>`;
     if (!e.question) begin();
@@ -999,7 +1002,7 @@ function endgames(v, arg) {
         : (() => {
           const ok = ls.filter(near).map((l) => l.pv[0]);
           // a drawn position (all ~0.00): practical winning tries instead of aimless moves; otherwise the strong moves, never dropping material
-          if (Math.abs(sc(ls[0])) < 60 && cur.goal === "draw") return pressurePick(fen, ls.filter((l) => l.pv[0] && sc(ls[0]) - sc(l) <= 60).map((l) => l.pv[0]), Math.random, seenKeys);
+          if (Math.abs(sc(ls[0])) < 60 && cur.goal === "draw") { const us = ls.filter((l) => l.pv[0] && sc(ls[0]) - sc(l) <= 60).map((l) => l.pv[0]); const safe = us.filter((x) => !losesSoon(fen, x) && !allowsPromotion(fen, x)); return pressurePick(fen, safe.length ? safe : us, Math.random, seenKeys); }
           const safe = ok.filter((u) => !givesMaterial(fen, u)); return pickVaried(safe.length ? safe : ok); })();
       if (u) brd.play(u);
     }
@@ -1034,8 +1037,8 @@ function endgames(v, arg) {
       // only when nothing can be taken back or won right away (…Rxa8 with Rxa8 coming is NOT a draw)
       const quiet = !c.moves({ verbose: true }).some((x) => x.captured);
       const qn = (fen, col) => fen.split(" ")[0].split("").filter((x) => x === (col === "w" ? "Q" : "q")).length;
-      if (mine && quiet && pawns(cur.fen, them) > 0 && pawns(c.fen(), them) === 0 && countPieces(c.fen(), them) <= countPieces(c.fen(), me) + 1) { finish(true, "Their last pawn is gone: nothing left to win with. Draw held."); return true; }
       if (mine && quiet && qn(c.fen(), me) > qn(cur.fen, me) && countPieces(c.fen(), them) <= countPieces(c.fen(), me)) { finish(true, "You promoted as well: the draw is safe."); return true; }
+      if (mine && quiet && pawns(cur.fen, them) > 0 && pawns(c.fen(), them) === 0 && countPieces(c.fen(), them) <= countPieces(c.fen(), me) + 1) { finish(true, "Their last pawn is gone: nothing left to win with. Draw held."); return true; }
       return false;
     }
     if (cur.goal !== "win") return false;
@@ -1494,6 +1497,11 @@ function bindGameDetail(v, g, startPly) {
     if (P().level === "new") { const nx = errAt[i]; $("#gdNote", v).innerHTML = nx && nx.label !== "inaccuracy" && plainConcrete(nx) ? `<div class="feedback warn"><b>Here you played ${esc(nx.played)}.</b> ${esc(plainMistake(nx))}${nx.best ? ` A better move was <b>${esc(nx.best)}</b> (the arrow).` : ""}</div>` : e && e.label !== "inaccuracy" && plainConcrete(e) ? `<div class="feedback warn">${esc(plainMistake(e))}</div>` : ""; return; }
     $("#gdNote", v).innerHTML = evTxt + (e ? `<div class="feedback ${e.label === "inaccuracy" ? "info" : "warn"}"><b>${esc(e.played)}</b> was ${e.label === "inaccuracy" ? "an" : "a"} ${e.label} (−${Math.round(e.drop)}% win chance). ${plainConcrete(e) ? esc(plainMistake(e)) + " " : ""}Better was <b>${esc(e.best || "?")}</b>${e.bestLine ? `: ${esc(e.bestLine)}` : ""}.</div>` : ""); };
   box.querySelectorAll(".mv").forEach((b) => (b.onclick = () => { i = +b.dataset.ply; show(); }));
+  { // the PGN of this game, e.g. to upload it for a coach review
+    const row = $("#gdStart", v).parentElement, b = document.createElement("button"); b.className = "btn secondary small"; b.textContent = "Copy PGN"; b.title = "for a coach review (Analyse → Coach review explains how)";
+    b.onclick = () => { const mv = (g.san || []).map((s, k) => (k % 2 ? "" : `${k / 2 + 1}. `) + s).join(" ");
+      copy(`[Event "${g.event || "Game"}"]\n[Date "${(g.date || "").replace(/-/g, ".")}"]\n[White "${g.white || "?"}"]\n[Black "${g.black || "?"}"]\n[Result "${g.result || "*"}"]\n\n${mv} ${g.result || "*"}\n`); };
+    row.appendChild(b); }
   $("#gdStart", v).onclick = () => { i = 0; show(); }; $("#gdEnd", v).onclick = () => { i = fens.length - 1; show(); };
   const errPlies = Object.keys(errAt).map(Number).filter((k) => errAt[k].label !== "inaccuracy" && (P().level !== "new" || plainConcrete(errAt[k]))).sort((a, b) => a - b);
   const nextErr = () => { const k = errPlies.find((x) => x > i) ?? errPlies[0]; if (k != null) { if (k <= i) toast("Back to your first mistake"); i = k; show(); $("#gdBoard", v).scrollIntoView({ block: "nearest", behavior: "smooth" }); } };
@@ -1699,6 +1707,9 @@ function board(v, arg) {
   $("#egSave").onclick = () => {
     const theme = $("#egName").value.trim(); if (!theme) { toast("Give the position a name"); $("#egName").focus(); return; }
     const fen = brd.fen(); const goal = $("#egGoal").value;
+    { // a position where the side NOT to move is in check can't happen in a game (the king could be taken)
+      const f = fen.split(" "); f[1] = f[1] === "w" ? "b" : "w"; f[3] = "-"; let bad = false; try { bad = new Chess(f.join(" ")).inCheck(); } catch { bad = false; }
+      if (bad) { toast(`Not a legal position: ${fen.split(" ")[1] === "w" ? "Black" : "White"} is in check while it is ${fen.split(" ")[1] === "w" ? "White" : "Black"}'s move.`); return; } }
     p.customEndgames.push({ id: "c" + Date.now().toString(36), level: "Own position", theme, fen, side: fen.split(" ")[1], goal, grade: "engine", idea: "Your own position: work out the plan first, then check it with the engine on the Board." });
     save(); logEvent("endgame", "Position added: " + theme); toast("Added under Endgames"); $("#egForm").classList.add("hidden");
   };

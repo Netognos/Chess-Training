@@ -199,9 +199,15 @@ def test(pool, boards: list, at: list, maps: list, nodes: int, play: int = 50_00
                         x.remove_piece_at(e)
                         x.castling_rights = x.clean_castling_rights()
                         x.ep_square = None
-                        if x.is_valid():
-                            tr.append((s, e, x.fen()))
-        fens = list(dict.fromkeys([j[-1] for j in jobs] + [t[-1] for t in tr]))
+                        # taking both off at once can leave another piece en prise (the line that guarded it is gone):
+                        # then the number measures a free capture, not the trade, so such a trade is not measured
+                        loose = lambda y: {q for q in SM.pieces(y, king=False) if y.piece_type_at(q) != chess.PAWN
+                                           and y.is_attacked_by(not y.color_at(q), q) and not y.is_attacked_by(y.color_at(q), q)}
+                        y = x.copy(stack=False)
+                        y.turn = not y.turn                  # the same trade with the other side to move
+                        if x.is_valid() and y.is_valid() and not (loose(x) - loose(b)):
+                            tr.append((s, e, x.fen(), y.fen()))
+        fens = list(dict.fromkeys([j[-1] for j in jobs] + [t[2] for t in tr] + [t[3] for t in tr]))
         got = dict(zip(fens, pool.analyse(fens, nodes=nodes))) if fens else {}
         for x, r, m, kind, hit, f in jobs:
             z = got.get(f)
@@ -213,11 +219,13 @@ def test(pool, boards: list, at: list, maps: list, nodes: int, play: int = 50_00
             d["breaks"][KEY[x.turn]].append(dict(uci=m.uci(), san=x.san(m), kind=kind, hit=[sn(h) for h in hit], fen=x.fen(),
                                                  loss=round(max(0.0, sg * (w0["wp"] - w1["wp"])), 1), cp=None if c0 is None or c1 is None else sg * (c0 - c1),
                                                  reply=z.best.pv[:6]))
-        for s, e, f in tr:
-            z = got.get(f)
-            if z and z.best and base.best and base.best.cp is not None and z.best.cp is not None:
+        for s, e, f, f2 in tr:
+            z, z2 = got.get(f), got.get(f2)
+            if z and z.best and z2 and z2.best and base.best and base.best.cp is not None and z.best.cp is not None and z2.best.cp is not None:
                 sg = 1 if b.turn == b.color_at(s) else -1
-                d["trades"].append(dict(give=sn(s), get=sn(e), gain=sg * (z.best.cp - base.best.cp)))
+                # who moves first after taking them off changes a lot (a piece left loose); count the less favourable one,
+                # so the advice measures the trade and not a free capture
+                d["trades"].append(dict(give=sn(s), get=sn(e), gain=min(sg * (z.best.cp - base.best.cp), sg * (-z2.best.cp - base.best.cp))))
         # what the most valuable pieces hold: the opponent's best move if they were not there
         duty = []
         for c in (True, False):
