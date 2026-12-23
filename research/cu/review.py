@@ -847,7 +847,7 @@ DEPTH = {"deep": dict(nodes=None, multipv=5, verify=None, jump=None, block=0, ex
          # max: for one game that matters; unstable positions need millions of nodes before the first choice settles
          "max": dict(nodes=600_000, multipv=5, verify=4_000_000, jump=8_000_000, block=0, extend=200_000, settle=10_000_000, verify_max=40, deep_max=16, tests=600_000, play=200_000, worth=60_000, costs=20_000),
          "fast": dict(nodes=40_000, multipv=3, verify=180_000, jump=600_000, block=16, extend=20_000, stubborn=80_000, verify_max=16, deep_max=6, tests=40_000, play=12_000, worth=2_000, costs=1_000, maps="moves"),
-         "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=6_000, stubborn=30_000, verify_max=16, deep_max=4, tests=12_000, play=2_500, worth=800, costs=400, maps="moves")}
+         "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=6_000, stubborn=30_000, verify_max=16, deep_max=4, tests=12_000, play=2_500, worth=700, costs=250, maps="moves")}
 
 
 def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, progress=None, endgame_min_cp: int = 10, deep_max: int = 16,

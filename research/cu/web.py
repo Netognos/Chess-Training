@@ -93,6 +93,6 @@ def review(pgn: str, depth: str = "instant", progress=None) -> str:
     POOL = WebPool()
     data = R.review_game(g, POOL, 150_000, progress, 10, depth=depth)
     from . import threats
-    threats.add(data, POOL, 36_000)                          # the orange arrows, with short searches
+    threats.add(data, POOL, 36_000 if depth != "instant" else 15_000)                          # the orange arrows, with short searches
     data["web"] = True
     return json.dumps(data, separators=(",", ":"))

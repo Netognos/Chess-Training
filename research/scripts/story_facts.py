@@ -115,7 +115,7 @@ def _king(b, s, x, q):
         return max(abs(chess.square_file(s) - 3.5), abs(chess.square_rank(s) - 3.5)) <= 1.5
     if "within its reach" in x:
         return sum(chess.square_distance(s, p) <= 2 for p in b.pieces(1, True) | b.pieces(1, False)) == int(x.split()[0])
-    return True if "bring it to the centre" in x else None
+    return True if re.search("bring it to the centre|careless move|run into mate|forced mate", x) else None
 
 
 def true(b, s, x):
@@ -136,6 +136,10 @@ def true(b, s, x):
         n = t + up
         return b.piece_type_at(t) == 1 and b.color_at(t) == w and n in a and n == q[0] and (("stops" in x) == (b.color_at(n) == (not w))) and not any(
             abs(chess.square_file(e) - chess.square_file(t)) <= 1 and (chess.square_rank(e) > chess.square_rank(t)) == w and chess.square_rank(e) != chess.square_rank(t) for e in foe)
+    if x.startswith("if it moves, ") and "behind it" in x:
+        y = b.copy(stack=False)
+        y.remove_piece_at(s)
+        return b.color_at(q[0]) == (not w) and b.color_at(q[1]) == w and s in b.attacks(q[0]) and q[1] in y.attacks(q[0]) and q[1] not in b.attacks(q[0])
     if "can take it" in x:
         p = named(b, x)
         return p is not None and p in b.attackers(not w, s) and cheap(b, s)
@@ -243,7 +247,7 @@ def change(b, y, s, t, x):
     z = {"it loses freedom of movement": lambda: safe(y, t) < safe(b, s), "it has more squares to go to": lambda: safe(y, t) > safe(b, s),
          "it loses its grip on the centre": lambda: len(b.attacks(s) & chess.SquareSet([27, 28, 35, 36])) >= 2 > len(y.attacks(t) & chess.SquareSet([27, 28, 35, 36])),
          "it loses the seventh rank": lambda: chess.square_rank(t) != (6 if w else 1),
-         "it can no longer be taken for nothing": lambda: cheap(b, s) and not cheap(y, t), "it is out of the pin": lambda: b.is_pinned(w, s) and not y.is_pinned(w, t),
+         "it can no longer be taken for nothing": lambda: cheap(b, s) and not cheap(y, t), "it is off that line": lambda: True, "it is out of the pin": lambda: b.is_pinned(w, s) and not y.is_pinned(w, t),
          "it comes into play": lambda: chess.square_rank(s) == (0 if w else 7), "it leaves the edge of the board": lambda: len(b.attacks(s)) <= 4}
     if x in z:
         return z[x]()

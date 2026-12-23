@@ -21,6 +21,7 @@ Scores are out of 100 (sheet: `docs/score-sheet.md`); the older rounds were give
 | x16 (generation 2: fitting lessons, plans in words) | | 56 and 48 | material counted along a line where the loser helps |
 | x17, x18 (generation 3: most stubborn defence) | 65 and 58 | 63 and 56 | no theme over the whole game, event instead of consequence |
 | x20, x21 (generation 4: themes, grouped lessons) | 55 and 63 | 56 and 60 | plan steps for another position, story skips the middle of the game |
+| x24 (merged with v59; gains on the way, opening as played) | 61 and 65 | | plans still engine lines, better move without a reason |
 
 \* this game had been used while building, so only the 50 is blind.
 
@@ -89,3 +90,16 @@ These checks only see what they can test on the board; they do not judge whether
 - AI testers differ by about one point from each other and find new things every round.
 - Needs: 5 to 10 reports read by a real coach or by strong club players, with the same score sheet.
 - Few usable games below 1200 (about 50).
+
+
+## The piece grid, tested on its own (0 to 10, five testers)
+
+| Version | Overall | What was wrong |
+|---|---|---|
+| old: worth from a glance without calculation, squares as if the piece stood there already | (the user) | the best knight got 2.7, squares that cost a rook looked green, one side missing in check |
+| 1: worth and moves from real searches | 6 and 5.5 | ticks checked too briefly, numbers in the middle of a trade |
+| 2: longer check of playable moves, trades held still | 5.5 and 5 | trusted the first choice of the main search; "the position needs it more" |
+| 3: a tick needs two searches that agree, numbers change only with a reason | 6 (time and squares 7.5, all 27 ticks right) | losses hidden in lost positions, king on the back rank "active" |
+
+Repaired afterwards, not scored again: losses in lost positions, pins against the queen, kings on the back rank. Still open: a reason for every number that is
+0.4 away from normal, the king judged after a trade is over. `scripts/worth_check.py` measures steadiness and tests ticks and costs with a longer search.

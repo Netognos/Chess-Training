@@ -35,7 +35,7 @@ export async function makeSearch(factory, options) {
     if (e.mpv !== multipv) { e.cmd(`setoption name MultiPV value ${multipv}`); e.mpv = multipv; }
     const one = (i, fresh) => { if (fresh) e.cmd("ucinewgame"); e.cmd(`position fen ${fens[i]}`); e.cmd(`go nodes ${limit}`); out[i] = read(e, multipv); };
     if (kind === "keep") for (let a = 0; a < fens.length; a += step) for (let i = Math.min(a + step, fens.length) - 1; i >= a; i--) one(i, i === Math.min(a + step, fens.length) - 1);
-    else for (let i = 0; i < fens.length; i++) one(i, true);
+    else for (let i = 0; i < fens.length; i++) one(i, limit > 2000 || i % 24 === 0);      // clearing costs more time than a very short search
     count += fens.length; return JSON.stringify(out);
   };
   return { search, count: () => count };

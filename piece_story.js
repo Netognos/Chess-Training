@@ -69,6 +69,8 @@ export function facts(b, s) {
   const by = lost(b, s), pin = pinner(b, s);
   if (by !== null && t !== "k") X("lost", 9, `${the(b, by)}${VAL[kind(b[by])] < VAL[t] && attackers(b, s, w).length ? ", which is worth less," : ""} can take it`);
   if (pin !== null) X("pin", 5, `it is pinned: behind it stands its own king, and ${the(b, pin)} looks at both`);
+  const lean = pin === null && t !== "q" && t !== "k" ? behind(b, s) : null;
+  if (lean) X("lean", 4.6, `if it moves, ${the(b, lean[0])} can take ${the(b, lean[1])} behind it`);
   if ((t === "n" || t === "b") && rk(s, w) >= 4 && rk(s, w) <= 6 && f >= 1 && f <= 6) {
     const pr = pawns.find((p) => attacks(b, p).includes(s));
     if (!their.some((p) => Math.abs(fl(p) - f) === 1 && rk(p, w) > rk(s, w))) G("post", pr !== undefined ? 5 : 3.5, `no pawn can chase it away${pr !== undefined ? `, and the pawn on ${sn(pr)} protects it` : ""}`);
@@ -156,15 +158,26 @@ export function pawnFacts(b, s) {
 }
 
 // the king: {s: safe | open | danger, or in the endgame active | passive, why: [...]}
+// an own queen or rook behind the piece, on the line of a cheaper enemy piece: [attacker, the one behind] or null
+function behind(b, s) {
+  const w = white(b[s]);
+  for (const q of attackers(b, s, !w).filter((p) => "brq".includes(kind(b[p])))) {
+    const x = b.slice(); x[s] = undefined;
+    const t = attacks(x, q).find((z) => !attacks(b, q).includes(z) && b[z] && white(b[z]) === w && "qr".includes(kind(b[z])) && (VAL[kind(b[z])] > VAL[kind(b[q])] || !attackers(x, z, w).length));
+    if (t !== undefined) return [q, t];
+  }
+  return null;
+}
+
 export function kingState(b, s, mate = false, risk = 0) {
   const w = white(b[s]), foe = !w, ring = attacks(b, s), f = fl(s), why = [];
   const men = [...b.keys()].filter((p) => b[p] && white(b[p]) === foe && !"pk".includes(kind(b[p]))), hunters = men.filter((p) => attacks(b, p).some((q) => ring.includes(q) || q === s));
   const heavy = men.filter((p) => "rq".includes(kind(b[p]))).length, queen = b.includes(L(foe, "q")), check = attackers(b, s, foe);
-  if (mate) return { s: "danger", why: ["the engine sees a forced mate against it", ...(hunters.length ? [`${and(hunters.slice(0, 3).map((p) => the(b, p)))} aim${hunters.length === 1 ? "s" : ""} at it`] : [])] };
+  if (mate) return { s: "danger", n: 0, why: ["the engine sees a forced mate against it", ...(hunters.length ? [`${and(hunters.slice(0, 3).map((p) => the(b, p)))} aim${hunters.length === 1 ? "s" : ""} at it`] : [])] };
   if (!queen && men.length <= 3) {
     if (check.length) why.push(`${the(b, check[0])} gives check`);
     const c = Math.max(Math.abs(f - 3.5), Math.abs((s >> 3) - 3.5)), near = [...all(b, "p"), ...all(b, "P")].filter((p) => Math.max(Math.abs(fl(p) - f), Math.abs((p >> 3) - (s >> 3))) <= 2).length;
-    if (c <= 1.5 || near >= 3) return { s: "active", why: [...why, c <= 1.5 ? "it stands in or near the centre, where a king belongs in the endgame" : `${near} pawns are within its reach`] };
+    if (c <= 1.5 || near >= 3 && rk(s, w) > 1) return { s: "active", why: [...why, c <= 1.5 ? "it stands in or near the centre, where a king belongs in the endgame" : `${near} pawns are within its reach`] };
     return { s: "passive", why: [...why, "in the endgame the king is a strong piece: bring it to the centre or to the pawns"] };
   }
   const cover = all(b, L(w, "p")).filter((p) => Math.abs(fl(p) - f) <= 1 && rk(p, w) > rk(s, w) && rk(p, w) - rk(s, w) <= 2).length;
@@ -176,9 +189,9 @@ export function kingState(b, s, mate = false, risk = 0) {
   if (bare.length) why.push(`only the king itself guards ${and(bare.slice(0, 3).map(sn))}`);
   if (open.length) why.push(`the ${F[open[0]]}-file is open towards it`);
   why.push(cover >= 2 ? `${cover} of its own pawns stand in front of it` : cover === 1 ? "only one of its own pawns stands in front of it" : "no pawn of its own stands in front of it");
-  if (risk) { n = Math.max(n + 1, 2.6) + (risk > 0.33 ? 2.4 : 0); why.unshift(risk > 0.33 ? "many moves here run into mate" : "a careless move here runs into mate"); }
+  if (risk) { n = Math.max(n + 1, 2.6) + (risk > 0.33 ? 2.4 : 0); why.unshift(risk > 0.33 ? "many moves here run into mate" : "it can be attacked with a check at once, or a careless move runs into mate"); }
   const st = n >= 5 ? "danger" : n >= 2.6 ? "open" : "safe";
-  return { s: st, why: st === "safe" ? why.reverse() : why };
+  return { s: st, n: Math.max(0, Math.min(10, Math.round(10 - 1.45 * n))), why: st === "safe" ? why.reverse() : why };
 }
 
 // what the piece prevents: the quiet half of its work, which is only seen when it is gone
@@ -228,7 +241,7 @@ export function compare(b, s, t) {
     if (z.k.startsWith("fork")) return attacks(x, t).includes(q) ? "it attacks fewer pieces at once" : `it no longer attacks ${the(b, q)}`;
     return z.k.startsWith("help") ? `it no longer helps the pawn on ${sn(q)}` : z.k.startsWith("need") ? `it no longer protects ${the(b, q)}` : z.k.startsWith("stop") ? `it no longer stops the pawn on ${sn(q)}` : z.k.startsWith("own") ? `it no longer supports the pawn on ${sn(q)}` : `it no longer attacks ${the(b, q)}`;
   };
-  const rid = { lost: "it can no longer be taken for nothing", pin: "it is out of the pin", chase: "no pawn can attack it with one step", few: "it has more squares to go to", block: "its own pawns no longer block it", front: "no own pawn stands in front of it", edge: "it leaves the edge of the board", home: "it comes into play", bare: "it has pawns in front of it" };
+  const rid = { lost: "it can no longer be taken for nothing", lean: "it is off that line", pin: "it is out of the pin", chase: "no pawn can attack it with one step", few: "it has more squares to go to", block: "its own pawns no longer block it", front: "no own pawn stands in front of it", edge: "it leaves the edge of the board", home: "it comes into play", bare: "it has pawns in front of it" };
   const up = [...B.good.filter((z) => !has(A.good, z.k)), ...A.bad.filter((z) => rid[z.k] && !has(B.bad, z.k)).map((z) => ({ ...z, w: z.w - 0.5, t: rid[z.k] }))];
   const down = [...B.bad.filter((z) => !has(A.bad, z.k) || (z.k === "lost" && t !== s)), ...A.good.filter((z) => !has(B.good, z.k)).map((z) => ({ ...z, w: z.w - 0.5, t: gone(z) })).filter((z) => z.t)];
   const o = (p, q) => q.w - p.w;

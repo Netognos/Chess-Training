@@ -15,6 +15,7 @@ import math
 import chess
 
 from .basics import sn
+from .tactic_words import see_square
 
 N, B, R, Q, K, P = chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN, chess.KING, chess.PAWN
 NOMINAL = {P: 1, N: 3, B: 3, R: 5, Q: 9}
@@ -75,13 +76,20 @@ def raw(pool, boards: list, nodes: int) -> list:
                 y = b
                 if any(y.legal_moves) and any(x.legal_moves) and not x.was_into_check():
                     job[s] = (ask(y), ask(x), None)
+            if s not in job:
+                job[s] = None
         jobs.append(job)
     e = [_cp(r) for r in pool.analyse(fens, nodes=nodes)] if fens else []
     out = []
     for b, job in zip(boards, jobs):
         row = {}
-        for s, (i, j, t) in job.items():
+        for s, z in job.items():
+            if z is None:
+                row[s] = 1.0
+                continue
+            i, j, t = z
             if e[i] is None or e[j] is None:
+                row[s] = 1.0                                    # no search possible: no opinion
                 continue
             c, pt = b.color_at(s), b.piece_type_at(s)
             w0 = e[i] * (1 if chess.Board(fens[i]).turn == c else -1)
@@ -156,19 +164,22 @@ def costs(pool, boards: list, nodes: int, known: list | None = None) -> list:
             jobs.append(job)
     res = pool.analyse(fens, nodes=nodes) if fens else []
     # moves that look playable are searched again, longer, and those that would get a tick once more: a tick must be right
-    for wide, most, f_own, f_other in ((130, 9, 4, 2), (35, 4, 12, 0)):
+    done: set = set()
+    for wide, most, f_own, f_other in ((150, 9, 4, 2), (45, 4, 16, 5), (45, 4, 16, 5), (45, 4, 16, 5)):
         for own, factor in ((0, f_own), (1, f_other)):
             again = set()
             for n, job in enumerate(jobs):
                 if n % 2 != own or not factor:
                     continue
                 deep = (known[n // 2] if known and not own else None) or {}
-                v = {z[0]: -_cp(res[z[0]]) for m, z in job.items() if isinstance(z, tuple) and _cp(res[z[0]]) is not None and m.uci() not in deep}
+                v = {z[0]: -_cp(res[z[0]]) for m, z in job.items() if isinstance(z, tuple) and _cp(res[z[0]]) is not None}
                 ref = max(list(v.values()) + ([max(deep.values())] if deep else []), default=0)
-                again |= {i for i, e in sorted(v.items(), key=lambda x: -x[1])[:most] if e >= ref - wide}
+                again |= {i for i, e in [x for x in sorted(v.items(), key=lambda x: -x[1]) if x[1] >= ref - wide and x[0] not in done][:most]}
             again = sorted(again)
             for i, x in zip(again, pool.analyse([fens[i] for i in again], nodes=factor * nodes) if again else []):
                 res[i] = x
+            if wide < 100:
+                done |= set(again)
     out = []
     for n, b in enumerate(boards):
         mp: dict = {}
@@ -190,11 +201,21 @@ def costs(pool, boards: list, nodes: int, known: list | None = None) -> list:
                 continue
             top = max(val.values())
             if deep:                                            # the deeper search knows these moves better
-                top, low = max(-CAP, min(CAP, max(deep.values()))), min(deep.values())
-                for m in val:                                   # and no other move is better than the ones it named
-                    val[m] = max(-CAP, min(CAP, deep[m.uci()])) if m.uci() in deep else min(val[m], low if len(deep) > 1 else top)
+                low = min(deep.values()) if len(deep) > 1 else max(deep.values())
+                for m in val:                                   # two searches, and the more careful one counts; no other move is better than those it named
+                    val[m] = max(-CAP, min(val[m], deep.get(m.uci(), low)))
+                top = max(val.values())
+            hang = {}                                           # what can simply be taken after the move: a lost position hides it in the evaluation
+            for m in val:
+                x = y.copy(stack=False)
+                x.push(m)
+                hang[m] = max((see_square(x, s, x.turn) for s in chess.SquareSet(x.occupied_co[y.turn]) if x.piece_type_at(s) != K and x.is_attacked_by(x.turn, s)), default=0)
+            base = min((hang[m] for m, v in val.items() if v >= top - 30), default=0)
             for m, v in val.items():
                 c = int(round((top - v) / 10)) if top > -CAP or v > -CAP else 0
+                took = {P: 1, N: 3, B: 3, R: 5, Q: 9}.get(y.piece_type_at(m.to_square), 0)
+                if c >= 5 and hang[m] - base - took >= 2:
+                    c = max(c, 8 * (hang[m] - base - took))
                 c = 200 if v <= -CAP < top else max(0, min(150, c))     # 200: it runs into mate
                 e = [sn(m.to_square), c]
                 if c >= 10 and rep.get(m):

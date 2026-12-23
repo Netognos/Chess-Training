@@ -19,9 +19,9 @@ game, *Coach review*): the same Python code runs there on the phone, see *In the
   wants to play, its strongest piece, its weakest piece and how to improve it or for what to trade it. Tap a line to see
   it on the board. When the pawns get another well-known structure later in the middlegame (hanging pawns, an isolated
   pawn, a closed chain …), a small card says what both sides usually do there.
-* **One piece and its squares.** Tap a piece: every square it could stand on shows what it would be worth there, green is
-  better and red is worse than where it stands; the text names its best squares within three moves. *Piece values* puts
-  the worth of every piece on the board.
+* **One piece and its moves.** Tap a man, pawns and king too: what it is worth now (measured: what the position loses without it), why, and why that changed;
+  the king gets a grade for safety. The board shows only moves that can really be played: a tick costs nothing, a number is what the move loses elsewhere, with
+  the reply that proves it. Always for both sides (`cu/worth.py`, tested by `scripts/worth_check.py`). *Piece values* puts the numbers on the board.
 * **Lines to step through**: the better move, why the move fails, the threat, the engine's other choices. Every move of a
   line says what it does. *Engine details* shows the numbers and the engine's own reasons.
 * Three levels (beginner, club, advanced), and exercises from the game for the app's puzzle trainer.
