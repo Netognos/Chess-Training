@@ -11,11 +11,12 @@ engine in different roles (chess trainer, club player, fact checker, code audito
 | x8 (after the fixes above) | | 5.5 | six wrong sentences, all repaired by cause since |
 
 7 means "usable as my own analysis". The coach is not there yet by this measure. The automatic checks on 36 games: 3,181 statements about
-single moves and 899 about plans and structures, none false; 93 to 100% of the marked moves have a reason that is more than the evaluation.
+single moves and 899 about plans and structures, none false; 92 to 100% of the marked moves have a reason that is more than the evaluation.
 These checks only see what they can test on the board; they do not judge whether a reason is the main one.
 
 ## 1. The main reason, not just a true one (biggest gap)
-- Now: about 6% of the marked moves have no reason at all. Of the others, testers call roughly one in six "true, but not the point".
+- Now: about 6% of the marked moves have no reason at all. In round x7 the testers named 9 more, of 75 marked moves in four games, where the reason was
+  true but not the main one.
 - Do: take one thing away at a time (the threat, a guard, one enemy piece) and search again; what makes the advantage disappear is the reason.
 - Needs: 5-10 extra searches for each key moment, only in the deep settings. No new data.
 
@@ -48,5 +49,5 @@ These checks only see what they can test on the board; they do not judge whether
 
 ## 7. How it is tested
 - AI testers differ by about one point from each other and find new things every round.
-- Needs: 5 to 10 reports read by a real coach or by strong club players, with the same score sheet (`agentloop` briefs can be reused).
+- Needs: 5 to 10 reports read by a real coach or by strong club players, with the same score sheet.
 - Few usable games below 1200 (about 50).
