@@ -44,14 +44,18 @@ def coach_view(g, cv, h) -> list:
         out.append(f"### What went well and what did not: {sd.capitalize()} ({h.get(sd.capitalize())})")
         for x in (cv.get("aspects") or {}).get(sd, []):
             out.append(f"- **{x['part']}**" + (" Good: " + "; ".join(x["good"]) + "." if x["good"] else "") + (" To improve: " + "; ".join(x["bad"]) + "." if x["bad"] else ""))
-    out.append("### Key moments")
-    for m in cv["moments"]:
+    three = [m for m in cv["moments"] if m.get("main")]
+    out.append("### The moments that decided the game" if three else "### Key moments")
+    for m in three or cv["moments"]:
         out.append(f"- **{m['title']}** ({m['side']}{', missed chance' if m['kind'] == 'missed' else ''}): {m['text']}"
                    + (f" {'The line' if re.search(r'(?<!\w)' + re.escape(m['better'].rstrip('+#')) + r'(?!\w)', m['text']) else 'Better: ' + m['better']}: {m['line']}." if m.get("better") else "")
                    + (f" **Pattern: {m['pattern']['name']}.** {' '.join(x for x in (m['pattern']['text'], m['pattern']['learn']) if x)}" if m.get("pattern") else "")
                    + (f" Critical moves: {m['critical']}." if m.get("critical") else "")
                    + (f" Ask yourself: {m['ask']}" if m.get("ask") else "")
                    + (f" Rule: {m['rule']}" if m.get("rule") else ""))
+    rest = [m for m in cv["moments"] if three and not m.get("main")]
+    if rest:                                               # one line each: the details stand with the move
+        out.append("Other moments: " + "; ".join(f"{m['title']}" + (f" ({m['pattern']['name'].lower()})" if m.get("pattern") else "") for m in rest) + ".")
     if any((cv.get("lessons") or {}).get(sd) for sd in SIDES):
         out.append("### Lessons")
         out += [f"- {sd}: {x['text']}" for sd in SIDES for x in (cv.get("lessons") or {}).get(sd, [])]
@@ -125,7 +129,7 @@ def moves(g, cv) -> list:
         flush()
         show = m or p["cls"] in BAD or p.get("symbol") == "!"
         if m and p["cls"] in BAD:
-            sh = "(key moment, explained above)"
+            sh = "(explained above)" if m.get("main") or not any(x.get("main") for x in cv["moments"]) else sh
         out.append((f"- **{mv}{p['symbol']}** {sh}" + (f"  ({ev(p['eval'])} -> {ev(p['eval_after'])})" if show else "")).rstrip())
         if p["cls"] in ("mistake", "blunder") or m and m["kind"] not in ("plan", "good"):
             kinds = ("best", "refutation") if "(missed chance)" in (p.get("short") or "") else ("refutation", "best")

@@ -45,6 +45,38 @@ export function profile(games, gameTime) {
   return { rows, n, named, games: games.length };
 }
 
+// Is a pattern beaten? Only your own new games can tell. Compared are the games before you started training it and the games
+// since: how often would it have come at the old rate, and how likely is it that you see so few by luck?
+export function progress(p, k, gameTime, games = Object.values(p.games || {}).filter((g) => !g.vsComputer)) {
+  const start = p.patternStart?.[k]; if (!start) return null;
+  const t0 = Date.parse(start), hits = (g) => (g.errors || []).filter((e) => serious(e) && read(e)?.k === k).length, all = games.map((g) => [gameTime(g), g]).filter(([t]) => t !== null).sort((a, b) => a[0] - b[0]);
+  const before = all.filter(([t]) => t <= t0).slice(-150).map(([, g]) => g), since = all.filter(([t]) => t > t0).map(([, g]) => g), open = waiting(since).length;
+  const n0 = before.reduce((a, g) => a + hits(g), 0), n1 = since.reduce((a, g) => a + hits(g), 0), expect = before.length ? (n0 / before.length) * since.length : 0;
+  // if nothing had changed, every case would fall in the new games with the share those games have: chance of this few, or this many
+  const N = n0 + n1, q = since.length / Math.max(1, since.length + before.length), P = []; let t = (1 - q) ** N; for (let i = 0; i <= N; i++) { P.push(t); t *= ((N - i) / (i + 1)) * (q / (1 - q || 1)); }
+  const few = P.slice(0, n1 + 1).reduce((a, b) => a + b, 0), many = P.slice(n1).reduce((a, b) => a + b, 0);
+  const need = n0 ? Math.max(0, Math.ceil((2.5 * before.length) / n0) - since.length) : null;      // games until even "never again" says something
+  const state = open ? "unread" : expect < 2.5 ? "early" : few <= 0.05 && n1 <= expect / 2 ? "beaten" : few <= 0.25 ? "better" : many <= 0.1 ? "worse" : "same";
+  return { start, since: since.length, n: n1, expect, need, open, state };
+}
+const STATE = {
+  unread: (r) => `${plural(r.since, "new game")} since you started; press "Read them now" to see how it goes.`,
+  early: (r) => `${r.since ? `${plural(r.since, "new game")} since you started, and it came back ${plural(r.n, "time")}.` : "No new games since you started."} Too early to say${r.need ? `: about ${plural(r.need, "more game")} needed` : ""}.`,
+  beaten: (r) => `Beaten for now: ${plural(r.n, "time")} in ${plural(r.since, "new game")}, where your old rate would give about ${Math.round(r.expect)}.`,
+  better: (r) => `Going the right way: ${plural(r.n, "time")} in ${plural(r.since, "new game")}, about ${Math.round(r.expect)} at your old rate. This can still be luck.`,
+  same: (r) => `No change yet: ${plural(r.n, "time")} in ${plural(r.since, "new game")}, about ${Math.round(r.expect)} at your old rate.`,
+  worse: (r) => `Still coming back: ${plural(r.n, "time")} in ${plural(r.since, "new game")}, about ${Math.round(r.expect)} at your old rate.`,
+};
+// the pattern to work on now: the costliest one that is not beaten
+export function focus(p, games, gameTime) { return profile(games, gameTime).rows.find((r) => r.n >= 3 && progress(p, r.k, gameTime)?.state !== "beaten") || null; }
+// a small daily portion: up to n positions of the focus pattern, what is due first, then new ones
+export function daily(p, r, today, n = 3) {
+  const due = () => Object.values(p.puzzles).filter((x) => x.pat === r.k && (!x.due || x.due <= today)).sort((a, b) => (a.box || 0) - (b.box || 0) || (b.drop || 0) - (a.drop || 0));
+  const miss = n - due().length; if (miss > 0) addTraining(p, [r], today, miss);
+  (p.patternStart ||= {})[r.k] ||= today;
+  return due().slice(0, n);
+}
+
 // when it happens: sentences with numbers, only where they say something
 export function habits(r, games) {
   const E = r.errs, out = [], n = E.length; if (n < 3) return out;
@@ -133,8 +165,9 @@ export function patternsView(v, arg, C) {
   const D = profile(games, C.gameTime), todo = waiting(games).length, sel = D.rows.find((r) => r.k === arg?.k) || (arg?.k ? null : D.rows[0]);
   C.save();
   const trained = (k) => { const z = Object.values(p.puzzles).filter((x) => x.pat === k); return { n: z.length, known: z.filter((x) => (x.box || 0) >= 4).length, due: z.filter((x) => !x.due || x.due <= C.today()).length }; };
+  const PROG = Object.fromEntries(D.rows.map((r) => [r.k, progress(p, r.k, C.gameTime, real)]));
   const TREND = { down: "less often lately", up: "more often lately", same: "" };
-  const card = (r, i) => `<button class="ddr ${sel && r.k === sel.k ? "on" : ""}" data-k="${r.k}"><span class="ddn">${i + 1}</span><span><b>${esc(NAMES[r.k][0])}</b><br><span class="small">${plural(r.n, "time")} · −${r.lost.toFixed(1)}/game${r.trend && TREND[r.trend] ? `<br><span class="pt-${r.trend}">${r.trend === "down" ? "▼" : "▲"} ${TREND[r.trend]}</span>` : ""}</span></span></button>`;
+  const card = (r, i) => `<button class="ddr ${sel && r.k === sel.k ? "on" : ""}" data-k="${r.k}"><span class="ddn">${i + 1}</span><span><b>${esc(NAMES[r.k][0])}</b><br><span class="small">${PROG[r.k]?.state === "beaten" ? "✓ beaten · " : PROG[r.k] ? "in training · " : ""}${plural(r.n, "time")} · −${r.lost.toFixed(1)}/game${r.trend && TREND[r.trend] ? `<br><span class="pt-${r.trend}">${r.trend === "down" ? "▼" : "▲"} ${TREND[r.trend]}</span>` : ""}</span></span></button>`;
   const few = D.games < 10 ? `<p class="small muted">Only ${plural(D.games, "game")}: take the order as a first impression. From about 20 games it starts to mean something.</p>` : "";
   v.innerHTML = `<div class="card"><h2>The patterns behind your mistakes</h2>${C.periodBar()}
       ${todo ? `<div class="feedback info" id="ptTodo"><b>${plural(todo, "mistake")} still to read.</b> Stockfish looks up what your opponent could do after each one (about ${todo < 90 ? "a minute" : `${Math.ceil(todo * 0.45 / 60)} minutes`}, only once). <button class="btn small" id="ptGo">Read them now</button><div class="small" id="ptNote"></div></div>` : ""}
@@ -147,6 +180,7 @@ export function patternsView(v, arg, C) {
     const t = trained(r.k), h = habits(r, games), months = byMonth(r), pos = r.errs.slice(0, 4);
     return `<div class="card"><h2>${esc(NAMES[r.k][0])}</h2><p><b>How to see it:</b> ${esc(NAMES[r.k][1])}</p>
       <p class="small">${r.allowed ? `You allowed it ${plural(r.allowed, "time")}` : ""}${r.allowed && r.missed ? " and " : r.missed ? "You " : ""}${r.missed ? `missed it ${plural(r.missed, "time")} when it was there for you` : ""}.</p>
+      ${PROG[r.k] ? `<div class="feedback ${PROG[r.k].state === "beaten" ? "ok" : "info"} small"><b>In your new games.</b> ${esc(STATE[PROG[r.k].state](PROG[r.k]))}</div>` : ""}
       ${h.length ? `<h3>When it happens</h3><ul>${h.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : r.n >= 3 ? `<p class="small muted">It is spread over your games: no phase, piece or opening stands out.</p>` : ""}
       ${months ? `<h3>Per month</h3>${months}` : ""}
       <div class="row" style="margin-top:12px"><button class="btn" id="ptTrain">Train it with my own positions</button><button class="btn secondary" id="ptBank">Similar positions from other games</button></div>
@@ -170,7 +204,7 @@ export function patternsView(v, arg, C) {
   v.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { C.go("patterns", { ...arg, k: b.dataset.k }); }));
   v.querySelectorAll("[data-fen]").forEach((b) => (b.onclick = () => C.go("board", { fen: b.dataset.fen })));
   on("#ptAll", () => C.go("patterns", { ...arg, all: true }));
-  const own = (rows, pattern) => { const n = addTraining(p, rows, C.today()); C.save(); const any = Object.values(p.puzzles).some((x) => x.pat && (pattern === "*" || x.pat === pattern)); if (!any) { C.toast("No position of this pattern can be used as an exercise yet."); return; } if (n) C.logEvent("puzzle", `${plural(n, "exercise")} added: ${pattern === "*" ? "your top patterns" : NAMES[pattern][0]}`); C.go("puzzles", { pattern }); };
+  const own = (rows, pattern) => { p.patternStart ||= {}; for (const r of rows) p.patternStart[r.k] ||= C.today(); const n = addTraining(p, rows, C.today()); C.save(); const any = Object.values(p.puzzles).some((x) => x.pat && (pattern === "*" || x.pat === pattern)); if (!any) { C.toast("No position of this pattern can be used as an exercise yet."); return; } if (n) C.logEvent("puzzle", `${plural(n, "exercise")} added: ${pattern === "*" ? "your top patterns" : NAMES[pattern][0]}`); C.go("puzzles", { pattern }); };
   on("#ptTrain", () => own([sel], sel.k));
   on("#ptMix", () => own(D.rows.slice(0, 5), "*"));
   on("#ptBank", async () => {

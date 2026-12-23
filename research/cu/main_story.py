@@ -162,8 +162,24 @@ def lessons(g: dict, view: dict) -> None:
                                      text=f"{NAMES[k][0]}: {NAMES[k][1][0].lower() + NAMES[k][1][1:]} In this game: {', '.join(_nm(q) for q in qs[:3])}.")] + rest[:0 if view.get("level") == "beginner" else 1]
 
 
+def main_moments(g: dict, view: dict, most: int = 3) -> None:
+    """m["main"] = True for the (at most) three moments that decided the game: the decisive one and the biggest turns, and from
+    one sequence of moves only the biggest."""
+    ps = g["plies"]
+    ms = [m for m in view.get("moments") or [] if m.get("idx") is not None]
+    for m in ms:
+        m.pop("main", None)
+    turn = lambda m: abs(_w(ps[m["idx"]], "eval") - _w(ps[m["idx"]]))                       # noqa: E731
+    got = []
+    for m in sorted(ms, key=lambda m: (m["kind"] != "decisive", -turn(m))):
+        if len(got) < most and (m["kind"] == "decisive" or turn(m) >= 6) and all(abs(m["idx"] - z["idx"]) > 4 for z in got):
+            m["main"] = True
+            got.append(m)
+
+
 def apply(g: dict, views: list) -> None:
     for v in views:
+        main_moments(g, v)
         for m in v.get("moments") or []:
             m["text"] = re.sub(r"(?<=[a-z?!)]\. )it (?=[a-z])", "It ", m["text"])
         lessons(g, v)

@@ -15,7 +15,7 @@ import { learnView, LESSONS } from "./learn.js";
 import { LineBuilder, checkLine, sideReport, sideReportHtml, fmt as fmtLine } from "./lines.js";
 import { explainMove, explainHtml } from "./explain.js";
 import { testView, resultsView, profileView, practiceView, TAC_CATS, POS_GROUPS, playerElo, ratingInfo, aiSettings, currentStyle, testSummary } from "./test.js";
-import { patternsView } from "./patternsview.js";
+import { patternsView, profile as patternProfile, waiting as patternsWaiting, focus as patternFocus, daily as patternDaily } from "./patternsview.js";
 import { NAMES as PATTERN_NAMES } from "./patterns.js";
 import { openingsView, repertoireView } from "./openingsview.js";
 
@@ -200,10 +200,12 @@ function home(v) {
       $("#toast").classList.add("hidden"); newPlayer(d); logEvent("profile", "Player created"); go("home"); };
     return;
   }
-  const duePz = Object.values(p.puzzles).filter((x) => !x.due || x.due <= today()).length;
+  // the pattern to work on, three positions a day; they are not counted again under Puzzles
+  const pfRow = realGames(p).length >= 5 && p.level !== "new" ? patternFocus(p, realGames(p), gameTime) : null, pfDone = pfRow ? Object.values(p.puzzles).filter((x) => x.pat === pfRow.k && x.last === today()).length : 0;
+  const duePz = Object.values(p.puzzles).filter((x) => (!x.due || x.due <= today()) && !(pfRow && x.pat === pfRow.k)).length;
   const dueEg = endgamesFor(p).filter((e) => { const s = p.endgames[e.id]; return !s || s.due <= today(); }).length;
   // what's left for today: 10 puzzles and 2 endgames a day, minus what you already did today
-  const pzDone = Object.values(p.puzzles).filter((x) => x.last === today()).length, egDone = Object.values(p.endgames || {}).filter((x) => x.last === today()).length;
+  const pzDone = Object.values(p.puzzles).filter((x) => x.last === today() && !(pfRow && x.pat === pfRow.k)).length, egDone = Object.values(p.endgames || {}).filter((x) => x.last === today()).length;
   const pzLeft = Math.min(duePz, Math.max(0, 10 - pzDone)), egLeft = Math.min(dueEg, Math.max(0, 2 - egDone));
   const last = p.reports[0];
   const nG = realGames(p).length;
@@ -225,6 +227,7 @@ function home(v) {
         return `<p class="small" style="margin:-4px 0 8px">Focus: <b>don't leave pieces unprotected, and take what is free</b>. Before every move: what can they take after it?</p>`; } const pg = periodGames(p); const top = Object.keys(THEMES).map((k) => ({ k, ...themeData(p, k, pg) })).sort((a, b) => b.lost - a.lost)[0];
       return top && top.errs.length ? `<p class="small" style="margin:-4px 0 8px">Focus: <b>${esc(THEMES[top.k].title.toLowerCase())}</b>, your most costly kind of mistake. <a href="#" data-go="weak">Why?</a></p>` : ""; })()}<div class="today">
       ${p.level === "new" || (LESSONS.some((l) => (p.learn || {})[l.id]) && LESSONS.some((l) => !(p.learn || {})[l.id])) ? (() => { const d = LESSONS.filter((l) => (p.learn || {})[l.id]).length; const nx = LESSONS.find((l) => !(p.learn || {})[l.id]); return todo("train", nx ? "Learn the basics" : "Play the computer", nx ? `Lesson ${LESSONS.indexOf(nx) + 1} of ${LESSONS.length}: ${esc(nx.title)}` : (() => { const pl = p.learn?.play || { level: 1 }; const w = (p.learn?.games || []).filter((x) => x.level === pl.level && x.res === "win").length; return w >= 2 && pl.level < 6 ? `You won ${w} times at level ${pl.level}: play level ${pl.level + 1} today` : `Play at level ${pl.level}${w === 1 ? " (one more win, then go up)" : ""}`; })(), null, nx ? "learn:" + nx.id : "learn:play", nx ? (d ? "Continue" : "Start") : "Play"); })() : ""}
+      ${pfRow ? todo("train", `Pattern: ${esc(PATTERN_NAMES[pfRow.k][0].toLowerCase())}`, pfDone >= 3 ? "Done for today. What counts is that it comes less often in your next games" : `${3 - pfDone} position${pfDone === 2 ? "" : "s"} today: ${pfRow.n} times in your games, and it costs you most`, Math.max(0, 3 - pfDone), pfDone >= 3 ? "patterns" : "daily", pfDone >= 3 ? "See" : "Train") : ""}
       ${todo("puzzle", "Puzzles from your games", duePz && pzLeft ? `${pzLeft} ${pzDone ? "more " : ""}today${duePz > pzLeft ? ` (${duePz} waiting; 10 a day is plenty)` : ""}: your own mistakes, repeated at spaced intervals` : duePz && pzDone ? `Done for today (${pzDone} solved). ${duePz} still waiting: tomorrow` : nG ? "Nothing due. Come back tomorrow" : "Import games first: your mistakes become puzzles", pzLeft, nG ? "puzzles" : "games", duePz ? "Solve" : nG ? "Open" : "Import")}
       ${todo("king", "Endgames", dueEg && egLeft ? `${egLeft} ${egDone ? "more " : ""}today${dueEg > egLeft ? ` (${dueEg} to learn in total)` : ""}: key positions you play out against the engine` : egDone ? `Done for today (${egDone} played)` : "Key positions you play out against the engine", egLeft, "endgames", "Train")}
       ${(p.tests || []).some((t) => !t.done) ? todo("test", "Thinking test", `In progress: ${(p.tests.find((t) => !t.done).items || []).length} position${(p.tests.find((t) => !t.done).items || []).length === 1 ? "" : "s"} done`, null, "test", "Continue") : ""}
@@ -237,7 +240,7 @@ function home(v) {
     <div class="card"><h2>Next steps</h2>${nextStepsHtml(p)}</div>
     ${nDone >= 3 ? gsCard : ""}`;
   v.querySelectorAll(".todo").forEach((t) => { t.style.cursor = "pointer"; t.onclick = (e) => { if (!e.target.closest("button, a, input")) t.querySelector("button[data-go]")?.click(); }; }); // the whole row is a button
-  v.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { const [t, a] = b.dataset.go.split(":"); go(t, t === "learn" && a ? (a === "play" ? { play: true } : { lesson: a }) : undefined); }));
+  v.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { const [t, a] = b.dataset.go.split(":"); if (t === "daily") { const list = patternDaily(p, pfRow, today(), 3 - pfDone); save(); go(list.length ? "puzzles" : "patterns", list.length ? { pattern: pfRow.k, list, daily: true } : { k: pfRow.k }); return; } go(t, t === "learn" && a ? (a === "play" ? { play: true } : { lesson: a }) : undefined); }));
   v.querySelectorAll("[data-rpref]").forEach((b) => (b.onclick = () => { p.ratingPref = b.dataset.rpref; save(); go("home"); }));
   bindNextSteps(v, p);
 }
@@ -837,14 +840,14 @@ function puzzles(v, arg) {
     <details class="pmore"><summary>More help: read the position, think sheet, explanation, board</summary><div class="row" style="margin-top:8px"><button class="btn secondary" id="pRead">Read the position</button><button class="btn secondary" id="pSheet">Think sheet</button><button class="btn secondary" id="pWhy">Explain the solution</button><button class="btn secondary" id="explore">Open on Board</button></div></details>
     <div id="pWhyOut"></div>
     <div class="card hidden" id="pReadOut" style="margin-top:12px"></div><div class="card hidden" id="pSheetOut" style="margin-top:12px"></div></div>
-    <div><div class="card"><h2>Your mistakes as puzzles</h2>${flt ? `<div class="feedback info small">Only ${pat ? `<b>${esc(PNAME)}</b>${arg.list ? ", in positions from other players" : ""}` : arg.cause ? esc(THEMES[arg.cause]?.title.toLowerCase() || arg.cause) : esc(arg.phase) + " mistakes"}. <a href="#" id="pzAll">Show all puzzles</a></div>` : ""}<div class="small muted" id="pzCount">${pat ? `${due.length} position${due.length === 1 ? "" : "s"} in this session` : flt ? `${all.length} positions` : `${due.length} due · ${all.length} total · ${known} known (solved 4 times in a row)${due.length > 10 ? " · Home plans 10 a day; the rest wait their turn" : ""}`}</div></div>
+    <div><div class="card"><h2>Your mistakes as puzzles</h2>${flt ? `<div class="feedback info small">Only ${pat ? `<b>${esc(PNAME)}</b>${arg.daily ? ", your portion for today" : arg.list ? ", in positions from other players" : ""}` : arg.cause ? esc(THEMES[arg.cause]?.title.toLowerCase() || arg.cause) : esc(arg.phase) + " mistakes"}. <a href="#" id="pzAll">Show all puzzles</a></div>` : ""}<div class="small muted" id="pzCount">${pat ? `${due.length} position${due.length === 1 ? "" : "s"} in this session` : flt ? `${all.length} positions` : `${due.length} due · ${all.length} total · ${known} known (solved 4 times in a row)${due.length > 10 ? " · Home plans 10 a day; the rest wait their turn" : ""}`}</div></div>
     <div class="card"><h2>How it works</h2><p class="small">Every position comes from your own game, at the moment you went wrong. Put your move <b>and the line you expect</b> on the board: the pieces stay where they are, every move is written down. A move for the other side starts an extra line (another defence or another idea). Press <b>Check my lines</b> and Stockfish judges your main line (★) and the extra lines. Find the best move. Get it right and you'll see it again after 1, 3, 7, 21 and 60 days. Get it wrong and it comes back tomorrow. Ask yourself first: <b>what does my opponent threaten, and what checks, captures and threats do I have?</b></p></div></div></div>`;
   const brd = new Board($("#pb"), { orientation: "w" });
   let testing = null, cur = null, idx = 0, solved = false, tries = 0, lb = null;
   const lock = () => { if (lb) { lb.destroy(); lb = null; $("#plb").innerHTML = ""; } brd.locked = true; $("#pCheck").disabled = true; };
   const show = () => {
-    cur = due[idx]; solved = false; tries = 0; $("#pfb").innerHTML = cur.hint ? `<div class="small muted">Hint: ${esc(cur.hint)}</div>` : "";
-    if (!cur) { $("#pinfo").innerHTML = `<div class="feedback ok">No more puzzles due today. Well done! Come back tomorrow, or practise endgames.</div>`; lock(); return; }
+    cur = due[idx]; solved = false; tries = 0; $("#pfb").innerHTML = cur?.hint ? `<div class="small muted">Hint: ${esc(cur.hint)}</div>` : "";
+    if (!cur) { $("#pinfo").innerHTML = `<div class="feedback ok">${pat ? "That was this session. Well done! What you missed comes back tomorrow; what counts is your next games." : "No more puzzles due today. Well done! Come back tomorrow, or practise endgames."}</div>`; lock(); return; }
     brd.locked = false; brd.setFen(cur.fen); brd.setOrientation(cur.fen.split(" ")[1]); if (idx > 0) { const pi = $("#pinfo"); if (pi && pi.getBoundingClientRect().top < 0) pi.scrollIntoView({ block: "start", behavior: "smooth" }); }
     if (lb) lb.destroy();
     lb = new LineBuilder({ board: brd, rootFen: cur.fen, el: $("#plb"), esc }); $("#pCheck").disabled = false;
@@ -1565,6 +1568,17 @@ function compare(v) {
   for (const k of ["opening", "middlegame", "endgame"]) add(PH_NAME[k], g(A, (X) => X.phases.contrib[k].avg), g(B, (X) => X.phases.contrib[k].avg), "hi", (x) => sgn(x), g(A, (X) => [X.phases.contrib[k].lo, X.phases.contrib[k].hi]), g(B, (X) => [X.phases.contrib[k].lo, X.phases.contrib[k].hi]));
   for (const k of ["opening", "middlegame", "endgame"]) add(`${PH_NAME[k]}: centipawn loss`, g(A, (X) => X.cpl[k].me.acpl), g(B, (X) => X.cpl[k].me.acpl), "lo", (x) => x, g(A, (X) => [X.cpl[k].me.lo, X.cpl[k].me.hi]), g(B, (X) => [X.cpl[k].me.lo, X.cpl[k].me.hi]));
   add("Endgame reached", g(A, (X) => X.phases.flow.reachedEnd), g(B, (X) => X.phases.flow.reachedEnd), null, (x) => x + "% of games");
+  { // how often each pattern is behind a mistake; only when most games have been read (Train, Patterns)
+    const prof = (gs) => { const n = gs.reduce((a, q) => a + (q.errors || []).filter((e) => e.label === "mistake" || e.label === "blunder").length, 0); return gs.length && patternsWaiting(gs).length <= 0.2 * n ? patternProfile(gs, gameTime) : null; };
+    const pa = A && prof(ga), pb = B && prof(gb);
+    if (pa || pb) {
+      sec("Patterns behind the mistakes (times per 10 games)");
+      const cost = {}; for (const X of [pa, pb]) for (const r of X?.rows || []) cost[r.k] = (cost[r.k] || 0) + r.lost;
+      const get = (X, k) => { if (!X) return [null, null]; const n = X.rows.find((r) => r.k === k)?.n || 0, f = 10 / X.games; return [+(n * f).toFixed(1), [+(Math.max(0, n - 1.96 * Math.sqrt(Math.max(1, n))) * f).toFixed(1), +((n + 1.96 * Math.sqrt(Math.max(1, n))) * f).toFixed(1)]]; };
+      for (const k of Object.keys(cost).sort((x, y) => cost[y] - cost[x]).slice(0, 7)) { const [x, ra] = get(pa, k), [y, rb] = get(pb, k); add(PATTERN_NAMES[k][0], x, y, "lo", (z) => z, ra, rb); }
+      if (!pa || !pb) add("Not read yet: open Train → Patterns for this player once", pa ? "" : "–", pb ? "" : "–");
+    }
+  }
   sec("Style");
   add("Calm (0) ↔ sharp (100)", g(A, (X) => X.style.aggression), g(B, (X) => X.style.aggression));
   add("Checks / captures", g(A, (X) => `${X.style.checksPct}% / ${X.style.capturesPct}%`), g(B, (X) => `${X.style.checksPct}% / ${X.style.capturesPct}%`));
