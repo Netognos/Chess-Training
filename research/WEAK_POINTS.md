@@ -8,10 +8,10 @@ engine in different roles (chess trainer, club player, fact checker, code audito
 | x5 | 4 | 5 | 10 of 16 plans failed when played out |
 | x6 | 5 and 4 | 5 and 6 | plans, the kings, structure changes, no single story |
 | x7 | 4.5 and 4 | 5 and 4.5 | wrong turning point, stock sentences that did not fit the board |
-| x8 (after the fixes above) | | 5.5 | six wrong sentences, all repaired by cause since |
+| x8 (after the fixes above) | | 5.5 | six errors, all repaired by cause since; not scored again |
 
 7 means "usable as my own analysis". The coach is not there yet by this measure. The automatic checks on 36 games: 3,181 statements about
-single moves and 897 about plans and structures, none false; 92 to 100% of the marked moves have a reason that is more than the evaluation.
+single moves and 899 about plans and structures, none false; 92 to 100% of the marked moves have a reason that is more than the evaluation.
 These checks only see what they can test on the board; they do not judge whether a reason is the main one.
 
 ## 1. The main reason, not just a true one (biggest gap)
