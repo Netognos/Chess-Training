@@ -1,0 +1,244 @@
+"""What every man on the board is worth now, and what each of its moves costs. Both are measured with real, short searches.
+
+Worth: the position is searched with and without the piece, the same side to move. So a knight that wins a rook next move, or that
+helps a pawn to queen, is worth a lot at once, and a piece that will be lost is worth little. The scale is the usual 1, 3, 3, 5, 9:
+a man that does as much as most of its kind has that number. Pawns get a number too. A number that jumps up and down for one single
+half-move while nothing happened is noise of a short search: then the neighbours decide (`steady`).
+
+Moves: for every legal move the evaluation after it, compared with the best move of that side. A square that looks nice but where the
+move loses something elsewhere (a rook left hanging, a pawn no longer supported) is thus shown as bad, with the reply that proves it.
+The side that is not to move gets the same, as if it were its turn."""
+from __future__ import annotations
+
+import math
+
+import chess
+
+from .basics import sn
+
+N, B, R, Q, K, P = chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN, chess.KING, chess.PAWN
+NOMINAL = {P: 1, N: 3, B: 3, R: 5, Q: 9}
+# what most pieces of a kind cost when they disappear, in pawns of the engine (scripts/worth_check.py --typical)
+TYPICAL = {P: 1.3, N: 5.0, B: 5.4, R: 5.2, Q: 7.1}
+UP = {P: 3.0, N: 1.0, B: 1.0, R: 0.8, Q: 0.45}              # how far above its usual worth a man can come: a pawn about to queen most of all
+CAP = 1500
+
+
+def _cp(r) -> int | None:
+    """Evaluation for the side to move, mate as the cap."""
+    if not r or not r.best:
+        return None
+    x = r.best
+    return (CAP if x.mate > 0 else -CAP) if x.mate is not None else max(-CAP, min(CAP, x.cp))
+
+
+def _turn(b: chess.Board, t: bool) -> chess.Board:
+    x = b.copy(stack=False)
+    x.turn, x.ep_square = t, None
+    x.castling_rights = x.clean_castling_rights()
+    return x
+
+
+def points(pt: int, r: float) -> float:
+    """Worth in points of a man that does r times what most of its kind do; the ends are bent."""
+    if r >= 1:
+        return NOMINAL[pt] * (1 + UP[pt] * math.tanh((r - 1) / UP[pt]))
+    return NOMINAL[pt] * max(0.0, r) ** 0.85
+
+
+def raw(pool, boards: list, nodes: int) -> list:
+    """[{square: (share of the usual worth)}] for every board."""
+    fens, index, jobs = [], {}, []
+
+    def ask(b):
+        f = b.fen()
+        if f not in index:
+            index[f] = len(fens)
+            fens.append(f)
+        return index[f]
+
+    for b in boards:
+        job = {}
+        for s, pc in b.piece_map().items():
+            if pc.piece_type == K:
+                continue
+            for t in (b.turn, not b.turn):                      # the real side to move; the other one when that is not a legal position
+                y, x = (b if t == b.turn else _turn(b, t)), _turn(b, t)
+                x.remove_piece_at(s)
+                x.castling_rights = x.clean_castling_rights()
+                if y.is_valid() and x.is_valid() and any(y.legal_moves) and any(x.legal_moves):
+                    job[s] = (ask(y), ask(x), t)
+                    break
+            else:
+                x = _turn(b, not pc.color)                      # pinned and in check at once: compare across the turn, better than no number
+                x.remove_piece_at(s)
+                y = b
+                if any(y.legal_moves) and any(x.legal_moves) and not x.was_into_check():
+                    job[s] = (ask(y), ask(x), None)
+        jobs.append(job)
+    e = [_cp(r) for r in pool.analyse(fens, nodes=nodes)] if fens else []
+    out = []
+    for b, job in zip(boards, jobs):
+        row = {}
+        for s, (i, j, t) in job.items():
+            if e[i] is None or e[j] is None:
+                continue
+            c, pt = b.color_at(s), b.piece_type_at(s)
+            w0 = e[i] * (1 if chess.Board(fens[i]).turn == c else -1)
+            w1 = e[j] * (1 if chess.Board(fens[j]).turn == c else -1)
+            r = (w0 - w1) / 100 / TYPICAL[pt]
+            if w0 * w1 > 0:                                     # decided with and without it: the evaluation hardly moves any more
+                k = max(0.0, min(1.0, (min(abs(w0), abs(w1)) - 700) / 800))
+                r = (1 - k) * r + k
+            row[s] = r
+        out.append(row)
+    return out
+
+
+def steady(boards: list, moves: list, rows: list) -> list:
+    """The middle of three when a man stood still, nothing was taken, and before and after agree with each other."""
+    out = []
+    for i, row in enumerate(rows):
+        new = dict(row)
+        if 0 < i < len(rows) - 1:
+            m0, m1 = moves[i - 1], moves[i]
+            quiet = not boards[i - 1].is_capture(m0) and not boards[i].is_capture(m1)
+            for s, v in row.items():
+                if quiet and s != m0.to_square and s != m1.from_square and s in rows[i - 1] and s in rows[i + 1]:
+                    a, z = rows[i - 1][s], rows[i + 1][s]
+                    if abs(a - z) < 0.6 and abs(v - (a + z) / 2) > abs(a - z):
+                        new[s] = (a + z) / 2
+        out.append(new)
+    for i, row in enumerate(out):                               # pawns change slowly: the middle of five, as long as they stand still
+        for s in row:
+            if boards[i].piece_type_at(s) == P:
+                w = [out[j][s] for j in range(max(0, i - 2), min(len(out), i + 3)) if s in out[j] and boards[j].piece_at(s) == boards[i].piece_at(s)]
+                row[s] = max(sorted(w)[len(w) // 2], _runner(boards[i], s))
+    return out
+
+
+def _runner(b: chess.Board, s: int) -> float:
+    """What a passed pawn is worth at least, by its distance from promotion, unless it can be taken for nothing."""
+    c = b.color_at(s)
+    f, rk = chess.square_file(s), chess.square_rank(s) if c else 7 - chess.square_rank(s)
+    for e in b.pieces(P, not c):
+        er = chess.square_rank(e) if c else 7 - chess.square_rank(e)
+        if abs(chess.square_file(e) - f) <= 1 and er > rk:
+            return 0.0
+    if b.attackers(not c, s) and not b.attackers(c, s):
+        return 0.0
+    return {6: 2.0 if b.is_attacked_by(not c, s) else 2.6, 5: 1.7, 4: 1.2}.get(rk, 0.0)
+
+
+def costs(pool, boards: list, nodes: int, known: list | None = None) -> list:
+    """[{square: [[target, cost in tenths of a pawn, reply], ...]}]: every legal move of both sides. reply only when the move costs a
+    pawn or more. known[i]: {uci: win for the side to move in centipawns} from the deeper search of the review."""
+    fens, index, jobs = [], {}, []
+
+    def ask(b):
+        f = b.fen()
+        if f not in index:
+            index[f] = len(fens)
+            fens.append(f)
+        return index[f]
+
+    for b in boards:
+        for t in (b.turn, not b.turn):
+            y = b if t == b.turn else _turn(b, t)
+            job = {}
+            if y.is_valid():                                    # not when the other side is in check: it cannot be skipped
+                for m in y.legal_moves:
+                    if m.promotion and m.promotion != Q:
+                        continue
+                    x = y.copy(stack=False)
+                    x.push(m)
+                    job[m] = -CAP * 0 if x.is_stalemate() or x.is_insufficient_material() else CAP if x.is_checkmate() else (ask(x),)
+            jobs.append(job)
+    res = pool.analyse(fens, nodes=nodes) if fens else []
+    # moves that look playable are searched again, longer, and those that would get a tick once more: a tick must be right
+    for wide, most, f_own, f_other in ((130, 9, 4, 2), (35, 4, 12, 0)):
+        for own, factor in ((0, f_own), (1, f_other)):
+            again = set()
+            for n, job in enumerate(jobs):
+                if n % 2 != own or not factor:
+                    continue
+                deep = (known[n // 2] if known and not own else None) or {}
+                v = {z[0]: -_cp(res[z[0]]) for m, z in job.items() if isinstance(z, tuple) and _cp(res[z[0]]) is not None and m.uci() not in deep}
+                ref = max(list(v.values()) + ([max(deep.values())] if deep else []), default=0)
+                again |= {i for i, e in sorted(v.items(), key=lambda x: -x[1])[:most] if e >= ref - wide}
+            again = sorted(again)
+            for i, x in zip(again, pool.analyse([fens[i] for i in again], nodes=factor * nodes) if again else []):
+                res[i] = x
+    out = []
+    for n, b in enumerate(boards):
+        mp: dict = {}
+        for k in (0, 1):
+            job = jobs[2 * n + k]
+            y = b if not k else _turn(b, not b.turn)
+            val, rep = {}, {}
+            for m, z in job.items():
+                if isinstance(z, tuple):
+                    r = res[z[0]]
+                    e = _cp(r)
+                    if e is None:
+                        continue
+                    val[m], rep[m] = -e, r.best.pv[0] if r.best.pv else None
+                else:
+                    val[m] = z
+            deep = (known[n] if known and not k else None) or {}
+            if not val:
+                continue
+            top = max(val.values())
+            if deep:                                            # the deeper search knows these moves better
+                top, low = max(-CAP, min(CAP, max(deep.values()))), min(deep.values())
+                for m in val:                                   # and no other move is better than the ones it named
+                    val[m] = max(-CAP, min(CAP, deep[m.uci()])) if m.uci() in deep else min(val[m], low if len(deep) > 1 else top)
+            for m, v in val.items():
+                c = int(round((top - v) / 10)) if top > -CAP or v > -CAP else 0
+                c = 200 if v <= -CAP < top else max(0, min(150, c))     # 200: it runs into mate
+                e = [sn(m.to_square), c]
+                if c >= 10 and rep.get(m):
+                    x = y.copy(stack=False)
+                    x.push(m)
+                    e.append(x.san(chess.Move.from_uci(rep[m])))
+                mp.setdefault(sn(m.from_square), []).append(e)
+        out.append(mp)
+    return out
+
+
+def add(plies: list, end_fen: str, pool, nodes_v: int, nodes_m: int) -> dict:
+    """Puts the new numbers into the map of every position: v (worth of every man) and mv (its moves). Returns those of the last position."""
+    boards = [chess.Board(q["fen"]) for q in plies] + [chess.Board(end_fen)]
+    moves = [chess.Move.from_uci(q["uci"]) for q in plies]
+    rows = steady(boards, moves, raw(pool, boards, nodes_v))
+    known = []
+    for q in plies:
+        sg = 1 if q["color"] == "w" else -1
+        known.append({a["uci"]: sg * a["eval"]["cp"] for a in q.get("alternatives") or [] if (a.get("eval") or {}).get("cp") is not None})
+    mv = costs(pool, boards, nodes_m, known + [None])
+    out = []
+    for b, row, z in zip(boards, rows, mv):
+        big = [min(2.0, max(0.0, r)) for s, r in row.items() if b.piece_type_at(s) != P]
+        if len(big) >= 6:                                       # in some positions every piece counts for more: compare within the position
+            k = max(0.8, min(1.3, sum(big) / len(big))) ** 0.8
+            row = {s: r if b.piece_type_at(s) == P else r / k for s, r in row.items()}
+        for pt in (N, B, R):                                    # rooks may all count for more in this position: then none of them is special
+            xs = [r for s, r in row.items() if b.piece_type_at(s) == pt]
+            if len(xs) >= 3:
+                k = max(0.75, min(1.4, sum(xs) / len(xs))) ** 0.6
+                row = {s: r / k if b.piece_type_at(s) == pt else r for s, r in row.items()}
+        out.append(dict(v={sn(s): round(points(b.piece_type_at(s), r), 1) for s, r in row.items()}, mv=z))
+    for i in range(1, len(out)):                                # in the middle of a trade the numbers mean nothing: keep those of before
+        m = moves[i - 1]
+        a = ((plies[i].get("alternatives") or [{}])[0].get("uci") or "") if i < len(plies) else ""
+        if boards[i - 1].is_capture(m) and a[2:4] == sn(m.to_square) and boards[i].piece_type_at(m.to_square) != P:
+            old = out[i - 1]["v"]
+            for s in out[i]["v"]:
+                if s != sn(m.to_square) and s in old:
+                    out[i]["v"][s] = old[s]
+            out[i]["x"] = sn(m.to_square)
+    for q, z in zip(plies, out):
+        m = q.setdefault("map", {}) or {}
+        m.update(z)
+        q["map"] = m
+    return out[-1]

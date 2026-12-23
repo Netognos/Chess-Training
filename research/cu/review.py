@@ -843,11 +843,11 @@ def _stubborn(pool, res, boards, moves, fens, nodes, say, most: int = 24) -> Non
 
 # deep: the reference, minutes per game. fast: seconds per game; neighbouring positions share their search, so far fewer
 # nodes are needed, and only doubtful moves are searched again.
-DEPTH = {"deep": dict(nodes=None, multipv=5, verify=None, jump=None, block=0, extend=None, verify_max=None, deep_max=None, tests=150_000, play=50_000),
+DEPTH = {"deep": dict(nodes=None, multipv=5, verify=None, jump=None, block=0, extend=None, verify_max=None, deep_max=None, tests=150_000, play=50_000, worth=20_000, costs=8_000),
          # max: for one game that matters; unstable positions need millions of nodes before the first choice settles
-         "max": dict(nodes=600_000, multipv=5, verify=4_000_000, jump=8_000_000, block=0, extend=200_000, settle=10_000_000, verify_max=40, deep_max=16, tests=600_000, play=200_000),
-         "fast": dict(nodes=40_000, multipv=3, verify=250_000, jump=600_000, block=16, extend=20_000, stubborn=80_000, verify_max=16, deep_max=6, tests=40_000, play=12_000),
-         "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=6_000, stubborn=30_000, verify_max=16, deep_max=4, tests=12_000, play=2_500, maps="moves")}
+         "max": dict(nodes=600_000, multipv=5, verify=4_000_000, jump=8_000_000, block=0, extend=200_000, settle=10_000_000, verify_max=40, deep_max=16, tests=600_000, play=200_000, worth=60_000, costs=20_000),
+         "fast": dict(nodes=40_000, multipv=3, verify=180_000, jump=600_000, block=16, extend=20_000, stubborn=80_000, verify_max=16, deep_max=6, tests=40_000, play=12_000, worth=2_000, costs=1_000, maps="moves"),
+         "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=6_000, stubborn=30_000, verify_max=16, deep_max=4, tests=12_000, play=2_500, worth=800, costs=400, maps="moves")}
 
 
 def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, progress=None, endgame_min_cp: int = 10, deep_max: int = 16,
@@ -1405,8 +1405,8 @@ def second_pass(g: dict, pool: EnginePool, D: dict) -> None:
     from . import journey as JN
     from . import plan_windows as PW
     from . import opening_depth as OD
-    from . import piece_story as PS
     from . import square_map as SM
+    from . import worth as WO
     plies, tn = g["plies"], D["tests"]                         # tn: nodes for one test of a plan, a trade or a square
     moves = [chess.Move.from_uci(q["uci"]) for q in plies]
     boards = [chess.Board(q["fen"]) for q in plies]
@@ -1420,13 +1420,12 @@ def second_pass(g: dict, pool: EnginePool, D: dict) -> None:
             at = {i for _, i in begin} | {0, len(moves)}
             want = ["all" if i in at or i < len(moves) and plies[i]["cls"] in ("inaccuracy", "mistake", "blunder") else {moves[i].from_square} for i in range(len(boards))]
         mp = SM.maps(pool, boards, want)
-        PS.factors(pool, boards, mp)
-        OD.add(plies, boards, pool, 60_000 if D.get("maps") != "moves" else 15_000)
+        OD.add(plies, boards, pool, 15_000 if D["tests"] <= 12_000 else 60_000)
         for q, m_ in zip(plies, mp):
             q.pop("map", None)
             if m_:
                 q["map"] = m_
-        g["end_map"] = mp[-1]
+        g["end_map"] = (mp[-1] or {}) | WO.add(plies, boards[-1].fen(), pool, D["worth"], D["costs"])        # after this "v" is the measured worth, for both sides
         g["briefing_tests"] = BR.test(pool, boards, begin, mp, tn, D["play"])
         g["journeys"] = JN.test(plies, pool, max(tn // 3, 8_000))
 

@@ -97,8 +97,8 @@ def state(e: dict, c: str) -> str:
     if e.get("mate") is not None:
         return "winning" if (e["mate"] > 0) == (c == "w") else "lost"
     v = e["wp"] if c == "w" else 100 - e["wp"]
-    return ("winning" if v >= 82 else "clearly better" if v >= 68 else "a little better" if v >= 57 else "about equal" if v > 43 else
-            "a little worse" if v > 32 else "clearly worse" if v > 18 else "lost")
+    return ("winning" if v >= 78 else "clearly better" if v >= 60 else "a little better" if v >= 55 else "about equal" if v > 45 else
+            "a little worse" if v > 40 else "clearly worse" if v > 22 else "lost")                    # the same steps as everywhere else (coach_view.BANDS)
 
 
 # ------------------------------------------------------------------ one moment in three steps

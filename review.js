@@ -7,7 +7,7 @@
 //   mount(el, data, opts)   one review (also used by the self-contained .html files)
 //   reviewPage(root)        the app page: reviews in reviews/index.json, or open a review file
 import { Board } from "./board.js";
-import { facts, compare } from "./piece_story.js";
+import { attackers, facts, compare, pawnFacts, kingState } from "./piece_story.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CLS_TEXT = { best: "Best", good: "Good", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder", book: "Theory" };
@@ -27,37 +27,10 @@ function evalStr(e) {
   return e.cp === null || e.cp === undefined ? "" : Math.abs(e.cp) < 5 ? "0.0" : (e.cp > 0 ? "+" : "") + (e.cp / 100).toFixed(1);
 }
 
-// ---------- what a piece is worth on every square (research/cu/square_map.py)
-const STEPS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";       // -3.0 ... +3.0 in steps of 0.1
+// ---------- the board as a list of 64
 const idx = (sq) => (+sq[1] - 1) * 8 + FILES.indexOf(sq[0]);
 const name = (i) => FILES[i % 8] + (Math.floor(i / 8) + 1);
-function gainOn(map, sq, i) { const row = map?.m?.[sq]; return !row || row[i] === "." ? null : (STEPS.indexOf(row[i]) - 30) / 10; }
 function pieces(fen) { const b = []; fen.split(" ")[0].split("/").forEach((row, r) => { let f = 0; for (const ch of row) { if (/\d/.test(ch)) f += +ch; else { b[(7 - r) * 8 + f] = ch; f++; } } }); return b; }
-const RAYS = { n: [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]], b: [[1, 1], [1, -1], [-1, 1], [-1, -1]], r: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
-RAYS.q = RAYS.k = [...RAYS.b, ...RAYS.r];
-// squares the piece can reach in up to three moves while everything else stands still: {square: path}; never over a square where it is lost
-const byPawn = (b, i, me) => { const w = me === me.toUpperCase(), d = w ? 7 : -9, p = w ? "p" : "P", f = i % 8; return (f > 0 && b[i + d] === p) || (f < 7 && b[i + d + 2] === p); };
-function reach(fen, map, sq) {
-  const b = pieces(fen), from = idx(sq), t = b[from].toLowerCase(), slide = "brq".includes(t);
-  const out = { [from]: [from] };
-  let front = [from];
-  for (let n = 0; n < 3; n++) {
-    const next = [];
-    for (const a of front) for (const [df, dr] of RAYS[t]) {
-      let f = (a % 8) + df, r = Math.floor(a / 8) + dr;
-      while (f >= 0 && f < 8 && r >= 0 && r < 8) {
-        const i = r * 8 + f, g = gainOn(map, sq, i);
-        if (b[i] && i !== from) break;
-        if (g !== null && g > -0.8 && !(i in out)) { out[i] = [...out[a], i]; if (!byPawn(b, i, b[from])) next.push(i); }          // never on from a square where a pawn takes it
-        if (!slide) break;
-        f += df; r += dr;
-      }
-    }
-    front = next;
-  }
-  delete out[from];
-  return out;
-}
 
 export function mount(el, data, opts = {}) {
   const P = data.plies || [];
@@ -148,16 +121,13 @@ export function mount(el, data, opts = {}) {
       const i = st.orient === "w" ? (7 - Math.floor(v / 8)) * 8 + (v % 8) : Math.floor(v / 8) * 8 + (7 - (v % 8));
       let cls = "", txt = "";
       if (sq) {
-        const g = gainOn(map, sq, i), val = map.v?.[sq];
-        if (name(i) === sq) { cls = "here"; txt = val === undefined ? "" : val.toFixed(1); }
-        else if (g !== null) {
-          cls = g >= 0.6 ? "up2" : g >= 0.2 ? "up1" : g > -0.3 ? "eq" : g > -1 ? "dn1" : "dn2";
-          txt = val === undefined ? (g > 0 ? "+" : g < 0 ? "−" : "") + Math.abs(g).toFixed(1) : Math.max(0, val + g).toFixed(1);
-          if (st.at === i) cls += " at";
-        }
+        const z = movesOf(sq).find((x) => x.i === i);
+        if (name(i) === sq) { cls = "here"; txt = b[i]?.toLowerCase() === "k" ? KING[kingState(b, idx(sq), mateOn(b, idx(sq)), riskOn(b, idx(sq))).s][1] : worth()[sq] === undefined ? "" : trading() === sq ? "⇄" : worth()[sq].toFixed(1); }
+        else if (z) { cls = z.c <= 3 ? "up2" : z.c <= 5 ? "up1" : z.c <= 9 ? "eq" : z.c <= 19 ? "dn1" : "dn2"; txt = z.c <= 3 ? "✓" : z.c === 200 ? "mate" : `−${(z.c / 10).toFixed(z.c >= 100 ? 0 : 1)}`; if (st.at === i) cls += " at"; }
       } else if (st.layers.has("values") && b[i]) {
-        const val = map.v?.[name(i)], n = NORMAL[b[i].toLowerCase()];
-        if (val !== undefined && n) { cls = "val " + (val >= n * 1.08 ? "hi" : val <= n * 0.92 ? "lo" : ""); txt = val.toFixed(1); }
+        const x = b[i].toLowerCase(), val = trading() === name(i) ? undefined : worth()[name(i)], n = { p: 1, ...NORMAL }[x];
+        if (x === "k") { const k = kingState(b, i, mateOn(b, i), riskOn(b, i)); cls = "val " + { safe: "", active: "hi", open: "lo", danger: "lo", passive: "" }[k.s]; txt = KING[k.s][1]; }
+        else if (val !== undefined && (x !== "p" || val >= 1.5)) { cls = "val " + (val >= n * 1.15 ? "hi" : val <= n * 0.85 ? "lo" : ""); txt = val.toFixed(1); }
       }
       h += `<span class="${cls}">${txt === "" ? "" : `<b>${txt}</b>`}</span>`;
     }
@@ -177,9 +147,9 @@ export function mount(el, data, opts = {}) {
     evalBar(done ? done.eval_after : now?.eval);
     overlay();
     if (st.puzzle && !st.shown) { board.setArrows([]); board.setMarks(null); return; }
-    if (st.sel) {                                  // one piece: the way to its best square
-      const w = st.at === null ? null : reach(fenNow(), mapNow(), st.sel)[st.at], b = st.at === null ? bestSquares()[0] : w ? { path: w } : null;
-      board.setArrows(b ? b.path.slice(1).map((t, n) => ({ from: name(b.path[n]), to: name(t), color: "#1f6fd1", opacity: 0.85 })) : []);
+    if (st.sel) {                                  // one piece: the move that was tapped
+      const z = st.at === null ? null : movesOf(st.sel).find((x) => x.i === st.at);
+      board.setArrows(z ? [{ from: st.sel, to: name(z.i), color: z.c <= 5 ? "#1f6fd1" : "#c0392b", opacity: 0.85 }] : []);
       board.setMarks(null);
       return;
     }
@@ -197,16 +167,27 @@ export function mount(el, data, opts = {}) {
   }
 
   // ---------- one piece: its worth here and elsewhere
-  function bestSquares() {
-    const map = mapNow(), b = pieces(fenNow()), s = idx(st.sel), least = { r: 0.3, q: 0.5 }[b[s].toLowerCase()] || 0.2;   // smaller steps mean nothing
-    return Object.entries(reach(fenNow(), map, st.sel)).map(([i, path]) => ({ i: +i, path, g: gainOn(map, st.sel, +i) })).filter((x) => x.g >= least && !compare(b, s, x.i).taken && compare(b, s, x.i).up.length)
-      .sort((a, b) => b.g - a.g || a.path.length - b.path.length).slice(0, 3);
+  // its moves now: [{i, c: what the move costs in tenths of a pawn, r: the reply that proves it}], the best first
+  const movesOf = (sq) => (mapNow()?.mv?.[sq] || []).map(([t, c, r]) => ({ i: idx(t), c, r })).sort((x, y) => x.c - y.c);
+  const seenV = new Map();
+  function worth(k = st.k) {
+    if (seenV.has(k)) return seenV.get(k);
+    const m = P[k] ? P[k].map : data.end_map, out = {};
+    if (m?.v) { const b = pieces(P[k] ? P[k].fen : data.end_fen), few = b.filter((x) => x && !"pk".includes(x.toLowerCase())).length <= 5;
+      for (const [q, v] of Object.entries(m.v)) { const x = b[idx(q)]; if (!x) continue; const t = x.toLowerCase(), n = { p: 1, ...NORMAL }[t], F = t === "p" ? pawnFacts(b, idx(q)) : facts(b, idx(q)), why = v > n ? F.good : F.bad;
+        out[q] = why.length || few && v > n ? v : Math.round((n + (v - n) * 0.4) * 10) / 10; } }
+    seenV.set(k, out); return out;
   }
+  const trading = (k = st.k) => (P[k] ? P[k].map : data.end_map)?.x;
+  const isWhite = (x) => x === x.toUpperCase(), turnNow = () => fenNow().split(" ")[1];
+  const mateOn = (b, i) => { const e = (P[st.k] || {}).eval, m = e?.mate; return m !== null && m !== undefined && m !== 0 && Math.abs(m) <= 6 && (m > 0) !== isWhite(b[i]); };
+  const riskOn = (b, i) => { const l = Object.entries(mapNow()?.mv || {}).filter(([q]) => b[idx(q)] && isWhite(b[idx(q)]) === isWhite(b[i])).flatMap(([, x]) => x); return l.length ? l.filter((x) => x[1] === 200).length / l.length : 0; };
+  const KING = { safe: ["safe", "✓"], open: ["a bit open", "!"], danger: ["in danger", "!!"], active: ["active", "✓"], passive: ["far from the play", "–"] };
   const f1 = (x) => Math.max(0, x).toFixed(1), signed = (g) => (g > 0 ? "+" : "−") + Math.abs(g).toFixed(1);
   const sentence = (l) => { const x = l.join("; "); return x ? x[0].toUpperCase() + x.slice(1) + "." : ""; };
   // the way of the piece now on sq through the whole game: [{k: position, sq, v: worth}]
   function career(sq) {
-    const out = [], add = (k, q) => { const v = (P[k] ? P[k].map : data.end_map)?.v?.[q]; if (v !== undefined) out.push({ k, sq: q, v }); };
+    const out = [], add = (k, q) => { const v = trading(k) === q ? undefined : worth(k)[q]; if (v !== undefined) out.push({ k, sq: q, v }); };
     const castle = { e1g1: ["h1", "f1"], e1c1: ["a1", "d1"], e8g8: ["h8", "f8"], e8c8: ["a8", "d8"] };
     const rook = (p) => (/^O-O/.test(p.san) ? castle[p.uci] : null);
     let q = sq;
@@ -218,7 +199,7 @@ export function mount(el, data, opts = {}) {
     out.reverse(); add(st.k, sq); q = sq;
     for (let k = st.k; k < N; k++) {
       const p = P[k], r = rook(p);
-      if (p.uci.slice(0, 2) === q) q = p.uci.slice(2, 4); else if (p.uci.slice(2, 4) === q) break; else if (r && r[0] === q) q = r[1];
+      if (p.uci.slice(0, 2) === q) { if (p.uci.length > 4) break; q = p.uci.slice(2, 4); } else if (p.uci.slice(2, 4) === q) break; else if (r && r[0] === q) q = r[1];
       add(k + 1, q);
     }
     return out;
@@ -232,72 +213,84 @@ export function mount(el, data, opts = {}) {
     return `<p class="rv-text"><b>Through the game.</b> ${hi.v - lo.v < 0.3 ? "Its worth hardly changed." : `Most: ${jump(hi)}. Least: ${jump(lo)}.`}</p>
       <svg class="rv-career" viewBox="0 0 300 44" preserveAspectRatio="none" role="img" aria-label="Its worth through the game"><polyline points="${c.map((p) => `${X(p).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ")}"/>${now ? `<line x1="${X(now)}" x2="${X(now)}" y1="0" y2="44"/>` : ""}</svg>`;
   }
-  // why it is worth that much here, with what was measured (map.f: what one enemy man costs it)
-  const openFiles = (b) => [0, 1, 2, 3, 4, 5, 6, 7].filter((f) => ![1, 2, 3, 4, 5, 6].some((r) => b[r * 8 + f]?.toLowerCase() === "p")).length;
+  const NAME = { p: "pawn", ...PIECE };
+  const side = (w) => (w ? "White" : "Black");
+  // what a move costs, said with the reply that proves it
+  function price(b, s, z) {
+    if (z.c <= 3) return b[z.i] ? `takes the ${NAME[b[z.i].toLowerCase()]}` : "a good square now: it costs nothing";
+    const x = b.slice(); x[z.i] = x[s]; x[s] = undefined;
+    const to = /([a-h][1-8])[^a-h1-8]*$/.exec(z.r || ""), hit = /x/.test(z.r || "") && to ? x[idx(to[1])] : null;
+    const c = (z.c / 10).toFixed(1), much = z.c === 200 ? "it runs into mate" : z.c >= 150 ? "it loses the game" : `it costs ${c} pawn${c === "1.0" ? "" : "s"}`;
+    if (!z.r) return much;
+    return `${much}: the answer is ${z.r}${/#/.test(z.r) ? ", mate" : hit && idx(to[1]) === z.i ? ", which takes it" : hit ? `, which takes the ${NAME[hit.toLowerCase()]} on ${to[1]}` : ""}`;
+  }
+  // why the worth of the same piece changed with the last move
+  function changed(sq, v) {
+    if (!st.k) return "";
+    const p = career(sq).find((x) => x.k === st.k - 1); if (!p) return "";
+    const b1 = pieces(fenNow()), b0 = pieces(P[st.k - 1].fen), n = { p: 1, ...NORMAL }[b1[idx(sq)].toLowerCase()], d = v - p.v;
+    if (Math.abs(d) < Math.max(0.5, 0.18 * n)) return "";
+    const A = facts(b0, idx(p.sq)), B = facts(b1, idx(sq)), fresh = (x, y) => x.filter((z) => !y.some((q) => q.k === z.k)).map((z) => z.t);
+    const why = d > 0 ? fresh(B.good, A.good) : fresh(B.bad, A.bad), gone = d > 0 ? fresh(A.bad, B.bad) : fresh(A.good, B.good);
+    const last = P[st.k - 1], text = why.length ? `now ${why[0]}` : gone.length ? `this no longer holds: ${gone[0]}` : last.uci.slice(2, 4) === sq ? "it has moved to another square" : /x/.test(last.san) ? "something was traded, so the rest has other jobs" : d > 0 ? `the position after ${last.san} needs it more` : `the position after ${last.san} needs it less`;
+    return ` <b>${d > 0 ? "Up" : "Down"} from ${p.v.toFixed(1)}</b> with ${esc(last.san)}: ${esc(text)}.`;
+  }
+  // the move that does have time: the best one of that side
+  function first(b, w) {
+    let top = null; for (const [q, l] of Object.entries(mapNow()?.mv || {})) if (isWhite(b[idx(q)]) === w) for (const [t, c] of l) if (!top || c < top.c) top = { q, t, c };
+    return top && top.c <= 2 && top.q !== st.sel ? ` The move that has to come first is ${b[idx(top.q)].toLowerCase() === "p" ? "" : b[idx(top.q)].toUpperCase()}${b[idx(top.t)] ? (b[idx(top.q)].toLowerCase() === "p" ? top.q[0] : "") + "x" : ""}${top.t}.` : "";
+  }
+  function movePart(b, s, w) {
+    const l = movesOf(st.sel), mine = (turnNow() === "w") === w;
+    if (!l.length) return `<p class="rv-text">${mine ? (attackers(b, b.indexOf(w ? "K" : "k"), !w).length ? `${side(w)} is in check, and this piece cannot help.` : "It has no legal move now.") : (mapNow()?.mv && Object.keys(mapNow().mv).some((q) => isWhite(b[idx(q)]) === w)) ? "It would have no legal move now." : `${side(!w)} is in check and must answer that first, so the moves of ${side(w)} are not shown.`}</p>`;
+    const good = l.filter((z) => z.c <= 3).slice(0, 3), looks = l.filter((z) => z.c >= 10 && compare(b, s, z.i).up.length && !compare(b, s, z.i).taken).sort((x, y) => compare(b, s, y.i).up[0].w - compare(b, s, x.i).up[0].w).slice(0, 2);
+    const row = (z, t) => `<li><button class="rv-step${st.at === z.i ? " on" : ""}" data-at="${name(z.i)}"><b>${name(z.i)}</b> ${esc(t)}</button></li>`;
+    const nice = (z) => { const u = b[z.i] ? null : compare(b, s, z.i).up[0]; return b[z.i] ? price(b, s, z) : u ? u.t : "costs nothing"; };
+    return `${mine ? "" : `<p class="small muted">It is ${side(!w)}'s turn. These are the moves it would have if it were ${side(w)}'s turn.</p>`}
+      ${good.length ? `<p class="rv-text"><b>Good moves with it now</b></p><ul class="rv-steps">${good.map((z) => row(z, nice(z))).join("")}</ul>` : `<p class="rv-text"><b>${l[0].c >= 10 ? "It should stay:" : "Nothing better with it now:"}</b> ${l[0].c >= 10 ? "every move with it costs something. The least bad is" : "its best move is"} ${name(l[0].i)}: ${esc(price(b, s, l[0]))}.${first(b, w)}</p>`}
+      ${looks.length ? `<p class="rv-text"><b>Looks good, but there is no time for it</b></p><ul class="rv-steps">${looks.map((z) => row(z, `${compare(b, s, z.i).up[0].t}, but ${price(b, s, z)}`)).join("")}</ul>` : ""}`;
+  }
   function pieceCard() {
     const map = mapNow(), b = pieces(fenNow());
-    if (!st.sel || !map?.m?.[st.sel]) return "";
-    const s = idx(st.sel), t = b[s].toLowerCase(), v = map.v?.[st.sel], n = NORMAL[t], best = bestSquares(), F = facts(b, s);
-    const num = (g) => (v === undefined ? signed(g) : f1(v + g)), P1 = PIECE[t], loss = map.f?.[st.sel] || [];
-    // the fair comparison: the same piece on the other squares of this position (a rook may be worth 6 everywhere)
-    const other = [...map.m[st.sel]].map((_, i) => i).filter((i) => !b[i] && i !== s).map((i) => ({ i, g: gainOn(map, st.sel, i) })).filter((x) => x.g !== null), safe = other.filter((x) => x.g > -0.5 * n).map((x) => x.g).sort((x, y) => x - y);
-    const avg = v === undefined || safe.length < 6 ? null : Math.max(0, v + safe[safe.length >> 1]), gap = avg === null ? 0 : v - avg, step = { r: 0.5, q: 0.8 }[t] || 0.4;
-    const level = v === undefined ? 0 : avg === null ? (v >= n * 1.08 ? 1 : v <= n * 0.92 ? -1 : 0) : gap >= step ? 1 : gap <= -step ? -1 : 0;
-    const head = v === undefined ? (t === "k" ? "The numbers show how much better or worse (in pawns) the position gets with the king there." : "This piece is pinned: the numbers show what it gains or loses on the squares it can still use.")
-      : `${avg === null ? `A normal ${P1} is worth ${n}. This one is worth ${level > 0 ? "more" : level < 0 ? "less" : "about that"}` : `On an average square of this position ${t === "q" ? "the queen" : `such a ${P1}`} would be worth ${avg.toFixed(1)} (${n} in the textbook${avg - n >= 0.7 && t === "r" && openFiles(b) ? `; rooks count for more here: ${openFiles(b)} open file${openFiles(b) > 1 ? "s" : ""}` : avg - n >= 0.7 && t === "b" && b.filter((x) => x && x.toLowerCase() === "p").length <= 10 ? "; bishops count for more here: few pawns stand in the way" : ""}): this one stands ${level > 0 ? "better than that" : level < 0 ? "worse than that" : "about average"}`}${v === 0 ? ": it does nothing at the moment, or it is lost" : ""}.${F.bad[0]?.k === "lost" ? ` <b>Careful: ${esc(F.bad[0].t)}.</b>` : ""}`;
-    const good = F.good.slice(0, 3).map((x) => esc(x.t));
-    if (level >= 0 && !good.length && (level > 0 || F.bad.length) && other.length) {                 // nothing special here: then the other squares are worse, and why
-      const tally = {}; let hit = 0; for (const x of other.filter((y) => y.g <= -step)) { const c = compare(b, s, x.i), z = c.taken ? "taken" : c.down[0]?.k?.replace(/\d+/g, ""); if (z === "taken") hit++; else if (z && c.down[0].t) (tally[z] ||= { n: 0, t: c.down[0].t }).n++; }
-      const top = Object.values(tally).sort((x, y) => y.n - x.n)[0], worseN = other.filter((y) => y.g <= -step).length;
-      if (hit * 2 >= worseN || (hit && !top)) good.push("it has no special task now, but it is safe here, which most other squares are not"); else if (top) good.push(`it does no special work, but most other squares are worse: there ${esc(top.t)}`); else if (level > 0) good.push("it is safe here and in nobody's way; most other squares are worse"); else if (v !== undefined) good.push("it does no special work now, but no other square is clearly better either");
+    if (!st.sel || !b[idx(st.sel)] || !map) return "";
+    const s = idx(st.sel), t = b[s].toLowerCase(), w = isWhite(b[s]), v = worth()[st.sel], n = { p: 1, ...NORMAL }[t], F = t === "p" ? pawnFacts(b, s) : facts(b, s), z = st.at === null ? null : movesOf(st.sel).find((x) => x.i === st.at);
+    let head, title = `The ${NAME[t]} on ${st.sel}`;
+    if (t === "k") { const k = kingState(b, s, mateOn(b, s), riskOn(b, s)); title += `: ${KING[k.s][0]}`; head = `${sentence(k.why)}`; }
+    else if (trading() === st.sel) { title += ": being traded"; head = "It has just taken something and is taken back next. Its worth counts again when the trade is over."; }
+    else if (v === undefined) head = "No number for it here.";
+    else {
+      title += `: worth ${v.toFixed(1)}`;
+      const own = Object.entries(worth()).filter(([q]) => b[idx(q)] && isWhite(b[idx(q)]) === w && b[idx(q)].toLowerCase() !== "p").map(([q, x]) => ({ q, r: x / NORMAL[b[idx(q)].toLowerCase()] })).sort((x, y) => y.r - x.r);
+      const place = t === "p" || own.length < 3 ? "" : own[0].q === st.sel && own[0].r >= 1.1 ? ` It does the most of ${side(w)}'s pieces.` : own[own.length - 1].q === st.sel && own[own.length - 1].r <= 0.9 ? ` It does the least of ${side(w)}'s pieces.` : "";
+      head = `A ${NAME[t]} usually counts for ${n}. This one does ${v >= n * 1.4 ? "much more" : v >= n * 1.15 ? "more" : v <= n * 0.45 ? "far less" : v <= n * 0.85 ? "less" : "about that"}${v <= 0.1 * n ? ": it is lost, or the game no longer depends on it" : ""}.${place}${changed(st.sel, v)}`;
     }
-    if (level < 0 && !F.bad.length && best.length) { const c = compare(b, s, best[0].i); if (c.up[0]) F.bad.push({ k: "miss", t: `other squares give it more to do: on ${name(best[0].i)} ${c.up[0].t}` }); }
-    if (level < 0 && !F.bad.length && v < 0.55 * n) F.bad.push({ k: "miss", t: "it is in trouble: a short look by the engine says that it will be lost or traded badly from here" });
-    const bad = F.bad.filter((x) => x.k !== "lost" || v === undefined).slice(0, 3).map((x) => esc(x.t));
-    const men = loss.map(([q, d, k]) => `${k === "p" ? `the pawn on ${q} takes squares away from it` : `the ${NAME[b[idx(q)].toLowerCase()]} on ${q} stands in its way`} (without it: ${f1(v - d / 10)})`);
-    const row = (i, g, path) => { const c = compare(b, s, i), w = (g > 0 ? c.up : c.down).slice(0, 2).map((x) => x.t), o = (g > 0 ? c.down : []).slice(0, 1).map((x) => x.t);
-      return `<li><button class="rv-step${st.at === i ? " on" : ""}" data-at="${name(i)}"><b>${name(i)}: ${num(g)}</b> <span class="muted">(${signed(g)}${path && path.length > 2 ? `, via ${path.slice(1, -1).map(name).join(", ")}` : ""})</span>${w.length ? ` ${esc(w.join("; "))}` : g > 0 ? "" : ""}${o.length ? `<span class="muted">; but ${esc(o[0])}</span>` : ""}</button></li>`; };
-    // worse squares: different reasons, and only one where it is simply taken
-    const near = [...map.m[st.sel]].map((_, i) => i).filter((i) => !b[i] && i !== s && oneMove(b, s, i)).map((i) => ({ i, g: gainOn(map, st.sel, i) })).filter((x) => x.g !== null && x.g <= -0.3).sort((x, y) => x.g - y.g);
-    const worse = []; const seen = new Set();
-    for (const x of near) { const c = compare(b, s, x.i), k = c.taken ? "lost" : c.down[0]?.k; if (!k || seen.has(k)) continue; seen.add(k); worse.push(x); if (worse.length === 3) break; }
-    const here = st.at !== null && gainOn(map, st.sel, st.at) !== null ? atPart(b, s, st.at, gainOn(map, st.sel, st.at), num) : "";
-    const prev = st.k ? career(st.sel).find((p) => p.k === st.k - 1) : null, ch = prev && v !== undefined ? Math.round((v - prev.v) * 10) / 10 : 0;
-    return `<div class="rv-card rv-piece"><h3>The ${P1} on ${st.sel}${v === undefined ? "" : `: worth ${v.toFixed(1)}`}</h3>${here}
-      <p class="rv-text">${head}${Math.abs(ch) >= 0.4 ? ` The last move (${esc(P[st.k - 1].san)}) changed it by ${signed(ch)}.` : ""}</p>
+    const big = Object.keys(map.v || {}).filter((q) => b[idx(q)] && isWhite(b[idx(q)]) === w && b[idx(q)].toLowerCase() !== "p").length;
+    if (t !== "k" && t !== "p" && v >= n * 1.15 && !F.good.length && big <= 3) F.good.push({ t: `it is one of only ${big} piece${big === 1 ? "" : "s"} that ${side(w)} has left` });
+    const good = t === "k" ? [] : F.good.slice(0, 3).map((x) => esc(x.t)), bad = t === "k" ? [] : F.bad.slice(0, 3).map((x) => esc(x.t));
+    const up = z ? (t === "p" ? [] : compare(b, s, z.i).up.slice(0, 2)) : [];
+    return `<div class="rv-card rv-piece"><h3>${title}</h3>
+      ${z ? `<div class="rv-at"><p class="rv-text"><b>To ${name(z.i)}:</b> ${esc(price(b, s, z))}.${up.length ? ` <span class="muted">There ${esc(up.map((x) => x.t).join("; "))}.</span>` : ""}</p></div>` : ""}
+      <p class="rv-text">${head}</p>
       ${good.length ? `<p class="rv-text"><b>What it does.</b> ${sentence(good)}</p>` : ""}
-      ${bad.length || men.length ? `<p class="rv-text"><b>What holds it back.</b> ${sentence([...bad, ...men.map(esc)])}</p>` : ""}
-      ${best.length ? `<p class="rv-text"><b>Worth more on</b></p><ul class="rv-steps">${best.map((x) => row(x.i, x.g, x.path)).join("")}</ul>` : `<p class="rv-text"><b>Worth more on:</b> no square within three moves. ${F.bad.some((x) => x.k === "lost") ? "It is under attack, and no square is clearly better." : F.bad.some((x) => x.k === "few") ? "It has no better square for now." : level < 0 ? "Something else has to change first." : "It is on its best square for now."}</p>`}
-      ${worse.length ? `<p class="rv-text"><b>Worth less on</b></p><ul class="rv-steps">${worse.map((x) => row(x.i, x.g)).join("")}</ul>` : ""}
-      ${careerPart(st.sel)}
-      <p class="small muted">Tap any coloured square to see why. A number is a quick estimate of its worth if it stood there now and the opponent were to move.</p>
+      ${bad.length ? `<p class="rv-text"><b>What holds it back.</b> ${sentence(bad)}</p>` : ""}
+      ${movePart(b, s, w)}
+      ${t === "k" ? "" : careerPart(st.sel)}
+      <p class="small muted">✓ on a square: the move costs nothing. −2.0: the move loses that much elsewhere on the board (in pawns).${t === "k" ? "" : " The worth is what the position would lose without the piece."}</p>
       <button class="btn small secondary" data-a="unsel">✕ Close</button></div>`;
-  }
-  const NAME = { p: "pawn", ...PIECE };
-  function oneMove(b, s, i) {
-    const t = b[s].toLowerCase();
-    return RAYS[t].some(([df, dr]) => { for (let f = (s % 8) + df, r = Math.floor(s / 8) + dr; f >= 0 && f < 8 && r >= 0 && r < 8; f += df, r += dr) { if (r * 8 + f === i) return true; if (b[r * 8 + f] || !"brq".includes(t)) break; } return false; });
-  }
-  // the square that was tapped
-  function atPart(b, s, i, g, num) {
-    const c = compare(b, s, i), up = c.up.slice(0, 3).map((x) => esc(x.t)), dn = c.down.slice(0, 3).map((x) => esc(x.t));
-    const say = Math.abs(g) < 0.2 ? "about the same as" : g > 0 ? `${g.toFixed(1)} more than` : `${(-g).toFixed(1)} less than`;
-    const none = g >= 0.2 ? !up.length : g <= -0.2 ? !dn.length : !up.length && !dn.length;
-    return `<div class="rv-at"><p class="rv-text"><b>On ${name(i)}: ${num(g)}</b>, ${say} on ${st.sel}.${b[i] ? ` It takes the ${NAME[b[i].toLowerCase()]} there.` : ""}</p>
-      ${up.length ? `<p class="rv-text"><span class="rv-do">+</span> ${sentence(up)}</p>` : ""}${dn.length ? `<p class="rv-text"><span class="rv-dont">−</span> ${sentence(dn)}</p>` : ""}
-      ${none ? `<p class="small muted">The number is measured; the board shows no single clear reason for it.</p>` : ""}</div>`;
   }
   // all pieces at once, while the numbers are on the board
   function valuesCard() {
     const map = mapNow();
     if (st.sel || !st.layers.has("values") || !map?.v || (st.puzzle && !st.shown)) return "";
-    const b = pieces(fenNow()), l = Object.entries(map.v).map(([sq, v]) => ({ sq, v, x: b[idx(sq)] })).filter((z) => z.x && NORMAL[z.x.toLowerCase()]).map((z) => ({ ...z, d: z.v - NORMAL[z.x.toLowerCase()] }));
+    const b = pieces(fenNow()), l = Object.entries(worth()).map(([sq, v]) => ({ sq, v, x: b[idx(sq)] })).filter((z) => z.x && NORMAL[z.x.toLowerCase()]).map((z) => ({ ...z, d: z.v / NORMAL[z.x.toLowerCase()] - 1 }));
     const line = (z, up) => { const F = facts(b, idx(z.sq)), r = (up ? F.good : F.bad)[0]; return `<button class="rv-step" data-sel="${z.sq}"><b>${PIECE[z.x.toLowerCase()]} ${z.sq}: ${z.v.toFixed(1)}</b>${r ? ` <span class="muted">${esc(r.t)}</span>` : ""}</button>`; };
-    const side = (w) => { const m = l.filter((z) => (z.x === z.x.toUpperCase()) === w).sort((p, q) => q.d - p.d); if (!m.length) return "<p class=\"small muted\">No pieces left.</p>";
-      const hi = m[0].d >= 0.3 ? `<li><span class="rv-do">Best</span> ${line(m[0], true)}</li>` : "", z = m[m.length - 1], lo = z.d <= -0.3 ? `<li><span class="rv-dont">Worst</span> ${line(z, false)}</li>` : "";
-      return `<p class="small">Together ${m.reduce((x, q) => x + q.v, 0).toFixed(1)} <span class="muted">(normal ${m.reduce((x, q) => x + NORMAL[q.x.toLowerCase()], 0)})</span></p><ul class="rv-list">${hi}${lo || (hi ? "" : "<li>All about normal.</li>")}</ul>`; };
-    const old = P[st.k - 1]?.map?.v, mv = P[st.k - 1]?.uci, ch = old ? l.map((z) => { const q = mv.slice(2, 4) === z.sq ? mv.slice(0, 2) : z.sq; return { ...z, c: old[q] === undefined ? 0 : z.v - old[q] }; }).filter((z) => Math.abs(z.c) >= 0.5).sort((p, q) => Math.abs(q.c) - Math.abs(p.c)).slice(0, 3) : [];
-    return `<div class="rv-card rv-values"><h3>What the pieces are worth now</h3><div class="rv-two">${SIDES.map(([sd, n]) => `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${n}</b></div>${side(sd === "white")}</div>`).join("")}</div>
+    const pawn = (w) => { const q = Object.entries(worth()).map(([sq, v]) => ({ sq, v })).filter((z) => b[idx(z.sq)] === (w ? "P" : "p") && z.v >= 1.5).sort((x, y) => y.v - x.v)[0]; return q ? `<li>Key pawn <button class="rv-step" data-sel="${q.sq}"><b>${q.sq}: ${q.v.toFixed(1)}</b> <span class="muted">${esc(pawnFacts(b, idx(q.sq)).good[0]?.t || "")}</span></button></li>` : ""; };
+    const king = (w) => { const i = b.indexOf(w ? "K" : "k"), k = kingState(b, i, mateOn(b, i), riskOn(b, i)); return `<li>King <button class="rv-step" data-sel="${name(i)}"><b>${name(i)}: ${KING[k.s][0]}</b> <span class="muted">${esc(k.why[0] || "")}</span></button></li>`; };
+    const each = (w) => { const m = l.filter((z) => (z.x === z.x.toUpperCase()) === w).sort((p, q) => q.d - p.d); if (!m.length) return `<ul class="rv-list">${pawn(w)}${king(w)}</ul>`;
+      const hi = m[0].d >= 0.12 ? `<li><span class="rv-do">Best</span> ${line(m[0], true)}</li>` : "", z = m[m.length - 1], lo = z.d <= -0.12 ? `<li><span class="rv-dont">Worst</span> ${line(z, false)}</li>` : "";
+      return `<ul class="rv-list">${hi}${lo || (hi ? "" : "<li>All about normal.</li>")}${pawn(w)}${king(w)}</ul>`; };
+    const old = st.k ? worth(st.k - 1) : null, mv = P[st.k - 1]?.uci, ch = old ? l.map((z) => { const q = mv.slice(2, 4) === z.sq ? mv.slice(0, 2) : z.sq; return { ...z, c: old[q] === undefined ? 0 : z.v - old[q] }; }).filter((z) => Math.abs(z.c) >= 0.5).sort((p, q) => Math.abs(q.c) - Math.abs(p.c)).slice(0, 3) : [];
+    return `<div class="rv-card rv-values"><h3>What the pieces are worth now</h3><div class="rv-two">${SIDES.map(([sd, n]) => `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${n}</b></div>${each(sd === "white")}</div>`).join("")}</div>
       ${ch.length ? `<p class="rv-text"><b>Changed by ${esc(P[st.k - 1].san)}:</b> ${ch.map((z) => `${z.x === z.x.toUpperCase() ? "White" : "Black"}'s ${PIECE[z.x.toLowerCase()]} on ${z.sq} ${signed(z.c)}`).join(", ")}.</p>` : ""}
       <p class="small muted">Tap a piece for its story.</p></div>`;
   }
@@ -475,8 +468,8 @@ export function mount(el, data, opts = {}) {
   el.addEventListener("click", (e) => {
     const s = e.target.closest(".rv-board .sq");
     if (s) {                                       // a piece: its map; the same piece or an empty square: close it
-      const q = s.dataset.sq, open = mapNow()?.m?.[q] && !(st.puzzle && !st.shown);
-      const g = st.sel && q !== st.sel && !open && !(st.puzzle && !st.shown) ? gainOn(mapNow(), st.sel, idx(q)) : null;
+      const q = s.dataset.sq, can = st.sel && st.sel !== q && movesOf(st.sel).some((x) => x.i === idx(q)), open = !can && mapNow()?.v && pieces(fenNow())[idx(q)] && !(st.puzzle && !st.shown);
+      const g = can && !(st.puzzle && !st.shown) ? true : null;
       if (g !== null) { st.at = st.at === idx(q) ? null : idx(q); draw(); panel(); }                 // another square: why it is worth more or less there
       else if (open || st.sel) { st.sel = open && st.sel !== q ? q : null; st.row = st.at = null; draw(); panel(); }
       return;
@@ -485,9 +478,9 @@ export function mount(el, data, opts = {}) {
     if (!t || !el.contains(t) || t.closest(".rv-moves")) return;
     const d = t.dataset;
     if (d.pattern) opts.onPattern(d.pattern);
-    else if (d.to !== undefined) { go(+d.to); st.sel = mapNow()?.m?.[d.at] ? d.at : null; draw(); panel(); }  // the piece at another moment
+    else if (d.to !== undefined) { go(+d.to); st.sel = pieces(fenNow())[idx(d.at)] ? d.at : null; draw(); panel(); }  // the piece at another moment
     else if (d.at) { st.at = st.at === idx(d.at) ? null : idx(d.at); draw(); panel(); }
-    else if (d.sel) { if (mapNow()?.m?.[d.sel]) { st.sel = d.sel; st.at = null; draw(); panel(); } }
+    else if (d.sel) { if (pieces(fenNow())[idx(d.sel)]) { st.sel = d.sel; st.at = null; draw(); panel(); } }
     else if (d.a) act(d.a);
     else if (d.line !== undefined) openLine(linesNow()[+d.line]);
     else if (d.row !== undefined) { const [c, sd, i] = d.row.split(":"); const r = BRIEF[c].sides[sd][+i]; st.row = st.row === r ? null : r; st.sel = null; draw(); panel(); }

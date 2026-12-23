@@ -90,7 +90,7 @@ def text(q: dict, j: dict) -> tuple[str, int]:
     s, t = chess.parse_square(j["s"]), chess.parse_square(j["t"])
     p, v = PN[b.piece_type_at(s)], SM.value(mp, s)
     home = chess.square_rank(s) == (0 if b.turn else 7) and q.get("phase") == "opening" and b.piece_type_at(s) in (chess.KNIGHT, chess.BISHOP)
-    num = lambda g: f"worth {round(v + g, 1)} there, {v} before" if v is not None else ""
+    num = lambda g: ""                                        # noqa: E731  (the worth is measured for the board as it is, cu/worth.py; no number for later)
     if j["u"] and j.get("cpu") is not None and j["cpu"] >= 40 and j["cpu"] >= (j["cp"] or 0) + 25:
         u = chess.parse_square(j["u"])
         w = SM.why(b, s, u, lasting=True)

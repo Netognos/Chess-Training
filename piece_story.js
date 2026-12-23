@@ -67,7 +67,7 @@ export function facts(b, s) {
   const home = rk(s, w) === 1 && ((t === "n" && (f === 1 || f === 6)) || (t === "b" && (f === 2 || f === 5)));
   if (home) X("home", 3.2, "it still stands on its first square");
   const by = lost(b, s), pin = pinner(b, s);
-  if (by !== null && t !== "k") X("lost", 9, `${the(b, by)} can take it${VAL[kind(b[by])] < VAL[t] && attackers(b, s, w).length ? ", and it is worth more" : ""}`);
+  if (by !== null && t !== "k") X("lost", 9, `${the(b, by)}${VAL[kind(b[by])] < VAL[t] && attackers(b, s, w).length ? ", which is worth less," : ""} can take it`);
   if (pin !== null) X("pin", 5, `it is pinned: behind it stands its own king, and ${the(b, pin)} looks at both`);
   if ((t === "n" || t === "b") && rk(s, w) >= 4 && rk(s, w) <= 6 && f >= 1 && f <= 6) {
     const pr = pawns.find((p) => attacks(b, p).includes(s));
@@ -113,6 +113,11 @@ export function facts(b, s) {
     const need = a.filter((p) => b[p] && white(b[p]) === w && kind(b[p]) !== "k" && attackers(b, p, foe).length && attackers(b, p, w).length <= attackers(b, p, foe).length);
     if (need.length) { const p = need.reduce((x, y) => (VAL[kind(b[y])] > VAL[kind(b[x])] ? y : x)); G(`need${p}`, 2.5, `it protects ${the(b, p)}, which is attacked`); }
   }
+  // it helps an own passed pawn over the line
+  if (t !== "k") for (const p of pawns.filter((q) => rk(q, w) >= 6 && passed(b, q))) {
+    const q = p + (w ? 8 : -8);
+    if (a.includes(q) && fl(q) === fl(p)) { G(`help${p}`, 5.5, b[q] && white(b[q]) === foe ? `it attacks ${the(b, q)}, which stops the pawn on ${sn(p)}` : `it guards ${sn(q)}, the next square of the passed pawn on ${sn(p)}`); break; }
+  }
   if (t === "n") {
     const c = [27, 28, 35, 36].filter((q) => a.includes(q));
     if (c.length >= 2) G("centre", 2, `it covers ${and(c.map(sn))} in the centre`);
@@ -129,7 +134,51 @@ export function facts(b, s) {
     }
   }
   const o = (x, y) => y.w - x.w;
-  return { good: good.sort(o), bad: bad.sort(o) };
+  return { good: good.sort(o).filter((z, i, l) => !l.some((q) => q !== z && q.k.startsWith("help") && z.k.startsWith("hit") && q.t.includes(z.t.split(",")[0].replace(/^it /, "")))), bad: bad.sort(o) };
+}
+
+// a pawn: what makes it strong or weak
+export function pawnFacts(b, s) {
+  const w = white(b[s]), foe = !w, good = [], bad = [], f = fl(s), own = all(b, L(w, "p")), step = w ? 8 : -8, left = 8 - rk(s, w);
+  const G = (k, t) => good.push({ k, w: 1, t }), X = (k, t) => bad.push({ k, w: 1, t });
+  if (passed(b, s)) { G("passed", `it is a passed pawn, ${left} step${left === 1 ? "" : "s"} from promotion`); const z = b[s + step]; if (z) X("block", `${the(b, s + step)} stands in its way`); }
+  const hit = attacks(b, s).filter((q) => b[q] && white(b[q]) === foe && kind(b[q]) !== "p" && kind(b[q]) !== "k"), hold = attacks(b, s).filter((q) => b[q] && white(b[q]) === w && kind(b[q]) !== "k" && attackers(b, q, foe).length);
+  if (hit.length) G("hit", `it attacks ${and(hit.map((q) => the(b, q)))}`);
+  if (hold.length) G("hold", `it protects ${and(hold.map((q) => the(b, q)))}, which is attacked`.replace(/ and (.*), which is attacked$/, " and $1, which are attacked"));
+  const k = b.indexOf(L(w, "k")); if (Math.abs(fl(k) - f) <= 1 && rk(k, w) <= 2 && rk(s, w) > rk(k, w) && rk(s, w) <= 3 && (b.includes(L(foe, "q")) || b.includes(L(foe, "r")))) G("cover", "it stands in front of its own king");
+  if ([3, 4].includes(f) && [4, 5].includes(rk(s, w))) G("centre", "it holds the centre");
+  const mate = own.filter((q) => q !== s && attacks(b, q).includes(s)), next = own.some((q) => Math.abs(fl(q) - f) === 1), at = attackers(b, s, foe), by = attackers(b, s, w);
+  if (mate.length) G("chain", `the pawn on ${sn(mate[0])} protects it`);
+  if (at.length && !by.length) X("lost", `${the(b, at[0])} can take it for nothing`); else if (at.length > by.length) X("few", `it is attacked ${at.length} times and protected ${by.length === 1 ? "once" : `${by.length} times`}`);
+  if (!next) X("alone", "no pawn on the files next to it can protect it");
+  if (own.some((q) => q !== s && fl(q) === f)) X("double", "it is doubled: another own pawn stands on the same file");
+  return { good, bad };
+}
+
+// the king: {s: safe | open | danger, or in the endgame active | passive, why: [...]}
+export function kingState(b, s, mate = false, risk = 0) {
+  const w = white(b[s]), foe = !w, ring = attacks(b, s), f = fl(s), why = [];
+  const men = [...b.keys()].filter((p) => b[p] && white(b[p]) === foe && !"pk".includes(kind(b[p]))), hunters = men.filter((p) => attacks(b, p).some((q) => ring.includes(q) || q === s));
+  const heavy = men.filter((p) => "rq".includes(kind(b[p]))).length, queen = b.includes(L(foe, "q")), check = attackers(b, s, foe);
+  if (mate) return { s: "danger", why: ["the engine sees a forced mate against it", ...(hunters.length ? [`${and(hunters.slice(0, 3).map((p) => the(b, p)))} aim${hunters.length === 1 ? "s" : ""} at it`] : [])] };
+  if (!queen && men.length <= 3) {
+    if (check.length) why.push(`${the(b, check[0])} gives check`);
+    const c = Math.max(Math.abs(f - 3.5), Math.abs((s >> 3) - 3.5)), near = [...all(b, "p"), ...all(b, "P")].filter((p) => Math.max(Math.abs(fl(p) - f), Math.abs((p >> 3) - (s >> 3))) <= 2).length;
+    if (c <= 1.5 || near >= 3) return { s: "active", why: [...why, c <= 1.5 ? "it stands in or near the centre, where a king belongs in the endgame" : `${near} pawns are within its reach`] };
+    return { s: "passive", why: [...why, "in the endgame the king is a strong piece: bring it to the centre or to the pawns"] };
+  }
+  const cover = all(b, L(w, "p")).filter((p) => Math.abs(fl(p) - f) <= 1 && rk(p, w) > rk(s, w) && rk(p, w) - rk(s, w) <= 2).length;
+  const bare = ring.filter((q) => attackers(b, q, foe).length && !attackers(b, q, w).some((p) => p !== s) && !(b[q] && white(b[q]) === w && false));
+  const open = [f - 1, f, f + 1].filter((x) => x >= 0 && x < 8 && !all(b, L(w, "p")).some((p) => fl(p) === x) && men.some((p) => "rq".includes(kind(b[p])) && fl(p) === x));
+  let n = hunters.length + bare.length * 0.8 + (cover === 0 ? 1.6 : cover === 1 ? 0.8 : 0) + open.length + (check.length ? 1.5 : 0) + (queen ? 0.5 : -0.5);
+  if (check.length) why.push(`${the(b, check[0])} gives check`);
+  if (hunters.length) why.push(`${and(hunters.slice(0, 3).map((p) => the(b, p)))} aim${hunters.length === 1 ? "s" : ""} at the squares around it`);
+  if (bare.length) why.push(`only the king itself guards ${and(bare.slice(0, 3).map(sn))}`);
+  if (open.length) why.push(`the ${F[open[0]]}-file is open towards it`);
+  why.push(cover >= 2 ? `${cover} of its own pawns stand in front of it` : cover === 1 ? "only one of its own pawns stands in front of it" : "no pawn of its own stands in front of it");
+  if (risk) { n = Math.max(n + 1, 2.6) + (risk > 0.33 ? 2.4 : 0); why.unshift(risk > 0.33 ? "many moves here run into mate" : "a careless move here runs into mate"); }
+  const st = n >= 5 ? "danger" : n >= 2.6 ? "open" : "safe";
+  return { s: st, why: st === "safe" ? why.reverse() : why };
 }
 
 // what the piece prevents: the quiet half of its work, which is only seen when it is gone
@@ -177,7 +226,7 @@ export function compare(b, s, t) {
     if (z.k.startsWith("path") || z.k.startsWith("shield")) return `it no longer guards ${sn(q)}${z.k.startsWith("path") ? ", on the way of the passed pawn" : ", next to its own king"}`;
     if (q === t) return null;
     if (z.k.startsWith("fork")) return attacks(x, t).includes(q) ? "it attacks fewer pieces at once" : `it no longer attacks ${the(b, q)}`;
-    return z.k.startsWith("need") ? `it no longer protects ${the(b, q)}` : z.k.startsWith("stop") ? `it no longer stops the pawn on ${sn(q)}` : z.k.startsWith("own") ? `it no longer supports the pawn on ${sn(q)}` : `it no longer attacks ${the(b, q)}`;
+    return z.k.startsWith("help") ? `it no longer helps the pawn on ${sn(q)}` : z.k.startsWith("need") ? `it no longer protects ${the(b, q)}` : z.k.startsWith("stop") ? `it no longer stops the pawn on ${sn(q)}` : z.k.startsWith("own") ? `it no longer supports the pawn on ${sn(q)}` : `it no longer attacks ${the(b, q)}`;
   };
   const rid = { lost: "it can no longer be taken for nothing", pin: "it is out of the pin", chase: "no pawn can attack it with one step", few: "it has more squares to go to", block: "its own pawns no longer block it", front: "no own pawn stands in front of it", edge: "it leaves the edge of the board", home: "it comes into play", bare: "it has pawns in front of it" };
   const up = [...B.good.filter((z) => !has(A.good, z.k)), ...A.bad.filter((z) => rid[z.k] && !has(B.bad, z.k)).map((z) => ({ ...z, w: z.w - 0.5, t: rid[z.k] }))];

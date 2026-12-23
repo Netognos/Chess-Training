@@ -30,9 +30,10 @@ bad = moments = steps = long_ = moves = 0
 for f in sys.argv[1:]:
     g = json.load(open(f))
     t = (g.get("coach_view") or {}).get("teach")
-    if g.get("coach_errors"):
-        bad += 1
-        print(os.path.basename(f), g["coach_errors"])
+    for k in ("coach_errors", "briefing_error", "plan_tests_error"):
+        if g.get(k):
+            bad += 1
+            print(os.path.basename(f), k, g[k])
     if not t:
         if len(g["plies"]) >= 12:
             bad += 1

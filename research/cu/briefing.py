@@ -625,7 +625,7 @@ def _outposts(b: chess.Board, d: dict, mp: dict | None, c: bool) -> list:
             if now is not None:
                 there = round(now + g, 1)
             out.append((4 + best[0] + 1.5 * (s in prot), s, f"{sn(s)}: {tail}; the {PN[b.piece_type_at(q)]} on {sn(q)} gets there in {['one move', 'two moves', 'three moves'][n - 1]}"
-                        + (f" ({'-'.join(sn(z) for z in p[1:])})" if n > 1 else "") + (f" and is worth {there} there instead of {now}" if there else ""),
+                        + (f" ({'-'.join(sn(z) for z in p[1:])})" if n > 1 else ""),
                         [(a, z) for a, z in zip(p, p[1:])]))
     out.sort(key=lambda z: -z[0])
     seen, keep = set(), []

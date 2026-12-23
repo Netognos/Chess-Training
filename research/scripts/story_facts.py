@@ -15,10 +15,10 @@ import tempfile
 import chess
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-JS = """import {facts,compare} from %s; import fs from "fs";
+JS = """import {facts,compare,pawnFacts,kingState} from %s; import fs from "fs";
 const I=s=>(+s[1]-1)*8+"abcdefgh".indexOf(s[0]);
 const P=f=>{const b=Array(64);f.split(" ")[0].split("/").forEach((r,i)=>{let x=0;for(const c of r)if(/\\d/.test(c))x+=+c;else b[(7-i)*8+x++]=c});return b};
-console.log(JSON.stringify(JSON.parse(fs.readFileSync(process.argv[2])).map(([f,s,t])=>{const b=P(f);return t?compare(b,I(s),I(t)):facts(b,I(s))})));"""
+console.log(JSON.stringify(JSON.parse(fs.readFileSync(process.argv[2])).map(([f,s,t])=>{const b=P(f);return t?compare(b,I(s),I(t)):/p/i.test(b[I(s)])?pawnFacts(b,I(s)):b[I(s)]=="k"||b[I(s)]=="K"?(z=>({good:[],bad:z.why.map(t=>({t:"K "+t}))}))(kingState(b,I(s))):facts(b,I(s))})));"""
 N = {n: i for i, n in enumerate(chess.PIECE_NAMES) if n}
 V = {1: 1, 2: 3, 3: 3, 4: 5, 5: 9, 6: 100}
 SQ = r"[a-h][1-8]"
@@ -63,12 +63,79 @@ def named(b, x):
     return q if b.piece_type_at(q) == N[m[1]] else None
 
 
+def _pawn(b, s, x, q, own, foe, up):
+    w, f = b.color_at(s), chess.square_file(s)
+    ahead = [e for e in foe if abs(chess.square_file(e) - f) <= 1 and chess.square_rank(e) != chess.square_rank(s) and (chess.square_rank(e) > chess.square_rank(s)) == w]
+    at, by = b.attackers(not w, s), b.attackers(w, s)
+    if "passed pawn" in x:
+        return not ahead and int(re.search(r"(\d) step", x)[1]) == (7 - chess.square_rank(s) if w else chess.square_rank(s))
+    if "stands in its way" in x:
+        return b.piece_at(s + up) is not None and named(b, x) == s + up
+    if x.startswith("it attacks "):
+        return all(b.color_at(z) == (not w) and z in b.attacks(s) for z in q)
+    if x.startswith("it protects "):
+        return all(b.color_at(z) == w and z in b.attacks(s) and b.attackers(not w, z) for z in q)
+    if "in front of its own king" in x:
+        k = b.king(w)
+        return abs(chess.square_file(k) - f) <= 1 and (chess.square_rank(s) > chess.square_rank(k)) == w
+    if "holds the centre" in x:
+        return s in (chess.D4, chess.E4, chess.D5, chess.E5)
+    if "protects it" in x:
+        return q[0] in own and s in b.attacks(q[0])
+    if "take it for nothing" in x:
+        return bool(at) and not by
+    if "it is attacked" in x:
+        return int(re.search(r"attacked (\d+)", x)[1]) == len(at) and len(by) < len(at)
+    if "no pawn on the files next" in x:
+        return not any(abs(chess.square_file(o) - f) == 1 for o in own)
+    if "doubled" in x:
+        return any(o != s and chess.square_file(o) == f for o in own)
+    return None
+
+
+def _king(b, s, x, q):
+    w = b.color_at(s)
+    front = [p for p in b.pieces(1, w) if abs(chess.square_file(p) - chess.square_file(s)) <= 1 and 1 <= (chess.square_rank(p) - chess.square_rank(s)) * (1 if w else -1) <= 2]
+    if "gives check" in x:
+        return q[0] in b.attackers(not w, s)
+    if "aim" in x:
+        return all(b.color_at(z) == (not w) and (b.attacks(z) & (b.attacks(s) | chess.SquareSet([s]))) for z in q)
+    if "only the king itself guards" in x:
+        return all(z in b.attacks(s) and b.attackers(not w, z) and list(b.attackers(w, z)) == [s] for z in q)
+    if "-file is open" in x:
+        f = "abcdefgh".index(x[4])
+        return not (b.pieces(1, w) & chess.BB_FILES[f]) and bool((b.pieces(4, not w) | b.pieces(5, not w)) & chess.BB_FILES[f])
+    if "own pawns stand in front" in x:
+        return len(front) == int(x[0])
+    if "only one of its own pawns" in x:
+        return len(front) == 1
+    if "no pawn of its own" in x:
+        return not front
+    if "near the centre" in x:
+        return max(abs(chess.square_file(s) - 3.5), abs(chess.square_rank(s) - 3.5)) <= 1.5
+    if "within its reach" in x:
+        return sum(chess.square_distance(s, p) <= 2 for p in b.pieces(1, True) | b.pieces(1, False)) == int(x.split()[0])
+    return True if "bring it to the centre" in x else None
+
+
 def true(b, s, x):
     """Is the sentence about the piece on s true?"""
     w, pt = b.color_at(s), b.piece_type_at(s)
     a, f, up = b.attacks(s), chess.square_file(s), 8 if w else -8
     own, foe = b.pieces(1, w), b.pieces(1, not w)
     q = sqs(x)
+    foes, mine = b.occupied_co[not w], b.occupied_co[w]
+    if x.startswith("K "):
+        return _king(b, s, x[2:], q)
+    if pt == 1:
+        z = _pawn(b, s, x, q, own, foe, up)
+        if z is not None:
+            return z
+    if "which stops the pawn on" in x or "the next square of the passed pawn on" in x:
+        t = q[1] if "stops" in x else q[1]
+        n = t + up
+        return b.piece_type_at(t) == 1 and b.color_at(t) == w and n in a and n == q[0] and (("stops" in x) == (b.color_at(n) == (not w))) and not any(
+            abs(chess.square_file(e) - chess.square_file(t)) <= 1 and (chess.square_rank(e) > chess.square_rank(t)) == w and chess.square_rank(e) != chess.square_rank(t) for e in foe)
     if "can take it" in x:
         p = named(b, x)
         return p is not None and p in b.attackers(not w, s) and cheap(b, s)
@@ -170,6 +237,9 @@ def change(b, y, s, t, x):
     if x == "it attacks fewer pieces at once":
         big = lambda z, i: sum(z.color_at(p) != w and z.piece_type_at(p) not in (None, 1, 6) and (V[z.piece_type_at(p)] > V[b.piece_type_at(s)] or not z.attackers(not w, p)) for p in z.attacks(i))      # noqa: E731
         return big(y, t) < big(b, s)
+    if "no longer helps the pawn on" in x:
+        n = q[0] + (8 if b.color_at(q[0]) else -8)
+        return n in b.attacks(s) and n not in y.attacks(t)
     z = {"it loses freedom of movement": lambda: safe(y, t) < safe(b, s), "it has more squares to go to": lambda: safe(y, t) > safe(b, s),
          "it loses its grip on the centre": lambda: len(b.attacks(s) & chess.SquareSet([27, 28, 35, 36])) >= 2 > len(y.attacks(t) & chess.SquareSet([27, 28, 35, 36])),
          "it loses the seventh rank": lambda: chess.square_rank(t) != (6 if w else 1),
@@ -191,9 +261,13 @@ def main():
     ask, rnd = [], random.Random(5)
     for f in a.reviews:
         for p in json.load(open(f))["plies"]:
-            for s, row in ((p.get("map") or {}).get("m") or {}).items():
+            b_ = chess.Board(p["fen"])
+            for q_ in b_.piece_map():
+                s = chess.square_name(q_)
                 ask.append((p["fen"], s, None))
-                ask += [(p["fen"], s, chess.square_name(i)) for i in rnd.sample([i for i, c in enumerate(row) if c != "." and chess.square_name(i) != s] or [0], 1) if row[i] != "."]
+                to = [x[0] for x in ((p.get("map") or {}).get("mv") or {}).get(s, []) if not b_.piece_at(chess.parse_square(x[0]))]
+                if to and b_.piece_type_at(q_) != chess.PAWN:
+                    ask.append((p["fen"], s, rnd.choice(to)))
     ask = rnd.sample(ask, min(len(ask), a.sample * len(a.reviews)))
     with tempfile.TemporaryDirectory() as d:
         open(d + "/a.mjs", "w").write(JS % json.dumps("file://" + os.path.abspath(ROOT) + "/piece_story.js"))
