@@ -114,11 +114,12 @@ def annotate(plies: list, stop: int) -> dict:
     for side in ("white", "black"):
         last = [q for q in plies[:stop] if q["color"] == side[0]]
         if last:
-            b = chess.Board(last[-1]["fen"])
-            b.push(chess.Move.from_uci(last[-1]["uci"]))
+            q = plies[min(stop, len(plies)) - 1]              # both sides are counted in the same position
+            b = chess.Board(q["fen"])
+            b.push(chess.Move.from_uci(q["uci"]))
             cc_ = chess.WHITE if side == "white" else chess.BLACK
             summ[side]["developed"] = _developed(b, cc_)
-            summ[side]["move"] = b.fullmove_number if side == "white" else b.fullmove_number - 1
+            summ[side]["move"] = chess.Board(last[-1]["fen"]).fullmove_number
             summ[side]["traded"] = max(0, 4 - len(b.pieces(chess.KNIGHT, cc_)) - len(b.pieces(chess.BISHOP, cc_)))
     return summ
 

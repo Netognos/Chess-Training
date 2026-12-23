@@ -212,7 +212,11 @@ def _plan(q: dict, pv: list) -> tuple:
         sts, e = _mating(b0, pv, c), b0
     else:
         sts, e = steps(b0, pv, c, winner(b0, pv, c, ev_.get("cp")), only=q.get("after_ok"))
-    gl = goal(b0, e, pv, c, ev_, sts)[0]
+    if not mt:                                             # a chase with checks or a walk over half the board is no plan
+        sts = [z for z in sts if not any("+" in s for s in z["sans"]) and (len(z["path"]) <= 4 or z["pt"] in (chess.KING, chess.PAWN))]
+        if abs(ev_.get("cp") or 0) >= 1200:
+            sts = []
+    gl = goal(b0, e, pv, c, ev_, sts)[0] if sts else ""
     return (sts, gl, b0) if sts and gl else ([], "", b0)   # half an explanation is worse than none
 
 
@@ -261,14 +265,20 @@ def test(g: dict, pool, nodes: int) -> None:
 
 def apply(g: dict) -> None:
     last: dict = {}
+    castle: set = set()
     for i, q in enumerate(g["plies"]):
         q.pop("plan_now", None)
         c = q["color"] == "w"
-        before, last[c] = last.get(c), None                # "stays the same" only right after that player's last plan
         pv = _line(g, i)
         if g.get("plans_played_out") and not (q.get("eval_after") or {}).get("mate"):
             pv = q.get("after") or []
         sts, gl, b0 = _plan(q, pv) if pv else ([], "", None)
+        if len(sts) == 1 and any("x" in s for s in sts[0]["sans"]):
+            continue                                           # taking something is no plan
+        if len(sts) == 1 and sts[0]["sans"][0].startswith("O-O"):
+            if c in castle:
+                continue                                       # said once
+            castle.add(c)
         if not sts:
             continue
         line, x = [], b0.copy(stack=False)
@@ -282,7 +292,7 @@ def apply(g: dict) -> None:
             dict(n=n, move=(" and ".join(z["sans"][:2]) if z["sans"][0].startswith("O-O") else f"{PN[z['pt']]} {'-'.join(sn(s) for s in z['path'])}" if len(z["path"]) > 2 else z["sans"][-1] if len(z["sans"]) == 1 else f"{chess.piece_symbol(z['pt']).upper() if z['pt'] != chess.PAWN else ''}{sn(z['path'][-1])}"), why=z["why"],
                  arrows=[_arrow(a, t, n) for a, t in zip(z["path"], z["path"][1:])]) for n, z in enumerate(sts, 1)])
         key = gl.split(" (")[0]
-        if before == key:
-            d["same"] = True
-        last[c] = key
+        if key == last.get(c, ("", 0))[0] and i - last[c][1] <= 24:
+            d["same"] = True                               # the same goal as in this player's last plan
+        last[c] = (key, i)
         q["plan_now"] = d

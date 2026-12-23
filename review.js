@@ -221,7 +221,7 @@ export function mount(el, data, opts = {}) {
       ${c.kings ? `<p class="rv-text"><b>The kings.</b> ${esc(c.kings)}</p>` : ""}
       ${c.structure?.text ? `<p class="rv-text"><b>Pawn structure${c.structure.name ? `: ${esc(c.structure.name)}` : ""}.</b> ${esc(c.structure.text)}</p>` : ""}
       ${c.type ? `<p class="rv-text"><b>Type of ending: ${esc(c.type.name)}</b> ${/depends/.test(c.type.result) ? "" : ` (usually: ${esc(String(c.type.result).replace(/^usually /, ""))})`}. ${c.type.stronger === "both sides" ? "For both sides" : `For ${esc(c.type.stronger)}`}: ${esc(c.type.attack)}${c.type.defend ? ` For the defender: ${esc(c.type.defend)}` : ""}</p>` : ""}
-      ${c.sides?.white ? `<div class="rv-two">${SIDES.map(([sd, n]) => `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${n}</b></div><ul class="rv-steps">${rows(sd)}</ul></div>`).join("")}</div><p class="small muted">Tap a line to see it on the board, or tap a piece to see its best squares. What is not listed (a pawn break, an outpost, a weak piece) is not there at the moment.</p>` : ""}</div>`;
+      ${c.sides?.white ? `<div class="rv-two">${SIDES.map(([sd, n]) => `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${n}</b></div><ul class="rv-steps">${rows(sd)}</ul></div>`).join("")}</div><p class="small muted">Tap a line to see it on the board, or tap a piece to see its best squares.</p>` : ""}</div>`;
   }
 
   // ---------- the coach view: the game phase by phase, good and bad, key moments (with puzzles), lessons
@@ -256,8 +256,8 @@ export function mount(el, data, opts = {}) {
   function structureNow(p) {
     const d = p.structure_now;
     if (!d) return "";
-    return `<div class="rv-card"><h3>The pawn structure is now: ${esc(d.name)}</h3><p class="rv-text">${esc(d.text)}</p>
-      ${SIDES.map(([c, n]) => (d[c]?.length ? `<p class="rv-text"><b>${esc(n)} usually plays:</b> ${esc(d[c].join("; "))}.</p>` : "")).join("")}</div>`;
+    return `<div class="rv-card"><h3>${esc(d.title)}</h3><p class="rv-text">${esc(d.text)}</p>
+      ${SIDES.map(([c, n]) => (d[c]?.length ? `<p class="rv-text"><b>For ${esc(n)}:</b> ${esc(d[c].join("; "))}.</p>` : "")).join("")}</div>`;
   }
   function planNow(p) {
     const d = p.plan_now;
@@ -336,8 +336,10 @@ export function mount(el, data, opts = {}) {
     const cur = el.querySelector(".rv-mv.cur");
     if (cur) { const box = $(".rv-moves"); const r = cur.offsetTop - box.offsetTop; if (r < box.scrollTop || r > box.scrollTop + box.clientHeight - 30) box.scrollTop = r - 40; }
   }
-  function go(k) { Object.assign(st, { k: Math.max(0, Math.min(N, k)), line: null, row: null, sel: null, puzzle: null }); render(); }
-  function openLine(L) { st.line = L; st.sel = st.row = null; st.j = L.kind === "refutation" && P[st.k - 1] && L.moves[0]?.uci === P[st.k - 1].uci ? 1 : 0; render(); }
+  // on a phone the explanation starts right under the board, also when a move was tapped further down
+  function under() { if (getComputedStyle($(".rv-main")).display !== "flex") return; const d = $(".rv-ctrl").getBoundingClientRect().top - $(".rv-boardwrap").getBoundingClientRect().bottom; if (d < -4) window.scrollBy(0, d - 4); }
+  function go(k) { Object.assign(st, { k: Math.max(0, Math.min(N, k)), line: null, row: null, sel: null, puzzle: null }); render(); under(); }
+  function openLine(L) { st.line = L; st.sel = st.row = null; st.j = L.kind === "refutation" && P[st.k - 1] && L.moves[0]?.uci === P[st.k - 1].uci ? 1 : 0; render(); under(); }
   function act(a) {
     if (a === "next") { if (st.line) { st.j = Math.min(st.line.moves.length, st.j + 1); render(); } else go(st.k + 1); }
     else if (a === "prev") { if (st.line) { if (st.j === 0) st.line = null; else st.j--; render(); } else go(st.k - 1); }

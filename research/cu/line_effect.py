@@ -375,6 +375,22 @@ def _saves(b: chess.Board, m: chess.Move) -> str | None:
     return f"it saves the attacked {PN1[pt].split()[-1]}"
 
 
+def _uncovered(b: chess.Board, pv: list[str], us: chess.Color) -> str | None:
+    """The move opens the line of a piece behind it to a bigger or loose enemy piece, and that piece falls in the line."""
+    m = chess.Move.from_uci(pv[0])
+    a = b.copy(stack=False)
+    a.push(m)
+    for s in chess.SquareSet(a.occupied_co[not us]):
+        pt = a.piece_type_at(s)
+        if V.get(pt, 0) < 3 or pt == chess.KING:
+            continue
+        for z in a.attackers(us, s) - b.attackers(us, s):
+            if z != m.to_square and m.from_square in chess.SquareSet.between(z, s) and any(u[:4] == chess.square_name(z) + chess.square_name(s) for u in pv[2:5:2]):
+                return (f"it opens the line of the {chess.piece_name(a.piece_type_at(z))} on {chess.square_name(z)} to the {chess.piece_name(pt)} on {chess.square_name(s)}"
+                        + (", with check" if a.is_check() else ""))
+    return None
+
+
 def _sacrifice(b: chess.Board, pv: list[str], us: chess.Color, cp: float) -> str | None:
     """The move's own window gives up material while the engine still likes the position: name it a sacrifice and
     say what it is for (an attack on the king, or material that comes back later in the line)."""
@@ -437,6 +453,9 @@ def _sacrifice(b: chess.Board, pv: list[str], us: chess.Color, cp: float) -> str
         got2 = [pt for pt in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT, chess.PAWN)
                 for _ in range(max(0, len(bm.pieces(pt, not us)) - len(t.pieces(pt, not us))))]
         return f"it gives up {name_trade(*cancel(gone2, got2)) or what} over the line"
+    d = _uncovered(b, pv, us)
+    if d:
+        return d
     if checks >= 2 or aim >= 3:
         why = "for an attack on the king" + (f" ({checks} checks follow in the line)" if checks >= 2 else "")
     elif back >= 0:

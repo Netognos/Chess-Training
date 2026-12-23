@@ -19,7 +19,7 @@ import chess
 from .basics import PN as _PN, SIDE, passed as _is_passed
 from .consequence import _see
 from .material import forcing_cut, outcome
-from .reasons import no_recapture
+from .reasons import hanging, no_recapture
 from .tactic_words import motif
 
 BANDS = [(78, "winning"), (60, "clearly better"), (55, "slightly better"), (45, "about equal"),
@@ -581,7 +581,7 @@ def short_line(p: dict, fact: dict | None, later: list | None = None) -> str:
 
 def _own_idea(p: dict) -> str:
     """The concrete first reason of the engine's own idea for a move that was the best move."""
-    m = re.match(rf"The idea of {re.escape(p['san'])} \([^)]*\): ([^;.]+)", p.get("idea") or "")
+    m = re.match(rf"The idea of {re.escape(p['san'])} \([^)]*\): ((?:[^;.]|[.](?=[0-9]))+)", p.get("idea") or "")
     if not m:
         return ""
     r_ = m.group(1).strip()
@@ -613,7 +613,7 @@ def _short_line(p: dict, fact: dict | None) -> str:
         return f"{san}{sym}: {fact['reason']}." + (f" Better: {fact['better']}." if fact.get("better") and
                                                     fact["better"] not in fact["reason"] else "")
     idea = p.get("idea") or ""
-    m = re.match(r"The idea of \S+ \([^)]*\): ([^;.]+)", idea)
+    m = re.match(r"The idea of \S+ \([^)]*\): ((?:[^;.]|[.](?=[0-9]))+)", idea)
     if m and not re.match(r"(a quiet|a waiting)", m.group(1)):
         return f"{san}: {m.group(1)}."
     t = p.get("text") or ""
@@ -621,7 +621,7 @@ def _short_line(p: dict, fact: dict | None) -> str:
         return f"{san}: keeps the win."
     if "stays lost" in t:
         return f"{san}: the position stays lost whatever is played."
-    why = re.match(rf"Why {re.escape(san)} \([^)]*\): ([^;.]+)", p.get("why") or "")   # only a reason for THIS move
+    why = re.match(rf"Why {re.escape(san)} \([^)]*\): ((?:[^;.]|[.](?=[0-9]))+)", p.get("why") or "")   # only a reason for THIS move
     if cls in ("best", "good") and why and not re.match(r"(a quiet|a waiting)", why.group(1)):
         return f"{san}: {why.group(1)}."
     plain = _plain_reason(p)
@@ -641,6 +641,10 @@ def _quiet_reason(p: dict) -> str:
                 and (b.pieces(chess.QUEEN, us) or b.pieces(chess.ROOK, us)) and \
                 chess.square_distance(m.to_square, ek_) < chess.square_distance(m.from_square, ek_):
             return "the king comes closer to help with the mate"
+        if pt == chess.KING:
+            prey = [t for t in a.attacks(m.to_square) if a.color_at(t) == (not us) and a.piece_type_at(t) != chess.PAWN and not a.attackers(not us, t) and t not in b.attacks(m.from_square)]
+            if prey:
+                return f"the king attacks the {chess.piece_name(a.piece_type_at(prey[0]))} on {chess.square_name(prey[0])}"
         if pt == chess.KING and not b.pieces(chess.QUEEN, True) and not b.pieces(chess.QUEEN, False):
             def passed(c):
                 out = []
@@ -855,7 +859,7 @@ def _why_better0(p: dict, better: str) -> str:
         g_ = takes_guard(p["fen"], al_["uci"]) or king_first(p)
         if g_:
             return g_
-    m = re.match(r"Why (\S+) \([^)]*\): ([^;.]+)", p.get("why") or "")
+    m = re.match(r"Why (\S+) \([^)]*\): ((?:[^;.]|[.](?=[0-9]))+)", p.get("why") or "")
     if not m or m.group(1) != better:
         return ""
     r_ = m.group(2).strip()
@@ -946,7 +950,8 @@ def _concrete_loss(fen: str, mv: chess.Move, pv: list, col: chess.Color) -> str:
     if not rest:
         return "GIVEN" if had_ else ""         # what falls was pushed forward by its owner: not lost by this move
     names = [f"the {_PN.get(x[1], 'piece')} on {chess.square_name(x[2])}" for x in rest]
-    sans = [x[3] for x in rest]
+    no = lambda k: chess.Board(fen).fullmove_number + (k - 1 + (not chess.Board(fen).turn)) // 2     # move number of ply k of the line
+    sans = [(f"{no(x[4])}{'.' if col else '...'}" if x[4] > 2 else "") + x[3] for x in rest]
     first = rest[0][4]
     before = hist[1:first - 1]                  # moves between the played move and the first winning capture
     lead = ("after " + " ".join(before) + ", " if 0 < len(before) <= 4 else
@@ -1160,7 +1165,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             try:
                 import copy
                 if i not in g.setdefault("_facts", {}):          # the same for all three levels: worked out once
-                    g["_facts"][i] = no_recapture(plies, i, analyse_move(p))
+                    g["_facts"][i] = hanging(p, no_recapture(plies, i, analyse_move(p)))
                 facts[i] = copy.deepcopy(g["_facts"][i])
             except Exception:    # noqa: BLE001
                 facts[i] = None
@@ -1359,7 +1364,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             moments[-1]["title"] = moments[-1]["title"].replace("??", "?")
     for gap, i, kind_ in goods:
         p = plies[i]
-        idea = re.match(r"The idea of \S+ \([^)]*\): ([^;.]+)", p.get("idea") or "")
+        idea = re.match(r"The idea of \S+ \([^)]*\): ((?:[^;.]|[.](?=[0-9]))+)", p.get("idea") or "")
         alt2 = (p.get("alternatives") or [{}, {}])[1]
         second = alt2.get("san")
         rep2 = (alt2.get("moves") or [None, None])[1] if len(alt2.get("moves") or []) > 1 else None
@@ -1528,20 +1533,19 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
         if len(leak_) >= 3 and lo_ < 60:
             mvs_ = ", ".join(f"{plies[k]['num']}{plies[k]['san']}" for k in leak_[:4])
             lessons.setdefault(SIDE[side].lower(), []).insert(0, dict(
-                cause="conversion", rule="When you are ahead, keep it simple: no loose pawns, no pawn races you have not calculated, "
+                cause="conversion", rule="When you are ahead, keep it simple: leave nothing unprotected "
                                          "and check the opponent's counterplay before every move.",
                 moves=[plies[k]["ply"] for k in leak_],
                 text=(f"{SIDE[side]} was {'winning' if top_[1] >= 75 else 'clearly better'} after {plies[max(0, top_[0] - 1)]['num']}{plies[max(0, top_[0] - 1)]['san']} but let the edge leak "
-                      f"away with several small errors ({mvs_}). When you are ahead, keep it simple: no loose pawns, no pawn "
-                      f"races you have not calculated, and check the opponent's counterplay before every move.")))
+                      f"away with several small errors ({mvs_}). When you are ahead, keep it simple: leave nothing unprotected "
+                      f"and check the opponent's counterplay before every move.")))
     dmm = next((m for m in moments if m["kind"] == "decisive"), None)
-    if dmm:
+    if dmm and dmm.get("rule"):
         key_ = dmm["side"].lower()
         if not any(dmm["title"].rstrip("?!") in x.get("text", "") for x in lessons.get(key_, [])):
             lessons.setdefault(key_, []).insert(0, dict(cause="decisive", rule=dmm.get("rule") or "", moves=[dmm["ply"]],
                                                         text=f"The decisive mistake, {dmm['title']} (see the key moment)."
-                                                             + (f" {dmm['rule']}" if dmm.get("rule") else
-                                                                "")))
+                                                             + f" {dmm['rule']}"))
     # lessons against the opponent's plans that worked, for both players
     from . import plans as PL2
     for side_c in ("w", "b"):

@@ -150,7 +150,8 @@ def note(b: chess.Board, m: chess.Move, prev: chess.Move | None = None, prev_cap
             parts.append(f"reaches the 7th rank and attacks {_nm(a, t[0])}")
             arrows.append(_arrow(to, t[0], RED))
             w = max(w, 4)
-    return ", ".join(parts[:2]), arrows, w
+    parts = [x for x in parts[:2] if x]
+    return ("; " if parts and ", and " in parts[0] else " and ").join(parts), arrows, w
 
 
 def _mate_threat_was(b: chess.Board) -> chess.Move | None:
@@ -177,10 +178,10 @@ def _stays_won(b: chess.Board, moves: list) -> bool:
     return True
 
 
-def annotate(line: dict, plies: int = 12) -> None:
-    """Adds note / arrows / w to the moves of a stored line (in place)."""
+def annotate(line: dict, plies: int = 12, took: int | None = None) -> None:
+    """Adds note / arrows / w to the moves of a stored line (in place). took: the square of the capture that came just before the line."""
     b = chess.Board(line["start"])
-    prev, pc = None, False
+    prev, pc = (None, False) if took is None else (chess.Move(took ^ 1, took), True)
     for k, x in enumerate(line.get("moves", [])):
         for f in ("note", "arrows", "w"):
             x.pop(f, None)
@@ -386,10 +387,12 @@ def _goes(plies: list, p: dict, target: str) -> bool:
 
 
 def annotate_game(g: dict) -> None:
-    for p in g["plies"]:
+    for i, p in enumerate(g["plies"]):
+        z = g["plies"][i - 1] if i else None
+        took = chess.parse_square(z["uci"][2:4]) if z and "x" in z["san"] else None
         for ln in p.get("lines", []):
             if ln.get("kind") in ("best", "refutation", "tactic"):
-                annotate(ln)
+                annotate(ln, took=took if ln["start"] == p["fen"] else None)
 
 
 def decorate(g: dict, views: list) -> None:

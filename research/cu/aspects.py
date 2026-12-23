@@ -9,6 +9,7 @@ import re
 
 import chess
 
+from .basics import fl, passed as _passed, rk as _rk, sn
 from .line_notes import _hanging
 from .positional import PN
 
@@ -51,7 +52,7 @@ def _time(plies: list, c: str, h: dict) -> tuple[list, list]:
     lost_on_time = "time" in (h.get("Termination") or "").lower() and h.get("Result") == ("0-1" if c == "w" else "1-0")
     if lost_on_time:
         w = _w(plies[-1], c, "eval_after")
-        st = "a winning" if w >= 80 else "a better" if w >= 60 else "a level" if w >= 40 else "a worse"
+        st = "a winning" if w >= 80 else "a better" if w >= 60 else "a level" if w >= 40 else "a worse" if w >= 15 else "a lost"
         bad.append(f"lost on time in {st} position; most of it went on {_nm(big[0][1])} ({big[0][0]:.0f} s) and {_nm(big[1][1])} ({big[1][0]:.0f} s)")
     rushed = sorted([q for q in err if spent.get(q["ply"], 99) <= fast and q.get("clk", 0) > base * 0.15], key=lambda q: -float(q.get("loss") or 0))
     used = sum(spent.values())
@@ -174,6 +175,9 @@ def build(g: dict, windows: list) -> dict:
             good.append(f"turned the winning position (from {_nm(dict(_stable(qs, c) or top[0], symbol=''))}) into a win without letting it slip")
         elif slip:
             bad.append(f"let a winning position slip with {_names(slip)}")
+        mate = [q for q in qs if q.get("slip") and "there was a forced mate" in (q.get("short") or "")]
+        if mate:
+            bad.append(f"missed a short mate with {_names([dict(q, symbol='') for q in mate[:3]])}")
         flag = "time" in ((g.get("headers") or {}).get("Termination") or "").lower()
         if low and not flag and (me == c or res == "1/2-1/2"):
             good.append(f"kept fighting in a lost position (from {_nm(dict(low[0], symbol=''))}) and was rewarded")
@@ -257,10 +261,40 @@ def _only_good(q: dict) -> bool:
     return not any(s == m.from_square and v >= 3 for s, v in _hanging(b, b.turn).items())       # moving an attacked piece is no find
 
 
+def _runner(plies: list, win: str) -> str:
+    """The passed pawn that decided the game: where it came from and how far it got."""
+    us = win == "w"
+    last = chess.Board(plies[-1]["fen_after"])
+    qk = next((i for i, q in enumerate(plies) if q["color"] == win and "=" in q["san"]), None)
+    if qk is not None:
+        s, end = chess.parse_square(plies[qk]["uci"][:2]), f"became a queen with {_nm(dict(plies[qk], symbol=''))}"
+    else:
+        far = [p for p in last.pieces(chess.PAWN, us) if _passed(last, p, us) and _rk(p, us) >= 6]
+        if not far:
+            return ""
+        s, qk, end = max(far, key=lambda p: _rk(p, us)), len(plies), ""
+        end = f"stood on {sn(s)} at the end"
+    born = None
+    for i in range(qk - 1, -1, -1):                            # back to the move that made it a passed pawn
+        b, m, after = chess.Board(plies[i]["fen"]), chess.Move.from_uci(plies[i]["uci"]), s
+        if m.to_square == s and b.turn == us:
+            s = m.from_square
+        if b.piece_type_at(s) != chess.PAWN or not _passed(b, s, us):
+            born = i
+            break
+    if born is None or qk - born < 12:
+        return ""
+    f = chess.FILE_NAMES[fl(after)]
+    return f"The thread of the game: {'White' if us else 'Black'}'s passed {f}-pawn. {_nm(dict(plies[born], symbol=''))} made it a passed pawn, and it {end}."
+
+
 def thread(g: dict, win: str | None) -> str:
     """The theme that ran through the game, from counted facts: what the mistakes had in common, or what the winner used."""
     plies = g["plies"]
     side = {"w": "White", "b": "Black"}
+    run = _runner(plies, win) if win else ""
+    if run:
+        return run
     best = (0.0, "")
     # the loser never castled and the winner's checks decided the game
     lose = {"w": "b", "b": "w"}.get(win or "")
@@ -285,7 +319,7 @@ def thread(g: dict, win: str | None) -> str:
             ln = next((x for x in q.get("lines", []) if x["kind"] == "refutation"), None)
             rep.append((q, ln["moves"][1] if ln and len(ln["moves"]) > 1 else {}))
         sets = [
-            ([q for q, r in rep if chess.Board(q["fen"]).queens and "+" in r.get("san", "") and float(q.get("loss") or 0) >= 15 or "#" in r.get("san", "") or re.search(r"allows (a forced )?mate|walks into mate", q.get("short") or "")],
+            ([q for q, r in rep if not re.search(r"simply be taken|it leaves|it takes|it loses", q.get("short") or "") and chess.Board(q["fen"]).queens and "+" in r.get("san", "") and float(q.get("loss") or 0) >= 15 or "#" in r.get("san", "") or re.search(r"allows (a forced )?mate|walks into mate", q.get("short") or "")],
              f"{side[c]}'s king was the problem: {{}} all ran into checks or mate"),
             ([q for q, r in rep if re.match(r"(wins|attacks|takes|traps) (the|a) (knight|bishop|rook|queen)", r.get("note", "")) and "#" not in r.get("san", "") and re.search(r"loses |traps ", q.get("short") or "")],
              f"loose pieces were {side[c]}'s problem: after {{}} something could be taken or attacked at once"),
@@ -325,8 +359,8 @@ def _strategy(g: dict, win: str | None) -> list:
     return out[:1]
 
 
-def summary(g: dict) -> str:
-    """The game in a few sentences: how it ended, what decided it, how often the lead changed hands."""
+def summary(g: dict, dec: int | None = None) -> str:
+    """The game in a few sentences: how it ended, what decided it (ply dec, the same as in the key moments), how often the lead changed hands."""
     plies, h = g["plies"], g.get("headers") or {}
     n = {"w": h.get("White") or "White", "b": h.get("Black") or "Black"}
     win = {"1-0": "w", "0-1": "b"}.get(g.get("result"))
@@ -354,15 +388,15 @@ def summary(g: dict) -> str:
         while k < len(plies) - 1 and mine[k] < 70:
             k += 1
         # the opponent's biggest slip on the way from level to winning
-        cand = [i for i in range(max(0, k - 5), k + 1) if plies[i]["color"] != win and plies[i].get("cls") in BAD]
+        cand = [dec] if dec is not None else [i for i in range(max((i for i in range(k + 1) if mine[i] <= 55), default=max(0, k - 5)), k + 1) if plies[i]["color"] != win and plies[i].get("cls") in BAD]
         if cand:
             q = plies[max(cand, key=lambda i: float(plies[i].get("loss") or 0))]
             w = (q.get("short") or "").split(": ", 1)
             w = re.sub(r" \([^)]*\)", "", w[1]).split("; ")[0].split(". Better")[0].rstrip(".") if len(w) > 1 else ""
-            r = re.match(r"it (loses|allows|leaves|misses|goes into|walks into) ([^:;]*?)(?:: .*)?(?:, and more follows.*|, starting with .*)?$", w)
-            past = {"loses": "lost", "allows": "allowed", "leaves": "left", "misses": "missed", "goes into": "went into", "walks into": "walked into"}
+            r = re.match(r"it (loses|allows|leaves|misses|goes into|walks into|takes away|does not take back) ?([^:;,]*?)(?:[:,] .*)?$", w)
+            past = {"loses": "lost", "allows": "allowed", "leaves": "left", "misses": "missed", "goes into": "went into", "walks into": "walked into", "takes away": "took away", "does not take back": "did not take back"}
             a = (q.get("alternatives") or [None])[0]
-            out.append(f"It was decided by {_nm(q)}" + (f", which {past[r[1]]} {r[2]}" if r else f": {w}" if w else "") + "." + (f" {a['san']} was the move." if a and a["san"] not in w else ""))
+            out.append(f"It was decided by {_nm(q)}" + (f", which {past[r[1]]} {r[2]}" if r else f": {w}" if w and "better" not in w and "stays" not in w else "") + "." + (f" {a['san']} was the move." if a and a["san"] not in w else ""))
         elif k < len(plies):
             out.append(f"{'White' if win == 'w' else 'Black'} was on top from {_nm(dict(plies[k], symbol=''))} on and never let go.")
     elif win:
@@ -374,7 +408,7 @@ def summary(g: dict) -> str:
     ln = g.get("end_line")
     if win and ln and not last.is_checkmate() and not flag:
         from .line_notes import annotate, summary as notes_of
-        annotate(ln)
+        annotate(ln, took=chess.parse_square(plies[-1]["uci"][2:4]) if "x" in plies[-1]["san"] else None)
         x = notes_of(ln, 0, 1, 6)
         if x and re.search(r"wins (the|a) (knight|bishop|rook|queen)|mate|traps|promotes", x):
             first = ln["moves"][0]
@@ -445,5 +479,5 @@ def apply(g: dict, views: list) -> None:
     asp = build(g, ws)
     for v in views:
         v["aspects"] = asp
-        v["summary"] = summary(g)
+        v["summary"] = summary(g, next((m["idx"] for m in v["moments"] if m["kind"] == "decisive"), None))
         _own_lessons(g, v)

@@ -84,6 +84,8 @@ def _mirror_text(s: str) -> str:
     s = re.sub(r"\b([a-h])([1-8])\b", lambda m: m.group(1) + str(9 - int(m.group(2))), s)
     s = s.replace("White", "\0").replace("Black", "White").replace("\0", "Black")
     s = s.replace("white", "\0").replace("black", "white").replace("\0", "black")
+    s = re.sub(r"\bdark(?=-|\b)", "\0", s)                      # the colours of the squares change too
+    s = re.sub(r"\blight(?=-|\b)", "dark", s).replace("\0", "light")
     return s.replace("...", "")
 
 
@@ -103,9 +105,27 @@ def _translate(item: dict, mirrored: bool) -> dict:
 
 def _pawns_exist(b: chess.Board, col: chess.Color, item: dict) -> bool:
     from .explain import _feasible
-    if not _feasible(item.get("text", ""), b):
+    if not _feasible(item.get("text", ""), b) or not _men_exist(b, col, item.get("text", "")):
         return False
     return _pawns_exist0(b, col, item)
+
+
+def _men_exist(b: chess.Board, col: chess.Color, t: str) -> bool:
+    """The pieces and pawn moves a plan speaks of are there: no 'knight on e5' without a knight, no 'attack with g4' without a g-pawn."""
+    for w, pt in (("knight", chess.KNIGHT), ("bishop", chess.BISHOP), ("rook", chess.ROOK), ("queen", chess.QUEEN)):
+        for m in re.finditer(rf"\b{w}s?\b", t):
+            theirs = re.search(r"\b(against|trade off|chase|enemy|opposing|opponent's|White's|Black's)\b[^,;]*$", t[:m.start()])
+            if not b.pieces(pt, not col if theirs else col):
+                return False
+    for m in re.finditer(r"(?:^|\bwith |\bor |\band |, )(?:[a-h][1-8]-)?([a-h])([1-8])\b(?!-)", t):
+        f, r = "abcdefgh".index(m[1]), int(m[2]) - 1
+        if re.search(r"\b(on|at|against|of|to|in|over|via|square|squares|hole)\s+(?:the\s+)?(?:[a-h][1-8](?:,| and| or)\s*)*$", t[:m.start()] + m[0][:-2]):
+            continue                                           # a square, not a pawn move
+        s = chess.square(f, r)
+        mine = [p for p in b.pieces(chess.PAWN, col) if chess.square_file(p) == f and (chess.square_rank(p) < r if col else chess.square_rank(p) > r)]
+        if not mine or b.color_at(s) == (not col):
+            return False
+    return True
 
 
 def _pawns_exist0(b: chess.Board, col: chess.Color, item: dict) -> bool:

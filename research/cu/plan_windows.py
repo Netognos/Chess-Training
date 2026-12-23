@@ -80,7 +80,8 @@ def _reason(b: chess.Board, frm: int, to: int, c: bool) -> tuple[str, int]:
         if ek is not None and fl(ek) not in (3, 4) and f not in (3, 4) and _rk(ek, not c) <= 2 and abs(fl(ek) - f) <= 1 and _rk(to, c) >= 4 and b.pieces(chess.QUEEN, c):
             return "to go at the enemy king with the pawns", 4
         step = to + (8 if c else -8)
-        if 0 <= step < 64 and any(p in chess.SquareSet(chess.BB_PAWN_ATTACKS[c][step]) for p in foe):
+        direct = _rk(frm, c) == 2 and abs(step - frm) == 16      # it could go there in one move
+        if 0 <= step < 64 and x.piece_at(step) is None and not direct and any(p in chess.SquareSet(chess.BB_PAWN_ATTACKS[c][step]) for p in foe):
             return f"to prepare the pawn break {sn(step)}", 3
         if _rk(to, c) == 5 and 1 <= f <= 6:
             return "to gain space", 3

@@ -688,7 +688,7 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                 words.append(y)
             elif w >= 3:
                 words.append(as_verb(r))
-            elif pt == chess.ROOK and f_ == chess.square_file(m.to_square) and not any(chess.square_file(q) == f_ for q in b.pieces(chess.PAWN, us)):
+            elif pt == chess.ROOK and f_ == chess.square_file(m.to_square) and (m.to_square > m.from_square) == us and not any(chess.square_file(q) == f_ for q in b.pieces(chess.PAWN, us)):
                 words.append(f"advances the rook on the {chess.FILE_NAMES[f_]}-file")
             elif pt == chess.PAWN and mine_ > theirs_ and not (b.pieces(chess.QUEEN, True) or b.pieces(chess.QUEEN, False)):
                 words.append("advances the pawn majority")
@@ -712,7 +712,7 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                 elif _checks_avoided(b, m):
                     words.append(_checks_avoided(b, m))
                 elif chess.square_rank(m.from_square) in ((0,) if us else (7,)) and chess.square_file(to) != chess.square_file(m.from_square) and \
-                        not any(chess.square_file(p_) == chess.square_file(m.from_square) and abs(chess.square_rank(p_) - chess.square_rank(m.from_square)) <= 2 for p_ in b.pieces(chess.PAWN, us)):
+                        not any(chess.square_file(p_) == chess.square_file(m.from_square) for p_ in b.pieces(chess.PAWN, us)):
                     words.append(f"takes the king off the {chess.FILE_NAMES[chess.square_file(m.from_square)]}-file, where it has no pawn in front of it")
                 else:
                     words.append(f"brings the king to {chess.square_name(to)}")

@@ -6,7 +6,7 @@ import re
 
 import chess
 
-from .basics import PN as _N, VAL as _V
+from .basics import PN as _N, VAL as _V, passed
 from .positional import PN, VAL
 from .reasons import fits
 from .tactic_words import see_square
@@ -203,6 +203,34 @@ def pawn_ending(q: dict, t: str) -> str:
     return t.replace("it goes into a pawn ending that is lost", "it loses the pawn ending").replace("goes into a pawn ending that is lost", "loses the pawn ending")
 
 
+def long_run(plies: list, i: int, t: str) -> str:
+    """'in the long run it leaves Black with an isolated pawn on the c-file' must be seen in the game itself within the next moves;
+    a piece that 'settles' somewhere too, unless there is no other reason."""
+    k = min(i + 12, len(plies) - 1)
+    if k - i < 4 or "n the long run" not in t:
+        return t
+    late = [chess.Board(plies[j]["fen"]) for j in range(i + 3, k + 1)]
+    m = re.search(r"it (?:gives|leaves) (White|Black) (?:with )?(an isolated pawn|doubled pawns|a passed pawn) on the ([a-h])-file", t)
+    if m:
+        c, f = m[1] == "White", "abcdefgh".index(m[3])
+        on = lambda b: [p for p in b.pieces(chess.PAWN, c) if chess.square_file(p) == f]
+        sides = lambda b: any(abs(chess.square_file(p) - f) == 1 for p in b.pieces(chess.PAWN, c))
+        ok = {"an isolated pawn": lambda b: on(b) and not sides(b), "doubled pawns": lambda b: len(on(b)) > 1, "a passed pawn": lambda b: any(passed(b, p, c) for p in on(b))}[m[2]]
+        seen = any(ok(b) for b in late)
+    else:
+        m = re.search(r"it lets (White|Black)'s (knight|bishop|rook) (?:settle on ([a-h][1-8])|reach the 7th rank)", t)
+        if not m:
+            return t
+        c, pt = m[1] == "White", {"knight": chess.KNIGHT, "bishop": chess.BISHOP, "rook": chess.ROOK}[m[2]]
+        seen = any(b.piece_at(chess.parse_square(m[3])) == chess.Piece(pt, c) if m[3] else any(chess.square_rank(s) == (6 if c else 1) for s in b.pieces(pt, c)) for b in late)
+    if seen:
+        return t
+    x = re.sub(r"[Ii]n the long run [^;]*?(?:; |(?=\.(?:\s|$)))", "", t, count=1).replace("; .", ".")
+    if m[0].startswith("it lets") and not re.search(r"it (?:allows|loses|leaves|takes|does not)|better: ", x):
+        return t
+    return x[:1].upper() + x[1:] if t[:1].isupper() and not re.match(r"[a-h][1-8x]", x) else x
+
+
 def walks_in(q: dict, t: str) -> str:
     """'the king can walk in there (d3-c2-b3)': only if the punishing line really brings the king to that square."""
     m = re.search(r"it takes away the pawn guard of ([^;]*?), and the (?:white|black) king can walk in there \(([a-h1-8-]+)\)", t, re.I)
@@ -351,8 +379,8 @@ def polish(q: dict, t: str) -> str:
     """The same facts in better words; a reason that also holds for the move played is no reason."""
     t = re.sub(r"([Ii]t allows) (\S+); \2 (\w+s\b[^;.]*)", r"\1 \2, which \3", t)
     best = next((x["moves"] for x in q.get("lines", []) if x["kind"] == "best"), [])
-    if len(best) > 1 and "was clearly better" in t:            # the same answer comes after the better move too
-        t = re.sub(r"[Ii]t allows " + re.escape(best[1]["san"]) + r"(?: \([^)]*\))?, and [^;.]*; ", "", t)
+    for z in best[1:4:2] if re.search(r"was (?:clearly )?better|was more precise", t) else ():     # the same answer comes after the better move too
+        t = re.sub(r"[Ii]t allows " + re.escape(z["san"]) + r"(?: \([^)]*\))?(?:, and [^;.]*|, which [^;.]*)?; ", "", t)
     # the better move prepares the very move that was played
     t = re.sub(r"(?:[Tt]he (?:pawn )?move )?(\S+) was (?:clearly )?better(?: \([^)]*\))?: threatens " + re.escape(q["san"]) + r"[^.;]*",
                lambda m: f"too early: {m[1]} first, and then {q['san']} is a real threat", t)
@@ -367,17 +395,18 @@ def polish(q: dict, t: str) -> str:
     al = (q.get("alternatives") or [{}])[0].get("uci") or ""
     if al[:2] == q["uci"][:2]:
         t = re.sub(r"(was (?:clearly )?better|more precise): moves the attacked \w+ to safety", r"\1", t)
+    t = re.sub(r"it sends the (\w+) [a-h1-8-]+ on the ([a-h])-file, which opens in the line", r"puts the \1 on the \2-file, which opens in the line", t)
     return re.sub(r"^(\S+): it sends the \w+ [a-h1-8-]+(?=[.;])(; )?", lambda m: f"{m[1]}: " if m[2] else m[1], t)
 
 
 def apply(g: dict, views: list) -> None:
-    plies = g["plies"]
+    plies, once = g["plies"], set()
     for i, q in enumerate(plies):
         q.pop("slip", None)
         t = q.get("short") or f"{q['san']}."
         for f in (lambda x: wins(q, x), lambda x: future(plies, i, x), lambda x: near(q, x), lambda x: prepares(q, x), lambda x: lever(q, x), lambda x: loses(q, x),
                   lambda x: same_reply(q, x), lambda x: at_once(q, x), lambda x: one_loss(q, x), lambda x: pawn_ending(q, x),
-                  lambda x: walks_in(q, x), lambda x: sequence(plies, x), lambda x: even_trade(q, x), lambda x: castling(q, x), lambda x: stops(plies, i, x), lambda x: x.replace("##", "#")):
+                  lambda x: walks_in(q, x), lambda x: sequence(plies, x), lambda x: even_trade(q, x), lambda x: castling(q, x), lambda x: stops(plies, i, x), lambda x: long_run(plies, i, x), lambda x: x.replace("##", "#")):
             t = f(t)
         c = q["color"]
         if q.get("cls") not in BAD:
@@ -404,6 +433,10 @@ def apply(g: dict, views: list) -> None:
                 elif i and plies[i - 1].get("cls") in ("mistake", "blunder") and x is not None and y is not None and x - y >= 60 and x - y >= 0.5 * abs(x) and x > 30:
                     pv = plies[i - 1]
                     t = f"{q['san']}: does not punish {pv['num']}{pv['san']}; {a['san']} was the move."
+        r = re.search(r": (the mate can no longer be stopped|keeps the forced mate going|the pawn can no longer be stopped)\.$", t)
+        if r:
+            t = t if (c, r[1]) not in once else f"{q['san']}."     # said once
+            once.add((c, r[1]))
         q["short"] = t = polish(q, t)
         x, y = _cp((_best(q) or {}).get("eval"), c), _cp(q.get("eval_after"), c)
         r = re.search(r"(Better was \S+?), which wins ([^.(]*)", q.get("text") or "")
@@ -415,7 +448,7 @@ def apply(g: dict, views: list) -> None:
             for m in v["moments"]:
                 if m.get("idx") == i:
                     m["text"] = at_once(q, same_reply(q, loses(q, future(plies, i, wins(q, m["text"])))))
-                    m["text"] = castling(q, even_trade(q, m["text"]))
+                    m["text"] = long_run(plies, i, castling(q, even_trade(q, m["text"])))
                     if m["kind"] == "good":
                         al = q.get("alternatives") or []
                         w2 = (al[1]["eval"]["wp"] if c == "w" else 100 - al[1]["eval"]["wp"]) if len(al) > 1 else 100

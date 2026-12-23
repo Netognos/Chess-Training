@@ -616,7 +616,7 @@ def _outposts(b: chess.Board, d: dict, mp: dict | None, c: bool) -> list:
         if ar and _holds(d, c, [sn(a) + sn(z) for a, z in ar]) is None:
             if s not in prot or any(x == s for x, _, _ in keep):
                 continue                                       # a square nobody can use now
-            t, ar = f"{t.split('; the ')[0]}, but no piece gets there safely in the next moves", []
+            t, ar = f"{t.split('; the ')[0]}, but it is too early to go there", []
         seen.add(k)
         keep.append((s, t, ar))
         if len(keep) == 2:
@@ -998,6 +998,36 @@ def write(g: dict) -> None:
     _turns(g)
 
 
+def _new_passer(g: dict, first: int) -> None:
+    """plies[i]["structure_now"] for a passed pawn that is born after ply `first` and stays: what both sides do about it. Once per side."""
+    plies, done = g["plies"], set()
+    cards = [d["at"] for d in g.get("briefing_tests") or []]
+    for i in range(first, len(plies) - 8):
+        w = (plies[i].get("eval_after") or {}).get("wp", 50)
+        if plies[i].get("structure_now") or not 8 < w < 92 or any(0 <= at - i <= 3 for at in cards):
+            continue
+        b, a = chess.Board(plies[i]["fen"]), chess.Board(plies[i]["fen_after"])
+        for c in (True, False):
+            if c in done or any(_passed(b, p) for p in b.pieces(chess.PAWN, c)):
+                continue
+            new = [p for p in a.pieces(chess.PAWN, c) if _passed(a, p) and _rk(p, c) >= 4]
+            z = chess.Board(plies[i + 8]["fen"])
+            new = [p for p in new if any(fl(q) == fl(p) and _passed(z, q) and _rk(q, c) >= _rk(p, c) for q in z.pieces(chess.PAWN, c))]
+            if not new:
+                continue
+            p = max(new, key=lambda q: _rk(q, c))
+            nxt = p + (8 if c else -8)
+            if a.color_at(nxt) == c or _rk(nxt, c) == 8:
+                continue                                       # its own piece stands there: not the moment for the lesson
+            own = "bring a rook behind it" if a.pieces(chess.ROOK, c) else "bring the king next to it" if not a.queens else "protect it with a piece"
+            stop = "a knight" if a.pieces(chess.KNIGHT, not c) else "a bishop" if any((fl(q) + chess.square_rank(q)) % 2 == (fl(nxt) + chess.square_rank(nxt)) % 2 for q in a.pieces(chess.BISHOP, not c)) \
+                else "the king" if not a.queens else "a piece"
+            plies[i]["structure_now"] = dict(title=f"{SIDE[c]} has a passed {chess.FILE_NAMES[fl(p)]}-pawn", text=f"No {SIDE[not c].lower()} pawn can stop the pawn on {sn(p)} any more.",
+                                             **{KEY[c]: [f"{own} and push it whenever the square in front of it is free"], KEY[not c]: [f"put {stop} in front of it, on {sn(nxt)}, before it gets there"]})
+            done.add(c)
+            break
+
+
 def _turns(g: dict) -> None:
     """plies[i]["structure_now"]: the pawns got another well-known structure with this move, and it stayed. With what both sides usually do."""
     plies, ps = g["plies"], g.get("phase_start") or {}
@@ -1015,7 +1045,8 @@ def _turns(g: dict) -> None:
             continue
         last, n = key(x), n + 1
         t = lambda c: [p["text"] for p in x["plans"].get(c, [])][:2]
-        plies[a + k - 1]["structure_now"] = dict(name=x["name"], text=ST._mirror_text(x["summary"]) if x["owner"] == "Black" else x["summary"], white=t(chess.WHITE), black=t(chess.BLACK))
+        plies[a + k - 1]["structure_now"] = dict(title=f"The pawn structure is now: {x['name']}", text=ST._mirror_text(x["summary"]) if x["owner"] == "Black" else x["summary"], white=t(chess.WHITE), black=t(chess.BLACK))
+    _new_passer(g, a + 4)
 
 
 def _step(s: dict) -> str:
@@ -1067,7 +1098,8 @@ def later(g: dict) -> dict:
             if brk:
                 e = brk[0]
                 k = next((k for k in range(i, min(len(plies), stop + 6)) if chess.Board(plies[k]["fen"]).turn == c and chess.Move.from_uci(plies[k]["uci"]).to_square == e["to"]
-                          and chess.Board(plies[k]["fen"]).piece_type_at(chess.Move.from_uci(plies[k]["uci"]).from_square) == chess.PAWN), None)
+                          and chess.Board(plies[k]["fen"]).piece_type_at(chess.Move.from_uci(plies[k]["uci"]).from_square) == chess.PAWN
+                          and fl(chess.Move.from_uci(plies[k]["uci"]).from_square) == fl(e["frm"])), None)
                 mv = f"{sn(e['frm'])}-{sn(e['to'])}" if e["kind"] == "push" else e["san"]
                 if k is not None:
                     got.append(f"the break {mv} came with {nm(k)}" + (", at a bad moment" if bad(k) else ""))

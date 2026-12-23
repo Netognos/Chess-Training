@@ -249,7 +249,9 @@ def motif(plies: list) -> str:
         for name, w in (("the fork", "forks"), ("the pin", "pins"), ("the discovered attack", "opens a discovered attack")):
             m = re.search(rf"\((\S+) {w} ([^)]*)\)", q.get("short") or "")
             if m:
-                got[name].append(f"{m[1]} {w} {m[2]} (move {chess.Board(q['fen']).fullmove_number})")
+                who = re.search(r"(?:misses|allows|loses [^:]*:) (\S+?)[,;:. ]", q["short"]) if m[1] == "it" else m
+                if who:
+                    got[name].append(f"{who[1]} {w} {m[2]} (move {chess.Board(q['fen']).fullmove_number})")
     name, all_ = max(got.items(), key=lambda kv: len(kv[1]))
     seen, ex = set(), []
     for t in all_:                                             # allowed on one move and missed on the next: one trick

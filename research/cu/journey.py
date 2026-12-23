@@ -90,6 +90,7 @@ def text(q: dict, j: dict) -> tuple[str, int]:
     b, mp = chess.Board(q["fen"]), q["map"]
     s, t = chess.parse_square(j["s"]), chess.parse_square(j["t"])
     p, v = PN[b.piece_type_at(s)], SM.value(mp, s)
+    home = chess.square_rank(s) == (0 if b.turn else 7) and q.get("phase") == "opening" and b.piece_type_at(s) in (chess.KNIGHT, chess.BISHOP)
     num = lambda g: f"worth {round(v + g, 1)} there, {v} before" if v is not None else ""
     if j["u"] and j.get("cpu") is not None and j["cpu"] >= 40 and j["cpu"] >= (j["cp"] or 0) + 25:
         u = chess.parse_square(j["u"])
@@ -99,13 +100,13 @@ def text(q: dict, j: dict) -> tuple[str, int]:
             x = f" ({num(j['gu'])})" if num(j["gu"]) else ""
             return f"the {p} is on its way to {j['u']}{way}, a better square{x}: {w[0][1]}", 5
     if j["cp"] is not None and j["cp"] >= 40 and j["g"] >= 0.2:
-        w = SM.why(b, s, t, lasting=True)
+        w = [z for z in SM.why(b, s, t, lasting=True) if not (home and z[1].startswith("it has "))]     # more squares than at home: that goes without saying
         if w:
             top = SM.best_square(b, mp, s)
             best = top and top[1] <= j["g"] + 0.1
             x = f" ({num(j['g'])})" if num(j["g"]) else ""
-            if chess.square_rank(s) == (0 if b.turn else 7) and q.get("phase") == "opening" and b.piece_type_at(s) in (chess.KNIGHT, chess.BISHOP):
-                return f"develops the {p}: {w[0][1]}", 3
+            if home:
+                return f"develops the {p}, and from {j['t']} {w[0][1]}", 3
             if _see(b, s, not b.turn) >= 1:                    # it had to go anyway
                 return f"the {p} has to leave {j['s']}; on {j['t']} {w[0][1]}", 3
             return f"the {p} gets {'its best square' if best else 'a better square'}{x}: {w[0][1]}", 4 if w[0][0] >= 3 else 3

@@ -74,7 +74,8 @@ def kinds_of(b: chess.Board, m: chess.Move) -> list:
                 kf, pf, rf = chess.square_file(ek), chess.square_file(p), chess.square_file(m.to_square)
                 hits_ = any(a.piece_at(t2) and a.piece_at(t2).color != col and a.piece_at(t2).piece_type != chess.PAWN
                             for t2 in a.attacks(m.to_square))
-                if min(kf, pf) < rf < max(kf, pf) and chess.square_file(m.from_square) != rf and not hits_ and \
+                cut = lambda y: any(min(kf, pf) < chess.square_file(z) < max(kf, pf) for z in y.pieces(chess.ROOK, col))
+                if min(kf, pf) < rf < max(kf, pf) and not cut(b) and chess.square_file(m.from_square) != rf and not hits_ and \
                         not b.is_capture(m) and not a.is_check() and not a.is_attacked_by(not col, m.to_square):
                     out.append("cut_off")
                     break
@@ -119,7 +120,7 @@ def kinds_of(b: chess.Board, m: chess.Move) -> list:
         f = chess.square_file(m.from_square)
         others = [chess.square_file(p) for p in b.pieces(chess.PAWN, chess.WHITE) | b.pieces(chess.PAWN, chess.BLACK)
                   if p != m.from_square]
-        if f in (0, 1, 6, 7) and others and min(abs(f - x) for x in others) >= 3 and not any(_passed(b, p, not col) for p in b.pieces(chess.PAWN, not col)):
+        if f in (0, 1, 6, 7) and others and b.pieces(chess.PAWN, not col) and min(abs(f - x) for x in others) >= 3 and not any(_passed(b, p, not col) for p in b.pieces(chess.PAWN, not col)):
             out.append("outside")
     only_kp = all(b.piece_type_at(s) in (chess.KING, chess.PAWN) for s in b.piece_map())
     if pt == chess.KING and only_kp and ek is not None:

@@ -86,6 +86,36 @@ def by_force(q: dict, prev: dict | None) -> str:
     return ""
 
 
+def _trapped(b: chess.Board, ms: list) -> str:
+    """The first move of this line leaves an enemy piece without a safe square, and the line wins it (or it goes for a pawn)."""
+    us, a = b.turn, b.copy(stack=False)
+    if len(ms) < 3 or chess.Move.from_uci(ms[0]["uci"]) not in b.legal_moves:
+        return ""
+    a.push_uci(ms[0]["uci"])
+    for s in chess.SquareSet(a.occupied_co[not us]):
+        pt = a.piece_type_at(s)
+        if VAL.get(pt, 0) < 3 or pt == chess.KING or SM._free(a, s) or not SM._free(b, s):
+            continue
+        x, at, gave = a.copy(stack=False), s, True
+        for z in ms[1:9]:
+            m = chess.Move.from_uci(z["uci"])
+            if m not in x.legal_moves:
+                break
+            if x.turn == us and m.to_square == at:
+                if gave:
+                    return f"traps the {PN[pt]} on {sn(s)}: it has no safe square left"
+                break
+            if m.from_square == at:
+                at, gave = m.to_square, x.is_capture(m) and VAL[x.piece_type_at(m.to_square) or chess.PAWN] < VAL[pt] - 1
+            x.push(m)
+    return ""
+
+
+def _traps(q: dict) -> str:
+    t = _trapped(chess.Board(q["fen"]), _lines(q)[0])
+    return t if t and fits(q, 1) else ""
+
+
 def _order(q: dict) -> str:
     """The better move comes next in the line of the move that was played."""
     a, (_, ref) = q["alternatives"][0], _lines(q)
@@ -142,10 +172,10 @@ def _square(q: dict) -> str:
     a = g(q["alternatives"][0]["uci"])
     if a and a[3] >= .3:
         w = SM.why(b, a[0], a[1], lasting=True)
-        return f"the {PN[b.piece_type_at(a[0])]} is worth more there ({a[2] + a[3]:.1f} instead of {a[2]:.1f})" + (f": {w[0][1]}" if w else "")
+        return f"the {PN[b.piece_type_at(a[0])]} stands better there: {w[0][1]}" if w else ""
     p = g(q["uci"])
-    if p and p[3] <= -.4:
-        return f"on {sn(p[1])} the {PN[b.piece_type_at(p[0])]} does less than on {sn(p[0])} (worth {p[2] + p[3]:.1f} instead of {p[2]:.1f})"
+    if p and p[3] <= -.6:
+        return f"on {sn(p[1])} the {PN[b.piece_type_at(p[0])]} does less than on {sn(p[0])}"
     return ""
 
 
@@ -167,12 +197,60 @@ def no_recapture(plies: list, i: int, fact: dict) -> dict:
     return fact
 
 
+def hanging(q: dict, fact: dict) -> dict:
+    """After the move a piece can simply be taken, and in the engine's line it is: the piece that moved, one that it guarded, or one
+    that was already under attack. That says more than a square or a pawn far away."""
+    if fact.get("cause") not in ("plan", "pawn_cover", "missed_defended", "missed", "missed_quiet", "missed_check", "quiet_threat", "order", "guard") or q.get("cls") not in ("mistake", "blunder"):
+        return fact
+    if re.search(r"it loses |forced mate|under attack", fact.get("reason") or ""):
+        return fact
+    b, a, us = chess.Board(q["fen"]), chess.Board(q["fen_after"]), q["color"] == "w"
+    m, best = chess.Move.from_uci(q["uci"]), (q.get("alternatives") or [None])[0]
+    _, ref = _lines(q)
+    if not best or a.is_check():
+        return fact
+    x = b.copy(stack=False)
+    x.push_uci(best["uci"])
+    bt = chess.Move.from_uci(best["uci"]).to_square
+    took = b.piece_type_at(m.to_square) if b.is_capture(m) and not b.is_en_passant(m) else None
+    for r in ref[1:6:2]:
+        s = chess.parse_square(r["uci"][2:4])
+        pt = a.piece_type_at(s)
+        if pt == chess.PAWN and r is ref[1] and a.color_at(s) == us and "x" in r["san"] and s in b.attacks(m.from_square) and s not in a.attacks(m.to_square) \
+                and not took and _see(b, s, not us) < 1 <= _see(a, s, not us):
+            fact.update(cause="guard", missed=False, reason=f"it takes away the guard of the pawn on {sn(s)}: {r['san'].rstrip('+')}" + (" comes with check" if "+" in r["san"] else " takes it"))
+            return fact
+        if "x" not in r["san"] or a.color_at(s) != us or VAL.get(pt, 0) < 3 or pt == chess.KING or _see(a, s, not us) < 2:
+            continue
+        if s == m.to_square and took and VAL[took] >= VAL[pt] - 1:
+            continue                                           # a trade
+        if x.color_at(s) == us and x.piece_type_at(s) == pt and _see(x, s, not us) >= 2 and s != bt:
+            continue                                           # it hangs after the better move too
+        e = min(a.attackers(not us, s), key=lambda z: a.piece_type_at(z))
+        nm, end = f"the {PN[pt]} on {sn(s)}", f"{r['san'].rstrip('+')} takes it"
+        if s == m.to_square:
+            t = f"{nm} can simply be taken by the {PN[a.piece_type_at(e)]} on {sn(e)}"
+        elif s in b.attacks(m.from_square) and s not in a.attacks(m.to_square):
+            t = f"it leaves {nm} without protection: {end}"
+        else:
+            t = f"it leaves {nm} under attack: {end}"
+        if took and s != m.to_square:
+            t = f"it takes the {PN[took]}, but {t[3:]}"
+        if bt == m.to_square and best["uci"] != q["uci"] and took:
+            t += f"; {best['san']} takes with the right piece"
+            fact["better"] = best["san"]
+        fact.update(cause="guard" if "without protection" in t else "forcing", missed=False, reason=t)
+        return fact
+    return fact
+
+
 def offers(q: dict, nx: dict | None) -> str:
     """The move leaves a piece where it can be taken, and that is no accident: what happens when it is taken."""
     if not nx or "#" in q["san"] or q["san"].startswith("O-O"):
         return ""
     b, a, us = chess.Board(q["fen"]), chess.Board(q["fen_after"]), q["color"] == "w"
-    if a.is_check():
+    wp = lambda e: (e or {}).get("wp", 50) if us else 100 - (e or {}).get("wp", 50)
+    if a.is_check() or wp(q.get("eval_after")) < 12:
         return ""
     left = [s for s in chess.SquareSet(a.occupied_co[us]) if a.piece_type_at(s) not in (chess.PAWN, chess.KING) and _see(a, s, not us) >= 2]
     if not left:
@@ -185,7 +263,6 @@ def offers(q: dict, nx: dict | None) -> str:
     if len(ms) < 3 or "+" in ms[0]["san"]:
         return ""
     net = outcome(q["fen_after"], [z["uci"] for z in ms[:9]], not us).net
-    wp = lambda e: (e or {}).get("wp", 50) if us else 100 - (e or {}).get("wp", 50)
     if net >= 2 and wp(al.get("eval")) < wp(q.get("eval_after")) + 3 and wp(al.get("eval")) < 45:
         return ""                                              # it is simply lost
     pt, x = a.piece_type_at(s), a.copy(stack=False)
@@ -206,13 +283,31 @@ def offers(q: dict, nx: dict | None) -> str:
     return f"the {PN[pt]} can be taken there, but {end}" if m.to_square == s else f"the {PN[pt]} on {sn(s)} can be taken, but {end}"
 
 
+def no_castling(q: dict, nx: dict | None) -> str:
+    """The king moved and castling is gone: say so, and where the king goes in the engine's line."""
+    b, us = chess.Board(q["fen"]), q["color"] == "w"
+    m, w = chess.Move.from_uci(q["uci"]), (q.get("eval_after") or {}).get("wp", 50)
+    if b.piece_type_at(m.from_square) != chess.KING or b.is_castling(m) or not b.has_castling_rights(us) or not chess.Board(q["fen_after"]).queens or not 10 < w < 90 or b.fullmove_number > 25:
+        return ""
+    x, home = chess.Board(q["fen_after"]), m.to_square
+    for u in ((nx or {}).get("pv") or [])[:12]:
+        z = chess.Move.from_uci(u)
+        if z not in x.legal_moves:
+            break
+        if x.turn == us and x.piece_type_at(z.from_square) == chess.KING:
+            home = z.to_square
+        x.push(z)
+    walk = home != m.to_square and fl(home) in (0, 1, 2, 6, 7) and rk(home, us) <= 2
+    return f"{SIDE[us]} can no longer castle" + (f"; the king walks to {sn(home)} in the engine's line" if walk else "")
+
+
 def right_moment(plies: list, i: int) -> str:
     """The move played now as a mistake was the best one some moves earlier."""
     q = plies[i]
     for j in range(i - 2, max(-1, i - 11), -2):
         a = (plies[j].get("alternatives") or [None])[0]
         if a and a["uci"] == q["uci"] and plies[j]["uci"] != q["uci"] and plies[j].get("cls") in BAD:
-            return f"{q['san'].rstrip('+')} had its moment {'one move' if i - j == 2 else f'{(i - j) // 2} moves'} earlier, on move {chess.Board(plies[j]['fen']).fullmove_number}; now it comes too late"
+            return f"{q['san'].rstrip('+')} had its moment {['', 'one move', 'two moves', 'three moves', 'four moves', 'five moves'][(i - j) // 2]} earlier, on move {chess.Board(plies[j]['fen']).fullmove_number}; now it comes too late"
     return ""
 
 
@@ -231,7 +326,10 @@ def keeps(q: dict) -> str:
     return ""
 
 
-ALL = (king_first, _order, _material, _guard, _file, _square)
+SURE = (king_first, _order, _traps, _guard, _material, _file)      # said also when the text has a vague reason
+ALL = SURE + (_square,)
+VAGUE = re.compile(r"(was (?:clearly )?better(?: \([^)]*\))?|was (?:a little )?more precise|misses [^\s;,:]+)(?:: |, which )"
+                   r"(gains a little space|makes the \w+ active|improves|develops|makes room|the \w+ (?:gets|is on its way|stands better)|brings|gets more room|it covers|restricts|advances|occupies|gains space|offers)[^.;]*")
 
 
 def better(q: dict, rules: tuple = ALL) -> str:
@@ -260,6 +358,9 @@ def apply(g: dict, views: list) -> None:
             t = offers(q, ps[i + 1] if i + 1 < len(ps) else None)
             if t:
                 q["short"] = sh = f"{q['san']}{q['symbol'] if q.get('cls') in BAD else ''}: {t}" + ("; " + sh.split(": ", 1)[1] if ": " in sh else ".")
+        t = no_castling(q, ps[i + 1] if i + 1 < len(ps) else None)
+        if t and "can no longer castle" not in (ps[i - 1].get("short") or "" if i else ""):
+            q["short"] = sh = f"{sh.rstrip('.')}{';' if ': ' in sh else ':'} {t}."
         if q.get("cls") not in BAD:
             continue
         t = right_moment(ps, i)
@@ -267,11 +368,24 @@ def apply(g: dict, views: list) -> None:
             q["short"] = sh = sh.rstrip(".") + f". {t}."
             for m in ms:
                 m["text"] = m["text"].rstrip() + f" {t}."
+        san = (q.get("alternatives") or [{}])[0].get("san")
+        ref = _lines(q)[1]
+        t = _trapped(chess.Board(q["fen_after"]), ref[1:]) if len(ref) > 3 else ""
+        if t:                                                  # what the answer really does
+            for o in [q] + ms:
+                k = "short" if o is q else "text"
+                o[k] = re.sub(r"([Ii]t allows " + re.escape(ref[1]["san"]) + r")(?:, which [^;.]*| \([^)]*\))?", lambda m: f"{m[1]}, which {t.replace(': it has no safe square left', '')}", o.get(k) or "", count=1)
+        t = better(q, SURE[:5])
+        if t and not t.startswith("at once"):
+            for o in [q] + ms:                                 # a vague reason makes place for a concrete one
+                k = "short" if o is q else "text"
+                o[k] = VAGUE.sub(lambda m: f"{m[1]}, which {t}" if m[1].startswith("misses") and re.match(r"wins|protects|traps", t) else f"{m[1]}: {t}", o.get(k) or "", count=1)
+                o[k] = re.sub(r"\b" + re.escape(san) + r" (?:makes the \w+ active|improves the \w+|brings the \w+ [^;.]*); with it", f"{san} {t}; with it", o[k])
+                o[k] = re.sub(r"(^\S+: |^)[Ii]n the long run [^;]*; (?=\S+(?: \S+){0,3} was (?:clearly )?better)", r"\1", o[k])
         if not any(OPEN.search(x or "") for x in [q.get("short")] + [m["text"] for m in ms]):
             continue
-        san = (q.get("alternatives") or [{}])[0].get("san")
         other = bool(re.search(r"\bit (?:allows|loses|leaves|gives|takes|weakens|does not)|in the long run", q.get("short") or ""))
-        t = better(q, (king_first, _order, _guard, _file) if other else ALL)
+        t = better(q, (king_first, _order, _traps, _guard, _file) if other else ALL)
         if not t:
             continue
 
@@ -282,7 +396,7 @@ def apply(g: dict, views: list) -> None:
                 if t.startswith("at once"):
                     return f"{'misses ' if m[4] else ''}{san} {t}"
                 if m[4]:                                       # 'it misses X, which was clearly better'
-                    return f"misses {san}, which {t}" if re.match(r"wins|opens|protects", t) else f"misses {san}: {t}"
+                    return f"misses {san}, which {t}" if re.match(r"wins|opens|protects|traps", t) else f"misses {san}: {t}"
                 return f"{m[1]}{m[6]}: {t}"
             return OPEN.sub(one, x or "", count=1)
         q["short"] = f(q.get("short"))

@@ -59,16 +59,16 @@ body.review-standalone {
 .g-cur { stroke: #1f6fd1; stroke-width: 2.5; }
 .g-inaccuracy { fill: var(--c-inaccuracy); } .g-mistake { fill: var(--c-mistake); } .g-blunder { fill: var(--c-blunder); }
 .rv-main { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.rv-left { position: sticky; top: 8px; }
+.rv-boardwrap { display: grid; grid-template-columns: 18px 1fr; gap: 6px; }
 /* a phone: the board stays in view, the explanation comes right under it, the move list last */
 @media (max-width: 860px) {
   .rv-main { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
   .rv-left { display: contents; }
-  .rv-boardwrap { order: 1; position: sticky; top: calc(var(--hdr, 52px) + 7px + var(--sub, 46px)); z-index: 5; background: var(--bg, #fff); padding: 4px 0; width: min(100%, 38vh); margin: 0 auto; }
-  .review-standalone .rv-boardwrap { top: 0; width: min(100%, 52vh); }
+  .rv-boardwrap { order: 1; position: sticky; top: calc(var(--hdr, 52px) + 7px + var(--sub, 46px)); z-index: 5; background: var(--bg, #fff); padding: 4px 0; grid-template-columns: 18px min(100% - 24px, 38vh); justify-content: center; }
+  .review-standalone .rv-boardwrap { top: 0; grid-template-columns: 18px min(100% - 24px, 52vh); }
   .rv-ctrl { order: 2; } .rv-panel { order: 3; margin-top: 6px; } .rv-layers { order: 4; } .rv-moves { order: 5; }
 }
-.rv-left { position: sticky; top: 8px; }
-.rv-boardwrap { display: grid; grid-template-columns: 18px 1fr; gap: 6px; }
 .rv-board .board, .rv-board.board { max-width: none; }
 .rv-evalbar { position: relative; background: #3a3a3a; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column-reverse; }
 .rv-evalbar.flip { flex-direction: column; }

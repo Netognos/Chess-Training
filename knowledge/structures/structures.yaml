@@ -247,7 +247,7 @@
   match:
     white: {has: [d4, e3, f4]}
     black: {}
-  summary: White's pawns on d4, e3 and f4 give a firm grip on e5, but they leave e4 to Black and weaken the dark squares around them.
+  summary: White's pawns on d4, e3 and f4 give a firm grip on e5, but they leave e4 to Black and weaken the light squares around them.
   plans:
     white:
       - {kind: outpost, squares: [e5], text: "a knight on e5"}

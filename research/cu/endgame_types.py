@@ -89,7 +89,7 @@ T("kppk", "Two pawns against bare king", lambda f, s, w: _is(s) and _is(w) and s
 T("kpkp", "King and pawn against king and pawn", lambda f, s, w: _is(s) and _is(w) and s[P] == 1 and w[P] == 1, "draw or win by one tempo",
   "Count the moves: the king that wins the enemy pawn first, or promotes with check, decides. The square rule shows if a king catches a pawn.",
   "Race to the enemy pawn or to the square in front of your own pawn; count every tempo.")
-T("pawn_outside", "Pawn ending with an outside passed pawn", lambda f, s, w: _is(s) and _is(w) and f["both_wings"] and (f["passed_w"] or f["passed_b"]) and s[P] > 1,
+T("pawn_outside", "Pawn ending with an outside passed pawn", lambda f, s, w: _is(s) and _is(w) and w[P] and f["both_wings"] and (f["passed_w"] or f["passed_b"]) and s[P] > 1,
   "win for the side with the outside passer (usually)",
   "Push the outside passed pawn to pull the enemy king away, then take the pawns on the other wing with your king.",
   "Keep the king near the passer only if the other wing is safe; otherwise race to the other wing.")
@@ -166,7 +166,8 @@ T("minor_vs_pawns", "Minor piece against pawns", lambda f, s, w: (_is(s, b=1) or
   "the pawns can be dangerous", "Stop the pawns with the piece and pick them off with the king; two connected passed pawns on the 6th beat a minor piece.",
   "Push connected passers together, supported by the king; a rook pawn against a knight is hardest to stop.")
 T("bishop_pair", "Bishop pair in the endgame", lambda f, s, w: s[B] == 2 and w[B] < 2 and s[R] == w[R] and s[Q] == w[Q] == 0, "the bishop pair is an advantage",
-  "Open the position, put the bishops on long diagonals and create play on both wings.", "Keep the position closed and trade one bishop.")
+  "Open the position, put the bishops on long diagonals and create play on both wings.",
+  lambda x: "Keep the position closed and trade one bishop." if sum(x.w[:2]) else "Keep the pawns together and look for a chance to give the last piece for the last pawns.")
 
 # ---------------- queen endings
 T("kqkp", "Queen against pawn", lambda f, s, w: _is(s, q=1) and _is(w) and w[P] == 1 and s[P] == 0, "win, except with a rook or bishop pawn on the 7th",

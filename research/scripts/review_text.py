@@ -78,7 +78,7 @@ def briefing(c) -> list:
         out.append(f"- **Type of ending: {t['name']}** {'' if 'depends' in str(t['result']) else f" (usually: {str(t['result']).removeprefix('usually ')})"}. For {t['stronger']}: {t['attack']}" + (f" For the defender: {t['defend']}" if t["defend"] else ""))
     for sd in SIDES:
         out += [f"- {sd.capitalize()}. **{r['k']}:** {r['t']}" for r in c["sides"].get(sd) or []]
-    return out + ["(What is not listed, such as a pawn break, an outpost or a weak piece, is not there at the moment.)", "### The moves go on"]
+    return out + ["### The moves go on"]
 
 
 def moves(g, cv) -> list:
@@ -122,7 +122,7 @@ def moves(g, cv) -> list:
                 out.append(f"  - Line ({ln['name']}): " + numbered(ln["start"], [z["san"] for z in ln["moves"][:n]]))
         sn = p.get("structure_now")
         if sn:
-            out.append(f"  - **The pawn structure is now: {sn['name']}.** {sn['text']}" + "".join(f" {sd.capitalize()} usually plays: {'; '.join(sn[sd])}." for sd in SIDES if sn[sd]))
+            out.append(f"  - **{sn['title']}.** {sn['text']}" + "".join(f" For {sd.capitalize()}: {'; '.join(sn[sd])}." for sd in SIDES if sn[sd]))
         if plan:
             out.append(f"  - {plan['side']}'s plan from here: {plan['goal']}. " + " ".join(f"{s['n']}. {s['move']} ({s['why']})." for s in plan["steps"]))
     flush()

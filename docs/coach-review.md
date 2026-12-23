@@ -12,10 +12,12 @@ A PGN goes in; a review comes out that the app shows under **Analyse → Coach r
 * **Move by move.** *Next* plays the move first; the text then explains it, on the position it leads to. Arrows: green =
   what was better, orange = what the opponent threatens now, blue = what the player who just moved wants next. The blue
   arrows are only drawn together with a card that gives the reason of each step and the goal.
-* **The big lines**, on a card where the middlegame and the endgame start, for both sides: the pawn structure, on which
+* **The big lines**, on a card where the middlegame and the endgame start, for both sides: who is better and why (with the
+  winning line when there is one), what the places of the kings mean, the pawn structure, on which
   wing to play and why, the key pawn break and what has to come first, outposts and who can reach them, what the side
   wants to play, its strongest piece, its weakest piece and how to improve it or for what to trade it. Tap a line to see
-  it on the board.
+  it on the board. When the pawns get another well-known structure later in the middlegame (hanging pawns, an isolated
+  pawn, a closed chain …), a small card says what both sides usually do there.
 * **One piece and its squares.** Tap a piece: every square it could stand on shows what it would be worth there, green is
   better and red is worse than where it stands; the text names its best squares within three moves. *Piece values* puts
   the worth of every piece on the board.
@@ -57,6 +59,7 @@ A PGN goes in; a review comes out that the app shows under **Analyse → Coach r
 | `research/cu/coach_view.py`, `line_notes.py`, `long_view.py`, `consequence.py` | key moments, the words for a move, long-term effects |
 | `research/cu/story.py`, `aspects.py` | the game by phase; summary, good and bad per part |
 | `research/cu/basics.py` | names, values and small board questions for all modules |
+| `research/cu/reasons.py` | simple reasons, checked on the board: not taking back, a piece left hanging, an offered piece, the moment that was missed, why the better move is better |
 | `research/cu/gates.py` | drops or corrects what the board, the evaluation or the game contradicts |
 | `research/cu/endgame_types.py`, `endgame_types_more.py`, `technique.py` | 107 types of endings with their plans; standard methods |
 | `research/cu/maia.py` | the human-move model |
