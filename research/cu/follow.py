@@ -214,7 +214,8 @@ def _plan(q: dict, pv: list) -> tuple:
         sts, e = steps(b0, pv, c, winner(b0, pv, c, ev_.get("cp")), only=q.get("after_ok"))
     if not mt:                                             # a chase with checks or a walk over half the board is no plan
         sts = [z for z in sts if not any("+" in s for s in z["sans"]) and (len(z["path"]) <= 4 or z["pt"] in (chess.KING, chess.PAWN))]
-        if abs(ev_.get("cp") or 0) >= 1200:
+        w_ = ev_.get("wp") if ev_.get("wp") is not None else 50
+        if abs(ev_.get("cp") or 0) >= 1200 or (w_ if c else 100 - w_) < 6:      # over, or nothing left to plan for this side
             sts = []
     gl = goal(b0, e, pv, c, ev_, sts)[0] if sts else ""
     return (sts, gl, b0) if sts and gl else ([], "", b0)   # half an explanation is worse than none

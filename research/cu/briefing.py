@@ -933,7 +933,7 @@ def write(g: dict) -> None:
         e = d["lines"][0]
         who, stand = _stand(e.get("cp") or 0, e.get("mate"))
         plan = {c: steps(b, d, c) for c in (True, False)} if e.get("mate") is None else {True: [], False: []}
-        soon = lambda c: any(x["castle"] and x["ply"] <= 2 for x in plan[c])
+        soon = lambda c: b.has_castling_rights(c) and any(x["castle"] for x in plan[c])      # it will not stay there
         why = _because(b, who, soon(not who)) if who is not None else []
         i0 = (g.get("phase_start") or {}).get(ph)
         start = (REASON.get(g.get("phase_why") or "", "") if ph == "middlegame" else f"only {DV.pieces(chess.Board(plies[i0]['fen'])) if i0 is not None else DV.pieces(b)} queens, rooks, bishops and knights are left")

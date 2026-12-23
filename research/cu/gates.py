@@ -389,6 +389,7 @@ def polish(q: dict, t: str) -> str:
     t = re.sub(r"(?<![\w(])(" + SAN + r") \((" + SAN + r") (forks|pins|attacks|opens|wins|takes|traps|gives|threatens|pulls|unpins|discovers|deflects)\b",
                lambda m: f"{m[1]} (it {m[3]}" if m[1].rstrip("+#") == m[2].rstrip("+#") else f"{m[1]} (then {m[2]} {m[3]}", t)
     t = re.sub(r"(was (?:clearly )?better(?: \([^)]*\))?|was a little more precise): (?:check|gains a little space[^.;]*)(?=[.;])", r"\1", t)
+    t = re.sub(r"\((attacks [^()]*?) \(((?:not defended|defended)[^()]*)\)\)", r"(\1, \2)", t)
     if re.search(r"the position (?:is already lost; nothing changes that|stays lost whatever is played)", t):
         a = _best(q)                                           # nothing to learn from it
         return f"{q['san']}{q.get('symbol') or ''}: {a['san']} was better, but the position was already lost." if q.get("cls") in BAD and a and a["san"] != q["san"] else f"{q['san']}."

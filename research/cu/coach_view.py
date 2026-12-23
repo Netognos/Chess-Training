@@ -19,7 +19,7 @@ import chess
 from .basics import PN as _PN, SIDE, passed as _is_passed
 from .consequence import _see
 from .material import forcing_cut, outcome
-from .reasons import hanging, no_recapture
+from .reasons import hanging, must_take, no_recapture, wrong_taker
 from .tactic_words import motif
 
 BANDS = [(78, "winning"), (60, "clearly better"), (55, "slightly better"), (45, "about equal"),
@@ -311,6 +311,9 @@ def analyse_move(p: dict) -> dict:
             out["reason"] = f"it loses {what}: {reply} " + tail_
             conc_ = _concrete_loss(fen, chess.Move.from_uci(p["uci"]), ref_u, them)
             if conc_ and conc_ != "GIVEN" and not (mot_ref and out["cause"] == "tactic"):
+                big_ = re.search(r"takes? the (?:knight|bishop|rook|queen)", conc_)
+                if big_ and (drop_cp is None or drop_cp < 300) and re.fullmatch(r"(?:a|two|three) pawns?", what):      # the pieces named are traded on the way: the pawn is what remains
+                    conc_ = f"the exchanges after {reply} end that way"
                 out["reason"] = f"it loses {what}: {conc_}"
             left_ = _left_hanging(b, chess.Move.from_uci(p["uci"]), rep_mv)
             if left_:
@@ -440,7 +443,8 @@ def analyse_move(p: dict) -> dict:
         gl = guard_left(b, mv_) if out["cause"] in ("forcing", "quiet_threat", "tactic") else None
         if gl:
             gl = "it " + gl.split(" ", 1)[1]
-            out["reason"] = f"{gl}, and {reply} takes it" if reply and out["cause"] == "forcing" else f"{gl}; " + out["reason"]
+            cap_ = next((x["san"].rstrip("+") for x in (ref or {}).get("moves", [])[1:8:2] if "x" in x["san"] and x["uci"][2:4] == gl.split(" on ")[-1][:2]), "")
+            out["reason"] = f"{gl}, and {cap_} takes it" if cap_ and out["cause"] == "forcing" else f"{gl}; " + out["reason"]
             qmove = b.piece_type_at(mv_.from_square) == chess.QUEEN and p.get("phase") == "opening"
             out["cause"] = "opening_queen" if qmove else "guard"
         else:
@@ -1165,7 +1169,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             try:
                 import copy
                 if i not in g.setdefault("_facts", {}):          # the same for all three levels: worked out once
-                    g["_facts"][i] = hanging(p, no_recapture(plies, i, analyse_move(p)))
+                    g["_facts"][i] = wrong_taker(p, hanging(p, must_take(p, no_recapture(plies, i, analyse_move(p)))))
                 facts[i] = copy.deepcopy(g["_facts"][i])
             except Exception:    # noqa: BLE001
                 facts[i] = None

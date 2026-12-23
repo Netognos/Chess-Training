@@ -47,7 +47,7 @@ def _time(plies: list, c: str, h: dict) -> tuple[list, list]:
     avg = sum(spent.values()) / max(1, len(spent))
     fast = max(2.0, min(base / 60, avg * 0.5))
     late = [q for q in qs if q.get("clk", base) < max(10, base * 0.08)]
-    err = [q for q in qs if (q.get("cls") in BAD or q.get("slip"))]
+    err = [q for q in qs if (q.get("cls") in BAD or q.get("slip")) and _w(q, c) > 8 and _w(q, c, "eval_after") < 92]     # not when all was decided
     big = sorted(((spent.get(q["ply"], 0), q) for q in qs), key=lambda x: -x[0])[:2]
     lost_on_time = "time" in (h.get("Termination") or "").lower() and h.get("Result") == ("0-1" if c == "w" else "1-0")
     if lost_on_time:
@@ -112,7 +112,7 @@ def build(g: dict, windows: list) -> dict:
             dv, tr = s.get("developed"), s.get("traded", 0)
             if dv is not None and len(qs) >= 12:
                 if dv <= 2:
-                    bad.append(f"{f'only {dv - tr}' if dv > tr else 'none'} of the {4 - tr} remaining minor pieces {'was' if dv - tr == 1 else 'were'} developed when the opening ended")
+                    bad.append(f"{f'only {dv - tr}' if dv > tr else 'neither' if tr == 2 else 'none'} of the {4 - tr} {'remaining ' if tr else ''}minor pieces {'was' if dv - tr == 1 or tr == 2 else 'were'} developed when the opening ended")
             fb = next((q for q in qs if q.get("cls") in BAD), None)
             n1 = chess.Board(fb["fen"]).fullmove_number if fb else 0
             if n1 >= 10 and not err:
@@ -163,7 +163,7 @@ def build(g: dict, windows: list) -> dict:
             err = sorted([q for q in eg if q.get("cls") in BAD or q.get("slip")], key=lambda q: -float(q.get("loss") or 0))
             tech = [t for t in (g.get("coach_view") or {}).get("technique", []) if t["side"].lower() == side and t.get("played")]
             add("Endgame", [f"{t['text']}" for t in tech[:2]] or ([f"played {len(eg)} endgame moves without a real mistake"] if not err and any(15 < _w(q, c) < 90 for q in eg[2:]) else []),
-                [f"gave away points with {_names(rest)}" if (rest := [q for q in err if q not in cost and q not in missed]) else "the points were lost by tactics, see there"] if err else [])
+                [f"gave away points with {_names(rest)}"] if (rest := [q for q in err if q not in cost and q not in missed]) else [])
         # ---- winning won positions, saving lost ones
         good, bad = [], []
         res = g.get("result")
@@ -379,7 +379,7 @@ def summary(g: dict, dec: int | None = None) -> str:
             turns.append((st(v), q))
             lead = st(v)
     if len(turns) > 1:
-        out.append(f"The winning side changed {'once' if len(turns) == 2 else 'twice' if len(turns) == 3 else f'{len(turns) - 1} times'}.")
+        out.append(f"The winning side changed {['', 'once', 'twice', 'three times', 'four times', 'five times', 'six times'][min(6, len(turns) - 1)]}.")
     fin = val[-1]
     if win and (fin >= 70 if win == "w" else fin <= 30):
         # the last time it was still a game: what came next decided it
@@ -393,6 +393,9 @@ def summary(g: dict, dec: int | None = None) -> str:
             q = plies[max(cand, key=lambda i: float(plies[i].get("loss") or 0))]
             w = (q.get("short") or "").split(": ", 1)
             w = re.sub(r" \([^)]*\)", "", w[1]).split("; ")[0].split(". Better")[0].rstrip(".") if len(w) > 1 else ""
+            u = re.search(r"and (White|Black) is ((?:a|two|three) \w+(?: \w+)? ahead)", w)
+            if u:
+                w = f"it leaves {u[1]} {u[2]}"
             r = re.match(r"it (loses|allows|leaves|misses|goes into|walks into|takes away|does not take back) ?([^:;,]*?)(?:[:,] .*)?$", w)
             past = {"loses": "lost", "allows": "allowed", "leaves": "left", "misses": "missed", "goes into": "went into", "walks into": "walked into", "takes away": "took away", "does not take back": "did not take back"}
             a = (q.get("alternatives") or [None])[0]

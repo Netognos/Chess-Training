@@ -133,8 +133,8 @@ def summary_text(summ: dict) -> list:
             continue
         traded = s.get("traded", 0)
         left, dv = 4 - traded, s["developed"] - traded
-        t = (f"{side.capitalize()} had " + ("traded all minor pieces" if left == 0 else f"all {left} remaining minor pieces out" if dv >= left and traded else "all minor pieces out" if dv >= left
-                                            else f"{max(0, dv) or 'none'} of {f'the {left} remaining' if traded else 'the 4'} minor pieces out")
+        t = (f"{side.capitalize()} had " + ("traded all minor pieces" if left == 0 else {1: "the last minor piece out", 2: "both remaining minor pieces out", 3: "all three remaining minor pieces out"}[left] if dv >= left and traded else "all minor pieces out" if dv >= left
+                                            else f"{max(0, dv) or ('neither' if left == 2 else 'none')} of {f'the {left} remaining' if traded else 'the 4'} minor pieces out")
              + (f" and castled with {s['castled']}" if s["castled"] else " and had not castled"))
         centre = [mv for mv, why in s["good"] if "centre" in why and "fights" in why]
         if centre:

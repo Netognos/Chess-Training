@@ -207,7 +207,7 @@ def annotate(line: dict, plies: int = 12, took: int | None = None) -> None:
                     w = 6 if net >= 2 else 2
             nx = line["moves"][k + 1]["uci"] if k + 1 < len(line["moves"]) else ""
             if "passed pawn on" in t and nx[2:4] == chess.square_name(m.to_square):
-                t = re.sub(r"(, )?makes a passed pawn on [a-h][1-8]", "", t)          # it is taken at once
+                t = re.sub(r"(, | and |; )?makes a passed pawn on [a-h][1-8]", "", t)          # it is taken at once
             if t:
                 x["note"], x["w"] = t, w
                 if ar:

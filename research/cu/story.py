@@ -118,6 +118,8 @@ def material(plies: list) -> list:
             piece = lambda t: re.sub(r"\b(knight|bishop)", "piece", t)
             x = piece(x) if piece(x) == piece(y) else f"material worth about {['', 'one pawn', 'two pawns', 'three pawns', 'four pawns', 'five pawns', 'six pawns'][min(6, abs(d))]} more"
         w = sum(_w(q) for q in plies[a:b + 1]) / (b - a + 1)
+        if not 8 < _w(plies[a], "eval") < 92:
+            continue                                           # it was over already
         t = f"{'White' if d > 0 else 'Black'} had {x}"
         if (w < 35) if d > 0 else (w > 65):
             foe = chess.Board(plies[b]["fen"])
@@ -183,7 +185,7 @@ def phases(g: dict, view: dict) -> list:
         if ph == "opening":
             ls += _opening(g, view)
         card = cards.get(ph)
-        if card and card.get("sides"):
+        if card and card.get("sides") and 7 < _w(plies[min(card["ply"], len(plies) - 1)], "eval") < 93:
             ls.append("What the position asked for: " + " ".join(asked(card)))
             got = [f"{sd.capitalize()}: {'; '.join(after[ph][sd][:2])}." for sd in ("white", "black") if after.get(ph, {}).get(sd)]
             if got:

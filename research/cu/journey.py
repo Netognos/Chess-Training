@@ -109,6 +109,8 @@ def text(q: dict, j: dict) -> tuple[str, int]:
                 return f"develops the {p}, and from {j['t']} {w[0][1]}", 3
             if _see(b, s, not b.turn) >= 1:                    # it had to go anyway
                 return f"the {p} has to leave {j['s']}; on {j['t']} {w[0][1]}", 3
+            if j["g"] < 0.066 * SM.NOMINAL.get(b.piece_type_at(s), 3):
+                return "", 0                                   # too little to speak of for a rook or a queen
             return f"the {p} gets {'its best square' if best else 'a better square'}{x}: {w[0][1]}", 4 if w[0][0] >= 3 else 3
     return "", 0
 

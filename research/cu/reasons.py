@@ -197,6 +197,23 @@ def no_recapture(plies: list, i: int, fact: dict) -> dict:
     return fact
 
 
+def must_take(q: dict, fact: dict) -> dict:
+    """The better move takes a man that does the damage when it is left alone: 'the pawn on c3 had to be taken: now cxb2 ...'."""
+    if fact.get("cause") not in ("order", "plan", "missed", "missed_defended", "quiet_threat", "pawn_cover", "guard") or q.get("cls") not in ("mistake", "blunder"):
+        return fact
+    a, (_, ref) = (q.get("alternatives") or [None])[0], _lines(q)
+    if not a or "x" not in a["san"] or len(ref) < 2 or ref[1]["uci"][:2] != a["uci"][2:4]:
+        return fact
+    x, r = chess.Board(q["fen_after"]), chess.Move.from_uci(ref[1]["uci"])
+    pt, cap = x.piece_type_at(r.from_square), x.piece_type_at(r.to_square)
+    if not (cap or r.promotion or "+" in ref[1]["san"]) or x.color_at(r.from_square) != x.turn:
+        return fact
+    near = pt == chess.PAWN and rk(r.to_square, x.turn) == 7
+    does = " and ".join(w for w in (f"takes the {PN[cap]}" if cap else "", "becomes a queen" if r.promotion else "is one step from promotion" if near else "", "gives check" if "+" in ref[1]["san"] else "") if w)
+    fact.update(cause="forcing", missed=False, better=a["san"], reason=f"the {PN[pt]} on {sn(r.from_square)} had to be taken: now {ref[1]['san'].rstrip('+')} {does}")
+    return fact
+
+
 def hanging(q: dict, fact: dict) -> dict:
     """After the move a piece can simply be taken, and in the engine's line it is: the piece that moved, one that it guarded, or one
     that was already under attack. That says more than a square or a pawn far away."""
@@ -216,9 +233,10 @@ def hanging(q: dict, fact: dict) -> dict:
     for r in ref[1:6:2]:
         s = chess.parse_square(r["uci"][2:4])
         pt = a.piece_type_at(s)
-        if pt == chess.PAWN and r is ref[1] and a.color_at(s) == us and "x" in r["san"] and s in b.attacks(m.from_square) and s not in a.attacks(m.to_square) \
-                and not took and _see(b, s, not us) < 1 <= _see(a, s, not us):
-            fact.update(cause="guard", missed=False, reason=f"it takes away the guard of the pawn on {sn(s)}: {r['san'].rstrip('+')}" + (" comes with check" if "+" in r["san"] else " takes it"))
+        if pt == chess.PAWN and r in ref[1:4] and a.color_at(s) == us and "x" in r["san"] and s in b.attacks(m.from_square) and s not in a.attacks(m.to_square) \
+                and not took and _see(b, s, not us) < 1 and (r is not ref[1] or _see(a, s, not us) >= 1) and s != chess.parse_square(best["uci"][:2]):
+            by = f"{r['san'].rstrip('+')}" + (" comes with check" if "+" in r["san"] else " takes it")
+            fact.update(cause="guard", missed=False, reason=f"it takes away the guard of the pawn on {sn(s)}: " + (by if r is ref[1] else f"after {ref[1]['san']}, {by}"))
             return fact
         if "x" not in r["san"] or a.color_at(s) != us or VAL.get(pt, 0) < 3 or pt == chess.KING or _see(a, s, not us) < 2:
             continue
@@ -241,6 +259,26 @@ def hanging(q: dict, fact: dict) -> dict:
             fact["better"] = best["san"]
         fact.update(cause="guard" if "without protection" in t else "forcing", missed=False, reason=t)
         return fact
+    return fact
+
+
+def wrong_taker(q: dict, fact: dict) -> dict:
+    """Both moves take on the same square: the pawn that took opens the own king or leaves doubled pawns."""
+    a = (q.get("alternatives") or [None])[0]
+    if not a or q.get("cls") not in BAD or a["uci"][2:4] != q["uci"][2:4] or a["uci"] == q["uci"] or "x" not in q["san"] or re.search(r"it loses |forced mate|takes with the right", fact.get("reason") or ""):
+        return fact
+    b, x, us = chess.Board(q["fen"]), chess.Board(q["fen_after"]), q["color"] == "w"
+    m, k = chess.Move.from_uci(q["uci"]), b.king(us)
+    if b.piece_type_at(m.from_square) != chess.PAWN or b.piece_type_at(chess.parse_square(a["uci"][:2])) == chess.PAWN:
+        return fact
+    f0, f1 = fl(m.from_square), fl(m.to_square)
+    bad = []
+    if abs(fl(k) - f0) <= 1 and rk(k, us) <= 2 and rk(m.from_square, us) <= 3 and b.queens:
+        bad.append("opens the " + chess.FILE_NAMES[f0] + "-file in front of its own king")
+    if sum(fl(p) == f1 for p in x.pieces(chess.PAWN, us)) > 1:
+        bad.append(f"leaves doubled pawns on the {chess.FILE_NAMES[f1]}-file")
+    if bad:
+        fact.update(reason=f"the wrong way to take: {q['san']} {' and '.join(bad)}; {a['san']} keeps the pawns together", better=a["san"], missed=False, cause="king_centre" if "king" in bad[0] else "plan")
     return fact
 
 
@@ -346,7 +384,31 @@ def better(q: dict, rules: tuple = ALL) -> str:
 AWAY = re.compile(r": (?:it )?(?:takes the \w+ out of attack|moves the attacked \w+ to safety|saves the attacked \w+)\.$")
 
 
+def tidy(t: str) -> str:
+    """No empty brackets, no loose 'and' or ';' where another rule has taken words out."""
+    t = re.sub(r" ?\(\s*\)", "", t)
+    t = re.sub(r"(?: and|,)?\s*;\s*(?=[.;])|(?: and|,)\s*(?=[.;](?:\s|$))", "", t)
+    return re.sub(r"\s+([.,;])(?!\.)", r"\1", re.sub(r" {2,}", " ", t)).strip()
+
+
 def apply(g: dict, views: list) -> None:
+    _apply(g, views)
+    for q in g["plies"]:
+        for k in ("short", "why", "idea"):
+            if q.get(k):
+                q[k] = tidy(q[k])
+        for x in q.get("lines", []):
+            for m in x["moves"]:
+                if m.get("note"):
+                    m["note"] = tidy(m["note"])
+    for v in views:
+        for m in v["moments"]:
+            for k in ("text", "critical"):
+                if m.get(k):
+                    m[k] = tidy(m[k])
+
+
+def _apply(g: dict, views: list) -> None:
     ps = g["plies"]
     for i, q in enumerate(ps):
         ms = [m for v in views for m in v["moments"] if m.get("idx") == i]
@@ -375,6 +437,13 @@ def apply(g: dict, views: list) -> None:
             for o in [q] + ms:
                 k = "short" if o is q else "text"
                 o[k] = re.sub(r"([Ii]t allows " + re.escape(ref[1]["san"]) + r")(?:, which [^;.]*| \([^)]*\))?", lambda m: f"{m[1]}, which {t.replace(': it has no safe square left', '')}", o.get(k) or "", count=1)
+        n = (ref[1].get("note") or "") if len(ref) > 1 else ""
+        if re.match(r"(?:it )?(?:attacks|pins|forks|wins|threatens|traps|takes back and|gives check and)", n):      # the answer has a point: say it
+            for o in [q] + ms:
+                k = "short" if o is q else "text"
+                o[k] = re.sub(r"([Ii]t allows " + re.escape(ref[1]["san"]) + r"), which (?:develops|makes room|gains|improves|advances|brings|occupies|gets|covers|opens the diagonal)[^;.]*", lambda m: f"{m[1]}, which {n}", o.get(k) or "", count=1)
+                if ref[1]["uci"][2:4] == q["uci"][2:4]:
+                    o[k] = re.sub(r"([Ii])t takes away the pawn guard of [^;]*? use it \(" + re.escape(ref[1]["san"]) + r"\)", lambda m: f"{m[1]}t allows {ref[1]['san']}, which {n}", o[k], count=1)
         t = better(q, SURE[:5])
         if t and not t.startswith("at once"):
             for o in [q] + ms:                                 # a vague reason makes place for a concrete one
