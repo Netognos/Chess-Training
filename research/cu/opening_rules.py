@@ -8,14 +8,13 @@ import re
 
 import chess
 
+from .basics import PN
 from .tactic_words import see_move
 
 from . import book
 
 CENTRE = {chess.D4, chess.E4, chess.D5, chess.E5}
 MINOR_HOME = {chess.WHITE: {chess.B1, chess.G1, chess.C1, chess.F1}, chess.BLACK: {chess.B8, chess.G8, chess.C8, chess.F8}}
-PN = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen",
-      chess.KING: "king"}
 
 
 def _developed(b: chess.Board, c: bool) -> int:
@@ -51,13 +50,13 @@ def rules(b: chess.Board, m: chess.Move, moved_before: set) -> tuple[list, list]
             if any(t in CENTRE for t in a.attacks(m.to_square)):
                 good[-1] += " towards the centre"
         elif m.from_square in moved_before and not b.is_capture(m) and not b.is_attacked_by(not c, m.from_square) \
-                and _developed(b, c) < 4 and b.fullmove_number <= 10 and not any(a.piece_type_at(t) == chess.QUEEN and a.color_at(t) != c
+                and _developed(b, c) < 4 and not any(a.piece_type_at(t) == chess.QUEEN and a.color_at(t) != c
                                                      for t in a.attacks(m.to_square)):
             bad.append(f"moves the {PN[pt]} again while other pieces are still at home")
     elif pt == chess.QUEEN:
         if m.from_square in moved_before and not b.is_capture(m) and _developed(b, c) < 3:
             bad.append("moves the queen again while minor pieces are still at home: it loses time")
-        elif b.fullmove_number <= 6 and not b.is_capture(m) and _developed(b, c) < 2:
+        elif not b.is_capture(m) and _developed(b, c) < 2:
             bad.append("brings the queen out early: it can be chased with tempo by the enemy pieces")
     elif pt == chess.KING and not b.is_check() and b.has_castling_rights(c):
         bad.append("moves the king and gives up castling")
@@ -102,18 +101,16 @@ def annotate(plies: list, stop: int) -> dict:
                 if capped and mine["games"] >= 65535:
                     parts.append("a main line, played in tens of thousands of games by players rated 2200+")
                 elif main and main["uci"] == q["uci"]:
-                    parts.append(f"the most played move here ({mine['games']} games by players rated 2200+, {sh:.0f}%)")
+                    parts.append(f"the most played move here ({sh:.0f}% of the games by players rated 2200+)")
                 elif capped:
-                    parts.append(f"a less common choice ({mine['games']} games by players rated 2200+); {main['san']} is played far more")
+                    parts.append(f"a less common choice; {main['san']} is played far more")
                 elif sh >= 10:
-                    parts.append(f"a common choice ({mine['games']} games by players rated 2200+, {sh:.0f}%); the most played move is {main['san']}")
+                    parts.append(f"a common choice ({sh:.0f}% of the games by players rated 2200+); the most played move is {main['san']}")
                 else:
-                    parts.append(f"a rare choice ({mine['games']} games by players rated 2200+, {f'{sh:.0f}%' if sh >= 1 else 'under 1%'}); strong players mostly play {main['san']}")
+                    parts.append(f"a rare choice ({mine['games']} of the {tot} games by players rated 2200+ with this position); strong players mostly play {main['san']}")
             elif main:
                 parts.append(f"not played by strong players here; the usual move is {main['san']}")
-        q["opening"] = dict(games=mine["games"] if mine else 0, total=tot, main=main["san"] if main else None,
-                            main_games=main["games"] if main else 0, good=good, bad=bad,
-                            text="; ".join(bad + [x for x in parts if not re.match(r"a main line|the most played move here|a common choice", x)]), plain="; ".join(good + bad + parts))
+        q["opening"] = dict(text="; ".join(bad + [x for x in parts if not re.match(r"a main line|the most played move here|a common choice", x)]))
     for side in ("white", "black"):
         last = [q for q in plies[:stop] if q["color"] == side[0]]
         if last:

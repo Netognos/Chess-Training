@@ -16,17 +16,13 @@ import functools
 
 import chess
 
-VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
+from .basics import VAL, balance
+
 NAME = {chess.PAWN: "a pawn", chess.KNIGHT: "a knight", chess.BISHOP: "a bishop", chess.ROOK: "a rook",
         chess.QUEEN: "the queen"}
 PLURAL = {chess.PAWN: "pawns", chess.KNIGHT: "knights", chess.BISHOP: "bishops", chess.ROOK: "rooks",
           chess.QUEEN: "queens"}
 NUM = {2: "two", 3: "three", 4: "four"}
-
-
-def balance(b: chess.Board, col: chess.Color) -> int:
-    """Material of `col` minus the opponent's, in pawns."""
-    return sum(VAL[p.piece_type] * (1 if p.color == col else -1) for p in b.piece_map().values())
 
 
 @dataclass

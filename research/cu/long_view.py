@@ -8,15 +8,10 @@ from __future__ import annotations
 
 import chess
 
+from .basics import SIDE, fl, rk as _rk, sn
 from .positional import PN
 
-SIDE = {True: "White", False: "Black"}
 MINOR = (chess.KNIGHT, chess.BISHOP)
-sn, fl = chess.square_name, chess.square_file
-
-
-def _rk(s: int, c: bool) -> int:
-    return chess.square_rank(s) + 1 if c else 8 - chess.square_rank(s)
 
 
 def _dark(s: int) -> bool:
@@ -191,7 +186,6 @@ def apply(g: dict, views: list, most: int = 3) -> None:
     ns = notes(plies)
     for i, (w, t) in ns.items():
         p = plies[i]
-        p["long"] = t
         sh = p.get("short") or f"{p['san']}."
         if p.get("cls") in ("inaccuracy", "mistake", "blunder"):
             continue

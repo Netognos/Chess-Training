@@ -17,10 +17,9 @@ from types import SimpleNamespace
 
 import chess
 
+from .basics import PN, SIDE, passed as _passed
+
 V = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
-PN = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen",
-      chess.KING: "king"}
-SIDE = {chess.WHITE: "White", chess.BLACK: "Black"}
 
 
 # ------------------------------------------------------------------------------------------------ the played move
@@ -43,24 +42,6 @@ def played_idea(b: chess.Board, mv: chess.Move, after, base_fen: str | None = No
 
 
 # ------------------------------------------------------------------------------------------------ concrete plan
-def _passed(b: chess.Board, sq: int) -> bool:
-    p = b.piece_at(sq)
-    if not p or p.piece_type != chess.PAWN:
-        return False
-    f, r = chess.square_file(sq), chess.square_rank(sq)
-    step = 1 if p.color == chess.WHITE else -1
-    for ff in (f - 1, f, f + 1):
-        if not 0 <= ff <= 7:
-            continue
-        rr = r + step
-        while 0 <= rr <= 7:
-            q = b.piece_at(chess.square(ff, rr))
-            if q and q.piece_type == chess.PAWN and q.color != p.color:
-                return False
-            rr += step
-    return True
-
-
 def _path_front(sq: int, col: chess.Color) -> list[int]:
     f, r = chess.square_file(sq), chess.square_rank(sq)
     rng = range(r + 1, 8) if col == chess.WHITE else range(r - 1, -1, -1)
@@ -246,25 +227,6 @@ def line_plan(fen: str, pv: list[str], plies: int = 16, base_fen: str | None = N
 
 
 # ------------------------------------------------------------------------------------------------ lessons
-CAUSES = [
-    ("mate", r"It allows mate", "Check every enemy check before you move: {n} {mistakes_word} let the opponent's "
-                                "checks decide ({moves})."),
-    ("tactic", r"The tactic: .* (forks|discovered|double check|pins|is mate)",
-     "Look for the opponent's forks, pins and discovered attacks after your move ({moves})."),
-    ("guard", r"no longer guards", "Before moving a piece, ask what it was guarding: {n_times} a square or piece it "
-                                   "covered was used against you ({moves})."),
-    ("trapped", r"takes \S+ away from", "Keep an escape square for your pieces ({moves})."),
-    ("loose", r"without a defender", "Loose pieces drop off: a piece or pawn left without a defender was taken "
-                                     "({moves})."),
-    ("missed_win", r"Better was \S+, which (wins|forces|mates)",
-     "Look at forcing moves first (checks, captures, threats): {examples}."),
-    ("forcing", r"(?!x)x", "Before each move, list the opponent's checks and captures in reply: {n} {moves_word} "
-                       "lost to a forcing answer ({moves})."),
-    ("pin", r"The point: .*pinned", "Pinned defenders do not defend: count only the pieces that can really take back "
-                                    "({moves})."),
-]
-
-
 # ------------------------------------------------------------------------------------------------ opening summary
 _PROFILES = None
 
@@ -480,13 +442,3 @@ def opening_summary(eco: str | None, name: str | None, structure: str | None = N
     return dict(name=name, eco=eco, text=" ".join(x for x in lines if x), plans=plans, plans_for=who,
                 profile=prof.get("name") if prof else None)
 
-
-THEMES = [
-    ("storm", r"storms the enemy king", "{side} storms the enemy king with pawns"),
-    ("mate", r"threatens mate|forced mate|mates", "{side} goes for mate"),
-    ("sac", r"sacrifices", "{side} sacrifices material"),
-    ("passer", r"passed pawn|pawn runs|promotes", "{side} pushes a passed pawn"),
-    ("file", r"open [a-h]-file|7th rank", "{side} takes open files with the rooks"),
-    ("king", r"king walks in|king goes|closer to the action|brings the king", "{side} activates the king"),
-    ("material", r"it wins ", "{side} wins material"),
-]

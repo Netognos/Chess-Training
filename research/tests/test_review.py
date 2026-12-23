@@ -88,10 +88,11 @@ def test_trapped_by_names_the_square_taken_away():
 
 
 def test_minor_for_minor_is_a_swap():
-    from cu.review import material_words
-    assert material_words([chess.BISHOP, chess.PAWN], [chess.KNIGHT]) == "a pawn"
-    assert material_words([chess.ROOK], [chess.KNIGHT, chess.PAWN]) == "the exchange for a pawn"
-    assert material_words([chess.ROOK, chess.PAWN], [chess.BISHOP]) == "the exchange and a pawn"
+    from cu.material import cancel, name_trade
+    words = lambda won, lost: name_trade(*cancel(won, lost))
+    assert words([chess.BISHOP, chess.PAWN], [chess.KNIGHT]) == "a pawn"
+    assert words([chess.ROOK], [chess.KNIGHT, chess.PAWN]) == "the exchange for a pawn"
+    assert words([chess.ROOK, chess.PAWN], [chess.BISHOP]) == "the exchange and a pawn"
 
 
 def test_passed_pawn_push_follows_the_pawn():

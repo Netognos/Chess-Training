@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import chess
 
+from .basics import passed as _passed
 from .positional import PN, VAL, safe_squares
 
 
@@ -120,11 +121,6 @@ def _walk(b: chess.Board, line: list, n: int = 12) -> list:
     while out and (x.is_check() or out[-1][0].is_capture(out[-1][1])) and len(out) > 4:
         x, _ = out.pop()                                # do not judge the middle of an exchange
     return out + [(x, None)]
-
-
-def _passed(b: chess.Board, s: int) -> bool:
-    from .positional import _passed as P
-    return P(b, s)
 
 
 def _track(w: list, sq: int) -> int | None:

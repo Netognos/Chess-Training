@@ -12,17 +12,15 @@ import re
 
 import chess
 
+from .basics import PN, SIDE, fl, rk as _rk, sn
 from . import divide as DV
 from . import playout as PO
 from . import square_map as SM
 from . import structures as ST
-from .material import balance, outcome
+from .material import balance
 from .positional import _passed, safe_squares
 
-SIDE = {True: "White", False: "Black"}
 KEY = {True: "white", False: "black"}
-PN = SM.PN
-sn, fl, _rk = chess.square_name, chess.square_file, SM._rk
 WINGS = {"queenside": (0, 1, 2), "centre": (3, 4), "kingside": (5, 6, 7)}
 MINOR = (chess.KNIGHT, chess.BISHOP)
 
@@ -151,7 +149,7 @@ def _null(b: chess.Board, turn: bool) -> str | None:
     return x.fen() if x.is_valid() else None
 
 
-def test(pool, boards: list, moves: list, at: list, maps: list, nodes: int, play: int = 50_000) -> list:
+def test(pool, boards: list, at: list, maps: list, nodes: int, play: int = 50_000) -> list:
     """The raw numbers for every spot of `spots` (see `write`). play: nodes per move when a plan is played out."""
     from .review import extend_lines
     out = []
@@ -354,8 +352,8 @@ def structure(b: chess.Board, phase: str) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------ one side's plan
-def _own_moves(d: dict, c: bool, slack: float = 4.0) -> list:
-    """The engine's lines from this position in which side c is not worse off than in the best one: [(boards, moves)]."""
+def _good_lines(d: dict, slack: float = 4.0) -> list:
+    """The engine's lines from this position in which the side to move is not worse off than in the best one: [(boards, moves)]."""
     out = []
     for f in dict.fromkeys(z["fen"] for z in d["lines"]):
         ls = [z for z in d["lines"] if z["fen"] == f]
@@ -383,7 +381,7 @@ def breaks(b: chess.Board, d: dict, c: bool) -> list:
         m = chess.Move.from_uci(z["uci"])
         out[(m.from_square, m.to_square)] = dict(frm=m.from_square, to=m.to_square, san=z["san"], hit=z["hit"], kind=z["kind"], loss=z["loss"], cp=z["cp"],
                                                  fen=z["fen"], reply=z["reply"], votes=0, before=None, first=False)
-    seqs = _own_moves(d, c)
+    seqs = _good_lines(d)
     for seq in seqs:
         own, seen = [], set()
         for k, (x, m) in enumerate(seq):
@@ -502,7 +500,7 @@ def steps(b: chess.Board, d: dict, c: bool, most: int = 3, every: bool = False) 
     from .follow import short
     from .plan_windows import _reason
     got: dict = {}
-    seqs = _own_moves(d, c)
+    seqs = _good_lines(d)
     now = {(m.from_square, m.to_square) for seq in seqs[:1] for x, m in seq[:2] if x.turn == c}
     for n, seq in enumerate(seqs):
         here, dest, cap, when = {}, {}, set(), {}
@@ -664,7 +662,7 @@ def where(b: chess.Board, d: dict, c: bool, phase: str, brk: list, posts: list, 
         w[wing(posts[0][0])].append((1.0, f"the outpost on {sn(posts[0][0])}"))
     # what the engine really does there: only used to weigh the wings
     act = {k: 0.0 for k in WINGS}
-    for seq in _own_moves(d, c)[:6]:
+    for seq in _good_lines(d)[:6]:
         for x, m in seq:
             if x.turn == c and not x.is_check() and not x.is_castling(m) and x.piece_type_at(m.from_square) != chess.KING:
                 act[wing(m.to_square)] += 1
@@ -816,7 +814,7 @@ def _good_trade(b: chess.Board, d: dict, c: bool, done: tuple | None, stands: tu
 
 
 # ------------------------------------------------------------------------------------------------ text
-def _stand(cp, mate, b: chess.Board) -> tuple[bool | None, str]:
+def _stand(cp, mate) -> tuple[bool | None, str]:
     if mate is not None:
         return mate > 0, f"{SIDE[mate > 0]} has a forced mate"
     a = abs(cp)
@@ -878,7 +876,7 @@ def write(g: dict) -> None:
         q = plies[i]
         b, mp = chess.Board(q["fen"]), q.get("map")
         e = d["lines"][0]
-        who, stand = _stand(e.get("cp") or 0, e.get("mate"), b)
+        who, stand = _stand(e.get("cp") or 0, e.get("mate"))
         plan = {c: steps(b, d, c) for c in (True, False)} if e.get("mate") is None else {True: [], False: []}
         soon = lambda c: any(x["castle"] and x["ply"] <= 2 for x in plan[c])
         why = _because(b, who, soon(not who)) if who is not None else []

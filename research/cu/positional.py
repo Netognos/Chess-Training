@@ -20,10 +20,8 @@ import re
 
 import chess
 
-PN = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen",
-      chess.KING: "king"}
-VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
-SIDE = {chess.WHITE: "White", chess.BLACK: "Black"}
+from .divide import phase
+from .basics import PN, SIDE, VAL, passed as _passed
 
 
 def piece_values(fen: str) -> tuple:
@@ -99,15 +97,6 @@ def _quiet_end(fen: str, line: list[str], first: str, maxp: int = 6) -> list[str
         if k >= 1 and not b.is_check() and not (nxt and nxt in b.legal_moves and (b.is_capture(nxt) or nxt.promotion)):
             break
     return out
-
-
-def _passed(b: chess.Board, sq: int) -> bool:
-    c = b.color_at(sq)
-    f, r = chess.square_file(sq), chess.square_rank(sq)
-    for p in b.pieces(chess.PAWN, not c):
-        if abs(chess.square_file(p) - f) <= 1 and (chess.square_rank(p) > r if c == chess.WHITE else chess.square_rank(p) < r):
-            return False
-    return True
 
 
 def _isolated(b: chess.Board, sq: int) -> bool:
@@ -487,7 +476,7 @@ def profile_items(fen: str) -> list[tuple]:
                 tags = [t for t, ok in (("far advanced", r >= 5), ("protected", prot), ("an outside passed pawn", outside)) if ok]
                 feats.append((1.0 + 0.3 * r, f"{SIDE[c]} has a passed pawn on {chess.square_name(p)} ({', '.join(tags) or 'advanced'})"))
     # 5. king activity when the queens are off
-    if not queens and len(b.piece_map()) <= 16:
+    if not queens and phase(b) == "endgame":
         ctr = lambda q: max(abs(chess.square_file(q) - 3.5), abs(chess.square_rank(q) - 3.5))
         kw, kb = b.king(chess.WHITE), b.king(chess.BLACK)
         if kw is not None and kb is not None and abs(ctr(kw) - ctr(kb)) >= 2:

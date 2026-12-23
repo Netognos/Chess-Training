@@ -1,4 +1,4 @@
-from cu.scoring import MATE_CP, classify, move_accuracy, score_to_cp, win_pct
+from cu.scoring import MATE_CP, accuracy, classify, score_to_cp, win_pct
 
 
 def test_win_pct_symmetry_and_range():
@@ -27,5 +27,5 @@ def test_classify_thresholds_like_analysis_js():
 
 
 def test_accuracy_monotone():
-    assert move_accuracy(60, 60) > 99
-    assert move_accuracy(60, 40) < move_accuracy(60, 55)
+    assert accuracy(0) > 99
+    assert accuracy(20) < accuracy(5)

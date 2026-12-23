@@ -46,7 +46,7 @@ def _time(plies: list, c: str, h: dict) -> tuple[list, list]:
     avg = sum(spent.values()) / max(1, len(spent))
     fast = max(2.0, min(5.0, avg * 0.5))
     late = [q for q in qs if q.get("clk", base) < max(10, base * 0.08)]
-    err = [q for q in qs if (q.get("cls") in BAD or q.get("slip")) and chess.Board(q["fen"]).fullmove_number > 5]   # the first moves are played by heart
+    err = [q for q in qs if (q.get("cls") in BAD or q.get("slip"))]
     big = sorted(((spent.get(q["ply"], 0), q) for q in qs), key=lambda x: -x[0])[:2]
     lost_on_time = "time" in (h.get("Termination") or "").lower() and h.get("Result") == ("0-1" if c == "w" else "1-0")
     if lost_on_time:
@@ -245,7 +245,7 @@ def _only_good(q: dict) -> bool:
         return False
     b = chess.Board(q["fen"])
     m = chess.Move.from_uci(q["uci"])
-    if b.fullmove_number <= 5 or b.legal_moves.count() < 4 or b.is_check() or b.is_capture(m):
+    if b.legal_moves.count() < 4 or b.is_check() or b.is_capture(m):
         return False
     c = q["color"]
     e = lambda a: a["eval"]["wp"] if c == "w" else 100 - a["eval"]["wp"]
@@ -265,7 +265,7 @@ def thread(g: dict, win: str | None) -> str:
         tail = [q for q in plies[-18:] if q["color"] == win]
         chk = [q for q in tail if q["san"][-1] in "+#"]
         tail = [q for q in tail if chk and q["ply"] >= chk[0]["ply"]]
-        err = [q for q in plies if q["color"] == lose and q.get("cls") in BAD + ("inaccuracy",) and chess.Board(q["fen"]).fullmove_number >= 8]
+        err = [q for q in plies if q["color"] == lose and q.get("cls") in BAD + ("inaccuracy",) and q.get("phase") != "opening"]
         if len(chk) >= 4 and chess.Board(tail[0]["fen"]).queens and err:
             n = sum(q["san"].startswith("K") for q in plies if q["color"] == lose and q["ply"] >= chk[0]["ply"])
             return (f"The thread of the game: {side[lose]}'s king never castled. From {_nm(dict(chk[0], symbol=''))} on, "
@@ -322,7 +322,7 @@ def _strategy(g: dict, win: str | None) -> list:
     return out[:1]
 
 
-def summary(g: dict, view: dict) -> str:
+def summary(g: dict) -> str:
     """The game in a few sentences: how it ended, what decided it, how often the lead changed hands."""
     plies, h = g["plies"], g.get("headers") or {}
     n = {"w": h.get("White") or "White", "b": h.get("Black") or "Black"}
@@ -400,7 +400,7 @@ def _own_lessons(g: dict, v: dict) -> None:
     if m:
         side = m[1].lower()
         c = side[0]
-        err = [q for q in g["plies"] if q["color"] == c and q.get("cls") in BAD and chess.Board(q["fen"]).fullmove_number >= 8]
+        err = [q for q in g["plies"] if q["color"] == c and q.get("cls") in BAD and q.get("phase") != "opening"]
         # the last moment when castling was possible and sound
         ok = []
         for q in g["plies"]:
@@ -428,7 +428,6 @@ def apply(g: dict, views: list) -> None:
     from . import plan_windows as PW
     plies = g["plies"]
     ws = PW.find(plies, g.get("plan_tests"))
-    g["plan_windows"] = ws
     for w in ws:
         for side in ("white", "black"):
             for p in w[side]:
@@ -442,5 +441,5 @@ def apply(g: dict, views: list) -> None:
     asp = build(g, ws)
     for v in views:
         v["aspects"] = asp
-        v["summary"] = summary(g, v)
+        v["summary"] = summary(g)
         _own_lessons(g, v)

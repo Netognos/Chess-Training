@@ -16,10 +16,10 @@ import re
 
 import chess
 
+from .basics import PN as _PN, SIDE, passed as _is_passed
 from .material import forcing_cut, outcome
 from .tactic_words import motif
 
-SIDE = {"w": "White", "b": "Black"}
 BANDS = [(78, "winning"), (60, "clearly better"), (55, "slightly better"), (45, "about equal"),
          (40, "slightly worse"), (22, "clearly worse"), (-1, "losing")]
 
@@ -132,7 +132,7 @@ def _ucis(ln: dict | None) -> list[str]:
     return [m["uci"] for m in ln["moves"]] if ln else []
 
 
-def _sans(ln: dict | None, start_num: str, n: int = 6) -> str:
+def _sans(ln: dict | None, n: int = 6) -> str:
     """'42...Ra2 43.Kg3 Ra4' style, n plies."""
     if not ln:
         return ""
@@ -150,15 +150,6 @@ def _sans(ln: dict | None, start_num: str, n: int = 6) -> str:
         except ValueError:
             break
     return " ".join(out)
-
-
-def _is_passed(b: chess.Board, sq: int) -> bool:
-    col = b.color_at(sq)
-    f, r = chess.square_file(sq), chess.square_rank(sq)
-    for q in b.pieces(chess.PAWN, not col):
-        if abs(chess.square_file(q) - f) <= 1 and ((chess.square_rank(q) > r) if col == chess.WHITE else (chess.square_rank(q) < r)):
-            return False
-    return True
 
 
 def _hint(p: dict, f: dict) -> str:
@@ -183,7 +174,7 @@ def _hint(p: dict, f: dict) -> str:
     return "A quiet move is best here. What can you attack or improve?"
 
 
-def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> dict:
+def analyse_move(p: dict) -> dict:
     """Plain facts for one marked move: what it gave up (or missed), the better move, the cause and the rule."""
     us = chess.WHITE if p["color"] == "w" else chess.BLACK
     side_ = "White" if us == chess.WHITE else "Black"
@@ -203,7 +194,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
     oc_ref = outcome(fen, forcing_cut(fen, ref_u, 7), them) if ref_u else None   # the immediate consequence only
     oc_best = outcome(fen, best_u[:12], us) if best_u else None
     if oc_best and oc_best.gain and not oc_best.mate and (outcome(fen, best_u[:9], us).net < 1 or
-                                                         _concrete_loss(fen, chess.Move.from_uci(best_u[0]), best_u, us, "") == "GIVEN"):
+                                                         _concrete_loss(fen, chess.Move.from_uci(best_u[0]), best_u, us) == "GIVEN"):
         oc_best = None                        # not won by force: late in the line, or pawns pushed into the capture
     reply = ref["moves"][1]["san"] if ref and len(ref["moves"]) > 1 else None
     mot_ref = motif(fen, ref_u[:7], them, max_moves=2) if ref_u else None
@@ -254,7 +245,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         if lost_sq and lost_sq <= _won_squares(fen, best_u[:12], them):
             oc_ref = None                     # the same material falls after the better move too
     if oc_ref and oc_ref.gain and not oc_ref.mate and ref_u and \
-            _concrete_loss(fen, chess.Move.from_uci(p["uci"]), ref_u, them, "") == "GIVEN":
+            _concrete_loss(fen, chess.Move.from_uci(p["uci"]), ref_u, them) == "GIVEN":
         oc_ref = None                         # only pawns their owner pushed into the capture: nothing lost by this move
     if oc_ref and oc_ref.gain and not oc_ref.mate and nb_ >= oc_ref.net:
         oc_ref = None                         # the better move loses the same: this move gives nothing extra away
@@ -297,7 +288,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
             else:
                 tail_ = f"wins {it_}"
             out["reason"] = f"it loses {what}: {reply} " + tail_
-            conc_ = _concrete_loss(fen, chess.Move.from_uci(p["uci"]), ref_u, them, reply)
+            conc_ = _concrete_loss(fen, chess.Move.from_uci(p["uci"]), ref_u, them)
             if conc_ and conc_ != "GIVEN" and not (mot_ref and out["cause"] == "tactic"):
                 out["reason"] = f"it loses {what}: {conc_}"
             # in an endgame, say where the enemy king walks in
@@ -426,7 +417,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         if gl:
             gl = "it " + gl.split(" ", 1)[1]
             out["reason"] = f"{gl}, and {reply} takes it" if reply and out["cause"] == "forcing" else f"{gl}; " + out["reason"]
-            qmove = b.piece_type_at(mv_.from_square) == chess.QUEEN and b.fullmove_number <= 10
+            qmove = b.piece_type_at(mv_.from_square) == chess.QUEEN and p.get("phase") == "opening"
             out["cause"] = "opening_queen" if qmove else "guard"
         else:
             ws = weakened_squares(b, mv_)
@@ -485,7 +476,7 @@ def analyse_move(p: dict, prev: dict | None = None, nxt: list | None = None) -> 
         except ValueError:
             pass
     out["rule"] = RULES[out["cause"]]
-    out["line"] = _sans(best, p["num"], 6)
+    out["line"] = _sans(best, 6)
     out["missed"] = out["cause"] in ("missed", "missed_mate", "missed_check", "missed_quiet", "missed_defended") \
         and not out.get("also_missed")
     return out
@@ -615,9 +606,6 @@ def _short_line(p: dict, fact: dict | None) -> str:
     return f"{san}."
 
 
-_PN = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen"}
-
-
 def _quiet_reason(p: dict) -> str:
     """A plain reason for a quiet move that has no other note (king and rook moves in the endgame)."""
     try:
@@ -659,8 +647,7 @@ def _quiet_reason(p: dict) -> str:
                     tg = min(ep_, key=lambda x: chess.square_distance(m.to_square, x))
                     return f"the king heads for the enemy pawn on {chess.square_name(tg)}"
             ctr = lambda q: max(abs(chess.square_file(q) - 3.5), abs(chess.square_rank(q) - 3.5))
-            heavy_ = len(b.pieces(chess.ROOK, True)) + len(b.pieces(chess.ROOK, False))
-            if ctr(m.to_square) < ctr(m.from_square) and (heavy_ <= 2 or p.get("phase") == "endgame") \
+            if ctr(m.to_square) < ctr(m.from_square) and p.get("phase") == "endgame" \
                     and chess.square_rank(m.to_square) not in (0, 7):
                 return "the king comes towards the centre"
         if pt in (chess.QUEEN, chess.ROOK) and len(a.piece_map()) <= 4 and not a.pieces(chess.PAWN, not us) \
@@ -678,7 +665,6 @@ def _quiet_reason(p: dict) -> str:
     except Exception:    # noqa: BLE001
         return ""
     return ""
-
 
 
 def _reply_threat(fen: str, ref_u: list) -> str:
@@ -856,7 +842,7 @@ def _why_better0(p: dict, better: str) -> str:
         if not bl_:
             return ""
         bu_ = [x["uci"] for x in bl_["moves"]]
-        if outcome(p["fen"], bu_[:9], us_).net < 1 or _concrete_loss(p["fen"], chess.Move.from_uci(bu_[0]), bu_, us_, "") == "GIVEN":
+        if outcome(p["fen"], bu_[:9], us_).net < 1 or _concrete_loss(p["fen"], chess.Move.from_uci(bu_[0]), bu_, us_) == "GIVEN":
             return ""                          # not won by force inside the line
     # only a concrete reason: material, a threat, an attack, safety - not a route, a label or a general idea
     if not re.match(r"(?:it )?(?:wins|attacks|threatens|takes|castles|opens the diagonal|stops|defends|forks|pins|traps|"
@@ -902,7 +888,7 @@ def _net_units(caps_c: list, caps_u: list) -> list:
     return [x for x in rest if x[0] >= 1]
 
 
-def _concrete_loss(fen: str, mv: chess.Move, pv: list, col: chess.Color, reply: str) -> str:
+def _concrete_loss(fen: str, mv: chess.Move, pv: list, col: chess.Color) -> str:
     """Say on the board what is lost: 'after Qxd4 Nxf6+ gxf6, the pawn on d4 is gone' style. Captures of equal value
     on both sides cancel (trades); what is left of `col`'s captures is the material won. Also say when the move itself
     took away a guard of that square."""
@@ -1130,7 +1116,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             try:
                 import copy
                 if i not in g.setdefault("_facts", {}):          # the same for all three levels: worked out once
-                    g["_facts"][i] = analyse_move(p, plies[i - 1] if i else None, plies[i + 1:i + 9])
+                    g["_facts"][i] = analyse_move(p)
                 facts[i] = copy.deepcopy(g["_facts"][i])
             except Exception:    # noqa: BLE001
                 facts[i] = None
@@ -1143,7 +1129,7 @@ def build(g: dict, names: dict | None = None, level: str = "club") -> dict:
             plan_ev = PL.find(plies)
         except Exception:    # noqa: BLE001
             plan_ev = []
-    plan_short = PL.short_for(plies, plan_ev)
+    plan_short = PL.short_for(plan_ev)
     for i, p in enumerate(plies):
         if i:
             pm_ = chess.Move.from_uci(plies[i - 1]["uci"])

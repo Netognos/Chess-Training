@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import chess
 
-SIDE = {chess.WHITE: "White", chess.BLACK: "Black"}
+from .divide import phase
+from .basics import SIDE, passed as _passed
+
 
 TIPS = {
     "rook_behind": "Put the rook behind the passed pawn: every push makes the rook stronger.",
@@ -38,18 +40,9 @@ HINTS = {
 }
 
 
-def _passed(b: chess.Board, sq: int, col: chess.Color) -> bool:
-    f, r = chess.square_file(sq), chess.square_rank(sq)
-    for p in b.pieces(chess.PAWN, not col):
-        pf, pr = chess.square_file(p), chess.square_rank(p)
-        if abs(pf - f) <= 1 and ((pr > r) if col == chess.WHITE else (pr < r)):
-            return False
-    return True
-
-
 def _endgame(b: chess.Board) -> bool:
-    return not b.pieces(chess.QUEEN, chess.WHITE) and not b.pieces(chess.QUEEN, chess.BLACK) and \
-        len(b.piece_map()) <= 14
+    """The methods below are for endings without queens."""
+    return not b.queens and phase(b) == "endgame"
 
 
 def kinds_of(b: chess.Board, m: chess.Move) -> list:

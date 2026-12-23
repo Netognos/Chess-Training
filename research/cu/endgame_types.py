@@ -23,12 +23,6 @@ def _sq_color(sq: int) -> int:
     return (chess.square_file(sq) + chess.square_rank(sq)) % 2
 
 
-def _passed(b: chess.Board, sq: int, c: bool) -> bool:
-    f, r = chess.square_file(sq), chess.square_rank(sq)
-    return not any(abs(chess.square_file(p) - f) <= 1 and ((chess.square_rank(p) > r) if c else (chess.square_rank(p) < r))
-                   for p in b.pieces(P, not c))
-
-
 def facts(b: chess.Board) -> dict:
     w, k = _mat(b, chess.WHITE), _mat(b, chess.BLACK)
     pw, pb = list(b.pieces(P, chess.WHITE)), list(b.pieces(P, chess.BLACK))
@@ -197,6 +191,8 @@ T("rooks_minors", "Rook and minor pieces ending", lambda f, s, w: s[R] >= 1 and 
   "Trade pawns, not pieces, when you are worse; aim for a rook ending or opposite bishops.")
 
 
+from .divide import phase
+from .basics import passed as _passed
 from . import endgame_types_more as _M    # noqa: E402
 
 TYPES[:0] = _M.MORE                              # decided by the position: tried before the material-only types
@@ -221,8 +217,8 @@ def _outside_square(b: chess.Board, col: chess.Color) -> str | None:
 
 
 def classify(b: chess.Board) -> dict | None:
-    """The most specific endgame type for this position (or None for middlegame material)."""
-    if len(b.piece_map()) > 18:
+    """The most specific endgame type for this position (None when it is no endgame by the Lichess rule)."""
+    if phase(b) != "endgame":
         return None
     f = facts(b)
     col, s, w = _side(f)
@@ -263,9 +259,13 @@ def classify(b: chess.Board) -> dict | None:
 
 
 def through_game(plies: list, min_plies: int = 4) -> list:
-    """The endgame types the game went through: [{idx, type...}], each kept for at least min_plies plies."""
+    """The endgame types the game went through: [{idx, type...}], each kept for at least min_plies plies. Only where the endgame of
+    this game has begun (the phase of the ply)."""
     seq = []
     for i, q in enumerate(plies):
+        if q.get("phase") != "endgame":
+            seq.append(None)
+            continue
         b = chess.Board(q["fen"])
         b.push(chess.Move.from_uci(q["uci"]))
         t = classify(b)

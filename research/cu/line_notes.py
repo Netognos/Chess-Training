@@ -9,12 +9,12 @@ import re
 
 import chess
 
+from .basics import SIDE, balance as _bal, mate_threat as _mate_threat, passed as _passed
 from .positional import PN, VAL, safe_squares
 from .material import outcome
 from .tactic_words import see_square
 
 GREEN, RED, BLUE = "#15781B", "#c0392b", "#1f6fd1"
-SIDE = {True: "White", False: "Black"}
 
 
 def _nm(b: chess.Board, s: int) -> str:
@@ -34,26 +34,6 @@ def _hanging(b: chess.Board, c: chess.Color) -> dict:
             if v > 0:
                 out[s] = v
     return out
-
-
-def _mate_threat(b: chess.Board) -> chess.Move | None:
-    """b: the opponent is to move. The mate in one the side that just moved now threatens."""
-    if b.is_check():
-        return None
-    x = b.copy(stack=False)
-    x.push(chess.Move.null())
-    for m in x.legal_moves:
-        if x.gives_check(m):
-            x.push(m)
-            if x.is_checkmate():
-                return m
-            x.pop()
-    return None
-
-
-def _passed(b: chess.Board, s: int) -> bool:
-    from .positional import _passed as P
-    return P(b, s)
 
 
 def note(b: chess.Board, m: chess.Move, prev: chess.Move | None = None, prev_capture: bool = False) -> tuple[str, list, int]:
@@ -126,7 +106,7 @@ def note(b: chess.Board, m: chess.Move, prev: chess.Move | None = None, prev_cap
                 w = max(w, 5)
                 break
     mt = _mate_threat(a)
-    if mt is not None and see_square(a, to, not c) <= 0 and _mate_threat_was(b, c) is None:
+    if mt is not None and see_square(a, to, not c) <= 0 and _mate_threat_was(b) is None:
         x = a.copy(stack=False)
         x.push(chess.Move.null())
         parts.append(f"threatens {x.san(mt)}")
@@ -173,7 +153,7 @@ def note(b: chess.Board, m: chess.Move, prev: chess.Move | None = None, prev_cap
     return ", ".join(parts[:2]), arrows, w
 
 
-def _mate_threat_was(b: chess.Board, c: chess.Color) -> chess.Move | None:
+def _mate_threat_was(b: chess.Board) -> chess.Move | None:
     """The mate in one that c already had on the board before the move (then the move did not create it)."""
     for m in b.legal_moves:
         if b.gives_check(m):
@@ -182,10 +162,6 @@ def _mate_threat_was(b: chess.Board, c: chess.Color) -> chess.Move | None:
             if x.is_checkmate():
                 return m
     return None
-
-
-def _bal(b: chess.Board, c: chess.Color) -> int:
-    return sum(v * (len(b.pieces(t, c)) - len(b.pieces(t, not c))) for t, v in VAL.items() if t != chess.KING)
 
 
 def _stays_won(b: chess.Board, moves: list) -> bool:

@@ -10,15 +10,14 @@ import re
 
 import chess
 
+from .basics import TYPE as NUM, fl, sn
 from . import playout as PO
 from .line_notes import note
 from .long_view import SIDE, _rk, _weak
 from .plan_windows import _reason
 from .positional import PN, _passed
 
-NUM = {"pawn": 1, "knight": 2, "bishop": 3, "rook": 4, "queen": 5}
 BLUE = "#1f6fd1"
-sn, fl = chess.square_name, chess.square_file
 
 
 def _arrow(a: int, t: int, n: int) -> dict:

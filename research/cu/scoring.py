@@ -25,10 +25,9 @@ def win_pct(cp: float) -> float:
     return 50 + 50 * (2 / (1 + math.exp(-0.00368208 * c)) - 1)
 
 
-def move_accuracy(wp_before: float, wp_after: float) -> float:
-    """Lichess per-move accuracy from the mover's win% before and after the move."""
-    d = max(0.0, wp_before - wp_after)
-    return max(0.0, min(100.0, 103.1668 * math.exp(-0.04354 * d) - 3.1669))
+def accuracy(loss: float) -> float:
+    """Lichess accuracy of a move from the win% it gave away."""
+    return max(0.0, min(100.0, 103.1668 * math.exp(-0.04354 * loss) - 3.1669))
 
 
 def classify(drop_wp: float) -> str | None:
@@ -40,8 +39,3 @@ def classify(drop_wp: float) -> str | None:
     if drop_wp >= 5:
         return "inaccuracy"
     return None
-
-
-def harmonic_mean(xs: list[float]) -> float | None:
-    xs = [max(x, 1e-3) for x in xs]
-    return len(xs) / sum(1 / x for x in xs) if xs else None

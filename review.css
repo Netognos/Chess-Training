@@ -1,6 +1,6 @@
 /* Coach review (review.js). The first block only applies to the self-contained .html files; inside the app,
    style.css provides the same base styles. */
-body.review-standalone { 
+body.review-standalone {
   --felt: #1e3a30; --felt-2: #2a4d40; --felt-ink: #e9f0ec; --felt-muted: #a9bdb3;
   --bg: #edf1ee; --card: #ffffff; --ink: #17211d; --muted: #5e6b65; --line: #d8e0db; --soft: #f4f7f5;
   --accent: #245c47; --accent-ink: #fff; --brass: #b8892b;
@@ -15,7 +15,6 @@ body.review-standalone {
 .review-standalone .btn.secondary { background: var(--card); color: var(--ink); border: 1px solid var(--line); font-weight: 560; }
 .review-standalone .btn.secondary:hover { border-color: var(--accent); filter: none; }
 .review-standalone .btn.small { padding: 6px 11px; font-size: 13.5px; border-radius: 8px; }
-.review-standalone .btn.danger { background: var(--bad); color: #fff; }
 .review-standalone .btn:disabled { opacity: .45; cursor: default; filter: none; }
 .review-standalone .muted { color: var(--muted); }
 .review-standalone .small { font-size: 13.5px; }
@@ -42,7 +41,6 @@ body.review-standalone {
 .review-standalone .board .mark.hl { position: absolute; inset: 0; box-shadow: inset 0 0 0 3px #e3a21a; pointer-events: none; }
 .review-standalone .board .coord { font-weight: 700; }
 .review-standalone .board .coord { font-size: clamp(11px, 2.6vw, 13px) !important; }
-
 /* ---------- review layout */
 .rv { --c-best: #2e7d4f; --c-good: #5b8f5e; --c-inaccuracy: #c9a018; --c-mistake: #e07b1a; --c-blunder: #c0392b; }
 .rv h3 { margin: 0 0 8px; font-size: 16px; }
@@ -83,7 +81,6 @@ body.review-standalone {
 .rv-mv { border: 0; background: none; padding: 1px 5px; border-radius: 6px; cursor: pointer; font: inherit; font-size: 14px; color: var(--ink); }
 .rv-mv:hover { background: var(--soft); }
 .rv-mv.cur { background: var(--accent); color: #fff; }
-.rv-mv.has-coach { text-decoration: underline dotted 1px; text-underline-offset: 3px; }
 .rv-mv sup { font-weight: 800; margin-left: 1px; }
 .c-inaccuracy, .rv-mv.c-inaccuracy sup { color: var(--c-inaccuracy); } .c-mistake, .rv-mv.c-mistake sup { color: var(--c-mistake); } .c-blunder, .rv-mv.c-blunder sup { color: var(--c-blunder); }
 .rv-mv.cur sup { color: #fff; }
@@ -98,20 +95,18 @@ body.review-standalone {
 .rv-text { margin: 8px 0; }
 .rv-lines { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
 .rv-line { text-align: left; }
-.rv-line.l-refutation { border-color: var(--c-blunder); } .rv-line.l-best { border-color: var(--c-best); } .rv-line.l-plan { border-color: #1f6fd1; } .rv-line.l-threat { border-color: #e67e22; }
+.rv-line.l-refutation { border-color: var(--c-blunder); } .rv-line.l-best { border-color: var(--c-best); }
 .rv-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .rv-steps { margin: 0; padding-left: 22px; }
 .rv-steps li { margin: 4px 0; }
 .rv-step { border: 1px solid transparent; background: none; text-align: left; font: inherit; color: var(--ink); padding: 3px 6px; border-radius: 8px; cursor: pointer; }
 .rv-step:hover { border-color: var(--line); background: var(--soft); }
 .rv-step.on { border-color: #7b4fc4; background: color-mix(in srgb, #7b4fc4 10%, transparent); }
-.rv-sec { margin: 6px 0; font-size: 14.5px; }
 .rv-alt { width: 100%; border-collapse: collapse; }
 .rv-alt td { padding: 5px 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .rv-alt tr:hover td { background: var(--soft); }
 .rv-tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); }
 .rv-tag.l-refutation { background: var(--c-blunder); color: #fff; border: 0; } .rv-tag.l-best { background: var(--c-best); color: #fff; border: 0; }
-.rv-tag.l-plan { background: #1f6fd1; color: #fff; border: 0; } .rv-tag.l-threat { background: #e67e22; color: #fff; border: 0; }
 .rv-lhead { font-weight: 700; margin-bottom: 8px; }
 .rv-lmoves { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
 .rv-lm { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 7px; padding: 3px 8px; cursor: pointer; font: inherit; font-size: 14px; }
@@ -128,25 +123,16 @@ body.review-standalone {
 .rv-do { font-weight: 700; color: var(--c-best); font-size: 13px; margin-top: 6px; } .rv-dont { font-weight: 700; color: var(--c-blunder); font-size: 13px; margin-top: 6px; }
 .rv-step.plain { display: inline-block; cursor: default; } .rv-step.plain:hover { background: none; border-color: transparent; }
 .rv-line.l-tactic { border-color: #8e44ad; } .rv-tag.l-tactic { background: #8e44ad; color: #fff; border: 0; }
-.rv-opcard { border-color: #1f6fd1; }
 .rv li > .rv-step { vertical-align: top; max-width: 100%; }
 .rv-why { background: color-mix(in srgb, #1f6fd1 8%, transparent); border-left: 3px solid #1f6fd1; padding: 7px 10px; border-radius: 6px; font-size: 14.5px; }
-.rv-win { margin: 4px 0 2px; } .rv-how { font-weight: 700; color: #1f6fd1; font-size: 13px; margin-top: 6px; }
 .rv-list { margin: 2px 0; padding-left: 18px; font-size: 14px; } .rv-nm { margin: 2px 0; padding-left: 22px; font-size: 14.5px; }
-.rv-tagmini { font-size: 11px; padding: 0 6px; border-radius: 999px; background: #1f6fd1; color: #fff; white-space: nowrap; } .rv-tagmini.later { background: #7b4fc4; }
-.board .mark.zw { position: absolute; inset: 0; background: rgba(31, 111, 209, .13); pointer-events: none; }
-.board .mark.zb { position: absolute; inset: 0; background: rgba(22, 160, 133, .15); pointer-events: none; }
-.board .mark.weak { position: absolute; inset: 8%; border: 3px solid rgba(192, 57, 43, .8); border-radius: 50%; pointer-events: none; }
-.rv-fold { padding: 9px 15px; } .rv-story { border-color: #c0392b; }
 .rv-idea { background: color-mix(in srgb, #16a085 8%, transparent); border-left-color: #16a085; }
-
 .rv-coachview h4 { margin: 10px 0 4px; font-size: 0.95em; }
 .rv-moments { padding-left: 20px; margin: 0; }
 .rv-moments li { margin: 6px 0; }
 .rv-rule { background: var(--soft, #f3f6fb); border-left: 3px solid #1f6fd1; padding: 6px 8px; margin: 8px 0; font-size: 0.95em; }
 .rv-puzzle h3 { margin-top: 0; }
 .rv-levels { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
-
 /* ---------- phases, the big lines, one piece and its squares */
 .rv-over { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); pointer-events: none; z-index: 2; border-radius: 6px; overflow: hidden; }
 .rv-over span { position: relative; display: flex; align-items: center; justify-content: center; font-size: clamp(10px, 2.9vw, 14px); font-variant-numeric: tabular-nums; }

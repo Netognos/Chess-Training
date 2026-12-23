@@ -20,7 +20,17 @@ import chess
 import chess.pgn
 
 from cu.engine import EnginePool, Result
-from cu.scoring import MATE_CP, classify, harmonic_mean, move_accuracy, score_to_cp, win_pct
+from cu.scoring import MATE_CP, accuracy, classify, win_pct
+
+
+def move_accuracy(wp_before: float, wp_after: float) -> float:
+    """The same from the mover's win% before and after the move."""
+    return accuracy(max(0.0, wp_before - wp_after))
+
+
+def harmonic_mean(xs: list[float]) -> float | None:
+    xs = [max(x, 1e-3) for x in xs]
+    return len(xs) / sum(1 / x for x in xs) if xs else None
 
 
 @dataclass

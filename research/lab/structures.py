@@ -9,6 +9,8 @@ import chess
 
 from cu import structures as _C
 
+WING_FILES = {"queenside": {0, 1, 2}, "kingside": {5, 6, 7}}
+
 globals().update({k: v for k, v in vars(_C).items() if not k.startswith("__")})      # one module for callers: ST.analyse, ST.pawn_balance, ...
 
 

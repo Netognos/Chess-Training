@@ -7,22 +7,11 @@ from __future__ import annotations
 
 import chess
 
-SIDE = {chess.WHITE: "White", chess.BLACK: "Black"}
-PN = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen",
-      chess.KING: "king"}
+from .basics import SIDE, passed as _is_passed
 
 
 def _mv(q: dict) -> str:
     return f"{q['num']}{q['san']}"
-
-
-def _is_passed(b: chess.Board, sq: int, col: chess.Color) -> bool:
-    f, r = chess.square_file(sq), chess.square_rank(sq)
-    for p in b.pieces(chess.PAWN, not col):
-        pf, pr = chess.square_file(p), chess.square_rank(p)
-        if abs(pf - f) <= 1 and ((pr > r) if col == chess.WHITE else (pr < r)):
-            return False
-    return True
 
 
 def find(plies: list) -> list:
@@ -142,12 +131,12 @@ def find(plies: list) -> list:
                 ev.append(dict(side=col, kind="passer", idx=ks, blockaded=blk_,
                                text=f"{SIDE[col]} ran with the passed {chess.FILE_NAMES[f]}-pawn "
                                     f"({', '.join(_mv(plies[k]) for k in ks[:4])})"))
-        # 5. pawn break: a pawn capture that opens a file next to the enemy king or in the centre (first 40 moves)
+        # 5. pawn break: a pawn capture that opens a file next to the enemy king or in the centre
         for i in own:
             q = plies[i]
             b = chess.Board(q["fen"])
             m = chess.Move.from_uci(q["uci"])
-            if b.piece_type_at(m.from_square) != chess.PAWN or not b.is_capture(m) or not 8 <= b.fullmove_number <= 40:
+            if b.piece_type_at(m.from_square) != chess.PAWN or not b.is_capture(m) or q.get("phase") != "middlegame":
                 continue
             if i and chess.Move.from_uci(plies[i - 1]["uci"]).to_square == m.to_square:
                 continue                          # a recapture is not a pawn break
@@ -178,7 +167,7 @@ def find(plies: list) -> list:
     return ev   # a file plan whose first move was an error is not praised
 
 
-def short_for(plies: list, events: list) -> dict:
+def short_for(events: list) -> dict:
     """One-liners for moves that belong to a plan: the first move says what starts, the last what it reached."""
     out = {}
     for e in events:

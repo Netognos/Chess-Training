@@ -12,10 +12,10 @@ from collections import defaultdict
 
 import chess
 
+from .basics import fl, sn
 from .long_view import _rk, _safe_from_pawns, _weak
 from .positional import PN, _passed
 
-sn, fl = chess.square_name, chess.square_file
 BAD = ("mistake", "blunder")
 
 

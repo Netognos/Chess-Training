@@ -16,33 +16,26 @@ from __future__ import annotations
 
 import io
 import re
-import math
 import os
 import time
 
 import chess
 import chess.pgn
 
+from .basics import PN as PIECE_NAMES, VAL, mate_threat
 from . import divide as DV
 from . import structures as ST
-from .scoring import win_pct
+from .scoring import accuracy, win_pct
 from .engine import EnginePool
 
-VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9}
 CLS = ["best", "good", "inaccuracy", "mistake", "blunder"]
 SYMBOL = {"best": "", "good": "", "inaccuracy": "?!", "mistake": "?", "blunder": "??", "book": ""}
 COLORS = dict(best="#15781B", played_bad="#c0392b", played_dubious="#d4a017", threat="#e67e22", plan="#1f6fd1",
               step="#7b4fc4", line="#15781B")
 DEFAULT_CACHE = os.path.join(os.path.expanduser("~"), ".cache", "chess-coach", "engine.sqlite")
-PIECE_NAMES = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook",
-               chess.QUEEN: "queen", chess.KING: "king"}
 
 
 # ------------------------------------------------------------------------------------------------ small helpers
-def material(b: chess.Board, col: chess.Color) -> int:
-    return sum(v * (len(b.pieces(pt, col)) - len(b.pieces(pt, not col))) for pt, v in VAL.items())
-
-
 def line_moves(fen: str, pv: list[str], limit: int = 12) -> list[dict]:
     """[{san, uci, fen}] for an engine line; fen is the position after the move."""
     b, out = chess.Board(fen), []
@@ -77,60 +70,6 @@ def ev(line, white: bool) -> dict:
     if not white:
         w, cp, mate = 100 - w, (-cp if cp is not None else None), (-mate if mate is not None else None)
     return dict(wp=round(w, 1), cp=cp, mate=mate)
-
-
-def accuracy(loss: float) -> float:
-    """Lichess-style move accuracy from the win% the move gave away."""
-    return max(0.0, min(100.0, 103.1668 * math.exp(-0.04354 * loss) - 3.1669))
-
-
-def material_words(won: list[int], lost: list[int]) -> str:
-    """'a pawn', 'the exchange', 'a piece for a pawn', 'a rook' ... what is gained, named by the pieces."""
-    w, l = sorted(won), sorted(lost)
-    for x in list(w):                     # cancel equal trades
-        if x in l:
-            w.remove(x)
-            l.remove(x)
-    minors = (chess.KNIGHT, chess.BISHOP)
-    for x in list(w):                     # a knight for a bishop is a swap, not a gain: say the net result
-        if x in minors:
-            y = next((z for z in l if z in minors), None)
-            if y is not None:
-                w.remove(x)
-                l.remove(y)
-    gain = sum(VAL[x] for x in w) - sum(VAL[x] for x in l)
-    if gain <= 0:
-        return ""
-    name = {chess.PAWN: "a pawn", chess.KNIGHT: "a knight", chess.BISHOP: "a bishop", chess.ROOK: "a rook",
-            chess.QUEEN: "the queen"}
-    if w == [chess.ROOK] and l and all(x in (chess.KNIGHT, chess.BISHOP) for x in l) and len(l) == 1:
-        return "the exchange (a rook for a minor piece)"
-    if [x for x in w if x != chess.PAWN] == [chess.ROOK] and w.count(chess.PAWN) and len(l) == 1 \
-            and l[0] in (chess.KNIGHT, chess.BISHOP):
-        p_ = w.count(chess.PAWN)
-        return f"the exchange and {'a pawn' if p_ == 1 else str(p_) + ' pawns'}"
-    if w == [chess.ROOK] and l and sum(1 for x in l if x in (chess.KNIGHT, chess.BISHOP)) == 1 \
-            and all(x in (chess.KNIGHT, chess.BISHOP, chess.PAWN) for x in l):
-        p_ = l.count(chess.PAWN)
-        return f"the exchange for {'a pawn' if p_ == 1 else str(p_) + ' pawns'}"
-    big = [x for x in w if x != chess.PAWN]
-    pawns = w.count(chess.PAWN)
-    if not big:
-        return "a pawn" if pawns == 1 else f"{pawns} pawns"
-    plural = {chess.PAWN: "pawns", chess.KNIGHT: "knights", chess.BISHOP: "bishops", chess.ROOK: "rooks", chess.QUEEN: "queens"}
-
-    def group(xs):
-        out = []
-        for pt in sorted(set(xs), key=lambda x: -VAL[x]):
-            n = xs.count(pt)
-            out.append(name[pt] if n == 1 else f"{'two' if n == 2 else n} {plural[pt]}")
-        return " and ".join(out)
-    head = group(big)
-    if pawns:
-        head += f" and {'a pawn' if pawns == 1 else str(pawns) + ' pawns'}"
-    if l:
-        head += " for " + group(l)
-    return head
 
 
 def consequence(fen: str, pv: list[str], col: chess.Color, plies: int = 10) -> str:
@@ -170,7 +109,7 @@ def _arrow(u: str, color: str, label: str | None = None, opacity: float = 0.85) 
 
 
 # ------------------------------------------------------------------------------------------------ batching
-def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float,
+def explain(b: chess.Board, mv: chess.Move, before, after, cls: str,
             prev: tuple[str, str] | None = None) -> tuple[str, dict | None, dict | None]:
     """A short verdict for any move (every phase), the better line and the punishing line. prev = (fen, uci) of the
     opponent's last move when it was a capture: material is then counted from before it (a recapture wins nothing)."""
@@ -205,7 +144,7 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
                 from .material import outcome as _oc3
                 from .coach_view import _concrete_loss as _cl3
                 if _oc3(b.fen(), best.pv[:7], us).net < 1 or _oc3(b.fen(), best.pv[:12], us).net < 1 or \
-                        _cl3(b.fen(), chess.Move.from_uci(best.pv[0]), list(best.pv[:12]), us, "") == "GIVEN":
+                        _cl3(b.fen(), chess.Move.from_uci(best.pv[0]), list(best.pv[:12]), us) == "GIVEN":
                     gain = None               # not won by force: late in the line, or pawns pushed into the capture
                 try:                          # an extra pawn the engine does not value is not won by force
                     if gain and not gain.startswith("mate") and before and before.best and before.best.value is not None \
@@ -248,7 +187,7 @@ def explain(b: chess.Board, mv: chess.Move, before, after, cls: str, loss: float
             loss_what = None                  # the eval does not show that much material lost
         if loss_what and not oc_played.mate:
             from .coach_view import _concrete_loss
-            if _concrete_loss(b.fen(), mv, [mv.uci()] + [x["uci"] for x in line_moves(a.fen(), rep.pv)], not us, "") == "GIVEN":
+            if _concrete_loss(b.fen(), mv, [mv.uci()] + [x["uci"] for x in line_moves(a.fen(), rep.pv)], not us) == "GIVEN":
                 loss_what = None              # only pawns their owner pushed into the capture
         if loss_what and not oc_played.mate and before and before.best and before.best.pv:
             from .coach_view import _won_squares
@@ -489,17 +428,7 @@ def route(b: chess.Board, frm: int, to: int, max_len: int = 3) -> list[int] | No
     return None
 
 
-def _is_passed(b: chess.Board, sq: int) -> bool:
-    p = b.piece_at(sq)
-    if not p or p.piece_type != chess.PAWN:
-        return False
-    f, r = chess.square_file(sq), chess.square_rank(sq)
-    ahead = range(r + 1, 8) if p.color == chess.WHITE else range(r - 1, -1, -1)
-    return not any(b.piece_at(chess.square(ff, rr)) == chess.Piece(chess.PAWN, not p.color)
-                   for ff in (f - 1, f, f + 1) if 0 <= ff <= 7 for rr in ahead)
-
-
-def traps(b: chess.Board, after: chess.Board, limit: int = 1) -> list[str]:
+def traps(after: chess.Board, limit: int = 1) -> list[str]:
     """Natural replies of the opponent (developing moves, captures, castling) that walk into mate in one."""
     out = []
     side = "White" if after.turn == chess.WHITE else "Black"
@@ -567,19 +496,10 @@ def _supported_advance(a: chess.Board, m: chess.Move, us: chess.Color) -> int | 
     return None
 
 
-def _mate_threat(a: chess.Board, us: chess.Color) -> str | None:
-    """After our move, would we mate next move if the opponent passed? Returns the mating move."""
-    if a.is_check():
-        return None
-    x = a.copy(stack=False)
+def _after_pass(b: chess.Board) -> chess.Board:
+    x = b.copy(stack=False)
     x.push(chess.Move.null())
-    for mm in x.legal_moves:
-        if x.gives_check(mm):
-            y = x.copy(stack=False)
-            y.push(mm)
-            if y.is_checkmate():
-                return x.san(mm)
-    return None
+    return x
 
 
 def _vacated_for(b: chess.Board, m: chess.Move) -> str | None:
@@ -677,7 +597,8 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
         words.append("promotes")
     if a.is_check():
         words.append("check")
-    mt_ = _mate_threat(a, us)
+    mm_ = mate_threat(a)
+    mt_ = _after_pass(a).san(mm_) if mm_ else None
     if mt_:
         words.append(f"threatens mate ({mt_})")
     if pt == chess.PAWN and not cap and b.is_attacked_by(not us, m.from_square) and \
@@ -714,11 +635,11 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
                     continue                          # it helps some other way (a counter-attack): no "defends"
                 break
     if not words:
-        phase_end = not (b.pieces(chess.QUEEN, chess.WHITE) or b.pieces(chess.QUEEN, chess.BLACK))
+        phase_end = DV.phase(b) == "endgame"
         r = EG.move_reason(b, m) if phase_end else None
         if r:
             words.append(r.replace("it ", "", 1))
-        elif pt in (chess.KNIGHT, chess.BISHOP) and b.fullmove_number <= 15 and m.from_square in (
+        elif pt in (chess.KNIGHT, chess.BISHOP) and not phase_end and m.from_square in (
                 (chess.B1, chess.G1, chess.C1, chess.F1) if us else (chess.B8, chess.G8, chess.C8, chess.F8)):
             words.append(f"develops the {PIECE_NAMES[pt]}")
         elif pt == chess.PAWN and m.from_square in [x if isinstance(x, int) else x.get("square")
@@ -1158,7 +1079,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
                     if cls == "inaccuracy" and cp_loss >= 150:
                         cls = "mistake"
             prev = (fens[i - 1], moves[i - 1].uci()) if i > 0 and boards[i - 1].is_capture(moves[i - 1]) else None
-            text, best_line, refute = explain(b, mv, before, after, cls, loss, prev)
+            text, best_line, refute = explain(b, mv, before, after, cls, prev)
             if mate1 and not played_mate and best_uci:
                 if not decided:                   # a mate that is still there next move costs nothing: note, no mark
                     cls = "inaccuracy" if cls in ("best", "good") else cls
@@ -1255,7 +1176,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
                                       moves=line_moves(fens[i], x.pv, 10))
                                  for x in before.lines[:3] if x.pv]
         if not th["book"] and not boards[i + 1].is_game_over():
-            tr = traps(b, boards[i + 1])
+            tr = traps(boards[i + 1])
             if tr:
                 p["text"] += f" Trap {tr[0]}."
         if not th["book"] and before and before.lines and before.lines[0].pv:
@@ -1299,7 +1220,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
         osum = XP.opening_summary(eco_, opening[1], names_[0]["name"] if names_ else None, at_)
     except Exception:    # noqa: BLE001
         osum = None
-    res_ = dict(version=5, headers=h, opening_summary=osum, start_fen=fens[0], end_fen=fens[-1], end_line=(dict(name="At the end", kind="end", start=fens[-1], moves=line_moves(fens[-1], res[fens[-1]].lines[0].pv)) if res.get(fens[-1]) and res[fens[-1]].lines else None), result=h.get("Result", "*"),
+    res_ = dict(version=5, headers=h, opening_summary=osum, end_fen=fens[-1], end_line=(dict(name="At the end", kind="end", start=fens[-1], moves=line_moves(fens[-1], res[fens[-1]].lines[0].pv)) if res.get(fens[-1]) and res[fens[-1]].lines else None), result=h.get("Result", "*"),
                 engine=dict(name="Stockfish", nodes=nodes, depth=depth), summary=summary,
                 opening=dict(eco=opening[0], name=opening[1], theory_until=out_of_book),
                 key_moments=[p["ply"] for p in sorted(key, key=lambda p: p["ply"])],
@@ -1461,7 +1382,7 @@ def second_pass(g: dict, pool: EnginePool, D: dict) -> None:
             if m_:
                 q["map"] = m_
         g["end_map"] = mp[-1]
-        g["briefing_tests"] = BR.test(pool, boards, moves, begin, mp, tn, D["play"])
+        g["briefing_tests"] = BR.test(pool, boards, begin, mp, tn, D["play"])
         g["journeys"] = JN.test(plies, pool, max(tn // 3, 8_000))
 
     def plans():
@@ -1483,7 +1404,7 @@ def _opens_bishop(b: chess.Board, a: chess.Board, m: chess.Move, us: chess.Color
         key_ = chess.square_file(m.from_square) in (1, 6) and len(gained) >= 2 and \
             any(t in (chess.A6, chess.B7, chess.G7, chess.H6, chess.A3, chess.B2, chess.G2, chess.H3) for t in gained)
         home_ = sq in ((chess.C1, chess.F1) if us == chess.WHITE else (chess.C8, chess.F8))
-        if gained and ((len(gained) >= 2 and b.fullmove_number <= 15 and home_) or key_):
+        if gained and ((len(gained) >= 2 and home_ and DV.phase(b) != "endgame") or key_):
             t = m.from_square if m.from_square in a.attacks(sq) else gained[0]
             return f"opens the diagonal for the bishop (it can go to {chess.square_name(t)})"
     return ""

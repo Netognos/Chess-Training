@@ -17,6 +17,8 @@ import math
 
 import chess
 
+from .basics import PN, VAL_K as VAL, fl, rk as _rk, sn
+
 NOMINAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9}
 WDL_A = [-37.45051876, 121.19101539, -132.78783573, 420.70576692]
 WDL_B = [90.26261072, -137.26549898, 71.10130540, 51.35259597]
@@ -332,7 +334,7 @@ def verify(pool, items: list, nodes: int) -> list:
     fens = list(dict.fromkeys(fens))
     res = dict(zip(fens, pool.analyse(fens, nodes=nodes))) if fens else {}
 
-    def cp(f, c):
+    def cp(f):
         r = res.get(f)
         if not r or not r.best:
             return None
@@ -340,19 +342,12 @@ def verify(pool, items: list, nodes: int) -> list:
         return -v                                              # the opponent is to move
     out = []
     for (b, s, ts), g in zip(items, idx):
-        v0 = cp(g.get(s), True) if s in g else None
-        out.append({t: cp(f, True) - v0 for t, f in g.items() if v0 is not None and cp(f, True) is not None})
+        v0 = cp(g.get(s)) if s in g else None
+        out.append({t: cp(f) - v0 for t, f in g.items() if v0 is not None and cp(f) is not None})
     return out
 
 
 # ------------------------------------------------------------------------------------------------ reasons
-PN = {chess.PAWN: "pawn", N: "knight", B: "bishop", R: "rook", Q: "queen", K: "king"}
-VAL = {chess.PAWN: 1, N: 3, B: 3, R: 5, Q: 9, K: 100}
-sn, fl = chess.square_name, chess.square_file
-
-
-def _rk(s: int, c: bool) -> int:
-    return chess.square_rank(s) + 1 if c else 8 - chess.square_rank(s)
 
 
 def _put(b: chess.Board, s: int, t: int) -> chess.Board:

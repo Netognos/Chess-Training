@@ -6,10 +6,11 @@ import re
 
 import chess
 
+from .basics import PN as _N, VAL as _V
 from .positional import PN, VAL
 from .tactic_words import see_square
 
-WORTH = {"pawn": 1, "knight": 3, "bishop": 3, "rook": 5, "queen": 9}
+WORTH = {n: _V[t] for t, n in _N.items() if _V[t]}
 BAD = ("inaccuracy", "mistake", "blunder")
 
 

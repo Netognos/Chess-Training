@@ -7,9 +7,7 @@ from __future__ import annotations
 
 import chess
 
-VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 100}
-NAME = {chess.PAWN: "pawn", chess.KNIGHT: "knight", chess.BISHOP: "bishop", chess.ROOK: "rook", chess.QUEEN: "queen",
-        chess.KING: "king"}
+from .basics import PN as NAME, VAL_K as VAL, balance as _bal
 
 
 def _least_attacker(b: chess.Board, sq: int, col: chess.Color):
@@ -217,11 +215,6 @@ def motif(fen: str, line: list[str], who: chess.Color, max_moves: int = 3) -> st
 
 
 # ------------------------------------------------------------------------------------------------ threats
-def _bal(b: chess.Board, col: chess.Color) -> int:
-    return sum((VAL[p.piece_type] if p.piece_type != chess.KING else 0) * (1 if p.color == col else -1)
-               for p in b.piece_map().values())
-
-
 def _best_capture(b: chess.Board) -> tuple[int, chess.Move | None]:
     best = (0, None)
     for m in b.legal_moves:

@@ -7,7 +7,8 @@ import re
 
 import chess
 
-SIDE = {"w": "White", "b": "Black"}
+from .basics import SIDE
+
 BAD = ("inaccuracy", "mistake", "blunder")
 TITLE = {"opening": "Opening", "middlegame": "Middlegame", "endgame": "Endgame"}
 

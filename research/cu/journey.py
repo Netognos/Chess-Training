@@ -10,10 +10,9 @@ import re
 
 import chess
 
+from .basics import PN, sn
 from . import square_map as SM
 
-PN = SM.PN
-sn = chess.square_name
 BAD = ("inaccuracy", "mistake", "blunder")
 
 

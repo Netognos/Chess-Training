@@ -10,16 +10,14 @@ from __future__ import annotations
 
 import chess
 
+from .basics import balance as material
+
 V = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9}
 BLUE, TEAL, RED = "#1f6fd1", "#16a085", "#c0392b"
 
 
 def _pieces(b, col):
     return {pt: len(b.pieces(pt, col)) for pt in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)}
-
-
-def material(b, col):
-    return sum(V[pt] * (len(b.pieces(pt, col)) - len(b.pieces(pt, not col))) for pt in V)
 
 
 def kind(b: chess.Board) -> str:

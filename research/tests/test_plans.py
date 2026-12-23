@@ -31,7 +31,7 @@ def test_file_plan_and_passer():
 
 def test_short_for_marks_first_and_last():
     ev = [dict(side=True, kind="passer", idx=[10, 14, 18], text="White ran with the passed d-pawn", start=10, end=18)]
-    sh = plans.short_for([], ev)
+    sh = plans.short_for(ev)
     assert sh[10] == "starts the passed pawn run" and sh[18] == "continues the passed pawn run"
 
 

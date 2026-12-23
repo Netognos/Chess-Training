@@ -16,12 +16,10 @@ import re
 import chess
 import yaml
 
+from .basics import SIDE
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "knowledge", "structures"))
 QUEENSIDE, KINGSIDE = range(0, 4), range(4, 8)          # a-d and e-h for majorities
-WING_FILES = {"queenside": {0, 1, 2}, "kingside": {5, 6, 7}}
-SIDE = {chess.WHITE: "White", chess.BLACK: "Black"}
-
-
 @functools.lru_cache(maxsize=1)
 def load() -> dict:
     data = yaml.safe_load(open(os.path.join(ROOT, "structures.yaml")))
@@ -384,7 +382,7 @@ def _generic_plans(b: chess.Board, color: chess.Color, me: dict, opp: dict) -> l
     return P
 
 
-def _valid_item(b: chess.Board, c: chess.Color, p: dict, feats: dict) -> bool:
+def _valid_item(b: chess.Board, c: chess.Color, p: dict) -> bool:
     """A template plan must fit this board: an outpost square not holding an own pawn and safe from enemy pawns,
     a break square a pawn of this side can still reach (own pawn behind it on that file, square not blocked by a pawn)."""
     if p["kind"] == "outpost" and p.get("squares"):
@@ -420,7 +418,7 @@ def analyse(b: chess.Board) -> dict:
     named = named_structures(b)
     plans = {}
     for c in (chess.WHITE, chess.BLACK):
-        ps = [p for s in named for p in s["plans"][c] if _valid_item(b, c, p, feats[c])]
+        ps = [p for s in named for p in s["plans"][c] if _valid_item(b, c, p)]
         ps += _generic_plans(b, c, feats[c], feats[not c])
         plans[c] = ps
     return dict(named=named, features=feats, plans=plans)

@@ -170,8 +170,8 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
                 lost_ += [pt] * max(0, diff)
                 diff2 = len(bm.pieces(pt, them)) - len(b0.pieces(pt, them))
                 won_ += [pt] * max(0, diff2)
-        from .review import material_words
-        words = material_words(won_, lost_)
+        from .material import cancel, name_trade
+        words = name_trade(*cancel(won_, lost_))
         mat0 = sum(V.get(p.piece_type, 0) * (1 if p.color == who else -1) for p in bm.piece_map().values())
         verb = "it wins back " if mat0 < 0 and d <= -mat0 else "it wins "
         # the gain comes later in the sequence (not from the move's own exchange): say so, and name the capture
@@ -375,7 +375,7 @@ def _saves(b: chess.Board, m: chess.Move) -> str | None:
     return f"it saves the attacked {PN1[pt].split()[-1]}"
 
 
-def _sacrifice(b: chess.Board, pv: list[str], us: chess.Color, cp: float, base_fen: str | None) -> str | None:
+def _sacrifice(b: chess.Board, pv: list[str], us: chess.Color, cp: float) -> str | None:
     """The move's own window gives up material while the engine still likes the position: name it a sacrifice and
     say what it is for (an attack on the king, or material that comes back later in the line)."""
     bad = cp is None or cp < -100
@@ -408,13 +408,13 @@ def _sacrifice(b: chess.Board, pv: list[str], us: chess.Color, cp: float, base_f
         zone = chess.SquareSet(chess.BB_KING_ATTACKS[ek])
         aim = sum(1 for sq in zone for a in t.attackers(us, sq) if t.piece_type_at(a) not in (chess.PAWN, chess.KING))
     back = mat(t) - mat(bm)
-    from .review import material_words
+    from .material import cancel, name_trade
     # name what is given, from the window's captures
     gone = [pt for pt in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT, chess.PAWN)
             for _ in range(max(0, len(bm.pieces(pt, us)) - len(w.pieces(pt, us))))]
     got = [pt for pt in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT, chess.PAWN)
            for _ in range(max(0, len(bm.pieces(pt, not us)) - len(w.pieces(pt, not us))))]
-    what = material_words(gone, got) or "material"
+    what = name_trade(*cancel(gone, got)) or "material"
     promo = None
     tp = b.copy(stack=False)
     for u in pv[:12]:
@@ -436,7 +436,7 @@ def _sacrifice(b: chess.Board, pv: list[str], us: chess.Color, cp: float, base_f
                  for _ in range(max(0, len(bm.pieces(pt, us)) - len(t.pieces(pt, us))))]
         got2 = [pt for pt in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT, chess.PAWN)
                 for _ in range(max(0, len(bm.pieces(pt, not us)) - len(t.pieces(pt, not us))))]
-        return f"it gives up {material_words(gone2, got2) or what} over the line"
+        return f"it gives up {name_trade(*cancel(gone2, got2)) or what} over the line"
     if checks >= 2 or aim >= 3:
         why = "for an attack on the king" + (f" ({checks} checks follow in the line)" if checks >= 2 else "")
     elif back >= 0:
@@ -496,7 +496,7 @@ def _threat_after(b: chess.Board, m0: chess.Move) -> str | None:
                     # the attacked piece has no safe square: the push traps it
                     z = y.copy(stack=False)
                     z.turn = not us
-                    def _escape_ok(q, z=z, t=t):
+                    def _escape_ok(q, z=z):
                         w = z.copy(stack=False)
                         w.push(q)
                         if see_square(w, q.to_square, us) <= 0:
@@ -649,7 +649,7 @@ def why_best(b: chess.Board, lines: list, played: str | None = None, played_line
         if mo and ("fork" in mo or "discover" in mo or "pin" in mo):
             eb.insert(0, mo.replace(f"{san} ", "it ", 1) if mo.startswith(san + " ") else mo)
             eb = [eb[0]] + [x for x in eb[1:] if not x.startswith("attacks")]
-        sac = _sacrifice(b, best.pv, us, cp_best, base_fen)
+        sac = _sacrifice(b, best.pv, us, cp_best)
         if sac:
             eb = [sac] + [x for x in eb if not x.startswith(("it wins", "it threatens", "takes the"))]
     # what it prepares: the next own move of the line
@@ -723,7 +723,7 @@ def answer_idea(fen_after: str, pv: list[str], who: chess.Color) -> list[str]:
     """What the opponent's answer achieves over the whole line (for explaining a mistake)."""
     own = effect(fen_after, pv, who, None, None, first=True)
     try:
-        sac = _sacrifice(chess.Board(fen_after), pv, who, 0, None)
+        sac = _sacrifice(chess.Board(fen_after), pv, who, 0)
     except Exception:    # noqa: BLE001
         sac = None
     if sac:
