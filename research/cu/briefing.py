@@ -933,7 +933,7 @@ def _because(b: chess.Board, who: bool, castles: bool = False) -> list:
     if pas and not [p for p in b.pieces(chess.PAWN, not who) if _passed(b, p) and _rk(p, not who) >= 5]:
         out.append((2, f"the passed pawn on {sn(max(pas, key=lambda p: _rk(p, who)))}"))
     x, y = (sum(b.piece_type_at(s) in MINOR and _rk(s, z) == 1 for s in chess.SquareSet(b.occupied_co[z])) for z in (who, not who))
-    if y - x >= 2:
+    if y - x >= 2 and DV.pieces(b) > 6:
         out.append((2, f"a lead in development ({y - x} more pieces out)"))
     if len(b.pieces(chess.BISHOP, who)) == 2 and len(b.pieces(chess.BISHOP, not who)) < 2:
         out.append((1.4, "the bishop pair"))
@@ -977,6 +977,7 @@ def write(g: dict) -> None:
         card = dict(ply=i, phase=ph, start=start, kings=_kings(b, ph), stand=stand + (f": {now}" if now else ", with " + " and ".join(why[:2]) if why else "") + "." + (
             f" {SIDE[who]} wants to trade pieces from here, {SIDE[not who]} wants to keep them on." if who is not None and abs(e.get("cp") or 0) >= 200 and balance(b, who) >= 2 else ""),
                     structure=structure(b, ph), sides={})
+        card["stand"] += _uneven(b, card["stand"])
         if ph == "endgame":
             from .endgame_types import classify
             t = classify(b)
@@ -1156,9 +1157,21 @@ def _idea(b: chess.Board, rt: list, c: bool, ph: str) -> str:
         z = wing(push[0]["path"][-1])
         return f"gain space with the pawns {'in the centre' if z == 'centre' else 'on the ' + z}, and only then look for a target"
     e = max(rt, key=lambda x: (x["piece"] != chess.PAWN, len(x["path"]), x["w"]))
+    if e["piece"] == chess.PAWN:
+        return later.replace("there is nothing to attack yet: ", "") + f"more space with the pawn to {sn(e['path'][-1])}, then the pieces follow"
     if ph == "endgame" and any(x["piece"] == chess.KING for x in rt):
         return later.replace("there is nothing to attack yet: ", "nothing falls at the moment: ") + "bring the king into play and wait for a weak point"
     return (later if weak else "there is no weak point to attack yet: first ") + f"a better place for the {PN[e['piece']]}, on {sn(e['path'][-1])}"
+
+
+def _uneven(b: chess.Board, said: str) -> str:
+    """What each side has that the other has not, when the sentence above does not tell it."""
+    diff = [len(b.pieces(t, True)) - len(b.pieces(t, False)) for t in (chess.PAWN, chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)]
+    if not any(diff) or not any(diff[1:]) and abs(diff[0]) < 1:
+        return ""
+    c = balance(b, True) > 0 or balance(b, True) == 0 and next((d for d in reversed(diff) if d), 0) > 0
+    t = _more(b, c)
+    return "" if not t or _low(t) in said.lower() else f" {SIDE[c]} has {_low(t)}."
 
 
 def _low(t: str) -> str:
@@ -1273,7 +1286,7 @@ def _new_endings(g: dict, at: list) -> list:
             continue
         name = "queens" if now[0] else "rooks" if now[1] and not now[2] else "rooks and minor pieces" if now[1] else "minor pieces" if now[2] else ""
         card = dict(ply=i, phase="endgame", title="Now it is another endgame", start=f"only kings{', ' + name if name and ' and ' in name else ' and ' + name if name else ''}{' and pawns' if b.pawns else ''} are left" if name else "only kings and pawns are left",
-                    kings=_kings(b, "endgame"), stand=stand + ".", structure=structure(b, "endgame"), sides={KEY[c]: _dress(how[c]) for c in (True, False)})
+                    kings=_kings(b, "endgame"), stand=stand + "." + _uneven(b, stand), structure=structure(b, "endgame"), sides={KEY[c]: _dress(how[c]) for c in (True, False)})
         if t:
             card["type"] = dict(name=t["name"], result=t["result"], stronger=t["stronger"], attack=t["attack"], defend=t["defend"])
         out.append(card)

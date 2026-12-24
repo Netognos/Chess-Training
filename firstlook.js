@@ -18,10 +18,12 @@ export function loose(fen, board) {
 export function nullFen(fen) { const f = fen.split(" "); f[1] = f[1] === "w" ? "b" : "w"; f[3] = "-"; return f.join(" "); }
 const list = (l) => { const x = l.slice(0, 3).map((q) => `the ${q.name} on ${q.sq}`); return x.length > 1 ? `${x.slice(0, -1).join(", ")} and ${x[x.length - 1]}` : x[0]; };
 // threat: { san, gain in pawns, mate } | null
+export const inCheck = (fen) => { const b = men(fen), w = fen.split(" ")[1] === "w", k = b.indexOf(w ? "K" : "k"); return k >= 0 && attackers(b, k, !w).length > 0; };
 export function answer(fen, threat) {
-  const l = loose(fen), mine = l.filter((x) => x.mine), theirs = l.filter((x) => !x.mine), out = [];
-  out.push(mine.length ? `In danger on your side: ${list(mine)}.` : "Nothing of yours is in danger at once.");
-  out.push(theirs.length ? `In danger on the other side: ${list(theirs)}.` : "Nothing of the other side hangs, so look for checks, forks and pins.");
+  const l = loose(fen), mine = l.filter((x) => x.mine), theirs = l.filter((x) => !x.mine), out = inCheck(fen) ? ["You are in check: that comes first. Move the king, block the check, or take the piece that gives it."] : [];
+  const chk = out.length;
+  if (mine.length || !chk) out.push(mine.length ? `In danger on your side: ${list(mine)}.` : "Nothing of yours is in danger at once.");
+  if (theirs.length || !chk) out.push(theirs.length ? `In danger on the other side: ${list(theirs)}.` : "Nothing of the other side hangs, so look for checks, forks and pins.");
   if (threat) out.push(threat.mate ? `The threat: ${threat.san}, with mate.` : threat.gain >= 1.5 ? `The threat: ${threat.san}. Your move has to deal with it, or be stronger.` : "There is no big threat: you have time for your own idea.");
   return { text: out, marks: Object.fromEntries(l.slice(0, 6).map((x) => [x.sq, "hl"])) };
 }

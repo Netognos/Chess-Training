@@ -254,7 +254,7 @@ def rows(b, c, card, where):
                 if z and z[1]:
                     path = [ps(q) for q in z[2].split("-")]
                     ok("plan piece", b.piece_at(path[0]) == chess.Piece(chess.PIECE_SYMBOLS.index(z[1].lower()), c), w, part)
-                    if (z[3] or "").startswith("there ") and b.piece_at(path[-1]) is None and part.startswith("1.") and not t.startswith("Against"):      # later moves are played on another board
+                    if (z[3] or "").startswith("there ") and b.piece_at(path[-1]) is None and part.startswith("1.") and len(path) == 2 and not t.startswith("Against"):      # later moves are played on another board
                         facts(b, c, path[0], path[-1], z[3], w)
         if k in ("Strongest piece", "Weakest piece"):
             if t.startswith("None stands out"):

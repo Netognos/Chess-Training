@@ -635,9 +635,10 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
   // what players of this level find: one line for the game, and the box behind the label of a move
   function humanLine() {
     const H = opts.human; if (!H) return "";
+    if (H.state === "wait") return `<p class="rv-human small muted">You will see it here as soon as the explanations are ready.</p>`;
     if (H.state === "off" && !H.summary().text) return H.asked ? `<p class="rv-human small"><button class="rv-link" data-a="humon">Which mistakes could you have found?</button></p>` : `<p class="rv-human">Which mistakes could you have found, and which are normal to miss at your level? <button class="btn small secondary" data-a="humon">Find out (${H.MB} MB, once)</button> <button class="rv-link small" data-a="humno">Not now</button></p>`;
     if (H.state === "error") return `<p class="rv-human small muted">The estimate of what players of your level find could not be made. <button class="rv-link" data-a="humon">Try again</button></p>`;
-    const S = H.summary(); if (!S.text) return H.state === "busy" ? `<p class="rv-human small muted">${H.load < 1 ? `Loading the model of human play: ${Math.round(H.load * 100)}%` : "Looking at what players of your level find…"}</p>` : "";
+    const S = H.summary(); if (S.parts.some((x) => x.key === "unknown") && H.state !== "off") return `<p class="rv-human small muted">Still looking at your mistakes…</p>`; if (!S.text) return H.state === "busy" ? `<p class="rv-human small muted">${H.load < 1 ? `Loading the model of human play: ${Math.round(H.load * 100)}%` : "Looking at what players of your level find…"}</p>` : "";
     const mv = (k, t) => `<button class="rv-link" data-k="${k}">${esc(t)}</button>`, name = (k) => `${P[k].num.replace(/\.+$/, "")}${P[k].color === "w" ? "." : "..."}${P[k].san}`;
     return `<p class="rv-human"><b>${esc(S.lead)}</b> ${S.parts.map((x) => S.n === 1 || !["find", "normal", "hard"].includes(x.key) ? (x.moves.length === 1 ? mv(x.moves[0], x.text) : esc(x.text)) : `${esc(x.text)} (${x.moves.map((k) => mv(k, name(k))).join(", ")})`).join(", ")}.</p>`;
   }
@@ -749,7 +750,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     const now = P[st.k], p = P[st.k - 1];
     const chips = `<div class="rv-card"><b>Show on the board</b><div class="rv-layers">${LAYERS.map(([k, l]) => `<label class="rv-chip"><input type="checkbox" data-layer="${k}" ${st.layers.has(k) ? "checked" : ""}> <span class="rv-sw rv-sw-${k}"></span>${l}</label>`).join("")}</div></div>`, legend = `<details class="rv-part rv-legend" open><summary>What do the signs on the board mean?</summary><ul class="rv-list"><li><b>Green arrow:</b> the better move.</li><li><b>Orange dashed arrow:</b> what the opponent threatens.</li><li><b>In a line:</b> the arrow is the move just played, grey for the other side's reply. Red shows what goes wrong or what is attacked.</li><li><b>Blue arrows:</b> the plan, in order 1, 2, 3.</li><li><b>Green dot on a piece:</b> it has a move that costs nothing.</li><li><b>Gold dot:</b> the only piece with a good move.</li><li><b>Number next to the move:</b> who stands better, in pawns. Plus is for White, minus for Black. Tap it to see it in words.</li></ul></details>`;
     if (!p) return `<div class="rv-card"><p class="rv-text">Each move is played on the board first and explained after it. Blue arrows show what that player wants next. Tap any piece for its story: what it is worth, why, and where it would be worth more or less.</p></div>${openingCard()}${legend}${chips}`;
-    const hum = opts.human?.at(st.k - 1, st.level) || null, mom = MOM.find((m) => +m.ply === +p.ply), brief = BRIEF[st.k];
+    const hum = opts.human?.at(st.k - 1, st.level, st.lv) || null, mom = MOM.find((m) => +m.ply === +p.ply), brief = BRIEF[st.k];
     return `
       <div class="rv-card">
         <p class="rv-text">${esc(toYou(say(mom?.text)) || spoken(p, kindOf(p)))}</p>${hum ? `<p class="rv-text rv-humtext"><b>${esc(hum.chip)}.</b> ${esc(hum.text)}</p>${humanBox(hum)}` : ""}${deeper(p)}
@@ -812,7 +813,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
   const words = (t) => String(t).replace(PATH, (_, p, a, r) => { const q = r.slice(1).split("-"); return `${p ? PN[p] : "pawn"} from ${a} ${q.length > 1 ? `via ${q.slice(0, -1).join(" and ")} ` : ""}to ${q[q.length - 1]}`; })
     .replace(SAN, (_, d, m, x, to, f, pt, pr) => (m === "O-O-O" ? "castling queenside" : m === "O-O" ? "castling" : f ? `${f}-pawn takes ${pt}` : `${PN[m[0]]}${from(m)} ${x ? "takes" : "to"} ${to}`) + (pr ? " and a new queen" : ""))
     .replace(/\.\.\.([a-h][1-8])/g, "pawn to $1").replace(/\bafter ([a-h][1-8])(?= and| the|,)/g, "after pawn to $1").replace(/break pawn from/g, "pawn break from").replace(/pawn break is pawn/g, "pawn break is the pawn").replace(/(castling(?: queenside)?) castles/g, "$1, which brings the king to safety")
-    .replace(/((?:king|queen|rook|bishop|knight|[a-h]-pawn) (?:takes|to) [a-h][1-8]) takes the/g, "$1, which wins the").replace(/((?:takes|to) [a-h][1-8]) takes (it|back)\b/g, "$1, which takes $2").replace(/(\b[a-h][1-8]) (brings the pawn|prepares)/g, "pawn to $1, which $2").replace(/pawn pawn to/g, "pawn to").replace(/(wins|gives|takes|attacks) the pawn on ([a-h][1-8]) on \2/g, "$1 the pawn on $2").replace(/((?:king|queen|rook|bishop|knight|[a-h]-pawn) (?:takes|to) [a-h][1-8]) (trades|wins|gives|attacks|prepares|brings|defends|pins|forks|protects|threatens|covers|puts|opens|supports|blocks|stops|keeps|frees|makes|pushes)\b/g, "$1, which $2")
+    .replace(/((?:king|queen|rook|bishop|knight|[a-h]-pawn) (?:takes|to) [a-h][1-8]) takes the/g, "$1, which wins the").replace(/(takes [a-h][1-8]) takes it\b/g, "$1 and wins it").replace(/((?:takes|to) [a-h][1-8]) takes (it|back)\b/g, "$1, which takes $2").replace(/(\b[a-h][1-8]) (brings the pawn|prepares)/g, "pawn to $1, which $2").replace(/pawn pawn to/g, "pawn to").replace(/(wins|gives|takes|attacks) the pawn on ([a-h][1-8]) on \2/g, "$1 the pawn on $2").replace(/((?:king|queen|rook|bishop|knight|[a-h]-pawn) (?:takes|to) [a-h][1-8]) (trades|wins|gives|attacks|prepares|brings|defends|pins|forks|protects|threatens|covers|puts|opens|supports|blocks|stops|keeps|frees|makes|pushes)\b/g, "$1, which $2")
     .replace(/allows (king|queen|rook|bishop|knight|[a-h]-pawn) takes/g, "allows the $1 to take").replace(/against (king|queen|rook|bishop|knight|[a-h]-pawn) takes/g, "against the $1 taking").replace(/([.!?] )([a-z]{3,})/g, (_, a, b) => a + b[0].toUpperCase() + b.slice(1));
   function movesIn(t, fen) {                       // the moves a text names, as [from, to], when they can be seen on this board
     const out = [], b = pieces(fen); for (const [, p, a, r] of t.matchAll(PATH)) { let q = a; if (!b[idx(a)] || (p || "P") !== b[idx(a)].toUpperCase()) continue; for (const z of r.slice(1).split("-")) { out.push([q, z]); q = z; } }
@@ -862,6 +863,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     const story = (T.story?.length ? T.story : CV?.main_story ? sentences(CV.main_story) : []).map(tidy).map((x, n) => ({ x, n, r: refs(x)[0] ?? (n ? null : -1) }));
     for (let n = 1; n < story.length; n++) if (story[n].r === null) story[n].r = /resigned|on the board\.$|lost on time|agreed|stalemate/.test(story[n].x) ? 1e4 : story[n - 1].r;
     story.sort((a, b) => a.r - b.r || a.n - b.n).forEach(({ x }, n) => {
+      x = key.has(refs(x)[0]) && /^\d+\.+\S+ (?:took|cost|decided)/.test(x) ? x.replace(/: .*$/, ".") : x;
       const r = refs(x), p = r.length ? P[r[0]] : null, an = p && /decided the game/.test(x) ? (p.lines || []).find((l) => l.kind === "refutation")?.moves[1] : null, t = lessCode(x);
       add("The story", "The story", an && /decided the game\.$/.test(t) ? `${t.slice(0, -1)}: the answer is ${an.san}.${(() => { const l = new RegExp(`^After ${SEQ}: (.*)$`).exec((T.moments || []).find((m) => m.idx === r[0])?.what || ""); return l ? ` A few moves later ${l[1]}` : ""; })()}` : x, { whole: x.length < 175, ...(r.length || n ? {} : { k: openEnd }) , ...(/resigned|on the board\.$/.test(x) && !r.length ? { k: N, arrows: data.end_line?.moves?.[0] ? [{ from: data.end_line.moves[0].uci.slice(0, 2), to: data.end_line.moves[0].uci.slice(2, 4), color: "#c0392b", opacity: 0.85 }] : undefined } : {}) });
     });
@@ -890,6 +892,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     // middlegame and endgame: what the position asked of both sides, on the board
     const mine = mySide, other = mine === "white" ? "black" : "white", whose = (sd) => (YOU ? (sd === mine ? "Your plan" : "Your opponent's plan") : `${sd === "white" ? "White" : "Black"}'s plan`), poss = (sd) => (YOU && sd === mine ? "your" : sd === "white" ? "White's" : "Black's");
     // "Ra8-c8 (to use the half-open c-file)" as a sentence of the coach, with only its own arrows
+    const cap1 = (x) => x[0].toUpperCase() + x.slice(1);
     function steps(tab, sd, r, at, most, goal = "") {
       const t0 = r.t.replace(/\.$/, ""), ag = /^Against ([^:]+): /.exec(t0), used = new Set(), arrows = [], sane = (y) => words(toYou(y.replace(/^after [^:()]+: /, "")));
       const list = t0.replace(/^Against [^:]+: /, "").split(/;\s+(?=\d\. )/).slice(0, most).map((y, n) => {
@@ -901,8 +904,8 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
         return `${mv[0].toUpperCase()}${mv.slice(1)}${m[2] ? (/^to /.test(m[2]) ? `, ${sane(m[2])}` : /^(there|where) /.test(m[2]) ? `: ${sane(m[2])}` : `: it ${sane(m[2])}`) : ""}`;
       }).filter(Boolean); if (sd !== mine) for (let n = list.length - 1; n >= 0 && list.length > 1; n--) if (!/[:,]/.test(list[n])) list.splice(n, 1);
       if (!list.length || (list.length === 1 && !goal && !/[:,]/.test(list[0]))) return;
-      const foe = sd === "white" ? "Black" : "White", lead = ag ? `If ${YOU && ME === foe ? "you play" : `${foe} plays`} ${words(ag[1]).replace(/^([a-h][1-8])/, "pawn to $1")} first:` : list.length > 1 ? "In this order:" : "First of all:";
-      B.push({ tab, title: sd === mine ? "How to do it" : `${YOU ? "Your opponent" : foe === "Black" ? "White" : "Black"} wants`, k: at, i: null, html: goal ? `${esc(words(toYou(goal)))} ${esc(lead)}` : esc(lead), list, arrows, marks: null });
+      const foe = sd === "white" ? "Black" : "White", lead = ag ? `If ${YOU && ME === foe ? "you play" : `${foe} plays`} ${words(ag[1]).replace(/^([a-h][1-8])/, "pawn to $1")} first:` : /passed pawn there/.test(goal) && !list.some((x) => /^Pawn/.test(x)) ? "First get ready for it:" : list.length > 1 ? "In this order:" : "First of all:";
+      B.push({ tab, title: sd === mine ? (YOU ? "Your plan" : `${ME}'s plan`) : `${YOU ? "Your opponent" : foe === "Black" ? "White" : "Black"} wants`, k: at, i: null, html: goal ? `<b>${esc(cap1(words(lessCode(toYou(goal)).replace(/^([a-h][1-8]) /, "pawn to $1 ")).replace(/:? see how .*$/, ".")))}</b> ${esc(lead)}` : esc(lead), list, arrows, marks: null });
     }
     function wants(tab, sd, r, at, most) {
       const slow = r.t.replace(/^Against [^:]+: /, "").replace(/\(after [^:()]+: /g, "(").split(/(?:Longer plan, when nothing urgent is going on|Later(?:, when nothing urgent is going on)?): /), items = (x) => x.replace(/^First the tactics on the board; then /, "").trim().replace(/\.$/, "").split(/;\s+(?![^()]*\))/).map((y) => y.replace(/^\d\. /, "").trim()).filter(Boolean);
@@ -923,11 +926,16 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
       if (C) { add(tab, ph === "middlegame" && T.aims ? "The pieces meet" : `The ${ph} starts`, [C.stand, C.kings, `${C.stand}${C.kings || ""}`.length < 60 ? sentences(C.structure?.text || "")[0] : ""].filter(Boolean).join(" "), { k: at, max: 1 }); if (C.structure?.text) add(tab, `The pawns${C.structure.name ? `: ${C.structure.name}` : ""}`, `${C.stand}${C.kings || ""}`.length < 60 && sentences(C.structure.text).length > 1 ? sentences(C.structure.text).slice(1).join(" ") : C.structure.text, { k: at, max: 1 }); }
       for (const sd of [mine, other]) {
         const aim = ph === "middlegame" && !(C?.sides?.[sd] || []).some((y) => y.k === "Plan") && T.aims?.[sd], RANK = ["Right now", "Material", "Plan", "Where to play", "Key pawn break", "Next moves", "Watch out"], R = [...(C?.sides?.[sd] || [])].sort((x, y) => (RANK.indexOf(x.k) + 1 || 99) - (RANK.indexOf(y.k) + 1 || 99)), me = sd === mine;
-        const far = (r) => { const m = /worth ([\d.]+), normal is (\d)/.exec(r.t); return !m || (r.k === "Weakest piece" ? m[2] - m[1] : m[1] - m[2]) / m[2] >= 0.12; }, hi = R.find((r) => r.k === "Strongest piece" && far(r)), lo = R.find((r) => r.k === "Weakest piece" && !/stands well/.test(r.t) && far(r));
-        const bit = (r) => { const t = sentences(r.t)[0].replace(/ \(worth [^)]*\)/, ""); return t[0].toLowerCase() + t.slice(1); };
-        if (me && (hi || lo)) add(tab, YOU ? "Your pieces" : `${ME}'s pieces`, [hi && `The star is ${bit(hi).replace(/\.$/, "")}${/:/.test(bit(hi)) ? "" : ", which does the most work"}.`, lo && `The one that needs help is ${bit(lo).replace(/ does the least.*$/, "").replace(/\.?$/, ".")}`].filter(Boolean).join(" "), { k: at, whole: true, marks: Object.fromEntries([...(hi?.marks || []), ...(lo?.marks || [])].map((q) => [q, "hl"])) });
+        const get = (k) => R.find((y) => y.k === k), G = get("Plan") || get("Where to play"), first = (r, n = 1) => (r ? sentences(r.t).slice(0, n).join(" ") : "");
+        if (get("Next moves")) {                                // the goal, the moves of one line, and what to watch: one page for each side
+          const now = get("Right now"), W = get("Watch out"), M = get("Material");
+          const goal = now ? first(now) : get("Plan") ? first(G) : G ? first(G).replace(/^(On|In) /, (z) => `Play ${z.toLowerCase()}`) : M ? first(M) : "";
+          steps(tab, sd, get("Next moves"), at, me ? 3 : 2, goal);
+          if (me && W && !now) add(tab, "Watch out", W.t.replace(/^Its (own )?/, YOU ? "Your " : `${ME}'s `), { k: at, max: 1 });
+          continue;
+        }
         for (const r of R) { if (/piece$/.test(r.k)) continue;
-          if (r.k === "Next moves") { steps(tab, sd, r, at, me ? 3 : 2, me ? "" : sentences(R.find((y) => y.k === "Plan")?.t || "")[0] || ""); continue; } if (r.k === "Wants to play") { wants(tab, sd, r, at, me ? 2 : 1); continue; } if (/^(Second target|Outposts)$/.test(r.k) || (r.k === "Key pawn break" && /not yet|Not yet|longer plan/.test(r.t) && R.some((y) => y.k === "Plan"))) continue;
+          if (r.k === "Next moves") { steps(tab, sd, r, at, me ? 3 : 2, ""); continue; } if (r.k === "Wants to play") { wants(tab, sd, r, at, me ? 2 : 1); continue; } if (/^(Second target|Outposts)$/.test(r.k) || (r.k === "Key pawn break" && /not yet|Not yet|longer plan/.test(r.t) && R.some((y) => y.k === "Plan"))) continue;
           if (!me || (aim && (r.k === "Where to play" || r.k === "Second target" || (r.k === "Key pawn break" && /pawn break/.test(aim.text))))) continue;
           add(tab, r.k === "Watch out" ? "Watch out" : r.k === "Right now" ? "First things first" : whose(sd), (r.k === "Watch out" ? r.t.replace(/^Its (own )?/, YOU ? "Your " : `${ME}'s `) : r.k === "Material" ? r.t[0].toLowerCase() + r.t.slice(1) : r.t).replace(/^([a-h][1-8]): (.)/, (_, q, c) => `${q}. ${c.toUpperCase()}`), { k: at, max: r.k === "Plan" ? 2 : r.k === "Watch out" ? 2 : 1, lead: { "Right now": "Right now:", Material: "The balance:", Plan: "The plan:", "Second target": "The second target:", "Watch out": "Take care of this:", "Where to play": "Here you should play:", "Key pawn break": "The pawn move to aim for:", Outposts: "A strong square:" }[r.k] || `${r.k}:`, arrows: (r.arrows || []).map(([a, b]) => ({ from: a, to: b, color: "#1f6fd1", opacity: 0.85 })), marks: r.marks?.length ? Object.fromEntries(r.marks.map((q) => [q, "hl"])) : undefined }); }
       }
@@ -1040,7 +1048,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     draw(); panel();
   }
   // nobody should have to scroll to hear the coach: what does not fit goes behind "Read on" (the Explain sheet), whole sentences only
-  const sentences = (t) => { const out = []; for (const x of t.split(/(?<=[.!?])\s+(?=[A-Z(])/)) { const l = out[out.length - 1]; if (l && /(^|[\s(])\d+\.$/.test(l)) out[out.length - 1] = `${l} ${x}`; else out.push(x); } return out; };
+  const sentences = (t) => { const out = []; for (const x of t.split(/(?<![a-h1-8][1-8+#O]\?{1,2})(?<=[.!?])\s+(?=[A-Z(])/)) { const l = out[out.length - 1]; if (l && /(^|[\s(])\d+\.$/.test(l)) out[out.length - 1] = `${l} ${x}`; else out.push(x); } return out; };
   function fit(b) {
     const over = () => b.scrollHeight > b.clientHeight + 1, say = b.querySelector(".rv-main-say"), sizes = window.innerHeight < 700 ? [18, 16.5, 15, 14.5, 14] : [20, 18, 17, 16, 15.5, 15];
     if (st.tour !== null && !st.line && !st.retry) sizes.splice(0, 9, ...(window.innerHeight < 700 ? [15.5, 14.5, 14] : [17, 16, 15, 14.5]));
@@ -1051,7 +1059,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
       for (const z of sizes.slice(2)) { b.style.fontSize = z + "px"; if (!over()) return; }
     }
     const more = document.createElement("button"); more.className = "rv-link rv-more"; more.textContent = "Read on";
-    if (st.tour !== null && !b.querySelector(".rv-main-say")) { const x = b.querySelector(".rv-walk"); if (beat().list) { const l = [...b.querySelectorAll(".rv-takes li")]; while (over() && l.length > 1) l.pop().remove(); return; }
+    if (st.tour !== null && !b.querySelector(".rv-main-say")) { const x = b.querySelector(".rv-walk"); if (beat().list) { const l = [...b.querySelectorAll(".rv-takes li")]; while (over() && l.length > 1) l.pop().remove(); const g = b.querySelector(".rv-walk"), shown = l.length; if (over() && g) { const h = g.querySelector("b"); if (h) g.replaceChildren(h); } if (over() && g) { g.textContent = `${g.textContent.split(/[:.,] /)[0].replace(/[.:]$/, "")}.`; } const x = beat(); if (x.arrows?.some((y) => +y.label > shown)) { x.arrows = x.arrows.filter((y) => !(+y.label > shown)); draw(); } return; }
       if (x) { more.dataset.a = "report"; const c = b.querySelector(".rv-cap"); if (c && b.querySelector(".rv-mchip")) { c.remove(); if (!over()) return; } x.append(" ", more); while (over() && x.childNodes.length > 2) { const l = more.previousSibling.previousSibling || x.firstChild; if (l === more) break; const w = l.nodeType === 3 ? l.textContent.trimEnd().split(" ") : []; if (w.length > 1) { w.pop(); l.textContent = `${w.join(" ").replace(/[…,;:.]+$/, "")}…`; } else l.remove(); } } return; }
     if (!say) {                                    // a piece: the first parts, the rest in a sheet
       const c = b.querySelector(".rv-card"); if (!c) return;
@@ -1064,10 +1072,14 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     more.dataset.a = "explain"; const ln = b.querySelector(".rv-lines"); if (ln) ln.append(more); else say.after(" ", more);
     const bt = [...b.querySelectorAll(".rv-line")]; while (over() && bt.length > 1) bt.pop().remove();
     for (const x of [...b.querySelectorAll(".rv-extra")].reverse()) if (over()) { if (x.dataset.plan) st.noPlan = st.k; x.remove(); }
-    const l = sentences(say.textContent);
+    const all = say.textContent, l = sentences(all);
     while (over() && l.length > 1) { l.pop(); say.textContent = l.join(" "); }
+    if ((over() || say.textContent.length < 60) && all.length > say.textContent.length && ln) {      // the words matter more than the button for the line
+      ln.querySelectorAll(".rv-line").forEach((x) => x.remove()); if (!ln.querySelector(".rv-hum")) { say.after(" ", more); ln.remove(); }
+      l.splice(0, l.length, ...sentences(all)); say.textContent = all; while (over() && l.length > 1) { l.pop(); say.textContent = l.join(" "); }
+    }
     const w = say.textContent.split(" "); while (over() && w.length > 6) { w.pop(); say.textContent = `${w.join(" ").replace(/[,;:]$/, "")}…`; }
-    if (over() && ln) { say.after(" ", more); ln.remove(); }
+    if (over() && ln?.isConnected) { say.after(" ", more); if (!ln.querySelector(".rv-hum")) ln.remove(); }
     for (const z of [...sizes].reverse()) { const old = b.style.fontSize; b.style.fontSize = z + "px"; if (over()) { b.style.fontSize = old; break; } }
   }
   function bubble() {
@@ -1157,7 +1169,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     else if (a === "humno") { opts.human.no(); }
     else if (a === "hum-" || a === "hum+") { st.lv = true; opts.human.set(opts.human.shift + (a === "hum+" ? 100 : -100)); }
     else if (a === "humkeep") opts.human.keep();
-    else if (a === "humset") { const n = +$(".rv-humnum").value; if (n >= 100 && n <= 3000) opts.human.from(n, $(".rv-humsys").value); }
+    else if (a === "humset") { const n = +$(".rv-humnum").value; if (n >= 100 && n <= 3000) { st.lv = true; opts.human.from(n, $(".rv-humsys").value); } else tip("A rating is a number between 100 and 3000."); }
     else if (a.startsWith("lv:")) { setLevel(a.slice(3)); summary(); render(); st.sheet = "report"; sheet(); }
     else if (a === "pzexit") go(st.k + 1);
   }

@@ -55,7 +55,7 @@ def test_safety(out):
     assert out["noNextMap"]["key"] == "absent" and out["noProb"]["key"] == "absent" and out["noProb"]["todo"] == 1
     assert out["last"]["key"] == "hard" and out["lastNoMap"]["key"] == "normal"
     assert all(q["need"] == [] and q["key"] == "absent" for q in out["quiet"])
-    assert out["same"] and out["open"]["t"] == ["", "", ""] and out["open"]["ex"] == []
+    assert out["same"] and out["open"]["t"] == ["", "", ""] and "numbers do not decide" in " ".join(out["open"]["ex"])
     words = " ".join(t for k in ("find", "avoid", "normal", "strong", "hard", "black", "punished") for t in out[k]["t"] + [out[k]["ov"]] + out[k]["ex"]).lower()
     assert not any(w in words for w in ("%", "maia", "should have", "would have", "good move!", "correct", "centipawn", "null", "undefined", "nan"))
 

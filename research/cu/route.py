@@ -155,7 +155,7 @@ def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
             continue                                           # the first move is always named, another one only with a reason
         came = next((seq[j][0].san(seq[j][1]).rstrip("+#") for j in range(k - 1, -1, -1) if seq[j][0].turn != c and f"on {sn(seq[j][1].to_square)}" in r
                      and b.piece_at(seq[j][1].to_square) != x.piece_at(seq[j][1].to_square)), "")      # the man that the reason names came there on the way
-        if any(e["cap"] and e["path"][-1] == m.to_square for e in out) and x.is_capture(m):
+        if any((e["cap"] and x.is_capture(m) or e["piece"] == pt) and e["path"][-1] == m.to_square for e in out):
             continue
         out.append(dict(after=came, san=x.san(m), path=[m.from_square, m.to_square], why=r, w=w, piece=pt, side=c, k=i, castle=x.is_castling(m), cap=x.is_capture(m)))
     out = _possible(b, out, c)

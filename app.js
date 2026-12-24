@@ -4,7 +4,7 @@ import { SECTIONS, TITLES, PARENT, ICONS, tidy, applyTheme, themePref, setThemeP
 import * as CR from "./coachreview.js";
 import { humanOf, wanted as humanWanted, MB as HUMAN_MB } from "./humanview.js";
 import { trainOrder, across } from "./human.js";
-import { answer as firstLook, nullFen } from "./firstlook.js";
+import { answer as firstLook, nullFen, inCheck } from "./firstlook.js";
 import { Chess } from "./vendor/chess.js";
 import { Engine, lineToCp, winPct, fmtScore } from "./engine.js";
 import { Board } from "./board.js";
@@ -898,7 +898,7 @@ function askFirst(cur, brd) {
   $("#pfb").append(box);
   box.querySelector("button").onclick = async (e) => {
     e.target.disabled = true; let t = null;
-    try { const f = nullFen(cur.fen), c = new Chess(f), [[now], [z]] = await Promise.all([analyseMemo(cur.fen, { movetime: 900 }), analyseMemo(f, { movetime: 500 })]);
+    if (!inCheck(cur.fen)) try { const f = nullFen(cur.fen), c = new Chess(f), [[now], [z]] = await Promise.all([analyseMemo(cur.fen, { movetime: 900 }), analyseMemo(f, { movetime: 500 })]);
       if (z?.pv?.[0]) { const m = c.move({ from: z.pv[0].slice(0, 2), to: z.pv[0].slice(2, 4), promotion: z.pv[0][4] }); t = { san: m.san, mate: z.mate != null && z.mate > 0, gain: lineToCp(z) < 80 ? 0 : (lineToCp(z) + lineToCp(now)) / 100 }; }
     } catch { /* in check: the turn cannot be passed on */ }
     if (!box.isConnected) return;

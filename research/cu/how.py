@@ -145,7 +145,7 @@ def targets(b: chess.Board, c: bool, end: bool, king: bool = False, seqs: list |
     out = []
     for p in b.pieces(P, c):
         if _passed(b, p):
-            out.append((2.6 + 0.5 * _rk(p, c) if end else 0.6 * _rk(p, c), "passed", p))
+            out.append(((2.6 + 0.5 * _rk(p, c) if end else 0.6 * _rk(p, c)) + (3 if _rk(p, c) >= 6 else 0), "passed", p))
     if end:
         for m in ST.majorities(b, c):
             if m["opp"] and m["candidate"] is not None and not any(k == "passed" and m["files"][0] <= fl(s) <= m["files"][1] for _, k, s in out):      # the passed pawn is there already
@@ -227,7 +227,7 @@ def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: 
         way = [p]
         while 0 <= way[-1] + 2 * d < 64 and len(way) < 3 and b.piece_at(way[-1] + d) is None:
             way.append(way[-1] + d)
-        mates = [q for q in b.pieces(P, c) if abs(fl(q) - fl(p)) == 1]
+        mates = [q for q in b.pieces(P, c) if abs(fl(q) - fl(p)) == 1 and 0 <= _rk(p, c) - _rk(q, c) <= 2 or abs(fl(q) - fl(p)) == 1 and _rk(q, c) > _rk(p, c)]
         s.append(f"{NUM[x['own']]} pawns against {NUM[x['opp']]} on the {x['wing']}: make a passed pawn there" if x["wing"] != "centre" else f"{NUM[x['own']]} pawns against {NUM[x['opp']]} in the centre: make a passed pawn there")
         t = f"the {chess.FILE_NAMES[fl(p)]}-pawn goes first, because no {SIDE[foe].lower()} pawn stands on the file in front of it"
         if len(way) > 1:
@@ -240,7 +240,9 @@ def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: 
         costs = [(_cost(mp, p, q), q) for q in way[1:]]
         good = [q for (k, _), q in costs if k is not None and k <= OK]
         bad = next((((k, r), q) for (k, r), q in costs if k is not None and k > OK and r), None)
-        if good:
+        if rt is not None and not any(e_["path"][0] == p for e_ in rt):
+            pass                                               # the shown moves do something else first
+        elif good:
             s.append(f"{sn(good[-1])} can be played at once")
         elif bad:
             r = bad[0][1]
@@ -264,8 +266,9 @@ def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: 
             f_, o_ = b.attackers(foe, stop), b.attackers(c, stop)
             k, r = _cost(mp, x, stop)
             if k is not None and k <= OK:
-                s.append(f"it can go on at once: {sn(stop)}")
-                ar.append((x, stop))
+                if rt is None or any(e_["path"][0] == x for e_ in rt):
+                    s.append(f"it can go on at once: {sn(stop)}")
+                    ar.append((x, stop))
             elif f_:
                 s.append(f"{SIDE[foe]} covers {sn(stop)} with {_men(b, list(f_)[:2])}, {SIDE[c]} with {_men(b, list(o_)[:2]) if o_ else 'nothing yet'}")
             elif k is not None and r:
@@ -335,7 +338,7 @@ def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: 
         s.append(f"the open {nm}-file, to get in on {sn(e)}")
         g = b.attackers(foe, e)
         if not on:
-            t = next(((e_["path"][0], e_["path"][1]) for e_ in rt or [] if e_["piece"] == R and fl(e_["path"][1]) == f and e_["path"][1] in b.attacks(e_["path"][0]) and not b.piece_at(e_["path"][1])), None) or next(((q, y) for q in b.pieces(R, c) for y in b.attacks(q) if fl(y) == f and not b.piece_at(y) and (k := _cost(mp, q, y)[0]) is not None and k <= OK), None)
+            t = next(((e_["path"][0], e_["path"][1]) for e_ in rt or [] if e_["piece"] == R and fl(e_["path"][1]) == f and e_["path"][1] in b.attacks(e_["path"][0]) and not b.piece_at(e_["path"][1])), None) or (None if rt is not None else next(((q, y) for q in b.pieces(R, c) for y in b.attacks(q) if fl(y) == f and not b.piece_at(y) and (k := _cost(mp, q, y)[0]) is not None and k <= OK), None))
             if t:
                 s.append(f"first {_way(b, list(t))}")
                 ar.append(t)

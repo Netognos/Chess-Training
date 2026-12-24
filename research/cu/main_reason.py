@@ -199,6 +199,15 @@ def strong(fen: str, line: list, prev: str | None) -> str:
         x.push(m)
     if not ms:
         return ""
+    if b.is_capture(ms[0]) and len(ms) > 2 and ms[1].to_square == ms[0].to_square and RT.VAL[b.piece_type_at(ms[0].from_square)] > RT.VAL.get(b.piece_type_at(ms[0].to_square), 1):
+        y, c = b.copy(stack=False), b.turn                     # it looks like a sacrifice: is the material won back?
+        from .material import balance
+        for k, m in enumerate(ms):
+            cap, san = y.is_capture(m), y.san(m)
+            y.push(m)
+            quiet = k + 1 >= len(ms) or not y.is_capture(ms[k + 1])
+            if k >= 2 and not k % 2 and cap and quiet and balance(y, c) >= balance(b, c):
+                return f"gives the {chess.piece_name(b.piece_type_at(ms[0].from_square))} but wins the material back with {san}"
     r, w = RT.why(b, ms[0], ms[2] if len(ms) > 2 else None, chess.Move.from_uci(prev) if prev else None, ms[1] if len(ms) > 1 else None)
     q = next((m for i, m in enumerate(ms[:7]) if i and not i % 2 and m.promotion), None)
     if q and not any(m.promotion for m in ms[1:7:2]) and not r.startswith(("threatens", "wins the q")):
@@ -226,6 +235,18 @@ def fill(q: dict, nx: dict | None, prev: dict | None) -> list:
                 out.append((head, head + (f", which {t}" if m[4] else f": it {t}")))
             elif WEAK.match(c[1]):
                 out.append((head + rest[:c.end()], head + (f", which {t}" if m[4] and not m[4].startswith("misses") else f": it {t}")))
+    m = re.search(rf"misses {re.escape(best)}, which (wins (?:back )?(?:a|two|three|four) pawns?|holds the draw)(?=[;.]|$)", sh)
+    if m and not out:
+        y = chess.Board(q["fen"])
+        v = chess.Move.from_uci(al[0]["uci"]) if al[0].get("uci") else None
+        t = y.piece_type_at(v.to_square) if v else None
+        if "draw" in m[1] and q.get("phase") != "endgame":
+            out.append((m[0], m[0].replace("holds the draw", "keeps the game equal")))
+        elif "pawn" in m[1] and t and t != chess.PAWN:
+            out.append((m[0], f"misses {best}, which takes the {chess.piece_name(t)} on {chess.square_name(v.to_square)}: {m[1].replace('wins', 'in all that wins', 1)}"))
+    m = re.search(r"(\S+) sacrifices an? [^;.]*?for activity[^;.]*", sh)
+    if m and t and t.startswith("gives the") and m[1].rstrip("+#") == best.rstrip("+#"):
+        out.append((m[0], f"{m[1]} {t}"))
     c = 1 if " w " in q["fen"] else -1
     cp = lambda e: None if not e else c * (e["cp"] if e.get("mate") is None else 9999 if e["mate"] > 0 else -9999)      # noqa: E731
     a, z, tail = cp(q.get("eval")), cp(q.get("eval_after")), ""

@@ -49,10 +49,10 @@ export function humanOf(review, opts = {}) {
   const h = () => opts.change?.(); hear.add(h);
   return {
     get state() { return state; }, get load() { return load; }, get levels() { return levels; }, get shift() { return shift(); }, side,
-    start: async (yes) => { if (yes) wanted.set("1"); if (wanted.get() === "1" && !review.draft) run(); },
+    start: async (yes) => { if (yes) wanted.set("1"); if (yes && review.draft) { state = "wait"; opts.change?.(); return; } if (wanted.get() === "1" && !review.draft) run(); },
     no: () => { wanted.set("0"); opts.change?.(); },
     update: () => { if (state !== "off" && state !== "error") run(); },
-    at: (k, voice) => { const x = L[k]; if (!x?.key) return null; const mine = review.plies[k].color === side; return { key: x.key, chip: chip(x, mine), text: sentence(x, review, k, levels, voice, side), more: explain(x, levels) }; },
+    at: (k, voice, all) => { const x = L[k]; if (x && !x.key && all) return { key: null, chip: "Could go either way", text: "At this level some players find the better move and some do not, so there is no label.", more: explain(x, levels) }; if (!x?.key) return null; const mine = review.plies[k].color === side; return { key: x.key, chip: chip(x, mine), text: sentence(x, review, k, levels, voice, side), more: explain(x, levels) }; },
     summary: () => overview(L, review, side),
     // the reader corrects his level: both players move by the same amount
     set: (n) => { trim(); S.shift = Math.max(-1200, Math.min(1200, n)); move(); run(); },

@@ -298,8 +298,9 @@ def costs(pool, boards: list, nodes: int, known: list | None = None, played: dic
                         val[m] = min(top, x)
             # a move that allows a forced mate by checks is that bad, whatever a short search says
             if top > -CAP:
+                look = MT.suspects(y)
                 for m in val:
-                    if -CAP < val[m] < CAP and (not k or val[m] >= top - 90):
+                    if -CAP < val[m] < CAP and (not k or val[m] >= top - 90) and (look is None or m in look):
                         x = y.copy(stack=False)
                         x.push(m)
                         z = MT.by_checks(x)

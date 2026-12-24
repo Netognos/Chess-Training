@@ -199,3 +199,5 @@ select { appearance: none; -webkit-appearance: none; } #view select { background
 @media (min-width: 980px) { .two .board:has(.coord) { max-width: min(480px, calc(100vh - 370px)) !important; } .two:has(.board) { grid-template-columns: minmax(0, min(500px, calc(100vh - 350px))) minmax(0, 1fr) !important; } }
 
 .movestrip { font-size: 15.5px; gap: 2px 7px; } .movestrip a { padding-inline: 2px !important; margin: 0 !important; } @media (max-width: 380px) { #view .taskline > b, #view .ptask > b { font-size: 18.5px; } }
+
+.pmore summary { color: var(--accent, #1b7a55); }

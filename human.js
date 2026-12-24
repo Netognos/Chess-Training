@@ -162,13 +162,13 @@ export const across = (games, n, find) => (n < 10 || !find ? "" : `In your last 
 
 // two lines for a tap on the chip
 export function explain(l, levels) {
-  if (!l?.key) return [];
+  if (!l) return [];
   const { color: c } = l.rated, me = levels[full(c)], op = levels[full(other(c))], one = (x, w) => `${w} ${Math.round(x.elo)}${x.assumed ? " (assumed)" : ""}`;
   const first = {
     find: "It is a mistake that most players of this level do not make: they find a good move, or at least avoid this one.",
     normal: "Few players of this level find the good move, and most go wrong in a similar way. It is still a mistake.",
     hard: "It is a real mistake, but most opponents of this level do not find a reply that punishes it. The better move stays better.",
-  }[l.key];
+  }[l.key] || "The numbers do not decide here: it is neither easy nor hard for this level.";
   return [first, `Level used: ${one(me, Name(c))}, ${one(op, Name(other(c)))} (Lichess rapid). An estimate from a model of human play.`];
 }
 
