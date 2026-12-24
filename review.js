@@ -796,7 +796,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
   function toYou(t) {
     if (!YOU || !t) return t || "";
     return String(t).replace(new RegExp(`\\b${ME}'s\\b`, "g"), "your").replace(new RegExp(`\\b${ME} (is|was|has|stays|keeps|gets|loses|wins|takes|plays|wants|needs|stands|threatens|does|gives|had|would|can|could|must|missed|gave|used|found|won|lost|let|made|answered|chose|took|resigned|castled|opened|came|got|played|started|will|should|then|now|still|also)\\b`, "g"), (_, v) => `you ${VERB[v] || v}`)
-      .replace(new RegExp(`\\b(took|gave|gives|for|For|against|leaves|costs|cost|lets|let|allows|of|with) ${ME}(?=[ .,;:)])(?! (?:pawn|knight|bishop|rook|queen|king|piece))`, "g"), "$1 you").replace(new RegExp(`\\b(you (?!r)[^.;:,]*? and) (${Object.keys(VERB).join("|")})\\b`, "gi"), (_, a, v) => `${a} ${VERB[v]}`).replace(/(^|[.!?]\s+)(you)/g, (_, a, b) => a + "Y" + b.slice(1));
+      .replace(new RegExp(`\\b(took|gave|gives|for|For|against|leaves|costs|cost|lets|let|allows|of|with) ${ME}(?=[ .,;:)])(?! (?:pawn|knight|bishop|rook|queen|king|piece))`, "g"), "$1 you").replace(new RegExp(`\\b(you (?!r)[^.;:,]*? and(?: soon)?) (${Object.keys(VERB).join("|")})\\b`, "gi"), (_, a, v) => `${a} ${VERB[v]}`).replace(/(\byou are [^;:,]*? and soon) wins/gi, "$1 win").replace(/(^|[.!?]\s+)(you)/g, (_, a, b) => a + "Y" + b.slice(1));
   }
   // a string of moves means little to most people: say it in words, the board shows it ("Show me")
   const SEQ = "(?:(?:\\d+\\.(?:\\.\\.)?)?(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|O-O-O|O-O)[+#]?)(?: (?:\\d+\\.(?:\\.\\.)?)?(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|O-O-O|O-O)[+#]?)+";
@@ -904,7 +904,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
         const hit = sq ? sq.slice(1).map((q, i) => [sq[i], q]) : (r.arrows || []).filter(([a, b]) => b === to && !used.has(a + b)).slice(0, 1);
         for (const [a, b] of hit) { used.add(a + b); arrows.push({ from: a, to: b, color: "#1f6fd1", opacity: 0.85, label: String(n + 1) }); }
         const mv = sq ? `${pa[1] ? PN[pa[1]] : "pawn"} from ${sq[0]} to ${sq[sq.length - 1]}${sq.length > 2 ? `, via ${sq.slice(1, -1).join(" and ")}` : ""}` : /^[a-h][1-8]/.test(m[1]) ? `pawn to ${m[1].slice(0, 2)}` : words(m[1]);
-        const say = (ag && aft(m[2]).startsWith(`after ${words(ag[1]).replace(/^([a-h][1-8])/, "pawn to $1")}, `) ? "" : aft(m[2])) + mv; if (m[2] && !sane(m[2])) return cap1(say); return `${cap1(say)}${m[2] ? (/^to /.test(m[2]) ? `, ${sane(m[2])}` : /^(there|where) /.test(m[2]) ? `: ${sane(m[2])}` : `: it ${sane(m[2])}`) : ""}`;
+        const say = (ag && aft(m[2]).startsWith(`after ${words(ag[1]).replace(/^([a-h][1-8])/, "pawn to $1")}, `) ? "" : aft(m[2])) + mv; if (m[2] && !sane(m[2])) return cap1(say); return `${cap1(say)}${m[2] ? (/^to /.test(sane(m[2])) ? `, ${sane(m[2])}` : /^(there|where) /.test(m[2]) ? `: ${sane(m[2])}` : `: it ${sane(m[2])}`) : ""}`;
       }).filter(Boolean); if (sd !== mine) for (let n = list.length - 1; n >= 0 && list.length > 1; n--) if (!/[:,]/.test(list[n])) list.splice(n, 1);
       if (!list.length || (list.length === 1 && !goal && !/[:,]/.test(list[0]))) return;
       const foe = sd === "white" ? "Black" : "White", lead = ag ? `If ${YOU && ME === foe ? "you play" : `${foe} plays`} ${words(ag[1]).replace(/^([a-h][1-8])/, "pawn to $1")} first:` : /passed pawn there/.test(goal) && !list.some((x) => /^Pawn/.test(x)) ? "First get ready for it:" : list.length > 1 ? "In this order:" : "First of all:";

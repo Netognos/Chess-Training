@@ -225,6 +225,11 @@ def fill(q: dict, nx: dict | None, prev: dict | None) -> list:
     if not q.get("fen") or not al[0].get("uci"):
         return []
     t = strong(q["fen"], [m["uci"] for m in al[0].get("moves") or []] or [al[0]["uci"]], prev and prev.get("uci"))
+    gp = re.match(r"gives the \w+ for the (pawn on [a-h][1-8])", t or "")
+    if gp:                                                     # when the piece comes back later in the line, the pawn is won
+        from .material import outcome
+        if outcome(q["fen"], [m["uci"] for m in al[0].get("moves") or []], q["color"] == "w").net >= 1:
+            t = f"wins the {gp[1]}, because the piece comes back"
     if t and t not in sh:
         B = re.escape(best)
         m = re.search(rf"((?:the pawn move )?{B} was (?:clearly )?better)(?=( \([^)]*\))?([.;:]|$))|(misses {B}|Better: {B})(?=[.;:,]|$)", sh)
