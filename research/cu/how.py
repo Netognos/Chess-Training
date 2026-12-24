@@ -302,8 +302,8 @@ def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: 
         if h:
             s.append(f"bring an attacker: {_way(b, h[1])}" if not at else f"bring one more attacker: {_way(b, h[1])}" if len(at) <= len(df) else f"one more attacker is possible: {_way(b, h[1])}")
             ar += list(zip(h[1], h[1][1:]))
-        if falls >= 0.5:
-            s.append("in the best line it falls")
+        if falls >= 0.34:
+            s.append("in the best line it falls" if falls >= 0.5 else "it falls in one of the good lines")
         elif df and len(at) + (1 if h else 0) <= len(df):
             s.append("it is still guarded often enough, so the pressure has to grow first" + (f"; the second target is {_name(b, c, more)}" if more else ""))
         elif more:

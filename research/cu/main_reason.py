@@ -228,11 +228,9 @@ def fill(q: dict, nx: dict | None, prev: dict | None) -> list:
                 out.append((head + rest[:c.end()], head + (f", which {t}" if m[4] and not m[4].startswith("misses") else f": it {t}")))
     c = 1 if " w " in q["fen"] else -1
     cp = lambda e: None if not e else c * (e["cp"] if e.get("mate") is None else 9999 if e["mate"] > 0 else -9999)      # noqa: E731
-    a, z = cp(q.get("eval")), cp(q.get("eval_after"))
+    a, z, tail = cp(q.get("eval")), cp(q.get("eval_after")), ""
     if a is not None and z is not None and a >= 250 and abs(z) <= 90 and not re.search(r"\bdraws?\b|equal|the win\b", sh):      # the result changed: that comes first
-        h = re.match(r"(\S+: (?:\(missed chance\): )?)(?=\S)", sh)
-        if h:
-            out.append((h[1], h[1] + "it gives the win away; "))
+        tail = f". {q['san']} gives the win away."
     m = re.search(r"\ballows (\S+?)(?=[;.,]|$)", sh)
     r = (nx or {}).get("alternatives") or []
     if m and r and nx.get("fen") and r[0].get("uci") and r[0]["san"].rstrip("+#") == m[1].rstrip("+#"):
@@ -251,6 +249,11 @@ def fill(q: dict, nx: dict | None, prev: dict | None) -> list:
             t2 = t2[3:]
         if t2 and t2 not in sh and (not out or t2 not in out[0][1]):
             out.append((m[0], f"{m[0]} (it {t2})"))
+    if tail:
+        end = sh
+        for o, n in out:
+            end = end.replace(o, n, 1)
+        out = [(sh, end.rstrip(". ") + tail)]
     return out
 
 
