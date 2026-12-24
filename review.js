@@ -6,7 +6,7 @@
 // square. Every line (better move, why the move fails, the threat) can be stepped through on the board.
 //   mount(el, data, opts)   one review (also used by the self-contained .html files)
 //   reviewPage(root)        the app page: reviews in reviews/index.json, or open a review file
-import { Board } from "./board.js";
+import { Board, IMG } from "./board.js";
 import { kingSvg } from "./king.js";
 import { attackers, attacks, facts, compare, pawnFacts, kingState, pawnWeak, swing, team, play, pinner } from "./piece_story.js";
 
@@ -22,7 +22,7 @@ const FILES = "abcdefgh";
 const SIDES = [["white", "White"], ["black", "Black"]];
 // the signs for the kind of move
 const BOOK = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3q4-1.500 7 .800 3-2.300 7-.800v10q-4-1-7 1-3-2-7-1z" fill="currentColor"/></svg>`;
-const SIGN = { best: "★", good: "✓", book: BOOK, inaccuracy: "?!", mistake: "?", blunder: "??", missed: "○" };
+const SIGN = { best: "★", good: "✓", book: BOOK, inaccuracy: "?!", mistake: "?", blunder: "??", missed: "○", lesson: "!" };
 const VERDICT = { best: "is best", good: "is good", book: "is theory", inaccuracy: "is inaccurate", mistake: "is a mistake", blunder: "is a blunder", missed: "misses a chance" };
 const kindOf = (p) => (/#/.test(p.san) ? "best" : p.mark === "missed" ? "missed" : p.cls);
 
@@ -43,8 +43,8 @@ export function mount(el, data, opts = {}) {
   const N = P.length;
   const H = data.headers || {};
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
-  const st = { view: "summary", sheet: null, retry: null, k: 0, line: null, j: 0, row: null, sel: null, at: null, layers: new Set(["best", "threat", "plan"]), orient: opts.orientation || data.orientation || "w", full: store.get("rvFull") === "1", puzzle: null, shown: false };
-  if (opts.resume) for (const k of ["k", "sel", "at", "orient", "full", "layers", "view", "sheet"]) st[k] = opts.resume[k];      // the same page with better content
+  const st = { view: "summary", tour: null, peek: null, sheet: null, retry: null, k: 0, line: null, j: 0, row: null, sel: null, at: null, layers: new Set(["best", "threat", "plan"]), orient: opts.orientation || data.orientation || "w", full: store.get("rvFull") === "1", puzzle: null, shown: false };
+  if (opts.resume) for (const k of ["k", "sel", "at", "orient", "full", "layers", "view", "sheet", "tour"]) st[k] = opts.resume[k];      // the same page with better content
   if (!opts.resume && store.get("rvValues") === "1") st.layers.add("values");
   
   const CV0 = data.coach_view || null;
@@ -66,6 +66,7 @@ export function mount(el, data, opts = {}) {
   const YOU = opts.you === undefined ? !!data.orientation : opts.you;
   const isMine = (p) => (p.color === "w") === (mySide === "white");
   function mood() {
+    if (st.tour !== null && !st.line && !st.retry) { const b = beat(); if (st.peek === null) { if (b.cover || (b.end && !b.mood)) { const v = st.view, k = st.k; st.view = "summary"; const m = mood0(); st.view = v; st.k = k; return b.mood || m; } if (b.mood) return b.mood; if (b.i === null || b.i === undefined) return "calm"; } }
     const m = mood0(), p = P[st.k - 1];
     if (!YOU || st.view === "summary" || st.retry || st.line || !p || st.k === N) return m;
     const e = p.eval_after || {}, sg = mySide === "white" ? 1 : -1, mate = e.mate ? e.mate * sg : 0, cp = (e.cp || 0) * sg;
@@ -92,14 +93,15 @@ export function mount(el, data, opts = {}) {
     <div class="rv-app" data-view="summary">
       <header class="rv-top">
         <button class="rv-ic" data-a="back" aria-label="Back">←</button><b>Game review</b>
-        <span><button class="rv-ic rv-onplay" data-a="flip" title="Flip the board (f)">⇅<small>Flip</small></button><button class="rv-ic" data-a="report" title="Full coach report">☰<small>Report</small></button></span>
+        <span><button class="rv-ic rv-onplay" data-a="flip" title="Flip the board (f)">⇅<small>Flip</small></button><button class="rv-ic" data-a="tour" title="The story of the game, page by page">☰<small>Story</small></button></span>
       </header>
       <div class="rv-note"></div>
       <section class="rv-summary"><div class="rv-sumscroll"></div><div class="rv-foot"><button class="rv-go" data-a="start">Start review</button></div></section>
       <section class="rv-play">
         <div class="rv-talk"><div class="rv-coach"></div><div class="rv-bubble" aria-live="polite"></div></div>
         <div class="rv-boardwrap"><div class="rv-evalbar"><div class="rv-evalfill"></div></div><div class="rv-board"></div></div>
-        <div class="rv-strip"><div class="rv-moves"></div></div>
+        <div class="rv-cover"></div>
+        <div class="rv-strip"><div class="rv-moves"></div><div class="rv-prog"><i></i></div><div class="rv-tabs"></div></div>
         <nav class="rv-acts"></nav><div class="rv-tip" role="status" hidden></div>
       </section>
       <div class="rv-sheet" hidden><div class="rv-sheetbox"><div class="rv-sheethead"><b></b><button class="rv-ic" data-a="close" aria-label="Close">✕</button></div><div class="rv-panel"></div><div class="rv-foot"><button class="rv-go" data-a="close">Back</button></div></div></div>
@@ -111,13 +113,13 @@ export function mount(el, data, opts = {}) {
   $(".rv-board").appendChild(over);
 
   // ---------- evaluation graph
-  function graph() {
+  function graph(where = ".rv-summary .rv-graph") {
     const W = 600, Hh = 90;
     const pts = [N ? P[0].eval : null, ...P.map((p) => p.eval_after)].map((e, i) => [i, e ? e.wp : 50]);
     const x = (i) => (i / Math.max(1, pts.length - 1)) * W, y = (w) => Hh - (w / 100) * Hh;
     const area = `M0,${Hh} ` + pts.map(([i, w]) => `L${x(i).toFixed(1)},${y(w).toFixed(1)}`).join(" ") + ` L${W},${Hh} Z`;
     const marks = P.map((p, i) => ["mistake", "blunder", "inaccuracy"].includes(p.cls) ? `<circle cx="${x(i + 1).toFixed(1)}" cy="${y(p.eval_after?.wp ?? 50).toFixed(1)}" r="4" class="g-${p.cls}"/>` : "").join("");
-    const box = $(".rv-graph");
+    const box = $(where);
     box.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><rect width="${W}" height="${Hh}" class="g-bg"/><path d="${area}" class="g-area"/><line x1="0" x2="${W}" y1="${Hh / 2}" y2="${Hh / 2}" class="g-mid"/>${marks}</svg>`;
     box.firstChild.addEventListener("click", (e) => { const r = e.currentTarget.getBoundingClientRect(); go(Math.round(((e.clientX - r.left) / r.width) * N)); });
   }
@@ -140,7 +142,7 @@ export function mount(el, data, opts = {}) {
         ${rows.map(([k, l]) => `<tr><td>${icon(k)} ${l}</td>${SIDES.map(([c]) => `<td class="n-${k}">${count(c, k)}</td>`).join("")}</tr>`).join("")}
       </table>
       <p class="rv-meta">${esc([data.opening?.name, H.Date && !/\?\?/.test(H.Date) ? H.Date : "", data.result || H.Result].filter(Boolean).join(" · "))}</p>
-      <button class="btn secondary rv-wide" data-a="report">Full coach report</button>`;
+      <button class="btn secondary rv-wide" data-a="tour">The story of the game, page by page</button>`;
     graph(); face(".rv-summary .rv-coach", mood());
   }
 
@@ -190,7 +192,7 @@ export function mount(el, data, opts = {}) {
   function badge() {
     $(".rv-badge-on")?.remove();
     const p = P[st.k - 1];
-    if (!p || st.line || st.retry || st.sel || (st.puzzle && !st.shown)) return;
+    if (!p || st.line || st.retry || (st.tour !== null && st.peek === null && beat().i !== st.k - 1) || st.sel || (st.puzzle && !st.shown)) return;
     $(`.rv-board [data-sq=${p.uci.slice(0, 2)}]`)?.classList.add("from");
     const [x, y] = board._xy(p.uci.slice(2, 4));
     const b = document.createElement("span");
@@ -201,10 +203,11 @@ export function mount(el, data, opts = {}) {
   }
   function draw() { draw0(); badge(); }
   function draw0() {
+    $(".rv-board").classList.toggle("rv-inline", !!st.line);
     board.interactive = !!st.retry && !st.retry.done; board.intercept = board.interactive ? tried : null;
     if (st.retry) {
       const p = P[st.k - 1];
-      board.setFen(st.retry.fen || p.fen, { last: st.retry.last || null }); evalBar(p.eval); over.innerHTML = ""; board.setArrows([]); board.setMarks(st.retry.hint ? { [st.retry.hint]: "hl" } : null);
+      board.setFen(st.retry.fen || p.fen, { last: st.retry.last || (st.tour !== null ? [p.uci.slice(0, 2), p.uci.slice(2, 4)] : null) }); evalBar(p.eval); over.innerHTML = ""; board.setArrows([]); board.setMarks(st.retry.hint ? { [st.retry.hint]: "hl" } : null);
       return;
     }
     if (st.line) {
@@ -217,9 +220,10 @@ export function mount(el, data, opts = {}) {
       return;
     }
     const done = P[st.k - 1], now = P[st.k];
-    board.setFen(fenNow(), { last: done ? [done.uci.slice(0, 2), done.uci.slice(2, 4)] : null });
+    board.setFen(fenNow(), { last: done && !(st.tour !== null && st.peek === null && beat().i !== st.k - 1) ? [done.uci.slice(0, 2), done.uci.slice(2, 4)] : null });
     evalBar(done ? done.eval_after : now?.eval);
     overlay();
+    if (st.tour !== null) { const b = beat(); over.innerHTML = ""; board.setArrows(st.peek !== null ? [] : b.arrows || []); board.setMarks(st.peek !== null ? null : b.marks || null); return; }
     if (st.puzzle && !st.shown) { board.setArrows([]); board.setMarks(null); return; }
     if (st.sel) {                                  // one piece: the move that was tapped
       const z = st.at === null ? null : movesOf(st.sel).find((x) => x.i === st.at);
@@ -535,7 +539,7 @@ export function mount(el, data, opts = {}) {
   function teachPart(T) {
     const both = (o, f) => SIDES.map(([sd]) => (o?.[sd] ? `<div><b>${esc(sideName(sd))}</b>${f(o[sd], sd)}</div>` : "")).join("");
     const go = (i, t) => `<button class="rv-link" data-k="${i}">${t}</button>`;
-    return `<h4>The story of the game</h4><p class="rv-text">${esc(T.story.join(" "))}</p>
+    return `<h4>The story of the game</h4>${T.story.map((x) => `<p class="rv-text">${esc(x)}</p>`).join("")}
       ${T.opening ? `<h4>The opening in this game</h4><p class="rv-text">${esc(T.opening)}</p>` : ""}
       ${T.moments.length ? `<h4>${["", "The moment", "The two moments", "The three moments"][T.moments.length]} that decided it</h4>${T.moments.map((m) => `<div class="rv-three"><p class="rv-text"><button class="rv-step" data-k="${m.idx}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.turn)}</span></button></p>
         ${[["What goes wrong", m.what], ["What happened", m.used], ["Better", m.better]].filter((x) => x[1]).map(([h, t]) => `<p class="rv-text"><b>${h}.</b> ${esc(t)}</p>`).join("")}</div>`).join("")}` : ""}
@@ -638,7 +642,7 @@ export function mount(el, data, opts = {}) {
     const mom = MOM.find((m) => +m.ply === +p.ply), brief = BRIEF[st.k];
     return `
       <div class="rv-card">
-        <p class="rv-text">${esc(spoken(p, kindOf(p)))}</p>
+        <p class="rv-text">${esc(toYou(mom?.text) || spoken(p, kindOf(p)))}</p>
         ${patternLine(p.pattern)}
         ${mom?.critical ? `<p class="rv-text small"><b>Critical moves:</b> ${esc(mom.critical)}.</p>` : ""}
         ${p.easier && !mom?.text.includes(p.easier) ? `<p class="rv-text small">${esc(p.easier)}</p>` : ""}
@@ -651,29 +655,214 @@ export function mount(el, data, opts = {}) {
     const box = $(".rv-sheet"), was = box.dataset.kind || "";
     box.hidden = !st.sheet; box.dataset.kind = st.sheet || "";
     if (!st.sheet) { $(".rv-panel").innerHTML = ""; return; }
-    $(".rv-sheethead b").textContent = st.sheet === "report" ? "Coach report" : st.sheet === "piece" ? "This piece" : "More about this move";
+    $(".rv-sheethead b").textContent = st.sheet === "report" ? "Everything in one text" : st.sheet === "piece" ? "This piece" : "More about this move";
     $(".rv-panel").innerHTML = st.sheet === "report" ? (CV ? coachViewCard() : "") + openingCard() : st.sheet === "piece" ? pieceCard() : explainHtml();
+    if (st.sheet === "report") { const w = document.createTreeWalker($(".rv-panel"), 4); while (w.nextNode()) { const t = w.currentNode; if (t.textContent.trim() && !t.parentElement.closest("button.btn")) t.textContent = st.level === "beginner" ? words(toYou(t.textContent)) : toYou(t.textContent); } }
     if (was !== st.sheet) $(".rv-panel").scrollTop = 0;
   }
 
-  // ---------- what the coach says under its picture
-  function comment(p) {
-    const mom = MOM.find((m) => +m.ply === +p.ply);
-    return mom?.text || shortText(p);
+  // ---------- the walk through the game after the last move: one idea at a time, always with its position on the board
+  // a beat: { tab, title, icon, html, cap, k: position, i: the move that is shown, arrows, marks, line, retry, mood, cover, end }
+  const bare = (x) => String(x || "").replace(/[+#!?=]/g, "");
+  const plyOf = (n, dots, san) => P.findIndex((p) => p.num.replace(/\s/g, "") === n + dots && bare(p.san) === bare(san));
+  const MOVE_RE = /(\d+)(\.\.\.|\.)\s?((?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|O-O-O|O-O)[+#]?)([?!]*)/g;
+  const refs = (t) => [...String(t).matchAll(MOVE_RE)].map((m) => plyOf(m[1], m[2], m[3])).filter((x) => x >= 0);
+  // a move of the game inside a text becomes a button with the piece on it: tap it and it is on the board
+  const chipText = (san, cap) => { const w = /^[a-h][1-8]/.test(san) ? `pawn to ${san.slice(0, 2)}` : words(san.replace(/=Q/, "")); return cap ? w[0].toUpperCase() + w.slice(1) : w; };
+  const rich = (t0, cap = true) => { const t = String(t0).replace(MOVE_RE, (m, n, d, san) => (plyOf(n, d, san) < 0 ? san : m)); let out = "", at = 0; for (const m of String(t).matchAll(MOVE_RE)) { const i = plyOf(m[1], m[2], m[3]); out += esc(words(t.slice(at, m.index))); at = m.index + m[0].length;
+    out += i < 0 ? esc(words(m[3])) : `<button class="rv-mchip" data-show="${i}"><img alt="" src="${IMG[pieceOf(P[i])]}">${esc(chipText(m[3], /(^|[.!?] )$/.test(t.slice(0, m.index)) && (m.index || cap)))}</button>`; { const dbl = new RegExp(`^,? takes the \\w+ on ${P[i].uci.slice(2, 4)}\\b`).exec(t.slice(at)); if (dbl && /x/.test(m[3])) at += dbl[0].length; }
+    if (/^ (takes|trades|attacks|defends|gives|wins|brings|pins|forks|protects|threatens|covers|puts|opens|loses|allows)\b/.test(t.slice(at))) out += ", which"; } out += esc(words(String(t).slice(at))); return cap && /^([a-z]{2,}|[a-h]-pawn)/.test(out) ? out[0].toUpperCase() + out.slice(1) : out; };
+  const pieceOf = (p) => { const x = /^[KQRBN]/.test(p.san) ? p.san[0] : /^O/.test(p.san) ? "K" : "P"; return p.color === "w" ? x : x.toLowerCase(); };
+  // the move in words, for who does not read notation
+  function inWords(p) {
+    const who = YOU && isMine(p) ? "your" : p.color === "w" ? "White's" : "Black's", x = pieceOf(p).toLowerCase(), to = p.uci.slice(2, 4), hit = pieces(p.fen)[idx(to)];
+    const what = /^O-O-O/.test(p.san) ? `${who} king castles on the queenside` : /^O-O/.test(p.san) ? `${who} king castles` : `${who} ${NAME[x]} ${hit ? `takes the ${NAME[hit.toLowerCase()]} on ${to}` : /x/.test(p.san) ? `takes a pawn in passing on ${to}` : `goes to ${to}`}`;
+    return `Move ${parseInt(p.num, 10)}: ${what}${/=/.test(p.san) ? " and becomes a queen" : ""}${/#/.test(p.san) ? ", checkmate" : /\+/.test(p.san) ? ", check" : ""}`;
   }
+  // the coach speaks to you: "Black was better" becomes "you were better" when you are Black
+  const ME = mySide === "white" ? "White" : "Black";
+  const VERB = { is: "are", was: "were", has: "have", stays: "stay", keeps: "keep", gets: "get", loses: "lose", wins: "win", takes: "take", plays: "play", wants: "want", needs: "need", stands: "stand", threatens: "threaten", does: "do", gives: "give" };
+  function toYou(t) {
+    if (!YOU || !t) return t || "";
+    return String(t).replace(new RegExp(`\\b${ME}'s\\b`, "g"), "your").replace(new RegExp(`\\b${ME} (is|was|has|stays|keeps|gets|loses|wins|takes|plays|wants|needs|stands|threatens|does|gives|had|would|can|could|must|missed|gave|used|found|won|lost|answered|chose|took|resigned|castled|opened|came|got|played|started|will|should|then|now|still|also)\\b`, "g"), (_, v) => `you ${VERB[v] || v}`)
+      .replace(new RegExp(`\\b(took|gave|gives|for|For|against|leaves|costs|cost|lets|let|allows|of|with) ${ME}(?=[ .,;:)])(?! (?:pawn|knight|bishop|rook|queen|king|piece))`, "g"), "$1 you").replace(/(^|[.!?]\s+)(you)/g, (_, a, b) => a + "Y" + b.slice(1));
+  }
+  // a string of moves means little to most people: say it in words, the board shows it ("Show me")
+  const SEQ = "(?:(?:\\d+\\.(?:\\.\\.)?)?(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|O-O-O|O-O)[+#]?)(?: (?:\\d+\\.(?:\\.\\.)?)?(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?|O-O-O|O-O)[+#]?)+";
+  function checked(t, k) {
+    const b = pieces(fenAt(k));
+    const shut = (f) => { const x = FILES.indexOf(f), l = [1, 2, 3, 4, 5, 6].map((r) => b[r * 8 + x]); return l.includes("P") && l.includes("p"); };
+    return String(t).replace(/\bthe (?:half-)?open ([a-h])-file/g, (m0, f) => (shut(f) ? `the ${f}-file (once its pawns are traded)` : m0)).replace(/the ([a-h])-file \(once its pawns are traded\) and the ([a-h])-file \(once its pawns are traded\) for the rooks/, "the $1-file and the $2-file for the rooks, once their pawns are traded").replace(/(?:,? and |, | with )?(White|Black)'s king without its pawn cover/g, (m0, w) => { const q = b.indexOf(w === "White" ? "K" : "k"), up = w === "White" ? 8 : -8; let n = 0; for (const d of [-1, 0, 1]) for (const r of [1, 2]) { const z = q + d + up * r; if (z >= 0 && z < 64 && Math.abs((z % 8) - (q % 8)) <= 1 && b[z] === (w === "White" ? "P" : "p")) { n++; break; } } return n >= 2 ? "" : m0; })
+      .replace(/they block each other/, () => { const q = [...String(t).matchAll(/\b[a-h][1-8]\b/g)].map((x) => idx(x[0])).filter((x) => /p/i.test(b[x] || "")); return q.some((x) => attacks(b, x).some((y) => q.includes(y) && b[y] !== b[x])) ? "they can take each other" : "they block each other"; });
+  }
+  const lessCode = (t) => String(t).replace(new RegExp(`: after ${SEQ}\\.$`), ".").replace(new RegExp(`\\b([Aa])fter ${SEQ}(?![\\w-])`, "g"), (_, a) => `${a} few moves later`).replace(new RegExp(`: ${SEQ} wins`), " and soon wins").replace(/[;,]? (?:after \S+ )?a few moves later the king can no longer castle/g, "").replace(/(does nothing against [^,.]+), which trades (?:pawns|pieces)/g, "$1").replace(/ \(missed chance\)/g, "").replace(/: after \S+ and the exchanges that follow, /g, ": in the end ").replace(/,? and it gives the bishop on \S+ a diagonal/, "").replace(/, so the pawn structure is still open/, "").replace("the same set-up against almost everything", "usually with the same set-up").replace(/You started a path of its own/, "You started a path of your own").replace(/: the rook behind the passed pawn/, ": a rook belongs behind the passed pawn").replace(/(^|; )\d\. (?=[KQRBNa-hc])/g, "$1").replace(new RegExp(`^${ME}: `), YOU ? "You: " : `${ME}: `);
+  const PN = { K: "king", Q: "queen", R: "rook", B: "bishop", N: "knight" };
+  const PATH = /(?<![\w-])([KQRBN]?)([a-h][1-8])((?:-[a-h][1-8])+)(?![\w-])/g, SAN = /(?<![\w.-])(\.\.\.)?(O-O-O|O-O|[KQRBN][a-h]?[1-8]?(x?)([a-h][1-8])|([a-h])x([a-h][1-8]))(=[QRBN])?([+#]?)(?![\w-])/g;
+  const words = (t) => String(t).replace(PATH, (_, p, a, r) => { const q = r.slice(1).split("-"); return `${p ? PN[p] : "pawn"} from ${a} ${q.length > 1 ? `via ${q.slice(0, -1).join(" and ")} ` : ""}to ${q[q.length - 1]}`; })
+    .replace(SAN, (_, d, m, x, to, f, pt, pr) => (m === "O-O-O" ? "castling queenside" : m === "O-O" ? "castling" : f ? `${f}-pawn takes ${pt}` : `${PN[m[0]]} ${x ? "takes" : "to"} ${to}`) + (pr ? " and a new queen" : ""))
+    .replace(/\.\.\.([a-h][1-8])/g, "pawn to $1").replace(/\bafter ([a-h][1-8])(?= and| the|,)/g, "after pawn to $1").replace(/break pawn from/g, "pawn break from").replace(/pawn break is pawn/g, "pawn break is the pawn").replace(/(castling(?: queenside)?) castles/g, "$1, which brings the king to safety")
+    .replace(/((?:king|queen|rook|bishop|knight|[a-h]-pawn) (?:takes|to) [a-h][1-8]) takes the/g, "$1, which wins the").replace(/((?:takes|to) [a-h][1-8]) takes (it|back)\b/g, "$1, which takes $2").replace(/(\b[a-h][1-8]) (brings the pawn|prepares)/g, "pawn to $1, which $2").replace(/pawn pawn to/g, "pawn to").replace(/(wins|gives|takes|attacks) the pawn on ([a-h][1-8]) on \2/g, "$1 the pawn on $2").replace(/((?:king|queen|rook|bishop|knight|[a-h]-pawn) (?:takes|to) [a-h][1-8]) (trades|wins|gives|attacks|prepares|brings|defends|pins|forks|protects|threatens|covers|puts|opens|supports|blocks|stops|keeps|frees|makes|pushes)\b/g, "$1, which $2")
+    .replace(/allows (king|queen|rook|bishop|knight|[a-h]-pawn) takes/g, "allows the $1 to take").replace(/against (king|queen|rook|bishop|knight|[a-h]-pawn) takes/g, "against the $1 taking").replace(/([.!?] )([a-z]{3,})/g, (_, a, b) => a + b[0].toUpperCase() + b.slice(1));
+  function movesIn(t, fen) {                       // the moves a text names, as [from, to], when they can be seen on this board
+    const out = [], b = pieces(fen); for (const [, p, a, r] of t.matchAll(PATH)) { let q = a; if (!b[idx(a)] || (p || "P") !== b[idx(a)].toUpperCase()) continue; for (const z of r.slice(1).split("-")) { out.push([q, z]); q = z; } }
+    scratch = scratch || new Board(document.createElement("div"), { interactive: false });
+    for (const [, , m, , , , , pr, chk] of t.replace(PATH, " ").matchAll(SAN)) for (const turn of ["", "x"]) { const f = fen.split(" "); if (turn) { f[1] = f[1] === "w" ? "b" : "w"; f[3] = "-"; } try { scratch.setFen(f.join(" ")); const z = scratch.chess.move(m + (pr || "")); if (z) { out.push([z.from, z.to]); break; } } catch { /* not possible here */ } }
+    for (const [, d, q, q2] of t.matchAll(/(\.\.\.)([a-h][1-8])\b|\b([a-h][1-8])(?= break)/g)) { const f = fen.split(" "); f[1] = d ? "b" : "w"; f[3] = "-"; for (const g of [fen, f.join(" ")]) { if (g.split(" ")[1] !== f[1]) continue; try { scratch.setFen(g); const z = scratch.chess.move(q || q2); if (z) { out.push([z.from, z.to]); break; } } catch { /* not possible here */ } } }
+    return out.filter((x, i) => out.findIndex((y) => y[0] === x[0] && y[1] === x[1]) === i).slice(0, 3);
+  }
+  const fenAt = (k) => P[k]?.fen || data.end_fen || P[N - 1]?.fen_after;
+  const seen = (t) => { const plain = String(t).replace(MOVE_RE, " "), m = {}; for (const [, f] of plain.matchAll(/\b([a-h])-file/g)) for (let r = 1; r <= 8; r++) m[f + r] = "file"; if (/first squares?\b/.test(plain)) for (const q of ["b1", "g1", "c1", "f1", "b8", "g8", "c8", "f8"]) m[q] = "home"; for (const [q] of plain.matchAll(/\b[a-h][1-8]\b(?!-)/g)) m[q] = "hl"; if (/\bin the centre\b/i.test(plain) && !Object.keys(m).length) for (const q of ["d4", "e4", "d5", "e5"]) m[q] = "hl"; return Object.keys(m).length ? m : null; };
+  const SMALL = window.innerHeight < 700, chunks = (t, max = SMALL ? 105 : 165) => { const out = []; for (const x of sentences(String(t || "").trim()).flatMap((y) => (y.length <= max ? [y] : y.split(/(?<=;)\s+/)))) { const l = out[out.length - 1]; if (l && l.length + x.length < max) out[out.length - 1] = `${l} ${x}`; else out.push(x); } return out.filter(Boolean).map((x) => (/^[a-h][1-8x]/.test(x) ? x : x[0].toUpperCase() + x.slice(1)).replace(/;$/, ".")); };
+  const phaseName = (i) => { const m = phaseAt("middlegame"), e = phaseAt("endgame"); return e !== null && i >= e ? "endgame" : m !== null && i >= m ? "middlegame" : "opening"; };
+  function phaseMarks() {
+    return ["opening", "middlegame", "endgame"].map((ph) => {
+      const of = P.map((p, i) => ({ p, i })).filter((x) => phaseName(x.i) === ph); if (!of.length) return null;
+      const acc = (c) => { const l = of.filter((x) => x.p.color === c); return l.length ? l.reduce((a, x) => a + Math.max(0, Math.min(100, 103.17 * Math.exp(-0.04354 * (kindOf(x.p) === "best" || x.p.cls === "book" ? 0 : x.p.loss || 0)) - 3.17)), 0) / l.length : null; };
+      const from = parseInt(of[0].p.num, 10), to = parseInt(of[of.length - 1].p.num, 10), L = CV?.phases?.find((x) => x.phase === ph), end = L?.lines.find((x) => /^At the end/.test(x)) || "";
+      return { ph, from, to, w: acc("w"), b: acc("b"), end: end.replace(/^At the end of the \w+ /, "Afterwards ") };
+    }).filter(Boolean);
+  }
+  const gradeOf = (a) => (a === null ? "" : a >= 96 ? "best" : a >= 90 ? "good" : a >= 82 ? "inaccuracy" : a >= 72 ? "mistake" : "blunder");
+  let walkMemo = null;
+  function walk() {
+    if (walkMemo?.lv === st.level) return walkMemo.b;
+    const B = [], T = CV?.teach || {}, ls = CV?.lessons || {}, mg = phaseAt("middlegame"), eg = phaseAt("endgame"), openEnd = mg ?? eg ?? Math.min(N, 16);
+    // one beat per idea; n = at most so many beats of this text
+    const add = (tab, title, text0, o = {}) => {
+      const text = lessCode(toYou(checked(text0, o.k ?? (o.i ?? -1) + 1))); if (SMALL && text.length > 130) o = { ...o, whole: false }; let k = o.k ?? null;
+      for (const [n, x] of (o.whole ? [text] : chunks(text)).slice(0, o.max || 9).entries()) {
+        const tr = /traded on move (\d+)/.exec(x), rt = tr ? P.findIndex((p) => parseInt(p.num, 10) === +tr[1] && /x/.test(p.san)) : -1, r = refs(x).length ? refs(x) : rt >= 0 ? [rt] : [], i = o.fix ? (n ? null : o.i) : o.k === undefined || n || rt >= 0 ? (r.length ? r[0] : n ? null : o.i ?? null) : null; if (i !== null) k = i + 1; else if (k === null) k = B[B.length - 1]?.k ?? 0;
+        const plain = x.replace(MOVE_RE, " "), list = [...plain.matchAll(SAN)].length >= 3;
+        let marks = o.marks && Object.keys(o.marks).length ? o.marks : seen(x);
+        const pp = /passed ([a-h])-pawn/.exec(plain); if (pp && !o.marks) { const w = /White's passed/.test(plain) || (/your passed/i.test(plain) && mySide === "white"), b = pieces(fenAt(k)), q = [...b.keys()].find((z) => b[z] === (w ? "P" : "p") && FILES[z % 8] === pp[1]); if (q !== undefined) marks = { ...(marks || {}), [name(q)]: "hl" }; }
+        const kg = /\b(Your|your|White's|Black's|the) king\b/.exec(plain); if (!o.marks && kg && /king (?:is still|to safety|stayed|never castled|should castle|on [a-h][1-8]|gets safe)|king to safety/.test(plain)) { const w = kg[1] === "White's" || (/your/i.test(kg[1]) || kg[1] === "the" ? mySide === "white" : false), q = pieces(fenAt(k)).indexOf(w ? "K" : "k"), sq = (plain.match(/\b[a-h][1-8]\b/g) || []); marks = marks || {}; if (!sq.length) for (const x4 of ["d4", "e4", "d5", "e5"]) delete marks[x4]; marks[name(q)] = "hl"; }
+        if (list) { const b = pieces(fenAt(k)); marks = {}; for (const m of plain.matchAll(SAN)) { const q = m[4] || m[6]; if (q && b[idx(q)]?.toUpperCase() === (m[5] ? "P" : m[2][0])) marks[q] = "hl"; } for (const [q] of plain.replace(SAN, " ").matchAll(/\b[a-h][1-8]\b/g)) if (b[idx(q)]) marks[q] = "hl"; }
+        if (marks) { const b = pieces(fenAt(k)); marks = Object.fromEntries(Object.entries(marks).filter(([q, v]) => v !== "home" || /[nb]/i.test(b[idx(q)] || "")).map(([q, v]) => [q, v === "home" ? "hl" : v])); }
+        const arrows = !n && o.arrows?.length ? o.arrows : (() => { const y = list ? (plain.match(/\b[a-h][1-8] break/g) || []).join(" ") :  plain, miss = /miss|was better|instead|against|allows/.test(y); let l = movesIn(y, fenAt(k)); if (!l.length && i !== null) l = movesIn(y, P[i].fen); return l.map(([a, b]) => ({ from: a, to: b, color: (o.red || /allows|against/.test(y)) && !(YOU && isWhite(pieces(fenAt(k))[idx(a)] || pieces(P[i ?? 0].fen)[idx(a)] || (mySide === "white" ? "p" : "P")) === (mySide === "white")) ? "#c0392b" : miss ? "#0b9e3e" : "#1f6fd1", opacity: 0.85 })); })();
+        if (arrows.length && marks) for (const a of arrows) { delete marks[a.from]; if (marks[a.to] === "hl") delete marks[a.to]; }
+        B.push({ tab, title, ...o, html: `${n === 0 && o.lead ? `<b>${esc(o.lead)}</b> ` : ""}${rich(n === 0 && /:$/.test(o.lead || "") && /^[A-Z][a-z]/.test(x) && !/^(White|Black)/.test(x) ? x[0].toLowerCase() + x.slice(1) : x, !(n === 0 && /:$/.test(o.lead || "")))}`, i, k, marks: marks && Object.keys(marks).length ? marks : null, arrows });
+      }
+    };
+    const key = new Set((T.moments || []).map((m) => m.idx));
+    B.push({ tab: "Overview", title: "How the game went", cover: true, k: 0, html: "" });
+    // the story, in the order of the game
+    const tidy = (x) => x.replace(/^By move (\d+) (.+?), mainly through (\S+): (.*?)\.$/, (_, n, st0, mv, why) => `Then ${mv}: ${why}. By move ${n} ${st0}.`);
+    const story = (T.story?.length ? T.story : CV?.main_story ? sentences(CV.main_story) : []).map(tidy).map((x, n) => ({ x, n, r: refs(x)[0] ?? (n ? null : -1) }));
+    for (let n = 1; n < story.length; n++) if (story[n].r === null) story[n].r = story[n - 1].r;
+    story.sort((a, b) => a.r - b.r || a.n - b.n).forEach(({ x }, n) => {
+      const r = refs(x), p = r.length ? P[r[0]] : null, an = p && /decided the game/.test(x) ? (p.lines || []).find((l) => l.kind === "refutation")?.moves[1] : null, t = lessCode(x);
+      add("The story", "The story", an && /decided the game\.$/.test(t) ? `${t.slice(0, -1)}: the answer is ${an.san}.${(() => { const l = new RegExp(`^After ${SEQ}: (.*)$`).exec((T.moments || []).find((m) => m.idx === r[0])?.what || ""); return l ? ` A few moves later ${l[1]}` : ""; })()}` : x, { whole: x.length < 175, ...(r.length || n ? {} : { k: openEnd }) , ...(/resigned|on the board\.$/.test(x) && !r.length ? { k: N, arrows: data.end_line?.moves?.[0] ? [{ from: data.end_line.moves[0].uci.slice(0, 2), to: data.end_line.moves[0].uci.slice(2, 4), color: "#c0392b", opacity: 0.85 }] : undefined } : {}) });
+    });
+    // the opening
+    const O = CV?.phases?.find((x) => x.phase === "opening"), oe = (O?.lines || []).filter((x) => /^At the end/.test(x));
+    for (const x of (O?.lines || []).filter((x) => !/^At the end|^When the opening ended/.test(x)).slice(0, 1)) add("Opening", "The opening", x, refs(x).length ? { max: 2 } : { k: openEnd, max: 2 });
+    const ur = refs((O?.lines || [])[0] || ""), os = sentences((T.opening || "").replace(/ \d+\.+\S+ takes the pawn\.(?=\s|$)/g, "")).filter((x) => !refs(x).some((q) => ur.includes(q) || q > openEnd)).map((x) => (/first unusual move/.test(x) ? x.replace(/; (?:\d+\.+)?((?:[KQRBN][a-h]?x?)?[a-h]?x?[a-h][1-8][+#]?|O-O-O|O-O) (\w+s)\b/, (_, m, v) => `; the usual move is ${/^[a-h][1-8]/.test(m) ? `pawn to ${m}` : m}, which ${v}`) : x)), pick = [os.filter((x) => /centre, |in the centre/.test(x)), os.filter((x) => /first squares?|had not castled/.test(x)), os.filter((x) => new RegExp(`^${ME}'s first unusual|move to remember|^${ME}'s usual plan`).test(x))];
+    for (const l of pick.flatMap((q) => q.flatMap((x) => (/; the usual move is/.test(x) ? [[x.split("; the usual move is")[0] + "."], ["The usual move is" + x.split("; the usual move is")[1], refs(x)[0]]] : null)).some((z) => !z) || !q.length ? [q] : q.flatMap((x) => [[x.split("; the usual move is")[0] + "."], ["The usual move is" + x.split("; the usual move is")[1], refs(x)[0]]]))) if (l.length) { if (typeof l[1] === "number") { add("Opening", "The opening", l[0], { k: l[1], max: 1 }); continue; } const x = l.join(" "); add("Opening", "The opening", x, refs(x).length ? { max: 2 } : { k: openEnd, max: 1 }); }
+    const pl = data.opening_summary?.plans, plans = Array.isArray(pl) ? (pl.length ? [[data.opening_summary.plans_for || "both sides", pl]] : []) : Object.entries(pl || {});
+    for (const [who, l] of plans.slice(0, 2)) if (/[a-h][1-8]/.test(l.slice(0, 2).join(" "))) add("Opening", "The usual plan", `${l.slice(0, 2).map((x) => (/^[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x)).join(", or ")}.`, { k: Math.min(openEnd, Math.max(4, data.opening?.theory_until || 6)), max: 1, lead: `What ${who} usually ${/both/.test(who) ? "do" : "does"} in this opening:` });
+    for (const x of oe) add("Opening", "After the opening", x, { k: openEnd });
+    { const f = B.findIndex((x) => x.tab === "Opening"); if (f >= 0) B.push(...B.splice(f + 1).map((x, n) => [x, n]).sort((x, y) => (x[0].k ?? 0) - (y[0].k ?? 0) || x[1] - y[1]).map((x) => x[0])); }
+    // the moments that decided it
+    (T.moments || []).forEach((m, n) => {
+      const p = P[m.idx]; if (!p) return; const many = T.moments.length > 1, tab = many ? `Key moment ${n + 1}` : "Key moment", title = tab, rf = (p.lines || []).find((x) => x.kind === "refutation"), an = rf?.moves[1], bl = (p.lines || []).find((x) => x.kind === "best"), me = isMine(p), who = p.color === "w" ? "White" : "Black";
+      const late = new RegExp(`^After ${SEQ}: (.*)$`).exec(m.what), what = late && an ? `The answer is ${an.san}. A few moves later ${late[1]}` : m.what;
+      add(tab, title, what, { i: m.idx, lead: YOU && me ? "Here it goes wrong for you." : `Here ${who} goes wrong.`, red: !/misses/.test(what), whole: what.length < 150, max: 1, arrows: /misses/.test(what) ? undefined : an ? [{ from: an.uci.slice(0, 2), to: an.uci.slice(2, 4), color: YOU && !me ? "#0b9e3e" : "#c0392b", opacity: 0.85 }] : [], line: rf, retry: m.idx + 1, note: m.turn.replace(/^\w+: /, "") });
+      if (m.used) {
+        const q = P[m.idx + 1], chance = q && /missed it|stronger was this|It was there/.test(m.used), a = q?.alternatives?.[0];
+        if (chance && a) { const w = q.color === "w" ? "White" : "Black", it = /^[a-h][1-8]/.test(a.san) ? `pawn to ${a.san.slice(0, 2)}` : words(a.san), why = (/(?:It was there|stronger was this): (?:\d+\.+)?\S+ ([^;]*)/.exec(m.used) || [])[1];
+          const wv = /now \S+ takes the (\w+)|loses a (\w+)|wins an? (\w+)/.exec(m.what), win = wv && `wins a ${wv[1] || wv[2] || wv[3]}`; add(tab, title, `${w} missed the chance: ${it}${win || why ? `, which ${(win || why).replace(/\.$/, "")}` : ""}. Instead ${parseInt(q.num, 10)}${q.color === "w" ? "." : "..."}${q.san} was played.`, { k: m.idx + 1, whole: true, lead: "And in the game?", marks: { [a.uci.slice(2, 4)]: "hl" }, line: (q.lines || []).find((x) => x.kind === "best"), retry: m.idx + 2, arrows: [{ from: a.uci.slice(0, 2), to: a.uci.slice(2, 4), color: "#0b9e3e", opacity: 0.95 }, { from: q.uci.slice(0, 2), to: q.uci.slice(2, 4), color: "#6b7280", opacity: 0.75 }] });
+        } else add(tab, title, `${m.used.split(/; (?=after|then)/)[0].replace(/\.$/, "")}.`, { i: Math.min(N - 1, m.idx + 1), lead: "And in the game?", line: rf, whole: true });
+      }
+      if (m.better) { const a = p.alternatives?.[0]?.uci || bl?.moves[0]?.uci; add(tab, title, m.better, { k: m.idx, whole: true, lead: "This was better:", mood: "happy", line: bl, arrows: a ? [{ from: a.slice(0, 2), to: a.slice(2, 4), color: "#0b9e3e", opacity: 0.95 }] : [], retry: m.idx + 1 }); }
+    });
+    // middlegame and endgame: what the position asked of both sides, on the board
+    const mine = mySide, other = mine === "white" ? "black" : "white", whose = (sd) => (YOU ? (sd === mine ? "Your plan" : "Your opponent's plan") : `${sd === "white" ? "White" : "Black"}'s plan`), poss = (sd) => (YOU && sd === mine ? "your" : sd === "white" ? "White's" : "Black's");
+    // "Ra8-c8 (to use the half-open c-file)" as a sentence of the coach, with only its own arrows
+    function wants(tab, sd, r, at, most) {
+      const slow = r.t.split(/Longer plan, when nothing urgent is going on: /), items = (x) => x.replace(/^First the tactics on the board; then /, "").trim().replace(/\.$/, "").split(/;\s+(?![^()]*\))/).map((y) => y.replace(/^\d\. /, "").trim()).filter(Boolean);
+      const l = [...items(slow[0] || "").map((x) => [x, false]), ...(slow[1] ? items(slow[1]).map((x) => [x, true]) : [])].slice(0, most);
+      for (const [x, late] of l) { if (/castle/.test(x) && !/[Kk]/.test(pieces(fenAt(at))[sd === "white" ? 4 : 60] || "")) continue;
+        const m = /^(.*?)\s*\((.*)\)$/.exec(x), mv = m ? m[1] : x, why = m ? m[2] : "", pa = /^([KQRBN]?)([a-h][1-8](?:-[a-h][1-8])+)$/.exec(mv), sq = pa ? pa[2].split("-") : null;
+        const say = /castle/.test(mv) ? `${late ? "Later" : "First"} ${poss(sd)} king should castle` : sq ? `${poss(sd)} ${pa[1] ? PN[pa[1]] : "pawn"} on ${sq[0]} ${late ? "can later go" : "wants to go"} to ${sq[sq.length - 1]}${sq.length > 2 ? `, via ${sq.slice(1, -1).join(" and ")}` : ""}` : mv;
+        const t = `${say[0].toUpperCase()}${say.slice(1)}${why ? (/^to /.test(why) ? `, ${why}` : `: ${why}`) : ""}.`;
+        add(tab, whose(sd), t, { k: at, whole: true, arrows: sq ? sq.slice(1).map((q, n) => ({ from: sq[n], to: q, color: "#1f6fd1", opacity: 0.85, label: sq.length > 2 ? String(n + 1) : undefined })) : /castle/.test(mv) ? [sd === "white" ? { from: "e1", to: "g1", color: "#1f6fd1", opacity: 0.85 } : { from: "e8", to: "g8", color: "#1f6fd1", opacity: 0.85 }] : undefined });
+      }
+    }
+    for (const ph of ["middlegame", "endgame"]) {
+      const L = CV?.phases?.find((x) => x.phase === ph), C = (data.briefing || []).find((x) => x.phase === ph); if (!L && !C) continue;
+      const tab = PHASES[ph], at = C?.ply ?? phaseAt(ph) ?? 0, from0 = B.length;
+      if (ph === "endgame" && C) { const b = pieces(fenAt(at)), e = P[at]?.eval || {}, cp = e.mate ? Math.sign(e.mate) * 9999 : e.cp || 0; if (b.includes("Q") && b.includes("q") && Math.abs(cp) >= 400) { const lost = cp > 0 ? "black" : "white", q = b.indexOf(lost === "white" ? "K" : "k"); add(tab, "No real endgame", `There was no real endgame: ${YOU && lost === mine ? "your" : lost === "white" ? "White's" : "Black's"} king on ${name(q)} was being chased with the queens still on the board.`, { k: at, whole: true, marks: { [name(q)]: "hl" } }); continue; } }
+      const aimOf = (sd) => { const aim = ph === "middlegame" && T.aims?.[sd]; if (aim) add(tab, whose(sd), sentences(aim.text).filter((x) => !/^First moves|^In the game \S+ came with/.test(x)).join(" ").replace("In the game the king", `In the game ${poss(sd)} king`), { k: aim.idx, max: sd === mine ? 2 : 1 }); };
+      aimOf(mine); aimOf(other);
+      if (C) { add(tab, ph === "middlegame" && T.aims ? "The pieces meet" : `The ${ph} starts`, [C.stand, C.kings, `${C.stand}${C.kings || ""}`.length < 60 ? sentences(C.structure?.text || "")[0] : ""].filter(Boolean).join(" "), { k: at, max: 1 }); if (C.structure?.text) add(tab, `The pawns${C.structure.name ? `: ${C.structure.name}` : ""}`, `${C.stand}${C.kings || ""}`.length < 60 && sentences(C.structure.text).length > 1 ? sentences(C.structure.text).slice(1).join(" ") : C.structure.text, { k: at, max: 1 }); }
+      for (const sd of [mine, other]) {
+        const aim = ph === "middlegame" && T.aims?.[sd], R = C?.sides?.[sd] || [], me = sd === mine;
+        const far = (r) => { const m = /worth ([\d.]+), normal is (\d)/.exec(r.t); return !m || (r.k === "Weakest piece" ? m[2] - m[1] : m[1] - m[2]) / m[2] >= 0.12; }, hi = R.find((r) => r.k === "Strongest piece" && far(r)), lo = R.find((r) => r.k === "Weakest piece" && !/stands well/.test(r.t) && far(r));
+        const bit = (r) => { const t = sentences(r.t)[0].replace(/ \(worth [^)]*\)/, ""); return t[0].toLowerCase() + t.slice(1); };
+        if (me && (hi || lo)) add(tab, YOU ? "Your pieces" : `${ME}'s pieces`, [hi && `The star is ${bit(hi).replace(/\.$/, "")}${/:/.test(bit(hi)) ? "" : ", which does the most work"}.`, lo && `The one that needs help is ${bit(lo)}`].filter(Boolean).join(" "), { k: at, whole: true, marks: Object.fromEntries([...(hi?.marks || []), ...(lo?.marks || [])].map((q) => [q, "hl"])) });
+        for (const r of R) { if (/piece$/.test(r.k)) continue;
+          if (r.k === "Wants to play") { wants(tab, sd, r, at, me ? 2 : 1); continue; }
+          if (!me || (aim && (r.k === "Where to play" || (r.k === "Key pawn break" && /pawn break/.test(aim.text))))) continue;
+          add(tab, whose(sd), r.t.replace(/^([a-h][1-8]): (.)/, (_, q, c) => `${q}. ${c.toUpperCase()}`), { k: at, max: 1, lead: { "Where to play": "Here you should play:", "Key pawn break": "The pawn move to aim for:", Outposts: "A strong square:" }[r.k] || `${r.k}:`, arrows: (r.arrows || []).map(([a, b]) => ({ from: a, to: b, color: "#1f6fd1", opacity: 0.85 })), marks: r.marks?.length ? Object.fromEntries(r.marks.map((q) => [q, "hl"])) : undefined }); }
+      }
+      if (ph === "endgame") for (const t of (CV?.endgame_types || []).slice(0, 1)) { const up = !YOU || t.stronger === ME || /both/.test(t.stronger); add(tab, t.name, up ? t.attack : t.defend || t.attack, { k: Math.max(at, Math.min(N, t.idx + 1)), max: 1, lead: "In an ending like this:" }); }
+      const praised = (CV?.aspects?.[mine] || []).flatMap((a) => a.good).join(" ");
+      const back = (L?.lines || []).filter((y) => /^What came of it|^Technique/.test(y)).flatMap((y) => { let who = ""; return y.replace(/^What came of it: /, "").replace(/^Technique: /, "Well done: ").split(/;\s+|(?<=\.)\s+(?=White:|Black:)/).map((z) => { const w = /^(White|Black): /.exec(z); if (w) who = w[1]; return w || !who ? z : `${who}: ${z}`; }); }).filter((z) => !refs(z).some((q) => refs(praised).includes(q))).slice(0, 2);
+      for (const z0 of back) { let z = z0; const tm = /^(White|Black): the weak (\w+) from (\S+) was traded on move (\d+)/.exec(z), pt = tm && P.find((p) => parseInt(p.num, 10) === +tm[4] && /x/.test(p.san)), got = pt && pieces(pt.fen)[idx(pt.uci.slice(2, 4))]?.toLowerCase(), did = pt && pieceOf(pt).toLowerCase(); if (pt && VAL0[got] - VAL0[did] >= 2 && (pt.color === "w") === (tm[1] === "White")) z = `${tm[1]}: the ${tm[2]} from ${tm[3]} took a ${NAME[got]} on move ${tm[4]}`; const zi = pt ? P.indexOf(pt) : -1; add(tab, `Looking back at the ${ph}`, z.replace(/ came with (\d+)\.+\S+?(?=\.?$)/, " came on move $1").replace(/^(White|Black): (?:the )?/, (_, w) => (YOU && w === ME ? "Your " : `${w}'s `)).replace(/ \(\d+\.+\S+\)/, "").replace(/\.?$/, "."), { max: 1, ...(refs(z).length ? { fix: true, i: refs(z)[0] } : zi >= 0 ? { fix: true, i: zi } : { k: at }) }); }
+      B.push(...B.splice(from0).map((x, n) => [x, n]).sort((x, y) => x[0].k - y[0].k || x[1] - y[1]).map((x) => x[0]));
+    }
+    // strengths and weaknesses of the player; a key moment is not told a third time
+    const you = (t, sd) => { const x = /^(the|neither|no|\d)/.test(t) ? t : `${YOU && sd === mine ? "you" : sd === "white" ? "White" : "Black"} ${t}`; return x[0].toUpperCase() + x.slice(1) + (/[.?!]$/.test(x) ? "" : "."); };
+    const sds = YOU ? [mine] : [mine, other];
+    const spot = (t, sd, part) => { const mv = /around move (\d+)/.exec(t), at = mv ? P.findIndex((p) => parseInt(p.num, 10) === +mv[1]) : -1, k = at >= 0 ? at : part === "Endgame" ? eg ?? openEnd : openEnd, pw = /the pawn to ([a-h])([1-8])/.exec(t), b = pieces(fenAt(k)), from = pw && [...b.keys()].find((q) => b[q] === (sd === "white" ? "P" : "p") && FILES[q % 8] === pw[1]); return { k, ...(pw && from !== undefined ? { arrows: [{ from: name(from), to: pw[1] + pw[2], color: "#1f6fd1", opacity: 0.85 }] } : {}) }; };
+    const told2 = new Set();
+    for (const sd of sds) for (const a of CV?.aspects?.[sd] || []) for (const t of a.good) { const r = refs(t); if (r.length && r.every((x) => told2.has(x))) continue; r.forEach((x) => told2.add(x)); if (/sound position/.test(t) && oe.length) continue; add("What went well", "What went well", you(t.replace(/ \(\d+\.+\S+\)/, ""), sd), { lead: `${a.part}.`, whole: true, icon: "good", mood: "happy", ...(r.length ? { fix: true, i: r[0] } : spot(t, sd, a.part)) }); }
+    const errs = [];
+    for (const sd of sds) for (const a of CV?.aspects?.[sd] || []) for (const t of a.bad) { const r = refs(t); if (!r.length) { errs.push({ loss: 0, go: () => add("To improve", "What can be better", you(t, sd), { lead: `${a.part}.`, whole: true, icon: "inaccuracy", mood: "grave", ...spot(t, sd, a.part) }) }); continue; }
+      for (const x of r) { if (key.has(x) || told2.has(x) || (P[x].color === "w") !== (sd === "white")) continue; told2.add(x); const p = P[x], rf = (p.lines || []).find((y) => y.kind === "refutation"), bl = (p.lines || []).find((y) => y.kind === "best"), an = /misses|Better:/.test(shortText(p)) && !rf ? null : rf?.moves[1], u = p.alternatives?.[0]?.uci;
+        errs.push({ loss: p.loss || 0, idx: x, go: () => add("To improve", "What can be better", (() => { const same = u && u.slice(0, 2) === p.uci.slice(0, 2), t0 = /time/i.test(a.part) ? you(t.replace(/ \(only [^)]*\)/, ""), sd) : shortText(p).replace(/^\S+ \(missed chance\): /, ""), sa = bare(p.alternatives?.[0]?.san), kept = !same || !/; and it misses /.test(t0), sw = sa && (/^[a-h][1-8]/.test(sa) ? `pawn to ${sa.slice(0, 2)}` : words(sa)); return `${same && !/time/i.test(a.part) ? `${YOU ? "You" : p.color === "w" ? "White" : "Black"} played ${/^[a-h][1-8]/.test(p.san) ? `pawn to ${p.san.slice(0, 2)}` : words(bare(p.san))}. ` : ""}${same ? t0.replace(/^It /, "That ").replace(/; and it misses .*$/, ".") : t0}${sa && (!kept || !t0.includes(sa)) ? ` Better: ${sw}.` : ""}`; })(), { ...(u && u.slice(0, 2) === p.uci.slice(0, 2) ? { i: null, k: x, icon: kindOf(p) } : { i: x }), fix: true, lead: `${a.part}.`, whole: shortText(p).length < 185, max: 1, mood: "grave", line: rf || bl, retry: x + 1, arrows: [...(u && u.slice(0, 2) === p.uci.slice(0, 2) ? [] : an && !/time/i.test(a.part) && shortText(p).includes(bare(an.san)) ? [{ from: an.uci.slice(0, 2), to: an.uci.slice(2, 4), color: "#c0392b", opacity: 0.85 }] : []), ...(u ? [{ from: u.slice(0, 2), to: u.slice(2, 4), color: "#0b9e3e", opacity: 0.95 }] : []), ...(u && u.slice(0, 2) === p.uci.slice(0, 2) ? [{ from: p.uci.slice(0, 2), to: p.uci.slice(2, 4), color: "#6b7280", opacity: 0.85 }] : [])] }) }); } }
+    errs.sort((a, b) => b.loss - a.loss).slice(0, 4).sort((a, b) => (a.idx ?? 0) - (b.idx ?? 0)).forEach((e) => e.go());
+    // what to take along: every lesson at another moment
+    const had = new Set(), at2 = new Set(), rules = [];
+    for (const sd of sds) for (const h of [T.habits?.[sd] && { rule: T.habits[sd].rule, here: T.habits[sd].here, idx: T.habits[sd].idx }, ...(ls[sd] || []).map((x) => ({ rule: x.rule || x.text, here: "", idx: x.moves?.[0] ? x.moves[0] - 1 : null }))].filter(Boolean)) { if (h.idx === null) { const c = P.map((p, i) => ({ p, i })).filter((x) => (x.p.color === "w") === (sd === "white") && ["mistake", "blunder", "inaccuracy"].includes(x.p.cls) && !at2.has(x.i)).sort((x, y) => (y.p.loss || 0) - (x.p.loss || 0))[0]; h.idx = c ? c.i : null; }
+      if (/king without pawns/.test(h.rule) && h.idx !== null) { const b = pieces(fenAt(h.idx)), w = sd === "white", q = b.indexOf(w ? "k" : "K"); let n = 0; for (const d of [-1, 0, 1]) for (const r of [1, 2]) { const z = q + d + (w ? -8 : 8) * r; if (z >= 0 && z < 64 && Math.abs((z % 8) - (q % 8)) <= 1 && b[z] === (w ? "p" : "P")) { n++; break; } } if (n >= 2) continue; }
+      if (had.has(h.rule) || (h.idx !== null && at2.has(h.idx)) || rules.length >= 3) continue; had.add(h.rule); at2.add(h.idx);
+      const big = h.rule[0].toUpperCase() + h.rule.slice(1); rules.push(big); const n0 = B.length, rf = h.idx === null ? null : (P[h.idx]?.lines || []).find((x) => x.kind === "refutation"), an = rf?.moves[1]; add("Lessons", `Lesson ${rules.length}`, big, { whole: true, ...(h.idx === null ? { k: openEnd } : { i: h.idx }), mood: "calm", retry: h.idx === null ? undefined : h.idx + 1, icon: "lesson", line: rf || undefined, arrows: an ? [{ from: an.uci.slice(0, 2), to: an.uci.slice(2, 4), color: "#c0392b", opacity: 0.85 }] : [] }); if (h.here && !SMALL) B[n0].html += ` <span class="muted">${rich(sentences(h.here)[0])}</span>`; }
+    B.push({ tab: "Lessons", title: "Take this along", end: true, k: N, mood: "happy", html: `${rules.length ? "" : "On to the next game."}`, list: rules.map((x) => x.split(/[:;]/)[0].replace(/[.,]$/, "")) });
+    walkMemo = { lv: st.level, b: B };
+    return B;
+  }
+  const beat = () => (st.tour === null || st.tour === undefined ? null : walk()[Math.min(st.tour, walk().length - 1)]);
+  function toTour(n) { const B = walk(); if (B.length < 4) { tip("The story comes as soon as the review is ready."); return; } view("move"); Object.assign(st, { tour: Math.max(0, Math.min(B.length - 1, n)), line: null, row: null, sel: null, at: null, puzzle: null, retry: null, sheet: null }); st.k = beat().k; st.peek = null; render(); }
+  function tourBubble(b) {
+    const l = walk().filter((x) => x.tab === b.tab), n = l.indexOf(b), p = st.peek !== null && st.peek !== undefined ? P[st.peek] : b.i !== null && b.i !== undefined ? P[b.i] : null;
+    const say = b.cover ? esc(coverSay()) : b.html;
+    return `<div class="rv-say">${b.icon ? icon(b.icon) : p && !b.cover ? icon(kindOf(p)) : ""}<b class="rv-verdict">${esc(b.title)}</b>${l.length > 1 ? `<span class="rv-count">${n + 1}/${l.length}</span>` : ""}</div>
+      ${p ? `<p class="rv-cap">${esc(inWords(p))}${b.note && st.peek === null ? ` · ${esc(b.note)}` : ""}</p>` : !b.cover && !b.end && b.k ? `<p class="rv-cap pos">${b.k < N ? `After ${YOU && isMine(P[b.k - 1]) ? "your" : P[b.k - 1].color === "w" ? "White's" : "Black's"} move ${parseInt(P[b.k - 1].num, 10)}` : "The final position"}</p>` : ""}<p class="rv-text rv-walk">${say}</p>${b.list?.length ? `<ol class="rv-takes">${b.list.map((x) => `<li>${esc(x)}.</li>`).join("")}</ol>` : ""}${b.line && st.peek === null ? `<button class="btn small secondary rv-show" data-a="tourline">▶ Show me</button>` : ""}${b.end && opts.addPuzzles && CV?.exercises?.length ? `<p><button class="btn small" data-a="addpz">Practise: add ${CV.exercises.length} positions to my puzzles</button> <span class="small muted" id="rvAdded"></span></p>` : ""}`;
+  }
+  function coverSay() { const F = phaseMarks(), c = mySide === "white" ? "w" : "b", l = F.filter((x) => x[c] !== null); if (!YOU || l.length < 2) return "Let me take you through the game, step by step. Tap a phase to go straight there."; const best = l.reduce((a, x) => (x[c] > a[c] ? x : a)), low = l.reduce((a, x) => (x[c] < a[c] ? x : a)); return low[c] > 95 ? "You played all phases well. Let me take you through the game, step by step." : best[c] - low[c] < 2 ? "You played every phase about equally well. Let me take you through the game." : `Your best part was the ${best.ph}; the ${low.ph} cost you the most. Let me show you why.`; }
+  function coverCard() {
+    const cell = (a) => (a === null ? "<td>–</td>" : `<td>${icon(gradeOf(a))}<b>${Math.round(a)}</b></td>`);
+    return `<div class="rv-graph"></div><table class="rv-phases"><tr><th></th>${SIDES.map(([c, n]) => `<th><i class="rv-dot ${c}"></i>${YOU && c === mySide ? "You" : esc(H[n] || n)}</th>`).join("")}<th></th></tr>
+      ${phaseMarks().map((x) => `<tr data-tab="${PHASES[x.ph]}" tabindex="0"><td><b>${PHASES[x.ph]}</b><small>moves ${x.from}–${x.to}</small></td>${cell(x.w)}${cell(x.b)}<td class="rv-chev">›</td></tr>${x.end ? `<tr class="rv-pend"><td colspan="4">${esc(toYou(x.end))}</td></tr>` : ""}`).join("")}</table><p class="small muted">Accuracy in each phase, out of 100. Tap a phase to go there.</p>`;
+  }
+
+  // ---------- what the coach says under its picture
+  const comment = (p) => toYou(shortText(p));
   // never a silent coach: how the game stands, when there is little else to say
   function stands(p) {
     const a = standing(p.eval), b = standing(p.eval_after); if (!b || /Checkmate/.test(b)) return "";
     const s = b === "Equal" ? "the position is equal" : b;
     return a === b ? (b === "Equal" ? "The position stays equal." : b.replace(" is ", " is still ") + ".") : `Now ${s}.`;
   }
+  const sayIt = (san) => { if (st.tour === null) return san; const w = /^[a-h][1-8]/.test(san) ? `pawn to ${san.slice(0, 2)}` : words(san); return w[0].toUpperCase() + w.slice(1); };
   function lineBubble() {
     const L = st.line, cur = st.j ? L.moves[st.j - 1] : null, a = Math.max(0, Math.min(st.j - 2, L.moves.length - 4)), row = L.moves.slice(a, a + 4);
     const why = cur && L.kind === "best" && st.j === 1 ? told(st.k - 1, cur.uci) : "", then = cur && (L.start.split(" ")[1] === "w") === (st.j % 2 === 1) ? "White" : "Black";
-    const say = why ? `<b>${esc(cur.san)}</b> was better: ${esc(why)}.` : cur ? (cur.note ? `<b>${esc(cur.san)}</b> ${esc(cur.note)}.` : `${st.j === 1 ? then : `Then ${then}`} plays <b>${esc(cur.san)}</b>.`) : L.kind === "threat" ? "This is what the opponent would do if your move ignored it." : "Press Next to play it on the board.";
-    return `<div class="rv-say"><span class="rv-sign l-${st.j > 1 ? "alt" : L.kind}">${{ best: "★", refutation: "✕", threat: "!", tactic: "!!" }[st.j > 1 ? "" : L.kind] || "→"}</span><b class="rv-verdict">${esc(st.j > 1 ? `After ${L.moves[0].san}, move ${st.j}` : /^(Better|Why|The|After)/.test(L.name) ? L.name : `${LINE_NAMES[L.kind] || "Line"}: ${L.moves[0]?.san || ""}`)}</b></div>
+    const say = why ? `<b>${esc(sayIt(cur.san))}</b> was better: ${esc(st.tour !== null ? words(why) : why)}.` : cur ? (cur.note ? `<b>${esc(sayIt(cur.san))}</b> ${esc(st.tour !== null && cur.note === "castles" ? "brings the king to safety" : cur.note)}.` : `${st.j === 1 ? then : `Then ${then}`} plays <b>${esc(st.tour !== null ? words(cur.san).replace(/^([a-h][1-8])/, "pawn to $1") : cur.san)}</b>.`) : L.kind === "threat" ? "This is what the opponent would do if your move ignored it." : "Press Next to play it on the board.";
+    return `<div class="rv-say"><span class="rv-sign l-${st.j > 1 ? "alt" : L.kind}">${{ best: "★", refutation: "✕", threat: "!", tactic: "!!" }[st.j > 1 ? "" : L.kind] || "→"}</span><b class="rv-verdict">${esc(st.tour !== null ? `${L.kind === "best" ? "The better way" : "What follows"}${st.j > 1 || L.kind === "best" ? `, step ${L.kind === "best" ? st.j : st.j - 1}` : ""}` : st.j > 1 ? `After ${L.moves[0].san}, move ${st.j}` : /^(Better|Why|The|After)/.test(L.name) ? L.name : `${LINE_NAMES[L.kind] || "Line"}: ${L.moves[0]?.san || ""}`)}</b></div>
       <p class="rv-text">${say}</p>
-      <div class="rv-lmoves">${a ? "<span>…</span>" : ""}${row.map((m, i) => `<button class="rv-lm${a + i < st.j ? " done" : ""}${a + i === st.j - 1 ? " cur" : ""}" data-j="${a + i + 1}">${esc(m.san)}</button>`).join("")}${a + 4 < L.moves.length ? "<span>…</span>" : ""}</div>`;
+      <div class="rv-lmoves">${a ? "<span>…</span>" : ""}${row.map((m, i) => `<button class="rv-lm${a + i < st.j ? " done" : ""}${a + i === st.j - 1 ? " cur" : ""}" data-j="${a + i + 1}">${st.tour !== null ? `<img alt="${esc(words(m.san))}" src="${IMG[((L.start.split(" ")[1] === "w") === ((a + i) % 2 === 0) ? (x) => x : (x) => x.toLowerCase())(/^[KQRBN]/.test(m.san) ? m.san[0] : /^O/.test(m.san) ? "K" : "P")]}">${/^O-O-O/.test(m.san) ? "long" : /^O/.test(m.san) ? "castles" : m.uci.slice(2, 4)}` : esc(m.san)}</button>`).join("")}${a + 4 < L.moves.length ? "<span>…</span>" : ""}</div>`;
   }
   function spoken(p, kind) {
     const t = comment(p), top = p.alternatives?.[0]?.san, bad = ["inaccuracy", "mistake", "blunder", "missed"].includes(kind);
@@ -694,6 +883,7 @@ export function mount(el, data, opts = {}) {
     return `<div class="rv-say">${icon(kind)}<b class="rv-verdict">${esc(p.san)} ${VERDICT[kind]}</b><button class="rv-evchip" data-a="who" aria-label="${esc(standing(p.eval_after))}">${esc(st.who || (p.eval_after?.mate ?? null) !== null ? standing(p.eval_after).replace(/^(White|Black) mates/, "Mate") : evalStr(p.eval_after))}</button></div>
       <p class="rv-text">${lead(p) ? `<b>${esc(lead(p))}</b> ` : ""}<span class="rv-main-say">${esc(spoken(p, kind))}</span></p>
       ${brief ? `<p class="rv-text rv-extra"><b>The ${esc(brief.phase)} starts here.</b> ${esc(brief.stand || "")}</p>` : plan && !plan.same ? `<p class="rv-text rv-extra" data-plan="1"><i class="rv-sw rv-sw-plan"></i> <b>${esc(plan.side)}'s plan:</b> ${esc(plan.goal)}.</p>` : ""}
+      ${p.easier ? `<p class="rv-text rv-extra">${esc(p.easier)}</p>` : ""}${p.pattern?.text && !brief ? `<p class="rv-text rv-extra"><b>${esc(p.pattern.name)}.</b> ${esc(p.pattern.text)}</p>` : ""}
       ${mom?.rule ? `<p class="rv-rule rv-extra"><b>Rule:</b> ${esc(mom.rule)}</p>` : ""}
       ${rest.length ? `<div class="rv-lines">${rest.map(([l, i]) => `<button class="btn small secondary rv-line l-${l.kind}" data-line="${i}">▶ ${esc(l.name)}</button>`).join("")}</div>` : ""}
       ${now ? "" : `<p class="rv-text"><b>That was the game: ${esc(data.result || "")}.</b></p>`}`;
@@ -701,7 +891,7 @@ export function mount(el, data, opts = {}) {
   function retryBubble() {
     const p = P[st.k - 1], R = st.retry;
     return `<div class="rv-say">${R.done ? icon("best") : ""}<b class="rv-verdict">${R.done ? "Well found!" : `Your turn: a better move for ${p.color === "w" ? "White" : "Black"}`}</b></div>
-      <p class="rv-text" id="rvTried">${esc(R.msg || `In the game, ${p.san} was played. Move a piece on the board.`)}</p>`;
+      <p class="rv-text" id="rvTried">${esc(R.msg || (st.tour !== null ? `In the game ${inWords(p).replace(/^Move \d+: /, "").replace(" goes to", " went to").replace(" takes", " took").replace(" castles", " castled")}. Move a piece on the board to do better.` : `In the game, ${p.san} was played. Move a piece on the board.`))}</p>`;
   }
   // the best move in the position before the move just played, as a line to step through
   function bestLine() {
@@ -718,14 +908,15 @@ export function mount(el, data, opts = {}) {
     const alts = p.alternatives || [], a = alts.find((x) => bare(x.san) === bare(m.san)), top = alts[0];
     const gap = a && top && a.eval?.wp !== undefined && top.eval?.wp !== undefined ? Math.abs(top.eval.wp - a.eval.wp) : null;
     const good = a && (a === top || (gap !== null && gap <= 3 && bare(a.san) !== bare(p.san)));
-    st.retry = good ? { done: true, fen: board.fen(), last: [from, to], msg: a === top ? `Yes! ${m.san} is the best move here.` : `Good: ${m.san} is about as strong as ${top.san}.` }
-      : { msg: bare(m.san) === bare(p.san) ? `${m.san} is what was played in the game. Try another move.` : `${m.san} is not the best here. Try again, or show the answer.` };
+    st.retry = good ? { done: true, fen: board.fen(), last: [from, to], msg: a === top ? `Yes! ${sayIt(m.san)} is the best move here.` : `Good: ${sayIt(m.san)} is about as strong as ${sayIt(top.san)}.` }
+      : { msg: bare(m.san) === bare(p.san) ? `${sayIt(m.san)} is what was played in the game. Try another move.` : `${sayIt(m.san)} is not the best here. Try again, or show the answer.` };
     draw(); panel();
   }
   // nobody should have to scroll to hear the coach: what does not fit goes behind "Read on" (the Explain sheet), whole sentences only
   const sentences = (t) => { const out = []; for (const x of t.split(/(?<=[.!?])\s+(?=[A-Z(])/)) { const l = out[out.length - 1]; if (l && /(^|[\s(])\d+\.$/.test(l)) out[out.length - 1] = `${l} ${x}`; else out.push(x); } return out; };
   function fit(b) {
     const over = () => b.scrollHeight > b.clientHeight + 1, say = b.querySelector(".rv-main-say"), sizes = window.innerHeight < 700 ? [18, 16.5, 15, 14.5, 14] : [20, 18, 17, 16, 15.5, 15];
+    if (st.tour !== null && !st.line && !st.retry) sizes.splice(0, 9, ...(window.innerHeight < 700 ? [15.5, 14.5, 14] : [17, 16, 15, 14.5]));
     const T = $(".rv-play .rv-talk"); T.classList.remove("around");
     for (const z of sizes) { b.style.fontSize = z + "px"; if (!over()) return; }
     if (getComputedStyle(T).getPropertyValue("--around").trim() === "1") {   // a phone: he steps back and leaves the words more room
@@ -733,6 +924,8 @@ export function mount(el, data, opts = {}) {
       for (const z of sizes.slice(2)) { b.style.fontSize = z + "px"; if (!over()) return; }
     }
     const more = document.createElement("button"); more.className = "rv-link rv-more"; more.textContent = "Read on";
+    if (st.tour !== null && !b.querySelector(".rv-main-say")) { const x = b.querySelector(".rv-walk"); if (beat().list) { const l = [...b.querySelectorAll(".rv-takes li")]; while (over() && l.length > 1) l.pop().remove(); return; }
+      if (x) { more.dataset.a = "report"; const c = b.querySelector(".rv-cap"); if (c && b.querySelector(".rv-mchip")) { c.remove(); if (!over()) return; } x.append(" ", more); while (over() && x.childNodes.length > 2) { const l = more.previousSibling.previousSibling || x.firstChild; if (l === more) break; const w = l.nodeType === 3 ? l.textContent.trimEnd().split(" ") : []; if (w.length > 1) { w.pop(); l.textContent = `${w.join(" ").replace(/[…,;:.]+$/, "")}…`; } else l.remove(); } } return; }
     if (!say) {                                    // a piece: the first parts, the rest in a sheet
       const c = b.querySelector(".rv-card"); if (!c) return;
       more.dataset.a = "more"; c.append(more);
@@ -755,7 +948,7 @@ export function mount(el, data, opts = {}) {
     const piece = st.line || st.retry ? "" : pieceCard();
     st.noPlan = null;
     const row = st.row ? `<p class="rv-text"><b>${esc(st.row.k)}.</b> ${esc(st.row.t)}</p>` : "";
-    b.innerHTML = st.line ? lineBubble() : st.retry ? retryBubble() : st.puzzle && P[st.k] && +st.puzzle.ply === +P[st.k].ply ? puzzleCard(st.puzzle) : piece || row || moveBubble();
+    b.innerHTML = st.line ? lineBubble() : st.tour !== null && !st.retry ? tourBubble(beat()) : st.retry ? retryBubble() : st.puzzle && P[st.k] && +st.puzzle.ply === +P[st.k].ply ? puzzleCard(st.puzzle) : piece || row || moveBubble();
     b.scrollTop = 0; if (st.view === "move") fit(b);
   }
   function actions() {
@@ -766,12 +959,21 @@ export function mount(el, data, opts = {}) {
     const done = !p ? "First play a move." : kindOf(p) === "best" ? "This was already the best move." : p.cls === "book" ? "This is theory: no better move needed." : "";
     $(".rv-acts").innerHTML = st.line ? b("lexit", "✕", "Close this line", "", true) + back + main("next", "Next in line", st.j >= st.line.moves.length)
       : st.retry ? b("unretry", "✕", st.retry.done ? "Back to the game" : "Stop trying", "", true).replace("wide", st.retry.done ? "wide all" : "wide") + (st.retry.done ? "" : b("hint", "💡", "Hint", L ? "" : "No hint here.")) + main(st.retry.done ? "carryon" : "best", st.retry.done ? "Go on" : "Show answer")
+      : st.tour !== null ? b("report", "☰", "All text") + b("tourtry", "↺", "Try it", beat().retry ? "" : "Nothing to try on this page.") + b("tourgame", "♟", "To move", beat().cover || beat().end ? "This page is about the whole game." : "") + b("prev", "‹", "Back") + (beat().end ? main("finish", "Done") : main("next", beat().cover ? "Tell me" : "Next"))
       : st.sel ? b("unsel", "✕", "Close the piece", "", true) + back + (z && follow(st.k, st.sel, z).length > 1 ? main("tryline", "Play it") : main("next", "Next", !P[st.k]))
-      : b("explain", "💡", "Explain") + b("best", "★", "Best", done || (L ? "" : "There was no clearly better move.")) + b("retry", "↺", "Retry", done || (p.alternatives?.length ? "" : "There was no clearly better move.")) + back + (P[st.k] ? main("next", st.k ? "Next" : "First move") : main("report", "Full report"));
+      : b("explain", "💡", "Explain") + b("best", "★", "Best", done || (L ? "" : "There was no clearly better move.")) + b("retry", "↺", "Retry", done || (p.alternatives?.length ? "" : "There was no clearly better move.")) + back + (P[st.k] ? main("next", st.k ? "Next" : "First move") : main("tour", "The story"));
   }
   let tipT = 0;
   const tip = (t) => { const d = $(".rv-tip"); d.textContent = t; d.hidden = false; clearTimeout(tipT); tipT = setTimeout(() => (d.hidden = true), 2200); };
-  function panel() { const was = st.noPlan; bubble(); if (st.noPlan !== was) draw(); face(".rv-play .rv-coach", mood()); actions(); sheet(); }
+  function tabs() {
+    const app = $(".rv-app"), b = beat(); app.classList.toggle("rv-walking", !!b); app.classList.toggle("rv-oncover", !!b?.cover && !st.line && !st.retry);
+    $(".rv-top > b").textContent = b ? "The story" : "Game review"; if (!b) return;
+    const all = [...new Set(walk().map((x) => x.tab))]; $(".rv-tabs").innerHTML = all.map((t) => `<button class="rv-tab${t === b.tab ? " cur" : ""}" data-tab="${esc(t)}">${esc(t)}</button>`).join("");
+    const c = $(".rv-tab.cur"), box = $(".rv-tabs"); if (c) box.scrollLeft = c.offsetLeft - box.clientWidth / 2 + c.clientWidth / 2;
+    $(".rv-prog i").style.width = `${((st.tour + 1) / walk().length) * 100}%`;
+    if (b.cover) { $(".rv-cover").innerHTML = coverCard(); graph(".rv-cover .rv-graph"); }
+  }
+  function panel() { tabs(); const was = st.noPlan; actions(); bubble(); if (st.noPlan !== was) draw(); face(".rv-play .rv-coach", mood()); sheet(); }
 
   // ---------- navigation
   const view = (v) => { st.view = v; $(".rv-app").dataset.view = v; };
@@ -782,7 +984,7 @@ export function mount(el, data, opts = {}) {
     const box = $(".rv-moves"), cur = box.querySelector(".rv-mv.cur") || (st.k ? null : box.firstElementChild);
     if (cur) box.scrollLeft = cur.offsetLeft - box.clientWidth / 2 + cur.clientWidth / 2;
   }
-  function go(k) { view("move"); Object.assign(st, { k: Math.max(0, Math.min(N, k)), line: null, row: null, sel: null, at: null, puzzle: null, retry: null, sheet: null }); render(); }
+  function go(k) { view("move"); Object.assign(st, { k: Math.max(0, Math.min(N, k)), line: null, row: null, sel: null, at: null, puzzle: null, retry: null, sheet: null, tour: null, peek: null }); render(); }
   function openLine(L) { view("move"); st.line = L; st.back = null; st.sel = st.row = st.at = st.retry = st.sheet = null; st.j = L.kind === "refutation" && P[st.k - 1] && L.moves[0]?.uci === P[st.k - 1].uci ? 1 : 0; render(); }
   // a piece or a row of the briefing tapped in a sheet is shown on the board
   const onBoard = () => { view("move"); st.sheet = null; draw(); panel(); };
@@ -790,20 +992,27 @@ export function mount(el, data, opts = {}) {
     if (a.startsWith("tip:")) tip(a.slice(4));
     else if (a === "who") { st.who = !st.who; bubble(); }
     else if (a === "more") { st.sheet = "piece"; sheet(); }
+    else if (a === "tour") toTour(0);
+    else if (a === "finish") { st.tour = null; view("summary"); summary(); }
+    else if (a === "tourline") { const b = beat(); if (b.line) { openLine(b.line); st.j = b.line.kind === "refutation" ? Math.min(2, b.line.moves.length) : 1; render(); } }
+    else if (a === "tourfirst") toTour(0);
+    else if (a === "tourgame") go(st.k);
+    else if (a === "tourtry") { st.k = beat().retry; st.retry = {}; render(); }
+    else if (st.tour !== null && !st.line && !st.retry && (a === "next" || a === "prev")) { if (a === "prev" && st.peek !== null) toTour(st.tour); else if (a === "prev" && !st.tour) { st.tour = null; view("summary"); summary(); } else toTour(st.tour + (a === "next" ? 1 : -1)); }
     else if (a === "next") { if (st.line) { st.j = Math.min(st.line.moves.length, st.j + 1); render(); } else go(st.k + 1); }
     else if (a === "prev") { if (st.line) { if (st.j === 0) { st.line = null; if (st.back) { Object.assign(st, st.back); st.back = null; } } else st.j--; render(); } else go(st.k - 1); }
     else if (a === "first") go(0);
     else if (a === "last") go(N);
     else if (a === "start") go(0);
-    else if (a === "back") { if (st.sheet) act("close"); else if (st.view === "move") { st.line = st.retry = st.sel = null; view("summary"); summary(); } else opts.onClose?.(); }
+    else if (a === "back") { if (st.sheet) act("close"); else if (st.view === "move") { st.line = st.retry = st.sel = st.tour = null; view("summary"); summary(); } else opts.onClose?.(); }
     else if (a === "explain") { st.sheet = "explain"; sheet(); }
     else if (a === "report") { st.sheet = "report"; sheet(); }
     else if (a === "close") { st.sheet = null; sheet(); }
     else if (a === "best") { const L = bestLine(); if (L) { openLine(L); st.j = Math.max(1, st.j); render(); } }
     else if (a === "retry") { st.retry = {}; st.line = st.sel = st.row = st.at = null; render(); }
     else if (a === "hint") { const u = P[st.k - 1].alternatives?.[0]?.uci || bestLine()?.moves[0]?.uci; if (u) { const q = u.slice(0, 2), x = pieces(P[st.k - 1].fen)[idx(q)]; st.retry = { hint: q, msg: `Look at the ${{ p: "pawn", ...PIECE }[x.toLowerCase()]} on ${q}.` }; draw(); panel(); } }
-    else if (a === "unretry") { st.retry = null; render(); }
-    else if (a === "carryon") go(st.k + 1);
+    else if (a === "unretry") { st.retry = null; if (st.tour !== null) toTour(st.tour); else render(); }
+    else if (a === "carryon") { if (st.tour !== null) toTour(st.tour + 1); else go(st.k + 1); }
     else if (a === "flip") { st.orient = st.orient === "w" ? "b" : "w"; board.setOrientation(st.orient); render(); }
     else if (a === "tryline") {                    // the move that was tapped and what follows
       const z = movesOf(st.sel).find((x) => x.i === st.at), L = z ? follow(st.k, st.sel, z) : [], back = { sel: st.sel, at: st.at };
@@ -821,6 +1030,7 @@ export function mount(el, data, opts = {}) {
   }
   el.addEventListener("click", (e) => {
     const s = e.target.closest(".rv-board .sq");
+    if (s && st.tour !== null && !st.line) return;
     if (s && !st.retry) {                          // a piece: its map; the same piece or an empty square: close it
       const q = s.dataset.sq, can = st.sel && st.sel !== q && movesOf(st.sel).some((x) => x.i === idx(q)), open = !can && (mapNow()?.v || (opts.look && !st.line)) && pieces(fenNow())[idx(q)] && !(st.puzzle && !st.shown);
       const g = can && !(st.puzzle && !st.shown) ? true : null;
@@ -828,10 +1038,12 @@ export function mount(el, data, opts = {}) {
       else if (open || st.sel) { st.sel = open && st.sel !== q ? q : null; st.row = st.at = null; draw(); panel(); }
       return;
     }
-    const t = e.target.closest("[data-pattern],[data-at],[data-go],[data-team],[data-sel],[data-a],[data-line],[data-row],[data-j],[data-k],[data-pos],[data-alt],[data-cmp]");
+    const t = e.target.closest("[data-show],[data-tab],[data-pattern],[data-at],[data-go],[data-team],[data-sel],[data-a],[data-line],[data-row],[data-j],[data-k],[data-pos],[data-alt],[data-cmp]");
     if (!t || t.disabled || !el.contains(t) || t.closest(".rv-moves")) return;
     const d = t.dataset;
-    if (d.pattern) opts.onPattern(d.pattern);
+    if (d.show !== undefined) { if (st.tour !== null) { st.peek = +d.show; st.k = +d.show + 1; st.sheet = null; render(); } else go(+d.show + 1); }
+    else if (d.tab) toTour(walk().findIndex((x) => x.tab === d.tab));
+    else if (d.pattern) opts.onPattern(d.pattern);
     else if (d.to !== undefined) { go(+d.to); st.sel = pieces(fenNow())[idx(d.at)] ? d.at : null; onBoard(); }  // the piece at another moment
     else if (d.team) { const b = pieces(fenNow()), T = team(b, turnNow() === "w").goal; st.row = st.row?.team || !T ? null : { team: true, k: "Working together", t: T.text, arrows: T.by.map((i) => [name(i), name(T.q)]), marks: [name(T.q)] }; onBoard(); }
     else if (d.go) { st.sel = d.go.slice(0, 2); st.at = idx(d.go.slice(2)); onBoard(); }
