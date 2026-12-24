@@ -38,6 +38,7 @@ class WebPool:
         self.cache = types.SimpleNamespace(hits=0, misses=0)
 
     def analyse(self, fens, nodes=300_000, multipv=1, fresh=False, chunk=None, shared=0):
+        _between()
         out = [None] * len(fens)
         todo: dict = {}
         for i, f in enumerate(fens):
@@ -77,22 +78,90 @@ def quick(fens, depth=1, clear=E.CLEAR):
     return [max(-3000, min(3000, x)) * (1 if f.split()[1] == "w" else -1) for f, x in zip(fens, v)]
 
 
-def start(search) -> None:
+def start(search, wait=False) -> None:
+    """wait: search gives a JavaScript promise (several engines at once) and Python sleeps until it is ready."""
     global SEARCH
-    SEARCH = search
+    if wait:
+        from pyodide.ffi import run_sync
+        SEARCH = lambda *a: run_sync(search(*a))    # noqa: E731
+    else:
+        SEARCH = search
     E.EnginePool = WebPool
     E.quick_here = quick
     E.find_stockfish = lambda: ""
 
 
-def review(pgn: str, depth: str = "instant", progress=None) -> str:
-    from . import review as R
+# ---------- the review in steps: first look, the full text, then the squares of the pieces
+S = types.SimpleNamespace(pool=None, data=None, depth="fast", ask=None, tell=None, busy=False)
+
+
+def _dump(x) -> str:
+    return json.dumps(x, separators=(",", ":"))
+
+
+def _between() -> None:
+    """Between two searches of a long step: the squares of the position that somebody is looking at go first."""
+    if S.busy or not S.ask or not S.data:
+        return
+    k = S.ask()
+    if k is None or k < 0:
+        return
+    S.busy = True
+    try:
+        S.tell(k, squares([k]))
+    finally:
+        S.busy = False
+
+
+def _game(pgn: str):
     g = chess.pgn.read_game(io.StringIO(pgn))
     if g is None or not list(g.mainline_moves()):
         raise ValueError("no moves in this game")
-    POOL = WebPool()
-    data = R.review_game(g, POOL, 150_000, progress, 10, depth=depth)
-    from . import threats
-    threats.add(data, POOL, 36_000 if depth != "instant" else 15_000)                          # the orange arrows, with short searches
+    return g
+
+
+def first(pgn: str) -> str:
+    """Evaluations, marks and lines after one short search of every position."""
+    from . import review as R
+    S.pool, S.data = WebPool(), None
+    S.data = R.review_game(_game(pgn), S.pool, 6_000, None, 10, depth="first")
+    S.data["web"] = True
+    return _dump(S.data)
+
+
+def text(pgn: str, depth: str = "fast", progress=None, ask=None, tell=None) -> str:
+    """The review without the squares of the pieces."""
+    from . import review as R, threats
+    S.pool, S.depth, S.ask, S.tell = S.pool or WebPool(), depth, ask, tell
+    try:
+        data = R.review_game(_game(pgn), S.pool, 150_000, progress, 10, depth=depth, grid=False)
+        threats.add(data, S.pool, 36_000 if depth != "instant" else 15_000)                          # the orange arrows, with short searches
+    finally:
+        S.ask = S.tell = None
     data["web"] = True
-    return json.dumps(data, separators=(",", ":"))
+    S.data = data
+    return _dump(data)
+
+
+def resume(data: str) -> None:
+    """A stored review whose squares were not finished."""
+    S.pool, S.data = WebPool(), json.loads(data)
+    S.depth = (S.data.get("engine") or {}).get("depth") or "fast"
+
+
+def values() -> str:
+    from . import review as R, worth as WO
+    return _dump(WO.values(S.data["plies"], S.data["end_fen"], S.pool, R.DEPTH[S.depth]["worth"]))
+
+
+def squares(ks) -> str:
+    from . import review as R, worth as WO
+    return _dump(WO.squares(S.data["plies"], S.data["end_fen"], S.pool, R.DEPTH[S.depth]["costs"], list(ks)))
+
+
+def review(pgn: str, depth: str = "instant", progress=None) -> str:
+    """Everything at once."""
+    text(pgn, depth, progress)
+    for k, z in json.loads(squares(range(len(S.data["plies"]) + 1))).items():
+        (S.data["end_map"] if int(k) == len(S.data["plies"]) else S.data["plies"][int(k)]["map"])["mv"] = z
+    return _dump(S.data)

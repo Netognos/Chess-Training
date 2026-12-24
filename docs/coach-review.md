@@ -72,6 +72,13 @@ every such sentence again.
 
 `coachworker.js` starts Python (Pyodide) and Stockfish in one worker; `cu/web.py` replaces the engine pool. Stockfish answers
 without waiting (`tools/build_sync_engine.py`: the search never pauses), so the Python code is the same as on a computer.
+**The review comes in steps**, so nobody waits for the last one: a *first look* (evaluations, marks and lines from 20,000 nodes per position; made while the game page is
+open, so it is there at the tap), then the full text, then the squares of the pieces (`web.first`, `web.text`, `web.squares`). The position on the screen goes first, also in the
+middle of the text. Searches are spread over several engines (`engineworker.js`, one per processor core) where the browser can let Python wait (WebAssembly stack switching, Chrome
+137 or newer); elsewhere one engine in the same worker does everything. Unfinished squares are finished when the review is opened again. Measured on two cores (24 December, Normal, 56
+to 66 half-moves): first look 0.07 s with the game page open and about 9 s from a cold start, full text 40 to 55 s; the version before needed 132 s for everything. Marks of the first look against the final
+ones in 1094 moves: 99 of 109 serious mistakes found, no blunder missed, 37 marks too many; the page says that marks can still change.
+
 *Normal* is the setting `fast`, *Quick* is `instant`. Differences: Stockfish 19 lite instead of a full Stockfish, no human-move
 model, no remarks about the clock (the app does not keep the clock times). Reviews are kept in IndexedDB per player.
 After a change in `cu/`: `python3 tools/build_coach.py`.
@@ -91,7 +98,7 @@ Before that `review.py` looks for the most stubborn defence in every punishing l
 | `research/cu/review.py` | the engine passes, marks and lines (`review_pgn`) |
 | `research/cu/teacher.py` | the first page |
 | `research/cu/main_reason.py` | which of the true reasons counts most |
-| `research/cu/web.py`, `coach/`, `coachreview.js`, `coachworker.js`, `coachengine.js` | the review inside the app |
+| `research/cu/web.py`, `coach/`, `coachreview.js`, `coachworker.js`, `engineworker.js`, `coachengine.js` | the review inside the app |
 | `research/cu/divide.py` | where the middlegame and the endgame start |
 | `research/cu/patterns.py`, `main_story.py`, `opening_ideas.py` | the pattern behind a mistake; one story; what an opening move aims at |
 | `research/cu/piece_story.py`, `opening_depth.py`, `piece_story.js` | why a piece is worth that much; the opening move next to the others |

@@ -1,9 +1,9 @@
 // Service worker: makes Chess Coach installable and usable offline.
 // Bump VERSION on every release so installed apps pick up the new files.
-const VERSION = "cc-v63";
+const VERSION = "cc-v64";
 const CORE = [
   "./", "index.html", "style.css", "manifest.webmanifest",
-  "app.js", "review.js", "piece_story.js", "patterns.js", "patternsview.js", "coachreview.js", "coachworker.js", "coachengine.js", "review.css", "analysis.js", "board.js", "coach.js", "data.js", "engine.js", "pieces.js", "reader.js", "explain.js", "ai.js", "lines.js", "explorer.js", "tb.js", "defend.js", "kpk.js", "families.js", "openingtable.js", "deepdive.js", "learn.js",
+  "app.js", "review.js", "piece_story.js", "patterns.js", "patternsview.js", "coachreview.js", "coachworker.js", "engineworker.js", "coachengine.js", "review.css", "analysis.js", "board.js", "coach.js", "data.js", "engine.js", "pieces.js", "reader.js", "explain.js", "ai.js", "lines.js", "explorer.js", "tb.js", "defend.js", "kpk.js", "families.js", "openingtable.js", "deepdive.js", "learn.js",
   "openings.js", "openingsview.js", "style.js", "testextra.js", "test.js", "fonts/archivo.woff2", "vendor/chess.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "icons/apple-touch-icon.png",
 ];

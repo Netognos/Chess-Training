@@ -38,8 +38,9 @@ export function mount(el, data, opts = {}) {
   const H = data.headers || {};
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
   const st = { k: 0, line: null, j: 0, row: null, sel: null, at: null, layers: new Set(["best", "threat", "plan"]), orient: opts.orientation || data.orientation || "w", full: store.get("rvFull") === "1", puzzle: null, shown: false };
-  if (store.get("rvValues") === "1") st.layers.add("values");
-  if (store.get("rvReady") !== "0") st.layers.add("ready");
+  if (opts.resume) for (const k of ["k", "sel", "at", "orient", "full", "layers"]) st[k] = opts.resume[k];      // the same page with better content
+  if (!opts.resume && store.get("rvValues") === "1") st.layers.add("values");
+  if (!opts.resume && store.get("rvReady") !== "0") st.layers.add("ready");
   const CV0 = data.coach_view || null;
   const LV_NAMES = { beginner: "Beginner (under 1200)", club: "Club (1200–1800)", advanced: "Advanced (1800+)" };
   const mySide = st.orient === "b" ? "black" : "white";
@@ -50,7 +51,7 @@ export function mount(el, data, opts = {}) {
   // index of the first position of a phase (older review files counted from 1)
   const phaseAt = (ph) => { const v = data.phase_start?.[ph]; return v === null || v === undefined ? null : (data.version || 0) >= 5 ? v : v - 1; };
   const BRIEF = Object.fromEntries((data.briefing || []).map((c) => [c.ply, c]));
-  const mapNow = () => (st.line ? null : P[st.k] ? P[st.k].map : data.end_map);
+  const none = {}, mapNow = () => (st.line ? null : (P[st.k] ? P[st.k].map : data.end_map) || (opts.look ? none : null));
   const fenNow = () => P[st.k]?.fen || data.end_fen || P[N - 1]?.fen_after;
   const sideName = (sd) => H[sd === "white" ? "White" : "Black"] || (sd === "white" ? "White" : "Black");
   el.classList.add("rv");
@@ -376,6 +377,7 @@ export function mount(el, data, opts = {}) {
     return `<div class="rv-card"><h3>What the move changed</h3>${l.length ? `<p class="rv-text"><b>After ${esc(p.san)}</b></p><ul class="rv-steps">${l.map((x) => `<li>${sentence([esc(x.t)])}</li>`).join("")}</ul>` : ""}${plus.length ? `<p class="rv-text"><b>With ${esc(a.san)} instead</b></p><ul class="rv-steps">${[...new Set(plus)].slice(0, 2).map((x) => `<li>${sentence([esc(x)])}</li>`).join("")}</ul>` : ""}</div>`;
   }
   function movePart(b, s, w) {
+    if (!mapNow()?.mv) return `<p class="rv-text muted">The squares of this position are being calculated…</p>`;
     const l = movesOf(st.sel), mine = (turnNow() === "w") === w, now = mine ? "" : `, if it were ${side(w)}'s turn`;
     if (!l.length) return `<p class="rv-text">${mine ? (attackers(b, b.indexOf(w ? "K" : "k"), !w).length ? `${side(w)} is in check, and this piece cannot help.` : "It has no legal move now.") : (mapNow()?.mv && Object.keys(mapNow().mv).some((q) => isWhite(b[idx(q)]) === w)) ? "It would have no legal move now." : `${side(!w)} is in check and must answer that first, so the moves of ${side(w)} are not shown.`}</p>`;
     const row = (z, t) => `<li><button class="rv-step${st.at === z.i ? " on" : ""}" data-at="${name(z.i)}"><b>${name(z.i)}</b> ${esc(t)}</button></li>`;
@@ -395,7 +397,7 @@ export function mount(el, data, opts = {}) {
     let head, title = `The ${NAME[t]} on ${st.sel}`;
     if (t === "k") { const k = kingState(b, s, mateOn(b, s), riskOn(b, s)); title += `: ${KING[k.s][0]}${k.n === undefined ? "" : `, ${k.n} out of 10`}`; head = `${sentence(k.why)}`; }
     else if (trading() === st.sel) { title += ": being traded"; head = "It has just taken something and is taken back next. Its worth counts again when the trade is over."; }
-    else if (v === undefined) head = "No number for it here.";
+    else if (v === undefined) head = opts.look ? "What it is worth is being calculated." : "No number for it here.";
     else {
       title += `: worth ${v.toFixed(1)}${t === "p" && v < 1.5 && pawnWeak(b, s) ? ", weak" : ""}`;
       const own = Object.entries(worth()).filter(([q]) => b[idx(q)] && isWhite(b[idx(q)]) === w && b[idx(q)].toLowerCase() !== "p").map(([q, x]) => ({ q, r: x / NORMAL[b[idx(q)].toLowerCase()] })).sort((x, y) => y.r - x.r);
@@ -585,6 +587,7 @@ export function mount(el, data, opts = {}) {
 
   // ---------- navigation
   function render() {
+    if (opts.look && !st.line && !mapNow()?.mv) opts.look(st.k);
     draw(); panel(); graphCursor();
     el.querySelectorAll(".rv-mv").forEach((b) => b.classList.toggle("cur", +b.dataset.k === st.k - 1 && !st.line));
     const cur = el.querySelector(".rv-mv.cur");
@@ -617,7 +620,7 @@ export function mount(el, data, opts = {}) {
   el.addEventListener("click", (e) => {
     const s = e.target.closest(".rv-board .sq");
     if (s) {                                       // a piece: its map; the same piece or an empty square: close it
-      const q = s.dataset.sq, can = st.sel && st.sel !== q && movesOf(st.sel).some((x) => x.i === idx(q)), open = !can && mapNow()?.v && pieces(fenNow())[idx(q)] && !(st.puzzle && !st.shown);
+      const q = s.dataset.sq, can = st.sel && st.sel !== q && movesOf(st.sel).some((x) => x.i === idx(q)), open = !can && (mapNow()?.v || (opts.look && !st.line)) && pieces(fenNow())[idx(q)] && !(st.puzzle && !st.shown);
       const g = can && !(st.puzzle && !st.shown) ? true : null;
       if (g !== null) { st.at = st.at === idx(q) ? null : idx(q); draw(); panel(); }                 // another square: why it is worth more or less there
       else if (open || st.sel) { st.sel = open && st.sel !== q ? q : null; st.row = st.at = null; draw(); panel(); }
@@ -680,8 +683,10 @@ export function mount(el, data, opts = {}) {
     return out;
   }
 
+  // what the background has finished: the worth of the pieces, the squares of some positions
+  const patch = (what, ks) => { if (what === "values") shown = null; if (!st.line && (what === "values" || ks?.includes(st.k))) { draw(); panel(); } };
   graph(); moves(); render();
-  return { go, state: st };
+  return { go, state: st, patch };
 }
 
 // ---------------------------------------------------------------------------------------- the app page
@@ -695,9 +700,25 @@ export async function reviewPage(root, { names = [], addPuzzles = null, onPatter
     <div id="rvMine"></div>
     <div id="rvList"></div></div><div id="rvView"></div>`;
   const list = root.querySelector("#rvList"), view = root.querySelector("#rvView");
-  const show = (data) => { root.querySelector(".card").classList.add("rv-collapsed"); view.innerHTML = ""; const d = document.createElement("div"); view.appendChild(d); mount(d, data, { orientation: orient(data), onPattern, addPuzzles }); d.scrollIntoView({ block: "start" }); };
+  let api = null, box = null, key0 = null, off = null;
+  const place = (data, resume) => { const d = document.createElement("div"); view.replaceChildren(d); if (key0) { box = document.createElement("p"); box.className = "rv-live small"; } api = mount(d, data, { orientation: orient(data), onPattern, addPuzzles, resume, look: key0 && device?.live?.key === key0 ? device.look : null }); if (box) { d.prepend(box); note(); } };
+  // the review is still being made: say what is ready, and put in the rest when it comes
+  const note = () => {
+    if (!box) return; const L = device.live, J = device.job, mine = L.key === key0, n = mine && L.grid ? device.missing(L.data).length : 0;
+    box.hidden = !(mine && (L.data?.draft || n));
+    box.innerHTML = mine && L.data?.draft ? (J.state === "busy" ? `<b>First look.</b> The explanations come in ${device.timeText(J.left).replace("about a minute", "about a minute")}. A mark can still change when the moves are checked deeper.` : J.state === "error" ? `<b>First look only.</b> The review stopped: ${esc(J.text)}.` : "<b>First look only.</b> The review was stopped.") : n ? `The squares of ${n} more positions are being calculated; the one you look at goes first.` : "";
+  };
+  const live = (what, ks) => {
+    if (!document.body.contains(view)) { off?.(); unwatch?.(); return; }
+    if (!key0 || device.live.key !== key0 || !api) { if (what === "stopped") note(); return; }
+    if (what === "text" || what === "first" || what === "grid") { const y = window.scrollY; place(device.live.data, api.state); window.scrollTo(0, y); }
+    else if (what === "values" || what === "squares") api.patch(what, ks);
+    note();
+  };
+  off = device?.follow?.(live) || null; const unwatch = device?.watch?.(() => { if (document.body.contains(view)) note(); else unwatch?.(); });
+  const show = (data, key = null) => { key0 = key; box = null; root.querySelector(".card").classList.add("rv-collapsed"); place(data); view.firstChild.scrollIntoView({ block: "start" }); };
   const toG = root.querySelector("#rvGames"); if (toG) toG.onclick = (e) => { e.preventDefault(); toGames?.(); };
-  const mineBox = root.querySelector("#rvMine"), openMine = async (key) => { const d = await device.load(key); if (d) show(d); };
+  const mineBox = root.querySelector("#rvMine"), openMine = async (key) => { const d = await device.load(key); if (d) { show(d, key); device.finish?.(key, d); } };
   const drawMine = async () => {
     const xs = device ? await device.list() : [];
     mineBox.innerHTML = xs.length ? `<h3>Made on this device</h3><table class="rv-index"><tr><th>Game</th><th>Accuracy</th><th></th></tr>${xs.map((x, i) => `<tr data-m="${i}" tabindex="0"><td><b>${esc(x.white)}</b> – <b>${esc(x.black)}</b><div class="small muted">${esc([x.date, x.result, x.opening, x.moves + " moves"].filter(Boolean).join(" · "))}</div></td><td>${esc((x.acc || []).map((a) => a ?? "?").join(" / "))}</td><td><button class="btn secondary small" data-del="${i}" aria-label="Remove this review">✕</button></td></tr>`).join("")}</table>` : "";

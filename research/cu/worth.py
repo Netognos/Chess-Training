@@ -268,20 +268,31 @@ def _known(e: dict, sg: int) -> int:
     return max(-CAP, min(CAP, sg * (e.get("cp") or 0)))
 
 
-def add(plies: list, end_fen: str, pool, nodes_v: int, nodes_m: int) -> dict:
-    """Puts the new numbers into the map of every position: v (worth of every man) and mv (its moves). Returns those of the last position."""
-    boards = [chess.Board(q["fen"]) for q in plies] + [chess.Board(end_fen)]
+def _boards(plies: list, end_fen: str) -> list:
+    return [chess.Board(q["fen"]) for q in plies] + [chess.Board(end_fen)]
+
+
+def squares(plies: list, end_fen: str, pool, nodes_m: int, ks=None) -> dict:
+    """{index of the position: its moves with their cost}, for some positions or all. Every position stands on its own."""
+    boards = _boards(plies, end_fen)
+    ks = list(range(len(boards))) if ks is None else [k for k in ks if 0 <= k < len(boards)]
+    known, played = [], {}
+    for j, k in enumerate(ks):
+        q = plies[k] if k < len(plies) else {}
+        sg = 1 if q.get("color") == "w" else -1
+        known.append({x["uci"]: _known(x["eval"], sg) for x in q.get("alternatives") or [] if x.get("eval")} if q else None)
+        if known[-1] and q.get("eval_after"):                   # the move that was played has the evaluation of the review: one truth
+            played[j] = (q["uci"], _known(q["eval_after"], sg))
+    return dict(zip(ks, costs(pool, [boards[k] for k in ks], nodes_m, known, played)))
+
+
+def values(plies: list, end_fen: str, pool, nodes_v: int) -> list:
+    """[{v: worth of every man, x: square of a trade that is going on}] for every position."""
+    boards = _boards(plies, end_fen)
     moves = [chess.Move.from_uci(q["uci"]) for q in plies]
     rows = steady(boards, moves, raw(pool, boards, nodes_v))
-    known, played = [], {}
-    for q in plies:
-        sg = 1 if q["color"] == "w" else -1
-        known.append({a["uci"]: _known(a["eval"], sg) for a in q.get("alternatives") or [] if a.get("eval")})
-        if known[-1] and q.get("eval_after"):                   # the move that was played has the evaluation of the review: one truth
-            played[len(known) - 1] = (q["uci"], _known(q["eval_after"], sg))
-    mv = costs(pool, boards, nodes_m, known + [None], played)
     out = []
-    for b, row, z in zip(boards, rows, mv):
+    for b, row in zip(boards, rows):
         big = [min(2.0, max(0.0, r)) for s, r in row.items() if b.piece_type_at(s) != P]
         if len(big) >= 6:                                       # in some positions every piece counts for more: compare within the position
             k = max(0.8, min(1.3, sum(big) / len(big))) ** 0.8
@@ -291,7 +302,7 @@ def add(plies: list, end_fen: str, pool, nodes_v: int, nodes_m: int) -> dict:
             if len(xs) >= 3:
                 k = max(0.75, min(1.4, sum(xs) / len(xs))) ** 0.6
                 row = {s: r / k if b.piece_type_at(s) == pt else r for s, r in row.items()}
-        out.append(dict(v={sn(s): round(points(b.piece_type_at(s), r), 1) for s, r in row.items()}, mv=z))
+        out.append(dict(v={sn(s): round(points(b.piece_type_at(s), r), 1) for s, r in row.items()}))
     for i in range(1, len(out)):                                # in the middle of a trade the numbers mean nothing: keep those of before
         m = moves[i - 1]
         a = ((plies[i].get("alternatives") or [{}])[0].get("uci") or "") if i < len(plies) else ""
@@ -301,6 +312,15 @@ def add(plies: list, end_fen: str, pool, nodes_v: int, nodes_m: int) -> dict:
                 if s != sn(m.to_square) and s in old:
                     out[i]["v"][s] = old[s]
             out[i]["x"] = sn(m.to_square)
+    return out
+
+
+def add(plies: list, end_fen: str, pool, nodes_v: int, nodes_m: int) -> dict:
+    """Puts the new numbers into the map of every position: v (worth of every man) and mv (its moves). Returns those of the last position.
+    nodes_m = 0: only v."""
+    out, mv = values(plies, end_fen, pool, nodes_v), squares(plies, end_fen, pool, nodes_m) if nodes_m else {}
+    for k, z in enumerate(out if mv else []):
+        z["mv"] = mv[k]
     for q, z in zip(plies, out):
         m = q.setdefault("map", {}) or {}
         m.update(z)
