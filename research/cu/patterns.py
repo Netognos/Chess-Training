@@ -311,7 +311,7 @@ def _made(key: str, how: str, text: str) -> dict:
 
 
 # mistakes without a trick: the name follows from the reason that was found and checked for the move
-QUIET = [("order", r"too early|first, and \S+ can follow|had its moment"), ("castle", r"can no longer castle|it allows O-O"), ("ending", r"pawn ending"),
+QUIET = [("order", r"too early|first, and \S+ can (?:follow|wait)|had its moment"), ("castle", r"can no longer castle|it allows O-O"), ("ending", r"pawn ending"),
          ("entry", r"keeps the (?:knight|bishop|rook|queen) out of"), ("protect", r"(?:better|first)[^;]*: (?:defends|protects)|better: the \w+ has to leave"),
          ("weakpawn", r"which no pawn protects|loose pawn|isolated pawn|doubled pawn|weak pawn"), ("file", r"opens the [a-h]-file"), ("lever", r"pawn lever|pawn break"),
          ("develop", r"develops|occupies the centre|fights for the centre"), ("guardleft", r"takes away the (?:pawn )?guard|no longer guards|stops guarding"), ("trapped", r"\btraps\b"), ("pin", r"\bpins\b"),

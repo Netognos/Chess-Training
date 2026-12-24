@@ -146,6 +146,8 @@ def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
         if flee and out:
             continue
         if out and out[-1]["path"][-1] == m.from_square and out[-1]["k"] == i - 1 and not x.is_capture(m) and not out[-1]["cap"]:      # the same piece goes on
+            if out[-1]["why"].startswith("there "):            # the reason is about the square it stands on now
+                continue
             out[-1]["path"].append(m.to_square)
             out[-1]["k"] = i
             if w >= out[-1]["w"] or not out[-1]["why"]:
@@ -157,10 +159,14 @@ def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
             continue                                           # the first move is always named, another one only with a reason
         came = next((seq[j][0].san(seq[j][1]).rstrip("+#") for j in range(k - 1, -1, -1) if seq[j][0].turn != c and f"on {sn(seq[j][1].to_square)}" in r
                      and b.piece_at(seq[j][1].to_square) != x.piece_at(seq[j][1].to_square)), "")      # the man that the reason names came there on the way
+        if not came and x.is_capture(m):                       # the man that it takes came there on the way: say after which move
+            v = m.to_square - (8 if c else -8) if x.is_en_passant(m) else m.to_square
+            if b.piece_at(v) != x.piece_at(v):
+                came = next((seq[j][0].san(seq[j][1]).rstrip("+#") for j in range(k - 1, -1, -1) if seq[j][0].turn != c and seq[j][1].to_square == v), "")
         if any((e["cap"] and x.is_capture(m) or e["piece"] == pt) and e["path"][-1] == m.to_square for e in out):
             continue
         out.append(dict(after=came, san=x.san(m), path=[m.from_square, m.to_square], why=r, w=w, piece=pt, side=c, k=i, castle=x.is_castling(m), cap=x.is_capture(m)))
-    out = _possible(b, out, c)
+    out = possible(b, out, c)
     for e in out:                                              # a piece that has moved unseen before: only its last move is named
         if b.piece_at(e["path"][0]) != chess.Piece(e["piece"], c) and len(e["path"]) > 2:
             e["path"] = e["path"][-2:]
@@ -168,7 +174,7 @@ def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
     return out
 
 
-def _possible(b: chess.Board, out: list, c: bool) -> list:
+def possible(b: chess.Board, out: list, c: bool) -> list:
     """The steps up to the first one that could not be played after the steps before it (a move in between was left out)."""
     x = b.copy(stack=False)
     for n, e in enumerate(out):
@@ -179,7 +185,7 @@ def _possible(b: chess.Board, out: list, c: bool) -> list:
             if e["castle"]:
                 x.castling_rights = b.castling_rights
             ok = pc == chess.Piece(e["piece"], c) and (x.is_pseudo_legal(m) or e["castle"]
-                                                      or t in x.attacks(a) and x.piece_at(t) is None and e["piece"] == P)       # the pawn takes what will come there
+                                                      or t in x.attacks(a) and x.piece_at(t) is None and e["piece"] == P and e.get("after"))       # the pawn takes what will come there
             if not ok:
                 return out[:n] or out[:1]
             if e["castle"]:

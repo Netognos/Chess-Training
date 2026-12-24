@@ -328,6 +328,9 @@ def centre(b: chess.Board) -> tuple[str, str]:
         return "closed", f"The centre is closed: the pawns on {_names(lock[:2])} are blocked by those on {_names([p + 8 for p in lock[:2]])}, so the play moves to the wings and there is time to regroup pieces"
     if openf:
         f = chess.FILE_NAMES[openf[0]]
+        on = [SIDE[c] for c in (True, False) if any(fl(q) == openf[0] for q in b.pieces(chess.ROOK, c))]
+        if on:
+            return "file", f"The {f}-file is open, and " + (f"{on[0]} already has a rook on it" if len(on) == 1 else "both sides already have a rook on it")
         return "file", f"The {f}-file is open: whoever puts the rooks on it first gets the more active game"
     half = {c: [f for f in range(2, 6) if not any(fl(p) == f for p in b.pieces(chess.PAWN, c)) and any(fl(p) == f for p in b.pieces(chess.PAWN, not c))] for c in (True, False)}
     if half[True] or half[False]:
@@ -1042,6 +1045,7 @@ def write(g: dict) -> None:
                 if tk and rt[0]["path"][:2] != sts[0]["path"][:2]:
                     rt = [dict(sts[0], why="wins the pawn", cap=True, after="")] + [e for e in rt if e["path"][-1] != sts[0]["path"][1] and e["path"][0] != sts[0]["path"][0] and not e["cap"]][:2]
                 start = "" if c == b.turn or tk else f"against {b.san(good[0][0][1])}: "
+                rt = rt if tk else _one_story(b, rows, good[0], rt, c, (card.get("place") or {}).get(KEY[c], ""))
                 rows.append(dict(k="Next moves", t=start + "; ".join(f"{n}. {RT.text(z)}" for n, z in enumerate(rt, 1)), arrows=[(a, z) for e in rt for a, z in zip(e["path"], e["path"][1:]) if b.piece_at(e["path"][0])]))
             elif sts:
                 now, late = [z for z in sts if not z.get("later")], [z for z in sts if z.get("later")]
@@ -1068,6 +1072,9 @@ def write(g: dict) -> None:
                 rows = [r for r in rows if r["k"] in ("Right now", "Material", "Next moves")]      # first this, then a plan
             card["sides"][KEY[c]] = _dress(rows)
         out.append(card)
+    for card in out:                                           # "two bishops for two knights and the bishop pair" says it twice
+        if "two bishops" in card.get("stand", ""):
+            card["stand"] = re.sub(r",? and the bishop pair|the bishop pair,? and ", "", card["stand"])
     if out:
         g["briefing"] = out
     _turns(g)
@@ -1145,6 +1152,76 @@ def _verdict(t: str, e: dict, rt: list | None, k: int | None, r: str) -> str:
     return does + (f". Not yet: now {r} is a good answer" if r and k and k > 5 else ". It is an idea for later")
 
 
+def _serves(b: chess.Board, goal: str, rt: list, c: bool) -> list:
+    """The steps that have to do with the goal: they go to its square, file or wing, attack or guard it, or do what it says."""
+    goal = goal.split(". ")[0]
+    brk = re.search(r"break (?:from )?([a-h][1-8])(?:-| to )([a-h][1-8])", goal)
+    sqs = {chess.parse_square(q) for q in ([brk[2]] if brk else re.findall(r"\b[a-h][1-8]\b", goal))}
+    files = {chess.FILE_NAMES.index(f) for f in re.findall(r"\b([a-h])-file", goal)}
+    wings = {w for w in ("kingside", "queenside") if f"on the {w}" in goal}
+    fresh = "development" in goal or "into play" in goal
+    out = []
+    for n, e in enumerate(rt):
+        t, x = e["path"][-1], b.copy(stack=False)
+        x.set_piece_at(t, chess.Piece(e["piece"], c))
+        near = x.attacks(t) & chess.SquareSet(sqs)
+        if e["castle"]:
+            hit = fresh or "king" in goal and "safe" in goal or bool(files) or not (sqs or wings or files)
+        elif brk:
+            hit = t in sqs or bool(near) and e["piece"] == chess.PAWN or "to prepare" in e["why"] and brk[2] in e["why"]
+        else:
+            hit = t in sqs or bool(near) or any(sn(q) in e["why"] for q in sqs) or fl(t) in files and e["piece"] in (chess.ROOK, chess.QUEEN) \
+                or bool(wings) and wing(t) in wings and (e["piece"] == chess.PAWN or not sqs) or fresh and e["piece"] in MINOR
+        if "pawn majority" in goal or "make a passed pawn" in goal or re.search(r"(?:pawns? against|passed pawn)", goal):
+            hit = hit and (e["piece"] in (chess.PAWN, chess.KING) or t in sqs or bool(near))
+        if hit:
+            out.append(n)
+    return out
+
+
+def _own_goal(rt: list) -> str:
+    """What the steps themselves are for, when they do not carry out the plan yet."""
+    e = max(rt, key=lambda x: x["w"])
+    w = e["why"]
+    if re.match(r"wins the|threatens", w):
+        return "first something concrete: " + (w.replace("wins", "win", 1).split(", because")[0] if w.startswith("wins") else f"the {PN[e['piece']]} goes to {sn(e['path'][-1])} with a threat")
+    if re.match(r"stops ", rt[0]["why"]):
+        return "first answer the threat"
+    if any(x["castle"] for x in rt):
+        return "first get the king to safety"
+    if re.match(r"to (?:take the open|use the half-open)", w):
+        return "first " + w[3:]
+    if re.match(r"trades|takes back", w):
+        return "first " + w.replace("trades", "trade", 1)
+    if "into play" in w or e["piece"] in MINOR and _rk(e["path"][0], e["side"]) == 1:
+        return "first bring the pieces into play"
+    if e["piece"] == chess.KING:
+        return "first a better square for the king"
+    return f"first a better place for the {PN[e['piece']]}, on {sn(e['path'][-1])}" if e["piece"] != chess.PAWN else f"first the pawn to {sn(e['path'][-1])}"
+
+
+def _one_story(b: chess.Board, rows: list, seq: list, rt: list, c: bool, place: str = "") -> list:
+    """Goal and steps have to belong together: a later step of the same line that serves the goal is taken in; if there is none,
+    the goal is said to come later, and the steps get the goal that they do serve."""
+    r = next((r for r in rows if r["k"] == "Plan"), None) or next((r for r in rows if r["k"] == "Where to play"), None)
+    if not r and place and rt and not any(x["k"] == "Right now" for x in rows):
+        r = dict(k="Where to play", t=place.rstrip("."))
+        rows.append(r)
+    if not r or any(x["k"] == "Right now" for x in rows) or _serves(b, r["t"], rt[:3 if c == b.turn or len(rt) > 2 else 2], c):
+        return rt
+    more = RT.route(b, seq, c, 7)
+    for n in _serves(b, r["t"], more, c):
+        for keep in (more[:2], more[:1], []):
+            new = RT.possible(b, [dict(e) for e in keep if e is not more[n]] + [dict(more[n])], c)
+            if n >= len(keep) and len(new) == len(keep) + 1:
+                return new
+    was = re.split(r"(?<=[a-z0-9)])\. ", r["t"].rstrip("."))[0]
+    if r["k"] == "Where to play" and not re.match(r"(?:play )?(?:in|on) the", was, re.I):
+        return rt
+    r["t"] = f"{_own_goal(rt)}. The plan after that: {('play ' if r['k'] == 'Where to play' else '') + _low(was)}"
+    return rt
+
+
 def _idea(b: chess.Board, rt: list, c: bool, ph: str) -> str:
     """The plan of a side without a target: what its best moves have in common."""
     weak = [z for z in weak_pawns(b, not c) if z[1] == "isolated"][:1]
@@ -1171,6 +1248,8 @@ def _uneven(b: chess.Board, said: str) -> str:
         return ""
     c = balance(b, True) > 0 or balance(b, True) == 0 and next((d for d in reversed(diff) if d), 0) > 0
     t = _more(b, c)
+    if t and "bishop pair" in said and "two bishops for" in t:
+        return ""
     return "" if not t or _low(t) in said.lower() else f" {SIDE[c]} has {_low(t)}."
 
 
@@ -1281,6 +1360,7 @@ def _new_endings(g: dict, at: list) -> list:
             how[c] = lead + how[c]
             if rt:
                 start = "" if c == b.turn else f"against {b.san(good[0][0][1])}: "
+                rt = _one_story(b, how[c], good[0], rt, c)
                 how[c].append(dict(k="Next moves", t=start + "; ".join(f"{n}. {RT.text(z)}" for n, z in enumerate(rt, 1)), arrows=[(a, z) for y in rt for a, z in zip(y["path"], y["path"][1:]) if b.piece_at(y["path"][0])]))
         if not any(how.values()):
             continue

@@ -425,6 +425,9 @@ def opening_summary(eco: str | None, name: str | None, structure: str | None = N
     prof = profile_for(eco, name)
     if not (prof or name):
         return None
+    if prof and re.search(r"French.*Exchange", name or ""):    # no chain and no e5 pawn: the family text is about another position
+        prof = dict(prof, idea="Both sides trade in the centre, so the pawns are symmetric and the e-file is open: development, active pieces and the open file decide.",
+                    plans={"White": ["castle early and bring a rook to the e-file", "active bishops: Bd3 and Bg5"], "Black": ["castle early and bring a rook to the e-file", "active bishops: ...Bd6 and ...Bg4"]}, rule="")
     lines = [f"{name}" + (f" ({eco})" if eco else "") + "."] if name else []
     plans: dict = {}
     if prof:
@@ -445,6 +448,7 @@ def opening_summary(eco: str | None, name: str | None, structure: str | None = N
         ctx = f"{name or ''} {structure or ''}"
         for who, ps in prof["plans"].items():
             got = [x for x in ps if board is None or _feasible(x, board) and not any(n.lower() in x.lower() and n.lower() not in (structure or "").lower() for n in named)
+                   and all(any(z.piece_type_at(chess.parse_square(q)) == chess.PAWN for z in (board, early or board)) for q in re.findall(r"\bthe ([a-h][1-8]) pawn", x))
                    and all(w in ctx for w in re.findall(r"\b[A-Z][a-z]{3,}\b", x[1:]) if w not in ("White", "Black"))]
             if got:
                 plans[who] = got[:3]

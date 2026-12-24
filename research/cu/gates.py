@@ -188,6 +188,18 @@ def one_loss(q: dict, t: str) -> str:
     val = lambda s: sum(WORTH.get(k, 0) * {"two": 2, "three": 3}.get(n, int(n) if n.isdigit() else 1)
                         for n, k in re.findall(r"(a|the|two|three|\d+) (pawn|knight|bishop|rook|queen)", s)) + (2 if "exchange" in s else 0)
     said = val(w[0]) - (val(w[1]) if len(w) > 1 else 0)
+    x = chess.Board(ln["start"])                               # the first piece that is taken for nothing is the one to name
+    for k, z in enumerate(ln["moves"][:6]):
+        u = chess.Move.from_uci(z["uci"])
+        if u not in x.legal_moves:
+            break
+        v = x.piece_type_at(u.to_square)
+        if x.turn != (q["color"] == "w") and v in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN):
+            nx = ln["moves"][k + 1]["uci"] if k + 1 < len(ln["moves"]) else ""
+            if nx[2:4] != z["uci"][2:4] and WORTH[chess.piece_name(v)] >= said + 2 and net >= 2 and len(w) == 1:
+                return t.replace(m[0].rstrip(), f"it loses a {chess.piece_name(v)}", 1)
+            break
+        x.push(u)
     if net <= 0 or abs(said - net) <= 1:
         return t
     return re.sub(re.escape(m[0].rstrip()) + r"(?: \(a rook for a minor piece\))?", f"it loses {UNIT.get(min(net, 9))}", t, count=1)

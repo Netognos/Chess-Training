@@ -102,7 +102,7 @@ def build(g: dict, windows: list) -> dict:
             if err:
                 bad.append(f"went wrong early with {_names(err)}")
             k_ = next((q for q in qs if q["san"].startswith("O-O")), None)
-            if s.get("castled") and not (k_ and k_.get("cls") in SERIOUS):
+            if s.get("castled") and not (k_ and k_.get("cls") in (*SERIOUS, "inaccuracy")):
                 good.append(f"got the king to safety with {s['castled']}")
             elif s.get("castled"):
                 pass                                           # the mistake is named above

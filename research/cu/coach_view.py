@@ -409,7 +409,7 @@ def analyse_move(p: dict) -> dict:
             wb3_ = "" if (mot_ref or wh3_) else (_why_bad(p) or (f"{rp3_} {_reply_does(fen, ref_u)}" if _reply_does(fen, ref_u) else ""))
             what_ = f"was clearly better: {p['san']} allows {rp3_}" + (f" ({mot_ref or wh3_})" if (mot_ref or wh3_) else
                                                                       f"; {wb3_}" if wb3_ else
-                                                                      f", and then {side_} is {_band(_mover_wp(p, True))}")
+                                                                      f", and then {side_} is {_band(_mover_wp(p, True))}" if _band(_mover_wp(p, True)) != _band(_mover_wp(p, False)) else "")
         out["reason"] = (f"{_mv_name(out['better'])} {what_}" + ("" if ":" in what_ else f"; with it {side_} stays {_band(_mover_wp(p, False))}")
                          if out["better"] else f"{side_} is now {_band(wp1)}")
     else:
@@ -508,7 +508,7 @@ def analyse_move(p: dict) -> dict:
             k_ = own_later.index(p["uci"])
             out["reason"] = (f"the move itself is fine, but too early: {_mv_name(out['better'])} first"
                              + (f" ({_why_better(p, out['better'])})" if _why_better(p, out["better"]) else "")
-                             + f", and {p['san']} can follow {'a move later' if k_ == 0 else 'later'}")
+                             + f", and {p['san']} can wait")
     if out["cause"] == "missed" and out.get("better"):
         try:
             bm2_ = b.parse_san(out["better"])

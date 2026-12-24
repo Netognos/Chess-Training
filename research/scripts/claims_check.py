@@ -247,7 +247,7 @@ def game(g, name):
             b_.push_san(r.group(1))
             note("mate in one", b_.is_checkmate(), name + " " + q["num"] + q["san"], t)
         long_run(q, t, name + " " + q["num"] + q["san"])
-        if "can follow a move later" in t:
+        if " first" in t and re.search(r", and \S+ can wait", t):
             continue                                   # speaks about a third position (the preparing move)
         m = re.search(r"(?:the pawn move )?(\S+) was (?:clearly |a little )?(?:better|more precise): (.*)", t)
         try:

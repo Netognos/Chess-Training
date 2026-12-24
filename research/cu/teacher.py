@@ -758,7 +758,7 @@ def opening(g: dict, main: list = ()) -> str:
         a = (q.get("alternatives") or [None])[0]
         pw = _purpose(q["fen"], a["uci"]) if a and a["san"] != q["san"] else ""
         pw = "" if "escape square" in pw else pw
-        t += f" The move to remember is {_nm(q)}" + (f": {w}" if w else "") + "." + (f" Better was {_num(chess.Board(q['fen']))}{a['san']}{'' if pw.startswith('which') else ':'} {pw if pw.startswith('which') else 'it ' + pw}." if pw else "")
+        t += f" The mistake to remember is {_nm(q)}" + (f": {w}" if w else "") + "." + (f" Better was {_num(chess.Board(q['fen']))}{a['san']}{'' if pw.startswith('which') else ':'} {pw if pw.startswith('which') else 'it ' + pw}." if pw else "")
     return t
 
 
@@ -779,7 +779,7 @@ def choose(g: dict, view: dict, most: int = 3) -> list:
     c = [x for x in c if x[2] - 1 not in first or x[2] == dec]        # the reply that missed it is told with the mistake
     got: list = []
     for _, _, i in sorted(c):
-        if len(got) < most and not any(abs(i - j) <= 4 and ps[i]["color"] == ps[j]["color"] for j in got):
+        if len(got) < most and not any(abs(i - j) < 4 and ps[i]["color"] == ps[j]["color"] for j in got):
             got.append(i)
     return sorted(got)
 
@@ -799,6 +799,14 @@ def picks(g: dict, main: list, most: int = 5) -> list:
     return got
 
 
+def _said(x):
+    """'castles' is no reason; 'Rxg6+ and 40.Rxg6+ take the pawn and the queen' is said in the order of the moves."""
+    if isinstance(x, str):
+        x = re.sub(r": ([A-Za-z][\w+#=-]*) and (?:\d+\.+)?([A-Za-z][\w+#=-]*) take the [^.;]*", lambda m: "" if m[1].strip("+") == m[2].strip("+") else f": first {m[1]}, then {m[2]}", x)
+        return re.sub(r"(O-O(?:-O)?\+?) castles\b", r"\1 brings the king to safety", x.replace(", which castles", ", which brings the king to safety"))
+    return [_said(y) for y in x] if isinstance(x, list) else {k: _said(y) for k, y in x.items()} if isinstance(x, dict) else x
+
+
 def apply(g: dict, views: list) -> None:
     if len(g["plies"]) < 6:
         return
@@ -807,5 +815,5 @@ def apply(g: dict, views: list) -> None:
         main = choose(g, v)
         for m in v.get("moments") or []:
             m["main"] = m.get("idx") in main
-        v["teach"] = dict(story=story(g, v, picks(g, main)), opening=opening(g, main), moments=[card(g, i) for i in main], aims=a,
-                          habits={k: h for k, h in (("white", habit(g, "w")), ("black", habit(g, "b"))) if h})
+        v["teach"] = _said(dict(story=story(g, v, picks(g, main)), opening=opening(g, main), moments=[card(g, i) for i in main], aims=a,
+                                habits={k: h for k, h in (("white", habit(g, "w")), ("black", habit(g, "b"))) if h}))

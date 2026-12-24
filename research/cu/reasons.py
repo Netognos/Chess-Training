@@ -101,6 +101,10 @@ def _trapped(b: chess.Board, ms: list) -> str:
             if m not in x.legal_moves:
                 break
             if x.turn == us and m.to_square == at:
+                if VAL[x.piece_type_at(m.from_square)] > VAL[pt]:        # the piece that takes it may be taken back: then it was not trapped, only traded
+                    y = x.copy(stack=False)
+                    y.push(m)
+                    gave = gave and not y.attackers(y.turn, at)
                 if gave:
                     return f"traps the {PN[pt]} on {sn(s)}: it has no safe square left"
                 break
@@ -635,12 +639,14 @@ def _apply(g: dict, views: list) -> None:
                 k = "short" if o is q else "text"
                 o[k] = re.sub(r"([Ii]t allows " + re.escape(ref[1]["san"]) + r")(?:, which [^;.]*| \([^)]*\))?", lambda m: f"{m[1]}, which {t.replace(': it has no safe square left', '')}", o.get(k) or "", count=1)
         n = (ref[1].get("note") or "") if len(ref) > 1 else ""
+        if len(ref) > 2 and re.match(r"trades the \w+ for the pawn", n) and ref[2]["uci"][2:4] != ref[1]["uci"][2:4]:      # nobody takes back: then it is no trade
+            n = f"wins the pawn on {ref[1]['uci'][2:4]}, because taking back is worse"
         if re.match(r"(?:it )?(?:attacks|pins|forks|wins|threatens|traps|takes back and|gives check and)", n):      # the answer has a point: say it
             for o in [q] + ms:
                 k = "short" if o is q else "text"
                 o[k] = re.sub(r"([Ii]t allows " + re.escape(ref[1]["san"]) + r"), which (?:develops|makes room|gains|improves|advances|brings|occupies|gets|covers|opens the diagonal)[^;.]*", lambda m: f"{m[1]}, which {n}", o.get(k) or "", count=1)
-                if ref[1]["uci"][2:4] == q["uci"][2:4]:
-                    o[k] = re.sub(r"([Ii])t takes away the pawn guard of [^;]*? use it \(" + re.escape(ref[1]["san"]) + r"\)", lambda m: f"{m[1]}t allows {ref[1]['san']}, which {n}", o[k], count=1)
+                if ref[1]["uci"][2:4] == q["uci"][2:4] or "x" in ref[1]["san"]:
+                    o[k] = re.sub(r"([Ii])t takes away the pawn guard of [^;]*? use it \([^)]*\)", lambda m: f"{m[1]}t allows {ref[1]['san']}, which {n}", o[k], count=1)
         t = better(q, SURE[:5])
         if t and not t.startswith("at once"):
             for o in [q] + ms:                                 # a vague reason makes place for a concrete one
