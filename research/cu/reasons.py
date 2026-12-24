@@ -213,7 +213,7 @@ def must_take(q: dict, fact: dict) -> dict:
         return fact
     near = pt == chess.PAWN and rk(r.to_square, x.turn) == 7
     does = " and ".join(w for w in (f"takes the {PN[cap]}" if cap else "", "becomes a queen" if r.promotion else "is one step from promotion" if near else "", "gives check" if "+" in ref[1]["san"] else "") if w)
-    fact.update(cause="forcing", missed=False, better=a["san"], reason=f"the {PN[pt]} on {sn(r.from_square)} had to be taken: now {ref[1]['san'].rstrip('+')} {does}")
+    fact.update(cause="forcing", missed=False, better=a["san"], reason=f"the {PN[pt]} on {sn(r.from_square)} had to be taken: " + (f"this only trades pieces ({ref[1]['san'].rstrip('+')})" if "x" in q["san"] and ref[1]["uci"][2:4] == q["uci"][2:4] else f"now {ref[1]['san'].rstrip('+')} {does}"))
     return fact
 
 
@@ -680,3 +680,30 @@ def _apply(g: dict, views: list) -> None:
         q["short"] = f(q.get("short"))
         for m in ms:
             m["text"] = f(m["text"])
+
+
+def plain_truth(q: dict, z: str) -> str:
+    """The last look at a remark: sentences that sound like a reason and are none."""
+    if not z:
+        return z
+    ref = _lines(q)[1]
+    z = re.sub(r"(?:, which|: it) gets more room \([^)]*\)", "", z)
+    m = re.search(r"[Ii]t takes away the pawn guard of ([a-h][1-8](?:, [a-h][1-8])*), and the \w+ pieces use it \((\S+)\)", z)
+    if m and len(ref) > 1 and m[2] != ref[1]["san"]:
+        sq = m[1].split(", ")
+        z = z.replace(m[0], f"{m[0][0]}t leaves {' and '.join(sq)} without a pawn that guards {'them' if len(sq) > 1 else 'it'}", 1)
+    m = re.search(r"\bprepares ([a-h][1-8])\b", z)
+    if m and len(ref) > 1 and ref[1]["uci"][2:4] == m[1] and re.fullmatch(r"[a-h][1-8]\+?", ref[1]["san"]):      # it is the other side that wants to play it
+        z = z.replace(m[0], f"makes {m[1]} harder for the opponent", 1)
+    return z
+
+
+def last_look(g: dict, views: list) -> None:
+    ps = g["plies"]
+    for i, q in enumerate(ps):
+        if len(q.get("lines") or []) and q.get("short"):
+            q["short"] = plain_truth(q, q["short"])
+    for v in views:
+        for m in v.get("moments") or []:
+            if isinstance(m.get("text"), str) and m.get("idx") is not None and ps[m["idx"]].get("lines"):
+                m["text"] = plain_truth(ps[m["idx"]], m["text"])

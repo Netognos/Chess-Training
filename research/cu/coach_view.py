@@ -1154,7 +1154,7 @@ def build_levels(g: dict) -> dict:
         BR_.write(g)
     except Exception as e_:    # noqa: BLE001
         g.setdefault("coach_errors", []).append(f"briefing: {e_!r}")
-    for step_ in (LN.decorate, LV_.apply, JN_.apply, GT_.apply, RS_.apply, MR_.order, PT_.apply, MR_.apply, ST_.apply):
+    for step_ in (LN.decorate, LV_.apply, JN_.apply, GT_.apply, RS_.apply, MR_.order, PT_.apply, MR_.apply, RS_.last_look, ST_.apply):
         try:
             step_(g, list(out.values()))
         except Exception as e_:    # noqa: BLE001

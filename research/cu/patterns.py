@@ -50,7 +50,7 @@ NAMES = {
     "protect": ("Protect what is attacked", "Before your own plan, check what the last move of the opponent attacks."),
     "ending": ("Count out the pawn ending", "In a pawn ending calculate to the end: one step decides."),
     "lever": ("Pawn break", "Ask at every move which pawn push opens the position, for you and for the other side."),
-    "chase": ("The opponent gains time", "After choosing a move, ask what the other side can attack next: a move that attacks something gives your opponent a free move."),
+    "chase": ("The opponent gains time", "After choosing a move, ask what the other side can attack next: if he can attack one of your pieces, he wins time."),
     "gain": ("Attack with gain of time", "Between two good moves, choose the one that attacks something: the other side has to answer it."),
     "pinmove": ("Moving a pinned piece", "Before you move a piece, look behind it: when an enemy bishop, rook or queen lines up with something more valuable, moving it opens the line."),
     "further": ("Look one move further", "Follow the captures until nobody can take any more, and only then judge the position."),

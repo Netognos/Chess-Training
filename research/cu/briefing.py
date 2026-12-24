@@ -1041,12 +1041,18 @@ def write(g: dict) -> None:
                     sts = [dict(castle=False, frm=a, to=t_, path=[a, t_], why="it takes the pawn", piece=b.piece_type_at(a), san=tk[1].replace(sn(a), ""))] + [x for x in sts if x["frm"] != a][:2]
             if routes.get(c):
                 rt = routes[c]
-                tk = tk if rt[0]["w"] < 6 and c not in now_ else None
+                tk = tk if c == b.turn and rt[0]["w"] < 6 and c not in now_ else None
                 if tk and rt[0]["path"][:2] != sts[0]["path"][:2]:
                     rt = [dict(sts[0], why="wins the pawn", cap=True, after="")] + [e for e in rt if e["path"][-1] != sts[0]["path"][1] and e["path"][0] != sts[0]["path"][0] and not e["cap"]][:2]
+                if not rt[0]["why"] and "answer that first" in now_.get(c, ""):
+                    rt = [dict(rt[0], why="answers the threat best")] + rt[1:]
                 start = "" if c == b.turn or tk else f"against {b.san(good[0][0][1])}: "
                 rt = rt if tk else _one_story(b, rows, good[0], rt, c, (card.get("place") or {}).get(KEY[c], ""))
                 rows.append(dict(k="Next moves", t=start + "; ".join(f"{n}. {RT.text(z)}" for n, z in enumerate(rt, 1)), arrows=[(a, z) for e in rt for a, z in zip(e["path"], e["path"][1:]) if b.piece_at(e["path"][0])]))
+            elif good and c != b.turn and len(good[0]) > 1:       # it only has to answer: say what the answer is
+                (x0, m0), (x1, m1) = good[0][:2]
+                w_ = RT.why(x1, m1, None, None, good[0][2][1] if len(good[0]) > 2 else None)[0]
+                rows.append(dict(k="Plan", t=f"first deal with {x0.san(m0)}: the best answer is {x1.san(m1)}" + (f", which {w_}" if w_ and not w_.startswith(("to ", "there ")) else f", {w_}" if w_ else ""), arrows=[(m1.from_square, m1.to_square)]))
             elif sts:
                 now, late = [z for z in sts if not z.get("later")], [z for z in sts if z.get("later")]
                 t = "; ".join(f"{n}. {_step(z)}" for n, z in enumerate(now, 1))
@@ -1072,6 +1078,11 @@ def write(g: dict) -> None:
                 rows = [r for r in rows if r["k"] in ("Right now", "Material", "Next moves")]      # first this, then a plan
             card["sides"][KEY[c]] = _dress(rows)
         out.append(card)
+    for card in out:                                           # the other side is to move: nothing can be taken "now"
+        for c in (True, False):
+            for r in card["sides"].get(KEY[c], []):
+                if card["ply"] < len(plies) and (plies[card["ply"]]["color"] == "w") != c and "It can be taken now" in r["t"]:
+                    r["t"] = re.sub(r"It can be taken now(: [^.]*)?", "It can be taken if nothing is done about it", r["t"])
     for card in out:                                           # "two bishops for two knights and the bishop pair" says it twice
         if "two bishops" in card.get("stand", ""):
             card["stand"] = re.sub(r",? and the bishop pair|the bishop pair,? and ", "", card["stand"])
@@ -1233,7 +1244,9 @@ def _idea(b: chess.Board, rt: list, c: bool, ph: str) -> str:
     if len(push) >= 2:
         z = wing(push[0]["path"][-1])
         return f"gain space with the pawns {'in the centre' if z == 'centre' else 'on the ' + z}, and only then look for a target"
-    e = max(rt, key=lambda x: (x["piece"] != chess.PAWN, len(x["path"]), x["w"]))
+    e = max(rt, key=lambda x: (not x["cap"], x["piece"] != chess.PAWN, len(x["path"]), x["w"]))
+    if e["cap"]:
+        return "there is no weak point to attack yet: first a trade on " + sn(e["path"][-1])
     if e["piece"] == chess.PAWN:
         return later.replace("there is nothing to attack yet: ", "") + f"more space with the pawn to {sn(e['path'][-1])}, then the pieces follow"
     if ph == "endgame" and any(x["piece"] == chess.KING for x in rt):

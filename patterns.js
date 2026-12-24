@@ -32,7 +32,7 @@ export const NAMES = {
   weakpawn: ["Weak pawn", "A pawn that no pawn can protect ties a piece to it: attack it, and avoid having one."],
   develop: ["Centre and development", "In the opening every move should bring out a piece, fight for the centre or make the king safe."],
   ending: ["Count out the pawn ending", "In a pawn ending calculate to the end: one step decides."],
-  chase: ["The opponent gains time", "After choosing a move, ask what the other side can attack next: a move that attacks something gives your opponent a free move."],
+  chase: ["The opponent gains time", "After choosing a move, ask what the other side can attack next: if he can attack one of your pieces, he wins time."],
   gain: ["Attack with gain of time", "Between two good moves, choose the one that attacks something: the other side has to answer it."],
   check: ["A check you did not count on", "Before you move, look at every check the opponent has in reply, also the silly-looking ones: a check always has to be answered."],
   passer: ["Passed pawn", "A passed pawn must be pushed or stopped: ask at every trade who gets one."],

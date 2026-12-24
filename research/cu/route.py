@@ -4,6 +4,8 @@
 back, stepping out of check) and gives each move the reason that the board shows at that moment."""
 from __future__ import annotations
 
+import re
+
 import chess
 
 from .basics import PN, fl, rk as _rk, sn
@@ -28,7 +30,7 @@ def _capture(x: chess.Board, m: chess.Move, rep: chess.Move | None = None) -> st
     if not back:
         return f"wins the {PN[z]} on {s}"
     if rep and rep.to_square != m.to_square and VAL[a] >= VAL[z] and not y.is_check() and not y.is_capture(rep):      # it could be taken back, but best play does not
-        return f"wins the {PN[z]} on {s}, because taking back is worse"
+        return f"wins the {PN[z]} on {s}"
     if VAL[z] == VAL[a]:
         return f"trades {PN[a]}s" if a == z else f"trades the {PN[a]} for the {PN[z]} on {s}"
     return f"wins the {PN[z]} on {s} for the {PN[a]}" if VAL[z] > VAL[a] else f"gives the {PN[a]} for the {PN[z]} on {s}"
@@ -73,7 +75,7 @@ def guards(x: chess.Board, m: chess.Move) -> str:
     return ""
 
 
-def why(x: chess.Board, m: chess.Move, nxt: chess.Move | None, last: chess.Move | None, rep: chess.Move | None = None) -> tuple:
+def _why(x: chess.Board, m: chess.Move, nxt: chess.Move | None, last: chess.Move | None, rep: chess.Move | None = None) -> tuple:
     """(reason, weight). weight 0: only an answer, not a step of a plan. '' with weight 1: a good move without a reason to name."""
     c, pt = x.turn, x.piece_type_at(m.from_square)
     if x.is_check() or last and x.is_capture(m) and last.to_square == m.to_square:
@@ -125,6 +127,21 @@ def why(x: chess.Board, m: chess.Move, nxt: chess.Move | None, last: chess.Move 
     return "", 1
 
 
+def why(x: chess.Board, m: chess.Move, nxt: chess.Move | None, last: chess.Move | None, rep: chess.Move | None = None) -> tuple:
+    """The reason of `_why`, with every attack checked on the board."""
+    r, w = _why(x, m, nxt, last, rep)
+    h = re.match(r"(?:to )?attacks? the (?:weak )?\w+ on ([a-h][1-8])", r or "")
+    if not h:
+        return r, w
+    y, c = x.copy(stack=False), x.turn
+    y.push(m)
+    t = chess.parse_square(h[1])
+    if t in y.attacks(m.to_square) or t in y.attacks(m.from_square) or any(m.from_square in chess.SquareSet.between(q, t) for q in y.attackers(c, t)):
+        return r, w
+    f = next((q for q in chess.SquareSet.between(m.to_square, t) if y.color_at(q) == c), None)      # only through a man of its own
+    return (f"supports the {PN[y.piece_type_at(f)]} on {sn(f)}", 3) if f is not None else ("", 1)
+
+
 def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
     """[{san, path, why, piece}] for side c out of one line [(board, move), ...]."""
     out, last = [], None
@@ -143,8 +160,10 @@ def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
             r, w, flee = f"attacks the {PN[x.piece_type_at(nxt.to_square)]} on {sn(nxt.to_square)}", 5, False      # it goes there for something
         if out and out[-1]["path"][-1] == m.from_square and (flee or len(out[-1]["path"]) > 2):
             continue                                           # it only runs on: no new step
-        if flee and out:
-            continue
+        if out and out[-1]["path"][-1] == m.from_square and m.to_square in out[-1]["path"]:
+            continue                                           # and back again
+        if flee and out:                                        # not a step of the plan, but without it the next one would lose a piece
+            r, w = r if r.endswith("out of danger") else f"brings the {PN[pt]} to safety", 3
         if out and out[-1]["path"][-1] == m.from_square and out[-1]["k"] == i - 1 and not x.is_capture(m) and not out[-1]["cap"]:      # the same piece goes on
             if out[-1]["why"].startswith("there "):            # the reason is about the square it stands on now
                 continue

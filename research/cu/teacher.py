@@ -467,7 +467,7 @@ def _bridge(ps: list, a: int, z: int, was: float) -> list:
     w = what(q, ps[i + 1] if i + 1 < len(ps) else None)
     w = re.sub(r": after .*$|\s*\([^)]*\)|, and \w+ is then .*$", "", w)
     more = len(qs) > 2 and float(q.get("loss") or 0) < 0.6 * sum(float(x.get("loss") or 0) for _, x in qs)
-    return [f"By move {mv} {say}" + (f": {SIDE[c]} made several small mistakes, and the biggest was {_nm(q)}" if more else f", mainly through {_nm(q)}") + (f": {w}." if w and len(w) < 120 else ".")]
+    return [f"By move {mv} {say}" + (f": {SIDE[c]} made several small mistakes, and the biggest was {_nm(q)}" if more else f", mainly through {_nm(q)}" if q.get("cls") not in BAD else "") + (f": {w}." if w and len(w) < 120 else ".")]
 
 
 def _centre(b: chess.Board) -> str:
@@ -702,6 +702,8 @@ def habit(g: dict, c: str) -> dict | None:
     by: dict = {}
     for i in qs:
         rule, here = _lesson(g, i)
+        if ps[i].get("cause") == "missed" and "missed chance" in (ps[i].get("short") or "") and rule.startswith(("When you are ahead", "Before you move, list the opponent", "After choosing a move")):
+            rule = "Before you choose, look at every check and every capture that you have yourself."
         by.setdefault(rule, []).append((min(40.0, float(ps[i].get("loss") or 0)), i, here))
     dull = "After choosing a move, ask"
     rule = max(by, key=lambda k: sum(x[0] for x in by[k]) * (0.6 if k.startswith(dull) or k.startswith("When nothing can") else 1))
