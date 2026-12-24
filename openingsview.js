@@ -55,7 +55,7 @@ export function openingsView(v, arg, C) {
   const draw = () => {
     const items = list();
     v.querySelector("#oplist").innerHTML = items.length ? items.map(({ o, fit, g }) => `<button class="op" data-id="${o.id}">${MINI.get(o.id) || (MINI.set(o.id, miniBoard(positions(o).slice(-1)[0].fen, o.side !== "w")), MINI.get(o.id))}
-        <div><h3>${C.esc(o.name)}</h3><div class="eco">${SIDE_LABEL[o.side]} · ${C.esc(o.eco)}</div><p>${C.esc(o.idea)}</p>
+        <div><h3>${C.esc(o.name)}</h3><div class="eco">${SIDE_LABEL[o.side]}</div><p>${C.esc(o.idea.split(/(?<=\.) /)[0])}</p>
         <div class="tagline">${meter(o.sharp)}</div>
         <div class="tagline"><span class="pill">${THEORY[o.theory]}</span>${fit?.good ? `<span class="pill fit">Fits your style</span>` : ""}${g ? `<span class="pill">You: ${g.n} game${g.n === 1 ? "" : "s"}, ${g.score}%</span>` : ""}</div></div></button>`).join("")
       : `<p class="muted">No openings match. <a href="#" id="clrF">Clear the search and filters</a></p>`;
@@ -66,7 +66,7 @@ export function openingsView(v, arg, C) {
   };
   v.innerHTML = `<p class="muted" style="margin-top:-6px;max-width:68ch">What each opening is about, the plans that come with it, and its strong and weak sides, so you can pick what suits the way you play.${st ? ` Your player type: <b>${C.esc(st.typeName)}</b>${st.aggression != null ? `, ${st.aggression}/100 on the calm–sharp scale` : ""}.` : " Take the test or analyse your games to see which openings fit you."}</p>
     <div class="chips">${[["all", "All"], ["w", "As White"], ["e4", "Black vs 1.e4"], ["d4", "Black vs 1.d4 / other"]].map(([k, l]) => `<button class="chip" data-side="${k}">${l}</button>`).join("")}
-      ${st ? `<button class="chip" id="fitChip">Fits my style</button>` : ""}<input id="opq" placeholder="Search name, ECO or moves" style="flex:1 1 180px;border-radius:999px" value="${C.esc(filt.q)}"></div>
+      ${st ? `<button class="chip" id="fitChip">Fits my style</button>` : ""}<input id="opq" placeholder="Search a name or moves" style="flex:1 1 180px;border-radius:999px" value="${C.esc(filt.q)}"></div>
     <div class="oplist" id="oplist"></div>`;
   v.querySelectorAll(".chip[data-side]").forEach((c) => (c.onclick = () => { filt.side = c.dataset.side; draw(); }));
   const fc = v.querySelector("#fitChip"); if (fc) fc.onclick = () => { filt.fit = !filt.fit; draw(); };

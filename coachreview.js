@@ -163,10 +163,9 @@ export function box(el, pid, g, { open }) {
     const other = job.state === "busy", err = job.state === "error" && job.key === key;
     el.innerHTML = `<h3>Coach review</h3>${err ? `<p style="color:var(--bad)">The review stopped: ${h(job.text)}.</p>` : ""}
       ${have ? `<p class="small">Made on ${new Date(have.made).toLocaleDateString()}.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-o>Open the review</button><button class="btn secondary" data-d="fast" ${other ? "disabled" : ""}>Make it again</button></div>`
-      : `<p class="small">Every move explained: why it was good or bad, the threats, the plans, and the moments that decided the game. You can look at it after a few seconds; the explanations are ready after the time on the button.</p>
-      <div class="row" style="gap:8px;flex-wrap:wrap">${Object.entries(DEPTHS).map(([d, x]) => `<button class="btn ${d === "fast" ? "" : "secondary"}" data-d="${d}" ${other ? "disabled" : ""}>${x.name} (${timeText(seconds(g, d))})</button>`).join("")}</div>
-      <p class="small"><label><input type="checkbox" data-ah ${ahead.get() ? "checked" : ""}> Start by itself when I open a game (faster, uses some battery)</label></p>
-      ${other ? `<p class="small muted">Another review is being made: ${h(job.name)}.</p>` : first ? `<p class="small muted">The first time, ${SIZE} is downloaded (use wifi). After that it works offline.</p>` : ""}`}`;
+      : `<p class="small">I'll go through every move with you and tell you what mattered.</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${Object.entries(DEPTHS).map(([d, x]) => `<button class="btn ${d === "fast" ? "" : "secondary"}" data-d="${d}" ${other ? "disabled" : ""}>${d === "fast" ? "Review this game" : "Quick look"} <small>${timeText(seconds(g, d))}</small></button>`).join("")}</div>
+      <details class="more"><summary>Options</summary><p class="small"><label><input type="checkbox" data-ah ${ahead.get() ? "checked" : ""}> Start by itself when I open a game (faster, uses some battery)</label></p>${first ? `<p class="small">The first time, ${SIZE} is downloaded (use wifi). After that it works offline.</p>` : ""}</details>${other ? `<p class="small muted">Another review is being made: ${h(job.name)}.</p>` : ""}`}`;
     el.querySelector("[data-ah]")?.addEventListener("change", (e) => { ahead.set(e.target.checked); if (!e.target.checked) leave(key); });
     el.querySelector("[data-o]")?.addEventListener("click", () => open(key));
     el.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { if (start(pid, g, b.dataset.d, `${g.white} – ${g.black}`)) { mine = true; if (live.first) { mine = false; open(key); } } }));
