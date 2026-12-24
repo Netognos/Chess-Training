@@ -1,11 +1,11 @@
 // Service worker: makes Chess Coach installable and usable offline.
 // Bump VERSION on every release so installed apps pick up the new files.
-const VERSION = "cc-v70";
+const VERSION = "cc-v71";
 const CORE = [
   "./", "index.html", "style.css", "manifest.webmanifest",
   "app.js", "review.js", "king.js", "shell.js", "rating.js", "myrating.js", "form.js", "theme.css", "piece_story.js", "patterns.js", "patternsview.js", "coachreview.js", "coachworker.js", "engineworker.js", "coach/id.js", "coachengine.js", "review.css", "analysis.js", "board.js", "coach.js", "data.js", "engine.js", "pieces.js", "reader.js", "explain.js", "ai.js", "lines.js", "explorer.js", "tb.js", "defend.js", "kpk.js", "families.js", "openingtable.js", "deepdive.js", "learn.js",
   "openings.js", "openingsview.js", "style.js", "testextra.js", "test.js", "fonts/archivo.woff2", "vendor/chess.js",
-  "icons/king-192.png", "icons/king-512.png", "icons/king-maskable-192.png", "icons/king-maskable-512.png", "icons/king-apple.png",
+  "icons/coach-small.png", "icons/coach-192.png", "icons/coach-512.png", "icons/coach-maskable-192.png", "icons/coach-maskable-512.png", "icons/coach-apple.png",
 ];
 // big files: fetched in the background after installing, so the first visit isn't slowed down
 const HEAVY = ["vendor/stockfish/stockfish-19-lite-single.js", "vendor/stockfish/stockfish-19-lite-single.wasm", "testbank.js", "extrabank.js", "book.js"];
