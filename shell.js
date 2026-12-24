@@ -43,7 +43,7 @@ export function applyTheme() {
   const walk = (rules) => { for (const r of rules) { if (!r.media) continue; r.__m ??= r.media.mediaText; const m = /prefers-color-scheme: (dark|light)/.exec(r.__m); if (m) r.media.mediaText = t === "auto" ? r.__m : m[1] === t ? "all" : "not all"; } };
   for (const s of document.styleSheets) { try { walk(s.cssRules); } catch { /* another origin */ } }
 }
-matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
+globalThis.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
 
 // ---------- tidy: long explanations go behind one tap, and a page doesn't say its own title twice
 const plain = (t) => String(t || "").toLowerCase().replace(/[^a-z]/g, "");
