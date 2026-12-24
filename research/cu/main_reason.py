@@ -175,13 +175,15 @@ def apply(g: dict, views: list) -> None:
         for old, new in fill(q, ps[i + 1] if i + 1 < len(ps) else None, ps[i - 1] if i else None):
             if old in q["short"]:
                 q["short"] = q["short"].replace(old, new, 1)
+                if "because taking back is worse" in new:      # the same move was called a sacrifice further on
+                    q["short"] = re.sub(r"; after [^;:]*: \S+ gives the \w+ for the \w+(?=\.|$)", "", q["short"])
                 for v in views:
                     for x in v["moments"]:
                         if x.get("idx") == i and x.get("text") and old in x["text"]:
                             x["text"] = x["text"].replace(old, new, 1)
 
 
-WEAK = re.compile(r"(?:there )?(?:the \w+ (?:stands better there|gets (?:a better|its best) square|is on its way to|has to leave)|it (?:develops|occupies|opens the diagonal|uses the half-open|trades|challenges|prepares)|(?:it )?takes (?:back |the )|which (?:trades|brings)|on [a-h][1-8] the \w+ does less)")
+WEAK = re.compile(r"(?:there )?(?:the \w+ (?:stands better there|gets (?:a better|its best) square|is on its way to|has to leave)|it (?:develops|occupies|opens the diagonal|uses the half-open|trades|challenges|prepares)|(?:it )?takes (?:back |the )|gives the |which (?:trades|brings)|on [a-h][1-8] the \w+ does less)")
 
 
 def strong(fen: str, line: list, prev: str | None) -> str:
@@ -189,7 +191,7 @@ def strong(fen: str, line: list, prev: str | None) -> str:
     from . import route as RT
     b, ms = chess.Board(fen), []
     x = b.copy(stack=False)
-    for u in line[:3]:
+    for u in line[:9]:
         m = chess.Move.from_uci(u)
         if m not in x.legal_moves:
             break
@@ -197,7 +199,10 @@ def strong(fen: str, line: list, prev: str | None) -> str:
         x.push(m)
     if not ms:
         return ""
-    r, w = RT.why(b, ms[0], ms[2] if len(ms) > 2 else None, chess.Move.from_uci(prev) if prev else None)
+    r, w = RT.why(b, ms[0], ms[2] if len(ms) > 2 else None, chess.Move.from_uci(prev) if prev else None, ms[1] if len(ms) > 1 else None)
+    q = next((m for i, m in enumerate(ms[:7]) if i and not i % 2 and m.promotion), None)
+    if q and not any(m.promotion for m in ms[1:7:2]) and not r.startswith(("threatens", "wins the q")):
+        return f"clears the way for the pawn that queens on {chess.square_name(q.to_square)}"
     return r if w >= 5 and not r.startswith(("to ", "where", "brings the king", "trades", "takes", "pushes")) and "(" not in r else ""
 
 
@@ -225,6 +230,18 @@ def fill(q: dict, nx: dict | None, prev: dict | None) -> list:
     r = (nx or {}).get("alternatives") or []
     if m and r and nx.get("fen") and r[0].get("uci") and r[0]["san"].rstrip("+#") == m[1].rstrip("+#"):
         t2 = strong(nx["fen"], [z["uci"] for z in r[0].get("moves") or []] or [r[0]["uci"]], q["uci"])
+        if not t2 and "x" in m[1]:                               # a trade: the point comes a move later
+            y, ln = chess.Board(nx["fen"]), [z["uci"] for z in r[0].get("moves") or []]
+            for k, u in enumerate(ln[:5]):
+                mv = chess.Move.from_uci(u)
+                if mv not in y.legal_moves:
+                    break
+                if k in (2, 4) and (p := strong(y.fen(), ln[k:], ln[k - 1])):
+                    t2 = f"it leads to {y.san(mv)}, which {p}"
+                    break
+                y.push(mv)
+        if t2.startswith("it leads"):
+            t2 = t2[3:]
         if t2 and t2 not in sh and (not out or t2 not in out[0][1]):
             out.append((m[0], f"{m[0]} (it {t2})"))
     return out

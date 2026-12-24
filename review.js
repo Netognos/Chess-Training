@@ -889,7 +889,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     // middlegame and endgame: what the position asked of both sides, on the board
     const mine = mySide, other = mine === "white" ? "black" : "white", whose = (sd) => (YOU ? (sd === mine ? "Your plan" : "Your opponent's plan") : `${sd === "white" ? "White" : "Black"}'s plan`), poss = (sd) => (YOU && sd === mine ? "your" : sd === "white" ? "White's" : "Black's");
     // "Ra8-c8 (to use the half-open c-file)" as a sentence of the coach, with only its own arrows
-    function steps(tab, sd, r, at, most) {
+    function steps(tab, sd, r, at, most, goal = "") {
       const t0 = r.t.replace(/\.$/, ""), ag = /^Against ([^:]+): /.exec(t0), used = new Set(), arrows = [], sane = (y) => words(toYou(y.replace(/^after [^:()]+: /, "")));
       const list = t0.replace(/^Against [^:]+: /, "").split(/;\s+(?=\d\. )/).slice(0, most).map((y, n) => {
         const m = /^\d\. (\S+)(?: \((.*)\))?$/.exec(y.trim()); if (!m) return "";
@@ -901,7 +901,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
       }).filter(Boolean);
       if (!list.length) return;
       const foe = sd === "white" ? "Black" : "White", lead = ag ? `If ${YOU && ME === foe ? "you play" : `${foe} plays`} ${words(ag[1]).replace(/^([a-h][1-8])/, "pawn to $1")} first:` : list.length > 1 ? "In this order:" : "First of all:";
-      B.push({ tab, title: sd === mine ? "How to do it" : `What ${YOU ? "your opponent" : foe === "Black" ? "White" : "Black"} wants`, k: at, i: null, html: esc(lead), list, arrows, marks: null });
+      B.push({ tab, title: sd === mine ? "How to do it" : `${YOU ? "Your opponent" : foe === "Black" ? "White" : "Black"} wants`, k: at, i: null, html: goal ? `${esc(words(toYou(goal)))} ${esc(lead)}` : esc(lead), list, arrows, marks: null });
     }
     function wants(tab, sd, r, at, most) {
       const slow = r.t.replace(/^Against [^:]+: /, "").replace(/\(after [^:()]+: /g, "(").split(/(?:Longer plan, when nothing urgent is going on|Later(?:, when nothing urgent is going on)?): /), items = (x) => x.replace(/^First the tactics on the board; then /, "").trim().replace(/\.$/, "").split(/;\s+(?![^()]*\))/).map((y) => y.replace(/^\d\. /, "").trim()).filter(Boolean);
@@ -921,12 +921,12 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
       aimOf(mine); aimOf(other);
       if (C) { add(tab, ph === "middlegame" && T.aims ? "The pieces meet" : `The ${ph} starts`, [C.stand, C.kings, `${C.stand}${C.kings || ""}`.length < 60 ? sentences(C.structure?.text || "")[0] : ""].filter(Boolean).join(" "), { k: at, max: 1 }); if (C.structure?.text) add(tab, `The pawns${C.structure.name ? `: ${C.structure.name}` : ""}`, `${C.stand}${C.kings || ""}`.length < 60 && sentences(C.structure.text).length > 1 ? sentences(C.structure.text).slice(1).join(" ") : C.structure.text, { k: at, max: 1 }); }
       for (const sd of [mine, other]) {
-        const aim = ph === "middlegame" && T.aims?.[sd], R = C?.sides?.[sd] || [], me = sd === mine;
+        const aim = ph === "middlegame" && T.aims?.[sd], RANK = ["Right now", "Material", "Plan", "Where to play", "Key pawn break", "Next moves", "Watch out"], R = [...(C?.sides?.[sd] || [])].sort((x, y) => (RANK.indexOf(x.k) + 1 || 99) - (RANK.indexOf(y.k) + 1 || 99)), me = sd === mine;
         const far = (r) => { const m = /worth ([\d.]+), normal is (\d)/.exec(r.t); return !m || (r.k === "Weakest piece" ? m[2] - m[1] : m[1] - m[2]) / m[2] >= 0.12; }, hi = R.find((r) => r.k === "Strongest piece" && far(r)), lo = R.find((r) => r.k === "Weakest piece" && !/stands well/.test(r.t) && far(r));
         const bit = (r) => { const t = sentences(r.t)[0].replace(/ \(worth [^)]*\)/, ""); return t[0].toLowerCase() + t.slice(1); };
         if (me && (hi || lo)) add(tab, YOU ? "Your pieces" : `${ME}'s pieces`, [hi && `The star is ${bit(hi).replace(/\.$/, "")}${/:/.test(bit(hi)) ? "" : ", which does the most work"}.`, lo && `The one that needs help is ${bit(lo).replace(/ does the least.*$/, "").replace(/\.?$/, ".")}`].filter(Boolean).join(" "), { k: at, whole: true, marks: Object.fromEntries([...(hi?.marks || []), ...(lo?.marks || [])].map((q) => [q, "hl"])) });
         for (const r of R) { if (/piece$/.test(r.k)) continue;
-          if (r.k === "Next moves") { steps(tab, sd, r, at, me ? 3 : 2); continue; } if (r.k === "Wants to play") { wants(tab, sd, r, at, me ? 2 : 1); continue; } if (/^(Second target|Outposts)$/.test(r.k) || (r.k === "Key pawn break" && /not yet|Not yet|longer plan/.test(r.t) && R.some((y) => y.k === "Plan"))) continue;
+          if (r.k === "Next moves") { steps(tab, sd, r, at, me ? 3 : 2, me ? "" : sentences(R.find((y) => y.k === "Plan")?.t || "")[0] || ""); continue; } if (r.k === "Wants to play") { wants(tab, sd, r, at, me ? 2 : 1); continue; } if (/^(Second target|Outposts)$/.test(r.k) || (r.k === "Key pawn break" && /not yet|Not yet|longer plan/.test(r.t) && R.some((y) => y.k === "Plan"))) continue;
           if (!me || (aim && (r.k === "Where to play" || r.k === "Second target" || (r.k === "Key pawn break" && /pawn break/.test(aim.text))))) continue;
           add(tab, r.k === "Watch out" ? "Watch out" : r.k === "Right now" ? "First things first" : whose(sd), (r.k === "Watch out" ? r.t.replace(/^Its (own )?/, YOU ? "Your " : `${ME}'s `) : r.k === "Material" ? r.t[0].toLowerCase() + r.t.slice(1) : r.t).replace(/^([a-h][1-8]): (.)/, (_, q, c) => `${q}. ${c.toUpperCase()}`), { k: at, max: r.k === "Plan" ? 2 : r.k === "Watch out" ? 2 : 1, lead: { "Right now": "Right now:", Material: "The balance:", Plan: "The plan:", "Second target": "The second target:", "Watch out": "Take care of this:", "Where to play": "Here you should play:", "Key pawn break": "The pawn move to aim for:", Outposts: "A strong square:" }[r.k] || `${r.k}:`, arrows: (r.arrows || []).map(([a, b]) => ({ from: a, to: b, color: "#1f6fd1", opacity: 0.85 })), marks: r.marks?.length ? Object.fromEntries(r.marks.map((q) => [q, "hl"])) : undefined }); }
       }

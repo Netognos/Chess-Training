@@ -335,7 +335,7 @@ def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: 
         s.append(f"the open {nm}-file, to get in on {sn(e)}")
         g = b.attackers(foe, e)
         if not on:
-            t = next(((q, y) for q in b.pieces(R, c) for y in b.attacks(q) if fl(y) == f and not b.piece_at(y) and (k := _cost(mp, q, y)[0]) is not None and k <= OK), None)
+            t = next(((e_["path"][0], e_["path"][1]) for e_ in rt or [] if e_["piece"] == R and fl(e_["path"][1]) == f and e_["path"][1] in b.attacks(e_["path"][0])), None) or next(((q, y) for q in b.pieces(R, c) for y in b.attacks(q) if fl(y) == f and not b.piece_at(y) and (k := _cost(mp, q, y)[0]) is not None and k <= OK), None)
             if t:
                 s.append(f"first {_way(b, list(t))}")
                 ar.append(t)

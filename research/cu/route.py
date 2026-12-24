@@ -17,7 +17,7 @@ P, N, B, R, Q, K = chess.PAWN, chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUE
 VAL = {P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0}
 
 
-def _capture(x: chess.Board, m: chess.Move) -> str:
+def _capture(x: chess.Board, m: chess.Move, rep: chess.Move | None = None) -> str:
     """'wins the pawn on a6', 'trades the bishop for the knight on f6', 'takes on d5'."""
     if x.is_en_passant(m):
         return "takes the pawn in passing"
@@ -27,6 +27,8 @@ def _capture(x: chess.Board, m: chess.Move) -> str:
     back = any(y.is_legal(chess.Move(q, m.to_square)) or y.is_legal(chess.Move(q, m.to_square, Q)) for q in y.attackers(y.turn, m.to_square))
     if not back:
         return f"wins the {PN[z]} on {s}"
+    if rep and rep.to_square != m.to_square and VAL[a] >= VAL[z] and not y.is_check() and not y.is_capture(rep):      # it could be taken back, but best play does not
+        return f"wins the {PN[z]} on {s}, because taking back is worse"
     if VAL[z] == VAL[a]:
         return f"trades {PN[a]}s" if a == z else f"trades the {PN[a]} for the {PN[z]} on {s}"
     return f"wins the {PN[z]} on {s} for the {PN[a]}" if VAL[z] > VAL[a] else f"gives the {PN[a]} for the {PN[z]} on {s}"
@@ -71,13 +73,13 @@ def guards(x: chess.Board, m: chess.Move) -> str:
     return ""
 
 
-def why(x: chess.Board, m: chess.Move, nxt: chess.Move | None, last: chess.Move | None) -> tuple:
+def why(x: chess.Board, m: chess.Move, nxt: chess.Move | None, last: chess.Move | None, rep: chess.Move | None = None) -> tuple:
     """(reason, weight). weight 0: only an answer, not a step of a plan. '' with weight 1: a good move without a reason to name."""
     c, pt = x.turn, x.piece_type_at(m.from_square)
     if x.is_check() or last and x.is_capture(m) and last.to_square == m.to_square:
         return "", 0
     if x.is_capture(m):
-        return _capture(x, m), 6
+        return _capture(x, m, rep), 6
     if x.is_castling(m):
         return "brings the king to safety and the rook into play", 5
     if m.promotion:
@@ -128,7 +130,7 @@ def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
     for i, (k, x, m) in enumerate(mine):
         prev = seq[k - 1][1] if k else None
         nxt = mine[i + 1][2] if i + 1 < len(mine) else None
-        r, w = why(x, m, nxt, prev)
+        r, w = why(x, m, nxt, prev, seq[k + 1][1] if k + 1 < len(seq) else None)
         if not w:
             continue
         pt = x.piece_type_at(m.from_square)
