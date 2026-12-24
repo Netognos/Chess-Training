@@ -79,6 +79,19 @@ middle of the text. Searches are spread over several engines (`engineworker.js`,
 to 66 half-moves): first look 0.07 s with the game page open and about 9 s from a cold start, full text 40 to 55 s; the version before needed 132 s for everything. Marks of the first look against the final
 ones in 1094 moves: 99 of 109 serious mistakes found, no blunder missed, 37 marks too many; the page says that marks can still change.
 
+**What is prepared beforehand** (nothing here changes a result; the text is compared letter by letter with the version before):
+
+* *An image of the started coach.* After the first normal start `coachworker.js` saves Python's memory with everything loaded (39 MB in the cache `cc-coach-1`); later starts load
+  it in under a second instead of about four. It belongs to one version (`coach/id.js`, made by `tools/build_coach.py`) and one browser, is checked with SHA-256, and is thrown away when a
+  start with it did not finish.
+* *Searches in advance.* The threats, the worth of the pieces and the first look at every square are needed whatever the review finds (`web.beforehand`). Idle engines do them
+  while Python thinks.
+* *Boards that are remembered* (`cu/fast_board.py`): the same position is read from its text once.
+* *The review itself.* It starts when a game is opened, before anybody asks (`prepare` in `coachreview.js`; a switch on the game page; not below 20% battery). Leaving the game stops it.
+  Reviews that were never opened are not listed, and only the newest ten are kept.
+
+Not done: a table of calculated opening positions. 4000 positions of the master book cover 5 of the 79 positions of an average game of 3000 checked online games, so about 6% could be saved.
+
 *Normal* is the setting `fast`, *Quick* is `instant`. Differences: Stockfish 19 lite instead of a full Stockfish, no human-move
 model, no remarks about the clock (the app does not keep the clock times). Reviews are kept in IndexedDB per player.
 After a change in `cu/`: `python3 tools/build_coach.py`.

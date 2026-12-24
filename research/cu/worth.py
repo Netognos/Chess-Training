@@ -47,8 +47,8 @@ def points(pt: int, r: float) -> float:
     return NOMINAL[pt] * max(0.0, r) ** 0.85
 
 
-def raw(pool, boards: list, nodes: int) -> list:
-    """[{square: (share of the usual worth)}] for every board."""
+def raw_jobs(boards: list) -> tuple:
+    """The positions that raw() needs (with and without every man) and what belongs to which."""
     fens, index, jobs = [], {}, []
 
     def ask(b):
@@ -79,6 +79,12 @@ def raw(pool, boards: list, nodes: int) -> list:
             if s not in job:
                 job[s] = None
         jobs.append(job)
+    return fens, jobs
+
+
+def raw(pool, boards: list, nodes: int) -> list:
+    """[{square: (share of the usual worth)}] for every board."""
+    fens, jobs = raw_jobs(boards)
     e = [_cp(r) for r in pool.analyse(fens, nodes=nodes)] if fens else []
     out = []
     for b, job in zip(boards, jobs):
@@ -138,10 +144,9 @@ def _runner(b: chess.Board, s: int) -> float:
     return {6: 2.0 if b.is_attacked_by(not c, s) else 2.6, 5: 1.7, 4: 1.2}.get(rk, 0.0)
 
 
-def costs(pool, boards: list, nodes: int, known: list | None = None, played: dict | None = None) -> list:
-    """[{square: [[target, cost in tenths of a pawn, reply line], ...]}]: every legal move of both sides. The line only when the
-    move costs something. known[i]: {uci: win for the side to move in centipawns} from the deeper search of the review."""
-    fens, index, jobs = [], {}, []
+def cost_jobs(boards: list) -> tuple:
+    """The positions after every legal move of both sides, what belongs to which, and where the list of each board ends."""
+    fens, index, jobs, cuts = [], {}, [], [0]
 
     def ask(b):
         f = b.fen()
@@ -162,7 +167,18 @@ def costs(pool, boards: list, nodes: int, known: list | None = None, played: dic
                     x.push(m)
                     job[m] = -CAP * 0 if x.is_stalemate() or x.is_insufficient_material() else CAP if x.is_checkmate() else (ask(x),)
             jobs.append(job)
-    res = pool.analyse(fens, nodes=nodes) if fens else []
+        cuts.append(len(fens))
+    return fens, jobs, cuts
+
+
+def costs(pool, boards: list, nodes: int, known: list | None = None, played: dict | None = None) -> list:
+    """[{square: [[target, cost in tenths of a pawn, reply line], ...]}]: every legal move of both sides. The line only when the
+    move costs something. known[i]: {uci: win for the side to move in centipawns} from the deeper search of the review."""
+    fens, jobs, cuts = cost_jobs(boards)
+    if getattr(pool, "own_lists", False):                       # in the app these lists are asked beforehand, one per position
+        res = [r for a, z in zip(cuts, cuts[1:]) for r in pool.analyse(fens[a:z], nodes=nodes)]
+    else:
+        res = pool.analyse(fens, nodes=nodes) if fens else []
     # moves that look playable are searched again, longer, and those that would get a tick once more: a tick must be right
     done: set = set()
     light = nodes < 500                                         # the quick review: fewer rounds

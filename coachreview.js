@@ -15,10 +15,13 @@ async function tx(stores, mode, f) {
 }
 export const keyOf = (pid, g) => `${pid}|${g.id}`;
 export async function list(pid) {
-  try { const all = await tx(["info"], "readonly", (t) => t.objectStore("info").getAll()); return all.filter((x) => !pid || x.pid === pid).sort((a, b) => b.made - a.made); } catch { return []; }
+  try { const all = await tx(["info"], "readonly", (t) => t.objectStore("info").getAll()); return all.filter((x) => !x.auto).filter((x) => !pid || x.pid === pid).sort((a, b) => b.made - a.made); } catch { return []; }
 }
 export const info = (key) => tx(["info"], "readonly", (t) => t.objectStore("info").get(key)).catch(() => null);
-export async function load(key) { if (live.key === key && live.data) return live.data; const s = await tx(["data"], "readonly", (t) => t.objectStore("data").get(key)); return s ? JSON.parse(s) : null; }
+// reviews that were made in advance and never opened: only the newest ten are kept
+async function tidy() { const all = (await tx(["info"], "readonly", (t) => t.objectStore("info").getAll())).filter((x) => x.auto).sort((a, b) => b.made - a.made); for (const x of all.slice(10)) await remove(x.key); }
+const opened = async (key) => { const r = await info(key); if (r?.auto) { delete r.auto; await tx(["info"], "readwrite", (t) => { t.objectStore("info").put(r); }); } if (now?.rec?.key === key) delete now.rec.auto; };
+export async function load(key) { opened(key).catch(() => {}); if (live.key === key && live.data) return live.data; const s = await tx(["data"], "readonly", (t) => t.objectStore("data").get(key)); return s ? JSON.parse(s) : null; }
 export const remove = (key) => tx(["info", "data"], "readwrite", (t) => { t.objectStore("info").delete(key); t.objectStore("data").delete(key); });
 
 // ---------- the PGN of a stored game
@@ -52,21 +55,23 @@ const show = (what, ks) => seers.forEach((f) => { try { f(what, ks); } catch (e)
 const STEPS = [[/^Loading/, "Loading the coach"], [/^engine|^Looking/, "Looking at every move"], [/^verifying|^deeper|recommended/, "Checking the mistakes again, deeper"], [/tactics|sacrifice/, "Testing tactics and sacrifices"], [/.*/, "Writing the explanation"]];
 const mapOf = (d, k) => (k < d.plies.length ? (d.plies[k].map ||= {}) : (d.end_map ||= {}));
 export const missing = (d) => { const l = []; for (let k = 0; k <= d.plies.length; k++) if (!(k < d.plies.length ? d.plies[k].map : d.end_map)?.mv) l.push(k); return l; };
-let warmed = null, wake = null, timer = 0, now = null;             // now: { t0, total, rec, depth, orientation }
+let warmed = null, timer = 0, now = null;             // now: { t0, rec, depth, orientation, quiet: made in advance, nobody asked yet }
+const AHEAD = "chesscoach.ahead";
+export const ahead = { get: () => { try { return localStorage.getItem(AHEAD) !== "0"; } catch { return true; } }, set: (v) => { try { localStorage.setItem(AHEAD, v ? "1" : "0"); } catch { /* private mode */ } } };
 
 const save = async () => { const d = live.data; if (!d || d.draft || !now?.rec) return; const { key, rec } = now, json = JSON.stringify(d); await tx(["info", "data"], "readwrite", (t) => { t.objectStore("info").put(rec); t.objectStore("data").put(json, key); }); };
 const end = (state, text) => { clearInterval(timer); lock?.release?.().catch?.(() => {}); lock = null; Object.assign(job, { state, text, share: state === "done" ? 1 : 0, left: 0 }); tell(); };
-function stopWorker() { worker?.terminate(); worker = null; warmed = null; wake?.(); wake = null; live.grid = false; }
-const later = () => { clearTimeout(idle); idle = setTimeout(() => { if (job.state !== "busy" && !live.grid) stopWorker(); }, 300_000); };      // the coach uses memory: gone after five quiet minutes
+function stopWorker() { worker?.terminate(); worker = null; warmed = null; live.grid = false; }
+const later = () => { clearTimeout(idle); idle = setTimeout(() => { if (job.state !== "busy" && !live.grid && !now?.quiet) stopWorker(); }, 300_000); };      // the coach uses memory: gone after five quiet minutes
 function getWorker() {
   if (worker) return worker;
   const w = worker = new Worker(new URL("coachworker.js", import.meta.url), { type: "module" });
-  const fail = (text) => { const was = job.state; stopWorker(); if (was === "busy") end("error", text); };
+  const fail = (text) => { const was = job.state; stopWorker(); if (now?.quiet) { now = null; Object.assign(live, { key: null, data: null, first: false }); } if (was === "busy") end("error", text); };
   w.onerror = (e) => { e.preventDefault?.(); fail(e.message || "the review could not start in this browser"); };
   w.onmessage = async ({ data: m }) => {
     if (worker !== w) return;
-    if (m.type === "warm") { warmed = m; wake?.(); wake = null; return later(); }
-    if (m.type === "step") { if (job.state !== "busy") return; if (m.started) now.t0 = Date.now(); job.text = STEPS.find(([r]) => r.test(m.text))[1]; tell(); return; }
+    if (m.type === "warm") { warmed = m; return later(); }
+    if (m.type === "step") { if (m.started && now) now.t0 = Date.now(); if (job.state !== "busy") return; job.text = STEPS.find(([r]) => r.test(m.text))[1]; tell(); return; }
     if (m.type === "error") { if (m.cmd === "warm") return stopWorker(); return fail(m.text); }
     if (!now) return;
     if (m.type === "first") { if (!live.first) firstLook(m.json); return; }
@@ -74,7 +79,8 @@ function getWorker() {
       const d = JSON.parse(m.json); d.orientation = now.orientation; Object.assign(live, { data: d, first: true, grid: true });
       now.rec.acc = [d.summary?.white?.accuracy, d.summary?.black?.accuracy]; now.rec.result = d.headers?.Result || "";
       try { const x = speeds(); x[now.depth] = Math.round((Date.now() - now.t0) / d.plies.length); localStorage.setItem(speedKey, JSON.stringify(x)); } catch { /* private mode */ }
-      try { await save(); } catch (e) { return end("error", `the review could not be saved: ${e?.message || e}`); }
+      const quiet = now.quiet; now.quiet = false;
+      try { await save(); if (quiet) tidy().catch(() => {}); } catch (e) { return end("error", `the review could not be saved: ${e?.message || e}`); }
       end("done", ""); show("text"); return;
     }
     const d = live.data; if (!d) return;
@@ -88,19 +94,44 @@ function firstLook(json) { const d = JSON.parse(json); d.orientation = now.orien
 export const look = (k) => { if (worker && live.data) worker.postMessage({ cmd: "look", k }); };       // the position on the screen goes first
 // the coach is loaded and has a first look at the game while its page is open, before anybody asks
 export function warm(g) { if (job.state === "busy" || live.grid || !g.san?.length) return; const pgn = pgnOf(g); if (warmed?.pgn === pgn) return; try { getWorker().postMessage({ cmd: "warm", pgn }); } catch { /* no workers here */ } }
+// the whole review, made while its game is on the screen: when somebody asks for it, it is ready or nearly ready
+export async function prepare(pid, g, depth, headline) {
+  if (job.state === "busy" || live.grid || now?.quiet || !g.san?.length || !ahead.get()) return;
+  try { const b = await navigator.getBattery?.(); if (b && !b.charging && b.level < 0.2) return warm(g); } catch { /* not known here */ }
+  if (job.state === "busy" || live.grid || now?.quiet) return;
+  begin(pid, g, depth, headline, true);
+}
+export function leave(key) { if (now?.quiet && now.key === key) { stopWorker(); now = null; Object.assign(live, { key: null, data: null, first: false }); } }      // the game was closed before anybody asked
 
 export function start(pid, g, depth, headline) {
   if (job.state === "busy") return false;
   if (!g.san?.length) return false;
+  if (now?.quiet) {
+    if (now.key === keyOf(pid, g) && now.depth === depth) return adopt(headline);
+    stopWorker(); now = null;
+  }
+  return begin(pid, g, depth, headline, false);
+}
+// somebody asks for the review that is being made in advance
+function adopt(headline) {
+  now.quiet = false; delete now.rec.auto;
+  Object.assign(job, { key: now.key, state: "busy", text: "Looking at every move", share: 0, name: headline }); count();
+  if (live.first) show("first");
+  tell(); return true;
+}
+function count() {
+  navigator.wakeLock?.request("screen").then((l) => { if (job.state === "busy") lock = l; else l.release(); }).catch(() => {});       // a phone that sleeps stops the work
+  const total = now.total, step = () => { if (now?.t0) { const x = (Date.now() - now.t0) / total; job.share = x < 0.8 ? x : 1 - 0.2 * Math.exp(-(x - 0.8) / 0.4); job.left = Math.max(1, Math.round(total * (1 - x) / 1000)); tell(); } };
+  job.left = Math.round(total / 1000); clearInterval(timer); timer = setInterval(step, 700); step();
+}
+function begin(pid, g, depth, headline, quiet) {
   if (live.grid) { save().catch(() => {}); stopWorker(); }                       // the squares of another game can wait; they go on when it is opened
   const key = keyOf(pid, g), pgn = pgnOf(g), total = seconds(g, depth) * 1000;
-  Object.assign(job, { key, state: "busy", text: "Loading the coach", share: 0, name: headline, left: Math.round(total / 1000) });
+  if (!quiet) Object.assign(job, { key, state: "busy", text: "Loading the coach", share: 0, name: headline });
   Object.assign(live, { key, data: null, first: false, grid: false });
-  now = { key, t0: 0, depth, orientation: g.color, rec: { key, pid, gid: g.id, made: Date.now(), depth, white: g.white, black: g.black, date: g.date, result: "", opening: g.opening || "", moves: Math.ceil(g.san.length / 2), acc: [] } };
-  navigator.wakeLock?.request("screen").then((l) => { if (job.state === "busy") lock = l; else l.release(); }).catch(() => {});       // a phone that sleeps stops the work
-  clearInterval(timer);
-  timer = setInterval(() => { if (now?.t0) { const x = (Date.now() - now.t0) / total; job.share = x < 0.8 ? x : 1 - 0.2 * Math.exp(-(x - 0.8) / 0.4); job.left = Math.max(1, Math.round(total * (1 - x) / 1000)); tell(); } }, 700);
-  try { getWorker().postMessage({ cmd: "review", pgn, depth }); } catch (e) { end("error", e.message); return false; }
+  now = { key, t0: 0, total, depth, quiet, orientation: g.color, rec: { ...(quiet ? { auto: true } : {}), key, pid, gid: g.id, made: Date.now(), depth, white: g.white, black: g.black, date: g.date, result: "", opening: g.opening || "", moves: Math.ceil(g.san.length / 2), acc: [] } };
+  if (!quiet) count();
+  try { getWorker().postMessage({ cmd: "review", pgn, depth }); } catch (e) { if (quiet) now = null; else end("error", e.message); return false; }
   if (warmed?.pgn === pgn) firstLook(warmed.json);
   tell();
   return true;
@@ -134,13 +165,19 @@ export function box(el, pid, g, { open }) {
       ${have ? `<p class="small">Made on ${new Date(have.made).toLocaleDateString()}.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-o>Open the review</button><button class="btn secondary" data-d="fast" ${other ? "disabled" : ""}>Make it again</button></div>`
       : `<p class="small">Every move explained: why it was good or bad, the threats, the plans, and the moments that decided the game. You can look at it after a few seconds; the explanations are ready after the time on the button.</p>
       <div class="row" style="gap:8px;flex-wrap:wrap">${Object.entries(DEPTHS).map(([d, x]) => `<button class="btn ${d === "fast" ? "" : "secondary"}" data-d="${d}" ${other ? "disabled" : ""}>${x.name} (${timeText(seconds(g, d))})</button>`).join("")}</div>
+      <p class="small"><label><input type="checkbox" data-ah ${ahead.get() ? "checked" : ""}> Start by itself when I open a game (faster, uses some battery)</label></p>
       ${other ? `<p class="small muted">Another review is being made: ${h(job.name)}.</p>` : first ? `<p class="small muted">The first time, ${SIZE} is downloaded (use wifi). After that it works offline.</p>` : ""}`}`;
+    el.querySelector("[data-ah]")?.addEventListener("change", (e) => { ahead.set(e.target.checked); if (!e.target.checked) leave(key); });
     el.querySelector("[data-o]")?.addEventListener("click", () => open(key));
     el.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => { if (start(pid, g, b.dataset.d, `${g.white} – ${g.black}`)) { mine = true; if (live.first) { mine = false; open(key); } } }));
   };
   const look = async () => { have = await info(key); draw(); };
-  const seen = follow((what) => { if (!document.body.contains(el)) return seen(); if (what === "first" && mine && live.key === key) { mine = false; open(key); } });      // the first look opens by itself
+  const seen = follow((what) => { if (!document.body.contains(el)) return seen(); if (what === "text" && live.key === key) look(); if (what === "first" && mine && live.key === key) { mine = false; open(key); } });      // the first look opens by itself
   let was = job.state;
   stop = watch(() => { if (was !== job.state) { was = job.state; look(); } else if (job.state === "busy") draw(); });
-  firstUse().then(async (x) => { first = x; await look(); if (!first && !have) setTimeout(() => { if (document.body.contains(el)) warm(g); }, 600); });
+  firstUse().then(async (x) => { first = x; await look(); if (!first && !have) setTimeout(() => {
+    if (!document.body.contains(el)) return;
+    if (!ahead.get()) return warm(g);
+    prepare(pid, g, "fast", `${g.white} – ${g.black}`); const t = setInterval(() => { if (!document.body.contains(el)) { clearInterval(t); leave(key); } }, 1000);
+  }, 600); });
 }
