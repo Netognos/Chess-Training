@@ -1,5 +1,6 @@
 // Line builder: you drag moves on the board, but the pieces stay put. Each move is written into a line;
 // a move for the side that isn't to move starts a new (side) line from the latest point where it fits.
+import { kingFace } from "./shell.js";
 import { Chess } from "./vendor/chess.js";
 import { lineToCp, winPct } from "./engine.js";
 import { whyIllegalFen } from "./learn.js";
@@ -14,7 +15,7 @@ export const LB_HELP = `<b>How to enter moves</b><ul>
   <li><b>↶ Undo</b> takes back one move, <b>⏮ Start</b> jumps to the beginning, tap a move in a line to continue from there.</li></ul>`;
 // The bar above the board: which position, who is to move, the clock, and an ⓘ that opens the task over the board.
 export function stripHtml(esc, title, stm) {
-  return `<div class="tstrip taskline"><b>${stm === "w" ? "White" : "Black"} to move: find the best move</b>
+  return `<div class="tstrip taskline">${kingFace(stm === "w" ? "white" : "black")}<b>${stm === "w" ? "White" : "Black"}: find the best move</b>
     <span class="tsr"><span>${esc(title)}</span><span id="timer">0:00</span><button class="linkbtn" id="tInfo" type="button">ⓘ What to do</button></span></div>`;
 }
 // open the task automatically the first time a kind of position is shown

@@ -77,7 +77,7 @@ const HOW = {
 export const LESSONS = [
   { id: "goal", title: "The board and the goal", text: `<p>Each player starts with 16 pieces. <b>White moves first</b>, then the players take turns, one move each.</p><p>The board has 8×8 squares. Your 16 pieces are a king, a queen, two rooks, two bishops, two knights and eight pawns.</p><p>The goal is to <b>checkmate</b> the other king: attack it so that it can't escape. You'll learn exactly what that means in a few lessons. First: how each piece moves.</p><p class="small muted">Columns are called files (a to h), rows are ranks (1 to 8). So every square has a name, like e4.</p>`,
     ex: [
-      { type: "show", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", msg: "This is how a game starts. White's pieces are at the bottom, Black's at the top. Tap \"Got it\" when you've had a look." },
+      { type: "show", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", msg: "This is how a game starts. White is at the bottom. Have a look." },
       { type: "quiz", q: "What is the goal of a game of chess?", options: ["Capture all the opponent's pieces", "Checkmate the opponent's king", "Get a pawn to the other side"], answer: 1, explain: "Capturing pieces helps, but the game is won by checkmating the king." },
       { type: "quiz", q: "Who makes the first move?", options: ["White", "Black", "Whoever wants"], answer: 0, explain: "White always starts." },
     ] },

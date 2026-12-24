@@ -162,7 +162,7 @@ export function patterns(key, D) {
   const E = D.raw || D.errs, n = E.length, out = [];
   if (!n) return out;
   const byPh = ["opening", "middlegame", "endgame"].map((ph) => [ph, E.filter((e) => e.phase === ph).length]).filter((x) => x[1]);
-  out.push(`${n} of your ${D.all} mistakes and blunders are of this kind${byPh.length > 1 ? ` (${byPh.map(([ph, k]) => `${ph} ${k}`).join(", ")})` : ""}.`);
+  out.push(`${n === D.all ? `All ${n} of your mistakes are` : `${n} of your ${D.all} mistakes are`} this kind${n !== D.all && byPh.length > 1 ? ` (${byPh.map(([ph, k]) => `${ph} ${k}`).join(", ")})` : ""}.`);
   const bl = E.filter((e) => e.label === "blunder").length; if (bl) out.push(`${bl} of them ${bl === 1 ? "was a blunder" : "were blunders"}.`);
   const ahead = E.filter((e) => e.evalBefore >= 1.5).length, behind = E.filter((e) => e.evalBefore <= -1.5).length;
   if (ahead >= 2 && pct(ahead, n) >= 30) out.push(`${ahead} (${pct(ahead, n)}%) came when you were already better by 1.5 pawns or more: the danger is relaxing when ahead.`);
@@ -172,7 +172,7 @@ export function patterns(key, D) {
   if (top && n >= 3 && pct(top[1], n) >= 35 && !(key === "positional" && top[0] === "P")) out.push(`In ${top[1]} of them (${pct(top[1], n)}%) the move you played was a ${PIECE[top[0]]} move.`);
   if (key === "tactical") {
     const missed = E.filter((e) => /[x+#]/.test(e.best || "")).length, allowed = E.filter((e) => (e.tags || []).some((t) => /hung|allowed/.test(t))).length;
-    out.push(`In ${missed} of them you missed a strong check or capture.`, `In ${allowed} of them your move gave your opponent something for free.`);
+    out.push(`${allowed >= missed ? `Most often your move gave something away for free (${allowed} times).` : `Most often you missed a strong check or capture (${missed} times).`}`);
     const mate = E.filter((e) => (e.tags || []).some((t) => /\bmate\b/.test(t))).length; if (mate) out.push(`${mate} involved a mate (missed or allowed).`);
   }
   if (key === "positional") {
@@ -230,7 +230,7 @@ export function deepDiveHtml(p, key, esc, elo, games) {
   const bookList = (books.length ? books : T.books).map(([t, a, lo, hi, w]) => `<li><b>${esc(t)}</b> (${esc(a)}) <span class="muted small">${lo}–${hi}</span><br><span class="small">${esc(w)}</span></li>`).join("");
   const pos = D.errs.slice(0, 6);
   return `<div class="card"><h2>${esc(T.title)}</h2><p>${esc(T.what)}</p><p class="small muted">${esc(T.why)}</p>
-    ${pats.length ? `<h3>In your games</h3><ul>${pats.filter((x, i) => i === 0 || /missed a strong|for free|time/.test(x)).slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : (key === "time" && !(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).some((g) => (g.errors || []).some((e) => e.clock != null)) ? `<p class="muted">Your games have no clock times (the PGN files contain no %clk), so time trouble can't be measured here.${(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length ? ` You did lose ${(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length} game(s) on time.` : ""} Import from Lichess or Chess.com to include clock times.</p>` : `<p class="muted">No mistakes or blunders of this kind in your analysed games.</p>`)}</div>
+    ${pats.length ? `<h3>In your games</h3><ul>${pats.filter((x, i) => i === 0 || /^Most often|time trouble/.test(x)).slice(0, 2).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : (key === "time" && !(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).some((g) => (g.errors || []).some((e) => e.clock != null)) ? `<p class="muted">Your games have no clock times (the PGN files contain no %clk), so time trouble can't be measured here.${(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length ? ` You did lose ${(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length} game(s) on time.` : ""} Import from Lichess or Chess.com to include clock times.</p>` : `<p class="muted">No mistakes or blunders of this kind in your analysed games.</p>`)}</div>
     ${pos.length ? `<div class="card"><h2>Your positions</h2><p class="small muted">Find the better move first, then tap Show the answer.</p>
       <div class="ddpos">${pos.map((e, i) => `<div class="ddp">${miniBoard(e.fen, e.fen.split(" ")[1] === "b")}
         <div><b>Move ${e.moveNo}, ${e.fen.split(" ")[1] === "w" ? "White" : "Black"} to move</b> <span class="pill ${e.label}">${e.label === "blunder" ? "Blunder" : e.label === "mistake" ? "Mistake" : "Slip"}</span>

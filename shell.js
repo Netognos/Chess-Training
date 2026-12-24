@@ -78,3 +78,6 @@ export const THEME_ABOUT = { "Attack & mate": "Finish an attack", Defence: "See 
 
 // the king says one thing at the top of a page
 export const kingSays = (html, mood = "calm", side = "white") => `<section class="kingsays"><div class="ks-king">${kingSvg(side, mood)}</div><div class="ks-bub">${html}</div></section>`;
+
+// a small portrait next to a task
+export const kingFace = (side = "white", mood = "happy") => `<span class="kface" aria-hidden="true">${kingSvg(side, mood)}</span>`;

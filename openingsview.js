@@ -103,6 +103,7 @@ function detail(v, o, C) {
     brd.setFen(pos[i].fen, { last: pos[i].last });
     if (ex) ex.refresh();
     { const one = (s, k) => `<a href="#" data-k="${k + 1}" class="${k + 1 === i ? "on" : ""}">${C.esc(s)}</a>`; v.querySelector("#ms").innerHTML = toks.map((s, k) => (k % 2 ? "" : `<span class="mp"><span class="no">${k / 2 + 1}.</span>${one(s, k)}${toks[k + 1] ? one(toks[k + 1], k + 1) : ""}</span>`)).join(""); }
+    { const on = v.querySelector("#ms .on"), box = v.querySelector("#ms"); if (on) box.scrollLeft = on.offsetLeft - box.offsetLeft - box.clientWidth / 2; }
     v.querySelectorAll("#ms a").forEach((a) => (a.onclick = (e) => { e.preventDefault(); i = +a.dataset.k; draw(); }));
   };
   v.querySelector("#first").onclick = () => { i = 0; draw(); };
