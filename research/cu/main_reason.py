@@ -12,6 +12,8 @@ import re
 
 import chess
 
+from . import move_order as MO
+
 from .basics import BAD
 from .material import outcome
 from .scoring import win_pct
@@ -121,14 +123,18 @@ def order(g: dict, views: list) -> None:
 BARE = re.compile(r"((?:the pawn move )?(\S+) was (?:clearly )?better)(?= \(|[;.]|$)(?!: )")
 
 
+def _other(q: dict, x: tuple) -> tuple:
+    return ("", None) if x[0] and MO.fits_both(q, x[0]) else x
+
+
 def _point(q: dict) -> str:
     """What the better move does, for a comment that only names it."""
     from .teacher import _purpose, tell_line
     best = q["alternatives"][0]
     t = _purpose(q["fen"], best["uci"])
-    if t and not re.match(r"improves|takes back", t) and t != _purpose(q["fen"], q["uci"]):          # a reason that fits both moves is none
+    if t and not re.match(r"improves|takes back", t) and t != _purpose(q["fen"], q["uci"]) and not MO.fits_both(q, t):          # a reason that fits both moves is none
         return t
-    s, _ = tell_line(q["fen"], [m["uci"] for m in best.get("moves") or []], q["color"] == "w", 1, 4)
+    s, _ = _other(q, tell_line(q["fen"], [m["uci"] for m in best.get("moves") or []], q["color"] == "w", 1, 4))
     return s
 
 
@@ -157,3 +163,53 @@ def apply(g: dict, views: list) -> None:
             for x in v["moments"]:
                 if x.get("idx") == i and x.get("text") and s not in x["text"]:
                     x["text"] = x["text"].rstrip().rstrip(".") + ". " + s + "."
+    for i, q in enumerate(ps):                                  # last: no better move without its reason
+        t = with_reason(q)
+        if t:
+            q["short"] = t[0]
+            for v in views:
+                for x in v["moments"]:
+                    if x.get("idx") == i and x.get("text") and t[1] in x["text"] and t[3] not in x["text"]:
+                        x["text"] = x["text"].replace(t[1], t[2], 1)
+
+
+# reasons that tell nothing: the better move does it, but so would others
+DULL = re.compile(r"^(?:it )?(?:improves the|a \w+ move back|in the end|\(|check\b|brings the \w+ closer to the action|takes back|starts a sequence|gets the \w+ out of check|trades|a double check|takes the \w+$)")
+
+
+def because(q: dict) -> str:
+    """What the better move does, from the comment on its line that was checked before: "attacks the rook on b8"."""
+    m = re.match(r"Why (\S+) \([^)]*\)[:;] (.*)", q.get("why") or "", re.S)
+    if not m or m[1].rstrip("+#") != q["alternatives"][0]["san"].rstrip("+#"):
+        return ""
+    found = []
+    for x in re.split(r";\s*", re.split(r"next comes|The move played|(?<=[a-z0-9])\. [A-Z]", m[2])[0]):
+        x = re.sub(r"\s*\([^)]*$", "", x.strip()).rstrip(" .:")
+        if len(x) > 8 and not DULL.match(x):
+            return x
+        found.append(x)
+    for x in found:                                             # nothing better: a plain fact is still more than nothing
+        k = re.match(r"in the end the king walks in to ([a-h][1-8])$", x)
+        if k:
+            return f"it brings the king to {k[1]} in time"
+        if re.match(r"(?:it )?(?:trades|takes) ", x):
+            return x
+    return ""
+
+
+def with_reason(q: dict) -> tuple | None:
+    """(new comment, old words, new words, reason) when the comment names the better move without saying what it does."""
+    sh = q.get("short") or ""
+    if q.get("cls") not in BAD or not q.get("alternatives") or q["alternatives"][0]["san"] == q["san"]:
+        return None
+    best = q["alternatives"][0]["san"]
+    x = because(q)
+    if not x or x in sh or MO.fits_both(q, x):
+        return None
+    say = f", which {x[3:]}" if x.startswith("it ") else f": {x}" if x.startswith("the ") else f", which {x}"
+    for old, new in ((f"Better: {best}.", f"Better: {best}{say}."), (f"{best} was clearly better (", f"{best} was clearly better{say.replace(', which ', ': it ')} ("),
+                     (f"{best} was the one good move.", f"{best} was the one good move{say.replace(', which ', ': it ')}."), (f"{best} was the better reply.", f"{best} was the better reply{say.replace(', which ', ': it ')}."),
+                     (f"{best} was better.", f"{best} was better{say.replace(', which ', ': it ')}."), (f"{best} was clearly better.", f"{best} was clearly better{say.replace(', which ', ': it ')}.")):
+        if old in sh:
+            return sh.replace(old, new, 1), old, new, x
+    return None

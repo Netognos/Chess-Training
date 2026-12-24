@@ -25,6 +25,8 @@ game, *Coach review*): the same Python code runs there on the phone, see *In the
 * **One square.** Tap a piece, then a square: what the move costs, the answer, what it lets go elsewhere, what is better and why; *Play it on the board* steps through
   the line. `swing` in `piece_story.js` compares the whole board before and after the move. *Who can move* puts a green dot on pieces with a move that costs nothing and a gold
   frame when only one piece has a good move; the card also names pieces that aim at the same target. Weak pawns are marked "weak".
+* **Why this order?** For a marked move: what if the same answer comes after the better move, and does the better move still work one move later? Both roads are searched
+  (`cu/move_order.py`) and can be stepped through. Nothing is said when there is no difference.
 * **Lines to step through**: the better move, why the move fails, the threat, the engine's other choices. Every move of a
   line says what it does. *Engine details* shows the numbers and the engine's own reasons.
 * Three levels (beginner, club, advanced), and exercises from the game for the app's puzzle trainer.

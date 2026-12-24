@@ -267,7 +267,9 @@ export function pawnWeak(b, s) {
   if (rk(s, w) === 2 && Math.abs(fl(b.indexOf(L(w, "k"))) - f) <= 1) return null;      // it shelters its own king: that is its job
   const next = own.filter((q) => Math.abs(fl(q) - f) === 1), open = `nothing shields it on the ${F[f]}-file`;
   if (!next.length && at.length && rk(s, w) > 2) return `no pawn can protect it, and ${the(b, at[0])} attacks it`;
+  if (!next.length && rk(s, w) > 2 && [...b].filter((x) => x && white(x) === foe && !"pk".includes(kind(x))).length >= 2 && their.some((q) => fl(q) === f && rk(q, w) > rk(s, w))) return "it is isolated: no pawn can ever protect it";
   if (their.some((q) => fl(q) === f && rk(q, w) > rk(s, w))) return null;
+  if (all(b, b[s]).some((q) => fl(q) === f && rk(q, w) > rk(s, w))) return null;              // an own pawn stands in front of it
   if (!next.length) return `no pawn can protect it, and ${open}`;
   if (next.every((q) => rk(q, w) > rk(s, w)) && their.some((q) => attacks(b, q).includes(s + up))) return `the pawns beside it have gone ahead, an enemy pawn guards ${sn(s + up)}, and ${open}`;
   return null;
@@ -294,7 +296,7 @@ export function swing(b, s, t) {
     if (kind(b[q]) === "p") { const a = pawnWeak(b, q), z = pawnWeak(x, q); if (z && !a && now === null) add("weak", false, 4, q, `the pawn on ${sn(q)} becomes weak: ${z}`, `the pawn on ${sn(q)} does not become weak`); continue; }
     const pb = pinner(b, q), px = pinner(x, q);
     if (px !== null && pb === null) add("pin", false, 5, q, `${T} is now pinned to its own king by ${the(x, px)}`, `${T} is not pinned`);
-    if (px === null && pb !== null) add("unpin", true, 4.5, q, `${T} is no longer pinned`);
+    if (px === null && pb !== null && !behind(x, q)) add("unpin", true, 4.5, q, `${T} is no longer pinned`);
     const r0 = room(b, q), r1 = room(x, q);
     if (r0 - r1 >= 3 && r1 <= r0 / 2) add("shut", false, 3, q, `${T} has ${r1 || "no"} safe square${r1 === 1 ? "" : "s"} left; it had ${r0}`, `${T} keeps its squares`);
     if (r1 - r0 >= 3 && r0 <= r1 / 2) add("open", true, 3.2, q, `it makes room for ${T}: ${r1} safe squares instead of ${r0}`);

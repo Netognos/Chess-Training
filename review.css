@@ -170,3 +170,5 @@ body.review-standalone {
 .rv-three { border-left: 3px solid var(--brass, #b8892b); padding: 2px 0 2px 10px; margin: 10px 0; } .rv-three p { margin: 4px 0; }
 
 .rv-live { margin: 0 0 10px; padding: 8px 12px; border-left: 4px solid #e0a81c; background: #fff8e3; color: #3d3310; border-radius: 6px; }
+
+.rv-over .near::after { background: #fff; border-color: #1f9d57; }

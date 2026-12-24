@@ -64,7 +64,11 @@ def steps(b0: chess.Board, pv: list, c: bool, win: tuple | None = None, most: in
                     stop = True                            # forced from here on: no plan any more
                 elif win and u == win[0]:                  # the capture that the plan is about
                     if here and y.piece_at(m.to_square) is not None and y.color_at(m.to_square) != c:
-                        got.append(dict(path=[m.from_square, m.to_square], sans=[x.san(m)], why=win[1], pt=x.piece_type_at(m.from_square), win=True, upto=2))
+                        way, said = [m.from_square], []
+                        if k is not None:                  # the piece walked there first: one route, from where it stands now
+                            way, said = got[k]["path"], got[k]["sans"]
+                            got[k] = dict(got[k], why="", path=way[:], sans=said[:])
+                        got.append(dict(path=way + [m.to_square], sans=said + [x.san(m)], why=win[1], pt=x.piece_type_at(m.from_square), win=True, upto=len(way) + 1))
                     stop = True
             elif here and m in y.pseudo_legal_moves and not y.is_capture(m) and not (only is not None and n <= 3 and u not in only):
                 castle = y.is_castling(m)

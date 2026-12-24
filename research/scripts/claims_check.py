@@ -134,7 +134,7 @@ def move_claims(b0, m, t, where):
         n = {"once": 1, "twice": 2}.get(n) or int(n.split()[0])
         ok = b.piece_at(s) == chess.Piece(N[p], not us) and len(b.attackers(us, s)) == n and len(b.attackers(not us, s)) == int(k)
         note("attacks a target", ok, where, t, empty=ok and see(b, s, us) <= 0)
-    for w, f in re.findall(r"(contests|takes) the open ([a-h])-file", t):
+    for w, f in re.findall(r"(contests|takes) the open ([a-h])-file", t.split("Better: ")[0]):      # what follows is about another move
         fi = ord(f) - 97
         ok = not file_pawns(b, fi) and chess.square_file(m.to_square) == fi and (w == "contests") == bool(heavy(b, fi, not us))
         note("takes/contests file", ok, where, t, empty=ok and see(b, m.to_square, not us) > 0)

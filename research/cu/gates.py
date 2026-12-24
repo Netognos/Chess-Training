@@ -282,6 +282,11 @@ def same_reply(q: dict, t: str) -> str:
             was = mv.from_square in x.attackers(x.turn, chess.parse_square(m[2]))
             if was:
                 t = t.replace(m[0], m[0].split(":")[0], 1)
+    m = re.search(r"was (?:clearly )?better: (?:it )?((?:defends|protects|guards|attacks) [^;.]*)", t)
+    if m:
+        from .move_order import fits_both
+        if fits_both(q, m[1]):                                  # both moves do that: no reason
+            t = t.replace(m[0], m[0].split(":")[0], 1)
     return t
 
 

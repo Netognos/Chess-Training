@@ -37,6 +37,8 @@ def weak(b, s, x):
         return named(b, x) in at and not by
     if m := re.search(r"attacked (\d) times and protected (once|\d times)", x):
         return len(at) == int(m[1]) and len(by) == (1 if m[2] == "once" else int(m[2][0])) and len(at) > len(by)
+    if x.startswith("it is isolated"):
+        return not near
     if x.startswith("no pawn can protect it, and the "):
         return not near and named(b, x) in at
     if x.startswith("no pawn can protect it"):

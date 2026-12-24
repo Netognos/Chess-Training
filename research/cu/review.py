@@ -1442,7 +1442,10 @@ def second_pass(g: dict, pool: EnginePool, D: dict, grid: bool = True) -> None:
         FO.test(g, pool, D["play"])
         g["plan_tests"] = PW.test(plies, pool, tn)
         g["castle_tests"] = PW.castle_test(plies, pool, tn)
-    for name, part in (("briefing_error", pieces), ("plan_tests_error", plans)):
+    def order():
+        from . import move_order as MO
+        MO.test(g, pool, tn * 2)
+    for name, part in (("briefing_error", pieces), ("plan_tests_error", plans), ("order_error", order)):
         g.pop(name, None)
         try:
             part()

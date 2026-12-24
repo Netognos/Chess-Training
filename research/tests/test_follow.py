@@ -54,3 +54,24 @@ def test_reasons_name_pieces_that_are_there():
             for s in d["steps"]:
                 for n, sq in re.findall(r"attacks the (?:loose )?(pawn|knight|bishop|rook|queen) on ([a-h][1-8])", s["why"]):
                     assert b.piece_at(chess.parse_square(sq)) == chess.Piece(TYPE[n], b.turn), (q["san"], s)
+
+
+def test_a_reason_for_both_moves_is_none_and_the_order_is_explained():
+    """10.Ne2 or 10.Qh4: both protect d4, but the queen does it without moving the knight back."""
+    import chess
+    from cu import move_order as MO
+    from cu.engine import Line, Result
+    fen = "rn1qk2r/pp2ppbp/2p2np1/8/3P4/2NB1R2/PPP3PP/R1B1Q1K1 w kq - 1 10"
+    b = chess.Board(fen)
+    q = dict(fen=fen, uci="c3e2", san="Ne2", color="w", cls="inaccuracy", loss=8, lines=[], alternatives=[dict(uci="e1h4", san="Qh4", eval=dict(cp=-60, mate=None))])
+    b.push_uci("c3e2")
+    nx = dict(fen=b.fen(), uci="e8g8", san="O-O", color="b", cls="best", loss=0, lines=[], alternatives=[dict(uci="e8g8", san="O-O", eval=dict(cp=-130, mate=None))])
+    assert MO.fits_both(q, "defends the pawn on d4") and not MO.fits_both(q, "attacks the rook on h8")
+
+    class Pool:
+        def analyse(self, fens, nodes=0):
+            return [Result(f, nodes, 1, [Line(1, -60, None, ["c1e3", "b8d7"])]) if " w " in f else Result(f, nodes, 1, [Line(1, 110, None, ["b8d7"])]) for f in fens]
+
+    MO.test(dict(plies=[q, nx]), Pool(), 1000)
+    assert q["order"].startswith("Both Qh4 and Ne2 protect the pawn on d4. With Qh4 first, Ne2 is not needed: after Qh4 O-O, Be3")
+    assert [x["name"] for x in q["lines"]] == ["Qh4, and then O-O too", "Qh4 one move later"]

@@ -115,3 +115,14 @@ Repaired afterwards, not scored again: losses in lost positions, pins against th
 
 Verdicts in round 4: 9 of 9 ticks and 37 of 37 minus squares right. Still open: the opponent's threat should come first when the best move answers it, a reason that
 stays true after the better move, a missed chance and a real loss are one number, isolated pawns that nobody attacks are not marked. Checker: `scripts/swing_check.py`.
+
+**Round 5** (24 December, one teacher of 2000, two new games, everything checked with the engine): 6.5, before 5.5; move comment 7, highlights 8, true 7, why better 5. New: the threat that a
+move ignores or answers comes first, "missed" and "lost" are separate, quiet answers say what they do, and the better move in the comment has a reason (`with_reason` in
+`main_reason.py`; 51 of 124 marked moves before, about 95 now). Repaired afterwards, not scored again: side matters next to a known main point, a pin that only changes its target,
+own pawns that shield, isolated pawns. Still open: a winning tick should say why the attacked piece cannot leave; an even trade is no reason for a loss; "a piece ahead" is sometimes
+said one move too early; header, table and "chance" use slightly different numbers.
+
+**From the owner, on his own game** (24 December): one green dot without the gold frame (the second move cost 0.5: now it gets a lighter dot, or the frame appears); a plan arrow that began on
+an empty square (the capture at the end of a plan keeps its route); "Qh4 was better: defends d4" when the move played defended d4 too (`fits_both`), and the question "why not one move later?"
+(`cu/move_order.py`: both roads are played and searched; 25 of 25 claims of the kind "better by" held in a search of 1.5 million nodes); pieces worth 0.0 (at least half while they can act,
+and what they take when they are given up); a queen with the higher number although the other side wanted the trade (the cost of taking for both sides decides).
