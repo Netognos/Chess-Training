@@ -692,9 +692,22 @@ def plain_truth(q: dict, z: str) -> str:
     if m and len(ref) > 1 and m[2] != ref[1]["san"]:
         sq = m[1].split(", ")
         z = z.replace(m[0], f"{m[0][0]}t leaves {' and '.join(sq)} without a pawn that guards {'them' if len(sq) > 1 else 'it'}", 1)
+    z = z.replace(", which no pawn protects", "")
+    m = re.search(r"it loses the queen([^:.;]*): (\S+) takes the (?!queen)(\w+ on [a-h][1-8])", z)
+    ln = next((x for x in q.get("lines") or [] if x["kind"] == "refutation"), None)
+    if m and ln:                                               # say how the queen is lost
+        x = chess.Board(ln["start"])
+        for y in ln["moves"]:
+            u = chess.Move.from_uci(y["uci"])
+            if u not in x.legal_moves:
+                break
+            if x.turn != (q["color"] == "w") and x.piece_type_at(u.to_square) == chess.QUEEN:
+                z = z.replace(m[0], f"{m[0]}, and a few moves later {x.san(u).rstrip('+#')} takes the queen", 1)
+                break
+            x.push(u)
     m = re.search(r"\bprepares ([a-h][1-8])\b", z)
     if m and len(ref) > 1 and ref[1]["uci"][2:4] == m[1] and re.fullmatch(r"[a-h][1-8]\+?", ref[1]["san"]):      # it is the other side that wants to play it
-        z = z.replace(m[0], f"makes {m[1]} harder for the opponent", 1)
+        z = z.replace(m[0], f"makes {SIDE['b' if q['color'] == 'w' else 'w']}'s {m[1]} harder", 1)
     return z
 
 

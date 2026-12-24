@@ -362,7 +362,9 @@ def story(g: dict, view: dict, picks: list) -> list:
     race = ""
     if all(ks) and ks[0][1] != ks[1][1]:
         rc = max(ks[0][0], ks[1][0])
-        if rc + 1 < len(ps) and all(chess.Board(ps[rc + 1]["fen"]).pieces(chess.QUEEN, c) for c in (True, False)):
+        z = chess.Board(ps[rc + 1]["fen"]) if rc + 1 < len(ps) else None
+        front = lambda c: sum(chess.square_distance(p, z.king(c)) <= 2 for p in z.pieces(chess.PAWN, c))      # noqa: E731
+        if z and all(z.pieces(chess.QUEEN, c) for c in (True, False)) and min(front(True), front(False)) >= 2:
             race = f"The kings castled on opposite sides ({_nm(ps[ks[0][0]], False)}, {_nm(ps[ks[1][0]], False)}): then the pawns in front of the other king are the target, and speed counts for more than a pawn."
     prev, seen = None, _w(ps[k - 1]) if not early else 50.0
     at = k if not early else 0
@@ -382,7 +384,7 @@ def story(g: dict, view: dict, picks: list) -> list:
             t = f"But {SIDE[q['color']]} let the chance slip with {_nm(q)}"
             t += f": {c}" if c else ""
         else:
-            t = f"{_nm(q)} {'decided the game' if dec else f'took {me} from {a} to {b}' if a != b else 'cost a lot'}"
+            t = f"{_nm(q)} {'decided the game' if dec else f'took {me} from {a} to {b}' if a != b else 'gave away part of the advantage' if 'better' in a or a == 'winning' else 'made things worse'}"
             t += f": {c}" if c else ""
         out.append(t + ".")
         prev = i
@@ -467,7 +469,7 @@ def _bridge(ps: list, a: int, z: int, was: float) -> list:
     w = what(q, ps[i + 1] if i + 1 < len(ps) else None)
     w = re.sub(r": after .*$|\s*\([^)]*\)|, and \w+ is then .*$", "", w)
     more = len(qs) > 2 and float(q.get("loss") or 0) < 0.6 * sum(float(x.get("loss") or 0) for _, x in qs)
-    return [f"By move {mv} {say}" + (f": {SIDE[c]} made several small mistakes, and the biggest was {_nm(q)}" if more else f", mainly through {_nm(q)}" if q.get("cls") not in BAD else "") + (f": {w}." if w and len(w) < 120 else ".")]
+    return [f"By move {mv} {say}" + (f": {SIDE[c]} made several small mistakes, and the one that cost most was {_nm(q)}" if more else f"; {SIDE[c]} gave something away with {_nm(q)}") + (f": {w}." if w and len(w) < 120 else ".")]
 
 
 def _centre(b: chess.Board) -> str:
@@ -692,6 +694,17 @@ def _lesson(g: dict, i: int) -> tuple[str, str]:
                   else f"{mv}, and {r} was possible" if r else mv)
 
 
+OWN = "Before you choose, look at every check and every capture that you have yourself."
+
+
+def _own_chance(q: dict, rule: str) -> str:
+    """A move that let an own chance go is no example for 'watch what the other side can do'."""
+    sh = q.get("short") or ""
+    a = ((q.get("alternatives") or [{}])[0].get("san") or "")
+    missed = "(missed chance)" in sh or "had to be taken" in sh
+    return OWN if missed and ("x" in a or "+" in a) and rule.startswith(("When you are ahead", "Before you move, list the opponent", "After choosing a move", "Before every move, take ten")) else rule
+
+
 def habit(g: dict, c: str) -> dict | None:
     """The habit that would have saved this player most in this game, with the moves where it was missing."""
     ps = g["plies"]
@@ -702,8 +715,7 @@ def habit(g: dict, c: str) -> dict | None:
     by: dict = {}
     for i in qs:
         rule, here = _lesson(g, i)
-        if ps[i].get("cause") == "missed" and "missed chance" in (ps[i].get("short") or "") and rule.startswith(("When you are ahead", "Before you move, list the opponent", "After choosing a move")):
-            rule = "Before you choose, look at every check and every capture that you have yourself."
+        rule = _own_chance(ps[i], rule)
         by.setdefault(rule, []).append((min(40.0, float(ps[i].get("loss") or 0)), i, here))
     dull = "After choosing a move, ask"
     rule = max(by, key=lambda k: sum(x[0] for x in by[k]) * (0.6 if k.startswith(dull) or k.startswith("When nothing can") else 1))
@@ -801,9 +813,15 @@ def picks(g: dict, main: list, most: int = 5) -> list:
     return got
 
 
+def _true(q: dict, c: dict) -> dict:
+    from .reasons import plain_truth
+    return {k: plain_truth(q, v) if k in ("what", "better") and isinstance(v, str) else v for k, v in c.items()}
+
+
 def _said(x):
     """'castles' is no reason; 'Rxg6+ and 40.Rxg6+ take the pawn and the queen' is said in the order of the moves."""
     if isinstance(x, str):
+        x = x.replace(", which no pawn protects", "")
         x = re.sub(r": ([A-Za-z][\w+#=-]*) and (?:\d+\.+)?([A-Za-z][\w+#=-]*) take the [^.;]*", lambda m: "" if m[1].strip("+") == m[2].strip("+") else f": first {m[1]}, then {m[2]}", x)
         return re.sub(r"(O-O(?:-O)?\+?) castles\b", r"\1 brings the king to safety", x.replace(", which castles", ", which brings the king to safety"))
     return [_said(y) for y in x] if isinstance(x, list) else {k: _said(y) for k, y in x.items()} if isinstance(x, dict) else x
@@ -815,7 +833,16 @@ def apply(g: dict, views: list) -> None:
     a, ps = aims(g), g["plies"]
     for v in views:
         main = choose(g, v)
+        for ls in (v.get("lessons") or {}).values():
+            side_ = next(k for k, y in v["lessons"].items() if y is ls)[0]
+            for x in ls or []:
+                if x.get("cause") == "time" and not x.get("moves"):      # an own chance that was missed is the better example
+                    j = max((i for i, q in enumerate(ps) if q["color"] == side_ and _own_chance(q, x.get("rule") or "") == OWN), key=lambda i: float(ps[i].get("loss") or 0), default=None)
+                    if j is not None:
+                        x["moves"] = [j + 1]
+                if x.get("moves") and 0 < x["moves"][0] <= len(ps) and (n := _own_chance(ps[x["moves"][0] - 1], x.get("rule") or "")) != x.get("rule"):
+                    x["rule"], x["text"] = n, n
         for m in v.get("moments") or []:
             m["main"] = m.get("idx") in main
-        v["teach"] = _said(dict(story=story(g, v, picks(g, main)), opening=opening(g, main), moments=[card(g, i) for i in main], aims=a,
+        v["teach"] = _said(dict(story=story(g, v, picks(g, main)), opening=opening(g, main), moments=[_true(ps[i], card(g, i)) for i in main], aims=a,
                                 habits={k: h for k, h in (("white", habit(g, "w")), ("black", habit(g, "b"))) if h}))

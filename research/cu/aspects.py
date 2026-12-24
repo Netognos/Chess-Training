@@ -154,7 +154,7 @@ def build(g: dict, windows: list) -> dict:
         g1 = [t for _, t in sorted(good, key=lambda x: -x[0])][:1]
         b1 = [t for _, t in sorted(bad, key=lambda x: -x[0])][:1]
         done = [x for ph in ("middlegame", "endgame") for x in (came.get(ph) or {}).get(side, [])]
-        add("Plans", [x for x in done if re.search(r"^the break .* came with [^,]*$|got better", x)][:1] + [f"carried out a good plan: {t}" for t in g1],
+        add("Plans", [x for x in done if re.search(r"got better", x)][:1] + [f"carried out a good plan: {t}" for t in g1],
             [x for x in done if re.search(r"never came|never moved|bad moment", x)][:1] + [f"did not get to: {t}" for t in b1])
         # ---- endgame
         eg = [q for q in qs if q.get("phase") == "endgame"]

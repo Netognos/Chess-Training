@@ -1052,7 +1052,11 @@ def write(g: dict) -> None:
             elif good and c != b.turn and len(good[0]) > 1:       # it only has to answer: say what the answer is
                 (x0, m0), (x1, m1) = good[0][:2]
                 w_ = RT.why(x1, m1, None, None, good[0][2][1] if len(good[0]) > 2 else None)[0]
-                rows.append(dict(k="Plan", t=f"first deal with {x0.san(m0)}: the best answer is {x1.san(m1)}" + (f", which {w_}" if w_ and not w_.startswith(("to ", "there ")) else f", {w_}" if w_ else ""), arrows=[(m1.from_square, m1.to_square)]))
+                whr = next((r for r in rows if r["k"] == "Where to play"), None)
+                rows = [r for r in rows if r is not whr]
+                go_ = f". After that: play {_low(whr['t'])}" if whr else ""
+                go_ = re.sub(r"play in the centre: (the (?:half-)?open [a-h]-file) for the rooks$", lambda m: ("castle and " if b.has_castling_rights(c) else "") + f"put a rook on {m[1]}", go_)
+                rows.append(dict(k="Plan", t=f"if {SIDE[not c]} plays {x0.san(m0)}, the best answer is {x1.san(m1)}" + (f", which {w_}" if w_ and not w_.startswith(("to ", "there ")) else f", {w_}" if w_ else "") + go_, arrows=[(m1.from_square, m1.to_square)] if b.piece_at(m1.from_square) else []))
             elif sts:
                 now, late = [z for z in sts if not z.get("later")], [z for z in sts if z.get("later")]
                 t = "; ".join(f"{n}. {_step(z)}" for n, z in enumerate(now, 1))

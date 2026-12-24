@@ -108,6 +108,9 @@ def _why(x: chess.Board, m: chess.Move, nxt: chess.Move | None, last: chess.Move
         return e, 4.4
     if w:
         return r, w
+    if pt == P and _rk(m.to_square, c) >= 4 and not x.pieces(P, not c) & chess.SquareSet(chess.BB_FILES[fl(m.to_square)]) & chess.SquareSet([m.to_square]):
+        g_ = "in the centre" if fl(m.to_square) in (3, 4) else "on the queenside" if fl(m.to_square) < 3 else "on the kingside"
+        return f"gains space {g_}", 3
     if pt == P:
         z = m.to_square + (8 if c else -8)
         s = [q for q in y.attacks(m.to_square) if y.color_at(q) != (not c) and 2 <= fl(q) <= 5]
@@ -139,7 +142,7 @@ def why(x: chess.Board, m: chess.Move, nxt: chess.Move | None, last: chess.Move 
     if t in y.attacks(m.to_square) or t in y.attacks(m.from_square) or any(m.from_square in chess.SquareSet.between(q, t) for q in y.attackers(c, t)):
         return r, w
     f = next((q for q in chess.SquareSet.between(m.to_square, t) if y.color_at(q) == c), None)      # only through a man of its own
-    return (f"supports the {PN[y.piece_type_at(f)]} on {sn(f)}", 3) if f is not None else ("", 1)
+    return (f"supports the {PN[y.piece_type_at(f)]} on {sn(f)}", 3) if f is not None else (f"gains space {'in the centre' if fl(m.to_square) in (3, 4) else 'on the queenside' if fl(m.to_square) < 3 else 'on the kingside'}", 3) if x.piece_type_at(m.from_square) == P and _rk(m.to_square, c) >= 4 else ("", 1)
 
 
 def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
