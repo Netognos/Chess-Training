@@ -291,3 +291,13 @@ button.rv-evchip { border: 0; font-size: 14px; cursor: pointer; min-height: 28px
 
 /* the drawn pictures: square, standing on the same ground line */
 img.rv-king { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; object-position: bottom; } .rv-coach img.rv-king { width: calc(var(--kw) * 1.12); max-width: none; margin-left: calc(var(--kw) * -.06); }
+
+/* what is shown on the board: next to it on a laptop, behind "Show" on a phone */
+.rv-show { display: none; }
+.rv-showhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; } .rv-showhead b { font-size: 15.5px; } .rv-showhead .rv-link { font-size: 14px; }
+.rv-showcard .rv-layers { flex-direction: column; gap: 4px; margin: 0; } .rv-showcard .rv-chip { min-height: 44px; font-size: 17px; } .rv-chip { cursor: pointer; }
+.rv-walking .rv-showbtn { display: none; }
+@media (min-width: 900px) and (min-height: 600px) {
+  .rv-play { grid-template-rows: minmax(0, 1fr) auto auto auto; grid-template-areas: "board talk" "board show" "board strip" "board acts"; }
+  .rv-show { display: block; grid-area: show; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px 14px; } .rv-show .rv-layers { margin: 0; gap: 10px 20px; font-size: 15px; } .rv-showbtn { display: none; } .rv-walking .rv-show { display: none; }
+}

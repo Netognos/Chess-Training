@@ -12,7 +12,7 @@ import { attackers, attacks, facts, compare, pawnFacts, kingState, pawnWeak, swi
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CLS_TEXT = { best: "Best", good: "Good", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder", book: "Theory" };
-const LAYERS = [["best", "Better move"], ["threat", "Threat"], ["plan", "Plan (explained below)"], ["values", "Piece values"], ["ready", "Who can move"]];
+const LAYERS = [["best", "Better move"], ["threat", "Threat"], ["plan", "Plan"], ["values", "Piece values"], ["ready", "Who can move"]];
 const LINE_NAMES = { best: "Better move", refutation: "Why it fails", threat: "The threat", alt: "Alternative", tactic: "The tactic", end: "What would follow" };
 const LINE_COLORS = { refutation: "#c0392b", threat: "#e67e22", tactic: "#8e44ad" };
 const PHASES = { opening: "Opening", middlegame: "Middlegame", endgame: "Endgame" };
@@ -45,6 +45,7 @@ export function mount(el, data, opts = {}) {
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
   const st = { view: "summary", tour: null, peek: null, sheet: null, retry: null, k: 0, line: null, j: 0, row: null, sel: null, at: null, layers: new Set(["best", "threat", "plan"]), orient: opts.orientation || data.orientation || "w", full: store.get("rvFull") === "1", puzzle: null, shown: false };
   if (opts.resume) for (const k of ["k", "sel", "at", "orient", "full", "layers", "view", "sheet", "tour"]) st[k] = opts.resume[k];      // the same page with better content
+  if (!opts.resume) for (const k of ["best", "threat", "plan"]) if (store.get(`rvLayer.${k}`) === "0") st.layers.delete(k);
   if (!opts.resume && store.get("rvValues") === "1") st.layers.add("values");
   
   const CV0 = data.coach_view || null;
@@ -88,18 +89,21 @@ export function mount(el, data, opts = {}) {
     theirs: { blunder: ["This is your chance!", "Look closely: a gift."], mistake: ["Your opponent slips.", "Here you can profit."], inaccuracy: ["Your opponent gives you a little."], missed: ["You got away with one."] } };
   const lead = (p) => { const l = YOU && SAYS[isMine(p) ? "mine" : "theirs"][kindOf(p)]; return l ? l[p.ply % l.length] : ""; };
   const face = (sel, m) => { const c = $(sel); if (c && c.dataset.mood !== m) { c.dataset.mood = m; c.innerHTML = kingSvg(mySide, m); } };
+  const HELP = { best: "The green arrow", threat: "The orange dashed arrow", plan: "The blue arrows 1, 2, 3", values: "What every piece is worth here", ready: "A dot on every piece with a good move" };
+  const switches = () => `<div class="rv-layers">${LAYERS.map(([k, l]) => `<label class="rv-chip" title="${HELP[k]}"><input type="checkbox" data-layer="${k}" ${st.layers.has(k) ? "checked" : ""}> <span class="rv-sw rv-sw-${k}"></span>${l}</label>`).join("")}</div>`;
   const icon = (kind) => `<span class="rv-sign b-${kind}">${SIGN[kind] || ""}</span>`;
   el.innerHTML = `
     <div class="rv-app" data-view="summary">
       <header class="rv-top">
         <button class="rv-ic" data-a="back" aria-label="Back">←</button><b>Game review</b>
-        <span><button class="rv-ic rv-onplay" data-a="flip" title="Flip the board (f)">⇅<small>Flip</small></button><button class="rv-ic" data-a="tour" title="The story of the game, page by page">☰<small>Story</small></button></span>
+        <span><button class="rv-ic rv-onplay rv-showbtn" data-a="show" title="Choose what is shown on the board">◉<small>Show</small></button><button class="rv-ic rv-onplay" data-a="flip" title="Flip the board (f)">⇅<small>Flip</small></button><button class="rv-ic" data-a="tour" title="The story of the game, page by page">☰<small>Story</small></button></span>
       </header>
       <div class="rv-note"></div>
       <section class="rv-summary"><div class="rv-sumscroll"></div><div class="rv-foot"><button class="rv-go" data-a="start">Start review</button></div></section>
       <section class="rv-play">
         <div class="rv-talk"><div class="rv-coach"></div><div class="rv-bubble" aria-live="polite"></div></div>
         <div class="rv-boardwrap"><div class="rv-evalbar"><div class="rv-evalfill"></div></div><div class="rv-board"></div></div>
+        <aside class="rv-show"><div class="rv-showhead"><b>Show on the board</b><button class="rv-link" data-a="show">What do the signs mean?</button></div>${switches()}</aside>
         <div class="rv-cover"></div>
         <div class="rv-strip"><div class="rv-moves"></div><div class="rv-prog"><i></i></div><div class="rv-tabs"></div></div>
         <nav class="rv-acts"></nav><div class="rv-tip" role="status" hidden></div>
@@ -634,10 +638,11 @@ export function mount(el, data, opts = {}) {
         <p class="rv-text">${esc(p.text)}</p>${p.why ? `<p class="rv-why">${esc(p.why)}</p>` : ""}${p.idea ? `<p class="rv-why rv-idea">${esc(p.idea)}</p>` : ""}
         ${p.alternatives?.length ? `<p class="small"><b>What the engine considered instead of ${esc(p.san)}</b></p><table class="rv-alt">${p.alternatives.map((a, i) => `<tr data-alt="${i}"><td><b>${esc(a.san)}</b></td><td class="rv-ev">${esc(evalStr(a.eval))}</td><td class="small muted">${esc(a.line)}</td></tr>`).join("")}</table>` : ""}</div>`;
   }
+  const legendHtml = () => `<details class="rv-part rv-legend" open><summary>What do the signs on the board mean?</summary><ul class="rv-list"><li><b>Green arrow:</b> the better move.</li><li><b>Orange dashed arrow:</b> what the opponent threatens.</li><li><b>In a line:</b> the arrow is the move just played, grey for the other side's reply. Red shows what goes wrong or what is attacked.</li><li><b>Blue arrows:</b> the plan, in order 1, 2, 3.</li><li><b>Green dot on a piece:</b> it has a move that costs nothing.</li><li><b>Gold dot:</b> the only piece with a good move.</li><li><b>Numbers on the pieces:</b> what each piece is worth in this position. Green is more than usual, red is less.</li><li><b>Number next to the move:</b> who stands better, in pawns. Plus is for White, minus for Black. Tap it to see it in words.</li></ul></details>`;
   // everything about the move just played (the "Explain" sheet)
   function explainHtml() {
     const now = P[st.k], p = P[st.k - 1];
-    const chips = `<div class="rv-card"><b>Show on the board</b><div class="rv-layers">${LAYERS.map(([k, l]) => `<label class="rv-chip"><input type="checkbox" data-layer="${k}" ${st.layers.has(k) ? "checked" : ""}> <span class="rv-sw rv-sw-${k}"></span>${l}</label>`).join("")}</div></div>`, legend = `<details class="rv-part rv-legend" open><summary>What do the signs on the board mean?</summary><ul class="rv-list"><li><b>Green arrow:</b> the better move.</li><li><b>Orange dashed arrow:</b> what the opponent threatens.</li><li><b>In a line:</b> the arrow is the move just played, grey for the other side's reply. Red shows what goes wrong or what is attacked.</li><li><b>Blue arrows:</b> the plan, in order 1, 2, 3.</li><li><b>Green dot on a piece:</b> it has a move that costs nothing.</li><li><b>Gold dot:</b> the only piece with a good move.</li><li><b>Number next to the move:</b> who stands better, in pawns. Plus is for White, minus for Black. Tap it to see it in words.</li></ul></details>`;
+    const chips = `<div class="rv-card"><b>Show on the board</b>${switches()}</div>`, legend = legendHtml();
     if (!p) return `<div class="rv-card"><p class="rv-text">Each move is played on the board first and explained after it. Blue arrows show what that player wants next. Tap any piece for its story: what it is worth, why, and where it would be worth more or less.</p></div>${openingCard()}${legend}${chips}`;
     const mom = MOM.find((m) => +m.ply === +p.ply), brief = BRIEF[st.k];
     return `
@@ -655,8 +660,8 @@ export function mount(el, data, opts = {}) {
     const box = $(".rv-sheet"), was = box.dataset.kind || "";
     box.hidden = !st.sheet; box.dataset.kind = st.sheet || "";
     if (!st.sheet) { $(".rv-panel").innerHTML = ""; return; }
-    $(".rv-sheethead b").textContent = st.sheet === "report" ? "Everything in one text" : st.sheet === "piece" ? "This piece" : "More about this move";
-    $(".rv-panel").innerHTML = st.sheet === "report" ? (CV ? coachViewCard() : "") + openingCard() : st.sheet === "piece" ? pieceCard() : explainHtml();
+    $(".rv-sheethead b").textContent = st.sheet === "report" ? "Everything in one text" : st.sheet === "piece" ? "This piece" : st.sheet === "show" ? "Show on the board" : "More about this move";
+    $(".rv-panel").innerHTML = st.sheet === "report" ? (CV ? coachViewCard() : "") + openingCard() : st.sheet === "piece" ? pieceCard() : st.sheet === "show" ? `<div class="rv-card rv-showcard">${switches()}</div>${legendHtml()}` : explainHtml();
     if (st.sheet === "report") { const w = document.createTreeWalker($(".rv-panel"), 4); while (w.nextNode()) { const t = w.currentNode; if (t.textContent.trim() && !t.parentElement.closest("button.btn")) t.textContent = st.level === "beginner" ? words(toYou(t.textContent)) : toYou(t.textContent); } }
     if (was !== st.sheet) $(".rv-panel").scrollTop = 0;
   }
@@ -1010,6 +1015,7 @@ export function mount(el, data, opts = {}) {
     else if (a === "start") go(0);
     else if (a === "back") { if (st.sheet) act("close"); else if (st.view === "move") { st.line = st.retry = st.sel = st.tour = null; view("summary"); summary(); } else opts.onClose?.(); }
     else if (a === "explain") { st.sheet = "explain"; sheet(); }
+    else if (a === "show") { st.sheet = "show"; sheet(); }
     else if (a === "report") { st.sheet = "report"; sheet(); }
     else if (a === "close") { st.sheet = null; sheet(); }
     else if (a === "best") { const L = bestLine(); if (L) { openLine(L); st.j = Math.max(1, st.j); render(); } }
@@ -1068,7 +1074,7 @@ export function mount(el, data, opts = {}) {
       openLine({ name: `${a.san}: ${a.line}`, kind: "alt", start: p.fen, moves: a.moves || altMoves(p.fen, a.line) });
     }
   });
-  el.addEventListener("change", (e) => { const c = e.target.closest("[data-layer]"); if (!c) return; c.checked ? st.layers.add(c.dataset.layer) : st.layers.delete(c.dataset.layer); if (c.dataset.layer === "values") store.set("rvValues", c.checked ? "1" : "0"); if (c.dataset.layer === "ready") store.set("rvReady", c.checked ? "1" : "0"); draw(); bubble(); });
+  el.addEventListener("change", (e) => { const c = e.target.closest("[data-layer]"); if (!c) return; c.checked ? st.layers.add(c.dataset.layer) : st.layers.delete(c.dataset.layer); el.querySelectorAll(`[data-layer="${c.dataset.layer}"]`).forEach((x) => (x.checked = c.checked)); if (["best", "threat", "plan"].includes(c.dataset.layer)) store.set(`rvLayer.${c.dataset.layer}`, c.checked ? "1" : "0"); if (c.dataset.layer === "values") store.set("rvValues", c.checked ? "1" : "0"); if (c.dataset.layer === "ready") store.set("rvReady", c.checked ? "1" : "0"); draw(); bubble(); });
   const key = (e) => {
     if (!document.body.contains(el)) { document.removeEventListener("keydown", key); return; }
     if (e.target.closest && e.target.closest("input,textarea,select")) return;
