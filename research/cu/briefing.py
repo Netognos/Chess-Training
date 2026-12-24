@@ -375,6 +375,8 @@ def structure(b: chess.Board, phase: str) -> dict:
         if t:
             s.append(" and ".join(t) + ": there a passed pawn can be made")
         s += h
+    if not b.pieces(chess.ROOK, True) and not b.pieces(chess.ROOK, False):      # advice for rooks needs a rook
+        s = [z for z in s if "rook" not in z]
     return dict(name=name, text=". ".join(s) + "." if s else "")
 
 
@@ -1022,11 +1024,9 @@ def write(g: dict) -> None:
                 rows.append(dict(k="Plan", t=_idea(b, routes[c], c, ph)))
             if brk:
                 t_, (k_, r_) = _break_text(b, brk[0], c), HOW._cost(mp, brk[0]["frm"], brk[0]["to"])
-                if k_ is not None and k_ > 5 and r_ and re.search(r"at once|in the next moves", t_):      # the costs of the moves are the last word
-                    t_ = re.sub(r"\. It can (be played at once|follow in the next moves).*$", f". Not yet: now {r_} is a good answer", t_)
-                if routes.get(c) and routes[c][0]["path"][0] != brk[0]["frm"]:
-                    t_ = t_.replace(" and is the engine's first choice", "")
-                rows.append(dict(k="Key pawn break", t=t_, arrows=[(brk[0]["frm"], brk[0]["to"])]))
+                t_ = _verdict(t_, brk[0], routes.get(c), k_, r_)
+                if t_:
+                    rows.append(dict(k="Key pawn break", t=t_, arrows=[(brk[0]["frm"], brk[0]["to"])]))
             if posts:
                 rows.append(dict(k="Outposts", t="; ".join(t for _, t, _ in posts), arrows=[a for _, _, ar in posts for a in ar], marks=[s for s, _, _ in posts]))
             sts = _best_first(b, d, mp, c, sts, brk)
@@ -1096,7 +1096,7 @@ def _now(b: chess.Board, d: dict, q: dict) -> dict:
         line = " ".join(min(runs, key=lambda r: len(r[1]))[1][:5])
         out[t] = f"material is lost whatever {SIDE[t]} plays ({line}). Lose as little as possible, then look for active play"
         out[not t] = f"{SIDE[t]} cannot save everything: material is won ({line}). Take it first, plans come later"
-    elif runs and runs[0][0] >= 2 and ((lead := (d["lines"][0].get("cp") or 0) * (1 if t else -1)) >= 150
+    elif runs and runs[0][0] >= 2 and len(runs[0][1]) <= 5 and ((lead := (d["lines"][0].get("cp") or 0) * (1 if t else -1)) >= 150
                                        or len(runs) > 1 and lead - (d["lines"][1].get("cp") or 0) * (1 if t else -1) >= 150):      # or everything else is much worse
         line = " ".join(runs[0][1][:5])
         out[t] = f"{runs[0][1][0]} wins material ({line})"
@@ -1129,19 +1129,36 @@ def _now(b: chess.Board, d: dict, q: dict) -> dict:
     return out
 
 
+def _verdict(t: str, e: dict, rt: list | None, k: int | None, r: str) -> str:
+    """When the break is played: as in the moves that the card shows. '' when they have nothing to do with it and it is no good now."""
+    does = re.split(r"\. (?:It can be played at once|It can follow in the next moves|It is the break this structure|First .*?, then the break|A longer plan)", t)[0].rstrip(".")
+    if not rt:
+        return t
+    n = next((i for i, z in enumerate(rt) if z["path"][0] == e["frm"] and e["to"] in z["path"][1:]), None)
+    if n == 0:
+        return does + ". It comes at once"
+    if n:
+        return does + ". It comes after " + " and ".join(RT.text(z).split(" (")[0] for z in rt[:n])
+    if k is not None and k <= 3:
+        return does + ". It is possible now too, as a second idea"
+    return does + (f". Not yet: now {r} is a good answer" if r and k and k > 5 else ". It is an idea for later")
+
+
 def _idea(b: chess.Board, rt: list, c: bool, ph: str) -> str:
     """The plan of a side without a target: what its best moves have in common."""
+    weak = [z for z in weak_pawns(b, not c) if z[1] == "isolated"][:1]
+    later = f"the target for later is the isolated pawn on {sn(weak[0][0])}; first " if weak else "there is nothing to attack yet: "
     home = [e for e in rt if e["piece"] in MINOR and _rk(e["path"][0], c) == 1]
     if any(e["castle"] for e in rt) or len(home) >= 2:
-        return "there is nothing to attack yet: finish the development, with the king in safety" if any(e["castle"] for e in rt) else "there is nothing to attack yet: bring the last pieces into play"
+        return later + ("finish the development, with the king in safety" if any(e["castle"] for e in rt) else "bring the last pieces into play")
     push = [e for e in rt if e["piece"] == chess.PAWN]
     if len(push) >= 2:
         z = wing(push[0]["path"][-1])
         return f"gain space with the pawns {'in the centre' if z == 'centre' else 'on the ' + z}, and only then look for a target"
     e = max(rt, key=lambda x: (x["piece"] != chess.PAWN, len(x["path"]), x["w"]))
     if ph == "endgame" and any(x["piece"] == chess.KING for x in rt):
-        return "nothing falls at the moment: bring the king into play and wait for a weak point"
-    return f"there is no weak point to attack yet: first a better place for the {PN[e['piece']]}, on {sn(e['path'][-1])}"
+        return later.replace("there is nothing to attack yet: ", "nothing falls at the moment: ") + "bring the king into play and wait for a weak point"
+    return (later if weak else "there is no weak point to attack yet: first ") + f"a better place for the {PN[e['piece']]}, on {sn(e['path'][-1])}"
 
 
 def _low(t: str) -> str:

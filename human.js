@@ -91,14 +91,15 @@ function label(review, k, probs, levels) {
   const m = p.eval_after?.mate, mated = m && Math.abs(m) === 1 && m * sg < 0;             // mate in one is never "hard to punish"
   // a move that lets a win slip is about finding the win, not about the answer; a move that loses a lot at once is about avoiding it
   const after = p.eval_after ? sg * cpOf(p.eval_after) : 0, chance = p.mark === "missed" || base >= 250 && after > -150, quick = m && m * sg < 0 && Math.abs(m) <= 3;
-  const plain = alt0 && /x/.test(alt0.san) && ply < 24 || ply < 12;                       // a capture in the opening, or a book position: nobody "often misses" it
+  const homely = alt0 && /^[NB]/.test(alt0.san) && ply < 30 && /[18]$/.test((alt0.uci || "").slice(0, 2));      // bringing out a knight or bishop is no hidden move
+  const plain = homely || alt0 && /x/.test(alt0.san) && ply < 24 || ply < 12;                       // a capture in the opening, or a book position: nobody "often misses" it
   // a small man that simply takes a bigger one is no hidden move, whatever the model says
   const VAL = { pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9, king: 99 }, easy = (fen, u) => u && pieceOn(fen, u.slice(2, 4)) && VAL[pieceOn(fen, u.slice(2, 4))] >= VAL[pieceOn(fen, u.slice(0, 2))];
   const real = after <= -50 || base - after >= 200;                                         // there is something to punish
   const hard = real && !easy(p.fen_after, nx?.alternatives?.[0]?.uci) && !chance && H !== null && left !== null && !mated && H <= LIM.hard && left <= LIM.left * p.loss;
   const alt = alt0, ans = nx?.alternatives?.[0]?.san || (p.lines || []).find((l) => l.kind === "refutation")?.moves?.find((x, i) => i || x.uci !== p.uci)?.san;
   return {
-    key: hard ? "hard" : F >= LIM.found || V >= LIM.avoid ? "find" : !quick && !plain && !easy(p.fen, alt0?.uci) && F <= (own >= 1850 ? LIM.top : LIM.normal) && V <= LIM.vn ? "normal" : null,
+    key: hard ? "hard" : F >= LIM.found || V >= LIM.avoid ? "find" : !quick && !plain && !easy(p.fen, alt0?.uci) && F <= (own >= 1850 ? LIM.top : LIM.normal) && V <= (base - after >= 250 ? .25 : LIM.vn) ? "normal" : null,
     F, V, seen: seen && san(p.fen, seen), H, left, calm: after >= base - 400 ? calm : 0, tempt, loss: p.loss, better: alt?.san || null, bestP: alt ? pr[alt.uci] ?? null : null, reply: ans || null, punished,
     strong: at(key(p.fen, TOP, TOP)), up: at(key(p.fen, own + 200, own + 200)), rated: { color: c, own, opp },
   };
@@ -131,7 +132,7 @@ export function sentence(l, review, k, levels, voice = "club", side = null) {
   }
   if (l.key === "normal") {
     const x = X || "a good move here";
-    if (l.strong !== null && l.strong < LIM.strong) return beg ? `Hard to see: even strong players often miss ${x}.` : `Hard to see: even strong club players often miss ${x}${adv ? `; ${rough(l.strong)} find a good move` : ""}.`;
+    if (l.strong !== null && l.strong < LIM.strong) return beg ? `Hard to see: even strong players often miss ${x}.` : k % 4 > 1 && !adv ? `${x} is not easy to find: many strong club players miss it too.` : `Hard to see: even strong club players often miss ${x}${adv ? `; ${rough(l.strong)} find a good move` : ""}.`;
     return adv ? `Hard to see: ${rough(X ? l.bestP ?? l.F : l.F)} players ${r} find ${x}.` : `Hard to see: few players ${r} find ${x}.`;
   }
   const o = around(elo(levels, other(c))), nx = next(review, k), a = l.reply;

@@ -53,7 +53,7 @@ def wins(q: dict, t: str) -> str:
         if m.group(1) != a["san"]:
             return m.group(0)
         if (_mate(a["eval"], c) or 0) > 0:
-            return f"misses {m.group(1)}, which forces mate" + ("" if "(" not in m.group(3) else "")
+            return f"misses {m.group(1)}, which forces mate"
         x, y = _cp(a["eval"], c), _cp(q.get("eval_after"), c)
         if x is None or y is None:
             return m.group(0)

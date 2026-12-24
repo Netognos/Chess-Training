@@ -131,8 +131,10 @@ def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
         prev = seq[k - 1][1] if k else None
         nxt = mine[i + 1][2] if i + 1 < len(mine) else None
         r, w = why(x, m, nxt, prev, seq[k + 1][1] if k + 1 < len(seq) else None)
-        if not w:
+        if not w and not (x.is_check() and not out and i == 0 and not x.is_capture(m)):
             continue
+        if not w:
+            r, w = "gets the king out of check", 1
         pt = x.piece_type_at(m.from_square)
         flee = r.startswith(("takes the", "brings the", "steps to")) and r.endswith(("out of attack", "to safety", "safer square", "out of danger"))
         if flee and nxt and nxt.from_square == m.to_square and x.piece_at(nxt.to_square) and x.color_at(nxt.to_square) != c:
@@ -156,10 +158,33 @@ def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
         if any(e["cap"] and e["path"][-1] == m.to_square for e in out) and x.is_capture(m):
             continue
         out.append(dict(after=came, san=x.san(m), path=[m.from_square, m.to_square], why=r, w=w, piece=pt, side=c, k=i, castle=x.is_castling(m), cap=x.is_capture(m)))
+    out = _possible(b, out, c)
     for e in out:                                              # a piece that has moved unseen before: only its last move is named
         if b.piece_at(e["path"][0]) != chess.Piece(e["piece"], c) and len(e["path"]) > 2:
             e["path"] = e["path"][-2:]
             e["san"] = (chess.piece_symbol(e["piece"]).upper() if e["piece"] != P else "") + sn(e["path"][-1])
+    return out
+
+
+def _possible(b: chess.Board, out: list, c: bool) -> list:
+    """The steps up to the first one that could not be played after the steps before it (a move in between was left out)."""
+    x = b.copy(stack=False)
+    for n, e in enumerate(out):
+        for a, t in zip(e["path"], e["path"][1:]):
+            x.turn, x.ep_square = c, None
+            pc = x.piece_at(a)
+            m = chess.Move(a, t, Q if e["piece"] == P and chess.square_rank(t) in (0, 7) else None)
+            if e["castle"]:
+                x.castling_rights = b.castling_rights
+            ok = pc == chess.Piece(e["piece"], c) and (x.is_pseudo_legal(m) or e["castle"]
+                                                      or t in x.attacks(a) and x.piece_at(t) is None and e["piece"] == P)       # the pawn takes what will come there
+            if not ok:
+                return out[:n] or out[:1]
+            if e["castle"]:
+                r0 = 0 if c else 56
+                x.remove_piece_at(r0 + (7 if t > a else 0))
+                x.set_piece_at(r0 + (5 if t > a else 3), chess.Piece(R, c))
+            x.set_piece_at(t, x.remove_piece_at(a))
     return out
 
 

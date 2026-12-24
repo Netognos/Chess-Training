@@ -145,7 +145,7 @@ def targets(b: chess.Board, c: bool, end: bool, king: bool = False, seqs: list |
     out = []
     for p in b.pieces(P, c):
         if _passed(b, p):
-            out.append((2.0 + 0.5 * _rk(p, c) if end else 0.6 * _rk(p, c), "passed", p))
+            out.append((2.6 + 0.5 * _rk(p, c) if end else 0.6 * _rk(p, c), "passed", p))
     if end:
         for m in ST.majorities(b, c):
             if m["opp"] and m["candidate"] is not None and not any(k == "passed" and m["files"][0] <= fl(s) <= m["files"][1] for _, k, s in out):      # the passed pawn is there already
@@ -234,7 +234,7 @@ def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: 
             t += f" ({'-'.join(sn(q) for q in way)})"
             ar += list(zip(way, way[1:]))
         else:
-            t += f"; {_men(b, [p + d])} blocks it and has to be driven away first"
+            t += f"; its own {PN[b.piece_type_at(p + d)]} on {sn(p + d)} has to make room first" if b.color_at(p + d) == c else f"; {_men(b, [p + d])} blocks it and has to be driven away first"
         s.append(t + (f", with the {chess.FILE_NAMES[fl(mates[0])]}-pawn next to it to take back" if mates else ""))
         far = max((q for q in way[1:]), key=lambda q: _rk(q, c), default=None)
         costs = [(_cost(mp, p, q), q) for q in way[1:]]
@@ -244,7 +244,7 @@ def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: 
             s.append(f"{sn(good[-1])} can be played at once")
         elif bad:
             r = bad[0][1]
-            s.append((f"not yet: now {sn(bad[1])} is answered by {r}, so prepare it first" if _about(r, bad[1], c) else f"not at once: something else is more urgent now ({r} has to be met first)") + (f" with {_way(b, h[1])}" if far is not None and (h := helper(b, mp, c, bad[1], end)) else ""))
+            s.append((f"not yet: now {sn(bad[1])} is answered by {r}, so prepare it first" if _about(r, bad[1], c) else f"but first deal with {r}" if "x" in r or "+" in r else "it does not have to hurry") + (f" with {_way(b, h[1])}" if far is not None and (h := helper(b, mp, c, bad[1], end)) else ""))
         s.append(f"the passed pawn then ties down a {SIDE[foe].lower()} piece: use that on the other wing" if end else "trades of pieces help this plan, trades of the pawns on that side do not")
     elif kind == "passed":
         n = 8 - _rk(x, c)
@@ -269,7 +269,7 @@ def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: 
             elif f_:
                 s.append(f"{SIDE[foe]} covers {sn(stop)} with {_men(b, list(f_)[:2])}, {SIDE[c]} with {_men(b, list(o_)[:2]) if o_ else 'nothing yet'}")
             elif k is not None and r:
-                s.append(f"{sn(stop)} is too early: {r} is the answer" if _about(r, stop, c) else f"but first look at {r}, which is more urgent")
+                s.append(f"{sn(stop)} is too early: {r} is the answer" if _about(r, stop, c) else f"but first deal with {r}" if "x" in r or "+" in r else "it does not have to hurry")
             h = helper(b, mp, c, stop, end) if (k is None or k > OK) else None
         if h:
             s.append(f"bring one more helper: {_way(b, h[1])}")
@@ -335,7 +335,7 @@ def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: 
         s.append(f"the open {nm}-file, to get in on {sn(e)}")
         g = b.attackers(foe, e)
         if not on:
-            t = next(((e_["path"][0], e_["path"][1]) for e_ in rt or [] if e_["piece"] == R and fl(e_["path"][1]) == f and e_["path"][1] in b.attacks(e_["path"][0])), None) or next(((q, y) for q in b.pieces(R, c) for y in b.attacks(q) if fl(y) == f and not b.piece_at(y) and (k := _cost(mp, q, y)[0]) is not None and k <= OK), None)
+            t = next(((e_["path"][0], e_["path"][1]) for e_ in rt or [] if e_["piece"] == R and fl(e_["path"][1]) == f and e_["path"][1] in b.attacks(e_["path"][0]) and not b.piece_at(e_["path"][1])), None) or next(((q, y) for q in b.pieces(R, c) for y in b.attacks(q) if fl(y) == f and not b.piece_at(y) and (k := _cost(mp, q, y)[0]) is not None and k <= OK), None)
             if t:
                 s.append(f"first {_way(b, list(t))}")
                 ar.append(t)
@@ -417,7 +417,10 @@ def defend(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, rt: li
         elif 0 <= p + d < 64:
             q = p + d
             g = list(b.attackers(c, q))
-            s.append(f"the square in front of it, {sn(q)}, is the one to hold" + (f"; {_men(b, g[:2])} cover{'s' if len(g) == 1 else ''} it" if g else "; nothing covers it yet"))
+            if kind == "majority" and _rk(p, foe) <= 3:
+                s.append(f"the passed pawn will come on the {chess.FILE_NAMES[fl(p)]}-file, so keep a piece or the king near it")
+            else:
+                s.append(f"the square in front of it, {sn(q)}, is the one to hold" + (f"; {_men(b, g[:2])} cover{'s' if len(g) == 1 else ''} it" if g else "; nothing covers it yet"))
         if kind == "majority":
             s.append("do not start trades of pawns there, they bring the passed pawn closer; look for play on the other wing")
     elif kind in ("weak", "half"):
