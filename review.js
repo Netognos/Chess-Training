@@ -7,11 +7,11 @@
 //   mount(el, data, opts)   one review (also used by the self-contained .html files)
 //   reviewPage(root)        the app page: reviews in reviews/index.json, or open a review file
 import { Board } from "./board.js";
-import { attackers, attacks, facts, compare, pawnFacts, kingState } from "./piece_story.js";
+import { attackers, attacks, facts, compare, pawnFacts, kingState, pawnWeak, swing, team, play, pinner } from "./piece_story.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CLS_TEXT = { best: "Best", good: "Good", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder", book: "Theory" };
-const LAYERS = [["best", "Better move"], ["threat", "Threat"], ["plan", "Plan (explained below)"], ["values", "Piece values"]];
+const LAYERS = [["best", "Better move"], ["threat", "Threat"], ["plan", "Plan (explained below)"], ["values", "Piece values"], ["ready", "Who can move"]];
 const LINE_NAMES = { best: "Better move", refutation: "Why it fails", threat: "The threat", alt: "Alternative", tactic: "The tactic", end: "What would follow" };
 const LINE_COLORS = { refutation: "#c0392b", threat: "#e67e22", tactic: "#8e44ad" };
 const PHASES = { opening: "Opening", middlegame: "Middlegame", endgame: "Endgame" };
@@ -39,6 +39,7 @@ export function mount(el, data, opts = {}) {
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
   const st = { k: 0, line: null, j: 0, row: null, sel: null, at: null, layers: new Set(["best", "threat", "plan"]), orient: opts.orientation || data.orientation || "w", full: store.get("rvFull") === "1", puzzle: null, shown: false };
   if (store.get("rvValues") === "1") st.layers.add("values");
+  if (store.get("rvReady") !== "0") st.layers.add("ready");
   const CV0 = data.coach_view || null;
   const LV_NAMES = { beginner: "Beginner (under 1200)", club: "Club (1200–1800)", advanced: "Advanced (1800+)" };
   const mySide = st.orient === "b" ? "black" : "white";
@@ -116,19 +117,21 @@ export function mount(el, data, opts = {}) {
   }
   function overlay() {
     const map = mapNow(), sq = st.sel, b = map ? pieces(fenNow()) : [];
-    let h = "";
+    let h = ""; const R = map && !sq && !st.line && st.layers.has("ready") ? ready(b) : null;
     if (map && !(st.puzzle && !st.shown)) for (let v = 0; v < 64; v++) {
       const i = st.orient === "w" ? (7 - Math.floor(v / 8)) * 8 + (v % 8) : Math.floor(v / 8) * 8 + (7 - (v % 8));
       let cls = "", txt = "";
       if (sq) {
         const z = movesOf(sq).find((x) => x.i === i);
         if (name(i) === sq) { cls = "here"; txt = b[i]?.toLowerCase() === "k" ? kingMark(b, idx(sq)) : worth()[sq] === undefined ? "" : trading() === sq ? "⇄" : worth()[sq].toFixed(1); }
-        else if (z) { cls = z.c <= 3 ? "up2" : z.c <= 5 ? "up1" : z.c <= 9 ? "eq" : z.c <= 19 ? "dn1" : "dn2"; txt = z.c <= 3 ? "✓" : z.c === 200 ? "mate" : `−${(z.c / 10).toFixed(z.c >= 100 ? 0 : 1)}`; if (st.at === i) cls += " at"; }
+        else if (z) { cls = z.c <= 3 ? "up2" : z.c <= 9 ? "eq" : z.c <= 19 ? "dn1" : "dn2"; txt = z.c <= 3 ? "✓" : z.c === 200 ? "mate" : `−${(z.c / 10).toFixed(z.c >= 100 ? 0 : 1)}`; if (st.at === i) cls += " at"; }
+      } else if (st.layers.has("values") && b[i] && b[i].toLowerCase() === "p" && (worth()[name(i)] ?? 1) < 1.5 && pawnWeak(b, i)) { cls = "val lo"; txt = "weak";
       } else if (st.layers.has("values") && b[i]) {
         const x = b[i].toLowerCase(), val = trading() === name(i) ? undefined : worth()[name(i)], n = { p: 1, ...NORMAL }[x];
         if (x === "k") { const k = kingState(b, i, mateOn(b, i), riskOn(b, i)); cls = "val " + { safe: "", active: "hi", open: "lo", danger: "lo", passive: "" }[k.s]; txt = kingMark(b, i); }
         else if (val !== undefined && (x !== "p" || val >= 1.5)) { cls = "val " + (val >= n * 1.15 ? "hi" : val <= n * 0.85 ? "lo" : ""); txt = val.toFixed(1); }
       }
+      if (!sq && R && R.show && R.men.has(i)) cls += R.only ? " only" : " can";
       h += `<span class="${cls}">${txt === "" ? "" : `<b>${txt}</b>`}</span>`;
     }
     over.innerHTML = h;
@@ -168,19 +171,23 @@ export function mount(el, data, opts = {}) {
 
   // ---------- one piece: its worth here and elsewhere
   // its moves now: [{i, c: what the move costs in tenths of a pawn, r: the reply that proves it}], the best first
-  const movesOf = (sq) => (mapNow()?.mv?.[sq] || []).map(([t, c, r]) => ({ i: idx(t), c, r })).sort((x, y) => x.c - y.c);
+  const mapAt = (k) => (st.line ? null : P[k] ? P[k].map : data.end_map);
+  const movesOf = (sq, k = st.k) => (mapAt(k)?.mv?.[sq] || []).map(([t, c, r]) => ({ i: idx(t), c, r })).sort((x, y) => x.c - y.c);
   // the worth that is shown: it changes only when something about the piece changed, and a number far from normal has a reason on the board
   let shown = null;
   function worth(k = st.k) {
     if (!shown) { shown = []; let old = null, keys = null;
       for (let n = 0; n <= N; n++) {
+        const home = pieces("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w"), calm = Math.min(1, home.filter((x, i) => x && pieces(P[n] ? P[n].fen : data.end_fen)[i] !== x).length / 8);
         const m = P[n] ? P[n].map : data.end_map, b = pieces(P[n] ? P[n].fen : data.end_fen), out = {}, now = {}, last = P[n - 1]?.uci, few = b.filter((x) => x && !"pk".includes(x.toLowerCase())).length <= 5;
         for (const [q, raw] of Object.entries(m?.v || {})) {
           const x = b[idx(q)]; if (!x) continue;
           const t = x.toLowerCase(), u = { p: 1, ...NORMAL }[t], F = t === "p" ? pawnFacts(b, idx(q)) : facts(b, idx(q));
           let v = raw;
-          if (F.bad.some((z) => z.k === "pin")) v = Math.min(v, u);
+          if (!F.bad.some((z) => z.k === "lost")) v = u + (v - u) * calm;      // hardly anything has moved: both sides are still the same
+          if (F.bad.some((z) => z.k === "pin" || z.k === "lost")) v = Math.min(v, u);
           if (t === "p" && !F.good.some((z) => z.k === "passed")) v = Math.min(v, 1.9);
+          if (t !== "p" && v > 1.3 * u && !F.good.some((z) => z.w >= 4)) v = 1.3 * u;     // no strong reason on the board: no extreme number
           if (!(v > u ? F.good : F.bad).length && !(few && v > u)) v = u + (v - u) * 0.4;
           now[q] = [...F.good, ...F.bad].map((z) => z.k).sort().join();
           const was = old && last && last.slice(2, 4) !== q ? old[q] : undefined;
@@ -229,14 +236,84 @@ export function mount(el, data, opts = {}) {
   }
   const NAME = { p: "pawn", ...PIECE };
   const side = (w) => (w ? "White" : "Black");
+  // the line that proves what a move costs, played out on a board of its own: [{san, uci, b: the board after it}]
+  let scratch = null; const played = new Map();
+  function follow(k, sq, z) {
+    const key = `${k}${sq}${z.i}`; if (played.has(key)) return played.get(key);
+    const f = (P[k]?.fen || data.end_fen).split(" "), w = isWhite(pieces(f.join(" "))[idx(sq)]), out = [];
+    if ((f[1] === "w") !== w) { f[1] = w ? "w" : "b"; f[3] = "-"; }
+    scratch = scratch || new Board(document.createElement("div"), { interactive: false });
+    try {
+      scratch.setFen(f.join(" "));
+      for (const m of [{ from: sq, to: name(z.i), promotion: "q" }, ...(z.r || (P[k]?.alternatives?.[0]?.uci === sq + name(z.i) ? P[k].alternatives[0].line.replace(/\d+\.+/g, " ").trim().split(/\s+/).slice(1).join(" ") : "")).split(" ").filter(Boolean)]) { const r = scratch.chess.move(m); if (!r) break; out.push({ san: r.san, uci: r.from + r.to, took: r.captured, color: r.color, fen: scratch.chess.fen(), b: pieces(scratch.chess.fen()) }); }
+    } catch { /* a line that cannot be played is not shown */ }
+    played.set(key, out);
+    return out;
+  }
+  // what the answer does
+  function answer(L) {
+    const r = L[1]; if (!r) return "";
+    const i = idx(r.uci.slice(2, 4)), b0 = L[0].b, t = r.uci.slice(2, 4), here = t === L[0].uci.slice(2, 4), w = isWhite(r.b[i]), hits = r.b[i].toLowerCase() === "p" ? pawnFacts(r.b, i).good.filter((x) => x.k === "hit") : facts(r.b, i).good.filter((x) => /^(fork|hit)/.test(x.k));
+    const own = [...b0.keys()].filter((q) => r.b[q] && isWhite(r.b[q]) !== w && r.b[q].toLowerCase() !== "k");
+    const back = L[2]?.took && L[2].uci.slice(2, 4) === t, mv = VAL0[(L[0].b[idx(L[0].uci.slice(2, 4))] || "").toLowerCase()], rv = VAL0[L[2]?.took];
+    let x = /#/.test(r.san) ? "mate" : r.took ? (back ? `which takes ${here ? "it" : `the ${NAME[r.took]} on ${t}`}, and ${L[2].san} takes back${r.took !== L[2].took ? `: the ${NAME[r.took]} for the ${NAME[L[2].took]}` : ""}` : here ? "which takes it" : `which takes the ${NAME[r.took]} on ${t}`) : /=/.test(r.san) ? "with a new queen" : /\+/.test(r.san) ? `with check${hits[0] ? `, and ${hits[0].t}` : ""}` : hits[0] ? `and ${hits[0].t}` : "";
+    if (!x || x === "with check") { const pin = own.find((q) => pinner(r.b, q) === i && pinner(b0, q) !== i); if (pin !== undefined) x += `${x ? ", and it" : "which"} pins the ${NAME[r.b[pin].toLowerCase()]} on ${name(pin)} to the king`; else { const l = own.map((q) => facts(r.b, q).bad.find((y) => y.k === "lean" && y.t.includes(`on ${t} `) && !facts(b0, q).bad.some((o) => o.k === "lean")) && q).find((q) => q !== undefined && q !== false); if (l !== undefined) x += `${x ? "; " : "; "}${facts(r.b, l).bad.find((y) => y.k === "lean").t.replace("it moves", `the ${NAME[r.b[l].toLowerCase()]} on ${name(l)} moves`)}`; } }
+    const g = /#/.test(r.san) ? "" : prize(L, 1);
+    return x + (g ? `${x ? "; " : ""}${g}` : "");
+  }
+  // the biggest thing that the side of move number i wins later in the line, when it is more than it gives back
+  function prize(L, i) {
+    const net = (n) => (L[n]?.took ? VAL0[L[n].took] : 0), sum = (j) => { let x = 0; for (let n = i; n <= j; n += 2) x += net(n) - net(n + 1); return x; };
+    for (const j of [i + 2, i + 4]) if (L[j] && /#/.test(L[j].san)) return `after ${L.slice(i + 1, j).map((m) => m.san).join(" ")}, ${L[j].san} is mate`;
+    const c = [i + 2, i + 4].filter((j) => L[j]?.took && sum(j) - sum(i) >= 1).sort((p, q) => sum(q) - sum(p))[0];
+    return c ? `after ${L.slice(i + 1, c).map((m) => m.san).join(" ")}, ${L[c].san} takes the ${NAME[L[c].took]}` : "";
+  }
+  const VAL0 = { p: 1, n: 3, b: 3, r: 5, q: 9 };
+  const loss = (z) => { const c = (z.c / 10).toFixed(1); return z.c === 200 ? "it runs into mate" : z.c >= 150 ? "it loses the game" : `it is about ${c} pawn${c === "1.0" ? "" : "s"} worse than the best move`; };
+  const take = (b, s, i) => { const x = play(b, s, i), back = attackers(x, i, !isWhite(b[s])).length > 0, p = b[s].toLowerCase(), q = b[i].toLowerCase(); return back && p !== "k" && VAL0[p] === VAL0[q] ? (p === q ? `trades ${NAME[p]}s` : `trades the ${NAME[p]} for the ${NAME[q]}`) : `takes the ${NAME[q]}`; };
   // what a move costs, said with the reply that proves it
-  function price(b, s, z) {
-    if (z.c <= 3) return b[z.i] ? `takes the ${NAME[b[z.i].toLowerCase()]}` : "a good square now: it costs nothing";
-    const x = b.slice(); x[z.i] = x[s]; x[s] = undefined;
-    const to = /([a-h][1-8])[^a-h1-8]*$/.exec(z.r || ""), hit = /x/.test(z.r || "") && to ? x[idx(to[1])] : null;
-    const c = (z.c / 10).toFixed(1), much = z.c === 200 ? "it runs into mate" : z.c >= 150 ? "it loses the game" : `it costs ${c} pawn${c === "1.0" ? "" : "s"}`;
-    if (!z.r) return much;
-    return `${much}: the answer is ${z.r}${/#/.test(z.r) ? ", mate" : hit && idx(to[1]) === z.i ? ", which takes it" : hit ? `, which takes the ${NAME[hit.toLowerCase()]} on ${to[1]}` : ""}`;
+  function price(b, s, z, k = st.k) {
+    if (z.c <= 3) return b[z.i] ? take(b, s, z.i) : attackers(b, b.indexOf(isWhite(b[s]) ? "K" : "k"), !isWhite(b[s])).length ? "a good answer to the check" : "a good square now: it costs nothing";
+    const L = follow(k, name(s), z), x = answer(L);
+    return L[1] ? `${loss(z)}: the answer is ${L[1].san}${x ? `${/^(after|with)/.test(x) ? (x.startsWith("after") ? ";" : "") : ","} ${x}` : ""}` : loss(z);
+  }
+  // the squares where the other side takes something in the line
+  const taken = (L) => [1, 3, 5].filter((n) => L[n]?.took).map((n) => idx(L[n].uci.slice(2, 4)));
+  // what goes wrong elsewhere because of a move; the men that the answer uses or takes come first
+  function harm(b, s, z, k, most) {
+    const L = follow(k, name(s), z), hot = L.slice(1).flatMap((m) => [idx(m.uci.slice(0, 2)), idx(m.uci.slice(2, 4))]);
+    const U = urgent(b, isWhite(b[s]), k), too = U ? swing(b, idx(U.q), idx(U.t)).bad.map((x) => x.k) : [];
+    return once(swing(b, s, z.i).bad.filter((x) => !too.includes(x.k) && (!/^(hang|left)/.test(x.k) || taken(L).includes(x.q)) && (L[1]?.uci.slice(2, 4) !== name(z.i) || hot.includes(x.q)) && !(x.k.startsWith("self") && L[1])).map((x) => ({ ...x, w: x.w + (hot.includes(x.q) ? 6 : 0) })).filter((x) => x.w >= (z.c >= 10 ? 3 : 4)).sort((p, q) => q.w - p.w)).slice(0, most);
+  }
+  // one thing once: a text about a man that an earlier text already named is left out
+  function once(l) {
+    const seen = new Set();
+    return l.filter((x) => { const t = typeof x === "string" ? x : x.t, men = t.match(/the \w+ on [a-h][1-8]/g) || [], key = /taken for nothing|out of danger/.test(t) ? "danger" : men[0] || t; if (seen.has(key) || men.some((m) => seen.has(m) && /attack|threat|weak|take|protect/.test(t))) return false; men.forEach((m) => seen.add(m)); seen.add(key); return true; });
+  }
+  // the better choice, compared with the move z: the same piece first, otherwise the best move of that side
+  // the review's own reason for the best move of the side to move, when it gave one
+  function told(k, uci) {
+    const p = P[k]; if (!p || p.alternatives?.[0]?.uci !== uci) return "";
+    const t = shortText(p), san = p.alternatives[0].san.replace(/[+#]/g, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (p.uci === uci) { const x = t.split(/(?<=[a-z0-9+)])\. /)[0].replace(/\.$/, ""); return x && x.length < 170 && !/better|instead|only|book|theory|best/i.test(x) ? x : ""; }
+    const m = new RegExp(`${san}[+#]? was (?:clearly )?better: (.+?)(?:;|\\.(?:\\s|$))`).exec(t) || new RegExp(`misses ${san}[+#]?, which (.+?)(?:;|\\.(?:\\s|$))`).exec(t);
+    return m && m[1].length < 170 ? m[1].replace(/ \([^)]*\)$/, "") : "";
+  }
+  function better(b, s, z, k) {
+    const l = movesOf(name(s), k), a = l[0];
+    let from = s, y = a;
+    if (!(a && a.i !== z.i && a.c <= 5 && z.c - a.c >= 4)) { const U = urgent(b, isWhite(b[s]), k); if (!U || !U.sure || (U.q === name(s) && idx(U.t) === z.i)) return ""; from = idx(U.q); y = movesOf(U.q, k).find((x) => x.i === idx(U.t)); }
+    const S = swing(b, from, y.i), bad = swing(b, s, z.i).bad, keep = bad.filter((x) => x.keep && x.w >= 3.5 && !(x.k.startsWith("self") && from !== s) && !(x.q === from && S.good.length) && !S.bad.some((q) => q.k === x.k)).map((x) => x.keep), san = follow(k, name(from), y)[0]?.san || name(y.i);
+    const own = S.good.some((x) => x.k.startsWith("castle")) ? [] : from === s || b[from].toLowerCase() !== "p" ? (b[from].toLowerCase() === "p" ? [] : gains(b, from, y.i).filter((x) => x.w >= 3 && !(/taken for nothing/.test(x.t) && S.good.some((q) => q.k.startsWith("out")))).map((x) => x.t)) : [];
+    const win = prize(follow(k, name(from), y), 0);
+    const own0 = told(k, name(from) + name(y.i)), dull = /^it (trades|has \d+ safe|has more)|with one step|no longer block|its own pawns/;
+    const r = follow(k, name(s), z)[1], rf = r ? idx(r.uci.slice(0, 2)) : -1, rt = r ? idx(r.uci.slice(2, 4)) : -1, plain = own0 && own0.length < 26;
+    const cure = !r || (from === s && rt === z.i) ? "" : y.i === rf && b[rf] ? `it takes the ${NAME[b[rf].toLowerCase()]} on ${name(rf)}, so ${r.san} is no longer possible` : r.took && from === rt ? `the ${NAME[b[from].toLowerCase()]} is no longer there to be taken by ${r.san}` : "";
+    const why = own0 && !plain ? [own0[0].toLowerCase() + own0.slice(1), ...(cure ? [cure] : [])] : once([...new Set([cure, win, b[y.i] && !(cure && y.i === rf) ? `it ${take(b, from, y.i)}` : "", ...S.good.slice(0, 1).map((x) => x.t), ...keep.slice(0, 1), ...own.slice(0, 1)].filter(Boolean))]).slice(0, 2);
+    const L = follow(k, name(s), z)[1], busy = b[y.i] && !win && L && !L.took && !/[+#]/.test(L.san) && attackers(play(b, from, y.i), y.i, !isWhite(b[s])).length ? `${side(!isWhite(b[s]))} has to take back first` : "";
+    if (busy && !own0) why.splice(1, 1, busy);
+    if (why.every((x) => dull.test(x))) { for (let i = why.length - 1; i >= 0; i--) if (!/^it trades/.test(why[i])) why.splice(i, 1); const M = follow(k, name(from), y).map((m) => m.san); if (M.length > 2) why.push(`the line goes ${M.slice(0, 4).join(" ")}`); }
+    return `<p class="rv-text"><b>${from === s ? `Better with this ${NAME[b[s].toLowerCase()]}` : "Better"}: <button class="rv-link" data-go="${name(from)}${name(y.i)}">${esc(san)}</button></b>${why.length ? `: ${esc(why.join(", and "))}` : ""}.</p>`;
   }
   const past = (t) => t.replace(/^it (has|is|covers|attacks|guards|protects|stands|takes|aims|stops|supports|can)\b/, (_, v) => "it " + ({ has: "had", is: "was", covers: "covered", attacks: "attacked", guards: "guarded", protects: "protected", stands: "stood", takes: "took", aims: "aimed", stops: "stopped", supports: "supported", can: "could" })[v]).replace(/^it still stands/, "it still stood").replace(/ can take it$/, " could take it").replace(/ stands in its way$/, " stood in its way").replace(/ blocks its/, " blocked its").replace(/ closes the/, " closed the");
   // why the worth of the same piece changed with the last move
@@ -247,29 +324,65 @@ export function mount(el, data, opts = {}) {
     if (Math.abs(d) < Math.max(0.5, 0.18 * n)) return "";
     const A = facts(b0, idx(p.sq)), B = facts(b1, idx(sq)), fresh = (x, y) => x.filter((z) => !y.some((q) => q.k === z.k)).map((z) => z.t);
     const why = d > 0 ? fresh(B.good, A.good) : fresh(B.bad, A.bad), gone = d > 0 ? fresh(A.bad, B.bad) : fresh(A.good, B.good);
-    const last = P[st.k - 1], text = why.length ? `now ${why[0]}` : gone.length ? `before this ${past(gone[0])}` : last.uci.slice(2, 4) === sq ? "it has moved to another square" : /x/.test(last.san) ? "after the trade the pieces that are left have other jobs" : P[st.k]?.alternatives?.[0]?.san ? `the best line is now ${P[st.k].alternatives[0].san}, and this piece plays ${d > 0 ? "a bigger" : "a smaller"} part in it` : "";
+    const last = P[st.k - 1], text = why.length ? `now ${why[0]}` : gone.length ? `before this ${past(gone[0])}` : last.uci.slice(2, 4) === sq ? "it has moved to another square" : /x/.test(last.san) ? "after the trade the pieces that are left have other jobs" : "the rest of the board changed, not this piece";
     return ` <b>${d > 0 ? "Up" : "Down"} from ${p.v.toFixed(1)}</b> with ${esc(last.san)}${text ? `: ${esc(text)}` : ""}.`;
   }
   // the best move of a side, and whether everything else loses something: one urgent thing
-  function urgent(b, w) {
-    const l = Object.entries(mapNow()?.mv || {}).filter(([q]) => b[idx(q)] && isWhite(b[idx(q)]) === w).flatMap(([q, x]) => x.map(([t, c]) => ({ q, t, c }))).sort((x, y) => x.c - y.c);
+  function urgent(b, w, k = st.k) {
+    const l = Object.entries(mapAt(k)?.mv || {}).filter(([q]) => b[idx(q)] && isWhite(b[idx(q)]) === w).flatMap(([q, x]) => x.map(([t, c]) => ({ q, t, c }))).sort((x, y) => x.c - y.c);
     if (!l.length) return null;
     const p = b[idx(l[0].q)], pawn = p.toLowerCase() === "p", hit = !!b[idx(l[0].t)];
-    return { q: l[0].q, san: `${pawn ? (hit ? l[0].q[0] : "") : p.toUpperCase()}${hit ? "x" : ""}${l[0].t}`, sure: l[0].c <= 3, next: l.find((x) => x.c >= 10 || x.q !== l[0].q || x.t !== l[0].t)?.c || 0, only: l.filter((x) => x.c < 15).length <= 2 && l.length > 6 };
+    return { q: l[0].q, t: l[0].t, san: `${pawn ? (hit ? l[0].q[0] : "") : p.toUpperCase()}${hit ? "x" : ""}${l[0].t}`, sure: l[0].c <= 3, next: l.find((x) => x.c >= 10 || x.q !== l[0].q || x.t !== l[0].t)?.c || 0, only: l.filter((x) => x.c < 15).length <= 2 && l.length > 6 };
   }
   // the reasons for a square, only what is new there and true
   function gains(b, s, i) {
     const x = b.slice(); x[i] = x[s]; x[s] = undefined;
     const pawnHit = attackers(x, i, !isWhite(b[s])).some((q) => x[q].toLowerCase() === "p"), now = attacks(b, s).map(name);
-    return compare(b, s, i).up.filter((z) => !(pawnHit && /pawn can/.test(z.t)) && !(z.k === "king" && (z.t.match(/[a-h][1-8]/g) || []).every((q) => now.includes(q))));
+    const back = b[i] && attackers(play(b, s, i), i, !isWhite(b[s])).length > 0;
+    return compare(b, s, i).up.filter((z) => z.k !== "cover" && !(z.k.startsWith("path") && +z.k.slice(4) % 8 === s % 8) && !(back && !/^(path|need|stop|help)/.test(z.k)) && !(pawnHit && /pawn can/.test(z.t)) && !(z.k === "king" && (z.t.match(/[a-h][1-8]/g) || []).every((q) => now.includes(q))));
+  }
+  // the side to move: which men have a move that costs nothing
+  function ready(b) {
+    const w = turnNow() === "w", men = new Map();
+    for (const q of Object.keys(mapNow()?.mv || {})) { const i = idx(q); if (!b[i] || isWhite(b[i]) !== w) continue; const l = movesOf(q).filter((z) => z.c <= 3); if (l.length) men.set(i, l); }
+    // "only one" needs a clear margin: the best move of any other man costs half a pawn or more
+    const rest = Object.keys(mapNow()?.mv || {}).filter((q) => b[idx(q)] && isWhite(b[idx(q)]) === w && !men.has(idx(q))).map((q) => movesOf(q)[0]?.c ?? 99);
+    return { w, men, only: men.size === 1 && Math.min(99, ...rest) >= 6, show: men.size > 0 && men.size <= 6 };
+  }
+  const sanOf = (i, z) => follow(st.k, name(i), z)[0]?.san || name(z.i);
+  function readyCard() {
+    const map = mapNow();
+    if (st.sel || st.line || !st.layers.has("ready") || !map?.mv || (st.puzzle && !st.shown)) return "";
+    const b = pieces(fenNow()), R = ready(b), l = [...R.men].map(([i, z]) => ({ i, z, t: b[i].toLowerCase() }));
+    if (!l.length) return "";
+    const big = l.filter((x) => x.t !== "p"), show = (R.show ? l : big).sort((x, y) => (y.t !== "p") - (x.t !== "p")).slice(0, 6);
+    const chk0 = attackers(b, b.indexOf(R.w ? "K" : "k"), !R.w).length > 0;
+    const item = (x) => { const u = x.z.map((z) => ({ z, r: prize(follow(st.k, name(x.i), z), 0) || (b[z.i] ? take(b, x.i, z.i) : "") || swing(b, x.i, z.i).good.filter((q) => !chk0 || !q.k.startsWith("open"))[0]?.t || (x.t === "p" ? "" : gains(b, x.i, z.i)[0]?.t) || "" })), top = u.find((q) => q.r) || u[0]; return `<li><button class="rv-step" data-sel="${name(x.i)}"><b>${NAME[x.t]} ${name(x.i)}: ${x.z.slice(0, 3).map((z) => esc(sanOf(x.i, z))).join(", ")}${x.z.length > 3 ? "…" : ""}</b>${top.r ? ` <span class="muted">${x.z.length > 1 ? `${esc(sanOf(x.i, top.z))}: ` : ""}${esc(top.r)}</span>` : ""}</button></li>`; };
+    const T = team(b, R.w), join = T.goal ? big.filter((x) => !T.goal.by.includes(x.i) && x.t !== "k").map((x) => ({ x, z: x.z.find((z) => attacks(play(b, x.i, z.i), z.i).includes(T.goal.q)) })).filter((x) => x.z).slice(0, 2) : [];
+    const chk = attackers(b, b.indexOf(R.w ? "K" : "k"), !R.w).length > 0, head = chk ? `${side(R.w)} is in check. ${l.length === 1 && l[0].z.length === 1 ? "One answer is clearly the best." : "The good answers:"}` : l.length === 1 ? (R.only ? `Only one piece has a good move: the ${NAME[l[0].t]} on ${name(l[0].i)}.` : `The best move is with the ${NAME[l[0].t]} on ${name(l[0].i)}, but others are close.`) : R.show ? `${l.length} pieces have a move that costs nothing.` : "Most pieces have a good move: nothing is urgent.";
+    return `<div class="rv-card rv-ready"><h3>${side(R.w)} to move</h3><p class="rv-text">${head}</p><ul class="rv-list">${show.map(item).join("")}</ul>
+      ${T.goal ? `<p class="rv-text"><b>Working together.</b> <button class="rv-link${st.row?.team ? " on" : ""}" data-team="1">${sentence([esc(T.goal.text)])}</button>${join.length ? ` ${join.map(({ x, z }) => `The ${NAME[x.t]} on ${name(x.i)} can join from ${name(z.i)}.`).join(" ")}` : ""}</p>` : ""}
+      ${T.home.filter((i) => !R.men.has(i)).length && st.k >= 12 ? `<p class="rv-text"><b>Not playing yet.</b> The ${T.home.filter((i) => !R.men.has(i)).map((i) => `${NAME[b[i].toLowerCase()]} on ${name(i)}`).join(" and the ")}.</p>` : ""}</div>`;
+  }
+  // a mistake: what the move did to the rest of the board, next to what the better move does
+  function changedCard(p) {
+    const k = st.k - 1, a = p.alternatives?.[0];
+    if (!["inaccuracy", "mistake", "blunder"].includes(p.cls) || !a || a.uci === p.uci || !P[k]?.map?.mv) return "";
+    const b = pieces(p.fen), s = idx(p.uci.slice(0, 2)), z = movesOf(p.uci.slice(0, 2), k).find((x) => x.i === idx(p.uci.slice(2, 4)));
+    if (!z) return "";
+    const said = shortText(p), l = harm(b, s, z, k, p.cls === "blunder" ? 4 : 2).filter((x) => !said.includes(x.t)), Y = swing(b, idx(a.uci.slice(0, 2)), idx(a.uci.slice(2, 4))), B0 = swing(b, s, z.i).bad;
+    const plus = [...Y.good.slice(0, 2).map((x) => x.t), ...B0.filter((x) => x.keep && x.w >= 3.5 && !x.k.startsWith("self") && !Y.bad.some((q) => q.k === x.k)).slice(0, 1).map((x) => x.keep)].filter((x) => !said.includes(x));
+    if (!l.length && !plus.length) return "";
+    return `<div class="rv-card"><h3>What the move changed</h3>${l.length ? `<p class="rv-text"><b>After ${esc(p.san)}</b></p><ul class="rv-steps">${l.map((x) => `<li>${sentence([esc(x.t)])}</li>`).join("")}</ul>` : ""}${plus.length ? `<p class="rv-text"><b>With ${esc(a.san)} instead</b></p><ul class="rv-steps">${[...new Set(plus)].slice(0, 2).map((x) => `<li>${sentence([esc(x)])}</li>`).join("")}</ul>` : ""}</div>`;
   }
   function movePart(b, s, w) {
     const l = movesOf(st.sel), mine = (turnNow() === "w") === w, now = mine ? "" : `, if it were ${side(w)}'s turn`;
     if (!l.length) return `<p class="rv-text">${mine ? (attackers(b, b.indexOf(w ? "K" : "k"), !w).length ? `${side(w)} is in check, and this piece cannot help.` : "It has no legal move now.") : (mapNow()?.mv && Object.keys(mapNow().mv).some((q) => isWhite(b[idx(q)]) === w)) ? "It would have no legal move now." : `${side(!w)} is in check and must answer that first, so the moves of ${side(w)} are not shown.`}</p>`;
     const row = (z, t) => `<li><button class="rv-step${st.at === z.i ? " on" : ""}" data-at="${name(z.i)}"><b>${name(z.i)}</b> ${esc(t)}</button></li>`;
-    const nice = (z) => { const u = b[z.i] ? null : gains(b, s, z.i)[0]; return b[z.i] ? price(b, s, z) : u ? u.t : "costs nothing"; };
+    const chk = attackers(b, b.indexOf(w ? "K" : "k"), !w).length > 0;
+    const nice = (z) => { const u = b[z.i] ? null : swing(b, s, z.i).good.filter((x) => !chk || !x.k.startsWith("open"))[0] || (b[s].toLowerCase() === "p" ? null : gains(b, s, z.i)[0]); return b[z.i] ? price(b, s, z) : u ? u.t : "costs nothing"; };
     const good = l.filter((z) => z.c <= 3).slice(0, 3), U = urgent(b, w), better = U && U.sure && U.q !== st.sel ? ` Better first: ${U.san}.` : "";
-    if (U && U.only && U.sure && U.q !== st.sel) return `<p class="rv-text"><b>One thing is urgent${now}:</b> ${U.san}. Nearly every other move loses something, so this ${NAME[b[s].toLowerCase()]} has to wait.</p>`;
+    if (U && U.only && U.sure && U.q !== st.sel && !good.length) return `<p class="rv-text"><b>One thing is urgent${now}:</b> ${U.san}. Nearly every other move loses something, so this ${NAME[b[s].toLowerCase()]} has to wait.</p>`;
     const looks = l.filter((z) => z.c >= 10 && gains(b, s, z.i).length && !compare(b, s, z.i).taken).sort((x, y) => gains(b, s, y.i)[0].w - gains(b, s, x.i)[0].w).slice(0, 2);
     return `${good.length ? `<p class="rv-text"><b>Good moves with it now${now}</b></p><ul class="rv-steps">${good.map((z) => row(z, nice(z))).join("")}</ul>` : l[0].c < 10 ? `<p class="rv-text"><b>Nothing urgent for it${now}.</b> Its best move is to ${name(l[0].i)}.${better}</p>`
         : `<p class="rv-text"><b>It should stay${now}:</b> every move with it costs something. The least bad is ${name(l[0].i)}: ${esc(price(b, s, l[0]))}.${better}</p>`}
@@ -284,7 +397,7 @@ export function mount(el, data, opts = {}) {
     else if (trading() === st.sel) { title += ": being traded"; head = "It has just taken something and is taken back next. Its worth counts again when the trade is over."; }
     else if (v === undefined) head = "No number for it here.";
     else {
-      title += `: worth ${v.toFixed(1)}`;
+      title += `: worth ${v.toFixed(1)}${t === "p" && v < 1.5 && pawnWeak(b, s) ? ", weak" : ""}`;
       const own = Object.entries(worth()).filter(([q]) => b[idx(q)] && isWhite(b[idx(q)]) === w && b[idx(q)].toLowerCase() !== "p").map(([q, x]) => ({ q, r: x / NORMAL[b[idx(q)].toLowerCase()] })).sort((x, y) => y.r - x.r);
       const place = t === "p" || own.length < 3 ? "" : own[0].q === st.sel && own[0].r >= 1.1 ? ` It does the most of ${side(w)}'s pieces.` : own[own.length - 1].q === st.sel && own[own.length - 1].r <= 0.9 ? ` It does the least of ${side(w)}'s pieces.` : "";
       head = `A ${NAME[t]} usually counts for ${n}. This one does ${v >= n * 1.4 ? "much more" : v >= n * 1.15 ? "more" : v <= n * 0.45 ? "far less" : v <= n * 0.85 ? "less" : "about that"}${v <= 0.1 * n ? ": it is lost, or the game no longer depends on it" : ""}.${place}${changed(st.sel, v)}`;
@@ -292,15 +405,20 @@ export function mount(el, data, opts = {}) {
     const big = Object.keys(map.v || {}).filter((q) => b[idx(q)] && isWhite(b[idx(q)]) === w && b[idx(q)].toLowerCase() !== "p").length;
     if (t !== "k" && t !== "p" && v >= n * 1.15 && !F.good.length && big <= 3) F.good.push({ t: `it is one of only ${big} piece${big === 1 ? "" : "s"} that ${side(w)} has left` });
     const good = t === "k" ? [] : F.good.slice(0, 3).map((x) => esc(x.t)), bad = t === "k" ? [] : F.bad.filter((x) => x.k !== "few" || !attackers(b, b.indexOf(w ? "K" : "k"), !w).length).slice(0, 3).map((x) => esc(x.t));
-    const up = z ? (t === "p" ? [] : gains(b, s, z.i).slice(0, 2)) : [];
+    const win = z && z.c <= 3 ? prize(follow(st.k, st.sel, z), 0) : "", chk = attackers(b, b.indexOf(w ? "K" : "k"), !w).length > 0;
+    const up = z ? [...(win ? [{ k: "win", w: 9, t: win }] : []), ...swing(b, s, z.i).good.filter((x) => (!chk || !x.k.startsWith("open")) && !(x.k.startsWith("save") && taken(follow(st.k, st.sel, z)).includes(x.q))), ...(t === "p" || (t === "k" && Math.abs(z.i - s) === 2) ? [] : gains(b, s, z.i))] : [], ups = once(!z || z.c <= 3 ? up : follow(st.k, st.sel, z)[1]?.uci.slice(2, 4) === name(z.i) ? [] : up.filter((x) => x.w >= (z.c >= 20 ? 4.5 : 3))).slice(0, z && z.c >= 20 ? 1 : 2), bads = z && z.c > 3 ? harm(b, s, z, st.k, z.c >= 20 ? 3 : z.c >= 10 ? 2 : 1) : [];
+    const L = z && z.c >= 10 && !bads.length ? follow(st.k, st.sel, z) : [];
     return `<div class="rv-card rv-piece"><h3>${title}</h3>
-      ${z ? `<div class="rv-at"><p class="rv-text"><b>To ${name(z.i)}:</b> ${esc(price(b, s, z))}.${up.length ? ` <span class="muted">There ${esc(up.map((x) => x.t).join("; "))}.</span>` : ""}</p></div>` : ""}
-      <p class="rv-text">${head}</p>
-      ${good.length ? `<p class="rv-text"><b>What it does.</b> ${sentence(good)}</p>` : ""}
-      ${bad.length ? `<p class="rv-text"><b>What holds it back.</b> ${sentence(bad)}</p>` : ""}
-      ${movePart(b, s, w)}
-      ${t === "k" ? "" : careerPart(st.sel)}
-      <p class="small muted">✓ on a square: the move costs nothing. −2.0: the move loses that much elsewhere on the board (in pawns).${t === "k" ? "" : " The worth is what the position would lose without the piece."}</p>
+      ${z ? `<div class="rv-at"><p class="rv-text"><b>To ${name(z.i)}:</b> ${esc(price(b, s, z))}.</p>
+        ${ups.length ? `<p class="rv-text"><b>${z.c <= 3 ? "What it does" : "What looks good"}.</b> ${sentence(ups.map((x) => esc(x.t)))}</p>` : ""}
+        ${bads.length ? `<p class="rv-text"><b>${z.c >= 20 ? "Why it is wrong" : z.c >= 10 ? "What goes wrong" : "The small cost"}.</b> ${sentence(bads.map((x) => esc(x.t)))}</p>` : z && z.c >= 10 && !/x|#|\+/.test(L[1]?.san || "x") && urgent(b, w)?.next >= 8 ? `<p class="rv-text"><b>What it misses.</b> The square itself is not the problem, there was something better to do.</p>` : L.length > 2 && !answer(L) ? `<p class="rv-text"><b>Not visible at once.</b> The line is ${esc(L.map((m) => m.san).join(" "))}.</p>` : ""}
+        ${z.c > 3 ? better(b, s, z, st.k) : ""}${follow(st.k, st.sel, z).length > 1 ? `<button class="btn small secondary" data-a="tryline">▶ Play it on the board</button>` : ""}</div>` : ""}
+      ${z ? `<p><button class="rv-link" data-at="${name(z.i)}">◀ All about this ${NAME[t]}</button></p>` : `<p class="rv-text">${head}</p>`}
+      ${!z && good.length ? `<p class="rv-text"><b>What it does.</b> ${sentence(good)}</p>` : ""}
+      ${!z && bad.length ? `<p class="rv-text"><b>What holds it back.</b> ${sentence(bad)}</p>` : ""}
+      ${z ? "" : movePart(b, s, w)}
+      ${z || t === "k" ? "" : careerPart(st.sel)}
+      ${z ? "" : `<p class="small muted">✓ on a square: the move costs nothing. −2.0: the move loses that much elsewhere on the board (in pawns).${t === "k" ? "" : " The worth is what the position would lose without the piece."}</p>`}
       <button class="btn small secondary" data-a="unsel">✕ Close</button></div>`;
   }
   // all pieces at once, while the numbers are on the board
@@ -310,10 +428,11 @@ export function mount(el, data, opts = {}) {
     const b = pieces(fenNow()), l = Object.entries(worth()).map(([sq, v]) => ({ sq, v, x: b[idx(sq)] })).filter((z) => z.x && NORMAL[z.x.toLowerCase()]).map((z) => ({ ...z, d: z.v / NORMAL[z.x.toLowerCase()] - 1 }));
     const line = (z, up) => { const F = facts(b, idx(z.sq)), r = (up ? F.good : F.bad)[0]; return `<button class="rv-step" data-sel="${z.sq}"><b>${PIECE[z.x.toLowerCase()]} ${z.sq}: ${z.v.toFixed(1)}</b>${r ? ` <span class="muted">${esc(r.t)}</span>` : ""}</button>`; };
     const pawn = (w) => { const q = Object.entries(worth()).map(([sq, v]) => ({ sq, v })).filter((z) => b[idx(z.sq)] === (w ? "P" : "p") && z.v >= 1.5).sort((x, y) => y.v - x.v)[0]; return q ? `<li>Key pawn <button class="rv-step" data-sel="${q.sq}"><b>${q.sq}: ${q.v.toFixed(1)}</b> <span class="muted">${esc(pawnFacts(b, idx(q.sq)).good[0]?.t || "")}</span></button></li>` : ""; };
+    const feeble = (w) => { const q = [...b.keys()].filter((i) => b[i] === (w ? "P" : "p") && (worth()[name(i)] ?? 1) < 1.5).map((i) => ({ i, t: pawnWeak(b, i) })).filter((z) => z.t).slice(0, 3); return q.map((z) => `<li>Weak pawn <button class="rv-step" data-sel="${name(z.i)}"><b>${name(z.i)}</b> <span class="muted">${esc(z.t)}</span></button></li>`).join(""); };
     const king = (w) => { const i = b.indexOf(w ? "K" : "k"), k = kingState(b, i, mateOn(b, i), riskOn(b, i)); return `<li>King <button class="rv-step" data-sel="${name(i)}"><b>${name(i)}: ${KING[k.s][0]}</b> <span class="muted">${esc(k.why[0] || "")}</span></button></li>`; };
-    const each = (w) => { const m = l.filter((z) => (z.x === z.x.toUpperCase()) === w).sort((p, q) => q.d - p.d); if (!m.length) return `<ul class="rv-list">${pawn(w)}${king(w)}</ul>`;
+    const each = (w) => { const m = l.filter((z) => (z.x === z.x.toUpperCase()) === w).sort((p, q) => q.d - p.d); if (!m.length) return `<ul class="rv-list">${pawn(w)}${feeble(w)}${king(w)}</ul>`;
       const hi = m[0].d >= 0.12 ? `<li><span class="rv-do">Best</span> ${line(m[0], true)}</li>` : "", z = m[m.length - 1], lo = z.d <= -0.12 ? `<li><span class="rv-dont">Worst</span> ${line(z, false)}</li>` : "";
-      return `<ul class="rv-list">${hi}${lo || (hi ? "" : "<li>All about normal.</li>")}${pawn(w)}${king(w)}</ul>`; };
+      return `<ul class="rv-list">${hi}${lo || (hi ? "" : "<li>All about normal.</li>")}${pawn(w)}${feeble(w)}${king(w)}</ul>`; };
     const old = st.k ? worth(st.k - 1) : null, mv = P[st.k - 1]?.uci, ch = old ? l.map((z) => { const q = mv.slice(2, 4) === z.sq ? mv.slice(0, 2) : z.sq; return { ...z, c: old[q] === undefined ? 0 : z.v - old[q] }; }).filter((z) => Math.abs(z.c) >= 0.5).sort((p, q) => Math.abs(q.c) - Math.abs(p.c)).slice(0, 3) : [];
     return `<div class="rv-card rv-values"><h3>What the pieces are worth now</h3><div class="rv-two">${SIDES.map(([sd, n]) => `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${n}</b></div>${each(sd === "white")}</div>`).join("")}</div>
       ${ch.length ? `<p class="rv-text"><b>Changed by ${esc(P[st.k - 1].san)}:</b> ${ch.map((z) => `${z.x === z.x.toUpperCase() ? "White" : "Black"}'s ${PIECE[z.x.toLowerCase()]} on ${z.sq} ${signed(z.c)}`).join(", ")}.</p>` : ""}
@@ -440,11 +559,11 @@ export function mount(el, data, opts = {}) {
         ${p.alternatives?.length ? `<p class="small"><b>What the engine considered instead of ${esc(p.san)}</b></p><table class="rv-alt">${p.alternatives.map((a, i) => `<tr data-alt="${i}"><td><b>${esc(a.san)}</b></td><td class="rv-ev">${esc(evalStr(a.eval))}</td><td class="small muted">${esc(a.line)}</td></tr>`).join("")}</table>` : ""}</div>`;
   }
   function panel() {
-    const pn = $(".rv-panel"), now = P[st.k], p = P[st.k - 1], piece = pieceCard() || valuesCard();
+    const pn = $(".rv-panel"), now = P[st.k], p = P[st.k - 1], piece = pieceCard(), values = valuesCard();
     if (st.line) { pn.innerHTML = lineCard(st.line); return; }
     if (st.puzzle && now && +st.puzzle.ply === +now.ply) { pn.innerHTML = puzzleCard(st.puzzle); return; }
     if (!p) {                                      // the start page
-      pn.innerHTML = `${piece}<div class="rv-card"><div class="rv-row"><button class="btn" data-a="next" ${N ? "" : "disabled"}>Start with move 1 ▶</button></div>
+      pn.innerHTML = `${piece || values}<div class="rv-card"><div class="rv-row"><button class="btn" data-a="next" ${N ? "" : "disabled"}>Start with move 1 ▶</button></div>
         <p class="small muted">Each move is played on the board first and explained after it. Blue arrows show what that player wants next; the card gives the reason and the goal. Tap any piece for its story: what it is worth, why, and where it would be worth more or less.</p></div>${CV ? coachViewCard() : ""}${openingCard()}`;
       return;
     }
@@ -461,7 +580,7 @@ export function mount(el, data, opts = {}) {
         ${mom?.rule ? `<p class="rv-rule"><b>Rule:</b> ${esc(mom.rule)}</p>` : ""}
         ${ls.length ? `<div class="rv-lines">${ls.map((l, i) => `<button class="btn small secondary rv-line l-${l.kind}" data-line="${i}">▶ ${esc(l.name)}</button>`).join("")}</div>` : ""}
         <div class="rv-row"><button class="btn" data-a="next" ${now ? "" : "disabled"}>Next move ▶</button><button class="btn small secondary" data-a="full">Engine details ${st.full ? "▴" : "▾"}</button></div>
-      </div>${compareCard(p)}${structureNow(p)}${brief ? briefCard(brief) : planNow(p)}${st.full ? engineCard(p) : ""}${now ? "" : endCard() + (CV ? coachViewCard() : "")}`;
+      </div>${changedCard(p)}${compareCard(p)}${structureNow(p)}${brief ? briefCard(brief) : planNow(p)}${readyCard()}${values}${st.full ? engineCard(p) : ""}${now ? "" : endCard() + (CV ? coachViewCard() : "")}`;
   }
 
   // ---------- navigation
@@ -474,14 +593,19 @@ export function mount(el, data, opts = {}) {
   // on a phone the explanation starts right under the board, also when a move was tapped further down
   function under() { if (getComputedStyle($(".rv-main")).display !== "flex") return; const d = $(".rv-ctrl").getBoundingClientRect().top - $(".rv-boardwrap").getBoundingClientRect().bottom; if (d < -4) window.scrollBy(0, d - 4); }
   function go(k) { Object.assign(st, { k: Math.max(0, Math.min(N, k)), line: null, row: null, sel: null, at: null, puzzle: null }); render(); under(); }
-  function openLine(L) { st.line = L; st.sel = st.row = st.at = null; st.j = L.kind === "refutation" && P[st.k - 1] && L.moves[0]?.uci === P[st.k - 1].uci ? 1 : 0; render(); under(); }
+  function openLine(L) { st.line = L; st.back = null; st.sel = st.row = st.at = null; st.j = L.kind === "refutation" && P[st.k - 1] && L.moves[0]?.uci === P[st.k - 1].uci ? 1 : 0; render(); under(); }
   function act(a) {
     if (a === "next") { if (st.line) { st.j = Math.min(st.line.moves.length, st.j + 1); render(); } else go(st.k + 1); }
-    else if (a === "prev") { if (st.line) { if (st.j === 0) st.line = null; else st.j--; render(); } else go(st.k - 1); }
+    else if (a === "prev") { if (st.line) { if (st.j === 0) { st.line = null; if (st.back) { Object.assign(st, st.back); st.back = null; } } else st.j--; render(); } else go(st.k - 1); }
     else if (a === "first") go(0);
     else if (a === "last") go(N);
     else if (a === "flip") { st.orient = st.orient === "w" ? "b" : "w"; board.setOrientation(st.orient); render(); }
-    else if (a === "lexit") { st.line = null; render(); }
+    else if (a === "tryline") {                    // the move that was tapped and what follows
+      const z = movesOf(st.sel).find((x) => x.i === st.at), L = z ? follow(st.k, st.sel, z) : [], back = { sel: st.sel, at: st.at };
+      if (L.length) { const f = fenNow().split(" "), w = isWhite(pieces(fenNow())[idx(st.sel)]); if ((f[1] === "w") !== w) { f[1] = w ? "w" : "b"; f[3] = "-"; }
+        openLine({ name: `After ${L[0].san}`, kind: z.c > 9 ? "refutation" : "alt", start: f.join(" "), moves: L.map((m) => ({ san: m.san, uci: m.uci, fen: m.fen })) }); st.j = 1; st.back = back; render(); }
+    }
+    else if (a === "lexit") { st.line = null; if (st.back) { Object.assign(st, st.back); st.back = null; } render(); }
     else if (a === "unsel") { st.sel = st.at = null; render(); }
     else if (a === "full") { st.full = !st.full; store.set("rvFull", st.full ? "1" : "0"); render(); }
     else if (a === "addpz") { const n = opts.addPuzzles((CV.exercises || []).map((x) => ({ ...x, game: `${H.White || "?"} - ${H.Black || "?"}`, date: H.Date || "" }))); const t = $("#rvAdded"); if (t) t.textContent = n ? `${n} added: they come back in Train → Puzzles.` : "Already in your puzzles."; }
@@ -499,11 +623,13 @@ export function mount(el, data, opts = {}) {
       else if (open || st.sel) { st.sel = open && st.sel !== q ? q : null; st.row = st.at = null; draw(); panel(); }
       return;
     }
-    const t = e.target.closest("[data-pattern],[data-at],[data-sel],[data-a],[data-line],[data-row],[data-j],[data-k],[data-pos],[data-alt],[data-cmp]");
+    const t = e.target.closest("[data-pattern],[data-at],[data-go],[data-team],[data-sel],[data-a],[data-line],[data-row],[data-j],[data-k],[data-pos],[data-alt],[data-cmp]");
     if (!t || !el.contains(t) || t.closest(".rv-moves")) return;
     const d = t.dataset;
     if (d.pattern) opts.onPattern(d.pattern);
     else if (d.to !== undefined) { go(+d.to); st.sel = pieces(fenNow())[idx(d.at)] ? d.at : null; draw(); panel(); }  // the piece at another moment
+    else if (d.team) { const b = pieces(fenNow()), T = team(b, turnNow() === "w").goal; st.row = st.row?.team || !T ? null : { team: true, arrows: T.by.map((i) => [name(i), name(T.q)]), marks: [name(T.q)] }; draw(); panel(); }
+    else if (d.go) { st.sel = d.go.slice(0, 2); st.at = idx(d.go.slice(2)); draw(); panel(); }
     else if (d.at) { st.at = st.at === idx(d.at) ? null : idx(d.at); draw(); panel(); }
     else if (d.sel) { if (pieces(fenNow())[idx(d.sel)]) { st.sel = d.sel; st.at = null; draw(); panel(); } }
     else if (d.a) act(d.a);
@@ -521,7 +647,7 @@ export function mount(el, data, opts = {}) {
       openLine({ name: `${a.san}: ${a.line}`, kind: "alt", start: p.fen, moves: a.moves || altMoves(p.fen, a.line) });
     }
   });
-  el.querySelectorAll("[data-layer]").forEach((c) => (c.onchange = () => { c.checked ? st.layers.add(c.dataset.layer) : st.layers.delete(c.dataset.layer); if (c.dataset.layer === "values") { store.set("rvValues", c.checked ? "1" : "0"); panel(); } draw(); }));
+  el.querySelectorAll("[data-layer]").forEach((c) => (c.onchange = () => { c.checked ? st.layers.add(c.dataset.layer) : st.layers.delete(c.dataset.layer); if (c.dataset.layer === "values") { store.set("rvValues", c.checked ? "1" : "0"); panel(); } if (c.dataset.layer === "ready") { store.set("rvReady", c.checked ? "1" : "0"); panel(); } draw(); }));
   const key = (e) => {
     if (!document.body.contains(el)) { document.removeEventListener("keydown", key); return; }
     if (e.target.closest && e.target.closest("input,textarea,select")) return;
