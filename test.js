@@ -1,5 +1,6 @@
 // TEST & PROFILE: adaptive position test (move + why), calculation depth, time, style,
 // player type (Lars Bo Hansen model) and a combined player profile.
+import { performance } from "./myrating.js";
 import { THEME_ABOUT } from "./shell.js";
 import { Chess } from "./vendor/chess.js";
 import { LineBuilder, sideReport, sideReportHtml, stripHtml, bindStrip, LB_HELP } from "./lines.js";
@@ -74,15 +75,14 @@ export function perfRating(items, prior = 1500) {
 }
 // The rating training is pitched at. From the games (last 10 non-bullet games with a rating, at least 5), unless the
 // player chose their own number; with no games: the stated rating, or a beginner level from the profile.
+// rating: from the last 30 rapid and classical games (myrating.js); until there are enough of them, the starting rating of the profile.
 export function ratingInfo(p) {
-  const gs = Object.values(p.games || {}).filter((g) => !g.vsComputer).filter((g) => +g.playerElo > 0 && g.tc !== "bullet").sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  const games = gs.length >= 5 ? Math.round(gs.slice(0, 10).reduce((a, g) => a + +g.playerElo, 0) / Math.min(10, gs.length)) : null;
+  const gs = Object.values(p.games || {}), slow = performance(gs, "slow"), blitz = performance(gs, "blitz");
   const stated = +p.rating || (p.level === "new" ? 500 : p.level === "rules" ? 800 : null);
-  // a rating the player typed wins until they choose the games' rating (never replaced silently)
-  // a beginner stays a beginner when games are imported (they may not even be theirs) until they choose the games' rating
-  const beginner = (p.level === "new" || p.level === "rules") && p.ratingPref !== "games";
-  const used = beginner ? stated : +p.rating && p.ratingPref !== "games" ? +p.rating : p.ratingPref === "mine" && stated ? stated : games ?? stated ?? 1000;
-  return { games, stated, used, differ: games && +p.rating && Math.abs(games - +p.rating) > 200 };
+  // somebody who is learning the rules stays a beginner when games are imported: they may not even be theirs
+  const games = p.level === "new" && p.ratingPref !== "games" ? null : slow?.rating ?? null;
+  const used = games ?? stated ?? performance(gs, "slow", 3)?.rating ?? blitz?.rating ?? 1000;
+  return { games, n: slow?.n || 0, blitz: blitz?.rating ?? null, blitzN: blitz?.n || 0, stated, used };
 }
 export function playerElo(p) { return ratingInfo(p).used; }
 function moveCharacter(fen, mv) {
@@ -650,7 +650,7 @@ export function profileView(v, C) {
   const rep = A ? repertoireFromGames(A) : null;
   const weakCats = R ? Object.entries(R.cats).sort((a, b) => a[1].rating - b[1].rating).slice(0, 3).map(([c]) => c) : [];
   v.innerHTML = `<div class="card"><div class="stylehead"><span class="muted">You play like</span><h2>${{ Theoretician: "A planner", Activist: "An attacker", Reflector: "A strategist", Pragmatist: "A fighter" }[T.name] || C.esc(T.name)}</h2><p>${C.esc(T.traits)} <span class="muted">Like ${C.esc(T.examples)}. The book word for it is ${C.esc(T.name.toLowerCase())}.</span></p></div>
-    ${aggr !== null ? `<div class="scale"><span>Defensive</span><div role="img" aria-label="${aggr} of 100 towards attacking"><i style="left:${aggr}%"></i></div><span>Attacking</span></div>` : ""}<div class="stats"><div class="stat"><div class="v">${R ? R.elo : playerElo(p)}</div><div class="l">rating used for training${ratingInfo(p).games && ratingInfo(p).games !== playerElo(p) ? ` (your games: ${ratingInfo(p).games})` : ""}</div></div>${R ? `<div class="stat"><div class="v">${R.overall}</div><div class="l">test rating</div></div>` : ""}</div></div>
+    ${aggr !== null ? `<div class="scale"><span>Defensive</span><div role="img" aria-label="${aggr} of 100 towards attacking"><i style="left:${aggr}%"></i></div><span>Attacking</span></div>` : ""}<div class="stats"><div class="stat"><div class="v">${R ? R.elo : playerElo(p)}</div><div class="l">${ratingInfo(p).games ? `rating, from your last ${ratingInfo(p).n} rapid and classical games` : "starting rating"}</div></div>${R ? `<div class="stat"><div class="v">${R.overall}</div><div class="l">test rating</div></div>` : ""}</div></div>
     ${R ? `<div class="card"><h2>Player type (Lars Bo Hansen model)</h2><p class="small muted">Everyone has something of all four types; one usually dominates. Based on your test categories${(C.P().tests || []).some((t) => t.q && Object.keys(t.q).length) ? ", the questionnaire" : " (questionnaire not answered)"}${S ? " and your games" : ""}.</p>
       ${Object.entries(R.types).sort((a, b) => b[1] - a[1]).map(([k, x]) => `<div style="display:grid;grid-template-columns:105px 1fr 42px;gap:8px;align-items:center;margin:6px 0"><b>${PLAYER_TYPES[k].name}</b><div class="bar" style="height:10px"><div style="width:${x}%"></div></div><span>${x}%</span></div>`).join("")}</div>` : ""}
     <div class="card"><h2>What that means</h2>${R ? "" : `<p class="muted">Judged from your games. The Standard or Full test makes it more precise.</p>`}

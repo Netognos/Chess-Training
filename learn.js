@@ -536,7 +536,7 @@ function miniView(v, id, C) {
 function playView(v, C) {
   const p = C.P(); p.learn ||= {};
   // first game: start at about your own level (a 1100 player shouldn't start against a ≈400 computer)
-  const startLevel = (() => { const r = +p.rating || (p.level === "new" ? 400 : p.level === "rules" ? 600 : 900); const els = [400, 600, 800, 1000, 1300, 1600]; let n = 1; els.forEach((e, i) => { if (r >= e + 50) n = i + 1; }); return Math.min(n, 6); })();
+  const startLevel = (() => { const r = p.level === "new" ? 400 : p.level === "rules" ? 600 : C.elo ? C.elo() : 900; const els = [400, 600, 800, 1000, 1300, 1600]; let n = 1; els.forEach((e, i) => { if (r >= e + 50) n = i + 1; }); return Math.min(n, 6); })();
   const st = (p.learn.play ||= { level: startLevel, color: "w" });
   // two wins at a level: the next game is one level up
   let upMsg = "";

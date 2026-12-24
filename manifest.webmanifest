@@ -12,13 +12,13 @@
   "theme_color": "#1e3a30",
   "categories": ["games", "education", "sports"],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/king-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/king-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/king-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/king-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Test", "url": "./?tab=test", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Puzzles", "url": "./?tab=puzzles", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Test", "url": "./?tab=test", "icons": [{ "src": "icons/king-192.png", "sizes": "192x192" }] },
+    { "name": "Puzzles", "url": "./?tab=puzzles", "icons": [{ "src": "icons/king-192.png", "sizes": "192x192" }] }
   ]
 }
