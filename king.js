@@ -1,5 +1,5 @@
 // The coach: a chess king of the player's own colour that has come to life (our own drawing, plain SVG).
-//   kingSvg(side, mood)   side "white" | "black"; mood: calm, happy, proud, sly, thinking, worried, grave, shocked, lost
+//   kingSvg(side, mood)   side is no longer used; mood: calm, happy, proud, sly, thinking, worried, grave, shocked, lost
 // The king is made of what the pieces are made of (ivory or ebony), with gold, velvet and ermine. The eyes blink and
 // the chest breathes (review.css, class rv-king; off when the device asks for less motion).
 const LOOK = {
@@ -21,7 +21,9 @@ const MOOD = {
   lost: { l: [5, -4], r: [5, -4], open: 0.800, look: [0, 2.200], low: 1, mouth: "M50 95q10-7 20 0", pose: "translate(0 5) rotate(7 60 100)", tilt: 1 },
 };
 let n = 0;
-export function kingSvg(side = "white", mood = "calm") {
+// always the white king, whichever colour the player has (the first argument is kept for the callers)
+export function kingSvg(_side, mood = "calm") {
+  const side = "white";
   const L = LOOK[side] || LOOK.white, M = MOOD[mood] || MOOD.calm, id = `k${++n}`;
   const u = (x) => `url(#${id}${x})`;
   const grad = (k, c, a = 'x1="0" y1="0" x2="0" y2="1"') => `<linearGradient id="${id}${k}" ${a}>${c.map((x, i) => `<stop offset="${(i / (c.length - 1)).toFixed(2)}" stop-color="${x}"/>`).join("")}</linearGradient>`;
@@ -35,7 +37,7 @@ export function kingSvg(side = "white", mood = "calm") {
     thumb: `<path d="M88 142l3-13h22l4 13z" fill="${u("r")}" stroke="${L.robe[2]}" stroke-width="1.200"/><g transform="translate(0 -15)"><path d="M93 116c-1-7 1-12 3-17 1-4 7-3 7 1 0 4-1 8-1 11h9c4 0 5 5 2 6 3 2 2 6-1 7 2 2 1 6-2 6 1 3-1 6-4 6H94c-4 0-6-3-6-8s2-9 5-12z" fill="${u("s")}" stroke="${L.line}" stroke-width="1.300" stroke-linejoin="round"/><path d="M101 117h10M101 124h9M101 130h7" stroke="${L.line}" stroke-width="1" stroke-linecap="round" opacity=".7"/></g><path d="M89 119.500h23q3 0 3 4t-3 4H89q-3 0-3-4t3-4z" fill="${u("e")}" stroke="#a99c86" stroke-width="1.100"/>` };
   const orb = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${u("g")}" stroke="#6d4a0c" stroke-width=".9"/><circle cx="${x - r * 0.300}" cy="${y - r * 0.350}" r="${r * 0.280}" fill="#fff6d0"/>`;
   const gem = (x, c) => `<path d="M${x} 44.200l3 2.900-3 2.900-3-2.900z" fill="${c}" stroke="#6d4a0c" stroke-width=".7"/><path d="M${x} 45.200l1.400 1.700-2.600 0z" fill="#fff" opacity=".6"/>`;
-  return `<svg class="rv-king m-${mood}" viewBox="1 -3 118 143" role="img" aria-label="Your coach, the ${side} king">
+  return `<svg class="rv-king m-${mood}" viewBox="1 -3 118 143" role="img" aria-label="Your coach, the king">
   <defs>${grad("s", L.skin, 'x1="0.1" y1="0" x2="0.9" y2="1"')}${grad("h", L.hair)}${grad("r", L.robe)}${grad("v", L.velvet)}${grad("g", ["#fff0a8", "#e8b93c", "#a8730f"])}${grad("e", ["#ffffff", "#e6dccb"])}</defs>
   <g class="body">
     <path d="M3 142C4 116 22 106 42 101h36c20 5 38 15 39 41z" fill="${u("r")}" stroke="${L.robe[2]}" stroke-width="1.500"/>

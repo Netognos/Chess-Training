@@ -80,4 +80,4 @@ export const THEME_ABOUT = { "Attack & mate": "Finish an attack", Defence: "See 
 export const kingSays = (html, mood = "calm", side = "white") => `<section class="kingsays"><div class="ks-king">${kingSvg(side, mood)}</div><div class="ks-bub">${html}</div></section>`;
 
 // a small portrait next to a task
-export const kingFace = (side = "white", mood = "happy") => `<span class="kface" aria-hidden="true">${kingSvg(side, mood)}</span>`;
+export const kingFace = () => `<span class="kface" aria-hidden="true">${kingSvg("white", "happy").replace(/viewBox="[^"]*"/, 'viewBox="-3 -14 132 132"')}</span>`      /* a square around the middle of the head */;

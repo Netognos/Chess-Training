@@ -15,7 +15,7 @@ export const LB_HELP = `<b>How to enter moves</b><ul>
   <li><b>↶ Undo</b> takes back one move, <b>⏮ Start</b> jumps to the beginning, tap a move in a line to continue from there.</li></ul>`;
 // The bar above the board: which position, who is to move, the clock, and an ⓘ that opens the task over the board.
 export function stripHtml(esc, title, stm) {
-  return `<div class="tstrip taskline">${kingFace(stm === "w" ? "white" : "black")}<b>${stm === "w" ? "White" : "Black"}: find the best move</b>
+  return `<div class="tstrip taskline">${kingFace()}<b>${stm === "w" ? "White" : "Black"}: find the best move</b>
     <span class="tsr"><span>${esc(title)}</span><span id="timer">0:00</span><button class="linkbtn" id="tInfo" type="button">ⓘ What to do</button></span></div>`;
 }
 // open the task automatically the first time a kind of position is shown

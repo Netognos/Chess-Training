@@ -927,7 +927,11 @@ export function mount(el, data, opts = {}) {
     if (st.tour !== null && !b.querySelector(".rv-main-say")) { const x = b.querySelector(".rv-walk"); if (beat().list) { const l = [...b.querySelectorAll(".rv-takes li")]; while (over() && l.length > 1) l.pop().remove(); return; }
       if (x) { more.dataset.a = "report"; const c = b.querySelector(".rv-cap"); if (c && b.querySelector(".rv-mchip")) { c.remove(); if (!over()) return; } x.append(" ", more); while (over() && x.childNodes.length > 2) { const l = more.previousSibling.previousSibling || x.firstChild; if (l === more) break; const w = l.nodeType === 3 ? l.textContent.trimEnd().split(" ") : []; if (w.length > 1) { w.pop(); l.textContent = `${w.join(" ").replace(/[…,;:.]+$/, "")}…`; } else l.remove(); } } return; }
     if (!say) {                                    // a piece: the first parts, the rest in a sheet
-      const c = b.querySelector(".rv-card"); if (!c) return;
+      const c = b.querySelector(".rv-card");
+      if (!c) {      // before the first move: as many whole sentences as fit, the rest is in the story
+        const t = b.querySelector(".rv-text"); if (!t) return; const l = sentences(t.textContent); more.dataset.a = "report"; t.after(more);
+        while (over() && l.length > 1) { l.pop(); t.textContent = l.join(" "); } return;
+      }
       more.dataset.a = "more"; c.append(more);
       while (over() && c.children.length > 3) c.children[c.children.length - 2].remove();
       const x = c.children[1], w = x.textContent.split(" ");

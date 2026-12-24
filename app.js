@@ -202,7 +202,7 @@ function home(v) {
     bindProfileForm(v);
     $("#create").onclick = () => { const d = readProfile(v); if (!d.name) return toast("Fill in a name"); if (!d.level) return toast("Choose your level");
       if (Object.values(S.players).some((x) => x.name.trim().toLowerCase() === d.name.trim().toLowerCase())) return toast(`There is already a player called ${d.name}: pick another name (e.g. ${d.name} 2)`);
-      $("#toast").classList.add("hidden"); newPlayer(d); logEvent("profile", "Player created"); go("home"); };
+      $("#toast").classList.add("hidden"); newPlayer(d); logEvent("profile", "Player created"); go("home"); autoAt = 0; setTimeout(() => autoLoad(), 1500); };
     return;
   }
   // the pattern to work on, three positions a day; they are not counted again under Puzzles
@@ -223,7 +223,7 @@ function home(v) {
   const gs = realGames(p).sort((a, b) => (gameTime(b) ?? 0) - (gameTime(a) ?? 0)), mine = linked(p) ? gs.filter((g) => fromAccount(g, p)) : [], own = mine.length ? mine : gs, F10 = formOf(p, own), l10 = own.filter((g) => g.tc !== "bullet").slice(0, 10), acc = l10.map((g) => g.accuracy).filter((x) => x != null);
   const say = !nG && p.level !== "new" ? "Show me your games first. I look for the mistakes that cost you the most, and we train exactly those." : !next ? "You are done for today. Play a game, and I'll look at it with you." : pfRow && next.go === "daily" ? `Your most expensive habit is <b>${esc(PATTERN_NAMES[pfRow.k][0].toLowerCase())}</b>. Let's work on it: ${next.left} short position${next.left === 1 ? "" : "s"}.` : `Next up: <b>${esc(next.title.toLowerCase())}</b>.`;
   const main = !nG && p.level !== "new" ? ["games", "Add my games"] : next ? [next.go, T.some((t) => t.done || t.did) ? "Continue training" : "Start today's training"] : nG ? ["mygames", "Look at my games"] : ["learn:play", "Play the computer"];
-  v.innerHTML = `<section class="hero"><div class="hero-king">${kingSvg(gs[0]?.color === "b" ? "black" : "white", next || !nG ? "happy" : "proud")}</div><div class="hero-say"><p class="hero-hi">${hi}, ${esc(p.name)}</p><p>${say}</p><button class="btn big" data-go="${main[0]}">${main[1]}</button></div></section>
+  v.innerHTML = `<section class="hero"><div class="hero-king">${kingSvg("white", next || !nG ? "happy" : "proud")}</div><div class="hero-say"><p class="hero-hi">${hi}, ${esc(p.name)}</p><p>${say}</p><button class="btn big" data-go="${main[0]}">${main[1]}</button></div></section>
     <section class="card"><div class="card-head"><h2>Today</h2><span class="muted">${T.filter((t) => t.done).length} of ${T.length} done</span></div><div class="tasks">${T.map(taskRow).join("")}</div></section>
     ${F10.length ? `<section class="card form-card"><div class="card-head"><h2>Your form</h2><button class="linkbtn" data-go="report">Insights ›</button></div>
       <div class="kpis"><div><b>${R.used}</b><span>rating</span></div>${R.blitz ? `<div><b>${R.blitz}</b><span>blitz</span></div>` : ""}<div><b>${acc.length ? Math.round(acc.reduce((a, b) => a + b, 0) / acc.length) : "–"}</b><span>accuracy</span></div><div><b>${Math.round((100 * F10.reduce((a, s) => a + s, 0)) / F10.length)}%</b><span>score</span></div></div>
@@ -297,7 +297,7 @@ function account(v) {
   aiSettings(v.querySelector("#aiCardA")); bindProfileForm(v);
   $("#litSave").onclick = () => { const t = $("#lit").value.trim(); if (!t) { $("#litMsg").textContent = "Paste your Lichess token in the field first."; return; } setLichessToken(t); toast("Lichess token saved"); go("account"); };
   if ($("#litDel")) $("#litDel").onclick = () => { setLichessToken(""); toast("Lichess token removed"); go("account"); };
-  $("#saveP").onclick = () => { const d = readProfile(v); if (!d.name) return toast("Fill in a name"); Object.assign(p, d); save(); renderPicker(); v.querySelector("h2").textContent = p.name; toast("Profile saved"); };
+  $("#saveP").onclick = () => { const d = readProfile(v); if (!d.name) return toast("Fill in a name"); Object.assign(p, d); save(); renderPicker(); v.querySelector("h2").textContent = p.name; toast("Profile saved"); autoAt = 0; setTimeout(() => autoLoad(), 500); };
   $("#delP").onclick = () => { if (deletePlayer(p.id)) go("home"); };
 }
 function deletePlayer(id) {
@@ -388,6 +388,7 @@ function games(v) {
       <div class="row hidden" id="progBtns" style="gap:8px;margin-top:8px"><button class="btn secondary small" id="progPause">Pause</button><button class="btn secondary small" id="progCancel">Cancel analysis</button></div></div>
     <details class="small" style="margin-top:10px"><summary><b>Help</b></summary>    <p class="small muted"><b>On your phone:</b> keep the app open. The screen stays on during the analysis (it won't lock by itself). If it does lock or the app closes, the analysis picks up where it stopped as soon as you open the app again. For many games, a computer is faster.</p>
     <p class="small muted">Categories follow Lichess: base time + 40 × increment under 3 min is bullet, under 8 min blitz, under 25 min rapid, longer is classical. The same rule is used for Chess.com games, so 10+0 is rapid on both sites. Exact time controls override the categories. Already-analysed games are skipped, so you can safely stop and continue later. Lichess games with a server analysis go much faster. <b>Analysis depth</b>: how many half-moves Stockfish looks ahead in every position. It reaches that depth on any device; a phone simply takes longer. Elo = roughly how strong Stockfish plays at that depth, so how far above your level the judge is. Normal (16) is plenty for club games; each step of 2 deeper takes about 2-3× as long. The first moves of a game (theory) and positions that are already won or lost are searched 6 half-moves less deep. Leave "Max. number of games" empty to load every game in the period.</p></details></div>
+    ${linked(p) ? `<label class="card autocard"><input type="checkbox" id="autoL" ${p.autoLoad === false ? "" : "checked"}><span><b>Load new games by itself</b><small>When you open the app, new games from your accounts are added and analysed in the background.</small></span></label>` : ""}
     <div class="card"><h2>${list.length} game${list.length === 1 ? "" : "s"} analysed</h2>${list.length ? `
     <div class="row" style="margin-top:10px;gap:8px"><button class="btn" id="toMy">Open My games</button></div><p style="margin:22px 0 0"><button class="linkbtn danger" id="clearG">Delete all games</button></p>` : `<p class="muted">No games yet.</p>`}</div>`;
   const srcP = $("#srcP");
@@ -401,13 +402,14 @@ function games(v) {
     h.textContent = f.specific === null ? "Couldn't read that list. Write it like 3+0, 5+3, 15+10." : f.specific.length ? `Only ${f.specific.map(([b, i]) => fmtTc(b + "+" + i)).join(", ")} (the boxes above are ignored).` : f.cats.length ? `Loading ${f.cats.map((c) => TC_LABEL[c].toLowerCase()).join(", ")} games.` : "Tick at least one time control.";
     v.querySelectorAll("[data-tc]").forEach((x) => (x.closest(".chip").style.opacity = f.specific && f.specific.length ? ".45" : "")); };
   v.querySelectorAll("[data-tc]").forEach((x) => (x.onchange = hint)); $("#tcExact", v).oninput = hint; hint();
+  if ($("#autoL")) $("#autoL").onchange = (e) => { p.autoLoad = e.target.checked; if (p.autoLoad && p.auto) { delete p.auto.hold; delete p.auto.from; p.auto.full = false; } save(); if (p.autoLoad) autoLoad(true); };
   $("#go").onclick = () => runImport(v); if (running) syncProgBtns();
   const pq = loadQueue();
   if (running) { $("#prog").classList.remove("hidden"); }
   else if (pq && pq.items?.length) { $("#prog").classList.remove("hidden"); $("#progText").innerHTML = `Paused analysis: ${pq.items.length} game${pq.items.length === 1 ? "" : "s"} left. <a href="#" id="resumeQ">Continue</a> · <a href="#" id="dropQ">Cancel</a>`;
     $("#resumeQ").onclick = (e) => { e.preventDefault(); processQueue(pq); }; $("#dropQ").onclick = (e) => { e.preventDefault(); saveQueue(null); $("#jobBar").classList.add("hidden"); go("games"); }; }
   if ($("#toMy")) $("#toMy").onclick = () => go("mygames");
-  if ($("#clearG")) $("#clearG").onclick = () => { if (confirm("Delete all analysed games for this player? (Puzzles and log are kept.)")) { p.games = {}; save(); go("games"); } };
+  if ($("#clearG")) $("#clearG").onclick = () => { if (confirm("Delete all analysed games for this player? (Puzzles and log are kept.)")) { p.games = {}; p.auto = { ...(p.auto || {}), from: Date.now() }; save(); go("games"); } };
 }
 
 function mostFrequentName(pgns) { const c = {}; for (const x of pgns) for (const t of ["White", "Black"]) { const m = new RegExp(`\\[${t} "([^"]+)"`).exec(x); if (m) c[m[1]] = (c[m[1]] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0] || ""; }
@@ -469,7 +471,8 @@ async function fetchGames(p, opts, status) {
     if (skippedTc || skippedDate) { lastSkipNote = `Left out of the pasted games: ${[skippedTc ? `${skippedTc} with another time control than the ones you ticked` : "", skippedDate ? `${skippedDate} older than the period you chose` : ""].filter(Boolean).join(", ")}.`; toast(lastSkipNote); }
   }
   if (failed.length && !out.length) throw new Error(failed.join(" · "));
-  if (failed.length) toast(`Couldn't reach ${failed.map((f) => f.split(":")[0]).join(" and ")}; loading the other games.`);
+  opts.failed = failed.length;
+  if (failed.length && !opts.quiet) toast(`Couldn't reach ${failed.map((f) => f.split(":")[0]).join(" and ")}; loading the other games.`);
   // newest first, capped
   const dateOf = (x) => ((/\[UTCDate "([^"]+)"/.exec(x.pgn) || /\[Date "([^"]+)"/.exec(x.pgn) || [])[1] || "");
   out.sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
@@ -487,7 +490,7 @@ async function keepAwake(on) {
     if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch (e) { console.warn("Wake lock", e); }
 }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && running) keepAwake(true); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && running && !running.auto) keepAwake(true); });
 function jobUI(text, pct) {
   const b = $("#jobBar"); b.classList.remove("hidden"); b.classList.toggle("ongames", tab === "games" && !!$("#progText")); // the Games page has its own bar
   $("#jobText").textContent = text; if (pct !== undefined) $("#jobFill").style.width = pct.toFixed(1) + "%";
@@ -566,10 +569,10 @@ async function processQueue(q) {
   const p = S.players[q.player];
   if (!p) { saveQueue(null); return; }
   let onCancel; const cancelled = new Promise((r) => (onCancel = r));
-  const R = (running = { stop: false, cancel: () => { R.stop = true; R.cancelled = true; onCancel(); } }); q.paused = false; saveQueue(q);
+  const R = (running = { auto: !!q.auto, stop: false, cancel: () => { R.stop = true; R.cancelled = true; onCancel(); } }); q.paused = false; saveQueue(q);
   $("#jobStop").textContent = "Pause"; $("#jobStop").classList.remove("hidden"); $("#jobCancel").classList.remove("hidden");
-  await keepAwake(true);
-  const n = Math.min(engineCount(), q.items.length);
+  if (!q.auto) await keepAwake(true);
+  const n = Math.min(q.auto ? Math.max(1, Math.floor(engineCount() / 2)) : engineCount(), q.items.length);      // by itself: half of the engines, the app stays quick
   jobUI(`Starting ${n} Stockfish engine${n > 1 ? "s" : ""}… (${q.items.length} games to go)`);
   const engines = enginePool(n);
   const book = await import("./book.js").then((m) => m.BOOK).catch(() => null);
@@ -580,7 +583,7 @@ async function processQueue(q) {
     const doneNow = q.done - doneAtStart, el = (Date.now() - t0) / 1000;
     const eta = doneNow ? Math.round(el / doneNow * q.items.length / 60) : null;
     const dep = depths.length ? Math.round(depths.reduce((a, b) => a + b, 0) / depths.length) : null;
-    jobUI(`Analysing ${p.name}: ${q.done} of ${q.total} games done · ${n} engine${n > 1 ? "s" : ""}${dep ? ` · depth ${q.depth && dep < q.depth - 1 ? `≈${dep} (target ${q.depth}: some positions hit the 15 s limit)` : `≈${dep}`}` : ""}${eta !== null ? (eta < 1 ? " · less than a minute left" : ` · ~${eta} min left`) : ""}${wakeLock ? " · screen stays on" : ""}`, 100 * (q.done + partial) / q.total);
+    jobUI(q.auto ? `Analysing your new games: ${q.done} of ${q.total} done${eta === null ? "" : eta < 1 ? " · less than a minute left" : ` · ~${eta} min left`}` : `Analysing ${p.name}: ${q.done} of ${q.total} games done · ${n} engine${n > 1 ? "s" : ""}${dep ? ` · depth ${q.depth && dep < q.depth - 1 ? `≈${dep} (target ${q.depth}: some positions hit the 15 s limit)` : `≈${dep}`}` : ""}${eta !== null ? (eta < 1 ? " · less than a minute left" : ` · ~${eta} min left`) : ""}${wakeLock ? " · screen stays on" : ""}`, 100 * (q.done + partial) / q.total);
   };
   const inflight = new Set();
   const worker = async (eng, wi) => {
@@ -594,7 +597,7 @@ async function processQueue(q) {
       progress[wi] = 0;
       if (R.cancelled) return;
       q.items.splice(q.items.indexOf(it), 1); inflight.delete(it); q.done++;
-      if (r.skipped) q.skipped++;
+      if (r.skipped) { q.skipped++; p.skipGames = [...(p.skipGames || []), gameKey(it.pgn)].slice(-300); }
       else { const link = (/\[Link "([^"]+)"/.exec(it.pgn) || [])[1]; if (link) { r.site = link; r.id = link; } if (q.src === "computer game") r.vsComputer = true; /* practice game: replay + puzzles, but kept out of the stats */ p.games[r.id] = r; q.added++; if (r.depth) depths.push(r.depth); save(); }
       saveQueue(q); show();
     }
@@ -618,12 +621,50 @@ async function processQueue(q) {
       return;
     }
     saveQueue(null);
+    if (q.auto) {
+      for (const e of pool) e.terminate(); pool.length = 0;
+      jobDone(q.added ? `${q.added} new game${q.added === 1 ? "" : "s"} analysed.` : "No new games to analyse.");
+      if (q.added) { buildReport(p); logEvent("analysis", `${q.added} new game${q.added === 1 ? "" : "s"} loaded by itself. Total ${Object.keys(p.games).length}.`); if (P() === p && (tab === "home" || (tab === "mygames" && !curNav?.arg?.id))) { const y = scrollY; go(tab); scrollTo(0, y); } }
+      return;
+    }
     for (const e of pool) e.terminate(); pool.length = 0; // free the extra workers
     const secs = Math.round((Date.now() - t0) / 1000 + (q.secs || 0));
     jobDone(`Done: ${q.added} game${q.added === 1 ? "" : "s"} analysed in ${secs < 60 ? secs + " s" : "~" + Math.round(secs / 60) + " min"}${q.skipped ? `, ${q.skipped} skipped (too short or the name didn't match)` : ""}.${lastSkipNote ? " " + lastSkipNote : ""}`); lastSkipNote = "";
     if (q.added) { buildReport(p); logEvent("analysis", `${q.added} game${q.added === 1 ? "" : "s"} analysed (${q.src}). Total ${Object.keys(p.games).length}.`); toast("Analysis done. See Report."); if (S.current === p.id && tab === "games") setTimeout(() => go("report"), 900); }
   } finally { running = null; keepAwake(false); }
 }
+// New games come in by themselves: when the app opens or comes back to the front, it asks the linked accounts what is new
+// and analyses it in the background. The first time the last 3 months, newest first, at most AUTO_MAX at a time; the next visit goes on.
+const AUTO_MAX = 40, AUTO_EVERY = 5 * 60000;
+let autoAt = 0, autoBusy = false;
+async function autoLoad(force = false) {
+  const p = P();
+  if (!p || !linked(p) || p.autoLoad === false || running || autoBusy || loadQueue() || navigator.onLine === false || document.visibilityState === "hidden") return;
+  if (!force && Date.now() - autoAt < AUTO_EVERY) return;
+  if (p.auto?.hold === today() && !force) return;      // cancelled today: not again today
+  autoAt = Date.now(); autoBusy = true;
+  const work = async () => {
+    const IO = importOpts(), key = accountsOf(p), full = p.auto?.key === key && p.auto.full, now = Date.now();
+    const since = full ? p.auto.at - 7 * 86400000 : now - 91 * 86400000, from = p.auto?.from || 0;
+    const opts = { quiet: true, lichess: !!p.lichess, chesscom: !!p.chesscom, pgn: false, months: (now - Math.max(since, from)) / (30.4 * 86400000), tf: { cats: IO.cats, exact: IO.exact || "", specific: parseTcList(IO.exact || "") || [] }, num: Infinity };
+    const list = await fetchGames(p, opts, () => {}), skip = new Set(p.skipGames || []);
+    // a game pasted from a file earlier has another key: same players, same moves
+    const tag = (pgn, k) => (new RegExp(`\\[${k} "([^"]*)"`).exec(pgn) || [])[1] || "", who = (w, b) => `${w}|${b}`.toLowerCase(), have = {};
+    for (const g of Object.values(p.games)) if (g.san) (have[who(g.white, g.black)] ||= []).push(g.san.join(" "));
+    const known = (pgn) => { const L = have[who(tag(pgn, "White"), tag(pgn, "Black"))]; if (!L) return false; try { return L.includes(parseGame(pgn).moves.map((m) => m.san).join(" ")); } catch { return false; } };
+    const fresh = list.filter((x) => { const k = gameKey(x.pgn); return !p.games[k] && !skip.has(k) && !known(x.pgn); });
+    if (running || !S.players[p.id] || p.autoLoad === false || accountsOf(p) !== key) return;
+    // "full": everything up to now is in; only then the next visit may look at the last days alone
+    if (!opts.failed) p.auto = { key, at: full || fresh.length <= AUTO_MAX ? now : p.auto?.at || 0, full: fresh.length <= AUTO_MAX, from }; save();
+    if (!fresh.length) return;
+    const items = fresh.slice(0, AUTO_MAX), q = { auto: true, player: p.id, items, total: items.length, done: 0, added: 0, skipped: 0, depth: IO.depth || 16, src: "new games", started: new Date().toISOString() };
+    saveQueue(q); await processQueue(q);
+  };
+  try { if (navigator.locks) await navigator.locks.request("chesscoach-auto", { ifAvailable: true }, (l) => (l ? work() : null)); else await work(); }
+  catch (e) { console.warn("New games", e); } finally { autoBusy = false; }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") autoLoad(); });
+window.addEventListener("online", () => autoLoad());
 function resumeBanner() {
   const q = loadQueue();
   if (!q || running) return;
@@ -893,7 +934,7 @@ function puzzles(v, arg) {
     } catch (e) { console.warn(e); } })(); }
     const side = cur.fen.split(" ")[1] === "w" ? "White" : "Black";
     const ev = cur.evalBefore, evTxt = Math.abs(ev) >= 90 ? (ev > 0 ? "you have a forced mate" : "you are getting mated") : Math.abs(ev) < 0.7 ? `about equal` : p.level === "new" ? (ev >= 3 ? "you are clearly winning" : ev > 0 ? "you are a bit better" : ev <= -3 ? "you are clearly losing" : "you are a bit worse") : `you are ${ev > 0 ? "better" : "worse"} (Stockfish ${ev > 0 ? "+" : ""}${ev})`;
-    $("#pinfo").innerHTML = `${kingFace(side === "White" ? "white" : "black")}<b>${side === "White" ? "White" : "Black"}: ${cur.spot ? `${esc(cur.spot)} was a mistake. How do you punish it?` : cur.bank ? "find the winning move" : "find a better move"}</b> <span class="small muted">${cur.bank ? `From another game (Lichess puzzle, rated ${cur.r}).` : String(cur.key || "").startsWith("rv:") ? `From the coach review of ${esc(cur.game || "a game")}, move ${cur.moveNo}.` : cur.spot ? `Move ${cur.moveNo} of your game, seen from the other side.` : `Move ${cur.moveNo} of your game, ${evTxt}.`}</span><br><span class="small muted">${cur.bank ? "" : cur.spot ? "You made this mistake: see what your opponent could do, and you will not allow it again." : String(cur.key || "").startsWith("rv:") ? "" : cur.played === "?" ? "Your own position." : `In the game you played <b>${esc(cur.played)}</b>${cur.game && cur.game.startsWith("http") ? ` · <a href="${esc(cur.game)}" target="_blank" rel="noopener">game</a>` : ""}.`}</span>`;
+    $("#pinfo").innerHTML = `${kingFace()}<b>${side === "White" ? "White" : "Black"}: ${cur.spot ? `${esc(cur.spot)} was a mistake. How do you punish it?` : cur.bank ? "find the winning move" : "find a better move"}</b> <span class="small muted">${cur.bank ? `From another game (Lichess puzzle, rated ${cur.r}).` : String(cur.key || "").startsWith("rv:") ? `From the coach review of ${esc(cur.game || "a game")}, move ${cur.moveNo}.` : cur.spot ? `Move ${cur.moveNo} of your game, seen from the other side.` : `Move ${cur.moveNo} of your game, ${evTxt}.`}</span><br><span class="small muted">${cur.bank ? "" : cur.spot ? "You made this mistake: see what your opponent could do, and you will not allow it again." : String(cur.key || "").startsWith("rv:") ? "" : cur.played === "?" ? "Your own position." : `In the game you played <b>${esc(cur.played)}</b>${cur.game && cur.game.startsWith("http") ? ` · <a href="${esc(cur.game)}" target="_blank" rel="noopener">game</a>` : ""}.`}</span>`;
     $("#pReadOut").classList.add("hidden"); $("#pSheetOut").classList.add("hidden"); $("#pWhyOut").innerHTML = "";
   };
   $("#pCheck").onclick = async () => {
@@ -994,7 +1035,7 @@ function endgames(v, arg) {
     cur = e; moves = 0; over = false; hints = 0; prevMate = null; posSeen = {};
     brd.setFen(e.fen); brd.setOrientation(e.side); brd.locked = true; brd.setArrows([]);
     const goalTxt = e.goal === "win" ? `Win with ${e.side === "w" ? "White" : "Black"}${e.limit ? ` within ${e.limit} moves` : ""}` : `Hold the draw with ${e.side === "w" ? "White" : "Black"}`;
-    { const b0 = brd.el.parentElement; let h = b0.querySelector(".taskline"); if (!h) { h = document.createElement("div"); h.className = "taskline"; b0.prepend(h); } h.innerHTML = `${kingFace(e.side === "w" ? "white" : "black")}<b>${goalTxt}</b><span>${esc(e.theme)}</span>`; }
+    { const b0 = brd.el.parentElement; let h = b0.querySelector(".taskline"); if (!h) { h = document.createElement("div"); h.className = "taskline"; b0.prepend(h); } h.innerHTML = `${kingFace()}<b>${goalTxt}</b><span>${esc(e.theme)}</span>`; }
     panel.innerHTML = `<h2>${esc(e.theme)}</h2><div class="small muted">${esc(e.level || "")}${e.r ? ` · ≈${e.r}` : ""}</div>
       <p><b>Task:</b> ${goalTxt}.</p>${e.opp ? `<p class="small"><b>What the computer tries:</b> ${esc(e.opp)}</p>` : ""}
       ${e.question ? `<div id="q"><p><b>First, a question:</b> ${esc(e.question.prompt)}</p><div class="row">${e.question.options.map((o) => `<button class="btn secondary" data-a="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>` : ""}
@@ -1482,7 +1523,7 @@ function gameDetailHtml(g, dt, resW) {
   const R0 = resW(g), n = (l) => g.errors.filter((x) => x.label === l).length;
   return `<div class="gdetail"><div class="gtop"><section class="card ghead"><span class="gres ${R0.toLowerCase()}">${R0}</span><div><h2>${esc(opp || "?")}</h2><p class="small muted">${dt(g)} · you played ${g.color === "w" ? "White" : "Black"} · ${esc(g.opening || "")}${g.termination && !/^normal$/i.test(g.termination) ? ` · ${esc(g.termination)}` : ""}${g.site && /^https?:/.test(g.site) ? ` · <a href="${esc(g.site)}" target="_blank" rel="noopener">open on the site</a>` : ""}</p></div><button id="gdClose" hidden></button>
     ${beg ? "" : `<div class="kpis"><div><b>${g.accuracy == null ? "–" : Math.round(g.accuracy)}</b><span>accuracy</span></div><div><b>${n("mistake")}</b><span>mistake${n("mistake") === 1 ? "" : "s"}</span></div><div><b>${n("blunder")}</b><span>blunder${n("blunder") === 1 ? "" : "s"}</span></div></div>`}</section>
-    ${g.san && !beg ? `<section class="card coachbox"><div class="hero-king">${kingSvg(g.color === "b" ? "black" : "white", "happy")}</div><div id="gdCoach" class="cr-box"></div></section>` : ""}</div>
+    ${g.san && !beg ? `<section class="card coachbox"><div class="hero-king">${kingSvg("white", "happy")}</div><div id="gdCoach" class="cr-box"></div></section>` : ""}</div>
     <section class="card">    ${beg ? `${good.length ? `<p class="feedback ok">Good: you won ${good.map((x) => `a ${PN[x]}`).join(", ")}${/[#]$/.test(g.san[g.san.length - 1] || "") && g.score === 1 ? ", and you gave checkmate" : ""}.</p>` : ""}<p>${ser.length ? `You made <b>${ser.length} mistake${ser.length === 1 ? "" : "s"}</b> you can learn from (a piece you lost or could have won, or a checkmate). The board starts at the first one: read what happened, then press ▶ to see the game go on.` : "No mistakes where you lost or missed a piece. Well played!"}${ser0.length > ser.length ? ` <span class="muted">Stockfish would also have played ${ser0.length - ser.length} other move${ser0.length - ser.length === 1 ? "" : "s"} differently; that's for later, once you know the basics.</span>` : ""}</p>` : ""}
     ${g.san ? `<div class="gd2"><div><div id="gdBoard"></div><div class="row" style="gap:6px;margin-top:6px"><button class="btn secondary small" id="gdStart">⏮</button><button class="btn secondary small" id="gdBack">◀</button><button class="btn secondary small" id="gdFwd">▶</button><button class="btn secondary small" id="gdEnd">⏭</button><button class="btn small" id="gdNextErr" title="Jump to your next mistake (key N)">Next mistake</button><button class="btn secondary small" id="gdBoardOpen">Open on Board</button></div><div id="gdNote" class="small" style="margin-top:8px"></div></div>
       <div><div class="small muted" style="display:flex;justify-content:space-between"><span>▲ better for you</span><span>▼ better for your opponent</span></div><div id="gdGraph" class="evgraph" title="Evaluation through the game; tap to jump"></div><div class="legend">Tap a move or the graph.<br><b style="color:var(--bad)">Red</b> big mistake, <b style="color:var(--warn,#b5651d)">orange</b> mistake, <span style="text-decoration:underline dotted">dotted</span> small slip</div><div class="gdmoves" id="gdMoves"></div></div></div>`
@@ -1927,6 +1968,7 @@ if (!standalone() && /iPhone|iPad|iPod/.test(navigator.userAgent)) $("#installBt
 if (!S.current || !S.players[S.current]) S.current = Object.keys(S.players)[0] || null;
 $("#jobCancel").onclick = () => {
   if (!confirm("Cancel this analysis? Games that are finished are kept; the rest is dropped.")) return;
+  { const pl = S.players[loadQueue()?.player]; if (pl && loadQueue().auto) { pl.auto = { ...(pl.auto || {}), hold: today(), full: false }; save(); } }
   if (running) { running.cancel(); return; }
   const q = loadQueue(); for (const e of pool) e.terminate(); pool.length = 0; saveQueue(null);
   jobDone(q ? `Analysis cancelled. ${q.added || 0} game${q.added === 1 ? "" : "s"} finished and kept, ${q.items?.length || 0} not analysed.` : "Analysis cancelled."); if (tab === "games") go("games");
@@ -1935,7 +1977,7 @@ $("#jobStop").onclick = () => {
   if (running) { running.stop = true; $("#jobStop").classList.add("hidden"); $("#jobText").textContent = "Pausing: the games being analysed now are finished first… (Cancel stops at once)"; return; }
   const q = loadQueue(); if (q && q.items?.length) processQueue(q);
 };
-setTimeout(resumeBanner, 800);
+setTimeout(resumeBanner, 800); setTimeout(() => autoLoad(), 2500);
 const startTab = new URLSearchParams(location.search).get("tab");
 go(startTab && views[startTab] ? startTab : "home");
 window.__chesscoach = { get state() { return S; }, go };
