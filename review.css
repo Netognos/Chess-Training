@@ -172,3 +172,7 @@ body.review-standalone {
 .rv-live { margin: 0 0 10px; padding: 8px 12px; border-left: 4px solid #e0a81c; background: #fff8e3; color: #3d3310; border-radius: 6px; }
 
 .rv-over .near::after { background: #fff; border-color: #1f9d57; }
+
+.rv-hum { font: inherit; font-size: .82rem; font-weight: 600; padding: 3px 10px; border: 1.5px solid #8a9791; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+.rv-humtext { color: var(--muted, #5d6b65); margin-top: 6px; } .rv-humbox { border-left: 4px solid #8a9791; padding: 2px 0 2px 12px; margin: 6px 0 10px; } .rv-humbox .rv-row { flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.rv-humnum { width: 9.5em; padding: 6px 8px; font: inherit; } .rv-humsys { padding: 6px 4px; font: inherit; max-width: 100%; } .rv-human { margin: 0 0 12px; }

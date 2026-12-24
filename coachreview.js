@@ -22,7 +22,9 @@ export const info = (key) => tx(["info"], "readonly", (t) => t.objectStore("info
 async function tidy() { const all = (await tx(["info"], "readonly", (t) => t.objectStore("info").getAll())).filter((x) => x.auto).sort((a, b) => b.made - a.made); for (const x of all.slice(10)) await remove(x.key); }
 const opened = async (key) => { const r = await info(key); if (r?.auto) { delete r.auto; await tx(["info"], "readwrite", (t) => { t.objectStore("info").put(r); }); } if (now?.rec?.key === key) delete now.rec.auto; };
 export async function load(key) { opened(key).catch(() => {}); if (live.key === key && live.data) return live.data; const s = await tx(["data"], "readonly", (t) => t.objectStore("data").get(key)); return s ? JSON.parse(s) : null; }
-export const remove = (key) => tx(["info", "data"], "readwrite", (t) => { t.objectStore("info").delete(key); t.objectStore("data").delete(key); });
+export const remove = (key) => tx(["info", "data"], "readwrite", (t) => { t.objectStore("info").delete(key); t.objectStore("data").delete(key); t.objectStore("data").delete(`${key}#human`); });
+// what the human-move model said about a review
+export const human = { get: async (key) => { try { const s = await tx(["data"], "readonly", (t) => t.objectStore("data").get(`${key}#human`)); return s ? JSON.parse(s) : null; } catch { return null; } }, set: (key, x) => tx(["data"], "readwrite", (t) => { t.objectStore("data").put(JSON.stringify(x), `${key}#human`); }).catch(() => {}) };
 
 // ---------- the PGN of a stored game
 const esc = (s) => String(s).replace(/[\\"]/g, "\\$&");

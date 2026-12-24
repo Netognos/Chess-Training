@@ -38,7 +38,7 @@ export function mount(el, data, opts = {}) {
   const H = data.headers || {};
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
   const st = { k: 0, line: null, j: 0, row: null, sel: null, at: null, layers: new Set(["best", "threat", "plan"]), orient: opts.orientation || data.orientation || "w", full: store.get("rvFull") === "1", puzzle: null, shown: false };
-  if (opts.resume) for (const k of ["k", "sel", "at", "orient", "full", "layers"]) st[k] = opts.resume[k];      // the same page with better content
+  if (opts.resume) for (const k of ["k", "sel", "at", "orient", "full", "layers", "hum"]) st[k] = opts.resume[k];      // the same page with better content
   if (!opts.resume && store.get("rvValues") === "1") st.layers.add("values");
   if (!opts.resume && store.get("rvReady") !== "0") st.layers.add("ready");
   const CV0 = data.coach_view || null;
@@ -556,10 +556,24 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
   const part = (title, html, open = false) => html ? `<details class="rv-part"${open || wide() ? " open" : ""}><summary>${title}</summary>${html}</details>` : "";
   const moments = (main) => { const l = MOM.map((m, i) => [m, i]).filter(([m]) => main === null || !!m.main === main); return l.length ? `<ol class="rv-moments">${l.map(([m, i]) => `<li><button class="rv-step" data-k="${+m.ply - 1}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.side)} · ${esc(KIND[m.kind] || m.kind)}</span><br>${esc(m.text)}${m.critical ? `<br><span class="small"><b>Critical moves:</b> ${esc(m.critical)}.</span>` : ""}</button>${m.puzzle ? ` <button class="btn small secondary" data-a="pz:${i}">Try it</button>` : ""}</li>`).join("")}</ol>` : ""; };
   // the first page, told by a teacher (research/cu/teacher.py): story, three moments in three steps, one aim per side, one habit
+  // what players of this level find: one line for the game, and the box behind the label of a move
+  function humanLine() {
+    const H = opts.human; if (!H) return "";
+    if (H.state === "off" && !H.summary().text) return H.asked ? `<p class="rv-human small"><button class="rv-link" data-a="humon">Which mistakes could you have found?</button></p>` : `<p class="rv-human">Which mistakes could you have found, and which are normal to miss at your level? <button class="btn small secondary" data-a="humon">Find out (${H.MB} MB, once)</button> <button class="rv-link small" data-a="humno">Not now</button></p>`;
+    if (H.state === "error") return `<p class="rv-human small muted">The estimate of what players of your level find could not be made. <button class="rv-link" data-a="humon">Try again</button></p>`;
+    const S = H.summary(); if (!S.text) return H.state === "busy" ? `<p class="rv-human small muted">${H.load < 1 ? `Loading the model of human play: ${Math.round(H.load * 100)}%` : "Looking at what players of your level find…"}</p>` : "";
+    const mv = (k, t) => `<button class="rv-link" data-k="${k}">${esc(t)}</button>`, name = (k) => `${P[k].num.replace(/\.+$/, "")}${P[k].color === "w" ? "." : "..."}${P[k].san}`;
+    return `<p class="rv-human"><b>${esc(S.lead)}</b> ${S.parts.map((x) => S.n === 1 || !["find", "normal", "hard"].includes(x.key) ? (x.moves.length === 1 ? mv(x.moves[0], x.text) : esc(x.text)) : `${esc(x.text)} (${x.moves.map((k) => mv(k, name(k))).join(", ")})`).join(", ")}.</p>`;
+  }
+  function humanBox(h) {
+    const H = opts.human, me = H.levels[H.side === "w" ? "white" : "black"];
+    return `<div class="rv-humbox"><p class="small">${h.more.map(esc).join("<br>")}</p><div class="rv-row"><span class="small">Your level: <b>${Math.round(me.elo)}</b> (Lichess rapid)${me.elo >= 2000 ? ". From 2000 on it is one level" : ""}</span><button class="btn small secondary" data-a="hum-">−100</button><button class="btn small secondary" data-a="hum+">+100</button></div>
+      <div class="rv-row"><input type="number" class="rv-humnum" inputmode="numeric" min="100" max="3000" placeholder="or your rating" aria-label="Your rating"><select class="rv-humsys" aria-label="Where"><option value="chesscom rapid">Chess.com rapid</option><option value="chesscom blitz">Chess.com blitz</option><option value="lichess rapid">Lichess rapid</option><option value="lichess blitz">Lichess blitz</option><option value="fide classical">FIDE</option></select><button class="btn small secondary" data-a="humset">Use</button>${H.kept ? "" : `<button class="btn small secondary" data-a="humkeep">Keep this for all my ${esc(H.system.replace("chesscom", "Chess.com").replace("lichess", "Lichess").replace(/^fide.*/, "FIDE"))} games</button>`}</div></div>`;
+  }
   function teachPart(T) {
     const both = (o, f) => SIDES.map(([sd]) => (o?.[sd] ? `<div><b>${esc(sideName(sd))}</b>${f(o[sd], sd)}</div>` : "")).join("");
     const go = (i, t) => `<button class="rv-link" data-k="${i}">${t}</button>`;
-    return `<h4>The story of the game</h4><p class="rv-text">${esc(T.story.map(say).join(" "))}</p>
+    return `${humanLine()}<h4>The story of the game</h4><p class="rv-text">${esc(T.story.map(say).join(" "))}</p>
       ${T.opening ? `<h4>The opening in this game</h4><p class="rv-text">${esc(say(T.opening))}</p>` : ""}
       ${T.moments.length ? `<h4>${["", "The moment", "The two moments", "The three moments"][T.moments.length]} that decided it</h4>${T.moments.map((m) => `<div class="rv-three"><p class="rv-text"><button class="rv-step" data-k="${m.idx}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.turn)}</span></button></p>
         ${[["What goes wrong", m.what], ["What happened", m.used], ["Better", m.better]].filter((x) => x[1]).map(([h, t]) => `<p class="rv-text"><b>${h}.</b> ${esc(say(t))}</p>`).join("")}${deeper(P[m.idx])}</div>`).join("")}` : ""}
@@ -663,15 +677,15 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
         <p class="small muted">Each move is played on the board first and explained after it. Blue arrows show what that player wants next; the card gives the reason and the goal. Tap any piece for its story: what it is worth, why, and where it would be worth more or less.</p></div>${CV ? coachViewCard() : ""}${openingCard()}`;
       return;
     }
-    const mom = MOM.find((m) => +m.ply === +p.ply), missed = p.mark === "missed", brief = BRIEF[st.k], ls = linesNow();
+    const hum = opts.human?.at(st.k - 1, st.level) || null, mom = MOM.find((m) => +m.ply === +p.ply), missed = p.mark === "missed", brief = BRIEF[st.k], ls = linesNow();
     pn.innerHTML = `${piece}
       <div class="rv-card">
         <div class="rv-mhead"><span class="rv-big c-${p.cls}">${esc(p.num.replace("...", "…"))} ${esc(p.san)}${esc(missed ? "" : p.symbol)}</span>
-          <span class="rv-badge b-${missed ? "inaccuracy" : p.cls}">${missed ? "Missed chance" : CLS_TEXT[p.cls]}</span><span class="rv-ev">${esc(evalStr(p.eval))} → ${esc(evalStr(p.eval_after))}</span></div>
-        <p class="rv-text">${esc(say(shortText(p)))}</p>${deeper(p)}
+          <span class="rv-badge b-${missed ? "inaccuracy" : p.cls}">${missed ? "Missed chance" : CLS_TEXT[p.cls]}</span>${hum ? `<button class="rv-hum" data-a="hum" aria-expanded="${!!st.hum}">${esc(hum.chip)}</button>` : ""}<span class="rv-ev">${esc(evalStr(p.eval))} → ${esc(evalStr(p.eval_after))}</span></div>
+        <p class="rv-text">${esc(say(shortText(p)))}</p>${hum ? `<p class="rv-text rv-humtext">${esc(hum.text)}</p>${st.hum ? humanBox(hum) : ""}` : ""}${deeper(p)}
         ${p.order ? `<p class="rv-text"><b>Why this order?</b> ${esc(say(p.order))}</p>` : ""}
         ${patternLine(p.pattern)}
-        ${mom?.critical && st.level !== "beginner" ? `<p class="rv-text small"><b>Critical moves:</b> ${esc(mom.critical)}.</p>` : ""}
+        ${mom?.critical && st.level !== "beginner" && (!hum || st.full) ? `<p class="rv-text small"><b>Critical moves:</b> ${esc(mom.critical)}.</p>` : ""}
         ${p.easier && !mom?.text.includes(p.easier) ? `<p class="rv-text small">${esc(p.easier)}</p>` : ""}
         ${mom?.ask ? `<p class="rv-rule"><b>Ask yourself:</b> ${esc(mom.ask)}</p>` : ""}
         ${mom?.rule ? `<p class="rv-rule"><b>Rule:</b> ${esc(mom.rule)}</p>` : ""}
@@ -709,6 +723,12 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     else if (a === "addpz") { const n = opts.addPuzzles((CV.exercises || []).map((x) => ({ ...x, game: `${H.White || "?"} - ${H.Black || "?"}`, date: H.Date || "" }))); const t = $("#rvAdded"); if (t) t.textContent = n ? `${n} added: they come back in Train → Puzzles.` : "Already in your puzzles."; }
     else if (a.startsWith("pz:")) { const m = MOM[+a.slice(3)]; go(+m.ply - 1); st.puzzle = m; st.shown = false; render(); }
     else if (a === "pzshow") { st.shown = true; render(); }
+    else if (a === "hum") { st.hum = !st.hum; panel(); }
+    else if (a === "humon") { opts.human.start(true); }
+    else if (a === "humno") { opts.human.no(); }
+    else if (a === "hum-" || a === "hum+") opts.human.set(opts.human.shift + (a === "hum+" ? 100 : -100));
+    else if (a === "humkeep") opts.human.keep();
+    else if (a === "humset") { const n = +$(".rv-humnum").value; if (n >= 100 && n <= 3000) opts.human.from(n, $(".rv-humsys").value); }
     else if (a.startsWith("lv:")) { setLevel(a.slice(3)); render(); }
     else if (a === "pzexit") go(st.k + 1);
   }
@@ -779,7 +799,8 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
   }
 
   // what the background has finished: the worth of the pieces, the squares of some positions
-  const patch = (what, ks) => { if (what === "values") shown = null; if (what === "squares" && ks?.includes(st.k)) shown = null; if (!st.line && (what === "values" || ks?.includes(st.k))) { draw(); panel(); } };
+  const patch = (what, ks) => {
+    if (what === "human") { const f = document.activeElement; if (!(f && el.contains(f) && f.matches("input,select")) && !st.line) panel(); return; } if (what === "values") shown = null; if (what === "squares" && ks?.includes(st.k)) shown = null; if (!st.line && (what === "values" || ks?.includes(st.k))) { draw(); panel(); } };
   graph(); moves(); render();
   return { go, state: st, patch };
 }
@@ -795,8 +816,8 @@ export async function reviewPage(root, { names = [], addPuzzles = null, onPatter
     <div id="rvMine"></div>
     <div id="rvList"></div></div><div id="rvView"></div>`;
   const list = root.querySelector("#rvList"), view = root.querySelector("#rvView");
-  let api = null, box = null, key0 = null, off = null;
-  const place = (data, resume) => { const d = document.createElement("div"); view.replaceChildren(d); if (key0) { box = document.createElement("p"); box.className = "rv-live small"; } api = mount(d, data, { orientation: orient(data), onPattern, addPuzzles, resume, look: key0 && device?.live?.key === key0 ? device.look : null }); if (box) { d.prepend(box); note(); } };
+  let api = null, box = null, key0 = null, off = null, human = null, saved = null;
+  const place = (data, resume) => { const d = document.createElement("div"); view.replaceChildren(d); if (key0) { box = document.createElement("p"); box.className = "rv-live small"; } human?.stop(); human = device?.humanFor && key0 ? device.humanFor(key0, data, orient(data), saved, () => { if (api) api.patch("human"); }) : null; api = mount(d, data, { orientation: orient(data), onPattern, addPuzzles, resume, human, look: key0 && device?.live?.key === key0 ? device.look : null }); human?.start(); if (box) { d.prepend(box); note(); } };
   // the review is still being made: say what is ready, and put in the rest when it comes
   const note = () => {
     if (!box) return; const L = device.live, J = device.job, mine = L.key === key0, n = mine && L.grid ? device.missing(L.data).length : 0;
@@ -807,13 +828,13 @@ export async function reviewPage(root, { names = [], addPuzzles = null, onPatter
     if (!document.body.contains(view)) { off?.(); unwatch?.(); return; }
     if (!key0 || device.live.key !== key0 || !api) { if (what === "stopped") note(); return; }
     if (what === "text" || what === "first" || what === "grid") { const y = window.scrollY; place(device.live.data, api.state); window.scrollTo(0, y); }
-    else if (what === "values" || what === "squares") api.patch(what, ks);
+    else if (what === "values" || what === "squares") { api.patch(what, ks); if (what === "squares") human?.update(); }
     note();
   };
   off = device?.follow?.(live) || null; const unwatch = device?.watch?.(() => { if (document.body.contains(view)) note(); else unwatch?.(); });
   const show = (data, key = null) => { key0 = key; box = null; root.querySelector(".card").classList.add("rv-collapsed"); place(data); view.firstChild.scrollIntoView({ block: "start" }); };
   const toG = root.querySelector("#rvGames"); if (toG) toG.onclick = (e) => { e.preventDefault(); toGames?.(); };
-  const mineBox = root.querySelector("#rvMine"), openMine = async (key) => { const d = await device.load(key); if (d) { show(d, key); device.finish?.(key, d); } };
+  const mineBox = root.querySelector("#rvMine"), openMine = async (key) => { const d = await device.load(key); saved = device.human ? await device.human.get(key) || { probs: {} } : null; if (d) { show(d, key); device.finish?.(key, d); } };
   const drawMine = async () => {
     const xs = device ? await device.list() : [];
     mineBox.innerHTML = xs.length ? `<h3>Made on this device</h3><table class="rv-index"><tr><th>Game</th><th>Accuracy</th><th></th></tr>${xs.map((x, i) => `<tr data-m="${i}" tabindex="0"><td><b>${esc(x.white)}</b> – <b>${esc(x.black)}</b><div class="small muted">${esc([x.date, x.result, x.opening, x.moves + " moves"].filter(Boolean).join(" · "))}</div></td><td>${esc((x.acc || []).map((a) => a ?? "?").join(" / "))}</td><td><button class="btn secondary small" data-del="${i}" aria-label="Remove this review">✕</button></td></tr>`).join("")}</table>` : "";

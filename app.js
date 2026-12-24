@@ -1,5 +1,7 @@
 import { reviewPage } from "./review.js";
 import * as CR from "./coachreview.js";
+import { humanOf, wanted as humanWanted, MB as HUMAN_MB } from "./humanview.js";
+import { trainOrder, across } from "./human.js";
 import { Chess } from "./vendor/chess.js";
 import { Engine, lineToCp, winPct, fmtScore } from "./engine.js";
 import { Board } from "./board.js";
@@ -90,7 +92,7 @@ function newPlayer(d) {
     createdAt: today(), games: {}, reports: [], puzzles: {}, endgames: {}, customEndgames: [], notebook: [], log: [], nextSteps: [], repertoire: { white: "", vsE4: "", vsD4: "", notes: "" }, settings: { movetime: 150 } };
   S.current = id; save(); return id;
 }
-function srs(item, ok) { setTimeout(() => { const el = document.getElementById("pzCount"); const p = P(); if (el && p && !/positions( in this session)?$/.test(el.textContent)) { const all = Object.values(p.puzzles || {}); el.textContent = `${all.filter((x) => !x.due || x.due <= today()).length} due · ${all.length} total · ${all.filter((x) => (x.box || 0) >= 4).length} known (solved 4 times in a row)`; } }, 0); item.attempts = (item.attempts || 0) + 1; if (ok) { item.successes = (item.successes || 0) + 1; item.box = Math.min((item.box || 0) + 1, 5); } else item.box = 1; item.due = addDays(INTERVALS[item.box]); item.last = today(); item.lastOk = ok; }
+function srs(item, ok) { setTimeout(() => { const el = document.getElementById("pzCount"); const p = P(); if (el && p && !/positions( in this session)?$/.test(el.textContent)) { const all = Object.values(p.puzzles || {}); el.textContent = `${all.filter((x) => !x.due || x.due <= today()).length} due · ${all.length} total · ${all.filter((x) => (x.box || 0) >= 4).length} known (solved 4 times in a row)`; } }, 0); item.attempts = (item.attempts || 0) + 1; if (ok) { item.successes = (item.successes || 0) + 1; item.box = Math.min((item.box || 0) + 1, 5); } else { item.box = 1; item.fails = (item.fails || 0) + 1; } item.due = addDays(INTERVALS[item.box]); item.last = today(); item.lastOk = ok; }
 
 // ------------------------------------------------------------------ routing
 const ICONS = {
@@ -114,7 +116,7 @@ const TITLES = { home: "", account: "Profile", log: "Log & backup", games: "Load
   board: "Analysis board", notebook: "Notebook", test: "Thinking test", results: "Test results", profile: "Player profile", practice: "Training modules", openings: "Opening library", repertoire: "My repertoire" };
 const OC = () => ({ ...C, style: () => currentStyle(P(), C), Board, icon });
 const C = { gen: () => viewGen, P: () => P(), save: () => save(), go: (t, a) => go(t, a), esc, toast, today, logEvent, copy: (t) => copy(t), gradeMove: (...a) => gradeMove(...a), aggregate, engine: () => getEngine(), analysePgn: (pgn, name) => analysePgnNow(pgn, name) };
-const views = { patterns: (v, arg) => patternsView(v, arg, { ...C, elo: () => playerElo(P()), periodGames: () => periodGames(P()), periodBar: () => periodBarHtml(P()), bindPeriod: (v2, a) => bindPeriodBar(v2, P(), "patterns", a), gameTime }), home, account, players: playersView, games, mygames, review: (root, arg) => reviewPage(root, { device: P() ? { list: () => CR.list(P().id), load: CR.load, remove: CR.remove, open: arg?.key, live: CR.live, job: CR.job, look: CR.look, follow: CR.follow, watch: CR.watch, finish: CR.finish, missing: CR.missing, timeText: CR.timeText } : null, toGames: () => go("mygames"), names: [P()?.lichess, P()?.chesscom, P()?.pgnName, P()?.name], addPuzzles: addReviewPuzzles, onPattern: (k) => PATTERN_NAMES[k] && go("patterns", { k }) }), report, compare, weak, training, puzzles, endgames, board, notebook, log,
+const views = { patterns: (v, arg) => patternsView(v, arg, { ...C, elo: () => playerElo(P()), periodGames: () => periodGames(P()), periodBar: () => periodBarHtml(P()), bindPeriod: (v2, a) => bindPeriodBar(v2, P(), "patterns", a), gameTime }), home, account, players: playersView, games, mygames, review: (root, arg) => reviewPage(root, { device: P() ? { list: () => CR.list(P().id), load: CR.load, remove: CR.remove, open: arg?.key, live: CR.live, job: CR.job, look: CR.look, follow: CR.follow, watch: CR.watch, finish: CR.finish, missing: CR.missing, timeText: CR.timeText, human: CR.human, humanFor } : null, toGames: () => go("mygames"), names: [P()?.lichess, P()?.chesscom, P()?.pgnName, P()?.name], addPuzzles: addReviewPuzzles, onPattern: (k) => PATTERN_NAMES[k] && go("patterns", { k }) }), report, compare, weak, training, puzzles, endgames, board, notebook, log,
   openings: (v, arg) => openingsView(v, arg, OC()), repertoire: (v) => repertoireView(v, OC()),
   learn: (v, arg) => learnView(v, arg, C), test: (v) => testView(v, C), results: (v, a) => resultsView(v, C, a), profile: (v) => profileView(v, C), practice: (v, arg) => practiceView(v, arg, C) };
 let tab = "home";
@@ -810,6 +812,23 @@ function weak(v, arg) {
 
 // ------------------------------------------------------------------ PUZZLES
 // exercises from a coach review (missed tactics, key moments, endgame technique) into the spaced-repetition puzzles
+// what players of this level find (humanview.js), for one stored review; the labels of the own mistakes also order the training
+function humanFor(key, data, side, saved, change) {
+  const p = P(), gid = key.slice(key.indexOf("|") + 1), H = humanOf(data, { side, saved, game: p?.games?.[gid], profile: p, change, always: (sys) => p?.humanShift?.[sys] || 0, setAlways: (sys, n) => { if (p) { p.humanShift = { ...(typeof p.humanShift === "object" ? p.humanShift : {}), [sys]: n }; save(); } }, keep: (x) => CR.human.set(key, x), judged: (list) => humanJudged(p, gid, list) });
+  H.MB = HUMAN_MB; Object.defineProperty(H, "asked", { get: () => humanWanted.get() === "0" });
+  return H;
+}
+function humanJudged(p, gid, list) {
+  if (!p) return;
+  if (!list.length) { if (p.human?.[gid]) { delete p.human[gid]; save(); } return; }
+  const by = Object.fromEntries(list.map((x) => [x.fen, x]));
+  (p.human ||= {})[gid] = { n: list.length, find: list.filter((x) => x.key === "find").length, at: p.games?.[gid]?.date || p.human[gid]?.at || today() };
+  for (const z of Object.values(p.puzzles)) { const x = by[z.fen]; if (x) z.hum = { key: x.key, F: x.F, up: x.up, loss: x.loss }; }
+  (p.humanFen ||= {}); for (const x of list) p.humanFen[x.fen] = { key: x.key, F: x.F, up: x.up, loss: x.loss };
+  for (const x of list) if (x.after) { const key = "hr:" + x.after.fen, on = x.after.on && !(x.F >= 0.6); if (!on) { if (p.puzzles[key] && !p.puzzles[key].attempts) delete p.puzzles[key]; } else if (!p.puzzles[key]) p.puzzles[key] = { key, fen: x.after.fen, played: "?", best: x.after.answer, bestLine: x.after.line, game: "coach review", moveNo: +x.after.fen.split(" ")[5], color: x.after.fen.split(" ")[1], phase: "review", tags: ["refutation"], spot: x.after.played, hum: { key: "hard", F: x.F, loss: x.loss, own: x.fen }, evalBefore: x.after.before, drop: 0, hint: "Few opponents at your level find this.", why: "", rule: "", box: 0, due: today() }; }
+  const ks = Object.keys(p.humanFen); for (const k of ks.slice(0, Math.max(0, ks.length - 600))) delete p.humanFen[k];
+  save();
+}
 function addReviewPuzzles(list) {
   const p = P(); if (!p) return 0; let n = 0;
   for (const x of list || []) {
@@ -817,11 +836,26 @@ function addReviewPuzzles(list) {
     const key = "rv:" + x.fen;
     if (p.puzzles[key] || Object.values(p.puzzles).some((z) => z.fen === x.fen && z.best === x.answer)) continue;
     let line = x.answer; try { const c = new Chess(x.fen); c.move(x.answer); line = x.line || x.answer; } catch { continue; }
-    p.puzzles[key] = { key, fen: x.fen, played: "?", best: x.answer, bestLine: line, game: x.game || "coach review", moveNo: +x.fen.split(" ")[5], color: x.fen.split(" ")[1], phase: x.tag === "endgame technique" ? "endgame" : "review", tags: [x.tag || "review"], evalBefore: 0, drop: 0, hint: x.hint || "", why: x.why || "", rule: x.rule || "", box: 0, due: today() };
+    p.puzzles[key] = { key, fen: x.fen, played: "?", best: x.answer, bestLine: line, game: x.game || "coach review", moveNo: +x.fen.split(" ")[5], color: x.fen.split(" ")[1], phase: x.tag === "endgame technique" ? "endgame" : "review", tags: [x.tag || "review"], evalBefore: 0, drop: 0, hint: x.hint || "", why: x.why || "", rule: x.rule || "", box: 0, due: today(), ...(p.humanFen?.[x.fen] ? { hum: p.humanFen[x.fen] } : {}) };
     n++;
   }
   if (n) save();
   return n;
+}
+
+// first the mistakes that players of this level avoid, last what is above the level (human.js, trainOrder); later: only what can wait
+function inOrder(p, list, later = false) {
+  const punish = new Set(Object.values(p.puzzles).filter((z) => z.spot && z.hum?.own).map((z) => z.hum.own)), seen = {}; for (const z of Object.values(p.puzzles)) if (z.pat) (seen[z.pat] ||= new Set()).add(z.game);
+  return trainOrder(list.map((z) => ({ ...(z.hum || {}), loss: z.hum?.loss ?? z.drop ?? 0, fails: z.fails || 0, seen: seen[z.pat]?.size || 0, due: z.last ? z.due : null, z })))
+    .filter((x) => !!(x.later || x.task === "refute") === !!later && !(x.task === "refute" && !x.z.spot && !x.z.last && punish.has(x.z.fen))).map((x) => x.z);      // the punishment replaces the own move
+}
+
+// what the reviews said about the own mistakes, over the games, and what waits for later
+function humanCard(p, later, on, hide) {
+  if (hide) return "";
+  const gs = Object.values(p.human || {}).sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 20), t = across(gs.length, gs.reduce((s, g) => s + g.n, 0), gs.reduce((s, g) => s + g.find, 0));
+  if (!t && !later && !on) return "";
+  return `<div class="card"><h2>${on ? "For later" : "What to train first"}</h2>${t ? `<p>${esc(t)}</p>` : ""}${on ? `<p class="small">These are above your level now: mistakes that most players around your rating make too, and punishments that few of them find.</p><button class="btn small secondary" id="pzLater">Back to the first ones</button>` : later ? `<p class="small">First the mistakes you could have avoided. ${later} ${later === 1 ? "position" : "positions"} above your level can wait.</p><button class="btn small secondary" id="pzLater">Train those now</button>` : ""}</div>`;
 }
 
 function puzzles(v, arg) {
@@ -833,7 +867,8 @@ function puzzles(v, arg) {
   const flt = pat ? (x) => x.pat && (pat === "*" || (pats ? pats.includes(x.pat) : x.pat === pat)) : arg && (arg.cause || arg.phase) ? (x) => (arg.cause ? themeOf(x) === arg.cause || (arg.cause === "positional" && themeOf(x) === "opening") : true) && (arg.phase ? x.phase === arg.phase : true) : null;
   const all = (arg && arg.list) || Object.values(p.puzzles).filter((x) => !flt || flt(x));
   const ready = (x) => !x.due || x.due <= today();
-  const due = pat ? (all.some(ready) ? all.filter(ready) : all.slice()).sort((a, b) => (a.box || 0) - (b.box || 0) || (b.drop || 0) - (a.drop || 0)) : (flt ? all : all.filter((x) => !x.due || x.due <= today())).sort((a, b) => (a.box || 0) - (b.box || 0) || b.drop - a.drop);
+  const due = pat ? (all.some(ready) ? all.filter(ready) : all.slice()).sort((a, b) => (a.box || 0) - (b.box || 0) || (b.drop || 0) - (a.drop || 0)) : (flt ? all : inOrder(p, all.filter((x) => !x.due || x.due <= today()), arg?.later));
+  const later = pat || flt ? 0 : inOrder(p, all.filter((x) => !x.due || x.due <= today()), true).length;
   if (!all.length && flt) { v.innerHTML = `<div class="card"><h2>Puzzles from your own games</h2><p>None of your saved puzzles is of this kind yet. Your biggest mistakes become puzzles each time a report is made.</p><button class="btn" id="g">Show all puzzles</button></div>`; $("#g").onclick = () => go("puzzles"); return; }
   if (!all.length) { v.innerHTML = `<div class="card"><h2>Puzzles from your own games</h2><p>Analyse games first: your biggest mistakes become puzzles here.</p><button class="btn" id="g">Import games</button></div>`; $("#g").onclick = () => go("games"); return; }
   const known = all.filter((x) => (x.box || 0) >= 4).length;
@@ -843,7 +878,9 @@ function puzzles(v, arg) {
     <div id="pWhyOut"></div>
     <div class="card hidden" id="pReadOut" style="margin-top:12px"></div><div class="card hidden" id="pSheetOut" style="margin-top:12px"></div></div>
     <div><div class="card"><h2>${arg && arg.list ? "Positions from other games" : "Your mistakes as puzzles"}</h2>${flt ? `<div class="feedback info small">Only ${pat ? `<b>${esc(PNAME)}</b>${arg.daily ? ", your portion for today" : arg.list ? ", in positions from other players" : ""}` : arg.cause ? esc(THEMES[arg.cause]?.title.toLowerCase() || arg.cause) : esc(arg.phase) + " mistakes"}. <a href="#" id="pzAll">Show all puzzles</a></div>` : ""}<div class="small muted" id="pzCount">${pat ? `${due.length} position${due.length === 1 ? "" : "s"} in this session` : flt ? `${all.length} positions` : `${due.length} due · ${all.length} total · ${known} known (solved 4 times in a row)${due.length > 10 ? " · Home plans 10 a day; the rest wait their turn" : ""}`}</div></div>
+    ${humanCard(p, later, arg?.later, !!flt)}
     <div class="card"><h2>How it works</h2><p class="small">${arg && arg.list ? "These positions come from other players' games (Lichess puzzles) with the same pattern as your mistakes." : "Every position comes from your own game, at the moment you went wrong."} Put your move <b>and the line you expect</b> on the board: the pieces stay where they are, every move is written down. A move for the other side starts an extra line (another defence or another idea). Press <b>Check my lines</b> and Stockfish judges your main line (★) and the extra lines. Find the best move. Get it right and you'll see it again after 1, 3, 7, 21 and 60 days. Get it wrong and it comes back tomorrow. Ask yourself first: <b>what does my opponent threaten, and what checks, captures and threats do I have?</b></p></div></div></div>`;
+  if ($("#pzLater")) $("#pzLater").onclick = () => go("puzzles", arg?.later ? undefined : { later: true });
   const brd = new Board($("#pb"), { orientation: "w" });
   let testing = null, cur = null, idx = 0, solved = false, tries = 0, lb = null;
   const lock = () => { if (lb) { lb.destroy(); lb = null; $("#plb").innerHTML = ""; } brd.locked = true; $("#pCheck").disabled = true; };
