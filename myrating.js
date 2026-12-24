@@ -7,14 +7,16 @@ export const LAST = 30, MIN = 10;      // games that count, games needed before 
 
 // rating.js puts a rating of any site on the scale of the human model; from there to the scale shown in the app
 const T = ANCHORS.fide, A = T[0], Z = T[T.length - 1];
+// below and above the table: on with the slope of the table as a whole
+const SLOPE = (Z[0] - A[0]) / (Z[1] - A[1]);
 export function toScale(x) {
-  if (x <= A[1]) return A[0] + x - A[1];
-  if (x >= Z[1]) return Z[0] + x - Z[1];
+  if (x <= A[1]) return A[0] + SLOPE * (x - A[1]);
+  if (x >= Z[1]) return Z[0] + SLOPE * (x - Z[1]);
   const i = T.findIndex((a) => a[1] >= x), [r0, m0] = T[i - 1], [r1, m1] = T[i];
   return r0 + ((r1 - r0) * (x - m0)) / (m1 - m0);
 }
 const heads = (g) => ({ Site: g.site, TimeControl: g.timeControl });
-export const universal = (rating, g) => { const h = heads(g), m = toMaia(rating, { site: siteOf(h), tc: tcOf(h) || g.tc }); return m ? toScale(m.elo) : null; };
+export const universal = (rating, g) => { const h = heads(g); if (siteOf(h) === "fide") return parseInt(rating, 10) >= 100 ? parseInt(rating, 10) : null; const m = toMaia(rating, { site: siteOf(h), tc: tcOf(h) || g.tc }); return m ? toScale(m.elo) : null; };
 
 // "slow" (rapid and classical), "blitz" or null (does not count)
 export function listOf(g) {

@@ -1,3 +1,4 @@
+import { fetchForm, fromAccount, linked, accountsOf } from "./form.js";
 import { performance, listOf } from "./myrating.js";
 import { reviewPage } from "./review.js";
 import { kingSvg } from "./king.js";
@@ -6,7 +7,7 @@ import * as CR from "./coachreview.js";
 import { Chess } from "./vendor/chess.js";
 import { Engine, lineToCp, winPct, fmtScore } from "./engine.js";
 import { Board } from "./board.js";
-import { splitPgn, analyseGame, aggregate, pvToSan, parseGame, gameKey, parseTcList, tcMatches, TC_CATS, fmtTc, ERR_CAUSES, gameTime, punishText, plainMistake, plainConcrete, materialSwings, materialWins } from "./analysis.js";
+import { splitPgn, analyseGame, aggregate, pvToSan, parseGame, gameKey, openingFamily, parseTcList, tcMatches, TC_CATS, fmtTc, ERR_CAUSES, gameTime, punishText, plainMistake, plainConcrete, materialSwings, materialWins } from "./analysis.js";
 import { diagnose, nextStepsFrom } from "./coach.js";
 import { ENDGAMES, REPERTOIRES, TAG_ADVICE } from "./data.js";
 import { readPosition } from "./reader.js";
@@ -172,6 +173,17 @@ function renderPicker() {
 }
 
 // ------------------------------------------------------------------ HOME
+// the last results, oldest first: from the accounts (refreshed in the background), else from the games in the app
+const formTry = {};
+function formOf(p, own) {
+  const key = accountsOf(p), R = p.recent?.key === key && Array.isArray(p.recent.list) ? p.recent : null;
+  if (linked(p) && navigator.onLine !== false && Date.now() - (R?.at || 0) > 600000 && Date.now() - (formTry[p.id + key] || 0) > 60000) {
+    formTry[p.id + key] = Date.now();
+    fetchForm(p).then((list) => { if (!list || accountsOf(p) !== key) return; const was = JSON.stringify(R?.list); p.recent = { key, at: Date.now(), list }; save(); if (tab === "home" && P() === p && JSON.stringify(list) !== was) { const y = scrollY; go("home"); scrollTo(0, y); } }).catch(() => {});
+  }
+  const list = R?.list.length ? R.list.map((x) => x.s) : own.filter((g) => g.tc !== "bullet").slice(0, 10).map((g) => g.score);
+  return list.slice().reverse();
+}
 function home(v) {
   const p = P();
   if (!p) {
@@ -208,15 +220,15 @@ function home(v) {
   const nDone = stepsDef.filter((x) => x[1]).length;
   const R = ratingInfo(p), T = todayTasks(p), next = T.find((t) => !t.done), nextStep = stepsDef.find((x) => !x[1]);
   const hour = new Date().getHours(), hi = hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 18 ? "Good afternoon" : "Good evening";
-  const gs = realGames(p).sort((a, b) => (gameTime(b) ?? 0) - (gameTime(a) ?? 0)), l10 = gs.slice(0, 10), acc = l10.map((g) => g.accuracy).filter((x) => x != null);
+  const gs = realGames(p).sort((a, b) => (gameTime(b) ?? 0) - (gameTime(a) ?? 0)), mine = linked(p) ? gs.filter((g) => fromAccount(g, p)) : [], own = mine.length ? mine : gs, F10 = formOf(p, own), l10 = own.filter((g) => g.tc !== "bullet").slice(0, 10), acc = l10.map((g) => g.accuracy).filter((x) => x != null);
   const say = !nG && p.level !== "new" ? "Show me your games first. I look for the mistakes that cost you the most, and we train exactly those." : !next ? "You are done for today. Play a game, and I'll look at it with you." : pfRow && next.go === "daily" ? `Your most expensive habit is <b>${esc(PATTERN_NAMES[pfRow.k][0].toLowerCase())}</b>. Let's work on it: ${next.left} short position${next.left === 1 ? "" : "s"}.` : `Next up: <b>${esc(next.title.toLowerCase())}</b>.`;
   const main = !nG && p.level !== "new" ? ["games", "Add my games"] : next ? [next.go, T.some((t) => t.done || t.did) ? "Continue training" : "Start today's training"] : nG ? ["mygames", "Look at my games"] : ["learn:play", "Play the computer"];
   v.innerHTML = `<section class="hero"><div class="hero-king">${kingSvg(gs[0]?.color === "b" ? "black" : "white", next || !nG ? "happy" : "proud")}</div><div class="hero-say"><p class="hero-hi">${hi}, ${esc(p.name)}</p><p>${say}</p><button class="btn big" data-go="${main[0]}">${main[1]}</button></div></section>
     <section class="card"><div class="card-head"><h2>Today</h2><span class="muted">${T.filter((t) => t.done).length} of ${T.length} done</span></div><div class="tasks">${T.map(taskRow).join("")}</div></section>
-    ${nG ? `<section class="card form-card"><div class="card-head"><h2>Your form</h2><button class="linkbtn" data-go="report">Insights ›</button></div>
-      <div class="kpis"><div><b>${R.used}</b><span>rating</span></div>${R.blitz ? `<div><b>${R.blitz}</b><span>blitz</span></div>` : ""}<div><b>${acc.length ? Math.round(acc.reduce((a, b) => a + b, 0) / acc.length) : "–"}</b><span>accuracy</span></div><div><b>${Math.round((100 * l10.reduce((a, g) => a + g.score, 0)) / l10.length)}%</b><span>score</span></div></div>
-      <div class="wdots" aria-label="Your last ${l10.length} games, newest first">${l10.map((g) => `<i class="${g.score === 1 ? "w" : g.score === 0 ? "l" : "d"}">${g.score === 1 ? "W" : g.score === 0 ? "L" : "D"}</i>`).join("")}</div>${accLine(l10)}</section>
-    <section class="card"><div class="card-head"><h2>Latest games</h2><button class="linkbtn" data-go="mygames">All games ›</button></div><div class="glist">${gs.slice(0, 3).map((g) => gameRow(g, p)).join("")}</div></section>` : ""}
+    ${F10.length ? `<section class="card form-card"><div class="card-head"><h2>Your form</h2><button class="linkbtn" data-go="report">Insights ›</button></div>
+      <div class="kpis"><div><b>${R.used}</b><span>rating</span></div>${R.blitz ? `<div><b>${R.blitz}</b><span>blitz</span></div>` : ""}<div><b>${acc.length ? Math.round(acc.reduce((a, b) => a + b, 0) / acc.length) : "–"}</b><span>accuracy</span></div><div><b>${Math.round((100 * F10.reduce((a, s) => a + s, 0)) / F10.length)}%</b><span>score</span></div></div>
+      <div class="wdots" role="img" aria-label="Your last ${F10.length} games, oldest first: ${F10.map((s) => (s === 1 ? "won" : s === 0 ? "lost" : "draw")).join(", ")}">${F10.map((s) => `<i class="${s === 1 ? "w" : s === 0 ? "l" : "d"}">${s === 1 ? "W" : s === 0 ? "L" : "D"}</i>`).join("")}</div><div class="wends"><span>oldest</span><span>latest</span></div>${accLine(l10)}</section>` : ""}
+    ${nG ? `<section class="card"><div class="card-head"><h2>Latest games</h2><button class="linkbtn" data-go="mygames">All games ›</button></div><div class="glist">${gs.slice(0, 3).map((g) => gameRow(g, p)).join("")}</div></section>` : ""}
     ${nextStep && nG + (p.level === "new" ? 1 : 0) >= 0 ? `<section class="card setup"><div class="card-head"><h2>Set up your coach</h2><span class="muted">${nDone} of ${stepsDef.length}</span></div><div class="bar"><div style="width:${(100 * nDone) / stepsDef.length}%"></div></div><button class="rowlink" data-go="${nextStep[2]}"><span><b>${{ Accounts: "Connect Lichess or Chess.com", "Load games": "Add your games", Report: "Look at your insights", Training: "Do your first training", Test: "Take the thinking test" }[nextStep[0]] || nextStep[0]}</b><small>Next step</small></span><i>›</i></button>${stepsDef.length > nDone + 1 ? `<p class="small muted later">After that: ${stepsDef.filter((s) => !s[1] && s !== nextStep).map((s) => ({ Accounts: "connect your accounts", "Load games": "add games", Report: "insights", Training: "first training", Test: "thinking test" }[s[0]] || String(s[0]).toLowerCase())).join(", ")}</p>` : ""}</section>` : ""}`;
   bindGo(v); v.querySelectorAll("[data-gid]").forEach((b) => (b.onclick = () => go("mygames", { id: b.dataset.gid })));
 }
@@ -244,7 +256,7 @@ function bindGo(v) {
 function accLine(l10) {
   const L = l10.filter((g) => g.accuracy != null).slice().reverse(); if (L.length < 4) return "";
   const v = L.map((g) => g.accuracy), lo = Math.min(...v), hi = Math.max(...v), W = 320, H = 54, x = (i) => 6 + (i * (W - 12)) / (v.length - 1), y = (a) => (hi === lo ? H / 2 : 6 + ((hi - a) * (H - 12)) / (hi - lo));
-  return `<div class="accline"><div><span>Accuracy per game</span></div><div class="axy"><span>${Math.round(hi)}</span><span>${Math.round(lo)}</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Accuracy of your last ${v.length} games, oldest first: ${v.map((a) => Math.round(a)).join(", ")}"><polyline points="${v.map((a, i) => `${x(i).toFixed(1)},${y(a).toFixed(1)}`).join(" ")}"/>${v.map((a, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(a).toFixed(1)}" r="${i === v.length - 1 ? 5 : 3}"${i === v.length - 1 ? ' class="now"' : ""}><title>${Math.round(a)}</title></circle>`).join("")}</svg></div>`;
+  return `<div class="accline"><div><span>Accuracy, last ${v.length} analysed games</span></div><div class="axy"><span>${Math.round(hi)}</span><span>${Math.round(lo)}</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Accuracy of your last ${v.length} games, oldest first: ${v.map((a) => Math.round(a)).join(", ")}"><polyline points="${v.map((a, i) => `${x(i).toFixed(1)},${y(a).toFixed(1)}`).join(" ")}"/>${v.map((a, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(a).toFixed(1)}" r="${i === v.length - 1 ? 5 : 3}"${i === v.length - 1 ? ' class="now"' : ""}><title>${Math.round(a)}</title></circle>`).join("")}</svg></div>`;
 }
 // one game in a list: result, opponent, what was played, accuracy
 function gameRow(g, p, on) {
@@ -1425,28 +1437,34 @@ function timelineHtml(games) {
 // ------------------------------------------------------------------ MY GAMES (archive of analysed games)
 function mygames(v, arg) {
   const p = P(); p.settings ||= {};
-  const F = (p.settings.gf ||= { tc: "", color: "", res: "", q: "" });
+  const F = (p.settings.gf ||= { tc: "", color: "", res: "", q: "" }), all = realGames(p);
   const per = periodOf(p);
   let list = periodGames(p, per).filter((g) => (!F.tc || g.tc === F.tc) && (!F.color || g.color === F.color) && (!F.res || (F.res === "win" ? g.score === 1 : F.res === "loss" ? g.score === 0 : g.score === 0.5)));
+  // every opening in these games, most played first; the other filters keep working on it
+  const ops = {}; for (const g of list) { const o = openingFamily(g.opening); ops[o] = (ops[o] || 0) + 1; }
+  if (F.op) { ops[F.op] ||= 0; list = list.filter((g) => openingFamily(g.opening) === F.op); }
   if (F.q) { const q = F.q.toLowerCase(); list = list.filter((g) => [g.white, g.black, g.opening, g.date].join(" ").toLowerCase().includes(q)); }
   list.sort((a, b) => (gameTime(b) ?? 0) - (gameTime(a) ?? 0));
   const sel = arg && arg.id && p.games[arg.id];
   const tcs = [...new Set(realGames(p).map((g) => g.tc).filter(Boolean))];
   const dt = (g) => (gameTime(g) === null ? "date unknown" : new Date(gameTime(g)).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }));
   const resW = (g) => (g.score === 1 ? "Won" : g.score === 0 ? "Lost" : "Draw");
-  const nf = [F.tc, F.color, F.res, F.q].filter(Boolean).length;
-  v.innerHTML = sel ? gameDetailHtml(sel, dt, resW) : `<div class="toolbar">${periodBarHtml(p)}<button class="btn" id="addGames">+ Add games</button></div>
+  const nf = [F.op, F.tc, F.color, F.res, F.q].filter(Boolean).length;
+  const count = `<p class="gcount"><b>${all.length}</b> game${all.length === 1 ? "" : "s"} loaded${list.length !== all.length ? `, <b>${list.length}</b> shown` : ""}</p>`;
+  v.innerHTML = sel ? gameDetailHtml(sel, dt, resW) : `<div class="toolbar">${periodBarHtml(p)}<button class="btn" id="addGames">+ Add games</button></div>${all.length ? count : ""}
     <details class="filters" ${nf ? "open" : ""}><summary>Filter and search${nf ? ` <span class="pill">${nf}</span>` : ""}</summary><div class="gfilt">
+      <label class="f wide">Opening<select id="gfOp"><option value="">All openings</option>${Object.entries(ops).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([o, n]) => `<option value="${esc(o)}" ${F.op === o ? "selected" : ""}>${esc(o)} (${n})</option>`).join("")}</select></label>
       <label class="f">Time control<select id="gfTc"><option value="">All</option>${tcs.map((c) => `<option value="${c}" ${F.tc === c ? "selected" : ""}>${esc(TC_LABEL[c] || c)}</option>`).join("")}</select></label>
       <label class="f">Colour<select id="gfCol"><option value="">Both</option><option value="w" ${F.color === "w" ? "selected" : ""}>White</option><option value="b" ${F.color === "b" ? "selected" : ""}>Black</option></select></label>
       <label class="f">Result<select id="gfRes"><option value="">All</option><option value="win" ${F.res === "win" ? "selected" : ""}>Won</option><option value="draw" ${F.res === "draw" ? "selected" : ""}>Draw</option><option value="loss" ${F.res === "loss" ? "selected" : ""}>Lost</option></select></label>
-      <label class="f wide">Search<input id="gfQ" value="${esc(F.q)}" placeholder="Opponent or opening"></label></div></details>
+      <label class="f wide">Search<input id="gfQ" value="${esc(F.q)}" placeholder="Opponent or opening"></label>${nf ? `<button class="btn secondary wide" id="gfClear">Clear filters</button>` : ""}</div></details>
     ${list.length ? `<section class="card glist">${list.map((g) => gameRow(g, p)).join("")}</section>` : `<section class="card empty"><h2>${realGames(p).length ? "No games match" : "No games yet"}</h2><p>${realGames(p).length ? "Choose a longer period or fewer filters." : "Add your games from Lichess, Chess.com or a file. The coach goes through every move."}</p></section>`}
     <button class="rowlink card" id="toReviews"><span><b>Saved coach reviews</b><small>Open a review again</small></span><i>›</i></button>`;
   if (sel) { subPage("Game", () => go(["home", "report"].includes(prevNav?.t) ? prevNav.t : "mygames")); bindGameDetail(v, sel, arg?.ply ?? (p.level === "new" ? begErrs(sel).sort((a, b) => (a.ply ?? 0) - (b.ply ?? 0))[0]?.ply : undefined)); return; }
   $("#addGames", v).onclick = () => go("games"); $("#toReviews", v).onclick = () => go("review");
   bindPeriodBar(v, p, "mygames");
   const setF = (k, val) => { F[k] = val; save(); go("mygames"); };
+  $("#gfOp", v).onchange = (e) => setF("op", e.target.value); if ($("#gfClear", v)) $("#gfClear", v).onclick = () => { p.settings.gf = { op: "", tc: "", color: "", res: "", q: "" }; save(); go("mygames"); };
   $("#gfTc", v).onchange = (e) => setF("tc", e.target.value); $("#gfCol", v).onchange = (e) => setF("color", e.target.value); $("#gfRes", v).onchange = (e) => setF("res", e.target.value);
   let qt; $("#gfQ", v).oninput = (e) => { clearTimeout(qt); qt = setTimeout(() => { F.q = e.target.value; save(); go("mygames"); setTimeout(() => { const i = $("#gfQ"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); }, 400); };
   v.querySelectorAll("[data-gid]").forEach((b) => (b.onclick = () => { go("mygames", { id: b.dataset.gid }); window.scrollTo({ top: 0 }); }));

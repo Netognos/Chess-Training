@@ -3,7 +3,7 @@
 const VERSION = "cc-v69";
 const CORE = [
   "./", "index.html", "style.css", "manifest.webmanifest",
-  "app.js", "review.js", "king.js", "shell.js", "rating.js", "myrating.js", "theme.css", "piece_story.js", "patterns.js", "patternsview.js", "coachreview.js", "coachworker.js", "engineworker.js", "coach/id.js", "coachengine.js", "review.css", "analysis.js", "board.js", "coach.js", "data.js", "engine.js", "pieces.js", "reader.js", "explain.js", "ai.js", "lines.js", "explorer.js", "tb.js", "defend.js", "kpk.js", "families.js", "openingtable.js", "deepdive.js", "learn.js",
+  "app.js", "review.js", "king.js", "shell.js", "rating.js", "myrating.js", "form.js", "theme.css", "piece_story.js", "patterns.js", "patternsview.js", "coachreview.js", "coachworker.js", "engineworker.js", "coach/id.js", "coachengine.js", "review.css", "analysis.js", "board.js", "coach.js", "data.js", "engine.js", "pieces.js", "reader.js", "explain.js", "ai.js", "lines.js", "explorer.js", "tb.js", "defend.js", "kpk.js", "families.js", "openingtable.js", "deepdive.js", "learn.js",
   "openings.js", "openingsview.js", "style.js", "testextra.js", "test.js", "fonts/archivo.woff2", "vendor/chess.js",
   "icons/king-192.png", "icons/king-512.png", "icons/king-maskable-192.png", "icons/king-maskable-512.png", "icons/king-apple.png",
 ];
