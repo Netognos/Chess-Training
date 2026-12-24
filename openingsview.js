@@ -1,3 +1,4 @@
+import { subPage } from "./shell.js";
 import { familyTableHtml, bindFamilyTable } from "./openingtable.js";
 // Opening library + my repertoire.
 import { Chess } from "./vendor/chess.js";
@@ -79,22 +80,21 @@ function detail(v, o, C) {
   const pos = positions(o); let i = pos.length - 1;
   const slot = o.side === "w" ? "white" : o.side === "e4" ? "vsE4" : "vsD4";
   const mine = p?.repertoire?.ids?.[slot] === o.id;
-  document.getElementById("pageTitle").textContent = o.name;
-  v.innerHTML = `<button class="back" id="back">‹ All openings</button>
-    <div class="two"><div><div id="ob"></div>
+  subPage(o.name, () => C.go("openings"));
+  v.innerHTML = `<div class="two"><div><div id="ob"></div>
         <div class="movestrip" id="ms"></div>
-        <div class="row"><button class="btn secondary small" id="first">⏮</button><button class="btn secondary small" id="prev">◀</button><button class="btn secondary small" id="next">▶</button><button class="btn secondary small" id="toBoard">Analyse this position</button></div>
-        <div class="card" style="margin-top:14px"><h2>Opening book</h2><p class="small muted" style="margin-top:-6px">The moves played in this position. Click a move to follow it; moves outside the main line open on the Board.</p><div id="ex"></div></div></div>
+        <div class="row"><button class="btn secondary small" id="first">⏮</button><button class="btn secondary small" id="prev">◀</button><button class="btn secondary small" id="next">▶</button><button class="btn secondary small" id="toBoard">Analyse this position</button></div></div>
       <div>
-        <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="muted">${SIDE_LABEL[o.side]} · ${C.esc(o.eco)} · ${THEORY[o.theory]}</span>${meter(o.sharp)}</div>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="muted">${SIDE_LABEL[o.side]} · ${THEORY[o.theory]}</span>${meter(o.sharp)}</div>
         <div class="card"><h2>The idea</h2><p>${C.esc(o.idea)}</p><h3>Typical plans</h3><ul>${o.plans.map((x) => `<li>${C.esc(x)}</li>`).join("")}</ul></div>
-        <div class="card procon"><div class="pro"><h3>Strong sides</h3><ul>${o.strengths.map((x) => `<li>${C.esc(x)}</li>`).join("")}</ul></div>
+        <div class="card procon flush"><div class="pro"><h3>Strong sides</h3><ul>${o.strengths.map((x) => `<li>${C.esc(x)}</li>`).join("")}</ul></div>
           <div class="con"><h3>Weaker sides</h3><ul>${o.weaknesses.map((x) => `<li>${C.esc(x)}</li>`).join("")}</ul></div></div>
         <div class="card"><h2>Who it suits</h2><p>${C.esc(o.fits)}</p>
           <div class="tagline">${Object.keys(TYPE_NAME).map((k) => `<span class="pill ${o.types.includes(k) ? (st?.type === k ? "fit" : "good") : ""}" style="${o.types.includes(k) ? "" : "opacity:.45"}">${TYPE_NAME[k]}</span>`).join("")}</div>
           ${st ? `<p class="small" style="margin-top:10px">${fit.typeFit ? `It suits your type (<b>${C.esc(st.typeName)}</b>).` : `It isn't a typical choice for a <b>${C.esc(st.typeName.toLowerCase())}</b>, which can be a good reason to play it in training games.`}${fit.gap != null ? ` On the calm–sharp scale it sits at ${o.sharp}, you at ${st.aggression}: ${fit.gap <= 20 ? "a close match" : fit.gap <= 35 ? "a reasonable match" : "quite far from your usual style"}.` : ""}</p>` : ""}
           ${g ? `<p class="small">In your analysed games: <b>${g.n} game${g.n === 1 ? "" : "s"}, ${g.score}%</b> score.</p>` : ""}
           ${p ? `<div class="row" style="margin-top:8px"><button class="btn ${mine ? "secondary" : ""}" id="addRep">${mine ? "In your repertoire ✓" : `Use as my ${o.side === "w" ? "White opening" : o.side === "e4" ? "answer to 1.e4" : "answer to 1.d4"}`}</button></div>` : ""}</div>
+        <div class="card"><h2>What people play here</h2><p class="small muted">Tap a move to follow it.</p><div id="ex"></div></div>
       </div></div>`;
   const brd = new C.Board(v.querySelector("#ob"), { interactive: false }); brd.setOrientation(o.side === "w" ? "w" : "b");
   const toks = sanList(o.moves);
@@ -102,7 +102,7 @@ function detail(v, o, C) {
   const draw = () => {
     brd.setFen(pos[i].fen, { last: pos[i].last });
     if (ex) ex.refresh();
-    v.querySelector("#ms").innerHTML = toks.map((s, k) => `${k % 2 === 0 ? `<span class="no">${k / 2 + 1}.</span>` : ""}<a href="#" data-k="${k + 1}" class="${k + 1 === i ? "on" : ""}">${C.esc(s)}</a>`).join("");
+    { const one = (s, k) => `<a href="#" data-k="${k + 1}" class="${k + 1 === i ? "on" : ""}">${C.esc(s)}</a>`; v.querySelector("#ms").innerHTML = toks.map((s, k) => (k % 2 ? "" : `<span class="mp"><span class="no">${k / 2 + 1}.</span>${one(s, k)}${toks[k + 1] ? one(toks[k + 1], k + 1) : ""}</span>`)).join(""); }
     v.querySelectorAll("#ms a").forEach((a) => (a.onclick = (e) => { e.preventDefault(); i = +a.dataset.k; draw(); }));
   };
   v.querySelector("#first").onclick = () => { i = 0; draw(); };
@@ -116,7 +116,6 @@ function detail(v, o, C) {
       const c = new Chess(pos[i].fen); c.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
       C.go("board", { fen: c.fen(), book: true, orient: o.side === "w" ? "w" : "b" });
     } });
-  v.querySelector("#back").onclick = () => C.go("openings");
   const ar = v.querySelector("#addRep");
   if (ar) ar.onclick = () => { p.repertoire ||= {}; p.repertoire.ids ||= {}; p.repertoire.ids[slot] = o.id; p.repertoire[slot] = o.name; C.save(); C.logEvent("repertoire", `${o.name} added to the repertoire`); C.toast("Added to your repertoire"); detail(v, o, C); };
   draw();
@@ -129,11 +128,12 @@ export function repertoireView(v, C) {
   const suggest = (side) => OPENINGS.filter((o) => o.side === side).map((o) => ({ o, f: fitInfo(o, st) })).sort((a, b) => (b.f?.score ?? 0) - (a.f?.score ?? 0)).slice(0, 2);
   const A = st?.A;
   v.innerHTML = `<div class="card"><h2>Your choices</h2>
-      <table>${slots.map(([k, side, l]) => { const o = OPENINGS.find((x) => x.id === ids[k]); return `<tr><td style="width:34%"><b>${l}</b></td><td>${o ? `<a href="#" data-op="${o.id}">${C.esc(o.name)}</a> <span class="muted small">${C.esc(o.eco)}</span>` : p.repertoire?.[k] ? C.esc(p.repertoire[k]) : `<span class="muted">Not chosen yet</span>`}</td><td style="text-align:right"><button class="btn secondary small" data-side="${side}">${o ? "Change" : "Choose"}</button></td></tr>`; }).join("")}</table></div>
+      <table>${slots.map(([k, side, l]) => { const o = OPENINGS.find((x) => x.id === ids[k]); return `<tr><td style="width:34%"><b>${l}</b></td><td>${o ? `<a href="#" data-op="${o.id}">${C.esc(o.name)}</a> <span class="muted small">${C.esc(o.eco)}</span>` : p.repertoire?.[k] ? C.esc(p.repertoire[k]) : `<span class="muted">Not chosen yet</span>`}</td><td style="text-align:right"><button class="btn small ${!o && slots.find(([q]) => !ids[q])?.[0] === k ? "" : "secondary"}" data-side="${side}">${o ? "Change" : "Choose"}</button></td></tr>`; }).join("")}</table></div>
     ${st ? `<div class="card"><h2>Suggestions for ${/^[aeiou]/i.test(st.typeName) ? "an" : "a"} ${C.esc(st.typeName.toLowerCase())}</h2><p class="small muted">Based on your player type${st.aggression != null ? ` and your calm–sharp score (${st.aggression}/100)` : ""}.</p>
-      <table>${slots.map(([, side, l]) => `<tr><td style="width:34%"><b>${l}</b></td><td>${suggest(side).map(({ o }) => `<a href="#" data-op="${o.id}">${C.esc(o.name)}</a>`).join(" or ")}</td></tr>`).join("")}</table></div>` : `<div class="card"><p>Take the thinking test or analyse your games, and this page suggests openings that fit your style.</p></div>`}
+      <table>${slots.map(([, side, l]) => `<tr><td style="width:34%"><b>${l}</b></td><td>${suggest(side).map(({ o }) => `<a href="#" data-op="${o.id}">${C.esc(o.name)}</a>`).join(" or ")}</td></tr>`).join("")}</table></div>` : `<div class="card"><p>Take the thinking test, and I can suggest openings that fit your style.</p><button class="btn secondary" id="repTest">Take the thinking test</button></div>`}
     ${A && A.families?.length ? `<div class="card"><h2>What you actually play</h2><p class="small muted">From your analysed games, grouped by opening family. Tap a family to see the variations. Win chance after the opening tells you whether the opening itself goes well.</p>${familyTableHtml(A.families, C.esc, { limit: 12, acc: false, tid: "own" })}</div>` : ""}`;
   bindFamilyTable(v);
   v.querySelectorAll("[data-op]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); C.go("openings", { id: a.dataset.op }); }));
   v.querySelectorAll("[data-side]").forEach((b) => (b.onclick = () => { filt.side = b.dataset.side; filt.fit = !!st; C.go("openings"); }));
+  const rt = v.querySelector("#repTest"); if (rt) rt.onclick = () => C.go("test");
 }

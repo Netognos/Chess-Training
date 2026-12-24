@@ -154,16 +154,16 @@ export function themeData(p, key, games = Object.values(p.games || {}).filter((g
   for (const g of games) for (const e of g.errors || []) if ((e.label === "mistake" || e.label === "blunder") && themeOf(e) === key) errs.push({ ...e, g });
   const all = games.reduce((a, g) => a + (g.errors || []).filter((e) => e.label === "mistake" || e.label === "blunder").length, 0);
   const seen = new Set(); const uniq = errs.sort((a, b) => b.drop - a.drop).filter((e) => { const k = e.fen + e.played; if (seen.has(k)) return false; seen.add(k); return true; });
-  return { errs: uniq, n: errs.length, all, games: games.length, lost: +(errs.reduce((a, e) => a + (e.drop || 0), 0) / Math.max(1, games.length)).toFixed(1) };
+  return { errs: uniq, raw: errs, n: errs.length, all, games: games.length, lost: +(errs.reduce((a, e) => a + (e.drop || 0), 0) / Math.max(1, games.length)).toFixed(1) };
 }
 
 // patterns in your own errors of this theme, as short sentences with numbers
 export function patterns(key, D) {
-  const E = D.errs, n = D.n ?? E.length, out = [];
+  const E = D.raw || D.errs, n = E.length, out = [];
   if (!n) return out;
   const byPh = ["opening", "middlegame", "endgame"].map((ph) => [ph, E.filter((e) => e.phase === ph).length]).filter((x) => x[1]);
-  out.push(`${n} of your ${D.all} mistakes and blunders (${pct(n, D.all)}%) are of this kind${byPh.length > 1 ? ` (${byPh.map(([ph, k]) => `${ph} ${k}`).join(", ")})` : ""}. Together they cost you ${D.lost} points of win chance per game. That is your own errors only: the phase balance on the Report also counts your opponents' errors, so it is much smaller.`);
-  const bl = E.filter((e) => e.label === "blunder").length; if (bl) out.push(`${bl} of them (${pct(bl, n)}%) were blunders (−15% or more).`);
+  out.push(`${n} of your ${D.all} mistakes and blunders are of this kind${byPh.length > 1 ? ` (${byPh.map(([ph, k]) => `${ph} ${k}`).join(", ")})` : ""}.`);
+  const bl = E.filter((e) => e.label === "blunder").length; if (bl) out.push(`${bl} of them ${bl === 1 ? "was a blunder" : "were blunders"}.`);
   const ahead = E.filter((e) => e.evalBefore >= 1.5).length, behind = E.filter((e) => e.evalBefore <= -1.5).length;
   if (ahead >= 2 && pct(ahead, n) >= 30) out.push(`${ahead} (${pct(ahead, n)}%) came when you were already better by 1.5 pawns or more: the danger is relaxing when ahead.`);
   if (behind >= 2 && pct(behind, n) >= 30) out.push(`${behind} (${pct(behind, n)}%) came when you were already worse: under pressure, defending accurately is the weak spot.`);
@@ -172,7 +172,7 @@ export function patterns(key, D) {
   if (top && n >= 3 && pct(top[1], n) >= 35 && !(key === "positional" && top[0] === "P")) out.push(`In ${top[1]} of them (${pct(top[1], n)}%) the move you played was a ${PIECE[top[0]]} move.`);
   if (key === "tactical") {
     const missed = E.filter((e) => /[x+#]/.test(e.best || "")).length, allowed = E.filter((e) => (e.tags || []).some((t) => /hung|allowed/.test(t))).length;
-    out.push(`In ${missed} (${pct(missed, n)}%) the better move was itself a check or capture: a forcing move you didn't find. In ${allowed} (${pct(allowed, n)}%) your move left material or mate to your opponent.`);
+    out.push(`In ${missed} of them you missed a strong check or capture.`, `In ${allowed} of them your move gave your opponent something for free.`);
     const mate = E.filter((e) => (e.tags || []).some((t) => /\bmate\b/.test(t))).length; if (mate) out.push(`${mate} involved a mate (missed or allowed).`);
   }
   if (key === "positional") {
@@ -230,13 +230,13 @@ export function deepDiveHtml(p, key, esc, elo, games) {
   const bookList = (books.length ? books : T.books).map(([t, a, lo, hi, w]) => `<li><b>${esc(t)}</b> (${esc(a)}) <span class="muted small">${lo}–${hi}</span><br><span class="small">${esc(w)}</span></li>`).join("");
   const pos = D.errs.slice(0, 6);
   return `<div class="card"><h2>${esc(T.title)}</h2><p>${esc(T.what)}</p><p class="small muted">${esc(T.why)}</p>
-    ${pats.length ? `<h3>In your games</h3><ul>${pats.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : (key === "time" && !(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).some((g) => (g.errors || []).some((e) => e.clock != null)) ? `<p class="muted">Your games have no clock times (the PGN files contain no %clk), so time trouble can't be measured here.${(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length ? ` You did lose ${(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length} game(s) on time.` : ""} Import from Lichess or Chess.com to include clock times.</p>` : `<p class="muted">No mistakes or blunders of this kind in your analysed games.</p>`)}</div>
-    ${pos.length ? `<div class="card"><h2>Your positions</h2><p class="small muted">Your ${pos.length} costliest moves of this kind. Look at the position, find the better move yourself, then open the explanation.</p>
+    ${pats.length ? `<h3>In your games</h3><ul>${pats.filter((x, i) => i === 0 || /missed a strong|for free|time/.test(x)).slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : (key === "time" && !(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).some((g) => (g.errors || []).some((e) => e.clock != null)) ? `<p class="muted">Your games have no clock times (the PGN files contain no %clk), so time trouble can't be measured here.${(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length ? ` You did lose ${(games || Object.values(p.games || {}).filter((g) => !g.vsComputer)).filter((g) => g.score === 0 && /time/i.test(g.termination || "")).length} game(s) on time.` : ""} Import from Lichess or Chess.com to include clock times.</p>` : `<p class="muted">No mistakes or blunders of this kind in your analysed games.</p>`)}</div>
+    ${pos.length ? `<div class="card"><h2>Your positions</h2><p class="small muted">Find the better move first, then tap Show the answer.</p>
       <div class="ddpos">${pos.map((e, i) => `<div class="ddp">${miniBoard(e.fen, e.fen.split(" ")[1] === "b")}
-        <div><b>Move ${e.moveNo}, ${e.fen.split(" ")[1] === "w" ? "White" : "Black"} to move</b> <span class="pill ${e.label}">−${Math.round(e.drop)}%</span>
-        <div class="small muted">vs ${esc((e.g.color === "w" ? e.g.black : e.g.white) || "?")} · ${esc(e.g.opening || "")}${e.g.date && !/\?/.test(e.g.date) ? ` · ${esc(e.g.date)}` : ""}${e.g.site && /^https?:/.test(e.g.site) ? ` · <a href="${esc(e.g.site)}" target="_blank" rel="noopener">game</a>` : ""}</div>
-        <details class="small"><summary>Show what happened</summary><p>You played <b>${esc(e.played)}</b>; better was <b>${esc(e.best)}</b>${e.bestLine ? ` (${esc(e.bestLine)})` : ""}.</p><ul>${explain(e).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>
-        <button class="btn secondary small" data-ddfen="${esc(e.fen)}">Open on board</button></div></div>`).join("")}</div></div>` : ""}
+        <div><b>Move ${e.moveNo}, ${e.fen.split(" ")[1] === "w" ? "White" : "Black"} to move</b> <span class="pill ${e.label}">${e.label === "blunder" ? "Blunder" : e.label === "mistake" ? "Mistake" : "Slip"}</span>
+        <div class="small muted">vs ${esc((e.g.color === "w" ? e.g.black : e.g.white) || "?")}${e.g.site && /^https?:/.test(e.g.site) ? ` · <a href="${esc(e.g.site)}" target="_blank" rel="noopener">game</a>` : ""}</div>
+        <details class="small"><summary>Show the answer</summary><p>You played <b>${esc(e.played)}</b>; better was <b>${esc(e.best)}</b>${e.bestLine ? ` (${esc(e.bestLine)})` : ""}.</p><ul>${explain(e).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>
+        <button class="btn secondary small" data-ddfen="${esc(e.fen)}">Try it on the board</button></div></div>`).join("")}</div></div>` : ""}
     <div class="card"><h2>Principles to follow</h2><ol class="ddprin">${T.principles.map(([h, x]) => `<li><b>${esc(h)}</b>. ${esc(x)}</li>`).join("")}</ol>
       <h3>Before every move</h3><ol class="small">${T.routine.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
     <div class="card"><h2>Train it here</h2><div class="row" style="gap:8px;flex-wrap:wrap">${T.train.map(([tab, arg, l]) => `<button class="btn secondary" data-ddgo="${tab}" data-ddarg="${esc(JSON.stringify(arg))}">${esc(l)}</button>`).join("")}</div></div>

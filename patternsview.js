@@ -1,6 +1,7 @@
 // "Patterns": which patterns are behind the mistakes in your own games, when they happen, and training for each of them.
 // Works on the games that are stored for the player. A game analysed before this page existed misses the opponent's answer to
 // each mistake (e.ref); the engine finds it here, once, and it is kept.
+import { kingSays } from "./shell.js";
 import { Chess } from "./vendor/chess.js";
 import { find, inSolution, NAMES } from "./patterns.js";
 import { miniBoard } from "./openingsview.js";
@@ -169,7 +170,7 @@ export function patternsView(v, arg, C) {
   const TREND = { down: "less often lately", up: "more often lately", same: "" };
   const card = (r, i) => `<button class="ddr ${sel && r.k === sel.k ? "on" : ""}" data-k="${r.k}"><span class="ddn">${i + 1}</span><span><b>${esc(NAMES[r.k][0])}</b><br><span class="small">${PROG[r.k]?.state === "beaten" ? "✓ beaten · " : PROG[r.k] ? "in training · " : ""}${plural(r.n, "time")}${r.trend && TREND[r.trend] ? `<br><span class="pt-${r.trend}">${r.trend === "down" ? "▼" : "▲"} ${TREND[r.trend]}</span>` : ""}</span><span class="cost"><i style="width:${Math.max(4, Math.round(100 * r.lost / (D.rows[0].lost || 1)))}%"></i></span></span></button>`;
   const few = D.games < 10 ? `<p class="small muted">Only ${plural(D.games, "game")}: take the order as a first impression. From about 20 games it starts to mean something.</p>` : "";
-  v.innerHTML = `<div class="card"><h2>The patterns behind your mistakes</h2>${C.periodBar()}
+  v.innerHTML = `${D.rows.length ? kingSays(`<p>Your most expensive habit is <b>${esc(NAMES[D.rows[0].k][0].toLowerCase())}</b>. Learn to see it, and train it until it is gone.</p>`, "thinking") : ""}<div class="card"><h2>The patterns behind your mistakes</h2>${C.periodBar()}
       ${todo ? `<div class="feedback info" id="ptTodo"><b>${plural(todo, "mistake")} still to read.</b> Stockfish looks up what your opponent could do after each one (about ${todo < 90 ? "a minute" : `${Math.ceil(todo * 0.45 / 60)} minutes`}, only once). <button class="btn small" id="ptGo">Read them now</button><div class="small" id="ptNote"></div></div>` : ""}
       ${D.rows.length ? `<p class="small muted">${D.named} of ${D.n} mistakes and blunders in ${plural(D.games, "game")} follow a known pattern. The longer the bar, the more it costs you.</p>${few}
       <div class="ddrank">${D.rows.slice(0, arg?.all ? 99 : 8).map(card).join("")}</div>${D.rows.length > 8 && !arg?.all ? `<p><button class="btn secondary small" id="ptAll">Show all ${D.rows.length}</button></p>` : ""}
@@ -185,10 +186,10 @@ export function patternsView(v, arg, C) {
       ${months ? `<h3>Per month</h3>${months}` : ""}
       <div class="row" style="margin-top:12px"><button class="btn" id="ptTrain">Train it with my own positions</button><button class="btn secondary" id="ptBank">Similar positions from other games</button></div>
       <div class="small muted" id="ptMsg">${t.n ? `${plural(t.n, "exercise")} so far: ${t.known} known, ${t.due} due today.` : "A position comes back after 1, 3, 7, 21 and 60 days until you know it."}</div></div>
-      <div class="card"><h2>Your positions</h2><div class="ddpos">${pos.map(({ e, g }) => `<div class="ddp">${miniBoard(e.fen, e.fen.split(" ")[1] === "b")}<div><b>Move ${e.moveNo}</b> <span class="pill ${e.label}">−${Math.round(e.drop)}%</span>
-        <div class="small muted">vs ${esc((g.color === "w" ? g.black : g.white) || "?")}${g.date && !/\?/.test(g.date) ? ` · ${esc(g.date)}` : ""}${/^https?:/.test(g.site || "") ? ` · <a href="${esc(g.site)}" target="_blank" rel="noopener">game</a>` : ""}</div>
-        <details class="small"><summary>Show what happened</summary><p>You played <b>${esc(e.played)}</b>; better was <b>${esc(e.best)}</b>. ${esc(sentence(e))}</p></details>
-        <button class="btn secondary small" data-fen="${esc(e.fen)}">Open on board</button></div></div>`).join("")}</div></div>`;
+      <div class="card"><h2>Your positions</h2><div class="ddpos">${pos.map(({ e, g }) => `<div class="ddp">${miniBoard(e.fen, e.fen.split(" ")[1] === "b")}<div><b>Move ${e.moveNo}, ${e.fen.split(" ")[1] === "w" ? "White" : "Black"} to move</b> <span class="pill ${e.label}">${e.label === "blunder" ? "Blunder" : e.label === "mistake" ? "Mistake" : "Slip"}</span>
+        <div class="small muted">vs ${esc((g.color === "w" ? g.black : g.white) || "?")}${/^https?:/.test(g.site || "") ? ` · <a href="${esc(g.site)}" target="_blank" rel="noopener">game</a>` : ""}</div>
+        <details class="small"><summary>Show the answer</summary><p>You played <b>${esc(e.played)}</b>; better was <b>${esc(e.best)}</b>. ${esc(sentence(e))}</p></details>
+        <button class="btn secondary small" data-fen="${esc(e.fen)}">Try it on the board</button></div></div>`).join("")}</div></div>`;
   }
   // times per ten games, month by month
   function byMonth(r) {

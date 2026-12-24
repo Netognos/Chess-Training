@@ -14,15 +14,12 @@ export const LB_HELP = `<b>How to enter moves</b><ul>
   <li><b>↶ Undo</b> takes back one move, <b>⏮ Start</b> jumps to the beginning, tap a move in a line to continue from there.</li></ul>`;
 // The bar above the board: which position, who is to move, the clock, and an ⓘ that opens the task over the board.
 export function stripHtml(esc, title, stm) {
-  return `<div class="tstrip"><span class="tsl"><b>${esc(title)}</b><span class="tsm ${stm === "w" ? "w" : "b"}">${stm === "w" ? "White" : "Black"} to move</span></span>
-    <span class="tsr"><span class="pill" id="timer">0:00</span><button class="ibtn" id="tInfo" type="button" aria-label="What to do here">ⓘ What to do</button></span></div>`;
+  return `<div class="tstrip taskline"><b>${stm === "w" ? "White" : "Black"} to move: find the best move</b>
+    <span class="tsr"><span>${esc(title)}</span><span id="timer">0:00</span><button class="linkbtn" id="tInfo" type="button">ⓘ What to do</button></span></div>`;
 }
 // open the task automatically the first time a kind of position is shown
 export function bindStrip(v, board, kind, html) {
   const b = v.querySelector("#tInfo"); if (b) b.onclick = () => board.showInfo(html);
-  // opens by itself only the very first time (any kind); after that the ⓘ button is enough
-  let seen = true; try { seen = localStorage.getItem("chesscoach.info.any") === "1"; localStorage.setItem("chesscoach.info.any", "1"); } catch {}
-  if (!seen) board.showInfo(html);
 }
 
 export class LineBuilder {

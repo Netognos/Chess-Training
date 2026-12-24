@@ -1,3 +1,4 @@
+import { kingSvg } from "./king.js";
 // The frame around the pages: five sections, their start pages, titles, icons, the theme, and "tidy", which keeps pages calm.
 export const SECTIONS = {
   home: { label: "Home", roots: [["home", "Home"]], tabs: [["home"]] },
@@ -60,8 +61,20 @@ export function tidy(root, title) {
   }
   // points with a long explanation open one at a time
   for (const x of root.querySelectorAll(".list-item.weak, .list-item.strong")) {
-    if (x.dataset.t || x.closest("details") || x.matches(".errrow") || x.textContent.length < 170) continue; x.dataset.t = 1;
+    if (x.dataset.t || x.closest("details:not(.more)") || x.matches(".errrow") || x.textContent.length < 170) continue; x.dataset.t = 1;
     const b = x.querySelector(":scope > b, :scope > div > b"); if (!b || b.parentElement !== x) continue;
     const d = document.createElement("details"), s = document.createElement("summary"); d.className = x.className + " acc"; s.append(b); d.append(s, ...x.childNodes); x.replaceWith(d);
   }
 }
+
+// a page inside a page (one game, one opening, one lesson): its own title and a back arrow instead of the tabs
+export function subPage(title, onBack) {
+  const $ = (q) => document.querySelector(q), b = $("#backBtn"); document.body.classList.remove("is-root"); $("#tabs").innerHTML = "";
+  $("#barTitle").textContent = title; const pt = $("#pageTitle"); if (pt) pt.textContent = title; b.hidden = false; b.onclick = onBack;
+}
+
+// what each training theme is about, in a few words
+export const THEME_ABOUT = { "Attack & mate": "Finish an attack", Defence: "See the threat in time", Calculation: "See a few moves further", Sacrifice: "Give something to win more", "Quiet moves": "Calm moves, no capture or check", Endgame: "Win what is winning", initiative: "Keep your opponent busy", prophylaxis: "Block ideas before they happen", coordination: "Get your pieces working together", space: "Take room in the centre", structure: "Aim at weak pawns and squares", technique: "Trade the right pieces", kingsafety: "Keep your king out of trouble", style: "Which moves do you like?", "Deep calculation": "Long lines, one good move each time" };
+
+// the king says one thing at the top of a page
+export const kingSays = (html, mood = "calm", side = "white") => `<section class="kingsays"><div class="ks-king">${kingSvg(side, mood)}</div><div class="ks-bub">${html}</div></section>`;
