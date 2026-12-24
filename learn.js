@@ -1,3 +1,4 @@
+import { subPage, kingSays } from "./shell.js";
 // Learn chess from zero: short lessons with exercises on the board, then games against an easy computer.
 // Every exercise position has both kings (the rules engine needs them); lessons say when to ignore them.
 import { Chess } from "./vendor/chess.js";
@@ -74,9 +75,9 @@ const HOW = {
 
 // type: reach (collect the stars, you keep moving), mate (checkmate in one), best (play one of the right moves), quiz
 export const LESSONS = [
-  { id: "goal", title: "The board and the goal", text: `<p>Chess is played on a board of 8×8 squares. Each player has 16 pieces: a king, a queen, two rooks, two bishops, two knights and eight pawns. <b>White moves first</b>, then the players take turns, one move each.</p><p>The goal is to <b>checkmate</b> the other king: attack it so that it can't escape. You'll learn exactly what that means in a few lessons. First: how each piece moves.</p><p class="small muted">Columns are called files (a to h), rows are ranks (1 to 8). So every square has a name, like e4.</p>`,
+  { id: "goal", title: "The board and the goal", text: `<p>Each player starts with 16 pieces. <b>White moves first</b>, then the players take turns, one move each.</p><p>The board has 8×8 squares. Your 16 pieces are a king, a queen, two rooks, two bishops, two knights and eight pawns.</p><p>The goal is to <b>checkmate</b> the other king: attack it so that it can't escape. You'll learn exactly what that means in a few lessons. First: how each piece moves.</p><p class="small muted">Columns are called files (a to h), rows are ranks (1 to 8). So every square has a name, like e4.</p>`,
     ex: [
-      { type: "show", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", msg: "This is how a game starts. White's pieces are at the bottom, Black's at the top. Tap \"Got it\" when you've had a look." },
+      { type: "show", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", msg: "This is how a game starts. White is at the bottom. Have a look." },
       { type: "quiz", q: "What is the goal of a game of chess?", options: ["Capture all the opponent's pieces", "Checkmate the opponent's king", "Get a pawn to the other side"], answer: 1, explain: "Capturing pieces helps, but the game is won by checkmating the king." },
       { type: "quiz", q: "Who makes the first move?", options: ["White", "Black", "Whoever wants"], answer: 0, explain: "White always starts." },
     ] },
@@ -280,9 +281,12 @@ function lessonView(v, id, C) {
   let k = Math.min(at[L.id] || 0, L.ex.length - 1), ok = k ? at[okKey] || 0 : 0;
   const idx = LESSONS.indexOf(L), nextL = LESSONS[idx + 1];
   // one column, in reading order: the lesson text, the task, the board, then right under it feedback and buttons
+  subPage(L.title, () => C.go("learn"));
   v.innerHTML = `<div class="learnone">
-    <div class="tstrip"><span class="tsl"><b>${idx + 1}. ${C.esc(L.title)}</b></span><span class="tsr"><span class="pill" id="lxn"></span></span></div>
-    <details class="card ltext" ${k === 0 ? "open" : ""}><summary><b>About this lesson</b></summary>${L.text}</details>
+    <div class="tstrip"><span class="muted">Lesson ${idx + 1} of ${LESSONS.length}</span><span class="pill" id="lxn"></span></div>
+    ${(() => { const d = document.createElement("div"); d.innerHTML = L.text; const out = [d.firstElementChild]; if (/:\s*$/.test(out[0]?.textContent || "") && d.children[1]) out.push(d.children[1]); const more = [...d.children].filter((x) => !out.includes(x));
+      // the king keeps it short: two sentences, the rest behind "Tell me more"
+      if (out.length === 1 && out[0] && out[0].textContent.length > 120) { const s = out[0].innerHTML.split(/(?<=\.) (?=[A-Z])/), a = s.slice(0, 2).join(" "), b = s.slice(2).join(" "); if (b && (a.match(/<b>/g) || []).length === (a.match(/<\/b>/g) || []).length) { const r = document.createElement("p"); r.innerHTML = b; out[0].innerHTML = a; more.unshift(r); } } return kingSays(out.map((x) => x.outerHTML).join("") + (more.length ? `<details class="more"><summary>Tell me more</summary>${more.map((x) => x.outerHTML).join("")}</details>` : ""), "happy"); })()}
     <div id="lmsg" class="ltask"></div><div id="lb"></div>
     <div id="lfb"></div><div class="row" style="gap:8px;margin-top:8px" id="lbtns"></div>
     <div class="row" style="gap:8px;margin-top:14px"><button class="btn secondary small" id="lback">All lessons</button></div></div>`;
@@ -310,7 +314,7 @@ function lessonView(v, id, C) {
     at[L.id] = k; at[okKey] = ok; at[cKey] = [...counted]; C.save();
     setTimeout(() => (bEl.firstChild || v.querySelector("#lmsg")).scrollIntoView({ block: "nearest" }), 30);
     const E = L.ex[k]; let first = true;
-    if (k > 0) v.querySelector(".ltext").open = false;
+    if (k > 0) { const lt = v.querySelector(".kingsays"); if (lt) lt.hidden = !(false); }
     v.querySelector("#lxn").textContent = `Exercise ${k + 1} of ${L.ex.length}`;
     fb("", ""); btns(""); top();
     const intro = E.intro ? `<div class="small" style="margin-bottom:6px">${E.intro}</div>` : "";
@@ -328,7 +332,7 @@ function lessonView(v, id, C) {
       btns(E.options.map((o, i) => `<button class="btn secondary" data-opt="${i}">${C.esc(o)}</button>`).join(""));
       v.querySelectorAll("[data-opt]").forEach((b) => (b.onclick = () => {
         if (+b.dataset.opt === E.answer) { fb("ok", `Right! ${C.esc(E.explain)}`); advance(); }
-        else { miss(); fb("bad", `Not quite. ${E.hint ? C.esc(E.hint) : "The answer is in the lesson text above"}. Try again.`); b.disabled = true; v.querySelector(".ltext").open = !E.hint; }
+        else { miss(); fb("bad", `Not quite. ${E.hint ? C.esc(E.hint) : "The answer is in the lesson text above"}. Try again.`); b.disabled = true; { const lt = v.querySelector(".kingsays"); if (lt) { lt.hidden = !!E.hint; const m = lt.querySelector("details"); if (m) m.open = !E.hint; } } }
       }));
       return;
     }

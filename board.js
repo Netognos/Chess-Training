@@ -87,9 +87,10 @@ export class Board {
       Object.entries({ x1, y1, x2, y2, stroke: a.color || "#15781B", "stroke-width": a.width || 0.16, "stroke-linecap": "round", opacity: a.opacity ?? 0.8, "marker-end": "url(#ah)" }).forEach(([k, v]) => l.setAttribute(k, v));
       if (a.dash) l.setAttribute("stroke-dasharray", "0.25 0.2"); // dashed: an idea or a threat, not a move
       this.svg.appendChild(l);
-      if (a.label) { // small move number at the arrow head
-        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
-        Object.entries({ x: x2 + 0.18, y: y2 - 0.18, "font-size": 0.3, "font-weight": 700, fill: "#fff", stroke: a.color || "#15781B", "stroke-width": 0.06, "paint-order": "stroke", "text-anchor": "middle" }).forEach(([k, v]) => t.setAttribute(k, v));
+      if (a.label) { // the number of the move, in a disc at the arrow head
+        const x = Math.min(7.75, Math.max(0.25, x2 + 0.27)), y = Math.min(7.75, Math.max(0.25, y2 - 0.27)), c = document.createElementNS("http://www.w3.org/2000/svg", "circle"), t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        Object.entries({ cx: x, cy: y, r: 0.21, fill: a.color || "#15781B", stroke: "#fff", "stroke-width": 0.05 }).forEach(([k, v]) => c.setAttribute(k, v)); this.svg.appendChild(c);
+        Object.entries({ x, y: y + 0.105, "font-size": 0.3, "font-weight": 800, fill: "#fff", "text-anchor": "middle" }).forEach(([k, v]) => t.setAttribute(k, v));
         t.textContent = a.label; this.svg.appendChild(t);
       }
     }

@@ -1,5 +1,6 @@
 // TEST & PROFILE: adaptive position test (move + why), calculation depth, time, style,
 // player type (Lars Bo Hansen model) and a combined player profile.
+import { THEME_ABOUT } from "./shell.js";
 import { Chess } from "./vendor/chess.js";
 import { LineBuilder, sideReport, sideReportHtml, stripHtml, bindStrip, LB_HELP } from "./lines.js";
 import { Board } from "./board.js";
@@ -50,7 +51,7 @@ async function bank() { if (!BANK) BANK = await import("./testbank.js"); return 
 
 export const TAC_CATS = ["Attack & mate", "Defence", "Calculation", "Sacrifice", "Quiet moves", "Endgame"];
 const TAC_KEY = { "Attack & mate": "mate", Defence: "defence", Calculation: "calculation", Sacrifice: "sacrifice", "Quiet moves": "quiet", Endgame: "endgame" };
-export const POS_GROUPS = { initiative: "Initiative", prophylaxis: "Prophylaxis & restriction", coordination: "Coordination & development", space: "Space & centre", structure: "Weaknesses & structure", technique: "Trading & technique", kingsafety: "King safety" };
+export const POS_GROUPS = { initiative: "Initiative", prophylaxis: "Stop their plans", coordination: "Coordination & development", space: "Space & centre", structure: "Weaknesses & structure", technique: "Trading & technique", kingsafety: "King safety" };
 const MODES = {
   short: { name: "Short test", tac: { "Attack & mate": 1, Defence: 1, Calculation: 1, "Quiet moves": 1 }, pos: { initiative: 1, space: 1 }, style: 0, deep: 0, noQ: true },
   quick: { name: "Standard test", tac: { "Attack & mate": 2, Defence: 2, Calculation: 2, Sacrifice: 1, "Quiet moves": 2, Endgame: 1 }, pos: { initiative: 1, prophylaxis: 1, coordination: 1, space: 1, technique: 1 }, style: 2, deep: 1 },
@@ -102,21 +103,17 @@ export async function testView(v, C) {
     const last = p.tests.filter((t) => t.done).slice(-1)[0];
     const newbie = p.level === "new" && !(p.learn && Object.keys(p.learn).filter((k) => k !== "games" && k !== "play").length >= 10);
     const fresh = !newbie && p.level === "new" && ((p.learn?.games || []).filter((g) => g.res === "win" && g.level >= 3).length < 2);
-    v.innerHTML = `${fresh ? `<div class="card"><div class="feedback info">You know the rules now. This test is made for players who already win regularly (from about 800): you type lines of moves and the positions get hard quickly. Best first: win a few games against the computer at level 3${(() => { const todo = [["tactics", "Winning pieces"], ["pins", "Pins"], ["backrank", "Back-rank mate"]].filter(([id]) => !(p.learn || {})[id]).map(([, n]) => `"${n}"`); return todo.length ? `, and do the lesson${todo.length > 1 ? "s" : ""} ${todo.join(" and ")}` : ""; })()}. The Short test is fine to try. <button class="btn small" id="toLearn">Play the computer</button></div></div>` : ""}${newbie ? `<div class="card"><div class="feedback warn">This test is for players who know the rules. New to chess? Do the lessons first (Train → Learn); come back here afterwards. <button class="btn small" id="toLearn">Learn the basics</button></div></div>` : ""}<div class="card"><h2>Position test</h2>
-      <p>You get positions from real games. Find the best move, and write down <b>why</b>, and which line you calculated. The test adapts to your level, measures how far you calculate and how long you need, and compares that with your rating (${playerElo(p)}).</p>
-      <ul class="small"><li><b>Tactical</b> (Lichess puzzles, rated 600-3000): attack & mate, defence, calculation, sacrifices, quiet moves, endgame. If your first move is right, you keep playing the line: that shows how deep you calculated.</li>
+    v.innerHTML = `${fresh ? `<div class="card"><div class="feedback info">You know the rules now. This test is made for players who already win regularly (from about 800): you type lines of moves and the positions get hard quickly. Best first: win a few games against the computer at level 3${(() => { const todo = [["tactics", "Winning pieces"], ["pins", "Pins"], ["backrank", "Back-rank mate"]].filter(([id]) => !(p.learn || {})[id]).map(([, n]) => `"${n}"`); return todo.length ? `, and do the lesson${todo.length > 1 ? "s" : ""} ${todo.join(" and ")}` : ""; })()}. The Short test is fine to try. <button class="btn small" id="toLearn">Play the computer</button></div></div>` : ""}${newbie ? `<div class="card"><div class="feedback warn">This test is for players who know the rules. New to chess? Do the lessons first (Train → Learn); come back here afterwards. <button class="btn small" id="toLearn">Learn the basics</button></div></div>` : ""}<div class="card"><h2>How well do you think?</h2>
+      <p>Find the best move in positions from real games, and say why.</p><div class="modes">${[["short", "Short test", modeSize("short") + " positions", 10], ["quick", "Standard test", modeSize("quick") + " positions", Math.round(modeSize("quick") * 1.7 / 5) * 5], ["full", "Full test", modeSize("full") + " positions", Math.round(modeSize("full") * 1.7 / 5) * 5], ["style", "Style test", "which moves you like", 10], ["deep", "Deep calculation", "5 long lines", 25]].map(([m, n, sub, t]) => `<button class="mode ${m === "short" ? "on" : ""}" data-mode="${m}"><span><b>${n}</b><small>${sub}</small></span><i>${t} min</i></button>`).join("")}</div><details class="how"><summary>How this works</summary><p>You get positions from real games. Find the best move, and write down <b>why</b>, and which line you calculated. The test adapts to your level, measures how far you calculate and how long you need, and compares that with your rating (${playerElo(p)}).</p><ul class="small"><li><b>Tactical</b> (Lichess puzzles, rated 600-3000): attack & mate, defence, calculation, sacrifices, quiet moves, endgame. If your first move is right, you keep playing the line: that shows how deep you calculated.</li>
       <li><b>Positional</b> (puzzles selected by WGM/WIM players): initiative, prophylaxis, coordination, space, structure, technique, king safety. There is no tactic here; the question is which move fits the position.</li>
       <li><b>Style positions</b>: several good moves of a different kind (attacking, solid, positional, simplifying, book move). No wrong answer: it shows which kind of move you go for.</li>
       <li><b>Deep calculation</b>: long lines where every move, yours and your opponent's, is the only good move. How far can you see?</li>
-      <li>Standard and Full tests end with 8 short questions about how you like to play. Together with your games, they give your <b>player type</b>.</li></ul>
-      <p class="small muted">Tip: play it like a game. Think, write down your reasoning and the line you calculated, then move. The category stays hidden until you've answered.</p>
-      <div class="row"><button class="btn" data-mode="short">Short test (${modeSize("short")} positions, ~10 min)</button><button class="btn secondary" data-mode="quick">Standard test (${modeSize("quick")} positions, ~${Math.round(modeSize("quick") * 1.7 / 5) * 5} min)</button><button class="btn secondary" data-mode="full">Full test (${modeSize("full")} positions, ~${Math.round(modeSize("full") * 1.7 / 5) * 5} min)</button></div>
-      <div class="row" style="margin-top:8px"><button class="btn secondary" data-mode="style">Style test (10 positions, ~10 min)</button><button class="btn secondary" data-mode="deep">Deep calculation (5 long lines, ~25 min)</button></div>${playerElo(p) < 1500 ? `<p class="small muted">The deep-calculation lines start at about 1500 level, so below that they are hard on purpose: a stretch, not a measure of your level.</p>` : ""}
+      <li>Standard and Full tests end with 8 short questions about how you like to play. Together with your games, they give your <b>player type</b>.</li></ul><p class="small muted">Tip: play it like a game. Think, write down your reasoning and the line you calculated, then move. The category stays hidden until you've answered.</p></details>${playerElo(p) < 1500 ? `<p class="small muted">The deep-calculation lines start at about 1500 level, so below that they are hard on purpose: a stretch, not a measure of your level.</p>` : ""}
       </div>
       ${p.tests.some((t) => t.done) ? `<div class="card"><h2>Your tests</h2><div class="scroll"><table><tr><th>Date</th><th>Test</th><th>Positions</th><th>Test rating</th><th></th></tr>
         ${p.tests.filter((t) => t.done).slice().reverse().map((t) => `<tr><td>${C.esc(t.date)}</td><td>${C.esc(MODES[t.mode]?.name || t.mode)}${t.stopped ? ' <span class="pill">stopped</span>' : ""}</td><td>${t.items.length}</td><td>${t.result && hasRated(t) ? t.result.overall : "–"}</td><td><button class="btn secondary small" data-res="${t.id}">Results</button></td></tr>`).join("")}</table></div></div>` : ""}
       ${aiKey() ? `<div class="card" id="aiCard"></div>` : `<details class="card"><summary><b>Optional: an AI coach that reads your reasoning</b> <span class="small muted">(needs a free Google key; the test works fine without it)</span></summary><div id="aiCard" style="margin-top:8px"></div></details>`}
-      <div class="card"><h2>Training modules</h2><p class="small">Practise one category at a time around your level, without a test score. Your results appear in the Log.</p>
+      <div class="card"><h2>Practise one theme</h2>
       <div class="row">${TAC_CATS.concat(Object.keys(POS_GROUPS)).concat(Object.keys(EXTRA_CATS)).map((c) => `<button class="btn secondary small" data-prac="${C.esc(c)}">${C.esc(catLabel(c))}</button>`).join("")}</div></div>`;
     const tl = v.querySelector("#toLearn"); if (tl) tl.onclick = () => C.go("learn", fresh ? { play: true } : undefined);
     v.querySelectorAll("[data-mode]").forEach((b) => (b.onclick = async () => { await startTest(p, b.dataset.mode, C); C.go("test"); }));
@@ -126,7 +123,7 @@ export async function testView(v, C) {
     return;
   }
   if (cur.items.length < cur.plan.length) {
-    v.innerHTML = `<div class="row testbar" style="justify-content:space-between;margin-bottom:12px"><span class="small muted">${C.esc(MODES[cur.mode]?.name || "Test")} · started ${C.esc(cur.date)}</span><button class="btn secondary small" id="stopT">Stop and see results so far</button></div><div id="tItem"></div>`;
+    v.innerHTML = `<div id="tItem"></div><div class="row testbar"><button class="btn secondary small" id="stopT">Stop and see my results so far</button></div>`;
     v.querySelector("#stopT").onclick = () => {
       if (!confirm(cur.items.length ? `Stop the test now? The ${cur.items.length} position${cur.items.length > 1 ? "s" : ""} you answered are scored.` : "Stop the test? Nothing has been answered yet, so it will be removed.")) return;
       if (!cur.items.length) { p.tests = p.tests.filter((x) => x !== cur); C.save(); return C.go("test"); }
@@ -302,15 +299,12 @@ async function runItem(v0, cur, C, opts) {
   const nMine = Math.ceil(sol.length / 2);
   const themes = (it.c ? [it.c] : []).concat(it.t || it.th || []);
   const taskTxt = "Find the best move. Put it on the board (or type it). If you see a forced line, add the whole line: your moves and your opponent's best replies. Write your idea in a sentence, then press <b>Submit answer</b>. Other candidate moves or defences can go in extra lines; they are checked too.";
-  const stripTitle = opts.test ? `Position ${cur.items.length + 1} of ${cur.plan.length}` : `Practice: ${catLabel(opts.cat)}`;
+  const stripTitle = opts.test ? `Position ${cur.items.length + 1} of ${cur.plan.length}` : catLabel(opts.cat);
   v.innerHTML = `<div class="two"><div>${stripHtml(C.esc, stripTitle, stm)}<div id="tb"></div><div id="lbox"></div><div class="row" style="margin-top:8px" id="stepBtns"></div></div>
-    <div><div class="card"><h2 class="desk-only">${C.esc(stripTitle)}</h2>
-      <p class="small muted">Find the best move (and the line, if there is one) and say why. <button class="linkbtn" type="button" id="tInfo2">ⓘ More</button>${opts.test ? "" : ` · rating ≈ ${it.r}`}</p>
-      <div class="small" style="margin:6px 0">AI coach: ${aiKey() ? "<b>on</b>" : "<b>off</b>"} · <a href="#" id="aiToggle">${aiKey() ? "settings" : "set up (free)"}</a></div><div id="aiInline" class="card hidden"></div>
-      <div id="stage"></div><div id="tfb"></div></div></div></div>`;
+    <div><div class="card"><div id="stage"></div><div id="tfb"></div><div class="small muted aiopt">AI coach that reads your reasoning: ${aiKey() ? "on" : "off"} <a href="#" id="aiToggle">${aiKey() ? "Settings" : "Set up (free)"}</a></div><div id="aiInline" class="hidden"></div></div></div></div>`;
   const brd = new Board(v.querySelector("#tb")); brd.setFen(fen); brd.setOrientation(stm); brd.locked = true;
   const infoHtml = `<b>${stm === "w" ? "White" : "Black"} to move.</b><p>${taskTxt}</p>${LB_HELP}`;
-  bindStrip(v, brd, slot.kind, infoHtml); v.querySelector("#tInfo2").onclick = () => { brd.showInfo(infoHtml); v.querySelector("#tb").scrollIntoView({ block: "nearest" }); };
+  bindStrip(v, brd, slot.kind, infoHtml);
   // background: while you think, Stockfish already works out the solution and evaluates the position
   const ceng = cachedEngine(C.engine());
   const rootMs = slot.kind === "pos" ? 1200 : 700;
@@ -410,7 +404,7 @@ async function runItem(v0, cur, C, opts) {
     const sfen = c.fen(); brd.setFen(sfen, { last }); brd.setOrientation(stm);
     const first = pre === 0;
     v.querySelector("#stage").innerHTML = `${first ? "" : `<div class="feedback info small">Correct so far. Your opponent replied <b>${C.esc(solSan[pre - 1])}</b> (see the board). <b>Continue the line from here.</b> <span class="muted">What you found yourself so far counts fully; the moves you add now count as found "with help" (you've seen the reply).</span></div>`}
-      ${first ? `<label class="f" style="margin-top:6px"><b style="color:var(--ink)">Your idea: what's going on and why?</b><textarea id="why" style="min-height:60px" placeholder="E.g. 'The black king has no escape squares, so after Rxf7 there's a back-rank mate'"></textarea></label>` : ""}
+      ${first ? `<label class="f" style="margin-top:6px"><b style="color:var(--ink)">What is your idea?</b><textarea id="why" style="min-height:60px" placeholder="In a few words: what do you want to do?"></textarea></label>` : ""}
       <label class="f" style="margin-top:6px"><b style="color:var(--ink)">${first ? "Your move, or your whole line" : "Continue the line"}</b>
       <input id="line" placeholder="e.g. Nd2, or a line: Rxf7 Kxf7 Qh5+ Kg8" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <div id="perr" class="small" style="color:var(--bad);margin-top:4px"></div>
@@ -500,8 +494,9 @@ export async function practiceView(v, arg, C) {
   if (!arg?.cat) { // the module list: pick what to train (the Plan shows which ones target your weak points)
     const all = TAC_CATS.concat(Object.keys(POS_GROUPS)).concat(Object.keys(EXTRA_CATS));
     const prog = (c) => { const x = (p.practice || {})[c]; return x ? `${x.solved}/${x.n} solved · level ≈ ${Math.round(x.est)}` : "not started yet"; };
-    v.innerHTML = `<div class="card"><h2>Training modules</h2><p class="small muted">Positions at your level, one theme per module; the level adapts as you go. Which ones fit your weak points: <a href="#" id="toPlan">see the Plan</a>.</p>
-      ${all.map((c) => `<div class="list-item"><div class="row" style="justify-content:space-between"><span><b>${C.esc(catLabel(c))}</b> <span class="small muted">${prog(c)}</span></span><button class="btn small" data-cat="${C.esc(c)}">Train</button></div></div>`).join("")}</div>`;
+    const first = C.firstTheme(); all.sort((x, y) => (y === first) - (x === first));
+    v.innerHTML = `<div class="card"><h2>Themes</h2><p>Pick one. The positions get harder as you get better. <a href="#" id="toPlan">Which one do I need?</a></p>
+      ${all.map((c) => `<button class="rowlink${c === first ? " first" : ""}" data-cat="${C.esc(c)}"><span><b>${C.esc(catLabel(c))}${c === first ? ` <em>Start here</em>` : ""}</b><small>${THEME_ABOUT[c] || ""}${(p.practice || {})[c] ? ` · ${prog(c)}` : ""}</small></span><i>›</i></button>`).join("")}</div>`;
     v.querySelectorAll("[data-cat]").forEach((b) => (b.onclick = () => C.go("practice", { cat: b.dataset.cat })));
     v.querySelector("#toPlan").onclick = (e) => { e.preventDefault(); C.go("training"); };
     return;
@@ -654,13 +649,11 @@ export function profileView(v, C) {
   const aggr = R ? R.aggression : S?.aggression ?? null;
   const rep = A ? repertoireFromGames(A) : null;
   const weakCats = R ? Object.entries(R.cats).sort((a, b) => a[1].rating - b[1].rating).slice(0, 3).map(([c]) => c) : [];
-  v.innerHTML = `<div class="card"><h2>${C.esc(p.name)}: player profile</h2>
-    <div class="stats"><div class="stat"><div class="v">${R ? R.elo : playerElo(p)}</div><div class="l">rating used for training${ratingInfo(p).games && ratingInfo(p).games !== playerElo(p) ? ` (your games: ${ratingInfo(p).games})` : ""}</div></div>${R ? `<div class="stat"><div class="v">${R.overall}</div><div class="l">test rating</div></div>` : ""}
-    <div class="stat"><div class="v">${C.esc(T.name)}</div><div class="l">dominant player type${R ? "" : " (from games only: the Standard or Full test adds the questionnaire)"}</div></div>
-    ${aggr !== null ? `<div class="stat"><div class="v">${aggr}</div><div class="l">aggressive (100) ↔ defensive (0)</div></div>` : ""}</div></div>
+  v.innerHTML = `<div class="card"><div class="stylehead"><span class="muted">You play like</span><h2>${{ Theoretician: "A planner", Activist: "An attacker", Reflector: "A strategist", Pragmatist: "A fighter" }[T.name] || C.esc(T.name)}</h2><p>${C.esc(T.traits)} <span class="muted">Like ${C.esc(T.examples)}. The book word for it is ${C.esc(T.name.toLowerCase())}.</span></p></div>
+    ${aggr !== null ? `<div class="scale"><span>Defensive</span><div role="img" aria-label="${aggr} of 100 towards attacking"><i style="left:${aggr}%"></i></div><span>Attacking</span></div>` : ""}<div class="stats"><div class="stat"><div class="v">${R ? R.elo : playerElo(p)}</div><div class="l">rating used for training${ratingInfo(p).games && ratingInfo(p).games !== playerElo(p) ? ` (your games: ${ratingInfo(p).games})` : ""}</div></div>${R ? `<div class="stat"><div class="v">${R.overall}</div><div class="l">test rating</div></div>` : ""}</div></div>
     ${R ? `<div class="card"><h2>Player type (Lars Bo Hansen model)</h2><p class="small muted">Everyone has something of all four types; one usually dominates. Based on your test categories${(C.P().tests || []).some((t) => t.q && Object.keys(t.q).length) ? ", the questionnaire" : " (questionnaire not answered)"}${S ? " and your games" : ""}.</p>
       ${Object.entries(R.types).sort((a, b) => b[1] - a[1]).map(([k, x]) => `<div style="display:grid;grid-template-columns:105px 1fr 42px;gap:8px;align-items:center;margin:6px 0"><b>${PLAYER_TYPES[k].name}</b><div class="bar" style="height:10px"><div style="width:${x}%"></div></div><span>${x}%</span></div>`).join("")}</div>` : ""}
-    <div class="card"><h2>You as ${C.esc(T.name.toLowerCase())}</h2><p>${C.esc(T.traits)} <span class="small muted">(Like ${C.esc(T.examples)}.)</span></p>
+    <div class="card"><h2>What that means</h2>${R ? "" : `<p class="muted">Judged from your games. The Standard or Full test makes it more precise.</p>`}
       <h3>Typical strengths of this type</h3><ul class="small">${T.strengths.map((x) => `<li>${C.esc(x)}</li>`).join("")}</ul>
       ${(() => { // check the type's claims against the games and the test
         const warn = [];

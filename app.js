@@ -1,4 +1,6 @@
 import { reviewPage } from "./review.js";
+import { kingSvg } from "./king.js";
+import { SECTIONS, TITLES, PARENT, ICONS, tidy, applyTheme, themePref, setThemePref, tile, rowLink, subPage, THEME_ABOUT, kingSays, kingFace } from "./shell.js";
 import * as CR from "./coachreview.js";
 import { humanOf, wanted as humanWanted, MB as HUMAN_MB } from "./humanview.js";
 import { trainOrder, across } from "./human.js";
@@ -71,7 +73,7 @@ function load() {
     try { const s = normalise(JSON.parse(raw)); if (s) return s; } catch {}
     // unreadable data: keep a copy instead of overwriting it silently
     try { localStorage.setItem(KEY + ".broken-" + Date.now(), raw); } catch {}
-    setTimeout(() => toast("Your saved data couldn't be read. A copy was kept; restore a backup in Home → Log & backup."), 800);
+    setTimeout(() => toast("Your saved data couldn't be read. A copy was kept; restore a backup in Me → Backup and logbook."), 800);
   }
   return { version: 1, current: null, players: {} };
 }
@@ -95,45 +97,28 @@ function newPlayer(d) {
 function srs(item, ok) { setTimeout(() => { const el = document.getElementById("pzCount"); const p = P(); if (el && p && !/positions( in this session)?$/.test(el.textContent)) { const all = Object.values(p.puzzles || {}); el.textContent = `${all.filter((x) => !x.due || x.due <= today()).length} due · ${all.length} total · ${all.filter((x) => (x.box || 0) >= 4).length} known (solved 4 times in a row)`; } }, 0); item.attempts = (item.attempts || 0) + 1; if (ok) { item.successes = (item.successes || 0) + 1; item.box = Math.min((item.box || 0) + 1, 5); } else { item.box = 1; item.fails = (item.fails || 0) + 1; } item.due = addDays(INTERVALS[item.box]); item.last = today(); item.lastOk = ok; }
 
 // ------------------------------------------------------------------ routing
-const ICONS = {
-  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/>',
-  analyse: '<path d="M3 21h18"/><path d="M6 17V11"/><path d="M11 17V5"/><path d="M16 17v-8"/><path d="M21 17v-3"/>',
-  train: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
-  test: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6"/><path d="M9.5 2.5h5"/><path d="M12 2.5V6"/>',
-  openings: '<path d="M2.5 5.5C5.5 4 9 4 12 5.8c3-1.8 6.5-1.8 9.5-.3v13.7c-3-1.5-6.5-1.5-9.5.3-3-1.8-6.5-1.8-9.5-.3z"/><path d="M12 5.8v13.7"/>',
-  puzzle: '<path d="M8 3h4a2 2 0 1 1 4 0h3v5a2 2 0 1 0 0 4v5h-5a2 2 0 1 0-4 0H5v-5a2 2 0 1 0 0-4V3z"/>',
-  king: '<path d="M12 2v5M9.5 4.5h5"/><path d="M7 21h10"/><path d="M8 18h8l1-7c-2-2-8-2-10 0z"/>',
-};
 const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
-const SECTIONS = {
-  home: { label: "Home", tabs: [["home", "Overview"], ["account", "Profile"], ["log", "Log & backup"]] },
-  analyse: { label: "Analyse", tabs: [["games", "Load games"], ["mygames", "My games"], ["review", "Coach review"], ["report", "Report"], ["compare", "Compare"]] },
-  train: { label: "Train", tabs: [["learn", "Learn"], ["training", "Plan"], ["weak", "Weak points"], ["patterns", "Patterns"], ["puzzles", "Puzzles"], ["practice", "Modules"], ["endgames", "Endgames"], ["board", "Board"], ["notebook", "Notebook"]] },
-  test: { label: "Test", tabs: [["test", "Test"], ["results", "Results"], ["profile", "Player profile"]] },
-  openings: { label: "Openings", tabs: [["openings", "Library"], ["repertoire", "My repertoire"]] },
-};
-const TITLES = { home: "", account: "Profile", log: "Log & backup", games: "Load games", mygames: "My games", review: "Coach review", report: "Report", compare: "Compare players", players: "Players", weak: "Weak points in depth", patterns: "Your patterns", learn: "Learn chess", training: "Training plan", puzzles: "Puzzles from your games", endgames: "Endgames",
-  board: "Analysis board", notebook: "Notebook", test: "Thinking test", results: "Test results", profile: "Player profile", practice: "Training modules", openings: "Opening library", repertoire: "My repertoire" };
 const OC = () => ({ ...C, style: () => currentStyle(P(), C), Board, icon });
-const C = { gen: () => viewGen, P: () => P(), save: () => save(), go: (t, a) => go(t, a), esc, toast, today, logEvent, copy: (t) => copy(t), gradeMove: (...a) => gradeMove(...a), aggregate, engine: () => getEngine(), analysePgn: (pgn, name) => analysePgnNow(pgn, name) };
-const views = { patterns: (v, arg) => patternsView(v, arg, { ...C, elo: () => playerElo(P()), periodGames: () => periodGames(P()), periodBar: () => periodBarHtml(P()), bindPeriod: (v2, a) => bindPeriodBar(v2, P(), "patterns", a), gameTime }), home, account, players: playersView, games, mygames, review: (root, arg) => reviewPage(root, { device: P() ? { list: () => CR.list(P().id), load: CR.load, remove: CR.remove, open: arg?.key, live: CR.live, job: CR.job, look: CR.look, follow: CR.follow, watch: CR.watch, finish: CR.finish, missing: CR.missing, timeText: CR.timeText, human: CR.human, humanFor } : null, toGames: () => go("mygames"), names: [P()?.lichess, P()?.chesscom, P()?.pgnName, P()?.name], addPuzzles: addReviewPuzzles, onPattern: (k) => PATTERN_NAMES[k] && go("patterns", { k }) }), report, compare, weak, training, puzzles, endgames, board, notebook, log,
+const C = { firstTheme: () => firstTheme(), gen: () => viewGen, P: () => P(), save: () => save(), go: (t, a) => go(t, a), esc, toast, today, logEvent, copy: (t) => copy(t), gradeMove: (...a) => gradeMove(...a), aggregate, engine: () => getEngine(), analysePgn: (pgn, name) => analysePgnNow(pgn, name) };
+const views = { trainhub: trainHub, me: mePage, patterns: (v, arg) => patternsView(v, arg, { ...C, elo: () => playerElo(P()), periodGames: () => periodGames(P()), periodBar: () => periodBarHtml(P()), bindPeriod: (v2, a) => bindPeriodBar(v2, P(), "patterns", a), gameTime }), home, account, players: playersView, games, mygames, review: (root, arg) => reviewPage(root, { device: P() ? { list: () => CR.list(P().id), load: CR.load, remove: CR.remove, open: arg?.key, live: CR.live, job: CR.job, look: CR.look, follow: CR.follow, watch: CR.watch, finish: CR.finish, missing: CR.missing, timeText: CR.timeText, human: CR.human, humanFor } : null, toGames: () => go("mygames"), names: [P()?.lichess, P()?.chesscom, P()?.pgnName, P()?.name], addPuzzles: addReviewPuzzles, onPattern: (k) => PATTERN_NAMES[k] && go("patterns", { k }) }), report, compare, weak, training, puzzles, endgames, board, notebook, log,
   openings: (v, arg) => openingsView(v, arg, OC()), repertoire: (v) => repertoireView(v, OC()),
   learn: (v, arg) => learnView(v, arg, C), test: (v) => testView(v, C), results: (v, a) => resultsView(v, C, a), profile: (v) => profileView(v, C), practice: (v, arg) => practiceView(v, arg, C) };
 let tab = "home";
 const sectionOf = (t) => Object.keys(SECTIONS).find((k) => SECTIONS[k].tabs.some(([x]) => x === t)) || "home";
 const lastTab = {};
 function renderNav() {
-  const sec = sectionOf(tab); lastTab[sec] = tab;
+  const sec = sectionOf(tab), S0 = SECTIONS[sec]; lastTab[sec] = tab;
   $("#sections").innerHTML = Object.entries(SECTIONS).map(([k, s]) => `<button data-sec="${k}" class="${k === sec ? "active" : ""}" ${k === sec ? 'aria-current="page"' : ""}>${icon(k)}<span>${s.label}</span></button>`).join("");
-  const firstTab = (k) => (k === "train" && P()?.level !== "new" ? "training" : SECTIONS[k].tabs[0][0]);
-  document.querySelectorAll("#sections button").forEach((b) => (b.onclick = () => go(lastTab[b.dataset.sec] || firstTab(b.dataset.sec))));
-  const tabs = SECTIONS[sec].tabs;
-  $("#tabs").innerHTML = tabs.length > 1 ? tabs.map(([k, l]) => `<button data-tab="${k}" class="${k === tab ? "active" : ""}">${l}</button>`).join("") : "";
+  document.querySelectorAll("#sections button").forEach((b) => (b.onclick = () => go(SECTIONS[b.dataset.sec].roots[0][0])));
+  // a main page: at most two views next to each other; any other page: a back arrow to where it belongs
+  const root = S0.roots.some(([k]) => k === tab), roots = root && S0.roots.length > 1 && P() ? S0.roots : [];
+  $("#tabs").innerHTML = roots.map(([k, l]) => `<button data-tab="${k}" class="${k === tab ? "active" : ""}" ${k === tab ? 'aria-current="page"' : ""}>${l}</button>`).join("");
   document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
-  $("#pageTitle").textContent = TITLES[tab] ?? "";
-  // more tabs than fit: fade the edge that has more, and keep the active tab in view
-  const T = $("#tabs"), edge = () => { T.classList.toggle("more-r", T.scrollLeft + T.clientWidth < T.scrollWidth - 4); T.classList.toggle("more-l", T.scrollLeft > 4); };
-  T.onscroll = edge; const a = T.querySelector(".active"); if (a) a.scrollIntoView({ block: "nearest", inline: "nearest" }); edge();
+  const back = $("#backBtn"), up = prevNav && prevNav.t !== tab && Object.values(SECTIONS).some((x) => x.roots.some(([r]) => r === prevNav.t)) ? prevNav.t : PARENT[tab] || S0.roots[0][0];
+  back.hidden = root || !P(); back.onclick = () => go(up); back.setAttribute("aria-label", `Back to ${TITLES[up] || "Home"}`);
+  $("#barTitle").textContent = (root && S0.roots.length > 1 ? S0.label : TITLES[tab]) || "Chess Coach"; $("#pageTitle").textContent = $("#barTitle").textContent;
+  document.body.dataset.tab = tab; document.body.dataset.sec = sec; document.body.classList.toggle("is-root", root); document.title = `${$("#barTitle").textContent} · Chess Coach`;
+  const av = $("#meBtn"), pl = P(); av.hidden = !pl; if (pl) { av.textContent = (pl.name || "?").trim()[0].toUpperCase(); av.title = pl.name; av.onclick = () => go("me"); }
 }
 window.__ccGo = (t, a) => go(t, a);
 window.__ccFetch = (opts) => fetchGames(P(), opts, () => {});
@@ -146,9 +131,16 @@ function measureBars() {
 if (window.ResizeObserver) { const ro = new ResizeObserver(measureBars); ro.observe($(".topbar")); ro.observe($("#tabs")); }
 window.addEventListener("resize", measureBars);
 let prevNav = null, curNav = null;
+// a game opened from the list is a page of its own: back returns to the list
+const pageKey = (t, arg) => t + (t === "mygames" && arg && (arg.id || arg.game) ? ":game" : "");
+// the phone's own back button walks back through the pages (a coach review handles its own steps, see review.js)
+let popping = false;
+window.addEventListener("popstate", (e) => { if (document.querySelector(".rv-app")) return; const h = e.state; if (!h?.t || !views[h.t] || pageKey(h.t, h.arg) === pageKey(curNav?.t, curNav?.arg) && !h.arg) return; popping = true; go(h.t, h.arg); popping = false; });
+function remember(t, arg) { if (popping) return; const st = { t, arg: undefined }; try { st.arg = arg === undefined ? undefined : JSON.parse(JSON.stringify(arg)); } catch { /* not storable */ } try { history.state?.t && pageKey(history.state.t, history.state.arg) !== pageKey(t, arg) ? history.pushState(st, "") : history.replaceState(st, ""); } catch { /* private mode */ } }
 function go(t, arg) {
+  if (t === "train") t = "trainhub"; remember(t, arg);
   window.__ccFollowDefault = true; // pieces move on the board by default; "pieces stay put" (calculate in your head) is an option
-  if (!curNav || curNav.t !== t) prevNav = curNav; curNav = { t, arg };
+  if (!curNav || pageKey(curNav.t, curNav.arg) !== pageKey(t, arg)) prevNav = curNav; curNav = { t, arg };
   document.querySelectorAll("img.ghost").forEach((x) => x.remove());
   tab = t;
   const v = $("#view"); v.innerHTML = "";
@@ -171,7 +163,7 @@ function go(t, arg) {
   // every page renders into its own container: late async work of a previous page writes into a detached node
   const root = document.createElement("div"); v.appendChild(root);
   try { Promise.resolve(views[t](root, arg)).catch(fail); } catch (e) { fail(e); }
-  renderPicker(); window.scrollTo(0, 0);
+  renderPicker(); tidy(root, TITLES[t]); window.scrollTo(0, 0);
 }
 function renderPicker() {
   const sel = $("#playerSelect");
@@ -184,8 +176,7 @@ function renderPicker() {
 function home(v) {
   const p = P();
   if (!p) {
-    v.innerHTML = `<div class="card"><h2>${Object.keys(S.players).length ? "New player" : "Welcome to Chess Coach"}</h2>
-      <p>${Object.keys(S.players).length ? "" : "<b>Find out why you lose, and train exactly that.</b> "}Chess Coach looks at your own games, finds the mistakes that cost you the most and turns them into training. New to chess? It starts with the rules.</p>
+    v.innerHTML = `${Object.keys(S.players).length ? "" : `<section class="hero"><div class="hero-king">${kingSvg("white", "happy")}</div><div class="hero-say"><p class="hero-hi">Welcome to Chess Coach</p><p>I look at your own games, find out why you lose, and train exactly that. New to chess? We start with the rules.</p></div></section>`}<div class="card"><h2>${Object.keys(S.players).length ? "New player" : "First, about you"}</h2>
       ${profileForm({})}<div class="row" style="margin-top:12px"><button class="btn" id="create">Create player</button></div></div>
       <div class="card"><h2>How it works</h2><ol>
       <li><b>Learn</b>: new to chess? Short lessons on how the pieces move, check and mate, with exercises, then games against an easy computer.</li>
@@ -216,36 +207,75 @@ function home(v) {
   const st = currentStyle(p, C);
   const stepsDef = p.level === "new" ? [["Profile", !!p.name, "account"], ["Learn the rules", LESSONS.every((l) => (p.learn || {})[l.id]), "learn"], ["Play the computer", ((p.learn || {}).games || []).length > 0, "learn"], ["Take the test", (p.tests || []).some((t) => t.done), "test"]] : [["Profile", !!p.name, "account"], ["Accounts", !!(p.lichess || p.chesscom), "account"], ["Load games", nG > 0, "games"], ["Report", (p.reports || []).length > 0, "report"], ["Training", Object.keys(p.practice || {}).length > 0 || Object.values(p.puzzles).some((x) => x.attempts), "training"], ["Test", tests.length > 0, "test"]];
   const nDone = stepsDef.filter((x) => x[1]).length;
-  const todo = (ic, title, sub, count, go_, label) => `<div class="todo"><div class="ic">${icon(ic)}</div><div><b>${title}</b><span class="small">${sub}</span></div><div class="row" style="gap:12px">${count ? `<span class="count">${count}</span>` : ""}<button class="btn ${count ? "" : "secondary"} small" data-go="${go_}">${label}</button></div></div>`;
-  const gsCard = nDone < stepsDef.length ? `<div class="card"><h2>Getting started</h2><p class="small muted">${nDone} of ${stepsDef.length} done</p><div class="progress">${stepsDef.map(([, d]) => `<span class="${d ? "done" : ""}"></span>`).join("")}</div>
-      <div class="steps" style="margin-top:12px">${stepsDef.map(([l, d, t], i) => `<button class="step ${d ? "done" : ""}" data-go="${t}"><div class="n">${i + 1}</div>${l}</button>`).join("")}</div></div>` : "" || "";
-  v.innerHTML = `<div class="hello"><div><div class="who">${new Date().getHours() < 5 ? "Good evening" : new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 18 ? "Good afternoon" : "Good evening"},</div><h1 style="margin:0;font-size:34px;font-weight:780">${esc(p.name)}</h1></div>
-      <div class="rating">${p.level === "new" && p.ratingPref !== "games" ? `<b>Beginner</b>` : (() => { const R = ratingInfo(p); return R.games || R.stated ? `<b>${R.used}</b>rating ${R.used === R.games && !R.stated ? "(average of your last 10 games)" : R.used === R.games ? "(from your games)" : +p.rating ? "(as you entered it)" : "(estimated from the level you chose)"}` : `<b>?</b>rating unknown`; })()}${st ? ` · ${esc(st.typeName)}` : ""}</div></div>
-    ${nDone < 3 ? gsCard : ""}
-    <div class="card"><h2>Today <span class="muted small" style="font-weight:500">about ${Math.max(10, Math.round(((p.hours || 2) * 60) / 7 / 5) * 5)} minutes</span></h2>${(() => { if (!nG) return ""; if ((p.level === "new" || p.level === "rules") && nG < 20) {
-        // a recent loss to a back-rank mate gets its own focus
-        const last = realGames(p).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.analysedAt || "").localeCompare(a.analysedAt || ""))[0];
-        const lm = last && last.score === 0 && last.san ? last.san[last.san.length - 1] : "";
-        if (/^[RQ].*[18]#$/.test(lm)) return `<p class="small" style="margin:-4px 0 8px">Focus: <b>back-rank mate</b>. Your last game ended with ${esc(lm)}. Give your king an escape square (move a pawn in front of it) when you have a quiet moment. <a href="#" data-go="learn:backrank">Lesson: Back-rank mate</a></p>`;
-        return `<p class="small" style="margin:-4px 0 8px">Focus: <b>don't leave pieces unprotected, and take what is free</b>. Before every move: what can they take after it?</p>`; } const pg = periodGames(p); const top = Object.keys(THEMES).map((k) => ({ k, ...themeData(p, k, pg) })).sort((a, b) => b.lost - a.lost)[0];
-      return top && top.errs.length ? `<p class="small" style="margin:-4px 0 8px">Focus: <b>${esc(THEMES[top.k].title.toLowerCase())}</b>, your most costly kind of mistake. <a href="#" data-go="weak">Why?</a></p>` : ""; })()}<div class="today">
-      ${p.level === "new" || (LESSONS.some((l) => (p.learn || {})[l.id]) && LESSONS.some((l) => !(p.learn || {})[l.id])) ? (() => { const d = LESSONS.filter((l) => (p.learn || {})[l.id]).length; const nx = LESSONS.find((l) => !(p.learn || {})[l.id]); return todo("train", nx ? "Learn the basics" : "Play the computer", nx ? `Lesson ${LESSONS.indexOf(nx) + 1} of ${LESSONS.length}: ${esc(nx.title)}` : (() => { const pl = p.learn?.play || { level: 1 }; const w = (p.learn?.games || []).filter((x) => x.level === pl.level && x.res === "win").length; return w >= 2 && pl.level < 6 ? `You won ${w} times at level ${pl.level}: play level ${pl.level + 1} today` : `Play at level ${pl.level}${w === 1 ? " (one more win, then go up)" : ""}`; })(), null, nx ? "learn:" + nx.id : "learn:play", nx ? (d ? "Continue" : "Start") : "Play"); })() : ""}
-      ${pfRow ? todo("train", `Pattern: ${esc(PATTERN_NAMES[pfRow.k][0].toLowerCase())}`, pfDone >= 3 ? "Done for today. What counts is that it comes less often in your next games" : `${3 - pfDone} position${pfDone === 2 ? "" : "s"} today: ${pfRow.n} times in your games, and it costs you most`, Math.max(0, 3 - pfDone), pfDone >= 3 ? "patterns" : "daily", pfDone >= 3 ? "See" : "Train") : ""}
-      ${todo("puzzle", "Puzzles from your games", duePz && pzLeft ? `${pzLeft} ${pzDone ? "more " : ""}today${duePz > pzLeft ? ` (${duePz} waiting; 10 a day is plenty)` : ""}: your own mistakes, repeated at spaced intervals` : duePz && pzDone ? `Done for today (${pzDone} solved). ${duePz} still waiting: tomorrow` : nG ? "Nothing due. Come back tomorrow" : "Import games first: your mistakes become puzzles", pzLeft, nG ? "puzzles" : "games", duePz ? "Solve" : nG ? "Open" : "Import")}
-      ${todo("king", "Endgames", dueEg && egLeft ? `${egLeft} ${egDone ? "more " : ""}today${dueEg > egLeft ? ` (${dueEg} to learn in total)` : ""}: key positions you play out against the engine` : egDone ? `Done for today (${egDone} played)` : "Key positions you play out against the engine", egLeft, "endgames", "Train")}
-      ${(p.tests || []).some((t) => !t.done) ? todo("test", "Thinking test", `In progress: ${(p.tests.find((t) => !t.done).items || []).length} position${(p.tests.find((t) => !t.done).items || []).length === 1 ? "" : "s"} done`, null, "test", "Continue") : ""}
-      ${(p.tests || []).some((t) => !t.done) || (p.level === "new" && LESSONS.some((l) => !(p.learn || {})[l.id])) /* a total beginner: lessons first, the test later */ ? "" : todo("test", tests.length ? "Thinking test" : "Take the thinking test", tests.length ? (() => { const lt = tests[tests.length - 1]; const rated = lt.items.some((i) => i.kind !== "style" && i.rating); return `Last test ${esc(lt.date)}: ${rated ? `test rating ${lt.result?.overall ?? "–"}` : `${lt.items.length} style positions`}`; })() : "Measures calculation depth, style and player type", null, tests.length ? "results" : "test", tests.length ? "Results" : "Start")}
-      ${todo("analyse", "Your games", nG ? `${nG} game${nG === 1 ? "" : "s"} analysed${last ? `, last report ${esc(last.date)}` : ""}` : "Load the last months from Lichess or Chess.com", null, "games", nG ? "Import new" : "Import")}
-      ${p.level === "new" && LESSONS.some((l) => !(p.learn || {})[l.id]) ? "" : todo("openings", "Openings", st ? `Ideas, strengths and weak sides, with what fits ${/^[aeiou]/i.test(st.typeName) ? "an" : "a"} ${esc(st.typeName.toLowerCase())}` : "Ideas, strengths and weak sides of 36 openings", null, "openings", "Browse")}
-    </div></div>
-    ${(() => { const R = ratingInfo(p); return R.differ ? `<div class="card"><h2>Which rating should training use?</h2><p class="small">You said <b>${esc(p.rating)}</b>; your games say about <b>${R.games}</b> (the average rating in your last 10 games, blitz and longer). Puzzles, test positions and endgames are pitched at <b>${R.used}</b> now.</p>
-      <div class="row" style="gap:8px"><button class="btn ${p.ratingPref !== "games" ? "" : "secondary"} small" data-rpref="mine">Use mine (${esc(p.rating)})</button><button class="btn ${p.ratingPref === "games" ? "" : "secondary"} small" data-rpref="games">Use my games (${R.games})</button></div><p class="small muted" style="margin-top:6px">Ratings in game files differ between sites and time controls (a Lichess blitz rating isn't a FIDE rating).</p></div>` : ""; })()}
-    <div class="card"><h2>Next steps</h2>${nextStepsHtml(p)}</div>
-    ${nDone >= 3 ? gsCard : ""}`;
-  v.querySelectorAll(".todo").forEach((t) => { t.style.cursor = "pointer"; t.onclick = (e) => { if (!e.target.closest("button, a, input")) t.querySelector("button[data-go]")?.click(); }; }); // the whole row is a button
-  v.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { const [t, a] = b.dataset.go.split(":"); if (t === "daily") { const list = patternDaily(p, pfRow, today(), 3 - pfDone); save(); go(list.length ? "puzzles" : "patterns", list.length ? { pattern: pfRow.k, list, daily: true } : { k: pfRow.k }); return; } go(t, t === "learn" && a ? (a === "play" ? { play: true } : { lesson: a }) : undefined); }));
+  const R = ratingInfo(p), T = todayTasks(p), next = T.find((t) => !t.done), nextStep = stepsDef.find((x) => !x[1]);
+  const hour = new Date().getHours(), hi = hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 18 ? "Good afternoon" : "Good evening";
+  const gs = realGames(p).sort((a, b) => (gameTime(b) ?? 0) - (gameTime(a) ?? 0)), l10 = gs.slice(0, 10), acc = l10.map((g) => g.accuracy).filter((x) => x != null);
+  const say = !nG && p.level !== "new" ? "Show me your games first. I look for the mistakes that cost you the most, and we train exactly those." : !next ? "You are done for today. Play a game, and I'll look at it with you." : pfRow && next.go === "daily" ? `Your most expensive habit is <b>${esc(PATTERN_NAMES[pfRow.k][0].toLowerCase())}</b>. Let's work on it: ${next.left} short position${next.left === 1 ? "" : "s"}.` : `Next up: <b>${esc(next.title.toLowerCase())}</b>.`;
+  const main = !nG && p.level !== "new" ? ["games", "Add my games"] : next ? [next.go, T.some((t) => t.done || t.did) ? "Continue training" : "Start today's training"] : nG ? ["mygames", "Look at my games"] : ["learn:play", "Play the computer"];
+  v.innerHTML = `<section class="hero"><div class="hero-king">${kingSvg(gs[0]?.color === "b" ? "black" : "white", next || !nG ? "happy" : "proud")}</div><div class="hero-say"><p class="hero-hi">${hi}, ${esc(p.name)}</p><p>${say}</p><button class="btn big" data-go="${main[0]}">${main[1]}</button></div></section>
+    <section class="card"><div class="card-head"><h2>Today</h2><span class="muted">${T.filter((t) => t.done).length} of ${T.length} done</span></div><div class="tasks">${T.map(taskRow).join("")}</div></section>
+    ${nG ? `<section class="card form-card"><div class="card-head"><h2>Your form</h2><button class="linkbtn" data-go="report">Insights ›</button></div>
+      <div class="kpis"><div><b>${R.used || "–"}</b><span>rating</span></div><div><b>${acc.length ? Math.round(acc.reduce((a, b) => a + b, 0) / acc.length) : "–"}</b><span>accuracy</span></div><div><b>${Math.round((100 * l10.reduce((a, g) => a + g.score, 0)) / l10.length)}%</b><span>score</span></div></div>
+      <div class="wdots" aria-label="Your last ${l10.length} games, newest first">${l10.map((g) => `<i class="${g.score === 1 ? "w" : g.score === 0 ? "l" : "d"}">${g.score === 1 ? "W" : g.score === 0 ? "L" : "D"}</i>`).join("")}</div>${accLine(l10)}</section>
+    <section class="card"><div class="card-head"><h2>Latest games</h2><button class="linkbtn" data-go="mygames">All games ›</button></div><div class="glist">${gs.slice(0, 3).map((g) => gameRow(g, p)).join("")}</div></section>` : ""}
+    ${nextStep && nG + (p.level === "new" ? 1 : 0) >= 0 ? `<section class="card setup"><div class="card-head"><h2>Set up your coach</h2><span class="muted">${nDone} of ${stepsDef.length}</span></div><div class="bar"><div style="width:${(100 * nDone) / stepsDef.length}%"></div></div><button class="rowlink" data-go="${nextStep[2]}"><span><b>${{ Accounts: "Connect Lichess or Chess.com", "Load games": "Add your games", Report: "Look at your insights", Training: "Do your first training", Test: "Take the thinking test" }[nextStep[0]] || nextStep[0]}</b><small>Next step</small></span><i>›</i></button>${stepsDef.length > nDone + 1 ? `<p class="small muted later">After that: ${stepsDef.filter((s) => !s[1] && s !== nextStep).map((s) => ({ Accounts: "connect your accounts", "Load games": "add games", Report: "insights", Training: "first training", Test: "thinking test" }[s[0]] || String(s[0]).toLowerCase())).join(", ")}</p>` : ""}</section>` : ""}
+    ${R.differ ? `<section class="card"><h2>Which rating should training use?</h2><p>You said <b>${esc(p.rating)}</b>, your games say <b>${R.games}</b>.</p>
+      <div class="row" style="gap:8px"><button class="btn ${p.ratingPref !== "games" ? "" : "secondary"}" data-rpref="mine">Use ${esc(p.rating)}</button><button class="btn ${p.ratingPref === "games" ? "" : "secondary"}" data-rpref="games">Use ${R.games}</button></div></section>` : ""}`;
+  bindGo(v); v.querySelectorAll("[data-gid]").forEach((b) => (b.onclick = () => go("mygames", { id: b.dataset.gid })));
   v.querySelectorAll("[data-rpref]").forEach((b) => (b.onclick = () => { p.ratingPref = b.dataset.rpref; save(); go("home"); }));
-  bindNextSteps(v, p);
+}
+// the work of today, the same on Home and in Train: {title, sub, left, did, done, go, ic}
+function todayTasks(p) {
+  const nG = realGames(p).length, out = [], beg = p.level === "new";
+  const pf = nG >= 5 && !beg ? patternFocus(p, realGames(p), gameTime) : null, pfDone = pf ? Object.values(p.puzzles).filter((x) => x.pat === pf.k && x.last === today()).length : 0;
+  const pz = Object.values(p.puzzles).filter((x) => !(pf && x.pat === pf.k)), due = pz.filter((x) => !x.due || x.due <= today()).length, pzDone = pz.filter((x) => x.last === today()).length, pzLeft = Math.min(due, Math.max(0, 10 - pzDone));
+  const eg = endgamesFor(p).filter((e) => { const s = p.endgames[e.id]; return !s || s.due <= today(); }).length, egDone = Object.values(p.endgames || {}).filter((x) => x.last === today()).length, egLeft = Math.min(eg, Math.max(0, 2 - egDone));
+  const nx = LESSONS.find((l) => !(p.learn || {})[l.id]);
+  if (beg || (nx && LESSONS.some((l) => (p.learn || {})[l.id]))) out.push(nx ? { title: "Learn the basics", sub: `Lesson ${LESSONS.indexOf(nx) + 1} of ${LESSONS.length}: ${nx.title}`, go: "learn:" + nx.id, ic: "learn", left: 1 } : { title: "Play the computer", sub: `Level ${p.learn?.play?.level || 1}`, go: "learn:play", ic: "play", left: 1 });
+  if (pf) out.push({ title: `Pattern: ${PATTERN_NAMES[pf.k][0].toLowerCase()}`, sub: pfDone >= 3 ? "Done for today" : `${3 - pfDone} position${pfDone === 2 ? "" : "s"} from your games`, go: pfDone >= 3 ? "patterns" : "daily", ic: "patterns", left: Math.max(0, 3 - pfDone), did: pfDone, done: pfDone >= 3 });
+  if (nG || pz.length) out.push({ title: "Puzzles from your games", sub: pzLeft ? `${pzLeft} mistake${pzLeft === 1 ? "" : "s"} of your own to fix` : "Nothing left for today", go: "puzzles", ic: "puzzle", left: pzLeft, did: pzDone, done: !pzLeft });
+  if (!beg || LESSONS.every((l) => (p.learn || {})[l.id])) out.push({ title: "Endgames", sub: egLeft ? `${egLeft} to play out against the computer` : "Done for today", go: "endgames", ic: "king", left: egLeft, did: egDone, done: !egLeft });
+  return out;
+}
+const taskRow = (t) => `<button class="task ${t.done ? "done" : ""}" data-go="${t.go}"><span class="tic">${t.done ? "✓" : icon(t.ic)}</span><span><b>${esc(t.title)}</b><small>${esc(t.sub)}</small></span><i>›</i></button>`;
+function bindGo(v) {
+  const p = P();
+  v.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => { const [t, a] = b.dataset.go.split(":");
+    if (t === "daily") { const pf = patternFocus(p, realGames(p), gameTime), n = Object.values(p.puzzles).filter((x) => x.pat === pf.k && x.last === today()).length, list = patternDaily(p, pf, today(), 3 - n); save(); go(list.length ? "puzzles" : "patterns", list.length ? { pattern: pf.k, list, daily: true } : { k: pf.k }); return; }
+    go(t, t === "learn" && a ? (a === "play" ? { play: true } : { lesson: a }) : undefined); }));
+}
+// accuracy of the last games as a small line, oldest left, newest right
+function accLine(l10) {
+  const L = l10.filter((g) => g.accuracy != null).slice().reverse(); if (L.length < 4) return "";
+  const v = L.map((g) => g.accuracy), lo = Math.min(...v), hi = Math.max(...v), W = 320, H = 54, x = (i) => 6 + (i * (W - 12)) / (v.length - 1), y = (a) => (hi === lo ? H / 2 : 6 + ((hi - a) * (H - 12)) / (hi - lo));
+  return `<div class="accline"><div><span>Accuracy per game</span></div><div class="axy"><span>${Math.round(hi)}</span><span>${Math.round(lo)}</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Accuracy of your last ${v.length} games, oldest first: ${v.map((a) => Math.round(a)).join(", ")}"><polyline points="${v.map((a, i) => `${x(i).toFixed(1)},${y(a).toFixed(1)}`).join(" ")}"/>${v.map((a, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(a).toFixed(1)}" r="${i === v.length - 1 ? 5 : 3}"${i === v.length - 1 ? ' class="now"' : ""}><title>${Math.round(a)}</title></circle>`).join("")}</svg></div>`;
+}
+// one game in a list: result, opponent, what was played, accuracy
+function gameRow(g, p, on) {
+  const opp = g.color === "w" ? g.black : g.white, n = (l) => g.errors.filter((x) => x.label === l).length, res = g.score === 1 ? "won" : g.score === 0 ? "lost" : "draw", t = gameTime(g);
+  const err = [[n("blunder"), "blunder"], [n("mistake"), "mistake"]].filter(([k]) => k).map(([k, w]) => `${k} ${w}${k === 1 ? "" : "s"}`).join(", ") || "no big mistakes";
+  return `<button class="grow ${on ? "on" : ""}" data-gid="${esc(g.id)}"><span class="gres ${res}">${{ won: "Won", lost: "Lost", draw: "Draw" }[res]}</span><span class="gmain"><b><i class="pc ${g.color}"></i>${esc(opp || "?")}</b> <span class="muted">${esc(g.opponentElo || "")}</span><small>${esc((g.opening || "Unknown opening").split(":")[0])}</small><small class="muted">${t === null ? "" : new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" }) + " · "}${g.vsComputer ? "practice · " : ""}${err}</small></span><span class="gnum"><b>${p.level === "new" ? begErrs(g).length : g.accuracy == null ? "–" : Math.round(g.accuracy)}</b><small>${p.level === "new" ? "to learn" : "accuracy"}</small></span></button>`;
+}
+// ------------------------------------------------------------------ TRAIN and ME: the start pages of these sections
+function trainHub(v) {
+  const p = P(), T = todayTasks(p), beg = p.level === "new", nx = LESSONS.filter((l) => (p.learn || {})[l.id]).length, due = Object.values(p.puzzles).filter((x) => !x.due || x.due <= today()).length;
+  const learn = tile("learn", "learn", "Lessons", nx ? `${nx} of ${LESSONS.length} done` : "The rules, step by step"), adv = [
+    tile("puzzles", "puzzle", "Puzzles", due ? `${due} from your games` : "Your own mistakes"), tile("patterns", "patterns", "Patterns", "Habits behind mistakes"), tile("endgames", "king", "Endgames", "Play out key positions"), tile("practice", "train", "Themes", "Attack, defence, plans…")];
+  v.innerHTML = `<section class="card"><div class="card-head"><h2>Today</h2><span class="muted">${T.filter((t) => t.done).length} of ${T.length} done</span></div><div class="tasks">${T.map(taskRow).join("")}</div></section>
+    <h2 class="group">Practise</h2><div class="tiles">${beg ? learn + adv.join("") : adv.join("") + learn}${tile("training", "plan", "Training plan", "What to do each week")}</div>
+    <h2 class="group">Think for yourself</h2><div class="tiles">${tile("test", "test", "Thinking test", "How do you think?")}${tile("board", "board", "Analysis board", "Try any position")}${tile("notebook", "notebook", "Notebook", "Your saved positions")}</div>`;
+  bindGo(v);
+}
+function mePage(v) {
+  const p = P(), R = ratingInfo(p), st = currentStyle(p, C), others = Object.values(S.players), th = themePref();
+  v.innerHTML = `<section class="mehead"><div class="hero-king">${kingSvg("white", "calm")}</div><div><h2>${esc(p.name)}</h2><p class="muted">${p.level === "new" && p.ratingPref !== "games" ? "Beginner" : R.used ? `Rating ${R.used}` : ""}${st ? ` · ${esc(st.typeName)}` : ""}</p></div></section>
+    <section class="card list">${rowLink("account", "Profile and accounts", [p.lichess && "Lichess", p.chesscom && "Chess.com"].filter(Boolean).join(" and ") || "No account connected yet")}${rowLink("profile", "My playing style", st ? st.typeName : "Found from your games and the test")}${rowLink("results", "Test results", `${(p.tests || []).filter((t) => t.done).length || "No"} test${(p.tests || []).filter((t) => t.done).length === 1 ? "" : "s"} done`)}${rowLink("log", "Backup and logbook", "Save your data or move it to another device")}</section>
+    <section class="card"><h2>Appearance</h2><div class="seg" role="group" aria-label="Appearance">${[["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]].map(([k, l]) => `<button data-theme="${k}" class="${th === k ? "active" : ""}" aria-pressed="${th === k}">${l}</button>`).join("")}</div></section>
+    <section class="card"><div class="card-head"><h2>Players</h2><button class="linkbtn" data-go="players">Manage ›</button></div><div class="plist">${others.map((x) => `<button class="pbtn ${x.id === p.id ? "on" : ""}" data-pl="${x.id}"><span class="av">${esc((x.name || "?")[0].toUpperCase())}</span>${esc(x.name)}${x.id === p.id ? "<small>active</small>" : ""}</button>`).join("")}<button class="pbtn" data-pl=""><span class="av">+</span>New player</button></div></section>
+    <p class="about">Chess Coach ${esc($("#appVer").textContent)}. Everything stays in this browser. Analysis by <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">Stockfish 19</a> (GPLv3), font Archivo (OFL).</p>`;
+  bindGo(v);
+  v.querySelectorAll("[data-theme]").forEach((b) => (b.onclick = () => { setThemePref(b.dataset.theme); applyTheme(); go("me"); }));
+  v.querySelectorAll("[data-pl]").forEach((b) => (b.onclick = () => { S.current = b.dataset.pl || null; save(); go("home"); }));
 }
 function account(v) {
   const p = P();
@@ -254,7 +284,7 @@ function account(v) {
     <div class="card" id="aiCardA"></div>
     <div class="card"><h2>Lichess token (opening book statistics)</h2><p class="small muted">The opening book works without it. With a free personal Lichess token it also shows how often each move is played and how it scores, in master games and in Lichess games of 1800+ players. Create one (no permissions needed) at <a href="https://lichess.org/account/oauth/token/create?description=Chess%20Coach%20explorer" target="_blank" rel="noopener">lichess.org → API access tokens</a> and paste it here. It stays in this browser only and is not included in backups.</p>
       <div class="row"><input id="lit" class="grow" placeholder="${lichessToken() ? "•••••••• (saved)" : "lip_…"}" autocomplete="off"><button class="btn" id="litSave">Save</button>${lichessToken() ? '<button class="btn secondary" id="litDel">Remove</button>' : ""}</div><div id="litMsg" class="small" style="margin-top:6px"></div></div>
-    <div class="card"><h2>Delete player</h2><p class="small muted">Removes ${esc(p.name)} and all games, puzzles, tests and notes from this browser. Make a backup first (Home → Log &amp; backup).</p><button class="btn danger" id="delP">Delete ${esc(p.name)}</button></div>`;
+    <div class="card"><h2>Delete player</h2><p class="small muted">Removes ${esc(p.name)} and all games, puzzles, tests and notes from this browser. Make a backup first (Me → Backup and logbook).</p><button class="btn danger" id="delP">Delete ${esc(p.name)}</button></div>`;
   aiSettings(v.querySelector("#aiCardA")); bindProfileForm(v);
   $("#litSave").onclick = () => { const t = $("#lit").value.trim(); if (!t) { $("#litMsg").textContent = "Paste your Lichess token in the field first."; return; } setLichessToken(t); toast("Lichess token saved"); go("account"); };
   if ($("#litDel")) $("#litDel").onclick = () => { setLichessToken(""); toast("Lichess token removed"); go("account"); };
@@ -271,7 +301,7 @@ function deletePlayer(id) {
 function playersView(v) {
   const ps = Object.values(S.players);
   if (!ps.length) { go("home"); return; }
-  v.innerHTML = `<div class="card"><p class="small muted" style="margin-top:0">Everyone saved in this browser. Deleting a player removes their games, puzzles, tests and notes. Want to keep a copy? Make a backup first (Home → Log &amp; backup).</p>
+  v.innerHTML = `<div class="card"><p class="small muted" style="margin-top:0">Everyone saved in this browser. Deleting a player removes their games, puzzles, tests and notes. Want to keep a copy? Make a backup first (Me → Backup and logbook).</p>
     <div class="plist">${ps.map((x) => `<div class="prow" style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line, #ddd)">
       <div style="flex:1;min-width:0"><b>${esc(x.name)}</b>${x.id === S.current ? ` <span class="small muted">(active)</span>` : ""}<div class="small muted">${Object.values(x.games || {}).filter((g) => !g.vsComputer).length} game${Object.values(x.games || {}).filter((g) => !g.vsComputer).length === 1 ? "" : "s"}${x.lichess ? " · Lichess " + esc(x.lichess) : ""}${x.chesscom ? " · Chess.com " + esc(x.chesscom) : ""}</div></div>
       ${x.id === S.current ? "" : `<button class="btn secondary small" data-sw="${x.id}">Switch to</button>`}
@@ -290,9 +320,9 @@ function profileForm(p) {
     <label class="f">Your level<select id="pf_level"><option value="" ${lvl ? "" : "selected"} disabled>Choose…</option>${LEVELS.map(([k, l]) => `<option value="${k}" ${lvl === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
     <span id="pf_ratingWrap" class="${lvl === "rated" ? "" : "hidden"}">${f("rating", "Rating (approx.)", p.rating, "number", "e.g. 950")}</span></div>
     <div id="pf_more" class="${lvl === "new" ? "hidden" : ""}"><div class="f" style="margin-top:10px"><span>What do you play? <span class="muted small">(used when loading your games)</span></span><div class="tcpick row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${["bullet", "blitz", "rapid", "classical", "correspondence"].map((c) => `<label class="chip"><input type="checkbox" data-pftc="${c}" ${tcs.includes(c) ? "checked" : ""}> ${TC_LABEL[c]}</label>`).join("")}</div></div>
-    <div class="form" style="margin-top:10px">${f("lichess", "Lichess username (optional)", p.lichess)}${f("chesscom", "Chess.com username (optional)", p.chesscom)}</div>
+    <div class="form" style="margin-top:10px">${f("lichess", "Lichess username", p.lichess, "text", "optional")}${f("chesscom", "Chess.com username", p.chesscom, "text", "optional")}</div>
     </div><details style="margin-top:10px"><summary class="small"><b>More</b>: over-the-board games, goal, time per week</summary><div class="form" style="margin-top:8px">
-    ${f("pgnName", "Your name in PGN files of club/tournament games", p.pgnName, "text", "e.g. De Wilde, Sam")}${f("hours", "Hours per week for chess", p.hours ?? 2, "number")}
+    ${f("pgnName", "Your name in club or tournament games", p.pgnName, "text", "e.g. De Wilde, Sam")}${f("hours", "Hours per week for chess", p.hours ?? 2, "number")}
     ${f("goal", "Goal", p.goal, "text", "e.g. 1600 rapid by the summer")}</div></details>`;
 }
 function bindProfileForm(v) { const l = $("#pf_level", v); if (l) l.onchange = () => { $("#pf_ratingWrap", v).classList.toggle("hidden", l.value !== "rated"); $("#pf_more", v).classList.toggle("hidden", l.value === "new"); }; }
@@ -332,30 +362,30 @@ function games(v) {
   const p = P();
   const IO = importOpts();
   const list = Object.values(p.games).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  v.innerHTML = `<div class="card"><h2>Load & analyse games</h2>
+  v.innerHTML = `<div class="card"><h2>Where are your games?</h2>
     <div class="form">
-      <label class="f">Sources<span class="row" style="gap:12px;color:var(--ink)"><label class="row small"><input type="checkbox" id="srcL" ${p.lichess ? "checked" : "disabled"}> Lichess${p.lichess ? ` (${esc(p.lichess)})` : ""}</label><label class="row small"><input type="checkbox" id="srcC" ${p.chesscom ? "checked" : "disabled"}> Chess.com${p.chesscom ? ` (${esc(p.chesscom)})` : ""}</label><label class="row small"><input type="checkbox" id="srcP" ${!p.lichess && !p.chesscom ? "checked" : ""}> PGN</label></span></label>
+      <div class="srcs">${[["srcL", "Lichess", p.lichess], ["srcC", "Chess.com", p.chesscom]].map(([id, n, u]) => `<label class="src ${u ? "" : "off"}"><input type="checkbox" id="${id}" ${u ? "checked" : "disabled"}><span><b>${n}</b><small>${u ? esc(u) : "Not connected yet"}</small></span>${u ? "" : `<button class="btn small secondary" type="button" data-conn>Connect</button>`}</label>`).join("")}<label class="src"><input type="checkbox" id="srcP"><span><b>A game file</b><small>From any site or club</small></span></label></div>
       <label class="f">Period<select id="months"><option value="1">Last month</option><option value="3" selected>Last 3 months</option><option value="6">Last 6 months</option><option value="12">Last 12 months</option></select></label>
-      <label class="f">Max. number of games<input id="num" type="number" value="${IO.num || ""}" min="1" placeholder="All games in the period"></label>
-      <label class="f">Analysis depth<select id="speed">${SPEEDS.map(([d, l]) => `<option value="${d}" ${d === (IO.depth || 16) ? "selected" : ""}>${l}</option>`).join("")}</select></label>
-    </div>
-    <div id="pgnBox" class="hidden" style="margin-top:10px"><textarea id="pgnText" placeholder="Paste PGN here (one or more games)…"></textarea>
-      <div class="row" style="margin-top:6px"><input type="file" id="pgnFile" accept=".pgn,.txt"><label class="f" style="flex-direction:row;align-items:center;gap:6px">Your name in the PGN <input id="pgnName" value="${esc(p.pgnName || p.lichess || p.chesscom || "")}"></label></div></div>
-    <div class="tcpick" style="margin-top:10px"><div class="small"><b>Time controls</b></div>
+    </div><details class="more"><summary>More options</summary><div class="form"><label class="f">Max. number of games<input id="num" type="number" value="${IO.num || ""}" min="1" placeholder="All games in the period"></label>
+      <label class="f">Analysis depth<select id="speed">${SPEEDS.map(([d, l]) => `<option value="${d}" ${d === (IO.depth || 16) ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+      <label class="f" style="margin-top:10px">Only these exact time controls<input id="tcExact" value="${esc(IO.exact || "")}" placeholder="e.g. 3+0, 10+5 (minutes + increment)"></label>
+      <label class="small" style="margin-top:10px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="reanalyse" style="margin-top:2px;flex:0 0 auto"><span>Analyse games again that are already here</span></label><div class="tcpick" style="margin-top:10px"><div class="small"><b>Time controls</b></div>
       <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${TC_CATS.map((c) => `<label class="chip"><input type="checkbox" data-tc="${c}" ${IO.cats.includes(c) ? "checked" : ""}> ${TC_LABEL[c]}</label>`).join("")}</div>
-      <label class="f" style="margin-top:6px">Or only these exact time controls (optional)<input id="tcExact" value="${esc(IO.exact || "")}" placeholder="e.g. 3+0, 3+2, 10+5 (minutes + increment)"></label>
-      <div class="small muted" id="tcHint"></div></div>
-    <label class="small" style="margin-top:6px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="reanalyse" style="margin-top:2px;flex:0 0 auto"><span>Re-analyse games that are already loaded (do this once if the Report says some games have no phase data or no comparison with your opponents)</span></label>
-    <div class="row" style="margin-top:12px"><button class="btn" id="go">Load & analyse</button></div>
+      <div class="small muted" id="tcHint"></div></div></details>
+    <div id="pgnBox" class="hidden" style="margin-top:10px"><textarea id="pgnText" placeholder="Paste the text of a game here"></textarea>
+      <div class="row" style="margin-top:6px"><input type="file" id="pgnFile" accept=".pgn,.txt"><label class="f" style="flex-direction:row;align-items:center;gap:6px">Your name in that file <input id="pgnName" value="${esc(p.pgnName || p.lichess || p.chesscom || "")}"></label></div></div>
+<div class="row" style="margin-top:16px"><button class="btn big" id="go">Get my games</button></div><p class="small muted" id="goHint" style="margin:8px 0 0">Tick one of the three above first.</p>
     <div id="prog" class="hidden" style="margin-top:12px"><div class="small" id="progText"></div><div class="bar" style="margin-top:6px"><div id="progBar"></div></div>
       <div class="row hidden" id="progBtns" style="gap:8px;margin-top:8px"><button class="btn secondary small" id="progPause">Pause</button><button class="btn secondary small" id="progCancel">Cancel analysis</button></div></div>
-    <details class="small" style="margin-top:10px"><summary><b>Help</b>: phones, time-control categories, analysis depth</summary>    <p class="small muted"><b>On your phone:</b> keep the app open. The screen stays on during the analysis (it won't lock by itself). If it does lock or the app closes, the analysis picks up where it stopped as soon as you open the app again. For many games, a computer is faster.</p>
+    <details class="small" style="margin-top:10px"><summary><b>Help</b></summary>    <p class="small muted"><b>On your phone:</b> keep the app open. The screen stays on during the analysis (it won't lock by itself). If it does lock or the app closes, the analysis picks up where it stopped as soon as you open the app again. For many games, a computer is faster.</p>
     <p class="small muted">Categories follow Lichess: base time + 40 × increment under 3 min is bullet, under 8 min blitz, under 25 min rapid, longer is classical. The same rule is used for Chess.com games, so 10+0 is rapid on both sites. Exact time controls override the categories. Already-analysed games are skipped, so you can safely stop and continue later. Lichess games with a server analysis go much faster. <b>Analysis depth</b>: how many half-moves Stockfish looks ahead in every position. It reaches that depth on any device; a phone simply takes longer. Elo = roughly how strong Stockfish plays at that depth, so how far above your level the judge is. Normal (16) is plenty for club games; each step of 2 deeper takes about 2-3× as long. The first moves of a game (theory) and positions that are already won or lost are searched 6 half-moves less deep. Leave "Max. number of games" empty to load every game in the period.</p></details></div>
-    <div class="card"><h2>Analysed games (${list.length})</h2>${list.length ? `<p>All analysed games are stored and stay available, whatever period you load next. See, filter and replay them in <b>My games</b>.</p>
-    <div class="row" style="margin-top:10px;gap:8px"><button class="btn" id="toMy">Open My games</button><button class="btn secondary" id="clearG">Delete all games</button></div>` : `<p class="muted">No games yet.</p>`}</div>`;
+    <div class="card"><h2>${list.length} game${list.length === 1 ? "" : "s"} analysed</h2>${list.length ? `
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn" id="toMy">Open My games</button></div><p style="margin:22px 0 0"><button class="linkbtn danger" id="clearG">Delete all games</button></p>` : `<p class="muted">No games yet.</p>`}</div>`;
   const srcP = $("#srcP");
+  v.querySelectorAll("[data-conn]").forEach((b) => (b.onclick = (e) => { e.preventDefault(); go("account"); }));
   srcP.onchange = () => $("#pgnBox").classList.toggle("hidden", !srcP.checked);
   srcP.onchange();
+  const canGo = () => { $("#go").disabled = !["#srcL", "#srcC", "#srcP"].some((q) => $(q).checked); $("#goHint").hidden = !$("#go").disabled; }; ["#srcL", "#srcC", "#srcP"].forEach((q) => $(q).addEventListener("change", canGo)); canGo();
   $("#pgnFile").onchange = async (e) => { const f = e.target.files[0]; if (f) $("#pgnText").value = await f.text(); };
   const hint = () => { const f = readTcFilter(v); const h = $("#tcHint", v);
     h.style.color = f.specific === null ? "var(--bad)" : "";
@@ -632,16 +662,17 @@ function report(v) {
   const moreOpen = p.settings.repMore ?? (innerWidth > 900 && p.level !== "new" && p.level !== "rules" && playerElo(p) >= 1500);
   const beginner = p.level === "new" || p.level === "rules";
   const tcBar = tcs.length > 1 ? `<div class="chips" id="repTc"><button class="chip ${sel.length ? "" : "on"}" data-rtc="">All (${gs.length})</button>${tcs.map((c) => `<button class="chip ${sel.includes(c) ? "on" : ""}" data-rtc="${c}">${TC_LABEL[c] || "Unknown"} (${gs.filter((g) => (TC_CATS.includes(g.tc) ? g.tc : "unknown") === c).length})</button>`).join("")}</div>` : "";
-  v.innerHTML = `<div class="card" style="padding-bottom:10px">${periodBarHtml(p)}${tcBar}</div>
+  v.innerHTML = `<div class="toolbar">${periodBarHtml(p)}</div>${tcBar}
   ${summaryHtml(A, D, p, use, sel)}
+  <section class="card"><div class="kpis"><div><b>${A.scorePct}%</b><span>score</span></div><div><b>${accAll == null ? "–" : Math.round(accAll)}</b><span>accuracy</span></div><div><b>${E.blunder ? (E.blunder / A.games).toFixed(1) : 0}</b><span>blunders<br>a game</span></div></div></section>
+  <div class="tiles three">${tile("weak", "weak", "Weak points", "What costs you most")}${tile("patterns", "patterns", "Patterns", "Habits behind it")}${tile("compare", "compare", "Compare", "Then and now")}</div>
   ${beginner && A.games < 20 ? `<div class="card"><h2>Points to work on</h2><p>While you are learning, the same three things decide almost every game:</p><ol>
     <li><b>Don't leave pieces where they can be taken for free.</b> Before every move: after this, can my opponent take something?</li>
     <li><b>Take what is free.</b> Before every move: can I take something, and is it protected?</li>
     <li><b>Look for checks.</b> Sometimes a check is checkmate, for you or for your opponent.</li></ol>
-    <p class="small">Practise them in Train → Learn (the lessons and playing the computer) and Train → Modules (Attack &amp; mate, Defence). Deeper advice about plans and openings appears here after about 20 games.</p></div>` : `<div class="card"><h2>Points to work on</h2>${D.weaknesses.length ? D.weaknesses.map((w) => `<div class="list-item weak"><b>${esc(w.title)}</b><span class="small">${esc(w.evidence)}</span>
-     ${w.drills ? `<ul class="small">${w.drills.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}${w.links && w.links.length ? `<div class="small">${w.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}</div>` : ""}${ddTheme(w.key) ? `<div style="margin-top:6px"><button class="btn secondary small" data-ddtheme="${ddTheme(w.key)}">In depth: your positions, principles, books & videos</button></div>` : ""}</div>`).join("") : `<p class="muted">Too few games for a firm pattern yet (${A.games} analysed; from about 10 games the weak points here become reliable). What stands out so far: <a href="#" data-go="weak">Weak points</a>.</p>`}
-    <p class="small" style="margin-top:8px"><a href="#" id="toWeak">All weak points in depth →</a></p></div>`}
-  <div class="moretoggle"><button class="btn secondary" id="repMoreBtn" aria-expanded="${moreOpen}">${moreOpen ? "Hide" : "Show"} all statistics</button><span class="small muted">accuracy, centipawn loss, phases, progress over time, openings, endgames</span></div>
+    <p class="small">Practise them in Train → Lessons (the lessons and playing the computer) and Train → Themes (Attack &amp; mate, Defence). Deeper advice about plans and openings appears here after about 20 games.</p></div>` : `<details class="more fold"><summary>All points to work on</summary><div class="card">${D.weaknesses.length ? D.weaknesses.map((w) => `<div class="list-item weak"><b>${esc(w.title)}</b><span class="small">${esc(w.evidence)}</span>
+     ${w.drills ? `<ul class="small">${w.drills.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}${w.links && w.links.length ? `<div class="small">${w.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}</div>` : ""}${ddTheme(w.key) ? `<div style="margin-top:6px"><button class="btn secondary small" data-ddtheme="${ddTheme(w.key)}">In depth: your positions, principles, books & videos</button></div>` : ""}</div>`).join("") : `<p class="muted">Too few games for a firm pattern yet (${A.games} analysed; from about 10 games the weak points here become reliable). What stands out so far: <a href="#" data-go="weak">Weak points</a>.</p>`}</div></details>`}
+  <button class="foldrow" id="repMoreBtn" aria-expanded="${moreOpen}">All statistics</button>
   <div id="repMore" class="${moreOpen ? "" : "hidden"}">
   <div class="card"><h2>Overview: ${A.games} game${A.games === 1 ? "" : "s"}${sel.length ? ` <span class="muted small">(${sel.map((c) => (TC_LABEL[c] || "unknown").toLowerCase()).join(" + ")})</span>` : ""}</h2><div class="stats">
     <div class="stat"><div class="v">${A.scorePct}%</div><div class="l">score · won ${np(A.wins, A.games)} · drawn ${np(A.draws, A.games)} · lost ${np(A.losses, A.games)}</div></div>
@@ -664,8 +695,8 @@ function report(v) {
   ${phasesHtml(A.phases, A.games, C)}
   ${errMatrixHtml(A)}
   <div class="card"><h2>Strengths</h2>${D.strengths.map((s) => `<div class="list-item strong"><b>${esc(s.title)}</b><span class="small">${esc(s.evidence)}</span></div>`).join("")}</div>
-  <div class="card"><h2>Training plan: ${p.hours} h per week <span class="muted small">(about ${Math.max(10, Math.round(((p.hours || 2) * 60) / 7 / 5) * 5)} min a day, the same time as Home → Today; change it in Profile)</span></h2>
-    <p class="small muted">Based on GM Kuljasevic's study split (tactics 25 · endgames 25 · middlegame 20 · general 20 · openings 10), shifted toward your weak points. Change your hours per week under Home → Profile.</p>
+  <div class="card"><h2>Training plan: ${p.hours} h per week <span class="muted small">(about ${Math.max(10, Math.round(((p.hours || 2) * 60) / 7 / 5) * 5)} min a day, the same time as Today on Home; change it in Profile)</span></h2>
+    <p class="small muted">Based on GM Kuljasevic's study split (tactics 25 · endgames 25 · middlegame 20 · general 20 · openings 10), shifted toward your weak points. Change your hours per week under Me → Profile.</p>
     ${D.plan.weekly.map((w) => `<div class="list-item ${w.weak ? "weak" : ""}"><b>${esc(w.what)} · ${w.mins} min/week${D.plan.split[w.what] !== undefined ? ` (${Math.round(100 * w.mins / Math.max(1, D.plan.weekly.reduce((a, x) => a + x.mins, 0)))}%)` : ""}${w.weak ? ' <span class="pill mistake">focus</span>' : ""}</b><span class="small">${esc(w.how)}</span></div>`).join("")}</div>
   <div class="card"><h2>Openings</h2><p class="small muted" style="margin-top:-6px">Grouped by opening family. Tap a family to see the variations you actually played.</p>${familyTableHtml(A.families, esc, { tid: "rep" })}
     <p class="small muted">Win chance after the opening below 45%? Then the opening isn't working for you. A low score while the win chance is fine means the problem comes later in the game.</p></div>
@@ -675,9 +706,8 @@ function report(v) {
   ${hist.length > 1 ? `<div class="card"><h2>Progress</h2><div class="scroll"><table><tr><th>Date</th><th>Games</th><th>Score</th><th>Opening</th><th>Middlegame</th><th>Endgame</th><th>Top error</th></tr>
     ${hist.map((h) => `<tr><td>${h.date}</td><td>${h.summary.games}</td><td>${h.summary.scorePct}%</td>${["opening", "middlegame", "endgame"].map((x) => `<td>${h.summary.phaseAcc[x] ?? "–"} / ${h.summary.per100[x] ?? "–"}</td>`).join("")}<td class="small">${esc(h.summary.topTags[0] || "")}</td></tr>`).join("")}</table></div><p class="small muted">Per phase: accuracy / errors per 100 moves.</p></div>` : ""}
   </div>
-  <div class="card"><h2>Next</h2><div class="row"><button class="btn" id="toTrain">Start training</button><button class="btn secondary" id="toProfile">Your style & player profile</button></div></div>
-  <div class="card"><h2>Talk it through with Claude</h2><p class="small">Copy this summary and paste it into a chat with Claude for in-depth advice on plans, openings or a training schedule.</p><button class="btn secondary" id="copyRep">Copy summary for Claude</button></div>`;
-  bindRepertoire(v, p); bindFamilyTable(v); bindPeriodBar(v, p, "report");
+  <details class="more fold"><summary>Talk it through with Claude</summary><p>Copy a summary and paste it into a chat with Claude, for advice on plans, openings or a schedule.</p><button class="btn secondary" id="copyRep">Copy summary</button></details>`;
+  bindGo(v); bindRepertoire(v, p); bindFamilyTable(v); bindPeriodBar(v, p, "report");
   // tap a chart point: show its value under the charts (phones have no hover)
   v.querySelectorAll(".spark .hit").forEach((c) => (c.onclick = () => { const t = $("#sparkTip", v); if (t) t.textContent = c.querySelector("title")?.textContent || ""; }));
   $("#repMoreBtn", v).onclick = () => { p.settings.repMore = !moreOpen; save(); const y = scrollY; go("report"); scrollTo(0, y); };
@@ -692,8 +722,6 @@ function report(v) {
   v.querySelectorAll("[data-rtc]").forEach((b) => (b.onclick = () => { const c = b.dataset.rtc;
     p.settings.repTc = !c ? [] : sel.includes(c) ? sel.filter((x) => x !== c) : [...sel, c]; save(); go("report"); }));
   $("#copyRep").onclick = () => copy(claudeSummary(p, A, D));
-  $("#toTrain").onclick = () => go("training");
-  $("#toProfile").onclick = () => go("profile");
 }
 function repertoireHtml(p, A) {
   const r = p.repertoire;
@@ -704,7 +732,7 @@ function repertoireHtml(p, A) {
     <label class="f">Against 1.d4 / other<input id="rp_vsD4" value="${esc(r.vsD4)}" placeholder="e.g. QGD"></label></div>
     <label class="f" style="margin-top:8px">Notes / key lines<textarea id="rp_notes" placeholder="Main ideas, plans, lines to remember…">${esc(r.notes)}</textarea></label>
     <div class="row" style="margin-top:8px"><button class="btn secondary" id="rpSave">Save repertoire</button></div>
-    <h3>Starter repertoires</h3><p class="small muted">Only if you're starting from scratch or want to switch: a repertoire you know well is usually worth more than a new one. ${esc(sug.reason)} For openings that fit your player type, see Openings and Test → Player profile.</p>
+    <h3>Starter repertoires</h3><p class="small muted">Only if you're starting from scratch or want to switch: a repertoire you know well is usually worth more than a new one. ${esc(sug.reason)} For openings that fit your player type, see Openings and Me → My playing style.</p>
     ${REPERTOIRES.map((x, i) => `<div class="list-item ${x.style === sug.style ? "strong" : ""}"><b>${esc(x.style)}${x.style === sug.style ? " · fits your mistakes" : ""}</b>
       <span class="small">White: ${esc(x.white)} · vs 1.e4: ${esc(x.vsE4)} · vs 1.d4: ${esc(x.vsD4)}</span><div class="small muted">${esc(x.why)}</div>
       <button class="btn secondary small" data-rep="${i}" style="margin-top:6px">Use this</button></div>`).join("")}`;
@@ -746,6 +774,8 @@ const MODULE_MAP = {
   "missed mate": ["Attack & mate"],
 };
 const MOD_LABEL = (c) => POS_GROUPS[c] || (c === "style" ? "Style positions" : c);
+// the theme that fits your costliest kind of mistake
+function firstTheme() { const p = P(), gs = periodGames(p); if (p.level === "new" || !gs.length) return "Attack & mate"; for (const t of Object.keys(aggregate(gs).tags)) if (MODULE_MAP[t]?.length) return MODULE_MAP[t][0]; return "Attack & mate"; }
 function training(v) {
   const p = P();
   const gs = periodGames(p);
@@ -764,12 +794,13 @@ function training(v) {
   const prog = (c) => { const x = (p.practice || {})[c]; return x ? `${x.solved}/${x.n} solved · level ≈ ${Math.round(x.est)}` : "not started yet"; };
   const duePz = Object.values(p.puzzles).filter((x) => !x.due || x.due <= today()).length;
   v.innerHTML = `<div class="card"><h2>Your training</h2>
-    <p class="small">${A || lastTest ? `Based on ${A ? `your ${A.games} analysed game${A.games === 1 ? "" : "s"} (${esc(periodLabel(periodOf(p)).toLowerCase())})` : "your test"}${A && lastTest ? " and your last test" : ""}. Every day: the daily routine below. With extra time: the modules, top first (they target your weak points).` : `No games or test yet, so these are the basics that decide most games. Load your games (Analyse → Load games) and this plan adapts to your own mistakes.`}</p>
+    <p class="small">${A || lastTest ? `Based on ${A ? `your ${A.games} analysed game${A.games === 1 ? "" : "s"} (${esc(periodLabel(periodOf(p)).toLowerCase())})` : "your test"}${A && lastTest ? " and your last test" : ""}. Every day: the daily routine below. With extra time: the modules, top first (they target your weak points).` : `No games or test yet, so these are the basics that decide most games. Add your games (Games → Add games) and this plan adapts to your own mistakes.`}</p>
     ${p.level === "new" ? (LESSONS.every((l) => (p.learn || {})[l.id]) ? `<div class="feedback info small" style="margin:8px 0">You know the rules now. Next: <b>play the computer</b> a few times a week (go up a level after a win) and do the <b>Attack &amp; mate</b> module below: it starts at your level. <a href="#" data-go="learn">Play the computer</a></div>` : `<div class="feedback info small" style="margin:8px 0">New to chess? Start with <a href="#" data-go="learn"><b>Learn the basics</b></a>: the rules, with exercises.</div>`) : ""}
-    <div class="feedback info small" style="margin:8px 0">Want to know <b>what exactly</b> goes wrong, with your own positions, principles, books and videos? <a href="#" data-go="weak">Weak points in depth</a></div>
-    <h3>Daily routine (about ${Math.max(10, Math.round(((p.hours || 2) * 60) / 7 / 5) * 5)} min a day)</h3><ol class="small">${dailyItems(p, topTheme(p)).map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
-    <p class="small muted">The same plan is on Home → Today (with buttons) and in the Report. More time? Do 10 positions a day from the first module below.</p>
-    <h3>Recommended modules</h3>${rec.length ? rec.slice(0, 6).map((c, i) => `<div class="list-item ${i < 3 ? "weak" : ""}"><div class="row" style="justify-content:space-between"><span><b>${esc(MOD_LABEL(c))}</b> <span class="small muted">${prog(c)}${why[c] ? ` · why: ${esc(why[c])}` : p.level === "new" ? " · the basics for beginners" : ""}</span></span><button class="btn small" data-prac="${esc(c)}">Train</button></div></div>`).join("") : `<p class="muted small">Analyse games or take the test first.</p>`}
+    ${rec.length ? (() => { const WHY = { "hung material / allowed tactic errors": "You leave pieces unprotected", "missed tactic / forcing move errors": "You miss chances to win something", "allowed mate errors": "You allow mates", "endgame technique errors": "You let good endgames slip", "positional / planning errors": "Your pieces lack a plan", "threw away winning position errors": "You let wins slip away", "missed mate errors": "You miss mates" };
+      const gr = new Map(); rec.slice(0, 6).forEach((c) => { const w = why[c] ? why[c].replace(/^your games show /, "") : ""; const k = WHY[w] || (w ? w[0].toUpperCase() + w.slice(1) : "Start here"); gr.set(k, [...(gr.get(k) || []), c]); });
+      return [...gr].map(([k, cs]) => `<h3>${esc(k)}</h3>${cs.map((c) => `<div class="list-item"><div class="row nw" style="justify-content:space-between"><span><b>${esc(MOD_LABEL(c))}</b> <span class="small muted">${[THEME_ABOUT[c], (p.practice || {})[c] ? prog(c) : ""].filter(Boolean).join(" · ")}</span></span><button class="btn small ${c === rec[0] ? "" : "secondary"}" data-prac="${esc(c)}">Train</button></div></div>`).join("")}`).join(""); })() : `<p class="muted small">Analyse games or take the test first.</p>`}
+    <details class="more"><summary>Daily routine (about ${Math.max(10, Math.round(((p.hours || 2) * 60) / 7 / 5) * 5)} min a day)</summary><ol class="small">${dailyItems(p, topTheme(p)).map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
+    <p class="small muted">The same plan is on Today on Home (with buttons) and in Insights. More time? Do 10 positions a day from the first module below.</p></details>
     ${D ? `<h3>Weekly schedule</h3>${D.plan.weekly.map((w) => `<div class="list-item ${w.weak ? "weak" : ""}"><b>${esc(w.what)} · ${w.mins} min/week</b><span class="small">${esc(w.how)}</span></div>`).join("")}` : ""}</div>
     <div class="card"><h2>All modules</h2><div class="scroll"><table>${all.map((c) => `<tr><td>${esc(MOD_LABEL(c))}</td><td class="small muted">${TAC_CATS.includes(c) || c === "Deep calculation" ? "tactical" : c === "style" ? "style" : "positional"}</td><td class="small">${prog(c)}</td><td><button class="btn secondary small" data-prac="${esc(c)}">Train</button></td></tr>`).join("")}</table></div></div>`;
   v.querySelectorAll("[data-prac]").forEach((b) => (b.onclick = () => go("practice", { cat: b.dataset.prac })));
@@ -792,19 +823,20 @@ function ddTheme(key = "") {
 }
 function weak(v, arg) {
   const p = P();
-  if (!realGames(p).length) { v.innerHTML = `<div class="card"><h2>Weak points in depth</h2><p>Analyse your games first (Analyse → Games): this page is built from your own mistakes.</p><button class="btn" id="g">Load games</button></div>`; $("#g").onclick = () => go("games"); return; }
+  if (!realGames(p).length) { v.innerHTML = `<div class="card"><h2>Weak points in depth</h2><p>Analyse your games first (Games → Add games): this page is built from your own mistakes.</p><button class="btn" id="g">Load games</button></div>`; $("#g").onclick = () => go("games"); return; }
   const pg = periodGames(p);
   const ranked = Object.keys(THEMES).map((k) => ({ k, ...themeData(p, k, pg) })).sort((a, b) => b.lost - a.lost);
   p.settings ||= {};
   const key = (arg && arg.theme) || p.settings.weakTheme || ranked.find((r) => r.errs.length)?.k || "tactical";
   const elo = playerElo(p);
-  const begNote = (p.level === "new" || p.level === "rules") && realGames(p).length < 20 ? `<div class="feedback info" style="margin-bottom:12px"><b>Still learning the game?</b> ${Object.keys(p.games).length} game${Object.keys(p.games).length === 1 ? "" : "s"} is too few to draw conclusions, and much below is advice for club players. For now: don't leave pieces unprotected, take what is free, and look for checks. Practise in Train → Learn and by playing the computer.</div>` : "";
-  v.innerHTML = `${begNote}<div class="card"><h2>What to train first</h2><p class="small"><a href="#" id="toPat">Or see the patterns behind them (loose pieces, double attacks, wrong trades…)</a></p><p class="small muted" style="margin-top:-6px">Your mistakes and blunders, grouped by what went wrong, from most to least costly. Tap one to see the patterns in your games, your own positions, the principles to follow and where to learn more.</p>${periodBarHtml(p)}
-    <div class="ddrank">${ranked.map((r, i) => `<button class="ddr ${r.k === key ? "on" : ""}" data-theme="${r.k}"><span class="ddn">${i + 1}</span><span><b>${esc(THEMES[r.k].title)}</b><br><span class="small">${r.k === "time" && !r.n && !realGames(p).some((g) => (g.errors || []).some((e) => e.clock != null)) ? "no clock data" : `${r.n} error${r.n === 1 ? "" : "s"} · −${r.lost || "<1"}/game`}</span></span></button>`).join("")}</div>
-    <p class="small muted">"−x/game" = points of win chance your own errors of that kind cost you per game (your opponents' errors not subtracted). Start at the top: that's where the most points are.</p></div>
+  const begNote = (p.level === "new" || p.level === "rules") && realGames(p).length < 20 ? `<div class="feedback info" style="margin-bottom:12px"><b>Still learning the game?</b> ${Object.keys(p.games).length} game${Object.keys(p.games).length === 1 ? "" : "s"} is too few to draw conclusions, and much below is advice for club players. For now: don't leave pieces unprotected, take what is free, and look for checks. Practise in Train → Lessons and by playing the computer.</div>` : "";
+  const top0 = ranked[0];
+  v.innerHTML = `${begNote}${top0?.n ? kingSays(`<p>Start with <b>${top0.k === "tactical" ? "tactics you miss or allow" : esc(THEMES[top0.k].title.toLowerCase())}</b>. Nothing costs you more points.</p>`, "thinking") : ""}${ranked.filter((r) => r.n).length < 2 ? periodBarHtml(p) : `<div class="card"><div class="cardhead"><h2>What to train first</h2><a href="#" id="toPat">Patterns ›</a></div><p class="small muted" style="margin-top:-6px">Your mistakes and blunders, grouped by what went wrong, from most to least costly. Tap one to see the patterns in your games, your own positions, the principles to follow and where to learn more.</p>${periodBarHtml(p)}
+    <div class="ddrank">${ranked.filter((r) => r.n || r.k === key).map((r, i) => `<button class="ddr ${r.k === key ? "on" : ""}" data-theme="${r.k}"><span class="ddn">${i + 1}</span><span><b>${esc(THEMES[r.k].title)}</b><br><span class="small">${r.k === "time" && !r.n && !realGames(p).some((g) => (g.errors || []).some((e) => e.clock != null)) ? "no clock data" : `${r.n} error${r.n === 1 ? "" : "s"} `}</span><span class="cost"><i style="width:${Math.max(4, Math.round(100 * (r.lost || 0) / (ranked[0].lost || 1)))}%"></i></span></span></button>`).join("")}</div>
+    <p class="small muted">"Points a game" = the win chance (in %) your own errors of that kind cost you per game (your opponents' errors not subtracted). Start at the top: that's where the most points are.</p></div>`}
     <div id="ddbody">${deepDiveHtml(p, key, esc, elo, pg)}</div>`;
   bindPeriodBar(v, p, "weak", arg);
-  $("#toPat", v).onclick = (e) => { e.preventDefault(); go("patterns"); };
+  if ($("#toPat", v)) $("#toPat", v).onclick = (e) => { e.preventDefault(); go("patterns"); };
   v.querySelectorAll("[data-theme]").forEach((b) => (b.onclick = () => { p.settings.weakTheme = b.dataset.theme; save(); go("weak", { theme: b.dataset.theme }); }));
   v.querySelectorAll("[data-ddfen]").forEach((b) => (b.onclick = () => go("board", { fen: b.dataset.ddfen })));
   v.querySelectorAll("[data-ddgo]").forEach((b) => (b.onclick = () => { const a = JSON.parse(b.dataset.ddarg || "null"); go(b.dataset.ddgo, a || undefined); }));
@@ -872,14 +904,14 @@ function puzzles(v, arg) {
   if (!all.length && flt) { v.innerHTML = `<div class="card"><h2>Puzzles from your own games</h2><p>None of your saved puzzles is of this kind yet. Your biggest mistakes become puzzles each time a report is made.</p><button class="btn" id="g">Show all puzzles</button></div>`; $("#g").onclick = () => go("puzzles"); return; }
   if (!all.length) { v.innerHTML = `<div class="card"><h2>Puzzles from your own games</h2><p>Analyse games first: your biggest mistakes become puzzles here.</p><button class="btn" id="g">Import games</button></div>`; $("#g").onclick = () => go("games"); return; }
   const known = all.filter((x) => (x.box || 0) >= 4).length;
-  v.innerHTML = `<div class="two"><div><div id="pinfo" class="ptask"></div><div id="pb"></div><div id="plb"></div><div class="row" style="margin-top:8px"><button class="btn" id="pCheck">Check my lines</button><button class="btn secondary" id="hint">Hint</button><button class="btn secondary" id="show">Show solution</button><button class="btn" id="next">Next</button></div>
+  v.innerHTML = `<div class="two"><div><div id="pinfo" class="ptask"></div><div id="pb"></div><div id="plb"></div><div class="row pbtns" style="margin-top:8px"><button class="btn" id="pCheck">Check my move</button><button class="btn secondary" id="hint">Hint</button><button class="btn secondary" id="show">Solution</button><button class="btn secondary" id="next">Next</button></div>
     <div id="pfb"></div>
-    <details class="pmore"><summary>More help: read the position, think sheet, explanation, board</summary><div class="row" style="margin-top:8px"><button class="btn secondary" id="pRead">Read the position</button><button class="btn secondary" id="pSheet">Think sheet</button><button class="btn secondary" id="pWhy">Explain the solution</button><button class="btn secondary" id="explore">Open on Board</button></div></details>
+    <details class="pmore"><summary>More help</summary><div class="row" style="margin-top:8px"><button class="btn secondary" id="pRead">Read the position</button><button class="btn secondary" id="pSheet">Checklist</button><button class="btn secondary" id="pWhy">Explain the solution</button><button class="btn secondary" id="explore">Open on Board</button></div></details>
     <div id="pWhyOut"></div>
     <div class="card hidden" id="pReadOut" style="margin-top:12px"></div><div class="card hidden" id="pSheetOut" style="margin-top:12px"></div></div>
-    <div><div class="card"><h2>${arg && arg.list ? "Positions from other games" : "Your mistakes as puzzles"}</h2>${flt ? `<div class="feedback info small">Only ${pat ? `<b>${esc(PNAME)}</b>${arg.daily ? ", your portion for today" : arg.list ? ", in positions from other players" : ""}` : arg.cause ? esc(THEMES[arg.cause]?.title.toLowerCase() || arg.cause) : esc(arg.phase) + " mistakes"}. <a href="#" id="pzAll">Show all puzzles</a></div>` : ""}<div class="small muted" id="pzCount">${pat ? `${due.length} position${due.length === 1 ? "" : "s"} in this session` : flt ? `${all.length} positions` : `${due.length} due · ${all.length} total · ${known} known (solved 4 times in a row)${due.length > 10 ? " · Home plans 10 a day; the rest wait their turn" : ""}`}</div></div>
+    <div><div class="card"><h2>${arg && arg.list ? "Positions from other games" : "Your mistakes as puzzles"}</h2>${flt ? `<div class="feedback info small">Only ${pat ? `<b>${esc(PNAME)}</b>${arg.daily ? ", your portion for today" : arg.list ? ", in positions from other players" : ""}` : arg.cause ? esc(THEMES[arg.cause]?.title.toLowerCase() || arg.cause) : esc(arg.phase) + " mistakes"}. <a href="#" id="pzAll">Show all puzzles</a></div>` : ""}<div class="small muted" id="pzCount">${pat ? `${due.length} position${due.length === 1 ? "" : "s"} in this session` : flt ? `${all.length} positions` : `${due.length} due · ${all.length} total · ${known} known (solved 4 times in a row)${due.length > 10 ? " · Home plans 10 a day; the rest wait their turn" : ""}`}</div>
     ${humanCard(p, later, arg?.later, !!flt)}
-    <div class="card"><h2>How it works</h2><p class="small">${arg && arg.list ? "These positions come from other players' games (Lichess puzzles) with the same pattern as your mistakes." : "Every position comes from your own game, at the moment you went wrong."} Put your move <b>and the line you expect</b> on the board: the pieces stay where they are, every move is written down. A move for the other side starts an extra line (another defence or another idea). Press <b>Check my lines</b> and Stockfish judges your main line (★) and the extra lines. Find the best move. Get it right and you'll see it again after 1, 3, 7, 21 and 60 days. Get it wrong and it comes back tomorrow. Ask yourself first: <b>what does my opponent threaten, and what checks, captures and threats do I have?</b></p></div></div></div>`;
+    <details class="how"><summary>How this works</summary><p>${arg && arg.list ? "These positions come from other players' games (Lichess puzzles) with the same pattern as your mistakes." : "Every position comes from your own game, at the moment you went wrong."} Put your move <b>and the line you expect</b> on the board: the pieces stay where they are, every move is written down. A move for the other side starts an extra line (another defence or another idea). Press <b>Check my move</b> and Stockfish judges your main line (★) and the extra lines. Find the best move. Get it right and you'll see it again after 1, 3, 7, 21 and 60 days. Get it wrong and it comes back tomorrow. Ask yourself first: <b>what does my opponent threaten, and what checks, captures and threats do I have?</b></p></details></div></div></div>`;
   if ($("#pzLater")) $("#pzLater").onclick = () => go("puzzles", arg?.later ? undefined : { later: true });
   const brd = new Board($("#pb"), { orientation: "w" });
   let testing = null, cur = null, idx = 0, solved = false, tries = 0, lb = null;
@@ -901,8 +933,8 @@ function puzzles(v, arg) {
       it.sure = true; save();
     } catch (e) { console.warn(e); } })(); }
     const side = cur.fen.split(" ")[1] === "w" ? "White" : "Black";
-    const ev = cur.evalBefore, evTxt = Math.abs(ev) >= 90 ? (ev > 0 ? "you have a forced mate" : "you are getting mated") : Math.abs(ev) < 0.7 ? `about equal (Stockfish ${ev > 0 ? "+" : ""}${ev})` : p.level === "new" ? (ev >= 3 ? "you are clearly winning" : ev > 0 ? "you are a bit better" : ev <= -3 ? "you are clearly losing" : "you are a bit worse") : `you are ${ev > 0 ? "better" : "worse"} (Stockfish ${ev > 0 ? "+" : ""}${ev})`;
-    $("#pinfo").innerHTML = `<b>${side === "White" ? "White" : "Black"} to move: ${cur.spot ? `${esc(cur.spot)} was a mistake. How do you punish it?` : cur.bank ? "find the winning move." : "find a better move."}</b> <span class="small muted">${cur.bank ? `From another game (Lichess puzzle, rated ${cur.r}).` : String(cur.key || "").startsWith("rv:") ? `From the coach review of ${esc(cur.game || "a game")}, move ${cur.moveNo}.` : cur.spot ? `Move ${cur.moveNo} of your game, seen from the other side.` : `Move ${cur.moveNo} of your game, ${esc(cur.phase)}; ${evTxt}.`}</span><br><span class="small muted">${cur.bank ? "" : cur.spot ? "You made this mistake: see what your opponent could do, and you will not allow it again." : String(cur.key || "").startsWith("rv:") ? "" : cur.played === "?" ? "Your own position." : `In the game you played <b>${esc(cur.played)}</b>${cur.game && cur.game.startsWith("http") ? ` · <a href="${esc(cur.game)}" target="_blank" rel="noopener">game</a>` : ""}.`}</span>`;
+    const ev = cur.evalBefore, evTxt = Math.abs(ev) >= 90 ? (ev > 0 ? "you have a forced mate" : "you are getting mated") : Math.abs(ev) < 0.7 ? `about equal` : p.level === "new" ? (ev >= 3 ? "you are clearly winning" : ev > 0 ? "you are a bit better" : ev <= -3 ? "you are clearly losing" : "you are a bit worse") : `you are ${ev > 0 ? "better" : "worse"} (Stockfish ${ev > 0 ? "+" : ""}${ev})`;
+    $("#pinfo").innerHTML = `${kingFace(side === "White" ? "white" : "black")}<b>${side === "White" ? "White" : "Black"}: ${cur.spot ? `${esc(cur.spot)} was a mistake. How do you punish it?` : cur.bank ? "find the winning move" : "find a better move"}</b> <span class="small muted">${cur.bank ? `From another game (Lichess puzzle, rated ${cur.r}).` : String(cur.key || "").startsWith("rv:") ? `From the coach review of ${esc(cur.game || "a game")}, move ${cur.moveNo}.` : cur.spot ? `Move ${cur.moveNo} of your game, seen from the other side.` : `Move ${cur.moveNo} of your game, ${evTxt}.`}</span><br><span class="small muted">${cur.bank ? "" : cur.spot ? "You made this mistake: see what your opponent could do, and you will not allow it again." : String(cur.key || "").startsWith("rv:") ? "" : cur.played === "?" ? "Your own position." : `In the game you played <b>${esc(cur.played)}</b>${cur.game && cur.game.startsWith("http") ? ` · <a href="${esc(cur.game)}" target="_blank" rel="noopener">game</a>` : ""}.`}</span>`;
     $("#pReadOut").classList.add("hidden"); $("#pSheetOut").classList.add("hidden"); $("#pWhyOut").innerHTML = "";
   };
   $("#pCheck").onclick = async () => {
@@ -985,7 +1017,7 @@ function endgames(v, arg) {
   const hidden = allEndgames(p).length - list.length;
   v.innerHTML = `<div class="two"><div><div id="eb"></div>
       <div id="estat" class="small" style="margin-top:6px;min-height:1.3em"></div>
-      <div class="row" style="margin-top:8px"><button class="btn secondary" id="reset">Restart</button><button class="btn secondary" id="hint">Hint</button><button class="btn" id="nextEg">Next endgame</button><button class="btn secondary" id="toBoard">Open on Board</button></div></div>
+      <div class="row pbtns" style="margin-top:8px"><button class="btn" id="nextEg">Next endgame</button><button class="btn secondary" id="hint">Hint</button><button class="btn secondary" id="reset">Restart</button><button class="btn secondary" id="toBoard">Analyse</button></div></div>
     <div><div class="card" id="epanel"></div>
       <div class="card"><h2>Positions for your level</h2><p class="small muted">Chosen for a rating of about ${playerElo(p)}.${hidden ? ` ${hidden} position${hidden > 1 ? "s" : ""} far above your level, or easier ones you already know, ${hidden > 1 ? "are" : "is"} hidden.` : ""} <label class="row small" style="display:inline-flex;margin-left:6px"><input type="checkbox" id="egEasy" ${p.settings.egEasy ? "checked" : ""}> show all positions</label></p>
       <div class="scroll"><table><tr><th>Position</th><th>Level</th><th>Status</th></tr>
@@ -1003,6 +1035,7 @@ function endgames(v, arg) {
     cur = e; moves = 0; over = false; hints = 0; prevMate = null; posSeen = {};
     brd.setFen(e.fen); brd.setOrientation(e.side); brd.locked = true; brd.setArrows([]);
     const goalTxt = e.goal === "win" ? `Win with ${e.side === "w" ? "White" : "Black"}${e.limit ? ` within ${e.limit} moves` : ""}` : `Hold the draw with ${e.side === "w" ? "White" : "Black"}`;
+    { const b0 = brd.el.parentElement; let h = b0.querySelector(".taskline"); if (!h) { h = document.createElement("div"); h.className = "taskline"; b0.prepend(h); } h.innerHTML = `${kingFace(e.side === "w" ? "white" : "black")}<b>${goalTxt}</b><span>${esc(e.theme)}</span>`; }
     panel.innerHTML = `<h2>${esc(e.theme)}</h2><div class="small muted">${esc(e.level || "")}${e.r ? ` · ≈${e.r}` : ""}</div>
       <p><b>Task:</b> ${goalTxt}.</p>${e.opp ? `<p class="small"><b>What the computer tries:</b> ${esc(e.opp)}</p>` : ""}
       ${e.question ? `<div id="q"><p><b>First, a question:</b> ${esc(e.question.prompt)}</p><div class="row">${e.question.options.map((o) => `<button class="btn secondary" data-a="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>` : ""}
@@ -1012,7 +1045,7 @@ function endgames(v, arg) {
       $("#q").innerHTML = `<div class="feedback ${ok ? "ok" : "no"}">${ok ? "Correct" : "Not quite"}: ${esc(e.question.answer)}. ${esc(e.idea)}</div>`;
       begin();
     }));
-    probe(e.fen).then((t) => { if (cur === e) $("#src").textContent = t ? (t.local ? "Perfect play: built-in endgame database (king and pawn against king), also offline." : t.saved ? "Perfect play: Lichess tablebase (saved on this device, so it also works offline)." : "Perfect play: Lichess tablebase. Positions you play are saved, so later they also work offline.") : (new Chess(e.fen).board().flat().filter(Boolean).length > 7 ? "Played by Stockfish (the endgame database covers up to 7 pieces; this position starts with more)." : navigator.onLine ? "Played by Stockfish: the Lichess tablebase can't be reached right now, so play isn't always perfect. Positions you played online before are saved and stay perfect." : "Played by Stockfish (you're offline and this position hasn't been saved yet: play it once online for perfect play)."); });
+    probe(e.fen).then((t) => { if (cur === e && $("#src")) $("#src").textContent = t ? (t.local ? "Perfect play: built-in endgame database (king and pawn against king), also offline." : t.saved ? "Perfect play: Lichess tablebase (saved on this device, so it also works offline)." : "Perfect play: Lichess tablebase. Positions you play are saved, so later they also work offline.") : (new Chess(e.fen).board().flat().filter(Boolean).length > 7 ? "Played by Stockfish (the endgame database covers up to 7 pieces; this position starts with more)." : navigator.onLine ? "Played by Stockfish: the Lichess tablebase can't be reached right now, so play isn't always perfect. Positions you played online before are saved and stay perfect." : "Played by Stockfish (you're offline and this position hasn't been saved yet: play it once online for perfect play)."); });
     { const f = e.fen.split(" "); f[1] = f[1] === "w" ? "b" : "w"; f[3] = "-"; let bad = false; try { bad = new Chess(f.join(" ")).inCheck(); } catch { bad = false; }
       if (bad) { over = true; $("#efb").innerHTML = `<div class="feedback no">Not a legal position: the side that is not to move is in check (its king could simply be taken). Change it on the Board.</div>`; return; } }
     { const c0 = new Chess(e.fen); if (c0.isGameOver()) { over = true; $("#efb").innerHTML = `<div class="feedback no">This position is already over (${c0.isCheckmate() ? "checkmate" : c0.isStalemate() ? "stalemate: the side to move has no legal move" : "a draw"}), so there is nothing to play. Pick another one.</div>`; return; } }
@@ -1229,10 +1262,10 @@ const DAILY = {
 // one daily plan, the same on Home, the Report and the Plan
 function topTheme(p) { const pg = periodGames(p); const top = Object.keys(THEMES).map((k) => ({ k, ...themeData(p, k, pg) })).sort((a, b) => b.lost - a.lost)[0]; return top && top.errs.length ? top.k : null; }
 function dailyItems(p, theme) {
-  if (p?.level === "new" || p?.level === "rules") return ["Play one game against the computer (Train → Learn → Play); after two wins, go one level up", "After each game: Look at my mistakes", LESSONS.every((l) => (p.learn || {})[l.id]) ? "2 endgames from Train → Endgames (queen or rook against a lone king)" : "One lesson from Train → Learn that you haven't done yet"];
+  if (p?.level === "new" || p?.level === "rules") return ["Play one game against the computer (Train → Lessons → Play); after two wins, go one level up", "After each game: Look at my mistakes", LESSONS.every((l) => (p.learn || {})[l.id]) ? "2 endgames from Train → Endgames (queen or rook against a lone king)" : "One lesson from Train → Lessons that you haven't done yet"];
   const due = Object.values(p?.puzzles || {}).filter((x) => !x.due || x.due <= today()).length;
   const T = DAILY[theme] || DAILY.tactical;
-  return [`Home → Today: ${due ? `${Math.min(due, 10)} puzzle${Math.min(due, 10) === 1 ? "" : "s"} from your own games and ` : ""}2 endgames`, T[1], T[2]];
+  return [`Today on Home: ${due ? `${Math.min(due, 10)} puzzle${Math.min(due, 10) === 1 ? "" : "s"} from your own games and ` : ""}2 endgames`, T[1], T[2]];
 }
 // "Did I improve?": the same answer on the Report and on Compare
 function earlierPeriods(perNow) {
@@ -1276,7 +1309,7 @@ function summaryHtml(A, D, p, games, tcSel = []) {
   const res = `You scored <b>${A.scorePct}%</b> in ${A.games} game${A.games === 1 ? "" : "s"}: ${A.wins} won, ${A.draws} drawn, ${A.losses} lost.${col}`;
   const F = A.phases;
   const bal = F && F.verdict === "relative" ? `<p class="small">Your opponents make even more mistakes than you, so you come out ahead in every phase. The points below are still the ones <b>you</b> give away, and the quickest to win back.</p>`
-    : F && F.weakest && F.verdict !== "relative" ? `<p class="small">On balance you lose the most in the <b>${F.weakest}</b> (${F.contrib[F.weakest].avg} points of win chance per game).</p>` : "";
+    : F && F.weakest && F.verdict !== "relative" ? `<p class="small">On balance you lose the most in the <b>${F.weakest}</b>.</p>` : "";
   const imp = (() => { if (!p) return ""; const E = earlierPeriods(periodOf(p)); if (!E) return "";
     // the same time controls as the chips above the Report
     const all = realGames(p).filter((g) => !tcSel.length || tcSel.includes(TC_CATS.includes(g.tc) ? g.tc : "unknown"));
@@ -1284,10 +1317,9 @@ function summaryHtml(A, D, p, games, tcSel = []) {
     if (ga.length < 3 || gb.length < 3) return "";
     const V = selfVerdict(ga, gb, aggregate(ga), aggregate(gb), ga.length < 10 || gb.length < 10);
     return `<p><b>Am I improving?</b> <span class="muted small">(${E.label})</span> ${V.head}. ${V.body} <a href="#" data-go="compare">Details in Compare</a></p>`; })();
-  return `<div class="card insh"><h2>In short</h2><p>${res}</p>${imp}${bal}
-    ${cells.length ? `<p><b>Where your points go</b> (${tot} mistakes and blunders in total):</p><ol>${cells.map((x) => `<li><b>${CN[x.c]} in the ${x.ph}</b>: ${x.n} of ${tot}${x.ex[0] ? `, for example <a href="#" data-errfen="${esc(x.ex[0].fen)}">move ${x.ex[0].moveNo} ${esc(x.ex[0].played)}</a> instead of ${esc(x.ex[0].best || "?")}` : ""}.</li>`).join("")}</ol>` : `<p>No mistakes or blunders in these games.</p>`}
-    ${theme ? `<p><b>Do this, about ${mins} minutes a day:</b></p><ul>${dailyItems(p, theme).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" data-sumgo="puzzles" data-sumarg='${JSON.stringify(theme === "opening" ? { phase: "opening" } : { cause: theme })}'>Train my mistakes</button><button class="btn secondary" data-sumgo="weak" data-sumarg='${JSON.stringify({ theme })}'>Explain it in depth</button><button class="btn secondary" data-sumgo="home">Start today's training (Home)</button></div><p class="small muted" style="margin-top:6px">That's the essence. Everything below is detail for when you want it.</p>` : ""}</div>`;
+  const say = !cells.length ? `<p>${res}</p><p>No mistakes or blunders in these games. Well done.</p>`
+    : `<p>Most points slip away in the <b>${cells[0].ph}</b>: ${CN[cells[0].c].charAt(0).toLowerCase() + CN[cells[0].c].slice(1)}. That is ${cells[0].n} of your ${tot} mistakes.</p>`;
+  return `${kingSays(`${say}${theme ? `<button class="btn" data-sumgo="puzzles" data-sumarg='${JSON.stringify(theme === "opening" ? { phase: "opening" } : { cause: theme })}'>Train my mistakes</button>` : ""}${cells[0]?.ex[0] ? ` <button class="btn secondary" data-errfen="${esc(cells[0].ex[0].fen)}">Show me one</button>` : ""}`, A.scorePct >= 60 ? "happy" : "thinking")}${imp ? `<div class="card insh">${imp}</div>` : ""}`;
 }
 function errMatrixHtml(A) {
   const M = A.errMatrix; if (!M) return "";
@@ -1297,13 +1329,13 @@ function errMatrixHtml(A) {
   if (!tot) return `<div class="card"><h2>What went wrong</h2><p class="muted">No mistakes or blunders in these games.</p></div>`;
   const max = Math.max(...all.map((x) => x.perGame));
   const colTot = (c) => phs.reduce((a, ph) => a + M[ph][c].n, 0), colLost = (c) => +phs.reduce((a, ph) => a + M[ph][c].perGame, 0).toFixed(1);
-  const cell = (x) => (x.n ? `<td class="${x.perGame === max ? "errmax" : ""}"><b>${x.n}</b>${x.blunders ? ` <span class="muted small">(${x.blunders} bl.)</span>` : ""}<div class="small">−${x.perGame || "<1"}/game</div></td>` : `<td class="muted">–</td>`);
+  const cell = (x) => (x.n ? `<td class="${x.perGame === max ? "errmax" : ""}"><b>${x.n}</b>${x.blunders ? ` <span class="muted small">(${x.blunders} bl.)</span>` : ""}<div class="small">−${x.perGame || "<1"} a game</div></td>` : `<td class="muted">–</td>`);
   const ex = phs.flatMap((ph) => causes.flatMap((c) => M[ph][c].ex.map((e) => ({ ...e, ph, c })))).sort((a, b) => b.drop - a.drop).slice(0, 8);
   return `<div class="card"><h2>What went wrong</h2>
-    <p class="small muted" style="margin-top:-6px">${tot === 1 ? "The 1 mistake or blunder" : `All ${tot} mistakes and blunders`}, by phase and by cause. This is shown even for phases you win on balance: your opponents erring more doesn't make your own errors free. "−x/game" = points of win chance these errors cost per game. These are only <b>your</b> errors; your opponents' errors give points back, so a phase can be close to zero overall while your own errors in it still cost a lot.</p>
+    <p class="small muted" style="margin-top:-6px">${tot === 1 ? "The 1 mistake or blunder" : `All ${tot} mistakes and blunders`}, by phase and by cause. This is shown even for phases you win on balance: your opponents erring more doesn't make your own errors free. "Points a game" = the win chance (in %) these errors cost per game. These are only <b>your</b> errors; your opponents' errors give points back, so a phase can be close to zero overall while your own errors in it still cost a lot.</p>
     <div class="scroll"><table class="errtable"><tr><th>Phase</th>${causes.map((c) => `<th>${ERR_CAUSES[c]}</th>`).join("")}</tr>
       ${phs.map((ph) => `<tr><td>${PH_NAME[ph]}</td>${causes.map((c) => cell(M[ph][c])).join("")}</tr>`).join("")}
-      <tr class="tot"><td>Total</td>${causes.map((c) => (colTot(c) ? `<td>${np(colTot(c), tot)}<div class="small">−${colLost(c) || "<1"}/game</div></td>` : `<td class="muted">–</td>`)).join("")}</tr></table></div>
+      <tr class="tot"><td>Total</td>${causes.map((c) => (colTot(c) ? `<td>${np(colTot(c), tot)}<div class="small">−${colLost(c) || "<1"} a game</div></td>` : `<td class="muted">–</td>`)).join("")}</tr></table></div>
     <h3>Your costliest errors</h3>
     ${ex.map((e) => `<div class="list-item weak errrow"><div><b>Move ${e.moveNo}: ${esc(e.played)}</b>${e.best ? ` <span class="muted">best was</span> <b>${esc(e.best)}</b>` : ""} <span class="pill ${e.label}">${e.label} −${Math.round(e.drop)}%</span>
       <div class="small muted">${PH_NAME[e.ph]} · ${ERR_CAUSES[e.c]}${e.opening ? ` · ${esc(e.opening)}` : ""}${e.game && /^https?:/.test(e.game) ? ` · <a href="${esc(e.game)}" target="_blank" rel="noopener">game</a>` : ""}</div></div>
@@ -1353,7 +1385,7 @@ function realGames(p) { return Object.values(p.games || {}).filter((g) => !g.vsC
 function periodLabel(per) { if (per.kind === "custom") return `${per.from || "start"} to ${per.to || "today"}`; return (PERIODS.find(([k]) => k === per.kind) || PERIODS[0])[1]; }
 function periodBarHtml(p) {
   const per = periodOf(p), all = realGames(p), n = periodGames(p).length, unknown = all.filter((g) => gameTime(g) === null).length;
-  return `<div class="perbar"><label class="f" style="margin:0">Period<select id="perSel">${PERIODS.map(([k, l]) => `<option value="${k}" ${k === per.kind ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+  return `<div class="perbar"><label class="f" style="margin:0"><span class="pl">Period</span><select id="perSel" aria-label="Period">${PERIODS.map(([k, l]) => `<option value="${k}" ${k === per.kind ? "selected" : ""}>${l}</option>`).join("")}</select></label>
     <span class="perdates ${per.kind === "custom" ? "" : "hidden"}"><label class="f" style="margin:0">From<input type="date" id="perFrom" value="${esc(per.from || "")}"></label><label class="f" style="margin:0">To<input type="date" id="perTo" value="${esc(per.to || "")}"></label></span>
     <span class="small muted">${n} of ${all.length} analysed game${all.length === 1 ? "" : "s"}${per.kind !== "all" && unknown ? ` · ${unknown} without a date are only in "All time"` : ""}${per.kind !== "all" ? " · this period also applies to Report, My games, Weak points and Plan" : ""}</span></div>`;
 }
@@ -1458,19 +1490,17 @@ function mygames(v, arg) {
   const tcs = [...new Set(realGames(p).map((g) => g.tc).filter(Boolean))];
   const dt = (g) => (gameTime(g) === null ? "date unknown" : new Date(gameTime(g)).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }));
   const resW = (g) => (g.score === 1 ? "Won" : g.score === 0 ? "Lost" : "Draw");
-  v.innerHTML = `${sel ? gameDetailHtml(sel, dt, resW) : ""}
-  <div class="card"><h2>My games</h2><p class="small muted" style="margin-top:-6px">Every game that has been analysed is kept here, also when you later load a shorter period. Choose which ones count with the period: Report, Compare and Weak points use the same period.</p>
-    ${periodBarHtml(p)}
-    <div class="row gfilt" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+  const nf = [F.tc, F.color, F.res, F.q].filter(Boolean).length;
+  v.innerHTML = sel ? gameDetailHtml(sel, dt, resW) : `<div class="toolbar">${periodBarHtml(p)}<button class="btn" id="addGames">+ Add games</button></div>
+    <details class="filters" ${nf ? "open" : ""}><summary>Filter and search${nf ? ` <span class="pill">${nf}</span>` : ""}</summary><div class="gfilt">
       <label class="f">Time control<select id="gfTc"><option value="">All</option>${tcs.map((c) => `<option value="${c}" ${F.tc === c ? "selected" : ""}>${esc(TC_LABEL[c] || c)}</option>`).join("")}</select></label>
       <label class="f">Colour<select id="gfCol"><option value="">Both</option><option value="w" ${F.color === "w" ? "selected" : ""}>White</option><option value="b" ${F.color === "b" ? "selected" : ""}>Black</option></select></label>
       <label class="f">Result<select id="gfRes"><option value="">All</option><option value="win" ${F.res === "win" ? "selected" : ""}>Won</option><option value="draw" ${F.res === "draw" ? "selected" : ""}>Draw</option><option value="loss" ${F.res === "loss" ? "selected" : ""}>Lost</option></select></label>
-      <label class="f" style="flex:1;min-width:160px">Search<input id="gfQ" value="${esc(F.q)}" placeholder="opponent or opening"></label></div>
-    <p class="small"><b>${list.length}</b> game${list.length === 1 ? "" : "s"} shown. <span class="muted">${p.level === "new" ? "Tap a game to see what went wrong." : "Accuracy is the Lichess formula (0-100, higher is better). Tap a game to replay it."}</span></p>
-    ${list.length ? `<div class="glist">${list.map((g) => { const opp = g.color === "w" ? g.black : g.white; const e = (l) => g.errors.filter((x) => x.label === l).length;
-      return `<button class="grow ${sel && sel.id === g.id ? "on" : ""}" data-gid="${esc(g.id)}"><span class="gres ${resW(g).toLowerCase()}">${resW(g)}</span>
-        <span class="gmain"><b>vs ${esc(opp || "?")}</b> <span class="muted small">${esc(g.opponentElo || "")}</span><br><span class="small muted">${dt(g)} · ${g.color === "w" ? "White" : "Black"} · ${g.vsComputer ? "practice game (not counted in your stats)" : esc(TC_LABEL[g.tc] || g.tc || "")}${g.timeControl && g.timeControl !== "-" ? ` ${esc(fmtTc(g.timeControl))}` : ""}<br>${esc(g.opening || "")}</span></span>
-        ${p.level === "new" ? (() => { const n = begErrs(g).length; return `<span class="gnum"><b>${n}</b><span class="small muted">mistake${n === 1 ? "" : "s"} to learn from</span></span>`; })() : `<span class="gnum"><b>${g.accuracy ?? "–"}</b><span class="small muted">accuracy</span><span class="small">${e("blunder")} blunder${e("blunder") === 1 ? "" : "s"} · ${e("mistake")} mistake${e("mistake") === 1 ? "" : "s"}</span></span>`}</button>`; }).join("")}</div>` : `<p class="muted">No games match. Change the period or the filters, or load games on the Games tab.</p>`}</div>`;
+      <label class="f wide">Search<input id="gfQ" value="${esc(F.q)}" placeholder="Opponent or opening"></label></div></details>
+    ${list.length ? `<section class="card glist">${list.map((g) => gameRow(g, p)).join("")}</section>` : `<section class="card empty"><h2>${realGames(p).length ? "No games match" : "No games yet"}</h2><p>${realGames(p).length ? "Choose a longer period or fewer filters." : "Add your games from Lichess, Chess.com or a file. The coach goes through every move."}</p></section>`}
+    <button class="rowlink card" id="toReviews"><span><b>Saved coach reviews</b><small>Open a review again</small></span><i>›</i></button>`;
+  if (sel) { subPage("Game", () => go(["home", "report"].includes(prevNav?.t) ? prevNav.t : "mygames")); bindGameDetail(v, sel, arg?.ply ?? (p.level === "new" ? begErrs(sel).sort((a, b) => (a.ply ?? 0) - (b.ply ?? 0))[0]?.ply : undefined)); return; }
+  $("#addGames", v).onclick = () => go("games"); $("#toReviews", v).onclick = () => go("review");
   bindPeriodBar(v, p, "mygames");
   const setF = (k, val) => { F[k] = val; save(); go("mygames"); };
   $("#gfTc", v).onchange = (e) => setF("tc", e.target.value); $("#gfCol", v).onchange = (e) => setF("color", e.target.value); $("#gfRes", v).onchange = (e) => setF("res", e.target.value);
@@ -1487,16 +1517,15 @@ function gameDetailHtml(g, dt, resW) {
   const ser = beg ? begErrs(g) : ser0;
   const good = beg ? materialWins(g) : [];
   const PN = { n: "knight", b: "bishop", r: "rook", q: "queen" };
-  return `<div class="card gdetail"><div class="row" style="justify-content:space-between;align-items:flex-start"><h2 style="margin:0">${resW(g)} vs ${esc(opp || "?")}</h2><button class="btn secondary small" id="gdClose">Close</button></div>
-    <p class="small muted">${dt(g)} · you played ${g.color === "w" ? "White" : "Black"} · ${esc(g.opening || "")}${g.termination && !/^normal$/i.test(g.termination) ? ` · ${esc(g.termination)}` : ""}${g.site && /^https?:/.test(g.site) ? ` · <a href="${esc(g.site)}" target="_blank" rel="noopener">open on the site</a>` : ""}</p>
-    ${beg ? `${good.length ? `<p class="feedback ok">Good: you won ${good.map((x) => `a ${PN[x]}`).join(", ")}${/[#]$/.test(g.san[g.san.length - 1] || "") && g.score === 1 ? ", and you gave checkmate" : ""}.</p>` : ""}<p>${ser.length ? `You made <b>${ser.length} mistake${ser.length === 1 ? "" : "s"}</b> you can learn from (a piece you lost or could have won, or a checkmate). The board starts at the first one: read what happened, then press ▶ to see the game go on.` : "No mistakes where you lost or missed a piece. Well played!"}${ser0.length > ser.length ? ` <span class="muted">Stockfish would also have played ${ser0.length - ser.length} other move${ser0.length - ser.length === 1 ? "" : "s"} differently; that's for later, once you know the basics.</span>` : ""}</p>` : `<div class="stats"><div class="stat"><div class="v">${g.accuracy ?? "–"}</div><div class="l">accuracy${g.score === 1 && g.accuracy != null && g.accuracy < 60 ? `<br><span class="muted">low for a win: the engine counts every chance you missed to win faster or more safely, even if your opponent missed them too</span>` : ""}</div></div>
-      <div class="stat"><div class="v">${g.pst?.me ? Math.round(Object.values(g.pst.me).reduce((a, r) => a + r[1], 0) / Math.max(1, Object.values(g.pst.me).reduce((a, r) => a + r[0], 0))) : "–"}</div><div class="l">centipawn loss${g.pst?.opp ? ` · opponent ${Math.round(Object.values(g.pst.opp).reduce((a, r) => a + r[1], 0) / Math.max(1, Object.values(g.pst.opp).reduce((a, r) => a + r[0], 0)))}` : ""}</div></div>
-      <div class="stat"><div class="v">${ser.length}</div><div class="l">mistakes + blunders</div></div></div>`}
+  const R0 = resW(g), n = (l) => g.errors.filter((x) => x.label === l).length;
+  return `<div class="gdetail"><div class="gtop"><section class="card ghead"><span class="gres ${R0.toLowerCase()}">${R0}</span><div><h2>${esc(opp || "?")}</h2><p class="small muted">${dt(g)} · you played ${g.color === "w" ? "White" : "Black"} · ${esc(g.opening || "")}${g.termination && !/^normal$/i.test(g.termination) ? ` · ${esc(g.termination)}` : ""}${g.site && /^https?:/.test(g.site) ? ` · <a href="${esc(g.site)}" target="_blank" rel="noopener">open on the site</a>` : ""}</p></div><button id="gdClose" hidden></button>
+    ${beg ? "" : `<div class="kpis"><div><b>${g.accuracy == null ? "–" : Math.round(g.accuracy)}</b><span>accuracy</span></div><div><b>${n("mistake")}</b><span>mistake${n("mistake") === 1 ? "" : "s"}</span></div><div><b>${n("blunder")}</b><span>blunder${n("blunder") === 1 ? "" : "s"}</span></div></div>`}</section>
+    ${g.san && !beg ? `<section class="card coachbox"><div class="hero-king">${kingSvg(g.color === "b" ? "black" : "white", "happy")}</div><div id="gdCoach" class="cr-box"></div></section>` : ""}</div>
+    <section class="card">    ${beg ? `${good.length ? `<p class="feedback ok">Good: you won ${good.map((x) => `a ${PN[x]}`).join(", ")}${/[#]$/.test(g.san[g.san.length - 1] || "") && g.score === 1 ? ", and you gave checkmate" : ""}.</p>` : ""}<p>${ser.length ? `You made <b>${ser.length} mistake${ser.length === 1 ? "" : "s"}</b> you can learn from (a piece you lost or could have won, or a checkmate). The board starts at the first one: read what happened, then press ▶ to see the game go on.` : "No mistakes where you lost or missed a piece. Well played!"}${ser0.length > ser.length ? ` <span class="muted">Stockfish would also have played ${ser0.length - ser.length} other move${ser0.length - ser.length === 1 ? "" : "s"} differently; that's for later, once you know the basics.</span>` : ""}</p>` : ""}
     ${g.san ? `<div class="gd2"><div><div id="gdBoard"></div><div class="row" style="gap:6px;margin-top:6px"><button class="btn secondary small" id="gdStart">⏮</button><button class="btn secondary small" id="gdBack">◀</button><button class="btn secondary small" id="gdFwd">▶</button><button class="btn secondary small" id="gdEnd">⏭</button><button class="btn small" id="gdNextErr" title="Jump to your next mistake (key N)">Next mistake</button><button class="btn secondary small" id="gdBoardOpen">Open on Board</button></div><div id="gdNote" class="small" style="margin-top:8px"></div></div>
-      <div><div class="small muted" style="display:flex;justify-content:space-between"><span>▲ better for you</span><span>▼ better for your opponent</span></div><div id="gdGraph" class="evgraph" title="Evaluation through the game; tap to jump"></div><div class="small muted">Tap a move (or the graph) to see the position; arrow keys work too. <span style="color:var(--bad);font-weight:700">Red</span> = blunder, <span style="color:#b5651d;font-weight:650">orange</span> = mistake, <span style="text-decoration:underline dotted">dotted</span> = inaccuracy.</div><div class="gdmoves" id="gdMoves"></div></div></div>`
+      <div><div class="small muted" style="display:flex;justify-content:space-between"><span>▲ better for you</span><span>▼ better for your opponent</span></div><div id="gdGraph" class="evgraph" title="Evaluation through the game; tap to jump"></div><div class="legend">Tap a move or the graph.<br><b style="color:var(--bad)">Red</b> big mistake, <b style="color:var(--warn,#b5651d)">orange</b> mistake, <span style="text-decoration:underline dotted">dotted</span> small slip</div><div class="gdmoves" id="gdMoves"></div></div></div>`
       : `<p class="small muted">The full move list is kept for games analysed from v33 on. For this game, open the mistakes below.</p>`}
-    ${g.san && !beg ? `<div id="gdCoach" class="cr-box"></div>` : ""}
-    ${ser.length ? `<h3>Mistakes and blunders</h3>${ser.map((e) => `<div class="list-item weak errrow"><div><b>Move ${e.moveNo}: ${esc(e.played)}</b> ${e.best ? `<span class="muted">best was</span> <b>${esc(e.best)}</b>` : ""} ${P().level === "new" ? `<div class="small">${esc(plainMistake(e))}</div>` : `<span class="pill ${e.label}">${e.label} −${Math.round(e.drop)}%</span><div class="small muted">${esc(PH_NAME[e.phase] || e.phase || "")}${(e.tags || []).length ? ` · ${esc(e.tags.join(", "))}` : ""}</div>`}</div><button class="btn secondary small" data-errfen="${esc(e.fen)}">${g.san ? "Show" : "Open on board"}</button></div>`).join("")}` : `<p class="small">${beg ? "No pieces lost in this game." : "No mistakes or blunders in this game."}</p>`}</div>`;
+    ${ser.length ? `<h3>Mistakes and blunders</h3>${ser.map((e) => `<div class="list-item weak errrow"><div><b>Move ${e.moveNo}: ${esc(e.played)}</b> ${e.best ? `<span class="muted">best was</span> <b>${esc(e.best)}</b>` : ""} ${P().level === "new" ? `<div class="small">${esc(plainMistake(e))}</div>` : `<span class="pill ${e.label}">${e.label} −${Math.round(e.drop)}%</span><div class="small muted">${esc(PH_NAME[e.phase] || e.phase || "")}${(e.tags || []).length ? ` · ${esc(e.tags.join(", "))}` : ""}</div>`}</div><button class="btn secondary small" data-errfen="${esc(e.fen)}">${g.san ? "Show" : "Open on board"}</button></div>`).join("")}` : `<p class="small">${beg ? "No pieces lost in this game." : "No mistakes or blunders in this game."}</p>`}</section></div>`;
 }
 // the evaluation through the game from the player's side (+ = good for you), with your mistakes as dots
 // beginners: the mistakes they can see (engine errors with a concrete reason + every piece really lost)
@@ -1527,7 +1556,7 @@ function bindGameDetail(v, g, startPly) {
   const errAt = {}; for (const e of P().level === "new" ? (g.errors || []).filter((x) => x.label === "inaccuracy").concat(begErrs(g)) : g.errors) { const ply = e.ply ?? (e.moveNo - 1) * 2 + (g.color === "w" ? 0 : 1); errAt[ply] = e; }
   let i = startPly != null ? Math.min(startPly, fens.length - 1) : 0;
   const box = $("#gdMoves", v);
-  box.innerHTML = g.san.map((s, k) => `${k % 2 === 0 ? `<span class="mn">${k / 2 + 1}.</span>` : ""}<button class="mv ${errAt[k] ? errAt[k].label : ""}" data-ply="${k + 1}">${esc(s)}</button>`).join(" ");
+  box.innerHTML = g.san.map((s, k) => `${k % 2 === 0 ? `<span class="mn">${k / 2 + 1}</span>` : ""}<button class="mv ${errAt[k] ? errAt[k].label : ""}" data-ply="${k + 1}">${esc(s)}</button>`).join(" ");
   const graph = $("#gdGraph", v);
   if (graph && g.ev) graph.innerHTML = evalGraphSvg(g.ev, g.color, errAt);
   const show = () => { brd.setFen(fens[i], { last: lasts[i] }); { const nb = $("#gdNextErr", v); if (nb && errRef.length) { const k = errRef.indexOf(i); nb.textContent = k >= 0 ? `Next mistake (${k + 1} of ${errRef.length})` : `Next mistake (${errRef.length})`; } } box.querySelectorAll(".mv").forEach((b) => b.classList.toggle("cur", +b.dataset.ply === i));
@@ -1535,13 +1564,13 @@ function bindGameDetail(v, g, startPly) {
     if (nextErr && nextErr.best) { try { const mm = new Chess(fens[i]).move(nextErr.best); brd.setArrows([{ from: mm.from, to: mm.to }]); } catch {} }
     graph?.querySelector(".curline")?.setAttribute("transform", `translate(${(i / Math.max(1, fens.length - 1)) * 300},0)`);
     const mine = g.ev && g.ev[i] != null ? (g.color === "w" ? g.ev[i] : -g.ev[i]) : null;
-    const evTxt = mine != null ? `<div class="small muted">Stockfish, from your side: ${Math.abs(mine) >= 1500 ? (mine > 0 ? "you are winning" : "your opponent is winning") : `${mine > 0 ? "+" : ""}${(mine / 100).toFixed(1)} (${Math.abs(mine) < 70 ? "about equal" : mine > 0 ? "better for you" : "better for your opponent"})`}${nextErr && nextErr.best ? ` · here you played <b>${esc(nextErr.played)}</b>; the arrow shows <b>${esc(nextErr.best)}</b>` : ""}</div>` : "";
+    const evTxt = mine != null ? `<div class="small muted">Position now: ${Math.abs(mine) >= 1500 ? (mine > 0 ? "you are winning" : "your opponent is winning") : (Math.abs(mine) < 70 ? "about equal" : mine > 0 ? "better for you" : "better for your opponent")}${nextErr && nextErr.best ? ` · here you played <b>${esc(nextErr.played)}</b>; the arrow shows <b>${esc(nextErr.best)}</b>` : ""}</div>` : "";
     const e = errAt[i - 1];
     if (P().level === "new") { const nx = errAt[i]; $("#gdNote", v).innerHTML = nx && nx.label !== "inaccuracy" && plainConcrete(nx) ? `<div class="feedback warn"><b>Here you played ${esc(nx.played)}.</b> ${esc(plainMistake(nx))}${nx.best ? ` A better move was <b>${esc(nx.best)}</b> (the arrow).` : ""}</div>` : e && e.label !== "inaccuracy" && plainConcrete(e) ? `<div class="feedback warn">${esc(plainMistake(e))}</div>` : ""; return; }
     $("#gdNote", v).innerHTML = evTxt + (e ? `<div class="feedback ${e.label === "inaccuracy" ? "info" : "warn"}"><b>${esc(e.played)}</b> was ${e.label === "inaccuracy" ? "an" : "a"} ${e.label} (−${Math.round(e.drop)}% win chance). ${plainConcrete(e) ? esc(plainMistake(e)) + " " : ""}Better was <b>${esc(e.best || "?")}</b>${e.bestLine ? `: ${esc(e.bestLine)}` : ""}.</div>` : ""); };
   box.querySelectorAll(".mv").forEach((b) => (b.onclick = () => { i = +b.dataset.ply; show(); }));
   { // the PGN of this game, e.g. to upload it for a coach review
-    const row = $("#gdStart", v).parentElement, b = document.createElement("button"); b.className = "btn secondary small"; b.textContent = "Copy PGN"; b.title = "for a coach review (Analyse → Coach review explains how)";
+    const row = $("#gdStart", v).parentElement, b = document.createElement("button"); b.className = "btn secondary small"; b.textContent = "Copy this game"; b.title = "for a coach review (Games → Saved coach reviews explains how)";
     b.onclick = () => { const mv = (g.san || []).map((s, k) => (k % 2 ? "" : `${k / 2 + 1}. `) + s).join(" ");
       copy(`[Event "${g.event || "Game"}"]\n[Date "${(g.date || "").replace(/-/g, ".")}"]\n[White "${g.white || "?"}"]\n[Black "${g.black || "?"}"]\n[Result "${g.result || "*"}"]\n\n${mv} ${g.result || "*"}\n`); };
     row.appendChild(b); }
@@ -1571,17 +1600,16 @@ function compare(v) {
   const prevPer = (() => { if (perNow.kind === "all") return null; if (perNow.kind !== "custom") { const d = +perNow.kind; return { kind: "custom", from: new Date(Date.now() - 2 * d * 86400000).toISOString().slice(0, 10), to: new Date(Date.now() - d * 86400000 - 86400000).toISOString().slice(0, 10) }; }
     if (!perNow.from) return null; const f = Date.parse(perNow.from), t = perNow.to ? Date.parse(perNow.to) : Date.now(), len = t - f + 86400000; return { kind: "custom", from: new Date(f - len).toISOString().slice(0, 10), to: new Date(f - 86400000).toISOString().slice(0, 10) }; })();
   const last6 = { kind: "180" }, before6 = { kind: "custom", from: new Date(Date.now() - 360 * 86400000).toISOString().slice(0, 10), to: new Date(Date.now() - 181 * 86400000).toISOString().slice(0, 10) };
-  const selfOpts = [perNow.kind === "all" ? { key: "self:6v6", name: "Myself: last 6 months vs the 6 months before", p: me, perA: last6, per: before6 } : null, prevPer ? { key: "self:prev", name: `Myself, the period before (${prevPer.from} to ${prevPer.to})`, p: me, per: prevPer } : null, perNow.kind !== "all" ? { key: "self:all", name: "Myself, all my games", p: me, per: { kind: "all" } } : null].filter(Boolean);
+  const selfOpts = [perNow.kind === "all" ? { key: "self:6v6", name: "Me: last 6 vs previous 6 months", p: me, perA: last6, per: before6 } : null, prevPer ? { key: "self:prev", name: `Myself, the period before (${prevPer.from} to ${prevPer.to})`, p: me, per: prevPer } : null, perNow.kind !== "all" ? { key: "self:all", name: "Myself, all my games", p: me, per: { kind: "all" } } : null].filter(Boolean);
   const others = selfOpts.concat(Object.values(S.players).filter((x) => x.id !== me.id).map((x) => ({ key: "p:" + x.id, name: x.name, p: x })))
     .concat(cmpExtern ? Object.values(cmpExtern.players).map((x) => ({ key: "f:" + x.id, name: `${x.name} (from ${cmpExtern.file})`, p: x })) : []);
   const pick = others.find((o) => o.key === me.settings.cmpWith) || others[0] || null;
   const tcSel = me.settings.cmpTc || "";
   const pickHtml = `<div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
       <label class="f">Compare ${esc(me.name)} with<select id="cmpWho">${others.length ? others.map((o) => `<option value="${esc(o.key)}" ${pick && o.key === pick.key ? "selected" : ""}>${esc(o.name)}</option>`).join("") : `<option value="">(no other player yet)</option>`}</select></label>
-      <label class="f">Time controls<select id="cmpTc"><option value="">All</option>${TC_CATS.map((c) => `<option value="${c}" ${c === tcSel ? "selected" : ""}>${TC_LABEL[c]}</option>`).join("")}</select></label>
-      <label class="btn secondary" style="cursor:pointer">Load a player from a backup file<input type="file" id="cmpFile" accept=".json" class="visually-hidden"></label></div>
-    ${periodBarHtml(me)}
-    <p class="small muted">To see whether you improved, compare yourself with an earlier period: "the period before" uses the same length of time just before the period below (with "All time", the last 6 months against the 6 months before). To compare with a friend, a coach or a stronger player: add them as a player (player menu at the top → "+ New player"), fill in their Lichess or Chess.com name and load their games. Or load a backup file they sent you (Home → Log &amp; backup); it is only read here, not saved.</p>`;
+      <details class="more" style="flex-basis:100%"><summary>More options</summary><div class="row" style="gap:12px;align-items:flex-end"><label class="f">Time controls<select id="cmpTc"><option value="">All</option>${TC_CATS.map((c) => `<option value="${c}" ${c === tcSel ? "selected" : ""}>${TC_LABEL[c]}</option>`).join("")}</select></label>
+      <label class="btn secondary" style="cursor:pointer">Open a friend's backup file<input type="file" id="cmpFile" accept=".json" class="visually-hidden"></label></div>${periodBarHtml(me)}</details></div>
+    <p class="small muted">To see whether you improved, compare yourself with an earlier period: "the period before" uses the same length of time just before the period below (with "All time", the last 6 months against the 6 months before). To compare with a friend, a coach or a stronger player: add them as a player (player menu at the top → "+ New player"), fill in their Lichess or Chess.com name and load their games. Or load a backup file they sent you (Me → Backup and logbook); it is only read here, not saved.</p>`;
   if (!pick) { v.innerHTML = `<div class="card"><h2>Who to compare</h2>${pickHtml}</div>`; bindCompare(v, me); return; }
   const other = pick.p;
   const cmpPer = periodOf(me);
@@ -1607,14 +1635,14 @@ function compare(v) {
   if (pick.per) add("Rating in these games (average)", avgElo(ga), avgElo(gb), "hi"); else add("Rating (from games)", g(A, () => playerElo(me)), g(B, () => playerElo(other)), "hi");
   sec("Quality of moves");
   add("Accuracy", g(A, accAll), g(B, accAll), "hi");
-  add("Average centipawn loss", g(A, (X) => X.cpl.all.me.acpl), g(B, (X) => X.cpl.all.me.acpl), "lo", (x) => x, g(A, (X) => [X.cpl.all.me.lo, X.cpl.all.me.hi]), g(B, (X) => [X.cpl.all.me.lo, X.cpl.all.me.hi]));
+  add("Loss per move (lower is better)", g(A, (X) => X.cpl.all.me.acpl), g(B, (X) => X.cpl.all.me.acpl), "lo", (x) => x, g(A, (X) => [X.cpl.all.me.lo, X.cpl.all.me.hi]), g(B, (X) => [X.cpl.all.me.lo, X.cpl.all.me.hi]));
   add("Blunders per 100 moves", g(A, (X) => per(X, "blunder")), g(B, (X) => per(X, "blunder")), "lo");
   add("Mistakes per 100 moves", g(A, (X) => per(X, "mistake")), g(B, (X) => per(X, "mistake")), "lo");
   add("Winning positions converted", g(A, (X) => (X.conversion.chances ? Math.round((100 * X.conversion.won) / X.conversion.chances) : null)), g(B, (X) => (X.conversion.chances ? Math.round((100 * X.conversion.won) / X.conversion.chances) : null)), "hi", (x) => x + "%");
   add("Lost positions saved", g(A, (X) => (X.resilience.lost ? Math.round((100 * X.resilience.saved) / X.resilience.lost) : null)), g(B, (X) => (X.resilience.lost ? Math.round((100 * X.resilience.saved) / X.resilience.lost) : null)), "hi", (x) => x + "%");
   sec("Phases (win-chance points per game, over all games)");
   for (const k of ["opening", "middlegame", "endgame"]) add(PH_NAME[k], g(A, (X) => X.phases.contrib[k].avg), g(B, (X) => X.phases.contrib[k].avg), "hi", (x) => sgn(x), g(A, (X) => [X.phases.contrib[k].lo, X.phases.contrib[k].hi]), g(B, (X) => [X.phases.contrib[k].lo, X.phases.contrib[k].hi]));
-  for (const k of ["opening", "middlegame", "endgame"]) add(`${PH_NAME[k]}: centipawn loss`, g(A, (X) => X.cpl[k].me.acpl), g(B, (X) => X.cpl[k].me.acpl), "lo", (x) => x, g(A, (X) => [X.cpl[k].me.lo, X.cpl[k].me.hi]), g(B, (X) => [X.cpl[k].me.lo, X.cpl[k].me.hi]));
+  for (const k of ["opening", "middlegame", "endgame"]) add(`${PH_NAME[k]}: loss per move`, g(A, (X) => X.cpl[k].me.acpl), g(B, (X) => X.cpl[k].me.acpl), "lo", (x) => x, g(A, (X) => [X.cpl[k].me.lo, X.cpl[k].me.hi]), g(B, (X) => [X.cpl[k].me.lo, X.cpl[k].me.hi]));
   add("Endgame reached", g(A, (X) => X.phases.flow.reachedEnd), g(B, (X) => X.phases.flow.reachedEnd), null, (x) => x + "% of games");
   { // how often each pattern is behind a mistake; only when most games have been read (Train, Patterns)
     const prof = (gs) => { const n = gs.reduce((a, q) => a + (q.errors || []).filter((e) => e.label === "mistake" || e.label === "blunder").length, 0); return gs.length && patternsWaiting(gs).length <= 0.2 * n ? patternProfile(gs, gameTime) : null; };
@@ -1624,7 +1652,7 @@ function compare(v) {
       const cost = {}; for (const X of [pa, pb]) for (const r of X?.rows || []) cost[r.k] = (cost[r.k] || 0) + r.lost;
       const get = (X, k) => { if (!X) return [null, null]; const n = X.rows.find((r) => r.k === k)?.n || 0, f = 10 / X.games; return [+(n * f).toFixed(1), [+(Math.max(0, n - 1.96 * Math.sqrt(Math.max(1, n))) * f).toFixed(1), +((n + 1.96 * Math.sqrt(Math.max(1, n))) * f).toFixed(1)]]; };
       for (const k of Object.keys(cost).sort((x, y) => cost[y] - cost[x]).slice(0, 7)) { const [x, ra] = get(pa, k), [y, rb] = get(pb, k); add(PATTERN_NAMES[k][0], x, y, "lo", (z) => z, ra, rb); }
-      if (!pa || !pb) add("Not read yet: open Train → Patterns for this player once", pa ? "" : "–", pb ? "" : "–");
+      if (!pa || !pb) add("Not read yet: open Insights → Patterns for this player once", pa ? "" : "–", pb ? "" : "–");
     }
   }
   sec("Style");
@@ -1650,11 +1678,12 @@ function compare(v) {
     const R = side === "a" ? r.ra : r.rb;
     return `<td class="${win ? (overlap(r) ? "cmp-tie" : "cmp-win") : ""}">${esc(String(r.fmt(x)))}${R && R.every((z) => z != null && isFinite(z)) ? ` <span class="rng">${r.fmt(R[0])} to ${r.fmt(R[1])}</span>` : ""}</td>`; };
   // yourself then vs now: one plain sentence first
+  const shown = rows.filter((r) => r.sec || r.a != null || r.b != null).filter((r, i, L) => !r.sec || (L[i + 1] && !L[i + 1].sec));
   const verdict = pick.per && A && B ? selfVerdict(ga, gb, A, B, small).html : "";
-  v.innerHTML = `${verdict}<div class="card"><h2>Who to compare</h2>${pickHtml}</div>
-    <div class="card"><div class="scroll"><table class="cmptable"><tr><th></th><th>${esc(colA)}</th><th>${esc(colB)}</th></tr>
-      ${rows.map((r) => (r.sec ? `<tr class="sec"><td colspan="3">${esc(r.sec)}</td></tr>` : `<tr><td>${esc(r.label)}</td>${cell(r, "a")}${cell(r, "b")}</tr>`)).join("")}</table></div>
-      <p class="small muted"><span class="cmp-win">Green</span> = clearly better. <span class="cmp-tie">Light green</span> = better, but the 95% ranges overlap (or one player has fewer than 10 games), so it may be chance. Phases and centipawn loss need games analysed with this version${!A || !B ? "; a player without analysed games shows dashes" : ""}. Ratings from different sites (Lichess vs Chess.com) aren't directly comparable.</p></div>`;
+  v.innerHTML = `${verdict}
+    <div class="card">${A && !B ? `<p class="feedback info" style="margin-top:0">${pick.per ? "There are no games in the earlier period yet, so there is nothing to compare with. This is where you stand now." : `${esc(other.name)} has no analysed games yet.`}</p>` : ""}${A && !B ? `<div class="kpis"><div><b>${A.scorePct}%</b><span>score</span></div><div><b>${accAll(A) == null ? "–" : Math.round(accAll(A))}</b><span>accuracy</span></div><div><b>${((A.errorCounts?.blunder || 0) / A.games).toFixed(1)}</b><span>blunders<br>a game</span></div></div><details class="more"><summary>All numbers</summary>` : ""}<div class="scroll"><table class="cmptable${B || TB ? "" : " solo"}"><tr><th></th><th>${esc(colA)}</th><th>${esc(colB)}</th></tr>
+      ${shown.map((r) => (r.sec ? `<tr class="sec"><td colspan="3">${esc(r.sec)}</td></tr>` : `<tr><td>${esc(r.label)}</td>${cell(r, "a")}${cell(r, "b")}</tr>`)).join("")}</table></div>
+      <p class="small muted"><span class="cmp-win">Green</span> = clearly better. <span class="cmp-tie">Light green</span> = better, but the 95% ranges overlap (or one player has fewer than 10 games), so it may be chance. Loss per move is in hundredths of a pawn. Phases need games analysed with this version${!A || !B ? "; a player without analysed games shows dashes" : ""}. Ratings from different sites (Lichess vs Chess.com) aren't directly comparable.</p>${A && !B ? "</details>" : ""}</div><div class="card"><h2>Who to compare</h2>${pickHtml}</div>`;
   bindCompare(v, me);
 }
 function bindCompare(v, me) {
@@ -1670,16 +1699,15 @@ function bindCompare(v, me) {
 // ------------------------------------------------------------------ BOARD (analysis)
 function board(v, arg) {
   const p = P(); p.settings ||= {};
-  v.innerHTML = `<div class="two"><div><div id="ab"></div>
+  v.innerHTML = `<div class="two"><div><div class="taskline"><b>Move a piece to start</b></div><div id="ab"></div>
     <div class="row" style="margin-top:8px"><button class="btn secondary" id="undo">↶ Undo</button><button class="btn secondary" id="flip">⇅ Flip</button><button class="btn secondary" id="startpos">Start position</button><button class="btn secondary" id="clear">Empty board</button></div>
 </div>
     <div><div class="card"><h2>Analysis</h2>
-      <label class="f">FEN<input id="fen"></label><div class="row" style="margin-top:6px"><button class="btn secondary" id="load">Load FEN</button><button class="btn secondary" id="pgnLoad">Load PGN…</button></div>
       <div class="row" style="margin-top:10px"><label class="row small"><input type="checkbox" id="auto" ${p.settings.autoEngine ? "checked" : ""}> Show engine</label><label class="row small"><input type="checkbox" id="vs"> Engine plays the other side</label><label class="row small"><input type="checkbox" id="bookT" ${p.settings.book || arg?.book ? "checked" : ""}> Opening book</label></div>
-      <div class="lines" id="lines" style="margin-top:8px"></div><div class="small muted" id="moves" style="margin-top:8px"></div></div>
+      <div class="lines" id="lines" style="margin-top:8px"></div><div class="small muted" id="moves" style="margin-top:8px"></div><details class="more"><summary>Set up a position</summary><label class="f">FEN<input id="fen"></label><div class="row" style="margin-top:8px"><button class="btn secondary" id="load">Load FEN</button><button class="btn secondary" id="pgnLoad">Load PGN…</button></div></details></div>
       <div class="card ${p.settings.book || arg?.book ? "" : "hidden"}" id="bookCard"><h2>Opening book</h2><div id="ex"></div></div>
       <div class="card" id="sheet"></div>
-      <div class="card"><h2>Read the position</h2><p class="small muted">Material, loose pieces, threats, kings, pawns and activity, plus what that means for the plan. Fill in the Think sheet first, then compare.</p>
+      <div class="card"><h2>Read the position</h2><p class="small muted">Material, loose pieces, threats, kings, pawns and activity, plus what that means for the plan. Fill in the Checklist first, then compare.</p>
       <button class="btn secondary" id="readBtn">Read the position</button><div id="readOut" style="margin-top:8px"></div>${evalGuideHtml()}</div>
       <div class="card"><h2>Next</h2><div class="row"><button class="btn secondary" id="claude">Copy for Claude (plan question)</button><button class="btn secondary" id="addPz">Add as puzzle</button><button class="btn secondary" id="addEg">Add as endgame drill</button></div><div id="egForm" class="hidden" style="margin-top:10px"><div class="form"><label class="f">Name<input id="egName" placeholder="e.g. Rook endgame vs Jan"></label><label class="f">Task for the side to move<select id="egGoal"><option value="win">Win</option><option value="draw">Hold the draw</option></select></label></div><div class="row" style="margin-top:8px"><button class="btn" id="egSave">Add to Endgames</button></div></div>
       <p class="small muted">"Copy for Claude" copies the position, your moves and the engine lines as a question, ready to paste into a chat with Claude.</p></div></div></div>`;
@@ -1770,7 +1798,7 @@ function board(v, arg) {
   refresh();
 }
 
-// ------------------------------------------------------------------ THINKING TOOLS (reader + think sheet + notebook)
+// ------------------------------------------------------------------ THINKING TOOLS (reader + checklist + notebook)
 const QUESTIONS = [
   ["material", "1. Material & imbalances", "Who has more? Are there special imbalances (bishop pair, two minors vs rook, exchange)?"],
   ["threats", "2. Opponent's threats & loose pieces", "What did their last move change? What do THEY want to take or check next? Which pieces (yours or theirs) are loose or hanging?"],
@@ -1788,12 +1816,12 @@ function readerHtml(fen) {
     `<p class="small muted">Rule-based reading (no engine): good for spotting facts, but you have to judge what matters most. Then compare with the engine.</p>`;
 }
 
-// Think sheet: 5 questions + candidate moves with ideas, checked by the engine on request.
+// Checklist: 5 questions + candidate moves with ideas, checked by the engine on request.
 // getFen() returns the position the sheet is about; note = existing notebook entry or null.
 function thinkSheet(container, getFen, { note = null, source = "board", title = "" } = {}) {
   const p = P();
   const n = note || { id: null, answers: {}, candidates: [{ move: "", idea: "" }], conclusion: "", title };
-  container.innerHTML = `<h2>Think sheet</h2>
+  container.innerHTML = `<h2>Checklist</h2>
     <p class="small muted">Answer the questions BEFORE you look at the engine. Short notes are fine, the point is that you look.</p>
     ${QUESTIONS.map(([k, t, help]) => `<label class="f" style="margin-top:8px"><b style="color:var(--ink)">${t}</b><span class="small">${help}</span><textarea data-q="${k}" style="min-height:52px">${esc(n.answers[k] || "")}</textarea></label>`).join("")}
     <h3>Candidate moves</h3><p class="small muted">Write 2-3 moves with the idea behind each one, and the opponent's best answer you expect.</p>
@@ -1868,13 +1896,13 @@ function evalGuideHtml() {
 // ------------------------------------------------------------------ NOTEBOOK
 function notebook(v) {
   const p = P(); p.notebook ||= [];
-  v.innerHTML = `<div class="card"><h2>Notebook</h2><p class="small">Your positions with your own thoughts, candidate moves and conclusions. Make new ones on the <b>Board</b> (Think sheet → Save), or from a puzzle.</p>${evalGuideHtml()}</div>
+  v.innerHTML = `<div class="card"><h2>Notebook</h2><p>Positions you saved, with your own thoughts.</p>${evalGuideHtml()}</div>
     ${p.notebook.length ? p.notebook.map((n) => `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(n.title)}</h2><span class="small muted">${esc(n.date)}${n.updated && n.updated !== n.date ? " · updated " + esc(n.updated) : ""}</span></div>
       <div class="small muted" style="margin:4px 0 8px">FEN: <code>${esc(n.fen)}</code></div>
       ${QUESTIONS.filter(([k]) => n.answers?.[k]).map(([k, t]) => `<div class="small"><b>${t}</b>: ${esc(n.answers[k])}</div>`).join("")}
       ${n.candidates?.filter((c) => c.move).length ? `<h3>Candidates</h3>${n.candidates.filter((c) => c.move).map((c) => `<div class="small">• <b>${esc(c.move)}</b>: ${esc(c.idea || "")} ${c.verdict ? `<span class="pill ${c.verdict === "best" || c.verdict === "good" ? "good" : c.verdict}">${esc(c.verdict)}</span>` : ""}</div>`).join("")}` : ""}
       ${n.conclusion ? `<div class="feedback info small"><b>Conclusion:</b> ${esc(n.conclusion)}</div>` : ""}
-      <div class="row" style="margin-top:8px"><button class="btn secondary" data-open="${n.id}">Open on Board</button><button class="btn secondary" data-copy="${n.id}">Copy for Claude</button><button class="btn secondary" data-del="${n.id}">Delete</button></div></div>`).join("") : `<div class="card"><p class="muted">No positions saved yet.</p><button class="btn" id="toB">Go to Board</button></div>`}`;
+      <div class="row" style="margin-top:8px"><button class="btn secondary" data-open="${n.id}">Open on Board</button><button class="btn secondary" data-copy="${n.id}">Copy for Claude</button><button class="btn secondary" data-del="${n.id}">Delete</button></div></div>`).join("") : `<section class="card empty"><div class="hero-king">${kingSvg("white", "thinking")}</div><div><h2>Nothing here yet</h2><p>Set up a position on the board, answer the questions in the Checklist, and save it. It will wait for you here.</p><button class="btn" id="toB">Open the board</button></div></section>`}`;
   $("#toB") && ($("#toB").onclick = () => go("board"));
   v.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => { const n = p.notebook.find((x) => x.id === b.dataset.open); go("board", { fen: n.fen, note: n }); }));
   v.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => { if (confirm("Delete this position?")) { p.notebook = p.notebook.filter((x) => x.id !== b.dataset.del); save(); go("notebook"); } }));
@@ -1949,3 +1977,5 @@ setTimeout(resumeBanner, 800);
 const startTab = new URLSearchParams(location.search).get("tab");
 go(startTab && views[startTab] ? startTab : "home");
 window.__chesscoach = { get state() { return S; }, go };
+applyTheme();
+new MutationObserver(() => tidy($("#view").firstElementChild, TITLES[tab])).observe($("#view"), { childList: true, subtree: true });

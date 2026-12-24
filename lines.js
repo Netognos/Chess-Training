@@ -1,5 +1,6 @@
 // Line builder: you drag moves on the board, but the pieces stay put. Each move is written into a line;
 // a move for the side that isn't to move starts a new (side) line from the latest point where it fits.
+import { kingFace } from "./shell.js";
 import { Chess } from "./vendor/chess.js";
 import { lineToCp, winPct } from "./engine.js";
 import { whyIllegalFen } from "./learn.js";
@@ -14,15 +15,12 @@ export const LB_HELP = `<b>How to enter moves</b><ul>
   <li><b>↶ Undo</b> takes back one move, <b>⏮ Start</b> jumps to the beginning, tap a move in a line to continue from there.</li></ul>`;
 // The bar above the board: which position, who is to move, the clock, and an ⓘ that opens the task over the board.
 export function stripHtml(esc, title, stm) {
-  return `<div class="tstrip"><span class="tsl"><b>${esc(title)}</b><span class="tsm ${stm === "w" ? "w" : "b"}">${stm === "w" ? "White" : "Black"} to move</span></span>
-    <span class="tsr"><span class="pill" id="timer">0:00</span><button class="ibtn" id="tInfo" type="button" aria-label="What to do here">ⓘ What to do</button></span></div>`;
+  return `<div class="tstrip taskline">${kingFace(stm === "w" ? "white" : "black")}<b>${stm === "w" ? "White" : "Black"}: find the best move</b>
+    <span class="tsr"><span>${esc(title)}</span><span id="timer">0:00</span><button class="linkbtn" id="tInfo" type="button">ⓘ What to do</button></span></div>`;
 }
 // open the task automatically the first time a kind of position is shown
 export function bindStrip(v, board, kind, html) {
   const b = v.querySelector("#tInfo"); if (b) b.onclick = () => board.showInfo(html);
-  // opens by itself only the very first time (any kind); after that the ⓘ button is enough
-  let seen = true; try { seen = localStorage.getItem("chesscoach.info.any") === "1"; localStorage.setItem("chesscoach.info.any", "1"); } catch {}
-  if (!seen) board.showInfo(html);
 }
 
 export class LineBuilder {
@@ -126,11 +124,11 @@ export class LineBuilder {
         ${i === this.main ? "" : `<span class="lbv"><button class="lbok${l.verdict === "good" ? " on" : ""}" data-v="${i}:good" title="I think this works">✓</button><button class="lbbad${l.verdict === "bad" ? " on" : ""}" data-v="${i}:bad" title="I looked at this, but it doesn't work">✗</button></span>`}<button class="lbdel" data-del="${i}" title="Delete line">🗑</button></div>`;
     }).join("");
     this.el.innerHTML = `<div class="lb">
-      <div class="small muted lbhint">${this.lines.length ? "Green arrows = your moves, red = your opponent's. ★ main line · ✓/✗ other lines." : (this.follow ? "Drag or tap your moves; each move is written down as a line." : "Drag or tap your moves; the pieces stay put but each move counts.")} <button class="linkbtn lbhelp" type="button">ⓘ How?</button></div>
+      <div class="small muted lbhint">${this.lines.length ? "Green arrows = your moves, red = your opponent's. ★ main line · ✓/✗ other lines." : (this.follow ? "Tap or drag a piece to try your moves." : "Drag or tap your moves; the pieces stay put but each move counts.")} <button class="linkbtn lbhelp" type="button">ⓘ How?</button></div>
       ${rows}
       ${this.msg ? `<div class="small" style="color:var(--bad)">${E(this.msg)}</div>` : ""}
-      <div class="row small" style="margin-top:6px;gap:10px"><button class="btn secondary small" data-act="undo" ${this.hist.length ? "" : "disabled"}>↶ Undo move</button><button class="btn secondary small" data-act="new" ${this.line ? "" : "disabled"}>+ New line</button>
-        <button class="btn secondary small" data-act="start" ${this.line && this.cursor ? "" : "disabled"}>⏮ Start</button><label class="row small"><input type="checkbox" data-act="arrows" ${this.arrows ? "checked" : ""}> Arrows</label><label class="row small"><input type="checkbox" data-act="follow" ${this.follow ? "checked" : ""}> Move the pieces on the board</label>${this.lines.length ? `<button class="btn secondary small" data-act="clear">Clear all</button>` : ""}</div></div>`;
+      <div class="row small lbtools ${this.hist.length || this.lines.length ? "" : "idle"}" style="margin-top:6px;gap:10px"><button class="btn secondary small" data-act="undo" ${this.hist.length ? "" : "disabled"}>↶ Undo move</button><button class="btn secondary small" data-act="new" ${this.line ? "" : "disabled"}>+ New line</button>
+        <button class="btn secondary small" data-act="start" ${this.line && this.cursor ? "" : "disabled"}>⏮ Start</button><details class="more lbset"><summary>Board settings</summary><label class="row small"><input type="checkbox" data-act="arrows" ${this.arrows ? "checked" : ""}> Arrows</label><label class="row small"><input type="checkbox" data-act="follow" ${this.follow ? "checked" : ""}> Move the pieces on the board</label></details>${this.lines.length ? `<button class="btn secondary small" data-act="clear">Clear all</button>` : ""}</div></div>`;
     const hb = this.el.querySelector(".lbhelp"); if (hb) hb.onclick = () => this.board.showInfo(LB_HELP);
     this.el.querySelectorAll(".lbm").forEach((a) => (a.onclick = (e) => { e.preventDefault(); this.cur = +a.dataset.l; this.cursor = +a.dataset.p; this.render(); }));
     this.el.querySelectorAll("[data-sel]").forEach((a) => (a.onclick = () => { this.cur = +a.dataset.sel; this.cursor = this.line.moves.length; this.render(); }));
