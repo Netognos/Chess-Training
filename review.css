@@ -296,3 +296,4 @@ button.rv-evchip { border: 0; font-size: 14px; cursor: pointer; min-height: 28px
 .rv-hum { font: inherit; font-size: .82rem; font-weight: 600; padding: 3px 12px; min-height: 36px; white-space: nowrap; border: 1.5px solid #8a9791; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
 .rv-humtext { color: var(--muted, #5d6b65); margin-top: 6px; } .rv-humbox { border-left: 4px solid #8a9791; padding: 2px 0 2px 12px; margin: 6px 0 10px; } .rv-humbox .rv-row { flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
 .rv-humnum { width: 9.5em; padding: 6px 8px; font: inherit; } .rv-humsys { padding: 6px 4px; font: inherit; max-width: 100%; } .rv-human { margin: 0 0 12px; }
+.rv-takes li { font-weight: 500; } .rv-takes li::marker { font-weight: 700; color: var(--accent, #1f6fd1); }

@@ -29,7 +29,7 @@ def _capture(x: chess.Board, m: chess.Move) -> str:
         return f"wins the {PN[z]} on {s}"
     if VAL[z] == VAL[a]:
         return f"trades {PN[a]}s" if a == z else f"trades the {PN[a]} for the {PN[z]} on {s}"
-    return f"wins the {PN[z]} on {s} for the {PN[a]}" if VAL[z] > VAL[a] else f"takes the {PN[z]} on {s}"
+    return f"wins the {PN[z]} on {s} for the {PN[a]}" if VAL[z] > VAL[a] else f"gives the {PN[a]} for the {PN[z]} on {s}"
 
 
 def enables(x: chess.Board, m: chess.Move, nxt: chess.Move | None) -> str:
@@ -59,6 +59,8 @@ def guards(x: chess.Board, m: chess.Move) -> str:
         low = min(VAL[x.piece_type_at(q)] or 99 for q in x.attackers(not c, m.from_square))
         if low < VAL[x.piece_type_at(m.from_square)] or not x.attackers(c, m.from_square):
             return f"brings the {PN[x.piece_type_at(m.from_square)]} to safety"
+    if x.piece_type_at(m.from_square) == P and x.attackers(not c, m.from_square) and not x.attackers(c, m.from_square) and (not y.attackers(not c, m.to_square) or y.attackers(c, m.to_square)):
+        return "takes the attacked pawn out of danger"
     for s in sorted(chess.SquareSet(x.occupied_co[c]), key=lambda q: -VAL[x.piece_type_at(q)]):
         if s == m.from_square or x.piece_type_at(s) == K or not x.attackers(not c, s) or x.attackers(c, s):
             continue
@@ -130,7 +132,9 @@ def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
         if not w:
             continue
         pt = x.piece_type_at(m.from_square)
-        flee = r.startswith(("takes the", "brings the", "steps to")) and r.endswith(("out of attack", "to safety", "safer square"))
+        flee = r.startswith(("takes the", "brings the", "steps to")) and r.endswith(("out of attack", "to safety", "safer square", "out of danger"))
+        if flee and nxt and nxt.from_square == m.to_square and x.piece_at(nxt.to_square) and x.color_at(nxt.to_square) != c:
+            r, w, flee = f"attacks the {PN[x.piece_type_at(nxt.to_square)]} on {sn(nxt.to_square)}", 5, False      # it goes there for something
         if out and out[-1]["path"][-1] == m.from_square and (flee or len(out[-1]["path"]) > 2):
             continue                                           # it only runs on: no new step
         if flee and out:
@@ -143,10 +147,13 @@ def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
             continue
         if len(out) == most:
             break
-        if not r and out:
+        if out and (not r or w <= 2):
             continue                                           # the first move is always named, another one only with a reason
-        said = f"on {sn(prev.to_square)}" in r and x.piece_at(prev.to_square) and b.piece_at(prev.to_square) != x.piece_at(prev.to_square) if prev else False
-        out.append(dict(after=seq[k - 1][0].san(prev).rstrip("+#") if said else "", san=x.san(m), path=[m.from_square, m.to_square], why=r, w=w, piece=pt, side=c, k=i, castle=x.is_castling(m), cap=x.is_capture(m)))
+        came = next((seq[j][0].san(seq[j][1]).rstrip("+#") for j in range(k - 1, -1, -1) if seq[j][0].turn != c and f"on {sn(seq[j][1].to_square)}" in r
+                     and b.piece_at(seq[j][1].to_square) != x.piece_at(seq[j][1].to_square)), "")      # the man that the reason names came there on the way
+        if any(e["cap"] and e["path"][-1] == m.to_square for e in out) and x.is_capture(m):
+            continue
+        out.append(dict(after=came, san=x.san(m), path=[m.from_square, m.to_square], why=r, w=w, piece=pt, side=c, k=i, castle=x.is_castling(m), cap=x.is_capture(m)))
     for e in out:                                              # a piece that has moved unseen before: only its last move is named
         if b.piece_at(e["path"][0]) != chess.Piece(e["piece"], c) and len(e["path"]) > 2:
             e["path"] = e["path"][-2:]
@@ -155,18 +162,16 @@ def route(b: chess.Board, seq: list, c: bool, most: int = 3) -> list:
 
 
 def hits(b: chess.Board, seqs: list, c: bool) -> dict:
-    """{enemy pawn: share of the good lines in which side c takes it or brings a new attacker to it}, without pawns that a pawn protects."""
+    """{enemy pawn: share of the good lines in which side c takes it}, without pawns that a pawn protects."""
     n: dict = {}
     for seq in seqs:
         got = set()
         for x, m in seq:
             if x.turn != c or x.is_check():
                 continue
-            y = x.copy(stack=False)
-            y.push(m)
             for p in b.pieces(P, not c):
                 if x.piece_at(p) == chess.Piece(P, not c) and not any(x.piece_type_at(q) == P for q in x.attackers(not c, p)) \
-                        and (m.to_square == p or x.piece_type_at(m.from_square) not in (P, K) and p in y.attacks(m.to_square) and p not in x.attacks(m.from_square) and y.piece_at(p)):
+                        and m.to_square == p:
                     got.add(p)
         for p in got:
             n[p] = n.get(p, 0) + 1

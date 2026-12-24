@@ -1018,10 +1018,14 @@ def write(g: dict) -> None:
                 if not any(r["k"] == "Plan" for r in how.get(c) or []) and (not go or go & set(z)):      # the plan names the place itself; and the moves have to go there
                     rows.append(dict(k="Where to play", t=place))
             rows += how.pop(c, [])
+            if not brk and c not in now_ and routes.get(c) and not any(r["k"] in ("Plan", "Where to play") for r in rows) and abs(d["lines"][0].get("cp") or 0) < 600:
+                rows.append(dict(k="Plan", t=_idea(b, routes[c], c, ph)))
             if brk:
                 t_, (k_, r_) = _break_text(b, brk[0], c), HOW._cost(mp, brk[0]["frm"], brk[0]["to"])
                 if k_ is not None and k_ > 5 and r_ and re.search(r"at once|in the next moves", t_):      # the costs of the moves are the last word
                     t_ = re.sub(r"\. It can (be played at once|follow in the next moves).*$", f". Not yet: now {r_} is a good answer", t_)
+                if routes.get(c) and routes[c][0]["path"][0] != brk[0]["frm"]:
+                    t_ = t_.replace(" and is the engine's first choice", "")
                 rows.append(dict(k="Key pawn break", t=t_, arrows=[(brk[0]["frm"], brk[0]["to"])]))
             if posts:
                 rows.append(dict(k="Outposts", t="; ".join(t for _, t, _ in posts), arrows=[a for _, _, ar in posts for a in ar], marks=[s for s, _, _ in posts]))
@@ -1033,8 +1037,9 @@ def write(g: dict) -> None:
                     sts = [dict(castle=False, frm=a, to=t_, path=[a, t_], why="it takes the pawn", piece=b.piece_type_at(a), san=tk[1].replace(sn(a), ""))] + [x for x in sts if x["frm"] != a][:2]
             if routes.get(c):
                 rt = routes[c]
+                tk = tk if rt[0]["w"] < 6 and c not in now_ else None
                 if tk and rt[0]["path"][:2] != sts[0]["path"][:2]:
-                    rt = [dict(sts[0], why="wins the pawn", cap=True, after="")] + rt[:2]
+                    rt = [dict(sts[0], why="wins the pawn", cap=True, after="")] + [e for e in rt if e["path"][-1] != sts[0]["path"][1] and e["path"][0] != sts[0]["path"][0] and not e["cap"]][:2]
                 start = "" if c == b.turn or tk else f"against {b.san(good[0][0][1])}: "
                 rows.append(dict(k="Next moves", t=start + "; ".join(f"{n}. {RT.text(z)}" for n, z in enumerate(rt, 1)), arrows=[(a, z) for e in rt for a, z in zip(e["path"], e["path"][1:]) if b.piece_at(e["path"][0])]))
             elif sts:
@@ -1058,7 +1063,7 @@ def write(g: dict) -> None:
                 rows.append(dict(k="Good trade", t=gt[0], arrows=gt[1]))
             if abs(over) >= 700:                               # decided: how to go on is enough
                 rows = [r for r in rows if r["k"] in ("Right now", "Material", "Where to play", "Plan", "Next moves", "Watch out")]
-            if "material is lost" in now_.get(c, "") or "material is won" in now_.get(c, ""):
+            if "material is lost" in now_.get(c, "") or "material is won" in now_.get(c, "") or "wins material (" in now_.get(c, ""):
                 rows = [r for r in rows if r["k"] in ("Right now", "Material", "Next moves")]      # first this, then a plan
             card["sides"][KEY[c]] = _dress(rows)
         out.append(card)
@@ -1094,7 +1099,7 @@ def _now(b: chess.Board, d: dict, q: dict) -> dict:
     elif runs and runs[0][0] >= 2 and ((lead := (d["lines"][0].get("cp") or 0) * (1 if t else -1)) >= 150
                                        or len(runs) > 1 and lead - (d["lines"][1].get("cp") or 0) * (1 if t else -1) >= 150):      # or everything else is much worse
         line = " ".join(runs[0][1][:5])
-        out[t] = f"{runs[0][1][0]} wins material ({line}). That comes before any plan"
+        out[t] = f"{runs[0][1][0]} wins material ({line})"
         out[not t] = f"{SIDE[t]} is about to win material with {runs[0][1][0]} ({line})"
     elif d.get("null") and (z := d["null"])["pv"]:
         e, sg = d["lines"][0], -1 if t else 1
@@ -1107,8 +1112,8 @@ def _now(b: chess.Board, d: dict, q: dict) -> dict:
                 break
             sans.append(x.san(m))
             x.push(m)
-        if up >= 150 and val(z) > -300 and sans:
-            what = f"mate in {abs(z['mate'])}" if z.get("mate") is not None else "and that wins material" if balance(x, not t) - balance(b, not t) >= 2 else "with a strong attack on the king" if "+" in "".join(sans[:3]) else ""
+        if up >= 80 and val(z) > -300 and sans:
+            what = f"mate in {abs(z['mate'])}" if z.get("mate") is not None else "and that wins material" if up >= 150 and balance(x, not t) - balance(b, not t) >= 2 else "and that wins a pawn" if balance(x, not t) - balance(b, not t) >= 1 else "with a strong attack on the king" if up >= 150 and "+" in "".join(sans[:3]) else ""
             if what:
                 line = f" ({' '.join(sans)})" if len(sans) > 1 else ""
                 out[t] = f"{SIDE[not t]}'s threat is {sans[0]}{',' if what[0] == 'a' else ''} {what}{line}: answer that first"
@@ -1118,10 +1123,25 @@ def _now(b: chess.Board, d: dict, q: dict) -> dict:
         m = z and re.search(r"\((mate in \d+|([\d.]+) pawns)\)", z.get("name") or "")
         if m and z.get("moves") and (m[2] is None or float(m[2]) >= 1.5):
             y = z["moves"][0]["san"]
-            does = f"with {m[1]}" if m[2] is None else "and that wins material"
+            does = f"with {m[1]}" if m[2] is None else "and that wins a pawn" if "x" in y and b.piece_type_at(chess.parse_square(y.rstrip("+#")[-2:])) == chess.PAWN else "and that wins material"
             out[t] = f"{SIDE[not t]} threatens {y}, {does}: answer that first"
             out[not t] = f"the threat is {y}, {does}: see how {SIDE[t]} answers it"
     return out
+
+
+def _idea(b: chess.Board, rt: list, c: bool, ph: str) -> str:
+    """The plan of a side without a target: what its best moves have in common."""
+    home = [e for e in rt if e["piece"] in MINOR and _rk(e["path"][0], c) == 1]
+    if any(e["castle"] for e in rt) or len(home) >= 2:
+        return "there is nothing to attack yet: finish the development, with the king in safety" if any(e["castle"] for e in rt) else "there is nothing to attack yet: bring the last pieces into play"
+    push = [e for e in rt if e["piece"] == chess.PAWN]
+    if len(push) >= 2:
+        z = wing(push[0]["path"][-1])
+        return f"gain space with the pawns {'in the centre' if z == 'centre' else 'on the ' + z}, and only then look for a target"
+    e = max(rt, key=lambda x: (x["piece"] != chess.PAWN, len(x["path"]), x["w"]))
+    if ph == "endgame" and any(x["piece"] == chess.KING for x in rt):
+        return "nothing falls at the moment: bring the king into play and wait for a weak point"
+    return f"there is no weak point to attack yet: first a better place for the {PN[e['piece']]}, on {sn(e['path'][-1])}"
 
 
 def _low(t: str) -> str:
@@ -1214,7 +1234,24 @@ def _new_endings(g: dict, at: list) -> list:
             continue
         b, t = B[i], classify(B[i])
         who, stand = _stand(e.get("cp") or 0, None)
-        how = HOW.rows(b, plies[i].get("map"), True)
+        d = dict(lines=[dict(fen=b.fen(), pv=[m["uci"] for m in a["moves"]], cp=a["eval"].get("cp"), mate=a["eval"].get("mate"), wp=a["eval"].get("wp"))
+                        for a in plies[i].get("alternatives") or [] if a.get("moves") and a.get("eval")])
+        good = _good_lines(d) if d["lines"] and all(z["wp"] is not None for z in d["lines"]) else []
+        routes = {c: RT.route(b, good[0], c) for c in (True, False)} if good else {}
+        now_ = _now(b, d, plies[i]) if good else {}
+        how = HOW.rows(b, plies[i].get("map"), True, seqs=good or None, routes=routes or None)
+        for c in (True, False):
+            up = _ahead(b, c, e.get("cp") or 0)
+            lead = ([dict(k="Right now", t=now_[c])] if c in now_ else []) + ([dict(k="Material", t=up)] if up else [])
+            if any(w in now_.get(c, "") for w in ("material is lost", "material is won", "wins material (")):
+                how[c] = []
+            rt = routes.get(c)
+            if rt and not how[c] and c not in now_ and abs(e.get("cp") or 0) < 600:
+                how[c] = [dict(k="Plan", t=_idea(b, rt, c, "endgame"))]
+            how[c] = lead + how[c]
+            if rt:
+                start = "" if c == b.turn else f"against {b.san(good[0][0][1])}: "
+                how[c].append(dict(k="Next moves", t=start + "; ".join(f"{n}. {RT.text(z)}" for n, z in enumerate(rt, 1)), arrows=[(a, z) for y in rt for a, z in zip(y["path"], y["path"][1:]) if b.piece_at(y["path"][0])]))
         if not any(how.values()):
             continue
         name = "queens" if now[0] else "rooks" if now[1] and not now[2] else "rooks and minor pieces" if now[1] else "minor pieces" if now[2] else ""

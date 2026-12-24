@@ -208,7 +208,9 @@ def fill(q: dict, nx: dict | None, prev: dict | None) -> list:
     if q.get("cls") not in BAD or not al or al[0]["san"] == q["san"]:
         return []
     out, best = [], al[0]["san"]
-    t = strong(q["fen"], [m["uci"] for m in al[0].get("moves") or []] or [al[0]["uci"]], prev and prev["uci"])
+    if not q.get("fen") or not al[0].get("uci"):
+        return []
+    t = strong(q["fen"], [m["uci"] for m in al[0].get("moves") or []] or [al[0]["uci"]], prev and prev.get("uci"))
     if t and t not in sh:
         B = re.escape(best)
         m = re.search(rf"((?:the pawn move )?{B} was (?:clearly )?better)(?=( \([^)]*\))?([.;:]|$))|(misses {B}|Better: {B})(?=[.;:,]|$)", sh)
@@ -221,7 +223,7 @@ def fill(q: dict, nx: dict | None, prev: dict | None) -> list:
                 out.append((head + rest[:c.end()], head + (f", which {t}" if m[4] and not m[4].startswith("misses") else f": it {t}")))
     m = re.search(r"\ballows (\S+?)(?=[;.,]|$)", sh)
     r = (nx or {}).get("alternatives") or []
-    if m and r and r[0]["san"].rstrip("+#") == m[1].rstrip("+#"):
+    if m and r and nx.get("fen") and r[0].get("uci") and r[0]["san"].rstrip("+#") == m[1].rstrip("+#"):
         t2 = strong(nx["fen"], [z["uci"] for z in r[0].get("moves") or []] or [r[0]["uci"]], q["uci"])
         if t2 and t2 not in sh and (not out or t2 not in out[0][1]):
             out.append((m[0], f"{m[0]} (it {t2})"))

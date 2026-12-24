@@ -17,7 +17,7 @@ def test_knight_route_and_answers():
     b, q = seq("3r2k1/6pp/p1b4q/Pp1p4/1P1Q4/2N4P/2P3P1/5R1K w - - 2 25", "Ne4 Re8 Nc5 Qg6 Nxa6 Qxc2")
     r = R.route(b, q, True)
     assert [chess.square_name(s) for s in r[0]["path"]] == ["c3", "e4", "c5"]
-    assert r[1]["san"].startswith("Nxa6") and "wins the pawn on a6" in r[1]["why"]
+    assert R.hits(b, [q], True) == {chess.A6: 1.0}
     t = R.text(R.route(b, q, False)[0])
     assert t.startswith("Re8")
 

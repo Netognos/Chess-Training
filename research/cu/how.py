@@ -156,8 +156,8 @@ def targets(b: chess.Board, c: bool, end: bool, king: bool = False, seqs: list |
             continue                                           # far away from everything: no target yet
         out.append((2.2 + 0.5 * n - (0.8 if fl(p) in (0, 7) else 0), "weak", (p, kind)))
     for p, k in RT.hits(b, seqs, c).items() if seqs else []:   # strong play aims at it, whatever it is called
-        if k >= 0.5 and not any(z[1] == "weak" and z[2][0] == p for z in out) and not _passed(b, p):
-            out.append((2.2, "weak", (p, "")))
+        if k >= 0.5 and not any(z[1] == "weak" and z[2][0] == p for z in out):
+            out.append((3.4 if _passed(b, p) else 2.6, "weak", (p, "passed" if _passed(b, p) else "")))
     if b.pieces(Q, c):
         k = b.king(not c)
         n = len({a for q in chess.SquareSet(chess.BB_KING_ATTACKS[k]) for a in b.attackers(c, q) if b.piece_type_at(a) not in (P, K)})
@@ -215,7 +215,7 @@ def _file(b: chess.Board, c: bool) -> tuple | None:
 
 
 # ------------------------------------------------------------------------------------------------ the side that plays for it
-def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: tuple | None = None, rt: list | None = None) -> tuple:
+def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: tuple | None = None, rt: list | None = None, falls: float = 0.0) -> tuple:
     """(sentences, arrows) for side c and one of its targets; more: a second target, for the side that can switch."""
     kind, x, foe, d = z[1], z[2], not c, _step(c)
     s, ar = [], []
@@ -302,8 +302,10 @@ def attack(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, more: 
         if h:
             s.append(f"bring an attacker: {_way(b, h[1])}" if not at else f"bring one more attacker: {_way(b, h[1])}" if len(at) <= len(df) else f"one more attacker is possible: {_way(b, h[1])}")
             ar += list(zip(h[1], h[1][1:]))
-        if df and len(at) + (1 if h else 0) <= len(df):
-            s.append(f"it cannot be won yet, but it keeps {_men(b, df[:2])} busy" + (f"; then switch to {_name(b, c, more)}" if more else ""))
+        if falls >= 0.5:
+            s.append("in the best line it falls")
+        elif df and len(at) + (1 if h else 0) <= len(df):
+            s.append("it is still guarded often enough, so the pressure has to grow first" + (f"; the second target is {_name(b, c, more)}" if more else ""))
         elif more:
             s.append(f"together with {_name(b, c, more)} it gives {SIDE[foe]} two things to guard")
     elif kind == "king":
@@ -387,7 +389,7 @@ def _near(b: chess.Board, c: bool, t: int, mp: dict | None) -> tuple | None:
     return None
 
 
-def defend(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool) -> tuple:
+def defend(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool, rt: list | None = None) -> tuple:
     """(sentences, arrows): how side c meets target z of the other side."""
     kind, x, foe, d = z[1], z[2], not c, _step(not c)
     s, ar = [], []
@@ -429,7 +431,7 @@ def defend(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool) -> tup
             s.append(f"it can move: {sn(t)} " + (f"offers a trade against the pawn on {sn(hits[0])}, and then the weakness is gone" if hits else "costs nothing" + (", and there it is protected" if [q for q in b.attackers(c, t) if q != p] else "")))
             ar.append((p, t))
         elif len(at) >= len(df):
-            h = _helper(b, mp, c, p, end)
+            h = _via(b, rt, p) if rt is not None else _helper(b, mp, c, p, end)
             if h:
                 s.append(f"one more defender: {_way(b, h[1])}")
                 ar += list(zip(h[1], h[1][1:]))
@@ -444,7 +446,7 @@ def defend(b: chess.Board, mp: dict | None, c: bool, z: tuple, end: bool) -> tup
             s.append(f"trade an attacker: {_way(b, [tr[0], tr[1]]).replace('-', 'x')}")
             ar.append(tr)
         soft = [q for q in ring if b.attackers(foe, q) and not b.piece_at(q) and all(b.piece_type_at(a) == K for a in b.attackers(c, q))]
-        h = _helper(b, mp, c, soft[0], False) if soft else None
+        h = (_via(b, rt, soft[0]) if rt is not None else _helper(b, mp, c, soft[0], False)) if soft else None
         if h:
             s.append(f"{sn(soft[0])} is guarded by the king alone: {_way(b, h[1])} helps")
             ar += list(zip(h[1], h[1][1:]))
@@ -526,14 +528,16 @@ def rows(b: chess.Board, mp: dict | None, end: bool, kings: tuple = (False, Fals
         rs, own = [], T[c]
         pick = own[:1] + [z for z in own[1:] if z[1] != own[0][1] and z[0] >= 2][:1]
         for n, z in enumerate(pick):
-            if routes is not None and z[1] in ("weak", "half") and not b.attackers(c, z[2][0]) and not _via(b, routes.get(c) or [], z[2][0]):
-                continue                                       # nobody attacks it and nobody comes: no target
-            s, ar = attack(b, mp, c, z, end, pick[1] if n == 0 and len(pick) > 1 else None, routes.get(c) if routes else None)
+            fall = RT.hits(b, seqs, c).get(z[2][0], 0) if seqs and z[1] in ("weak", "half") else 0
+            if routes is not None and z[1] in ("weak", "half") and fall < 0.34 and not _taken(b, mp, c, z) and not _via(b, routes.get(c) or [], z[2][0]):
+                continue                                       # it does not fall and nobody new comes: no target
+            s, ar = attack(b, mp, c, z, end, pick[1] if n == 0 and len(pick) > 1 else None, routes.get(c) if routes else None, fall)
             if len(s) > 1:
                 rs.append(dict(k="Second target" if rs else "Plan", t=numbered(s), arrows=ar))
-        foe = [z for z in T[not c] if z[1] not in ("weak", "half") or b.attackers(not c, z[2][0])]
+        done = {z[2][0] if z[1] in ("weak", "half") else z[2] for z in pick if z[1] in ("weak", "half", "passed")} if rs else set()
+        foe = [z for z in T[not c] if not (z[1] == "passed" and z[2] in done) and (z[1] not in ("weak", "half") or b.attackers(not c, z[2][0]))]
         if foe and foe[0][0] >= 1.6:
-            s, ar = defend(b, mp, c, foe[0], end)
+            s, ar = defend(b, mp, c, foe[0], end, routes.get(c) if routes else None)
             if len(s) > 1:
                 rs.append(dict(k="Watch out", t=numbered(s), arrows=ar))
         out[c] = rs

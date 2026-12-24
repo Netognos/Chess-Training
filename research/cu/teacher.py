@@ -379,7 +379,7 @@ def story(g: dict, view: dict, picks: list) -> list:
         me = SIDE[q["color"]]
         dec = any(m.get("idx") == i and m["kind"] == "decisive" for m in view.get("moments") or [])
         if prev is not None and i == prev + 1 and not dec:
-            t = f"But {SIDE[q['color']]} gave it back with {_nm(q)}"
+            t = f"But {SIDE[q['color']]} let the chance slip with {_nm(q)}"
             t += f": {c}" if c else ""
         else:
             t = f"{_nm(q)} {'decided the game' if dec else f'took {me} from {a} to {b}' if a != b else 'cost a lot'}"
@@ -467,7 +467,7 @@ def _bridge(ps: list, a: int, z: int, was: float) -> list:
     w = what(q, ps[i + 1] if i + 1 < len(ps) else None)
     w = re.sub(r": after .*$|\s*\([^)]*\)|, and \w+ is then .*$", "", w)
     more = len(qs) > 2 and float(q.get("loss") or 0) < 0.6 * sum(float(x.get("loss") or 0) for _, x in qs)
-    return [f"By move {mv} {say}" + (f", after several small slips of {SIDE[c]}, the largest {_nm(q)}" if more else f", mainly through {_nm(q)}") + (f": {w}." if w and len(w) < 120 else ".")]
+    return [f"By move {mv} {say}" + (f": {SIDE[c]} made several small mistakes, and the biggest was {_nm(q)}" if more else f", mainly through {_nm(q)}") + (f": {w}." if w and len(w) < 120 else ".")]
 
 
 def _centre(b: chess.Board) -> str:
