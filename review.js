@@ -1004,11 +1004,22 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
 
   // ---------- what the coach says under its picture
   const comment = (p) => toYou(say(shortText(p)));
-  // never a silent coach: how the game stands, when there is little else to say
-  function stands(p) {
-    const a = standing(p.eval), b = standing(p.eval_after); if (!b || /Checkmate/.test(b)) return "";
-    const s = b === "Equal" ? "the position is equal" : b;
-    return a === b ? (b === "Equal" ? "The position stays equal." : b.replace(" is ", " is still ") + ".") : `Now ${s}.`;
+  // who is better, followed through the game: 0 equal, 1 better, 2 winning (White +, Black -); a small swing around a border is no change
+  let course = null;
+  function stage(k) {
+    if (!course) {
+      const val = (e) => (!e ? 0 : e.mate !== null && e.mate !== undefined ? Math.sign(e.mate || 0) * 1e4 : e.cp || 0), at = (c) => Math.sign(c) * (Math.abs(c) < 90 ? 0 : Math.abs(c) < 350 ? 1 : 2);
+      let now = at(val(P[0]?.eval)); course = [now];
+      for (const p of P) { const c = val(p.eval_after), n = at(c); if (n !== now && at(c + 30) === n && at(c - 30) === n) now = n; course.push(now); }
+    }
+    return course[k] ?? 0;
+  }
+  // how the game stands: only when that changes, or after a mistake to say what it did
+  function stands(p, bad) {
+    const k = P.indexOf(p), a = stage(k), b = stage(k + 1); if ((p.eval_after?.mate ?? null) === 0 || (a === b && !bad)) return "";
+    const who = (x) => { const c = x > 0 ? "White" : "Black"; return !x ? "the position is about equal" : `${c} is ${Math.abs(x) > 1 ? "winning" : "better"}`; };
+    const t = a !== b ? `Now ${who(b)}.` : b ? `${who(b).replace(" is ", " is still ")}.` : "The position is still about equal.";
+    return toYou(t);
   }
   const sayIt = (san) => { if (st.tour === null) return san; const w = /^[a-h][1-8]/.test(san) ? `pawn to ${san.slice(0, 2)}` : words(san); return w[0].toUpperCase() + w.slice(1); };
   function lineBubble() {
@@ -1019,10 +1030,18 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
       <p class="rv-text">${say}</p>
       <div class="rv-lmoves">${a ? "<span>…</span>" : ""}${row.map((m, i) => `<button class="rv-lm${a + i < st.j ? " done" : ""}${a + i === st.j - 1 ? " cur" : ""}" data-j="${a + i + 1}">${st.tour !== null ? `<img alt="${esc(words(m.san))}" src="${IMG[((L.start.split(" ")[1] === "w") === ((a + i) % 2 === 0) ? (x) => x : (x) => x.toLowerCase())(/^[KQRBN]/.test(m.san) ? m.san[0] : /^O/.test(m.san) ? "K" : "P")]}">${/^O-O-O/.test(m.san) ? "long" : /^O/.test(m.san) ? "castles" : m.uci.slice(2, 4)}` : esc(m.san)}</button>`).join("")}${a + 4 < L.moves.length ? "<span>…</span>" : ""}</div>`;
   }
+  // a move without a comment of its own: its idea in one sentence
+  function quiet(p) {
+    const m = /^The idea of [^:]*: ([^;]+?)(?:;|\.\s|\.?$)/.exec(p.idea || ""), t = m?.[1]?.trim();
+    if (t && !/next comes/.test(t)) return `${t[0].toUpperCase()}${toYou(say(t.slice(1)))}.`;
+    const b = pieces(p.fen), q = b[idx(p.uci.slice(0, 2))]?.toLowerCase(), home = p.uci[1] === (p.color === "w" ? "1" : "8");
+    return /[nb]/.test(q) && home ? `Develops the ${PIECE[q]}.` : q === "k" ? "The king looks for a better square." : q === "p" ? "A small pawn move that changes little." : `Looks for a better square for the ${PIECE[q]}.`;
+  }
   function spoken(p, kind) {
-    const t = comment(p), top = p.alternatives?.[0]?.san, bad = ["inaccuracy", "mistake", "blunder", "missed"].includes(kind);
+    const t = comment(p) || quiet(p), top = p.alternatives?.[0]?.san, bad = ["inaccuracy", "mistake", "blunder", "missed"].includes(kind);
     const a = bad && top && top !== p.san && (p.arrows || []).some((x) => x.layer === "best") && !t.includes(top.replace(/[+#]/g, "")) ? `The green arrow shows ${top}, the better move.` : "";
-    return [t, a, t.length < 70 ? stands(p) : ""].filter(Boolean).join(" ");
+    const told = /\b(?:is|are) (?:then|now|still) |would stay|win away|with it (?:White|Black|you) stays?/i.test(t);
+    return [t, a, !told && (t.length < 130 || !bad) ? stands(p, bad) : ""].filter(Boolean).join(" ");
   }
   // the evaluation in words: tap the number
   function standing(e) {

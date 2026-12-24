@@ -1,6 +1,6 @@
 // Service worker: makes Chess Coach installable and usable offline.
-// Bump VERSION on every release so installed apps pick up the new files.
-const VERSION = "cc-v74";
+// Bump VERSION on every release (v1.2, v1.3, ... together with appVer in index.html) so installed apps pick up the new files.
+const VERSION = "cc-v1.1";
 const CORE = [
   "./", "index.html", "style.css", "manifest.webmanifest",
   "app.js", "review.js", "king.js", "shell.js", "rating.js", "human.js", "firstlook.js", "humanview.js", "humanworker.js", "myrating.js", "form.js", "theme.css", "piece_story.js", "patterns.js", "patternsview.js", "coachreview.js", "coachworker.js", "engineworker.js", "coach/id.js", "coachengine.js", "review.css", "analysis.js", "board.js", "coach.js", "data.js", "engine.js", "pieces.js", "reader.js", "explain.js", "ai.js", "lines.js", "explorer.js", "tb.js", "defend.js", "kpk.js", "families.js", "openingtable.js", "deepdive.js", "learn.js",
