@@ -16,6 +16,7 @@ from .basics import PN, SIDE, fl, rk as _rk, sn
 from . import divide as DV
 from . import how as HOW
 from . import playout as PO
+from . import route as RT
 from . import square_map as SM
 from . import structures as ST
 from .material import balance
@@ -983,12 +984,13 @@ def write(g: dict) -> None:
             card["stand"] = f"{stand}, so there is nothing left to plan."
             out.append(card)
             continue
-        aims, say = [], {}
+        aims, say, good = [], {}, _good_lines(d)
+        routes = {c: RT.route(b, good[0], c) for c in (True, False)} if good else {}
         for c in (True, False):
             top, rs = where(b, d, c, ph, breaks(b, d, c), _outposts(b, d, mp, c), soon(not c))
             say[c] = rs
             aims.append(any("king" in r and "pieces already aim" in r or "the enemy king" in r for r in rs))
-        how = HOW.rows(b, mp, ph == "endgame" or not b.queens, tuple(aims), say, _good_lines(d))
+        how = HOW.rows(b, mp, ph == "endgame" or not b.queens, tuple(aims), say, good, routes)
         now_ = _now(b, d, q)
         for c in (True, False):
             brk, posts = breaks(b, d, c), _outposts(b, d, mp, c)
@@ -1012,7 +1014,8 @@ def write(g: dict) -> None:
                 at = lambda w: ("in the " if w == "centre" else "on the ") + w
                 place = f"{at(z[0])} ({rs[0]}) and {at(z[1])} ({rs[1]})" if len(z) > 1 and len(rs) > 1 else at(z[0]) + (f": {('; also ' if any(' and ' in r for r in rs) else ' and ').join(rs)}" if rs else "")
                 card.setdefault("place", {})[KEY[c]] = place[0].upper() + place[1:] + "."
-                if not any(r["k"] == "Plan" for r in how.get(c) or []):      # the plan names the place itself
+                go = {wing(e["path"][-1]) for e in routes.get(c) or []}
+                if not any(r["k"] == "Plan" for r in how.get(c) or []) and (not go or go & set(z)):      # the plan names the place itself; and the moves have to go there
                     rows.append(dict(k="Where to play", t=place))
             rows += how.pop(c, [])
             if brk:
@@ -1028,7 +1031,13 @@ def write(g: dict) -> None:
                 a, t_ = next(r["arrows"][0] for r in rows if r["k"] == "Plan")
                 if not (sts and sts[0]["path"][:2] == [a, t_]):
                     sts = [dict(castle=False, frm=a, to=t_, path=[a, t_], why="it takes the pawn", piece=b.piece_type_at(a), san=tk[1].replace(sn(a), ""))] + [x for x in sts if x["frm"] != a][:2]
-            if sts:
+            if routes.get(c):
+                rt = routes[c]
+                if tk and rt[0]["path"][:2] != sts[0]["path"][:2]:
+                    rt = [dict(sts[0], why="wins the pawn", cap=True, after="")] + rt[:2]
+                start = "" if c == b.turn or tk else f"against {b.san(good[0][0][1])}: "
+                rows.append(dict(k="Next moves", t=start + "; ".join(f"{n}. {RT.text(z)}" for n, z in enumerate(rt, 1)), arrows=[(a, z) for e in rt for a, z in zip(e["path"], e["path"][1:]) if b.piece_at(e["path"][0])]))
+            elif sts:
                 now, late = [z for z in sts if not z.get("later")], [z for z in sts if z.get("later")]
                 t = "; ".join(f"{n}. {_step(z)}" for n, z in enumerate(now, 1))
                 more = "; ".join(_step(z) for z in late)

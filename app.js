@@ -4,6 +4,7 @@ import { SECTIONS, TITLES, PARENT, ICONS, tidy, applyTheme, themePref, setThemeP
 import * as CR from "./coachreview.js";
 import { humanOf, wanted as humanWanted, MB as HUMAN_MB } from "./humanview.js";
 import { trainOrder, across } from "./human.js";
+import { answer as firstLook, nullFen } from "./firstlook.js";
 import { Chess } from "./vendor/chess.js";
 import { Engine, lineToCp, winPct, fmtScore } from "./engine.js";
 import { Board } from "./board.js";
@@ -890,6 +891,21 @@ function humanCard(p, later, on, hide) {
   return `<div class="card"><h2>${on ? "For later" : "What to train first"}</h2>${t ? `<p>${esc(t)}</p>` : ""}${on ? `<p class="small">These are above your level now: mistakes that most players around your rating make too, and punishments that few of them find.</p><button class="btn small secondary" id="pzLater">Back to the first ones</button>` : later ? `<p class="small">First the mistakes you could have avoided. ${later} ${later === 1 ? "position" : "positions"} above your level can wait.</p><button class="btn small secondary" id="pzLater">Train those now</button>` : ""}</div>`;
 }
 
+// before the move: what is loose, what is the threat? The player answers in his head, one tap shows the answer and marks the pieces
+function askFirst(cur, brd) {
+  const box = document.createElement("div"); box.className = "feedback info small pfirst";
+  box.innerHTML = `<b>First look:</b> what is in danger, and what does the other side threaten? <button class="btn small secondary">Check yourself</button>`;
+  $("#pfb").append(box);
+  box.querySelector("button").onclick = async (e) => {
+    e.target.disabled = true; let t = null;
+    try { const f = nullFen(cur.fen), c = new Chess(f), [[now], [z]] = await Promise.all([analyseMemo(cur.fen, { movetime: 900 }), analyseMemo(f, { movetime: 500 })]);
+      if (z?.pv?.[0]) { const m = c.move({ from: z.pv[0].slice(0, 2), to: z.pv[0].slice(2, 4), promotion: z.pv[0][4] }); t = { san: m.san, mate: z.mate != null && z.mate > 0, gain: lineToCp(z) < 80 ? 0 : (lineToCp(z) + lineToCp(now)) / 100 }; }
+    } catch { /* in check: the turn cannot be passed on */ }
+    if (!box.isConnected) return;
+    const a = firstLook(cur.fen, t); box.innerHTML = `<b>First look.</b> ${a.text.map(esc).join(" ")}`; brd.setMarks(a.marks);
+  };
+}
+
 function puzzles(v, arg) {
   const p = P();
   // from "Weak points": only the positions of one kind of error (all of them, not only the ones due)
@@ -935,6 +951,7 @@ function puzzles(v, arg) {
     const side = cur.fen.split(" ")[1] === "w" ? "White" : "Black";
     const ev = cur.evalBefore, evTxt = Math.abs(ev) >= 90 ? (ev > 0 ? "you have a forced mate" : "you are getting mated") : Math.abs(ev) < 0.7 ? `about equal` : p.level === "new" ? (ev >= 3 ? "you are clearly winning" : ev > 0 ? "you are a bit better" : ev <= -3 ? "you are clearly losing" : "you are a bit worse") : `you are ${ev > 0 ? "better" : "worse"} (Stockfish ${ev > 0 ? "+" : ""}${ev})`;
     $("#pinfo").innerHTML = `${kingFace(side === "White" ? "white" : "black")}<b>${side === "White" ? "White" : "Black"}: ${cur.spot ? `${esc(cur.spot)} was a mistake. How do you punish it?` : cur.bank ? "find the winning move" : "find a better move"}</b> <span class="small muted">${cur.bank ? `From another game (Lichess puzzle, rated ${cur.r}).` : String(cur.key || "").startsWith("rv:") ? `From the coach review of ${esc(cur.game || "a game")}, move ${cur.moveNo}.` : cur.spot ? `Move ${cur.moveNo} of your game, seen from the other side.` : `Move ${cur.moveNo} of your game, ${evTxt}.`}</span><br><span class="small muted">${cur.bank ? "" : cur.spot ? "You made this mistake: see what your opponent could do, and you will not allow it again." : String(cur.key || "").startsWith("rv:") ? "" : cur.played === "?" ? "Your own position." : `In the game you played <b>${esc(cur.played)}</b>${cur.game && cur.game.startsWith("http") ? ` · <a href="${esc(cur.game)}" target="_blank" rel="noopener">game</a>` : ""}.`}</span>`;
+    if (!cur.bank) askFirst(cur, brd);
     $("#pReadOut").classList.add("hidden"); $("#pSheetOut").classList.add("hidden"); $("#pWhyOut").innerHTML = "";
   };
   $("#pCheck").onclick = async () => {

@@ -171,6 +171,61 @@ def apply(g: dict, views: list) -> None:
                 for x in v["moments"]:
                     if x.get("idx") == i and x.get("text") and t[1] in x["text"] and t[3] not in x["text"]:
                         x["text"] = x["text"].replace(t[1], t[2], 1)
+    for i, q in enumerate(ps):
+        for old, new in fill(q, ps[i + 1] if i + 1 < len(ps) else None, ps[i - 1] if i else None):
+            if old in q["short"]:
+                q["short"] = q["short"].replace(old, new, 1)
+                for v in views:
+                    for x in v["moments"]:
+                        if x.get("idx") == i and x.get("text") and old in x["text"]:
+                            x["text"] = x["text"].replace(old, new, 1)
+
+
+WEAK = re.compile(r"(?:there )?(?:the \w+ (?:stands better there|gets (?:a better|its best) square|is on its way to|has to leave)|it (?:develops|occupies|opens the diagonal|uses the half-open|trades|challenges|prepares)|(?:it )?takes (?:back |the )|which (?:trades|brings)|on [a-h][1-8] the \w+ does less)")
+
+
+def strong(fen: str, line: list, prev: str | None) -> str:
+    """'attacks the queen on a6': what the first move of a line does at once, when that is more than a better square."""
+    from . import route as RT
+    b, ms = chess.Board(fen), []
+    x = b.copy(stack=False)
+    for u in line[:3]:
+        m = chess.Move.from_uci(u)
+        if m not in x.legal_moves:
+            break
+        ms.append(m)
+        x.push(m)
+    if not ms:
+        return ""
+    r, w = RT.why(b, ms[0], ms[2] if len(ms) > 2 else None, chess.Move.from_uci(prev) if prev else None)
+    return r if w >= 5 and not r.startswith(("to ", "where", "brings the king", "trades", "takes", "pushes")) and "(" not in r else ""
+
+
+def fill(q: dict, nx: dict | None, prev: dict | None) -> list:
+    """[(old words, new words)] for the comment of a mistake: the point of the better move and of the answer, when the comment
+    names them without one or with a weak one."""
+    sh, al = q.get("short") or "", q.get("alternatives") or []
+    if q.get("cls") not in BAD or not al or al[0]["san"] == q["san"]:
+        return []
+    out, best = [], al[0]["san"]
+    t = strong(q["fen"], [m["uci"] for m in al[0].get("moves") or []] or [al[0]["uci"]], prev and prev["uci"])
+    if t and t not in sh:
+        B = re.escape(best)
+        m = re.search(rf"((?:the pawn move )?{B} was (?:clearly )?better)(?=( \([^)]*\))?([.;:]|$))|(misses {B}|Better: {B})(?=[.;:,]|$)", sh)
+        if m:
+            head, rest = m[0] + (m[2] or ""), sh[m.end() + len(m[2] or ""):]
+            c = re.match(r"(?:: |, )([^;.]*)", rest)
+            if not c:
+                out.append((head, head + (f", which {t}" if m[4] else f": it {t}")))
+            elif WEAK.match(c[1]):
+                out.append((head + rest[:c.end()], head + (f", which {t}" if m[4] and not m[4].startswith("misses") else f": it {t}")))
+    m = re.search(r"\ballows (\S+?)(?=[;.,]|$)", sh)
+    r = (nx or {}).get("alternatives") or []
+    if m and r and r[0]["san"].rstrip("+#") == m[1].rstrip("+#"):
+        t2 = strong(nx["fen"], [z["uci"] for z in r[0].get("moves") or []] or [r[0]["uci"]], q["uci"])
+        if t2 and t2 not in sh and (not out or t2 not in out[0][1]):
+            out.append((m[0], f"{m[0]} (it {t2})"))
+    return out
 
 
 # reasons that tell nothing: the better move does it, but so would others

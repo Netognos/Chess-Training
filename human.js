@@ -113,6 +113,7 @@ export function labels(review, probs, levels) {
 // ---------- the words
 const around = (e) => { const r = Math.round(e / 100) * 100; return r <= 1000 ? "rated 1000 or lower" : r >= TOP ? "rated 2000+" : `around ${r}`; };
 const rough = (p) => { const n = Math.round(p * 10); return n < 1 ? "fewer than 1 in 10" : n > 9 ? "almost all" : `about ${n} in 10`; };
+const same = (a, b) => a.replace(/[+#]/g, "") === b.replace(/[+#]/g, "");
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 export const chip = (l, mine = true) => (!l?.key ? "" : { find: mine ? "You could find this" : "Findable", normal: "Normal to miss", hard: "Hard to punish" }[l.key]);
 
@@ -122,8 +123,8 @@ export function sentence(l, review, k, levels, voice = "club", side = null) {
   const p = review.plies[k], c = p.color, r = around(elo(levels, c)), adv = voice === "advanced", beg = voice === "beginner", X = l.better;
   if (l.key === "find") {
     if (l.F >= LIM.found) {
-      const who = adv ? `${cap(rough(l.F))} players ${r}` : `Most players ${r}`, name = X && l.bestP >= LIM.name ? X : l.seen;
-      return beg ? `${who} see a good move here${name ? `: ${name}` : ""}.` : `${who} find a good move here${name ? `, such as ${name}` : ""}.`;
+      const who = adv ? `${cap(rough(l.F))} players ${r}` : `Most players ${r}`, name = X && l.bestP >= LIM.name ? X : l.seen, plus = X && name && !same(name, X) && !beg ? ` (${X} is stronger still)` : "";      // the coach names the best move: both have to be in one sentence
+      return beg ? `${who} see a good move here${name ? `: ${name}` : ""}.` : `${who} find a good move here${name ? `, such as ${name}${plus}` : ""}.`;
     }
     const who = adv ? `${rough(l.V)} players ${r}` : `most players ${r}`, hid = X && l.F <= LIM.normal;
     return hid ? `${X} is hard to see, but ${who} ${beg ? "do not play" : "avoid"} ${p.san}.` : `${cap(who)} ${beg ? "do not play" : "avoid"} ${p.san}.`;
