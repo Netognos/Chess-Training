@@ -126,3 +126,6 @@ said one move too early; header, table and "chance" use slightly different numbe
 an empty square (the capture at the end of a plan keeps its route); "Qh4 was better: defends d4" when the move played defended d4 too (`fits_both`), and the question "why not one move later?"
 (`cu/move_order.py`: both roads are played and searched; 25 of 25 claims of the kind "better by" held in a search of 1.5 million nodes); pieces worth 0.0 (at least half while they can act,
 and what they take when they are given up); a queen with the higher number although the other side wanted the trade (the cost of taking for both sides decides).
+
+Also from the owner: a queen that takes a rook and allows a mate that starts with checks showed -8.5 (`cu/mates.py` follows only the checks: exact, about a millisecond per move); the buttons
+Beginner, Club and Advanced changed only the lists (now the story, the moments and the comment on every move: `say` and `deeper` in review.js).

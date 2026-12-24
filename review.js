@@ -47,6 +47,23 @@ export function mount(el, data, opts = {}) {
   st.level = store.get("rvLevel") || CV0?.default_level?.[mySide] || "club";
   let CV = CV0 ? (CV0.levels?.[st.level] || CV0) : null;
   let MOM = CV?.moments || [];
+  // ---------- how it is said. beginner: moves in words, no long lines; club: as it is; advanced: with lines and numbers
+  const PIECES = { K: "king", Q: "queen", R: "rook", B: "bishop", N: "knight" }, SAN = /(?:\d+\.(?:\.\.)?\s?)?(O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][18]=[QRBN])([+#]?)[!?]*/g;
+  const inWords = (m, c) => { const t = m.slice(-2), x = m.includes("x"), p = /=/.test(m) ? m.match(/([a-h][18])=/)[1] : t; return `${m === "O-O" || m === "O-O-O" ? "castling" : `${PIECES[m[0]] || "pawn"} ${x ? "takes" : "to"} ${p}${/=/.test(m) ? " with a new queen" : ""}`}${c === "+" ? " with check" : c === "#" ? " and mate" : ""}`; };
+  function say(t) {
+    if (!t || st.level !== "beginner") return t;
+    let x = String(t).replace(/\s*\([^()]*\)/g, (z) => ((z.match(SAN) || []).length > 1 || /pawns?\b|view|\d\.\d/.test(z) ? "" : z));      // lines and numbers between brackets
+    x = x.replace(/; after \d+\.[^;]*?: /g, "; later ").replace(new RegExp(`(?:(?:${SAN.source})[ ,]*){3,}`, "g"), (z) => { const f = z.match(SAN); return `${f[0].trim()} and more `; });
+    const seen = new Set();
+    x = x.replace(SAN, (z, m, c) => { if (seen.has(m)) return z; seen.add(m); return `${z} (${inWords(m, c)})`; });
+    const parts = x.split(/; /); if (parts.length > 2) x = `${parts.slice(0, 2).join("; ").replace(/[.;: ]+$/, "")}.`;
+    return x.replace(/about [\d.]+ pawns? worse in all/g, "a lot worse").replace(/\s+([.,;:])/g, "$1").replace(/ {2,}/g, " ");
+  }
+  const deeper = (p) => {                           // for advanced players: the numbers and both lines
+    if (st.level !== "advanced" || !p || !["inaccuracy", "mistake", "blunder"].includes(p.cls)) return "";
+    const a = p.alternatives || [], r = (p.lines || []).find((l) => l.kind === "refutation"), cut = (x) => x.split(/\s+/).slice(0, 11).join(" ");
+    return `<p class="rv-text small"><b>Lines.</b> ${a[0] ? `${esc(cut(a[0].line))} (${esc(evalStr(a[0].eval))})` : ""}${r ? `; played: ${esc(r.moves.slice(0, 8).map((m) => m.san).join(" "))} (${esc(evalStr(p.eval_after))})` : ""}${a[1] && a[1].uci !== p.uci ? `. Second choice: ${esc(a[1].san)} (${esc(evalStr(a[1].eval))})` : ""}.</p>`;
+  };
   const setLevel = (lv) => { st.level = lv; CV = CV0.levels?.[lv] || CV0; MOM = CV.moments || []; store.set("rvLevel", lv); };
   // index of the first position of a phase (older review files counted from 1)
   const phaseAt = (ph) => { const v = data.phase_start?.[ph]; return v === null || v === undefined ? null : (data.version || 0) >= 5 ? v : v - 1; };
@@ -300,12 +317,12 @@ export function mount(el, data, opts = {}) {
   // the biggest thing that the side of move number i wins later in the line, when it is more than it gives back
   function prize(L, i) {
     const net = (n) => (L[n]?.took ? VAL0[L[n].took] : 0), sum = (j) => { let x = 0; for (let n = i; n <= j; n += 2) x += net(n) - net(n + 1); return x; };
-    for (const j of [i + 2, i + 4]) if (L[j] && /#/.test(L[j].san)) return `after ${L.slice(i + 1, j).map((m) => m.san).join(" ")}, ${L[j].san} is mate`;
+    for (const j of [i + 2, i + 4, i + 6, i + 8]) if (L[j] && /#/.test(L[j].san)) return `after ${L.slice(i + 1, j).map((m) => m.san).join(" ")}, ${L[j].san} is mate`;
     const c = [i + 2, i + 4].filter((j) => L[j]?.took && sum(j) - sum(i) >= 1).sort((p, q) => sum(q) - sum(p))[0];
     return c ? `after ${L.slice(i + 1, c).map((m) => m.san).join(" ")}, ${L[c].san} takes the ${NAME[L[c].took]}` : "";
   }
   const VAL0 = { p: 1, n: 3, b: 3, r: 5, q: 9 };
-  const loss = (z) => { const c = (z.c / 10).toFixed(1); return z.c === 200 ? "it runs into mate" : z.c >= 150 ? "it loses the game" : `it is about ${c} pawn${c === "1.0" ? "" : "s"} worse than the best move`; };
+  const loss = (z) => { const c = (z.c / 10).toFixed(1); return z.c === 200 ? "it runs into mate" : z.c >= 150 ? "it loses the game" : st.level === "beginner" ? (z.c < 10 ? "it is a little worse than the best move" : z.c < 25 ? "it is worse, like giving away one or two pawns" : z.c < 60 ? "it is much worse, like losing a knight or a bishop" : "it is as bad as losing a rook or the queen") : `it is about ${c} pawn${c === "1.0" ? "" : "s"} worse than the best move`; };
   const take = (b, s, i) => { const x = play(b, s, i), back = attackers(x, i, !isWhite(b[s])).length > 0, p = b[s].toLowerCase(), q = b[i].toLowerCase(); return back && p !== "k" && VAL0[p] === VAL0[q] ? (p === q ? `trades ${NAME[p]}s` : `trades the ${NAME[p]} for the ${NAME[q]}`) : `takes the ${NAME[q]}`; };
   // what a move costs, said with the reply that proves it
   function price(b, s, z, k = st.k) {
@@ -542,12 +559,12 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
   function teachPart(T) {
     const both = (o, f) => SIDES.map(([sd]) => (o?.[sd] ? `<div><b>${esc(sideName(sd))}</b>${f(o[sd], sd)}</div>` : "")).join("");
     const go = (i, t) => `<button class="rv-link" data-k="${i}">${t}</button>`;
-    return `<h4>The story of the game</h4><p class="rv-text">${esc(T.story.join(" "))}</p>
-      ${T.opening ? `<h4>The opening in this game</h4><p class="rv-text">${esc(T.opening)}</p>` : ""}
+    return `<h4>The story of the game</h4><p class="rv-text">${esc(T.story.map(say).join(" "))}</p>
+      ${T.opening ? `<h4>The opening in this game</h4><p class="rv-text">${esc(say(T.opening))}</p>` : ""}
       ${T.moments.length ? `<h4>${["", "The moment", "The two moments", "The three moments"][T.moments.length]} that decided it</h4>${T.moments.map((m) => `<div class="rv-three"><p class="rv-text"><button class="rv-step" data-k="${m.idx}"><b>${esc(m.title)}</b> <span class="small muted">${esc(m.turn)}</span></button></p>
-        ${[["What goes wrong", m.what], ["What happened", m.used], ["Better", m.better]].filter((x) => x[1]).map(([h, t]) => `<p class="rv-text"><b>${h}.</b> ${esc(t)}</p>`).join("")}</div>`).join("")}` : ""}
-      ${T.aims?.white || T.aims?.black ? `<h4>What to aim for when the middlegame starts</h4><div class="rv-two">${both(T.aims, (x) => `<p class="rv-text">${esc(x.text)} ${go(x.idx, "Show the position")}</p>`)}</div>` : ""}
-      ${T.habits?.white || T.habits?.black ? `<h4>Take with you</h4><div class="rv-two">${both(T.habits, (x) => `<p class="rv-text">${esc(x.rule)} <span class="muted">${esc(x.here)}</span> ${go(x.idx, "Try it on the board")}</p>`)}</div>` : ""}`;
+        ${[["What goes wrong", m.what], ["What happened", m.used], ["Better", m.better]].filter((x) => x[1]).map(([h, t]) => `<p class="rv-text"><b>${h}.</b> ${esc(say(t))}</p>`).join("")}${deeper(P[m.idx])}</div>`).join("")}` : ""}
+      ${T.aims?.white || T.aims?.black ? `<h4>What to aim for when the middlegame starts</h4><div class="rv-two">${both(T.aims, (x) => `<p class="rv-text">${esc(say(x.text))} ${go(x.idx, "Show the position")}</p>`)}</div>` : ""}
+      ${T.habits?.white || T.habits?.black ? `<h4>Take with you</h4><div class="rv-two">${both(T.habits, (x) => `<p class="rv-text">${esc(x.rule)} <span class="muted">${esc(say(x.here))}</span> ${go(x.idx, "Try it on the board")}</p>`)}</div>` : ""}`;
   }
   function detail(told) {
     const ls = CV.lessons || {};
@@ -561,7 +578,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
   function coachViewCard() {
     const ex = CV.exercises || [];
     return `<div class="rv-card rv-coachview"><h3>Coach view</h3>
-      ${CV0.levels ? `<div class="rv-levels">${Object.keys(LV_NAMES).map((k) => `<button class="btn small ${k === st.level ? "" : "secondary"}" data-a="lv:${k}">${LV_NAMES[k]}</button>`).join("")}</div>` : ""}
+      ${CV0.levels ? `<div class="rv-levels">${Object.keys(LV_NAMES).map((k) => `<button class="btn small ${k === st.level ? "" : "secondary"}" data-a="lv:${k}">${LV_NAMES[k]}</button>`).join("")}</div><p class="small muted">${{ beginner: "Moves in words, short sentences, no long lines.", club: "Moves in chess notation, the main reason and the plan.", advanced: "With the lines, the evaluations and the second choice." }[st.level]} This also changes the comment on every move.</p>` : ""}
       ${CV.teach ? teachPart(CV.teach) + `<details class="rv-part"><summary>More detail: phases, all moments, strengths, endings</summary>${CV.summary ? `<p class="rv-text">${esc(CV.summary)}</p>` : ""}${detail(true)}</details>` : (CV.summary ? `<p class="rv-text"><b>${esc(CV.summary)}</b></p>` : "") + detail(false)}
       ${ex.length && opts.addPuzzles ? `<p><button class="btn small" data-a="addpz">Add ${ex.length} exercise${ex.length > 1 ? "s" : ""} from this game to my puzzles</button> <span class="small muted" id="rvAdded"></span></p>` : ""}
       <p class="small muted">Tap a moment or a phase to jump to it.</p></div>`;
@@ -651,10 +668,10 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
       <div class="rv-card">
         <div class="rv-mhead"><span class="rv-big c-${p.cls}">${esc(p.num.replace("...", "…"))} ${esc(p.san)}${esc(missed ? "" : p.symbol)}</span>
           <span class="rv-badge b-${missed ? "inaccuracy" : p.cls}">${missed ? "Missed chance" : CLS_TEXT[p.cls]}</span><span class="rv-ev">${esc(evalStr(p.eval))} → ${esc(evalStr(p.eval_after))}</span></div>
-        <p class="rv-text">${esc(shortText(p))}</p>
-        ${p.order ? `<p class="rv-text"><b>Why this order?</b> ${esc(p.order)}</p>` : ""}
+        <p class="rv-text">${esc(say(shortText(p)))}</p>${deeper(p)}
+        ${p.order ? `<p class="rv-text"><b>Why this order?</b> ${esc(say(p.order))}</p>` : ""}
         ${patternLine(p.pattern)}
-        ${mom?.critical ? `<p class="rv-text small"><b>Critical moves:</b> ${esc(mom.critical)}.</p>` : ""}
+        ${mom?.critical && st.level !== "beginner" ? `<p class="rv-text small"><b>Critical moves:</b> ${esc(mom.critical)}.</p>` : ""}
         ${p.easier && !mom?.text.includes(p.easier) ? `<p class="rv-text small">${esc(p.easier)}</p>` : ""}
         ${mom?.ask ? `<p class="rv-rule"><b>Ask yourself:</b> ${esc(mom.ask)}</p>` : ""}
         ${mom?.rule ? `<p class="rv-rule"><b>Rule:</b> ${esc(mom.rule)}</p>` : ""}

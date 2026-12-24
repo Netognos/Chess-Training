@@ -1,0 +1,53 @@
+"""Mate by checks only: a short search of the engine misses a mate in three or four when it starts with a sacrifice. Following
+nothing but the checks is exact for this one question and takes a millisecond or so."""
+from __future__ import annotations
+
+import chess
+
+
+def by_checks(b: chess.Board, most: int = 4, budget: int = 500) -> list | None:
+    """The side to move mates with checks in at most `most` moves whatever is answered: the line with the longest defence, else None.
+    budget: positions looked at; without an answer in that time, None."""
+    left = [budget]
+
+    def attack(n: int) -> list | None:
+        ms = []
+        for m in b.legal_moves:
+            if b.gives_check(m):
+                b.push(m)
+                left[0] -= 1
+                r = list(b.legal_moves)
+                b.pop()
+                if not r:
+                    return [m]
+                ms.append((len(r), m.uci(), m, r))
+            if left[0] < 0:
+                return None
+        if n == 1:
+            return None
+        for _, _, m, r in sorted(ms, key=lambda x: x[:2]):
+            b.push(m)
+            worst: list | None = []
+            for a in r:
+                b.push(a)
+                left[0] -= 1
+                z = attack(n - 1) if left[0] > 0 else None
+                b.pop()
+                if z is None:
+                    worst = None
+                    break
+                if len(z) + 2 > len(worst):
+                    worst = [m, a, *z]
+            b.pop()
+            if worst:
+                return worst
+            if left[0] < 0:
+                return None
+        return None
+
+    b = b.copy(stack=False)
+    for n in range(1, most + 1):
+        z = attack(n)
+        if z or left[0] < 0:
+            return z
+    return None

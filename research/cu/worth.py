@@ -15,6 +15,7 @@ import math
 import chess
 
 from .basics import sn
+from . import mates as MT
 from .tactic_words import see_square
 
 N, B, R, Q, K, P = chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN, chess.KING, chess.PAWN
@@ -252,6 +253,16 @@ def costs(pool, boards: list, nodes: int, known: list | None = None, played: dic
                 for m in val:
                     if m.uci() == u:
                         val[m] = min(top, x)
+            # a move that allows a forced mate by checks is that bad, whatever a short search says
+            if top > -CAP:
+                for m in val:
+                    if -CAP < val[m] < CAP and (not k or val[m] >= top - 90):
+                        x = y.copy(stack=False)
+                        x.push(m)
+                        z = MT.by_checks(x)
+                        if z:
+                            val[m], rep[m] = -CAP, [u.uci() for u in z]
+                top = max(val.values())
             hang = {}                                           # what can simply be taken after the move: a lost position hides it in the evaluation
             for m in val:
                 x = y.copy(stack=False)
