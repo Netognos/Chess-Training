@@ -21,8 +21,16 @@ const MOOD = {
   lost: { l: [5, -4], r: [5, -4], open: 0.800, look: [0, 2.200], low: 1, mouth: "M50 95q10-7 20 0", pose: "translate(0 5) rotate(7 60 100)", tilt: 1 },
 };
 let n = 0;
+// The drawn pictures (king/*.webp) in the app; a review file outside the app has no pictures and draws him itself (below).
+// Moods of the review -> picture; a picture can also be asked for by its own name.
+const PIC = { calm: "explain", happy: "thumb", proud: "cheer", sly: "wink", thinking: "wonder", worried: "warning", grave: "stern", lost: "sad" };
+const PICS = new Set("thumb cheer explain think idea stern sad angry shocked wink wonder clap knightmove read teach relax fist love facepalm warning coffee trophy laptop wave".split(" "));
+const DRAWN = { trophy: "proud", clap: "proud", idea: "happy", think: "thinking", wave: "happy" };
 // always the white king, whichever colour the player has (the first argument is kept for the callers)
 export function kingSvg(_side, mood = "calm") {
+  const pic = PICS.has(mood) ? mood : PIC[mood] || PIC.calm;
+  if (globalThis.ccKing) return `<img class="rv-king" src="${globalThis.ccKing}${pic}.webp" alt="Your coach, the king" width="260" height="260" decoding="async">`;
+  mood = DRAWN[mood] || mood;
   const side = "white";
   const L = LOOK[side] || LOOK.white, M = MOOD[mood] || MOOD.calm, id = `k${++n}`;
   const u = (x) => `url(#${id}${x})`;

@@ -204,3 +204,13 @@ select { appearance: none; -webkit-appearance: none; } #view select { background
 .gcount { margin: 0 2px; color: var(--muted); font-size: 15.5px; } .gcount b { color: var(--ink); } .gfilt .wide { grid-column: 1 / -1; } .gfilt select { width: 100%; text-overflow: ellipsis; }
 
 .autocard { display: flex; gap: 14px; align-items: center; cursor: pointer; } .autocard span { flex: 1; } .autocard small { display: block; color: var(--muted); font-size: 14.5px; line-height: 1.35; margin-top: 2px; }
+
+/* the king as a picture (king/*.webp): square */
+.hero-king img.rv-king, .ks-king img.rv-king { height: auto; aspect-ratio: 1; object-fit: contain; object-position: bottom; }
+.hero .hero-king, .hero .hero-king img.rv-king { width: 146px; } .hero { padding-left: 4px; gap: 6px; } .ks-king, .ks-king img.rv-king { width: 104px; } .mehead .hero-king, .mehead .hero-king img.rv-king { width: 112px; } .coachbox { padding-left: 4px; gap: 8px; } .coachbox .hero-king, .coachbox .hero-king img.rv-king { width: 128px; height: auto; flex-basis: 128px; } .empty .hero-king, .empty .hero-king img.rv-king { width: 122px; height: auto; }
+.kface img { width: 100%; height: 100%; display: block; }
+/* he reacts to an answer */
+#pfb > .feedback:is(.ok, .no), #efb > .feedback:is(.ok, .no), #lfb > .feedback:is(.ok, .no, .bad) { min-height: 88px; padding-left: 100px !important; background-image: url("king/thumb.webp"); background-repeat: no-repeat; background-size: 84px 84px; background-position: 8px calc(100% - 0px); } #pfb > .feedback.no, #efb > .feedback.no, #lfb > .feedback:is(.no, .bad) { background-image: url("king/wonder.webp"); }
+@media (max-width: 380px) { .hero .hero-king, .hero .hero-king img.rv-king { width: 116px; } .ks-king, .ks-king img.rv-king { width: 90px; } .coachbox .hero-king, .coachbox .hero-king img.rv-king { width: 104px; flex-basis: 104px; } }
+@media (min-width: 980px) { .hero .hero-king, .hero .hero-king img.rv-king { width: 190px; } .hero { gap: 14px; } .coachbox .hero-king, .coachbox .hero-king img.rv-king { width: 150px !important; height: auto !important; flex-basis: 150px; } }
+.pmore > summary { color: var(--accent); font-weight: 650; } .pmore { color: var(--ink); background: none; }

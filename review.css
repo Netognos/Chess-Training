@@ -288,3 +288,6 @@ button.rv-evchip { border: 0; font-size: 14px; cursor: pointer; min-height: 28px
 .rv-inline .arrows { z-index: 0 !important; }
 .rv-phases .rv-chev { color: var(--muted); font-size: 24px; width: 20px; padding: 0; }
 .rv-lm img { width: 1.35em; height: 1.35em; vertical-align: -.3em; margin-right: 1px; }
+
+/* the drawn pictures: square, standing on the same ground line */
+img.rv-king { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; object-position: bottom; } .rv-coach img.rv-king { width: calc(var(--kw) * 1.12); max-width: none; margin-left: calc(var(--kw) * -.06); }

@@ -74,14 +74,14 @@ export function mount(el, data, opts = {}) {
     return mate > 0 && m === "calm" ? "happy" : m;
   }
   function mood0() {
-    if (st.view === "summary") { const r = data.result || H.Result, w = r === "1-0" ? "white" : r === "0-1" ? "black" : ""; return !YOU || !w ? "calm" : w === mySide ? "proud" : "lost"; }
-    if (st.retry) return st.retry.done ? "proud" : "thinking";
-    if (st.puzzle && !st.shown) return "thinking";
+    if (st.view === "summary") { const r = data.result || H.Result, w = r === "1-0" ? "white" : r === "0-1" ? "black" : ""; return !YOU || !w ? "calm" : w === mySide ? "trophy" : "lost"; }
+    if (st.retry) return st.retry.done ? "clap" : "think";
+    if (st.puzzle && !st.shown) return "think";
     if (st.line || st.sel || !st.k) return "calm";
-    if (st.k === N) { const r = data.result || H.Result; if (YOU && (r === "1-0" || r === "0-1")) return (r === "1-0") === (mySide === "white") ? "proud" : "lost"; }
+    if (st.k === N) { const r = data.result || H.Result; if (YOU && (r === "1-0" || r === "0-1")) return (r === "1-0") === (mySide === "white") ? "trophy" : "lost"; }
     const p = P[st.k - 1], k = kindOf(p), bad = k === "blunder" ? "shocked" : k === "mistake" || k === "missed" ? "worried" : k === "inaccuracy" ? "thinking" : "";
     if (!YOU || isMine(p)) return bad || (k === "best" ? "happy" : "calm");
-    return k === "blunder" ? "proud" : ["mistake", "missed", "inaccuracy"].includes(k) ? "sly" : "calm";
+    return k === "blunder" ? "idea" : ["mistake", "missed", "inaccuracy"].includes(k) ? "sly" : "calm";
   }
   // one short sentence in the coach's own voice before the explanation, only where something happened
   const SAYS = { mine: { blunder: ["Ouch, this one hurts.", "Stop here for a moment."], mistake: ["Careful here.", "Let's look at this one together."], inaccuracy: ["You had a bit more.", "Not bad, but there was better."], missed: ["You had a chance here."] },
