@@ -18,11 +18,10 @@ def _score(line) -> int | None:
     return line.cp
 
 
-def add(res: dict, pool: EnginePool, nodes: int) -> None:
-    plies = res.get("plies") or []
+def jobs_of(boards: list) -> list:
+    """[(index, board, board after a pass)] where a pass is possible."""
     jobs = []
-    for i, p in enumerate(plies):
-        b = chess.Board(p["fen"])
+    for i, b in enumerate(boards):
         if b.is_check() or i == 0:
             continue                                            # in check there is no "pass"; no threat before the first move
         x = b.copy(stack=False)
@@ -30,6 +29,12 @@ def add(res: dict, pool: EnginePool, nodes: int) -> None:
         if not x.is_valid() or x.is_game_over():
             continue
         jobs.append((i, b, x))
+    return jobs
+
+
+def add(res: dict, pool: EnginePool, nodes: int) -> None:
+    plies = res.get("plies") or []
+    jobs = jobs_of([chess.Board(p["fen"]) for p in plies])
     if not jobs:
         return
     now = pool.analyse([b.fen() for _, b, _ in jobs], nodes=nodes // 3)

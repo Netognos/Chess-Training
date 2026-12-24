@@ -22,6 +22,9 @@ game, *Coach review*): the same Python code runs there on the phone, see *In the
 * **One piece and its moves.** Tap a man, pawns and king too: what it is worth now (measured: what the position loses without it), why, and why that changed;
   the king gets a grade for safety. The board shows only moves that can really be played: a tick costs nothing, a number is what the move loses elsewhere, with
   the reply that proves it. Always for both sides (`cu/worth.py`, tested by `scripts/worth_check.py`). *Piece values* puts the numbers on the board.
+* **One square.** Tap a piece, then a square: what the move costs, the answer, what it lets go elsewhere, what is better and why; *Play it on the board* steps through
+  the line. `swing` in `piece_story.js` compares the whole board before and after the move. *Who can move* puts a green dot on pieces with a move that costs nothing and a gold
+  frame when only one piece has a good move; the card also names pieces that aim at the same target. Weak pawns are marked "weak".
 * **Lines to step through**: the better move, why the move fails, the threat, the engine's other choices. Every move of a
   line says what it does. *Engine details* shows the numbers and the engine's own reasons.
 * Three levels (beginner, club, advanced), and exercises from the game for the app's puzzle trainer.
@@ -69,6 +72,26 @@ every such sentence again.
 
 `coachworker.js` starts Python (Pyodide) and Stockfish in one worker; `cu/web.py` replaces the engine pool. Stockfish answers
 without waiting (`tools/build_sync_engine.py`: the search never pauses), so the Python code is the same as on a computer.
+**The review comes in steps**, so nobody waits for the last one: a *first look* (evaluations, marks and lines from 20,000 nodes per position; made while the game page is
+open, so it is there at the tap), then the full text, then the squares of the pieces (`web.first`, `web.text`, `web.squares`). The position on the screen goes first, also in the
+middle of the text. Searches are spread over several engines (`engineworker.js`, one per processor core) where the browser can let Python wait (WebAssembly stack switching, Chrome
+137 or newer); elsewhere one engine in the same worker does everything. Unfinished squares are finished when the review is opened again. Measured on two cores (24 December, Normal, 56
+to 66 half-moves): first look 0.07 s with the game page open and about 9 s from a cold start, full text 40 to 55 s; the version before needed 132 s for everything. Marks of the first look against the final
+ones in 1094 moves: 99 of 109 serious mistakes found, no blunder missed, 37 marks too many; the page says that marks can still change.
+
+**What is prepared beforehand** (nothing here changes a result; the text is compared letter by letter with the version before):
+
+* *An image of the started coach.* After the first normal start `coachworker.js` saves Python's memory with everything loaded (39 MB in the cache `cc-coach-1`); later starts load
+  it in under a second instead of about four. It belongs to one version (`coach/id.js`, made by `tools/build_coach.py`) and one browser, is checked with SHA-256, and is thrown away when a
+  start with it did not finish.
+* *Searches in advance.* The threats, the worth of the pieces and the first look at every square are needed whatever the review finds (`web.beforehand`). Idle engines do them
+  while Python thinks.
+* *Boards that are remembered* (`cu/fast_board.py`): the same position is read from its text once.
+* *The review itself.* It starts when a game is opened, before anybody asks (`prepare` in `coachreview.js`; a switch on the game page; not below 20% battery). Leaving the game stops it.
+  Reviews that were never opened are not listed, and only the newest ten are kept.
+
+Not done: a table of calculated opening positions. 4000 positions of the master book cover 5 of the 79 positions of an average game of 3000 checked online games, so about 6% could be saved.
+
 *Normal* is the setting `fast`, *Quick* is `instant`. Differences: Stockfish 19 lite instead of a full Stockfish, no human-move
 model, no remarks about the clock (the app does not keep the clock times). Reviews are kept in IndexedDB per player.
 After a change in `cu/`: `python3 tools/build_coach.py`.
@@ -88,7 +111,7 @@ Before that `review.py` looks for the most stubborn defence in every punishing l
 | `research/cu/review.py` | the engine passes, marks and lines (`review_pgn`) |
 | `research/cu/teacher.py` | the first page |
 | `research/cu/main_reason.py` | which of the true reasons counts most |
-| `research/cu/web.py`, `coach/`, `coachreview.js`, `coachworker.js`, `coachengine.js` | the review inside the app |
+| `research/cu/web.py`, `coach/`, `coachreview.js`, `coachworker.js`, `engineworker.js`, `coachengine.js` | the review inside the app |
 | `research/cu/divide.py` | where the middlegame and the endgame start |
 | `research/cu/patterns.py`, `main_story.py`, `opening_ideas.py` | the pattern behind a mistake; one story; what an opening move aims at |
 | `research/cu/piece_story.py`, `opening_depth.py`, `piece_story.js` | why a piece is worth that much; the opening move next to the others |

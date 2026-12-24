@@ -1,5 +1,6 @@
 """Packs the Python coach for the browser: coach/coach.zip (research/cu, python-chess, PyYAML, the knowledge files) and
 coach/pyodide/ (Python for WebAssembly). Usage: python3 tools/build_coach.py [folder of the npm package "pyodide"]"""
+import hashlib
 import os
 import shutil
 import sys
@@ -29,6 +30,8 @@ def main():
             i = zipfile.ZipInfo(dst, (2026, 1, 1, 0, 0, 0))      # the same files give the same zip
             i.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(i, open(src, "rb").read())
+    ident = hashlib.sha256(open(os.path.join(OUT, "coach.zip"), "rb").read()).hexdigest()[:12]
+    open(os.path.join(OUT, "id.js"), "w").write(f'// made by tools/build_coach.py: the version of the coach, for the image of its memory\nexport const ID = "{ident}";\n')
     if len(sys.argv) > 1:
         py = os.path.join(OUT, "pyodide")
         os.makedirs(py, exist_ok=True)

@@ -47,8 +47,8 @@ def points(pt: int, r: float) -> float:
     return NOMINAL[pt] * max(0.0, r) ** 0.85
 
 
-def raw(pool, boards: list, nodes: int) -> list:
-    """[{square: (share of the usual worth)}] for every board."""
+def raw_jobs(boards: list) -> tuple:
+    """The positions that raw() needs (with and without every man) and what belongs to which."""
     fens, index, jobs = [], {}, []
 
     def ask(b):
@@ -79,6 +79,12 @@ def raw(pool, boards: list, nodes: int) -> list:
             if s not in job:
                 job[s] = None
         jobs.append(job)
+    return fens, jobs
+
+
+def raw(pool, boards: list, nodes: int) -> list:
+    """[{square: (share of the usual worth)}] for every board."""
+    fens, jobs = raw_jobs(boards)
     e = [_cp(r) for r in pool.analyse(fens, nodes=nodes)] if fens else []
     out = []
     for b, job in zip(boards, jobs):
@@ -138,10 +144,9 @@ def _runner(b: chess.Board, s: int) -> float:
     return {6: 2.0 if b.is_attacked_by(not c, s) else 2.6, 5: 1.7, 4: 1.2}.get(rk, 0.0)
 
 
-def costs(pool, boards: list, nodes: int, known: list | None = None) -> list:
-    """[{square: [[target, cost in tenths of a pawn, reply], ...]}]: every legal move of both sides. reply only when the move costs a
-    pawn or more. known[i]: {uci: win for the side to move in centipawns} from the deeper search of the review."""
-    fens, index, jobs = [], {}, []
+def cost_jobs(boards: list) -> tuple:
+    """The positions after every legal move of both sides, what belongs to which, and where the list of each board ends."""
+    fens, index, jobs, cuts = [], {}, [], [0]
 
     def ask(b):
         f = b.fen()
@@ -162,10 +167,27 @@ def costs(pool, boards: list, nodes: int, known: list | None = None) -> list:
                     x.push(m)
                     job[m] = -CAP * 0 if x.is_stalemate() or x.is_insufficient_material() else CAP if x.is_checkmate() else (ask(x),)
             jobs.append(job)
-    res = pool.analyse(fens, nodes=nodes) if fens else []
+        cuts.append(len(fens))
+    return fens, jobs, cuts
+
+
+def costs(pool, boards: list, nodes: int, known: list | None = None, played: dict | None = None) -> list:
+    """[{square: [[target, cost in tenths of a pawn, reply line], ...]}]: every legal move of both sides. The line only when the
+    move costs something. known[i]: {uci: win for the side to move in centipawns} from the deeper search of the review."""
+    fens, jobs, cuts = cost_jobs(boards)
+    if getattr(pool, "own_lists", False):                       # in the app these lists are asked beforehand, one per position
+        res = [r for a, z in zip(cuts, cuts[1:]) for r in pool.analyse(fens[a:z], nodes=nodes)]
+    else:
+        res = pool.analyse(fens, nodes=nodes) if fens else []
     # moves that look playable are searched again, longer, and those that would get a tick once more: a tick must be right
     done: set = set()
-    for wide, most, f_own, f_other in ((150, 9, 4, 2), (45, 4, 16, 5), (45, 4, 16, 5), (45, 4, 16, 5)):
+    light = nodes < 500                                         # the quick review: fewer rounds
+    # the position itself, much longer: the best move must not be missed, or every other move looks harmless
+    ask2 = [(n, b.fen() if n % 2 == 0 else _turn(b, not b.turn).fen()) for n, b in ((2 * i + k, b) for i, b in enumerate(boards) for k in (0, 1)) if jobs[n]]
+    own_known = {n for n, _ in ask2 if n % 2 == 0 and known and known[n // 2]}
+    ask2 = [x for x in ask2 if x[0] not in own_known]
+    whole = {n: x for (n, _), x in zip(ask2, pool.analyse([f for _, f in ask2], nodes=16 * nodes) if ask2 else []) if _cp(x) is not None}
+    for wide, most, f_own, f_other in ((150, 9, 4, 2), (45, 4, 16, 5), (45, 4, 16, 5), (45, 4, 16, 5), (99, 6, 5, 2))[:3 if light else None]:
         for own, factor in ((0, f_own), (1, f_other)):
             again = set()
             for n, job in enumerate(jobs):
@@ -173,13 +195,27 @@ def costs(pool, boards: list, nodes: int, known: list | None = None) -> list:
                     continue
                 deep = (known[n // 2] if known and not own else None) or {}
                 v = {z[0]: -_cp(res[z[0]]) for m, z in job.items() if isinstance(z, tuple) and _cp(res[z[0]]) is not None}
-                ref = max(list(v.values()) + ([max(deep.values())] if deep else []), default=0)
+                ref = max(list(v.values()) + ([max(deep.values())] if deep else []) + ([_cp(whole[n])] if n in whole else []), default=0)
                 again |= {i for i, e in [x for x in sorted(v.items(), key=lambda x: -x[1]) if x[1] >= ref - wide and x[0] not in done][:most]}
             again = sorted(again)
             for i, x in zip(again, pool.analyse([fens[i] for i in again], nodes=factor * nodes) if again else []):
                 res[i] = x
             if wide < 100:
                 done |= set(again)
+    # the clearly bad moves of the side to move: long enough to show the real answer
+    again = set()
+    for n in range(0, 0 if light else len(jobs), 2):
+        v = [(-_cp(res[z[0]]), z[0]) for z in jobs[n].values() if isinstance(z, tuple) and _cp(res[z[0]]) is not None]
+        top = max((x for x, _ in v), default=0)
+        again |= {i for x, i in v if i not in done and x < top - 90}
+        near = {i for x, i in v if i in again and x >= top - 350}
+        for i in near:
+            again.discard(i)
+        close = (close if n else set()) | near
+    for some, factor in ((again, 3), (close if jobs and not light else set(), 7)):
+        some = sorted(some)
+        for i, x in zip(some, pool.analyse([fens[i] for i in some], nodes=factor * nodes) if some else []):
+            res[i] = x
     out = []
     for n, b in enumerate(boards):
         mp: dict = {}
@@ -193,18 +229,29 @@ def costs(pool, boards: list, nodes: int, known: list | None = None) -> list:
                     e = _cp(r)
                     if e is None:
                         continue
-                    val[m], rep[m] = -e, r.best.pv[0] if r.best.pv else None
+                    val[m], rep[m] = -e, r.best.pv[:5]
                 else:
                     val[m] = z
             deep = (known[n] if known and not k else None) or {}
             if not val:
                 continue
             top = max(val.values())
+            mine = dict(val)                                    # the scale of these searches themselves
+            w = whole.get(2 * n + k)
+            if w is not None:
+                m = chess.Move.from_uci(w.best.pv[0]) if w.best.pv else None
+                if m in val:
+                    val[m] = max(val[m], _cp(w))
+                top = max(top, _cp(w))
             if deep:                                            # the deeper search knows these moves better
                 low = min(deep.values()) if len(deep) > 1 else max(deep.values())
                 for m in val:                                   # two searches, and the more careful one counts; no other move is better than those it named
-                    val[m] = max(-CAP, min(val[m], deep.get(m.uci(), low)))
-                top = max(val.values())
+                    val[m] = max(-CAP, deep[m.uci()] if m.uci() in deep else min(val[m], low, max(deep.values()) - (max(mine.get(x, -CAP) for x in val if x.uci() in deep) - mine[m]) if any(x.uci() in deep for x in val) else low))      # one truth: what the review says about a move counts here too
+                top = max(max(val.values()), max(deep.values()))
+                u, x = (played or {}).get(n, (None, 0))
+                for m in val:
+                    if m.uci() == u:
+                        val[m] = min(top, x)
             hang = {}                                           # what can simply be taken after the move: a lost position hides it in the evaluation
             for m in val:
                 x = y.copy(stack=False)
@@ -218,27 +265,50 @@ def costs(pool, boards: list, nodes: int, known: list | None = None) -> list:
                     c = max(c, 8 * (hang[m] - base - took))
                 c = 200 if v <= -CAP < top else max(0, min(150, c))     # 200: it runs into mate
                 e = [sn(m.to_square), c]
-                if c >= 10 and rep.get(m):
+                if rep.get(m) and (c >= 4 or not k):                      # the answer, and how it goes on
                     x = y.copy(stack=False)
                     x.push(m)
-                    e.append(x.san(chess.Move.from_uci(rep[m])))
+                    try:
+                        e.append(" ".join(x.san_and_push(chess.Move.from_uci(u)) for u in rep[m]))
+                    except (ValueError, AssertionError):
+                        pass
                 mp.setdefault(sn(m.from_square), []).append(e)
         out.append(mp)
     return out
 
 
-def add(plies: list, end_fen: str, pool, nodes_v: int, nodes_m: int) -> dict:
-    """Puts the new numbers into the map of every position: v (worth of every man) and mv (its moves). Returns those of the last position."""
-    boards = [chess.Board(q["fen"]) for q in plies] + [chess.Board(end_fen)]
+def _known(e: dict, sg: int) -> int:
+    x = e.get("mate")
+    if x is not None:
+        return CAP if x == 0 or (x > 0) == (sg > 0) else -CAP      # 0: the move played gave mate
+    return max(-CAP, min(CAP, sg * (e.get("cp") or 0)))
+
+
+def _boards(plies: list, end_fen: str) -> list:
+    return [chess.Board(q["fen"]) for q in plies] + [chess.Board(end_fen)]
+
+
+def squares(plies: list, end_fen: str, pool, nodes_m: int, ks=None) -> dict:
+    """{index of the position: its moves with their cost}, for some positions or all. Every position stands on its own."""
+    boards = _boards(plies, end_fen)
+    ks = list(range(len(boards))) if ks is None else [k for k in ks if 0 <= k < len(boards)]
+    known, played = [], {}
+    for j, k in enumerate(ks):
+        q = plies[k] if k < len(plies) else {}
+        sg = 1 if q.get("color") == "w" else -1
+        known.append({x["uci"]: _known(x["eval"], sg) for x in q.get("alternatives") or [] if x.get("eval")} if q else None)
+        if known[-1] and q.get("eval_after"):                   # the move that was played has the evaluation of the review: one truth
+            played[j] = (q["uci"], _known(q["eval_after"], sg))
+    return dict(zip(ks, costs(pool, [boards[k] for k in ks], nodes_m, known, played)))
+
+
+def values(plies: list, end_fen: str, pool, nodes_v: int) -> list:
+    """[{v: worth of every man, x: square of a trade that is going on}] for every position."""
+    boards = _boards(plies, end_fen)
     moves = [chess.Move.from_uci(q["uci"]) for q in plies]
     rows = steady(boards, moves, raw(pool, boards, nodes_v))
-    known = []
-    for q in plies:
-        sg = 1 if q["color"] == "w" else -1
-        known.append({a["uci"]: sg * a["eval"]["cp"] for a in q.get("alternatives") or [] if (a.get("eval") or {}).get("cp") is not None})
-    mv = costs(pool, boards, nodes_m, known + [None])
     out = []
-    for b, row, z in zip(boards, rows, mv):
+    for b, row in zip(boards, rows):
         big = [min(2.0, max(0.0, r)) for s, r in row.items() if b.piece_type_at(s) != P]
         if len(big) >= 6:                                       # in some positions every piece counts for more: compare within the position
             k = max(0.8, min(1.3, sum(big) / len(big))) ** 0.8
@@ -248,7 +318,7 @@ def add(plies: list, end_fen: str, pool, nodes_v: int, nodes_m: int) -> dict:
             if len(xs) >= 3:
                 k = max(0.75, min(1.4, sum(xs) / len(xs))) ** 0.6
                 row = {s: r / k if b.piece_type_at(s) == pt else r for s, r in row.items()}
-        out.append(dict(v={sn(s): round(points(b.piece_type_at(s), r), 1) for s, r in row.items()}, mv=z))
+        out.append(dict(v={sn(s): round(points(b.piece_type_at(s), r), 1) for s, r in row.items()}))
     for i in range(1, len(out)):                                # in the middle of a trade the numbers mean nothing: keep those of before
         m = moves[i - 1]
         a = ((plies[i].get("alternatives") or [{}])[0].get("uci") or "") if i < len(plies) else ""
@@ -258,6 +328,15 @@ def add(plies: list, end_fen: str, pool, nodes_v: int, nodes_m: int) -> dict:
                 if s != sn(m.to_square) and s in old:
                     out[i]["v"][s] = old[s]
             out[i]["x"] = sn(m.to_square)
+    return out
+
+
+def add(plies: list, end_fen: str, pool, nodes_v: int, nodes_m: int) -> dict:
+    """Puts the new numbers into the map of every position: v (worth of every man) and mv (its moves). Returns those of the last position.
+    nodes_m = 0: only v."""
+    out, mv = values(plies, end_fen, pool, nodes_v), squares(plies, end_fen, pool, nodes_m) if nodes_m else {}
+    for k, z in enumerate(out if mv else []):
+        z["mv"] = mv[k]
     for q, z in zip(plies, out):
         m = q.setdefault("map", {}) or {}
         m.update(z)

@@ -245,16 +245,16 @@ def effect(fen: str, pv: list[str], who: chess.Color, cp_end: float | None = Non
     w0, w1 = _weak(b0, them), _weak(b1, them)
     sq_w0 = {p for _, p in w0}
     # a weakness is only credited to the line if that pawn was not already weak in some way before it
-    nw = sorted([x for x in w1 - w0 if x[1] not in sq_w0], key=lambda x: x[0]) if pieces_after > 4 else []
+    nw = sorted(x for x in w1 - w0 if x[1] not in sq_w0) if pieces_after > 4 else []
     if nw:
         by = {}
         for k, p in nw:
             by.setdefault(p, set()).add(k)
-        p, ks = sorted(by.items(), key=lambda x: -len(x[1]))[0]
+        p, ks = sorted(by.items(), key=lambda x: (-len(x[1]), x[0]))[0]
         k = " ".join(sorted(ks, key=["doubled", "isolated", "backward"].index))
         out.append(f"it leaves the opponent {'an' if k[0] in 'aeiou' else 'a'} {k} pawn on {chess.square_name(p)}")
     wf0 = {chess.square_file(p) for _, p in _weak(b0, who)}
-    ow = {(k, p) for k, p in _weak(b1, who) - _weak(b0, who) if chess.square_file(p) not in wf0}
+    ow = sorted((k, p) for k, p in _weak(b1, who) - _weak(b0, who) if chess.square_file(p) not in wf0)
     # king safety
     s0, s1 = _shelter(b0, them), _shelter(b1, them)
     shelter_caps = False

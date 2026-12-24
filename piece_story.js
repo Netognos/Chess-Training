@@ -152,7 +152,8 @@ export function pawnFacts(b, s) {
   const mate = own.filter((q) => q !== s && attacks(b, q).includes(s)), next = own.some((q) => Math.abs(fl(q) - f) === 1), at = attackers(b, s, foe), by = attackers(b, s, w);
   if (mate.length) G("chain", `the pawn on ${sn(mate[0])} protects it`);
   if (at.length && !by.length) X("lost", `${the(b, at[0])} can take it for nothing`); else if (at.length > by.length) X("few", `it is attacked ${at.length} times and protected ${by.length === 1 ? "once" : `${by.length} times`}`);
-  if (!next) X("alone", "no pawn on the files next to it can protect it");
+  const poor = at.length > by.length ? null : pawnWeak(b, s);
+  if (poor) X("weak", poor); else if (!next) X("alone", "no pawn on the files next to it can protect it");
   if (own.some((q) => q !== s && fl(q) === f)) X("double", "it is doubled: another own pawn stands on the same file");
   return { good, bad };
 }
@@ -247,3 +248,104 @@ export function compare(b, s, t) {
   const o = (p, q) => q.w - p.w;
   return { up: up.sort(o), down: down.sort(o), taken: has(B.bad, "lost") };
 }
+
+// ---------- what a move changes on the rest of the board
+// the board after the man on s went to t: castling moves the rook, a pawn takes en passant and becomes a queen
+export function play(b, s, t) {
+  const x = put(b, s, t), w = white(b[s]), k = kind(b[s]);
+  if (k === "k" && Math.abs(t - s) === 2) { const r = t > s ? s + 3 : s - 4, q = (s + t) / 2; x[q] = x[r]; x[r] = undefined; }
+  if (k === "p" && fl(s) !== fl(t) && !b[t]) x[t + (w ? -8 : 8)] = undefined;
+  if (k === "p" && rk(t, w) === 8) x[t] = L(w, "q");
+  return x;
+}
+// why a pawn is weak now, or null
+export function pawnWeak(b, s) {
+  const w = white(b[s]), foe = !w, f = fl(s), up = w ? 8 : -8, at = attackers(b, s, foe), by = attackers(b, s, w), own = all(b, b[s]).filter((q) => q !== s), their = all(b, L(foe, "p"));
+  if (at.length && !by.length) return `${the(b, at[0])} attacks it and nothing protects it`;
+  if (at.length > by.length) return `it is attacked ${at.length} times and protected ${by.length === 1 ? "once" : `${by.length} times`}`;
+  if (passed(b, s) || !(b.includes(L(foe, "r")) || b.includes(L(foe, "q"))) || own.some((q) => attacks(b, q).includes(s))) return null;
+  if (rk(s, w) === 2 && Math.abs(fl(b.indexOf(L(w, "k"))) - f) <= 1) return null;      // it shelters its own king: that is its job
+  const next = own.filter((q) => Math.abs(fl(q) - f) === 1), open = `nothing shields it on the ${F[f]}-file`;
+  if (!next.length && at.length && rk(s, w) > 2) return `no pawn can protect it, and ${the(b, at[0])} attacks it`;
+  if (their.some((q) => fl(q) === f && rk(q, w) > rk(s, w))) return null;
+  if (!next.length) return `no pawn can protect it, and ${open}`;
+  if (next.every((q) => rk(q, w) > rk(s, w)) && their.some((q) => attacks(b, q).includes(s + up))) return `the pawns beside it have gone ahead, an enemy pawn guards ${sn(s + up)}, and ${open}`;
+  return null;
+}
+// [{k, good, w: weight, t: what happens, keep: what stays right when another move is played, q: squares}] for the side that moves
+export function swing(b, s, t) {
+  const x = play(b, s, t), w = white(b[s]), foe = !w, me = kind(b[s]), out = [];
+  const add = (k, good, wt, q, txt, keep) => out.push({ k: `${k}${q}`, good, w: wt, q, t: txt, keep });
+  const men = (c) => [...b.keys()].filter((q) => b[q] && x[q] === b[q] && q !== s && q !== t && white(b[q]) === c);
+  const val = (q) => VAL[kind(b[q])], took = b[t] ? VAL[kind(b[t])] : 0, room = (z, q) => free(z, q).length;
+  const own = men(w), their = men(foe), kb = b.indexOf(L(w, "k")), kx = x.indexOf(L(w, "k"));
+  const check = attackers(x, x.indexOf(L(foe, "k")), w).length > 0;
+  const back = b[t] && attackers(x, t, foe).length > 0;        // it has taken something and can be taken back: its own threats do not last
+  const here = me === "k" ? null : lost(x, t, took);
+  if (here !== null) add("self", false, 9 + VAL[me], t, `${the(x, here)} can take it there`, "it cannot be taken there");
+  else if (me !== "k" && lost(b, s) !== null && lost(b, s) !== t) add("out", true, 6 + VAL[me], s, `the ${NAMES[me]} gets out of danger: on ${sn(s)} ${the(b, lost(b, s))} could take it`);
+  if (me === "k" && Math.abs(t - s) === 2) add("castle", true, 6, t, `it castles: the king goes behind its pawns and the rook comes to ${sn((s + t) / 2)}`);
+  for (const q of own) {
+    if (kind(b[q]) === "k") continue;
+    const was = lost(b, q), now = lost(x, q), T = the(b, q);
+    if (now !== null && was === null) add("hang", false, 8 + val(q), q, `${T} can be taken by ${the(x, now)}${attacks(b, s).includes(q) ? `, because ${me === "k" ? "the king" : `the ${NAMES[me]}`} no longer protects it` : attackers(b, q, foe).includes(now) ? "" : ", because the line to it is open"}`, `${T} stays safe`);
+    else if (now !== null && was !== null) add("left", false, val(q) > took ? 7 + val(q) : 1, q, attackers(x, q, w).length > attackers(b, q, w).length ? `it protects ${T}, but ${the(x, now)} is worth less and can still take it` : `it does nothing for ${T}, which ${the(x, now)} can take`, `${T} is no longer in danger`);
+    else if (now === null && was !== null) add("save", true, 6 + val(q), q, `${T} is no longer in danger`);
+    if (kind(b[q]) === "p") { const a = pawnWeak(b, q), z = pawnWeak(x, q); if (z && !a && now === null) add("weak", false, 4, q, `the pawn on ${sn(q)} becomes weak: ${z}`, `the pawn on ${sn(q)} does not become weak`); continue; }
+    const pb = pinner(b, q), px = pinner(x, q);
+    if (px !== null && pb === null) add("pin", false, 5, q, `${T} is now pinned to its own king by ${the(x, px)}`, `${T} is not pinned`);
+    if (px === null && pb !== null) add("unpin", true, 4.5, q, `${T} is no longer pinned`);
+    const r0 = room(b, q), r1 = room(x, q);
+    if (r0 - r1 >= 3 && r1 <= r0 / 2) add("shut", false, 3, q, `${T} has ${r1 || "no"} safe square${r1 === 1 ? "" : "s"} left; it had ${r0}`, `${T} keeps its squares`);
+    if (r1 - r0 >= 3 && r0 <= r1 / 2) add("open", true, 3.2, q, `it makes room for ${T}: ${r1} safe squares instead of ${r0}`);
+  }
+  for (const q of their) {
+    const T = the(b, q), k = kind(b[q]);
+    if (k === "k") continue;
+    if (lost(x, q) !== null && lost(b, q) === null && !(back && !attackers(x, q, w).some((p) => p !== t))) add("hit", true, 5 + val(q), q, `it threatens ${T}`);
+    if (k === "p") { if (passed(x, q) && !passed(b, q)) add("pass", false, 4.5, q, `${T} becomes a passed pawn`, `${T} does not become a passed pawn`); const z = pawnWeak(x, q); if (z && !pawnWeak(b, q) && lost(x, q) === null) add("theirs", true, 3.5, q, `${T} becomes weak: ${z}`); continue; }
+    const r0 = room(b, q), r1 = room(x, q);
+    if (!check && r1 - r0 >= 4) add("wake", false, 3, q, `${T} gets more room: ${r1} safe squares instead of ${r0}`, `${T} gets no extra room`);
+    const lose = k === "n" && !check && !b[t] && here === null ? free(b, q).filter((z) => attacks(x, t).includes(z) && !free(x, q).includes(z) && z !== t) : [];
+    if (lose.length >= 2) add("deny", true, 3, q, `it takes ${and(lose.slice(0, 3).map(sn))} away from ${T}`);
+    if (!check && !lose.length && r0 - r1 >= 4) add("tame", true, 3, q, `it takes room from ${T}: ${r1 || "no"} safe square${r1 === 1 ? "" : "s"} instead of ${r0}`);
+  }
+  if (check && here === null) add("check", true, 3.3, x.indexOf(L(foe, "k")), "it gives check");
+  // the way of passed pawns
+  for (const p of their.filter((q) => kind(b[q]) === "p" && passed(b, q) && rk(q, foe) >= 5)) {
+    const way = []; for (let q = p + (w ? -8 : 8); q >= 0 && q < 64; q += w ? -8 : 8) way.push(q);
+    const held = (z) => way.some((q) => (z[q] && white(z[q]) === w) || attackers(z, q, w).length);
+    if (held(b) && !held(x)) add("path", false, 7, p, `nothing stops the passed pawn on ${sn(p)} any more`, `the passed pawn on ${sn(p)} stays under control`);
+    if (!held(b) && held(x)) add("stop", true, 6, p, `it stops the passed pawn on ${sn(p)}`);
+  }
+  // squares that no pawn can guard any more, with an enemy knight or bishop ready to use them
+  if (me === "p" && !b[t] && fl(s) === fl(t)) for (const df of [-1, 1]) {
+    const f = fl(s) + df, r = rk(s, w) + 1, q = f < 0 || f > 7 || r > 5 || r < 3 ? null : (w ? r - 1 : 8 - r) * 8 + f;
+    if (q === null || (x[q] && kind(x[q]) === "p")) continue;
+    const can = (z) => all(z, L(w, "p")).some((p) => Math.abs(fl(p) - f) === 1 && rk(p, w) < r);
+    const guest = their.find((p) => kind(b[p]) === "n" && attacks(x, p).includes(q));
+    if (can(b) && !can(x) && guest !== undefined) add("hole", false, 3.5, q, `no pawn can guard ${sn(q)} any more, and ${the(b, guest)} can go there`, `a pawn can still guard ${sn(q)}`);
+  }
+  if (b.includes(L(foe, "q")) && x.includes(L(foe, "q"))) {
+    const a = kingState(b, kb), z = kingState(x, kx), new1 = z.why.filter((y) => !a.why.includes(y) && !/stand in front|stands in front/.test(y))[0];
+    if (a.n !== undefined && z.n !== undefined && a.n - z.n >= 2 && new1) add("king", false, 4.5, kx, `its own king is less safe: ${new1}`, "its own king stays safer");
+  }
+  const o = (p, q) => q.w - p.w;
+  return { good: out.filter((z) => z.good).sort(o), bad: out.filter((z) => !z.good).sort(o) };
+}
+// two or more pieces that aim at the same thing: {q, by, text}, and the ones that are still at home
+export function team(b, w) {
+  const foe = !w, k = b.indexOf(L(foe, "k")), men = [...b.keys()].filter((q) => b[q] && white(b[q]) === w && !"pk".includes(kind(b[q]))), ring = attacks(b, k);
+  let best = null;
+  for (let q = 0; q < 64; q++) {
+    const near = ring.includes(q), man = b[q] && white(b[q]) === foe && kind(b[q]) !== "k";
+    if (!man && !(near && !b[q])) continue;
+    const by = men.filter((p) => attacks(b, p).includes(q)); if (by.length < 2) continue;
+    const d = attackers(b, q, foe).length, wt = by.length * 2 - d + (near ? 1.5 : 0) + (man ? 1 + (pawnish(b, q) ? 1 : 0) : 0);
+    if (!best || wt > best.w) best = { q, by, w: wt, near, man, d };
+  }
+  if (best && best.w < 3) best = null;
+  const n = { n: [1, 6], b: [2, 5] }, home = men.filter((q) => rk(q, w) === 1 && n[kind(b[q])]?.includes(fl(q)));
+  return { goal: best && { q: best.q, by: best.by, text: `${and(best.by.map((p) => the(b, p)))} ${best.by.length > 2 ? "all" : "both"} aim at ${best.man ? the(b, best.q) : sn(best.q)}${best.near ? ", next to the enemy king" : ""}` }, home };
+}
+const pawnish = (b, q) => kind(b[q]) === "p" && !!pawnWeak(b, q);

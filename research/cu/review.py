@@ -847,11 +847,14 @@ DEPTH = {"deep": dict(nodes=None, multipv=5, verify=None, jump=None, block=0, ex
          # max: for one game that matters; unstable positions need millions of nodes before the first choice settles
          "max": dict(nodes=600_000, multipv=5, verify=4_000_000, jump=8_000_000, block=0, extend=200_000, settle=10_000_000, verify_max=40, deep_max=16, tests=600_000, play=200_000, worth=60_000, costs=20_000),
          "fast": dict(nodes=40_000, multipv=3, verify=180_000, jump=600_000, block=16, extend=20_000, stubborn=80_000, verify_max=16, deep_max=6, tests=40_000, play=12_000, worth=2_000, costs=1_000, maps="moves"),
+         "first": dict(nodes=20_000, multipv=3, verify=1, jump=1, block=16, extend=0, verify_max=1, deep_max=0, first=True),
          "instant": dict(nodes=12_000, multipv=3, verify=60_000, jump=200_000, block=16, extend=6_000, stubborn=30_000, verify_max=16, deep_max=4, tests=12_000, play=2_500, worth=700, costs=250, maps="moves")}
 
 
 def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, progress=None, endgame_min_cp: int = 10, deep_max: int = 16,
-                verify_max: int = 40, depth: str = "deep") -> dict:
+                verify_max: int = 40, depth: str = "deep", grid: bool = True) -> dict:
+    """grid=False: without the squares of the pieces; web.py adds them afterwards. depth "first": evaluations, marks and
+    lines from one short search, nothing is checked again: the page that is shown while the real review is being made."""
     from . import book as BK
     from . import endgame_ideas as EG
     from .tactic_words import NAME as PNAME, motif
@@ -882,6 +885,8 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
     res = dict(zip(live, pool.analyse(live, nodes=nodes, multipv=mpv, shared=block)))
     # sharp positions get a deeper look: a mating attack or a long run of checks is where a short search misses
     # mates and misjudges which capture is best (at most deep_max positions, deep_nodes each)
+    first = D.get("first")
+
     def _sharp(r_):
         if not r_ or not r_.lines or not r_.lines[0].pv:
             return False
@@ -928,7 +933,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
     for _, a_, b_ in small:
         verify += [a_, b_]
     verify = list(dict.fromkeys(verify))[:verify_max + (24 if depth in ("deep", "max") else 0)]
-    if verify:
+    if verify and not first:
         say(f"verifying {len(verify) // 2} marked moves with a deeper search")
         for f, r_ in zip(verify, pool.analyse(verify, nodes=vnodes, multipv=mpv, shared=block and 2)):
             if r_ and r_.lines:
@@ -948,7 +953,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
                 jumps.append((gain_, i_))
     jumps.sort(reverse=True)
     jf = list(dict.fromkeys(f for _, i_ in jumps[:4] for f in (fens[i_ - 1], fens[i_])))
-    if jf:
+    if jf and not first:
         say(f"looking deeper at {len(jf)} positions before a hidden shot")
         for f, r_ in zip(jf, pool.analyse(jf, nodes=jnodes, multipv=mpv, shared=block and 2)):
             if r_ and r_.lines:
@@ -956,13 +961,13 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
     sharp = [f for f in live if _sharp(res.get(f)) and f not in verify]
     sharp.sort(key=lambda f: -abs(res[f].lines[0].cp or 0))
     deep_nodes = vnodes
-    if sharp:
+    if sharp and not first:
         say(f"deeper search: {len(sharp[:deep_max])} sharp positions")
         for f, r_ in zip(sharp[:deep_max], pool.analyse(sharp[:deep_max], nodes=deep_nodes, multipv=mpv, shared=block and 1)):
             if r_ and r_.lines:
                 res[f] = r_
     # the move that is recommended instead of a marked move is played and searched itself: advice that fails is worse than none
-    for _ in range(2):
+    for _ in range(0 if first else 2):
         adv = []
         for i_, mv_ in enumerate(moves):
             r0_, r1_ = res.get(fens[i_]), res.get(fens[i_ + 1])
@@ -987,9 +992,10 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
                 res[fens[i_]] = r_
     if D.get("settle"):
         _settle(pool, res, boards, moves, fens, D["settle"], say)
-    _stubborn(pool, res, boards, moves, fens, D.get("stubborn") or min(400_000, (vnodes or 300_000)), say)
-    extend_lines(pool, [l_ for r_ in res.values() if r_ for l_ in r_.lines[:2]], [r_.fen for r_ in res.values() if r_
-                                                                                  for _ in r_.lines[:2]], D["extend"] or nodes)
+    if not first:
+        _stubborn(pool, res, boards, moves, fens, D.get("stubborn") or min(400_000, (vnodes or 300_000)), say)
+        extend_lines(pool, [l_ for r_ in res.values() if r_ for l_ in r_.lines[:2]], [r_.fen for r_ in res.values() if r_
+                                                                                      for _ in r_.lines[:2]], D["extend"] or nodes)
     phases = DV.names(boards)                      # the rule Lichess uses, no move numbers
     for r_ in res.values():                                # a rook or a bishop is only promoted to when a queen would be worse
         ls = r_.lines if r_ else []
@@ -998,7 +1004,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
             if k and ls[k].mate == ls[0].mate and abs((ls[k].cp or 0) - (ls[0].cp or 0)) < 30:
                 ls[0], ls[k] = ls[k], ls[0]
     eg_f = [f for f, x, ph in zip(fens, boards, phases) if ph == "endgame" and res.get(f) and res[f].lines]
-    if eg_f:
+    if eg_f and not first:
         extend_lines(pool, [res[f].lines[0] for f in eg_f], eg_f, D["extend"] or nodes, target=16)
     # opening theory: a move is theory while masters played it often (or it is a named line), up to the first deviation
     theo, opening = [], (None, None)
@@ -1026,7 +1032,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
             j = _sac_job(b, c)
             if j:
                 jobs[(i, c.uci())] = j
-    if jobs:
+    if jobs and not first:
         say(f"tactics: {len(jobs)} sacrifice checks")
         sr = pool.analyse(list({j["fen"] for j in jobs.values()}), nodes=nodes)
         sres = dict(zip(list({j["fen"] for j in jobs.values()}), sr))
@@ -1380,6 +1386,9 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
             new_ = re.sub(r"(?:; |: |^)?it wins (back )?((?:a|the|two|three|four|new) [^;.]+?)(?=[;.]|$)", _fix, t_)
             new_ = re.sub(r":\s*;", ":", new_).replace(": .", ".").replace("::", ":")
             q[fld] = _dedup_parts(new_)
+    if first:
+        res_["draft"] = True
+        return res_
     # the coach view: story, key moments, lessons and one plain sentence per move, built from the checked facts
     try:
         from . import maia as MAIA
@@ -1387,7 +1396,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
             MAIA.annotate(res_["plies"], res_.get("headers") or {})
     except Exception:    # noqa: BLE001
         pass
-    second_pass(res_, pool, D)
+    second_pass(res_, pool, D, grid)
     try:
         from . import coach_view as CV
         res_["coach_view"] = CV.build_levels(res_)
@@ -1397,7 +1406,7 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
     return res_
 
 
-def second_pass(g: dict, pool: EnginePool, D: dict) -> None:
+def second_pass(g: dict, pool: EnginePool, D: dict, grid: bool = True) -> None:
     """After the moves are judged: what every piece is worth here and on the other squares, the big lines at the start of a phase and
     the plans, each of them tested. Works on a finished review as well (scripts/rebuild_coach.py --tests)."""
     from . import briefing as BR
@@ -1425,7 +1434,7 @@ def second_pass(g: dict, pool: EnginePool, D: dict) -> None:
             q.pop("map", None)
             if m_:
                 q["map"] = m_
-        g["end_map"] = (mp[-1] or {}) | WO.add(plies, boards[-1].fen(), pool, D["worth"], D["costs"])        # after this "v" is the measured worth, for both sides
+        g["end_map"] = (mp[-1] or {}) | WO.add(plies, boards[-1].fen(), pool, D["worth"], D["costs"] if grid else 0)        # after this "v" is the measured worth, for both sides
         g["briefing_tests"] = BR.test(pool, boards, begin, mp, tn, D["play"])
         g["journeys"] = JN.test(plies, pool, max(tn // 3, 8_000))
 

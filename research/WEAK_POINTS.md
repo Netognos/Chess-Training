@@ -103,3 +103,15 @@ These checks only see what they can test on the board; they do not judge whether
 
 Repaired afterwards, not scored again: losses in lost positions, pins against the queen, kings on the back rank. Still open: a reason for every number that is
 0.4 away from normal, the king judged after a trade is over. `scripts/worth_check.py` measures steadiness and tests ticks and costs with a longer search.
+
+### The squares: why good, why bad, what is better (24 December, seven testers of 1000 to 2200, new games every round)
+
+| Round | Scores | Main fault found | Repair |
+|---|---|---|---|
+| 1 | 5, 4, 5 | the best move of the review had a minus in the grid; a reason that also held for the better move | one truth for both; contrast with the better move |
+| 2 | 5, 6 | "can be taken" while the engine line does something else | the reason must happen in the line |
+| 3 | 5, 5 | "why better" scored 3; ticks of 0.6 to 1.0 | the review's own reason first; the scale of the short searches is compared too |
+| 4 | 5.5 | "only one piece" 4 of 6 right; side effects before the main point | a clear margin is needed; ranking still open |
+
+Verdicts in round 4: 9 of 9 ticks and 37 of 37 minus squares right. Still open: the opponent's threat should come first when the best move answers it, a reason that
+stays true after the better move, a missed chance and a real loss are one number, isolated pawns that nobody attacks are not marked. Checker: `scripts/swing_check.py`.

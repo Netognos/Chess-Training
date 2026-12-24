@@ -82,7 +82,7 @@ python -m http.server 8000
 | `reader.js` | "Read the position": rule-based position breakdown |
 | `engine.js` | Stockfish (UCI) wrapper |
 | `board.js` | Chessboard (tap or drag) |
-| `coachreview.js`, `coachworker.js`, `coachengine.js`, `coach/` | Coach reviews on the device: the Python coach of `research/cu` in WebAssembly, with Stockfish in the same worker |
+| `coachreview.js`, `coachworker.js`, `engineworker.js`, `coachengine.js`, `coach/` | Coach reviews on the device: the Python coach of `research/cu` in WebAssembly, with one Stockfish per processor core |
 | `data.js` | Endgame positions, training advice, starter repertoires |
 | `vendor/` | chess.js (BSD-2), Stockfish 19 lite WASM (GPLv3) |
 

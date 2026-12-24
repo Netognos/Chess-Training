@@ -46,5 +46,6 @@ import sys
 sys.path[:0] = ["/app", "/app/research"]
 sys.setrecursionlimit(3000)
 from cu import web
+web.warm()
 web.start(search)
 `;
