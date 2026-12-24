@@ -95,6 +95,8 @@ def why(x: chess.Board, m: chess.Move, nxt: chess.Move | None, last: chess.Move 
     if pt == P and _passed(x, m.from_square):
         return f"pushes the passed pawn: {8 - _rk(m.to_square, c)} more step{'s' if 8 - _rk(m.to_square, c) != 1 else ''}", 6
     r, w = _reason(x, m.from_square, m.to_square, c)
+    if pt == R and "-file" in r:                                   # a rook on its file: that is the plan, whatever else it does
+        return r, max(w, 4.6)
     e, g = enables(x, m, nxt), guards(x, m)
     if w >= 5:
         return r, w

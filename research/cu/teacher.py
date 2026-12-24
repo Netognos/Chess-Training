@@ -473,7 +473,7 @@ def _bridge(ps: list, a: int, z: int, was: float) -> list:
 def _centre(b: chess.Board) -> str:
     """'; White had pawns on d4 and c5, Black on d5 and e4, and they block each other'"""
     z = {c: [chess.square_name(s) for s in chess.scan_forward(b.pieces_mask(chess.PAWN, c)) if chess.square_file(s) in (2, 3, 4) and chess.square_rank(s) in (3, 4)] for c in (True, False)}
-    say = lambda xs: "pawns on " + " and ".join(xs) if len(xs) > 1 else f"a pawn on {xs[0]}"                 # noqa: E731
+    say = lambda xs: "pawns on " + (", ".join(xs[:-1]) + " and " + xs[-1]) if len(xs) > 1 else f"a pawn on {xs[0]}"                 # noqa: E731
     if not z[True] and not z[False]:
         return ""
     lock = sum(chess.square_name(chess.parse_square(s) + 8) in z[False] for s in z[True])
@@ -758,7 +758,7 @@ def opening(g: dict, main: list = ()) -> str:
         a = (q.get("alternatives") or [None])[0]
         pw = _purpose(q["fen"], a["uci"]) if a and a["san"] != q["san"] else ""
         pw = "" if "escape square" in pw else pw
-        t += f" The move to remember is {_nm(q)}" + (f": {w}" if w else "") + "." + (f" {_num(chess.Board(q['fen']))}{a['san']} {pw}." if pw else "")
+        t += f" The move to remember is {_nm(q)}" + (f": {w}" if w else "") + "." + (f" Better was {_num(chess.Board(q['fen']))}{a['san']}{'' if pw.startswith('which') else ':'} {pw if pw.startswith('which') else 'it ' + pw}." if pw else "")
     return t
 
 
