@@ -75,3 +75,21 @@ def test_a_reason_for_both_moves_is_none_and_the_order_is_explained():
     MO.test(dict(plies=[q, nx]), Pool(), 1000)
     assert q["order"].startswith("Both Qh4 and Ne2 protect the pawn on d4. With Qh4 first, Ne2 is not needed: after Qh4 O-O, Be3")
     assert [x["name"] for x in q["lines"]] == ["Qh4, and then O-O too", "Qh4 one move later"]
+
+
+def test_a_mate_that_starts_with_checks_is_seen():
+    """28.Qxe8 takes a rook and allows Nf2+ Kg1 Nh3+ Kh1 Qg1+ Rxg1 Nf2#."""
+    import chess
+    from cu import mates as MT
+    b = chess.Board("4r3/pp1npQbk/7B/2p4p/3q2n1/6R1/P5PP/5R1K w - - 0 28")
+    bad = {}
+    for m in b.legal_moves:
+        x = b.copy()
+        x.push(m)
+        bad[m.uci()] = MT.by_checks(x)
+    assert len(bad["f7e8"]) == 7 and bad["f7f2"] and bad["f7e7"] and bad["f7h5"] is None
+    x = b.copy()
+    x.push_uci("f7e8")
+    for m in bad["f7e8"]:
+        x.push(m)
+    assert x.is_checkmate()

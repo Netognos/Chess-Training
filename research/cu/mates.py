@@ -1,18 +1,24 @@
 """Mate by checks only: a short search of the engine misses a mate in three or four when it starts with a sacrifice. Following
-nothing but the checks is exact for this one question and takes a millisecond or so."""
+nothing but the checks is exact for this one question and takes about two milliseconds."""
 from __future__ import annotations
 
 import chess
 
 
-def by_checks(b: chess.Board, most: int = 4, budget: int = 500) -> list | None:
+def by_checks(b: chess.Board, most: int = 4, budget: int = 250) -> list | None:
     """The side to move mates with checks in at most `most` moves whatever is answered: the line with the longest defence, else None.
     budget: positions looked at; without an answer in that time, None."""
     left = [budget]
 
     def attack(n: int) -> list | None:
         ms = []
+        k = b.king(not b.turn)
+        near = [chess.BB_KNIGHT_ATTACKS[k], chess.BB_DIAG_ATTACKS[k][0] | chess.BB_FILE_ATTACKS[k][0] | chess.BB_RANK_ATTACKS[k][0]]      # squares that see the king on an empty board
         for m in b.legal_moves:
+            # a check comes from the square of arrival, or a line is opened: everything else is skipped without looking
+            to = chess.BB_SQUARES[m.to_square]
+            if not (to & (near[0] | near[1]) or m.promotion or chess.BB_SQUARES[m.from_square] & near[1]):
+                continue
             if b.gives_check(m):
                 b.push(m)
                 left[0] -= 1
@@ -46,7 +52,7 @@ def by_checks(b: chess.Board, most: int = 4, budget: int = 500) -> list | None:
         return None
 
     b = b.copy(stack=False)
-    for n in range(1, most + 1):
+    for n in (2, most):
         z = attack(n)
         if z or left[0] < 0:
             return z
