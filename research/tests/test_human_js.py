@@ -12,7 +12,7 @@ const L = { white: { elo: 1500 }, black: { elo: 1620, assumed: true } }, ev = (c
 // White (or Black) plays a2a3 (a7a6): 4 pawns worse than e2e4 (e7e5); the answer x is the only one that punishes it
 const make = (c = "w", o = {}) => { const w = c === "w", s = w ? 1 : -1, fen = `A ${c} - - 0 1`, after = `B ${w ? "b" : "w"} - - 0 1`;
   const [bad, best, mid, ans, soft] = w ? ["a2a3", "e2e4", "d2d3", "d8h4", "h7h6"] : ["a7a6", "e7e5", "d7d6", "d1h5", "h2h3"], mv = (x) => { const m = {}; for (const [u, k] of x) (m[u.slice(0, 2)] ??= []).push([u.slice(2), k, ""]); return m; };
-  const plies = [{ color: c, uci: bad, san: "a3", cls: "blunder", loss: 31, fen, fen_after: after, eval: ev(0), eval_after: ev(-400 * s, o.mate), alternatives: [{ uci: best, san: "e4" }], map: { mv: mv([[best, 0], [mid, 10], [bad, 40]]) } },
+  const plies = [{ ply: 30, color: c, uci: bad, san: "a3", cls: "blunder", loss: 31, fen, fen_after: after, eval: ev(0), eval_after: ev(-400 * s, o.mate), alternatives: [{ uci: best, san: "e4" }], map: { mv: mv([[best, 0], [mid, 10], [bad, 40]]) } },
     { color: w ? "b" : "w", uci: o.reply === "ans" ? ans : soft, san: o.reply === "ans" ? "Qh4" : "h6", cls: "good", fen: after, alternatives: [{ uci: ans, san: "Qh4" }], map: { mv: mv([[ans, 0], [soft, 40]]) } }];
   const pr = (own, rep) => ({ [H.key(fen, ...(w ? [1500, 1620] : [1620, 1500]))]: { [best]: own[0], [mid]: own[1], [bad]: own[2] }, [H.key(after, ...(w ? [1620, 1500] : [1500, 1620]))]: { [ans]: rep, [soft]: 1 - rep } });
   return { r: { plies }, pr, fen }; };
@@ -50,7 +50,7 @@ def test_one_case_per_label(out):
 
 
 def test_safety(out):
-    assert out["mate"]["l"]["key"] == out["mateBlack"]["l"]["key"] == "normal"      # mate in one is never hard to punish
+    assert out["mate"]["l"]["key"] is out["mateBlack"]["l"]["key"] is None      # mate in one is never hard to punish
     assert out["noMap"] == {"need": ["own", "reply"], "todo": 0, "key": "absent"}
     assert out["noNextMap"]["key"] == "absent" and out["noProb"]["key"] == "absent" and out["noProb"]["todo"] == 1
     assert out["last"]["key"] == "hard" and out["lastNoMap"]["key"] == "normal"
@@ -65,12 +65,12 @@ def test_texts(out):
     assert club == dict(
         find="Most players around 1500 find a good move here, such as e4.",
         avoid="e4 is hard to see, but most players around 1500 avoid a3.",
-        normal="Few players around 1500 find e4. Normal to miss.",
-        strong="Even strong club players often miss e4. Normal to miss.",
-        hard="Most opponents around 1600 miss Qh4. White is then usually no worse.",
-        punished="Most opponents around 1600 miss Qh4. In the game it was found.")
+        normal="Hard to see: few players around 1500 find e4.",
+        strong="Hard to see: even strong club players often miss e4.",
+        hard="The punishment is Qh4, but most opponents around 1600 miss it, so it often goes unpunished.",
+        punished="The punishment is Qh4, but most opponents around 1600 miss it. In the game it was found.")
     assert out["punished"]["side"].endswith("Yours found it.")
-    assert out["find"]["t"][2].startswith("About 7 in 10 players") and out["hard"]["t"][2].startswith("About 1 in 10 opponents")
+    assert out["find"]["t"][2].startswith("About 7 in 10 players") and out["hard"]["t"][2].startswith("The punishment is Qh4: about 1 in 10 opponents")
     assert all(len(t) <= 110 for k in club for t in out[k]["t"])
     assert "Black 1620 (assumed)" in out["find"]["ex"][1] and "model of human play" in out["find"]["ex"][1]
     assert out["find"]["ov"] == "Your only mistake was one you could find."

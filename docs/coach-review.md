@@ -120,6 +120,8 @@ Before that `review.py` looks for the most stubborn defence in every punishing l
 | `research/cu/square_map.py`, `journey.py` | worth of the pieces on every square; where a piece is going |
 | `research/cu/playout.py` | does a plan hold against the best replies? |
 | `research/cu/briefing.py`, `structures.py` | the big lines at the start of a phase; pawn structures and their plans |
+| `research/cu/how.py` | how a plan is carried out: target, what is needed, first moves, how the other side holds it; key squares in pawn endings |
+| `rating.js`, `humanworker.js`, `human.js`, `humanview.js`, `maia/` | what players of this level find (Maia-2, MIT, 21 MB, asked once and then kept): ratings of every site to the Lichess rapid scale, the labels "You could find this", "Normal to miss", "Hard to punish", and the order of the training |
 | `research/cu/plan_windows.py`, `follow.py` | plans several engine lines share; the plan after each move (blue arrows) |
 | `research/cu/coach_view.py`, `line_notes.py`, `long_view.py`, `consequence.py` | key moments, the words for a move, long-term effects |
 | `research/cu/story.py`, `aspects.py` | the game by phase; summary, good and bad per part |

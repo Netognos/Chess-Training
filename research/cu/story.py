@@ -115,8 +115,9 @@ def asked(card: dict) -> list:
     for sd in ("white", "black"):
         rows = {r["k"]: r["t"].rstrip(".") for r in card["sides"].get(sd) or []}
         t = []
-        if rows.get("Where to play"):
-            t.append(rows["Where to play"][0].lower() + rows["Where to play"][1:])
+        where = ((card.get("place") or {}).get(sd) or rows.get("Where to play") or "").rstrip(".")
+        if where:
+            t.append(where[0].lower() + where[1:])
         br = rows.get("Key pawn break")
         way = re.match(r"([a-h])(\d)-\1(\d)", br or "") if isinstance(br, str) else None
         if br and not (way and abs(int(way[2]) - int(way[3])) <= 2):
@@ -125,8 +126,8 @@ def asked(card: dict) -> list:
             t.append(f"with the break {br.split(':')[0]}")
         if t:
             out.append(f"{sd.capitalize()} had to play {', '.join(t)}.")
-        elif rows.get("Wants to play"):
-            first = re.match(r"1\. (.*?)(?:; 2\.|$)", rows["Wants to play"])
+        elif rows.get("Next moves"):
+            first = re.match(r"1\. (.*?)(?:; 2\.|$)", rows["Next moves"])
             if first:
                 out.append(f"{sd.capitalize()}'s first task was {first[1]}.")
     return out

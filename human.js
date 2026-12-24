@@ -55,6 +55,13 @@ const pieceOn = (fen, sq) => {
   return { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" }[x] || null;
 };
 
+// short notation of a move, good enough for a sentence (two pieces that can go to the same square are not told apart)
+const san = (fen, u) => {
+  const m = pieceOn(fen, u.slice(0, 2)), to = u.slice(2, 4), x = pieceOn(fen, to) || (m === "pawn" && u[0] !== u[2]) ? "x" : "";
+  if (m === "king" && Math.abs(u.charCodeAt(0) - u.charCodeAt(2)) > 1) return u[2] > "e" ? "O-O" : "O-O-O";
+  return m === "pawn" ? `${x ? `${u[0]}x` : ""}${to}${u[4] ? `=${u[4].toUpperCase()}` : ""}` : `${{ knight: "N", bishop: "B", rook: "R", queen: "Q", king: "K" }[m]}${x}${to}`;
+};
+
 // ---------- the labels. F: finds a good move; V: avoids this mistake; H: the opponent punishes it; left: what it costs after the usual replies
 function label(review, k, probs, levels) {
   const p = review.plies[k], nx = next(review, k), c = p.color, sg = c === "w" ? 1 : -1, own = elo(levels, c), opp = elo(levels, other(c));
@@ -63,6 +70,7 @@ function label(review, k, probs, levels) {
   const base = sg * cpOf(p.eval), W = wp(base), good = (x) => x <= 3 || W - wp(base - 10 * x) <= 4;
   const F = share(pr, C, good), V = share(pr, C, (x) => W - wp(base - 10 * x) <= p.loss / 2);
   const at = (q) => { const d = probs[q]; return d ? share(d, C, good) : null; };
+  const seen = Object.keys(pr).filter((u) => C[u.slice(0, 4)] !== undefined && good(C[u.slice(0, 4)])).sort((x, y) => pr[y] - pr[x])[0];      // the good move that they play most
   let H = null, left = null, punished = null, calm = 0, tempt = null;
   const D = costs(nextMap(review, k));
   if (nx && !D) return null;                                             // the squares after the move are still on their way: "hard" cannot be ruled out
@@ -79,12 +87,19 @@ function label(review, k, probs, levels) {
     const x = nx ? D[nx.uci.slice(0, 4)] : undefined;
     if (x !== undefined) punished = keeps(x);
   }
+  const alt0 = p.alternatives?.[0], ply = p.ply ?? k;
   const m = p.eval_after?.mate, mated = m && Math.abs(m) === 1 && m * sg < 0;             // mate in one is never "hard to punish"
-  const hard = H !== null && left !== null && !mated && H <= LIM.hard && left <= LIM.left * p.loss;
-  const alt = p.alternatives?.[0], ans = nx?.alternatives?.[0]?.san || (p.lines || []).find((l) => l.kind === "refutation")?.moves?.find((x, i) => i || x.uci !== p.uci)?.san;
+  // a move that lets a win slip is about finding the win, not about the answer; a move that loses a lot at once is about avoiding it
+  const after = p.eval_after ? sg * cpOf(p.eval_after) : 0, chance = p.mark === "missed" || base >= 250 && after > -150, quick = m && m * sg < 0 && Math.abs(m) <= 3;
+  const plain = alt0 && /x/.test(alt0.san) && ply < 24 || ply < 12;                       // a capture in the opening, or a book position: nobody "often misses" it
+  // a small man that simply takes a bigger one is no hidden move, whatever the model says
+  const VAL = { pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9, king: 99 }, easy = (fen, u) => u && pieceOn(fen, u.slice(2, 4)) && VAL[pieceOn(fen, u.slice(2, 4))] >= VAL[pieceOn(fen, u.slice(0, 2))];
+  const real = after <= -50 || base - after >= 200;                                         // there is something to punish
+  const hard = real && !easy(p.fen_after, nx?.alternatives?.[0]?.uci) && !chance && H !== null && left !== null && !mated && H <= LIM.hard && left <= LIM.left * p.loss;
+  const alt = alt0, ans = nx?.alternatives?.[0]?.san || (p.lines || []).find((l) => l.kind === "refutation")?.moves?.find((x, i) => i || x.uci !== p.uci)?.san;
   return {
-    key: hard ? "hard" : F >= LIM.found || V >= LIM.avoid ? "find" : F <= (own >= 1850 ? LIM.top : LIM.normal) && V <= LIM.vn ? "normal" : null,
-    F, V, H, left, calm, tempt, loss: p.loss, better: alt?.san || null, bestP: alt ? pr[alt.uci] ?? null : null, reply: ans || null, punished,
+    key: hard ? "hard" : F >= LIM.found || V >= LIM.avoid ? "find" : !quick && !plain && !easy(p.fen, alt0?.uci) && F <= (own >= 1850 ? LIM.top : LIM.normal) && V <= LIM.vn ? "normal" : null,
+    F, V, seen: seen && san(p.fen, seen), H, left, calm: after >= base - 400 ? calm : 0, tempt, loss: p.loss, better: alt?.san || null, bestP: alt ? pr[alt.uci] ?? null : null, reply: ans || null, punished,
     strong: at(key(p.fen, TOP, TOP)), up: at(key(p.fen, own + 200, own + 200)), rated: { color: c, own, opp },
   };
 }
@@ -96,7 +111,7 @@ export function labels(review, probs, levels) {
 }
 
 // ---------- the words
-const around = (e) => { const r = Math.round(e / 100) * 100; return r <= 1000 ? "rated 1000 or lower" : r >= TOP ? "rated 2000 or higher" : `around ${r}`; };
+const around = (e) => { const r = Math.round(e / 100) * 100; return r <= 1000 ? "rated 1000 or lower" : r >= TOP ? "rated 2000+" : `around ${r}`; };
 const rough = (p) => { const n = Math.round(p * 10); return n < 1 ? "fewer than 1 in 10" : n > 9 ? "almost all" : `about ${n} in 10`; };
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 export const chip = (l, mine = true) => (!l?.key ? "" : { find: mine ? "You could find this" : "Findable", normal: "Normal to miss", hard: "Hard to punish" }[l.key]);
@@ -107,23 +122,24 @@ export function sentence(l, review, k, levels, voice = "club", side = null) {
   const p = review.plies[k], c = p.color, r = around(elo(levels, c)), adv = voice === "advanced", beg = voice === "beginner", X = l.better;
   if (l.key === "find") {
     if (l.F >= LIM.found) {
-      const who = adv ? `${cap(rough(l.F))} players ${r}` : `Most players ${r}`, name = X && l.bestP >= LIM.name;
-      return beg ? `${who} see a good move here${name ? `: ${X}` : ""}.` : `${who} find a good move here${name ? `, such as ${X}` : ""}.`;
+      const who = adv ? `${cap(rough(l.F))} players ${r}` : `Most players ${r}`, name = X && l.bestP >= LIM.name ? X : l.seen;
+      return beg ? `${who} see a good move here${name ? `: ${name}` : ""}.` : `${who} find a good move here${name ? `, such as ${name}` : ""}.`;
     }
     const who = adv ? `${rough(l.V)} players ${r}` : `most players ${r}`, hid = X && l.F <= LIM.normal;
     return hid ? `${X} is hard to see, but ${who} ${beg ? "do not play" : "avoid"} ${p.san}.` : `${cap(who)} ${beg ? "do not play" : "avoid"} ${p.san}.`;
   }
   if (l.key === "normal") {
-    const x = X || "a good move here", end = "Normal to miss.";
-    if (l.strong !== null && l.strong < LIM.strong) return beg ? `Even strong players often miss ${x}. ${end}` : `Even strong club players often miss ${x}${adv ? `; ${rough(l.strong)} find a good move` : ""}. ${end}`;
-    return `${adv ? cap(rough(X ? l.bestP ?? l.F : l.F)) : "Few"} players ${r} ${beg ? "see" : "find"} ${x}. ${end}`;
+    const x = X || "a good move here";
+    if (l.strong !== null && l.strong < LIM.strong) return beg ? `Hard to see: even strong players often miss ${x}.` : `Hard to see: even strong club players often miss ${x}${adv ? `; ${rough(l.strong)} find a good move` : ""}.`;
+    return adv ? `Hard to see: ${rough(X ? l.bestP ?? l.F : l.F)} players ${r} find ${x}.` : `Hard to see: few players ${r} find ${x}.`;
   }
   const o = around(elo(levels, other(c))), nx = next(review, k), a = l.reply;
-  let t = adv ? `${cap(rough(l.H))} opponents ${o} punish this${a ? ` (${a})` : ""}.` : `Most opponents ${o} ${beg ? "do not see" : "miss"} ${a ? a : "the best answer"}${l.tempt ? ` and take with the ${l.tempt}` : ""}.`;
+  const calm = l.calm >= LIM.calm && !l.tempt && !l.punished && voice === "club";
+  let t = adv ? `${a ? `The punishment is ${a}: ` : ""}${a ? rough(l.H) : cap(rough(l.H))} opponents ${o} find it.` : `${a ? `The punishment is ${a}, but most` : "Most"} opponents ${o} ${a ? (l.tempt ? `take with the ${l.tempt}` : beg ? "do not see it" : "miss it") : "miss the best answer"}${calm ? ", so it often goes unpunished" : ""}.`;
   if (l.punished) {
     const same = !a || nx.san === a, who = side && side[0] === c ? "Yours" : "You";
-    t += !side ? (same ? " In the game it was found." : ` ${nx.san} punished it too.`) : same ? ` ${who} found it.` : ` ${who} found ${nx.san}.`;
-  } else if (l.calm >= LIM.calm && !l.tempt && voice === "club") t += ` ${Name(c)} is then usually no worse.`;
+    t += !side ? (same ? " In the game it was found." : ` ${nx.san} punished it too.`) : same ? ` ${who} found it.` : ` ${who} played ${nx.san}.`;
+  }
   return t;
 }
 
@@ -132,7 +148,7 @@ export function overview(labels, review, side) {
   const g = { find: [], normal: [], hard: [], open: [], unknown: [] }, s = side[0];
   review.plies.forEach((p, k) => { if (isBad(p) && p.color === s) g[labels[k] ? labels[k].key || "open" : "unknown"].push(k); });
   const n = Object.values(g).reduce((a, x) => a + x.length, 0);
-  const words = { find: "you could find", normal: "normal to miss", hard: "hard to punish", open: "without a clear answer", unknown: "without an estimate" };
+  const words = { find: "you could find", normal: "normal to miss", hard: "hard to punish", open: "that could go either way", unknown: "without an estimate" };
   const only = { find: "was one you could find", normal: "was normal to miss", hard: "was hard to punish", open: "has no clear answer", unknown: "has no estimate" };
   const parts = Object.keys(words).filter((x) => g[x].length).map((x) => ({ key: x, moves: g[x], text: n === 1 ? only[x] : `${g[x].length} ${words[x]}` }));
   const lead = n === 1 ? "Your only mistake" : `Your ${n} mistakes:`;

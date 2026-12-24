@@ -90,7 +90,7 @@ def coach_view(g, cv, h) -> list:
     return out
 
 
-MORE = ("Strongest piece", "Good trade", "Wants to play")          # behind a button in the app
+MORE = ("Second target", "Outposts", "Strongest piece", "Weakest piece", "Good trade")          # behind a button in the app
 
 
 def briefing(c) -> list:

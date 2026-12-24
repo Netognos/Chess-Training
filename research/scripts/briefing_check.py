@@ -117,6 +117,52 @@ def facts(b, c, s, t, clause, where):
         ok("open diagonal", len(att) == int(r[1]), where, clause)
 
 
+def majority(b, c, x, y):
+    """Some stretch of files holds x own pawns, and only y enemy pawns stand there or one file beside it with an own pawn still before them."""
+    own, foe = list(b.pieces(1, c)), list(b.pieces(1, not c))
+    for lo in range(8):
+        for hi in range(lo + 1, 8):
+            ps_ = [p for p in own if lo <= fl(p) <= hi]
+            if len(ps_) == x and fl(min(ps_, key=fl)) == lo and fl(max(ps_, key=fl)) == hi and not (lo and any(fl(p) == lo - 1 for p in own) and hi - lo < 3):
+                st = [e for e in foe if lo - 1 <= fl(e) <= hi + 1 and any(abs(fl(e) - fl(p)) < 2 and rel(e, c) > rel(p, c) for p in ps_)]
+                if len(st) == y and len({fl(p) for p in ps_}) > y:
+                    return True
+    return False
+
+
+MAN = {"pawn": 1, "knight": 2, "bishop": 3, "rook": 4, "queen": 5, "king": 6}
+
+
+def men(t):
+    return {(MAN[z[1]], ps(z[2])) for z in re.finditer(rf"the (pawn|knight|bishop|rook|queen|king) on ({SQ})", t)}
+
+
+def plan(b, c, t, w):
+    """The sentences of cu/how.py: who attacks, who guards, which squares are soft, can the pieces go there."""
+    for z in re.finditer(rf"pawn on ({SQ}): (?:it is )?attacked by (.*?)(?: and|,) guarded by (.*?)\.", t):
+        s = ps(z[1])
+        for txt, side in ((z[2], not b.color_at(s)), (z[3], b.color_at(s))):
+            ok("attackers and guards", men(txt) == {(b.piece_type_at(a), a) for a in b.attackers(side, s)}, w, t)
+    for z in re.finditer(rf"([Nn]othing guards|only the king guards|[Oo]nly the king guards) ({SQ})", t):
+        g = [b.piece_type_at(a) for a in b.attackers(not c, ps(z[2]))]
+        ok("entry square", g == ([] if "othing" in z[1] else [6]), w, t)
+    for z in re.finditer(rf"((?:[NBRQK])?)({SQ}(?:-{SQ})+)", t):
+        path, x = [ps(q) for q in z[2].split("-")], b.copy(stack=False)
+        kind = {"": 1, "N": 2, "B": 3, "R": 4, "Q": 5, "K": 6}[z[1]]
+        if x.piece_type_at(path[0]) != kind:
+            ok("way", False, w, t)
+            continue
+        good = True
+        for p, q in zip(path, path[1:]):
+            x.turn, x.ep_square = x.color_at(p), None
+            good = good and x.is_pseudo_legal(chess.Move(p, q))
+            x.set_piece_at(q, x.remove_piece_at(p))
+        ok("way", good, w, t)
+    z = re.search(rf"passed pawn on ({SQ}), (\d) steps? from", t)
+    if z:
+        ok("passed pawn", passed(b, ps(z[1])) and rel(ps(z[1]), c) + int(z[2]) in (7, 8), w, t)
+
+
 def structure(b, t, where):
     for r in re.finditer(rf"(White|Black) has (?:a passed pawn|passed pawns) on ({SQ})(?: and ({SQ}))?", t):
         for q in filter(None, r.groups()[1:]):
@@ -129,10 +175,8 @@ def structure(b, t, where):
             ok(r[4] + " pawn", b.piece_at(s) == chess.Piece(1, c) and (not near if r[4] == "isolated" else all(rel(p, c) > rel(s, c) for p in near)), where, t)
     for r in re.finditer(r"(White|Black) has doubled pawns on the ([a-h])-file", t):
         ok("doubled pawns", sum(fl(p) == ord(r[2]) - 97 for p in b.pieces(1, r[1] == "White")) >= 2, where, t)
-    for r in re.finditer(r"(White|Black) has (\d) pawns against (\d) on the (queenside|kingside)", t):
-        fs = range(0, 4) if r[4] == "queenside" else range(4, 8)
-        x, y = (sum(fl(p) in fs for p in b.pieces(1, z)) for z in (r[1] == "White", r[1] != "White"))
-        ok("majority", (x, y) == (int(r[2]), int(r[3])), where, t)
+    for r in re.finditer(r"(White|Black) has (\d) pawns against (\d) (?:on|in) the (queenside|kingside|centre)", t):
+        ok("majority", majority(b, r[1] == "White", int(r[2]), int(r[3])), where, t)
     for r in re.finditer(r"The ([a-h])-file is open", t):
         ok("open file", not any(fl(p) == ord(r[1]) - 97 for p in b.pieces(1, True) | b.pieces(1, False)), where, t)
     for r in re.finditer(r"(White|Black) has the half-open ([a-h])-file", t):
@@ -149,6 +193,9 @@ def rows(b, c, card, where):
     foe = not c
     for r in card["sides"].get("white" if c else "black") or []:
         k, t, w = r["k"], r["t"], f"{where} {'White' if c else 'Black'} {r['k']}"
+        if k in ("Plan", "Second target", "Watch out"):
+            plan(b, c, t, w)
+            continue
         for z in re.finditer(r"(open|half-open) ([a-h])-file", t) if k == "Where to play" else []:
             f = ord(z[2]) - 97
             ok("file", not any(fl(p) == f for p in b.pieces(1, c)) and any(fl(p) == f for p in b.pieces(1, foe)) == (z[1] == "half-open"), w, t)
@@ -162,8 +209,7 @@ def rows(b, c, card, where):
         z = re.search(r"majority of (two|three|four) pawns against (none|one|two|three)", t)
         if z:
             n = {"none": 0, "one": 1, "two": 2, "three": 3, "four": 4}
-            ok("majority", any((sum(fl(p) in fs for p in b.pieces(1, c)), sum(fl(p) in fs for p in b.pieces(1, foe))) == (n[z[1]], n[z[2]]) or n[z[1]] == 4 and sum(fl(p) in fs for p in b.pieces(1, c)) >= 4
-                               for fs in (range(0, 3), range(5, 8), range(0, 4), range(4, 8))), w, t)
+            ok("majority", majority(b, c, n[z[1]], n[z[2]]), w, t)
         z = re.search(r"at which (two|three|four|five|six|seven) pieces already aim", t)
         if z:
             ring = [s for s in chess.SQUARES if chess.square_distance(s, b.king(foe)) == 1]
@@ -202,7 +248,7 @@ def rows(b, c, card, where):
                     path = [ps(z[2])] + ([ps(q) for q in z[4].split("-")] if z[4] else [s])
                     ok("outpost reached", path[-1] == s and len(path) - 1 == ["one move", "two moves", "three moves"].index(z[3]) + 1, w, part)
                     hops(b, path, w, part)
-        if k == "Wants to play":
+        if k == "Next moves":
             for part in re.split(r"; (?=\d\. )|\. Longer plan[^:]*: ", t.rstrip(".")):
                 z = re.match(rf"\d\. ([NBRQK]?)((?:{SQ}-)+{SQ})(?: \((.*)\))?$", part)
                 if z and z[1]:

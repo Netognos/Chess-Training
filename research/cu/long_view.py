@@ -137,17 +137,16 @@ def notes(plies: list) -> dict:
 def _majorities(b: chess.Board, later: chess.Board) -> str:
     """'White's 4 against 3 on the kingside and Black's passed c-pawn': the pawn facts that decide a queenless position."""
     from .positional import _passed
+    from .structures import majorities
     out = []
     for c in (True, False):
         ps = [p for p in b.pieces(chess.PAWN, c) if _passed(b, p) and any(fl(x) == fl(p) and _rk(x, c) >= _rk(p, c) for x in later.pieces(chess.PAWN, c))]   # not one that falls at once
         if ps:
             out.append(f"{SIDE[c]}'s passed {' and '.join(chess.FILE_NAMES[fl(p)] for p in sorted(ps, key=fl)[:2])}-pawn{'s' if len(ps) > 1 else ''}")
             continue
-        for nm, fs in (("queenside", range(0, 4)), ("kingside", range(4, 8))):
-            x, y = (sum(fl(p) in fs for p in b.pieces(chess.PAWN, d)) for d in (c, not c))
-            if x > y >= 1:
-                out.append(f"{SIDE[c]}'s {x} pawns against {y} on the {nm}")
-                break
+        m = next((m for m in majorities(b, c) if m["opp"]), None)
+        if m:
+            out.append(f"{SIDE[c]}'s {m['own']} pawns against {m['opp']} {'in the centre' if m['wing'] == 'centre' else 'on the ' + m['wing']}")
     return " and ".join(out)
 
 

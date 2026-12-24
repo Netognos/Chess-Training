@@ -647,15 +647,15 @@ def move_purpose(b: chess.Board, m: chess.Move) -> str:
             r, w = _reason(b, m.from_square, m.to_square, us) if pt != chess.KING and not cap else ("", 0)
             y, w2 = purpose(b, m.from_square, m.to_square) if pt not in (chess.PAWN, chess.KING) and not cap else ("", 0)
             f_ = chess.square_file(m.from_square)
-            wing_ = range(0, 4) if f_ <= 3 else range(4, 8)
-            mine_, theirs_ = (sum(chess.square_file(q) in wing_ for q in b.pieces(chess.PAWN, c_)) for c_ in (us, not us))
+            from .structures import majorities, wing_of
+            more_ = pt == chess.PAWN and any(m_["wing"] == wing_of(m.from_square) and m_["opp"] for m_ in majorities(b, us))
             if y and w2 >= w and w2 >= 2:
                 words.append(y)
             elif w >= 3:
                 words.append(as_verb(r))
             elif pt == chess.ROOK and f_ == chess.square_file(m.to_square) and (m.to_square > m.from_square) == us and not any(chess.square_file(q) == f_ for q in b.pieces(chess.PAWN, us)):
                 words.append(f"advances the rook on the {chess.FILE_NAMES[f_]}-file")
-            elif pt == chess.PAWN and mine_ > theirs_ and not (b.pieces(chess.QUEEN, True) or b.pieces(chess.QUEEN, False)):
+            elif more_ and not (b.pieces(chess.QUEEN, True) or b.pieces(chess.QUEEN, False)):
                 words.append("advances the pawn majority")
             elif pt == chess.PAWN and _stops_advance(b, m):
                 words.append(f"stops {_stops_advance(b, m)}")

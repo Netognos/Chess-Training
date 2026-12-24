@@ -14,6 +14,7 @@ import chess
 
 from .basics import PN, SIDE, fl, rk as _rk, sn
 from . import divide as DV
+from . import how as HOW
 from . import playout as PO
 from . import square_map as SM
 from . import structures as ST
@@ -149,6 +150,13 @@ def _try(pool, b: chess.Board, d: dict, mp: dict | None, nodes: int) -> None:
     d["aims"] = {k: cp(base[c]) - cp(f) for k, (c, f) in ask.items() if cp(f) is not None and cp(base[c]) is not None}
 
 
+def skip_turn(pool, b: chess.Board, nodes: int) -> dict | None:
+    """What the side that is not to move would do if it were its turn: the threat in this position. {cp (White's view), mate, pv}"""
+    f = None if b.is_check() else _null(b, not b.turn)
+    r = pool.analyse([f], nodes=nodes)[0] if f else None
+    return dict(fen=f, pv=r.best.pv[:6], **_wp(r.best, not b.turn)) if r and r.best and r.best.pv else None
+
+
 def _null(b: chess.Board, turn: bool) -> str | None:
     """The position with this side to move, or None when that is not a legal position."""
     x = b.copy(stack=False)
@@ -252,6 +260,7 @@ def test(pool, boards: list, at: list, maps: list, nodes: int, play: int = 50_00
                     items.append((b, s, [t for _, _, t in top]))
         for (_, s, _), g in zip(items, SM.verify(pool, items, nodes)):
             d["walks"].append(dict(sq=sn(s), to={sn(t): v for t, v in g.items() if t != s}))
+        d["null"] = skip_turn(pool, b, 2 * nodes)
         if d["lines"][0].get("mate") is None:
             _try(pool, b, d, mp, play)
         out.append(d)
@@ -339,7 +348,7 @@ def structure(b: chess.Board, phase: str) -> dict:
         t = nm[0]["summary"]
         s.append((ST._mirror_text(t) if nm[0]["owner"] == "Black" else t).rstrip("."))
     kind, t = centre(b)
-    if not nm or kind in ("open", "tension"):
+    if b.occupied & ~(b.kings | b.pawns) and (not nm or kind in ("open", "tension")):      # with only kings and pawns the centre is no subject
         s.append(t)
     for c in (True, False):
         pas = sorted((p for p in b.pieces(chess.PAWN, c) if _passed(b, p) and (_rk(p, c) >= 4 or phase == "endgame")), key=lambda p: -_rk(p, c))
@@ -356,18 +365,15 @@ def structure(b: chess.Board, phase: str) -> dict:
             else:
                 s.append(f"{SIDE[c]}'s pawn{'s' if len(same) > 1 else ''} on {_names(same)} {'are' if len(same) > 1 else 'is'} {k}: no pawn can protect {'them' if len(same) > 1 else 'it'}, so {'they are targets' if len(same) > 1 else 'it is a target'}")
     if phase == "endgame" or not (b.pieces(chess.QUEEN, True) or b.pieces(chess.QUEEN, False)):
-        t = []
+        t, h = [], []
         for c in (True, False):
-            for w, fs in (("queenside", range(0, 4)), ("kingside", range(4, 8))):
-                x, y = (sum(fl(p) in fs for p in b.pieces(chess.PAWN, z)) for z in (c, not c))
-                if x > y >= 1:                                 # a majority with doubled pawns has no spare file to run on
-                    t.append((f"{SIDE[c]} has {x} pawns against {y} on the {w}", len({fl(p) for p in b.pieces(chess.PAWN, c) if fl(p) in fs}) > y, c))
-                    break
-        good, bad = [z for z in t if z[1]], [z for z in t if not z[1]]
-        if good:
-            s.append(" and ".join(z[0] for z in good) + ": there a passed pawn can be made")
-        for z in bad:
-            s.append(f"{z[0]}, but {'its' if not good else 'this majority has'} doubled pawns {'stop it from making' if not good else 'and cannot make'} a passed pawn by itself")
+            t += [f"{SIDE[c]} has {m['own']} pawns against {m['opp']} {'in the centre' if m['wing'] == 'centre' else 'on the ' + m['wing']}" for m in ST.majorities(b, c) if m["opp"]]
+            z = ST.held(b, c)
+            if z:
+                h.append(f"{SIDE[c]}'s {z['own']} pawns against {z['opp']} on the {z['wing']} are no real majority: {SIDE[not c]}'s pawn on {sn(z['by'])} helps to hold them")
+        if t:
+            s.append(" and ".join(t) + ": there a passed pawn can be made")
+        s += h
     return dict(name=name, text=". ".join(s) + "." if s else "")
 
 
@@ -654,7 +660,7 @@ def where(b: chess.Board, d: dict, c: bool, phase: str, brk: list, posts: list, 
         ring = chess.SquareSet(chess.BB_KING_ATTACKS[ek])
         aim = {a for s in ring for a in b.attackers(c, s) if b.piece_type_at(a) not in (chess.PAWN, chess.KING)}
         if ez == "centre" and _rk(ek, foe) <= 2 and not castles:
-            w["centre"].append((3, f"{SIDE[foe]}'s king in the centre"))
+            w["centre"].append((3, f"{SIDE[foe]}'s king, which is still in the middle"))
         elif ez != oz and _storm(b, c):
             ps = _storm(b, c)
             w[ez].append((3 + 0.5 * len(ps), f"the king on {sn(ek)}, where the pawn{'s' if len(ps) > 1 else ''} on {_names(ps)} {'are' if len(ps) > 1 else 'is'} already on the way"))
@@ -671,12 +677,9 @@ def where(b: chess.Board, d: dict, c: bool, phase: str, brk: list, posts: list, 
             w[z].append((2.2, f"the pawn chain {sn(ch['base'])}-{sn(ch['head'])}, which points there and gives space"))
             break
     end = phase == "endgame" or not b.queens
-    for z, fs in (("queenside", range(0, 4 if end else 3)), ("kingside", range(4 if end else 5, 8))):
-        x, y = (sum(fl(p) in fs for p in b.pieces(chess.PAWN, q)) for q in (c, foe))
-        if x > y and x >= 2 and (end or x - y >= 2) and len({fl(p) for p in b.pieces(chess.PAWN, c) if fl(p) in fs}) > y:
-            if any(_passed(b, p) and wing(p) == z for p in b.pieces(chess.PAWN, c)):
-                continue                                       # the passed pawn says it already
-            w[z].append((2.4 if end else 1.2, f"the majority of {['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][x]} pawns against {['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][y]}"))
+    for m in ST.majorities(b, c):
+        if m["opp"] and (end or m["own"] - m["opp"] >= 2) and not any(_passed(b, p) and wing(p) == m["wing"] for p in b.pieces(chess.PAWN, c)):      # the passed pawn says it already
+            w[m["wing"]].append((2.4 if end else 1.2, f"the majority of {HOW.NUM[m['own']]} pawns against {HOW.NUM[m['opp']]}"))
     if b.pieces(chess.ROOK, c):
         for f in range(8):
             if any(fl(p) == f for p in b.pieces(chess.PAWN, c)):
@@ -910,6 +913,9 @@ def _because(b: chess.Board, who: bool, castles: bool = False) -> list:
     """Facts on the board that speak for the better side, the most important first."""
     out = []
     m = balance(b, who)
+    if not m and any(len(b.pieces(t, True)) != len(b.pieces(t, False)) for t in (chess.KNIGHT, chess.BISHOP, chess.ROOK, chess.QUEEN)) \
+            and len(b.pieces(chess.KNIGHT, True) | b.pieces(chess.BISHOP, True)) != len(b.pieces(chess.KNIGHT, False) | b.pieces(chess.BISHOP, False)):
+        out.append((3, _more(b, who)))
     if m:
         out.append((3 if m > 0 else 0, f"{_more(b, who)}" if m > 0 else ""))
     ek = b.king(not who)
@@ -977,6 +983,13 @@ def write(g: dict) -> None:
             card["stand"] = f"{stand}, so there is nothing left to plan."
             out.append(card)
             continue
+        aims, say = [], {}
+        for c in (True, False):
+            top, rs = where(b, d, c, ph, breaks(b, d, c), _outposts(b, d, mp, c), soon(not c))
+            say[c] = rs
+            aims.append(any("king" in r and "pieces already aim" in r or "the enemy king" in r for r in rs))
+        how = HOW.rows(b, mp, ph == "endgame" or not b.queens, tuple(aims), say, _good_lines(d))
+        now_ = _now(b, d, q)
         for c in (True, False):
             brk, posts = breaks(b, d, c), _outposts(b, d, mp, c)
             sts = plan[c]
@@ -986,21 +999,40 @@ def write(g: dict) -> None:
                     brk = [dict(frm=e["frm"], to=e["to"], san=sn(e["to"]), hit=[e["why"].split()[5]], kind="push", loss=None, cp=None, votes=1, first=False, before=[], pre=[], aim=bool(e.get("later")))]
             sts = [x for x in sts if not brk or x["frm"] != brk[0]["frm"]]         # it has its own line in the card
             z, rs = where(b, d, c, ph, brk, posts, soon(not c))
-            rows = []                                          # what is not there (a break, an outpost, a weak piece) is not mentioned
+            lead = [dict(k="Right now", t=now_[c])] if c in now_ else []
+            up = _ahead(b, c, d["lines"][0].get("cp") or 0)
+            if up:
+                lead.append(dict(k="Material", t=up))
+            rows = lead                                        # what is not there (a break, an outpost, a weak piece) is not mentioned
+            if brk and z and wing(brk[0]["to"]) not in z and (brk[0]["first"] or _ready(brk[0])):      # the break decides on which side the play is
+                z, rs = [wing(brk[0]["to"])], [f"the break {sn(brk[0]['frm'])}-{sn(brk[0]['to'])}"]
             if z:
                 if len(z) == 1 and len(rs) == 2 and all(r.endswith(" for the rooks") for r in rs):
                     rs[0] = rs[0][:-len(" for the rooks")]
                 at = lambda w: ("in the " if w == "centre" else "on the ") + w
-                rows.append(dict(k="Where to play", t=f"{at(z[0])} ({rs[0]}) and {at(z[1])} ({rs[1]})" if len(z) > 1 and len(rs) > 1 else at(z[0]) + (f": {('; also ' if any(' and ' in r for r in rs) else ' and ').join(rs)}" if rs else "")))
+                place = f"{at(z[0])} ({rs[0]}) and {at(z[1])} ({rs[1]})" if len(z) > 1 and len(rs) > 1 else at(z[0]) + (f": {('; also ' if any(' and ' in r for r in rs) else ' and ').join(rs)}" if rs else "")
+                card.setdefault("place", {})[KEY[c]] = place[0].upper() + place[1:] + "."
+                if not any(r["k"] == "Plan" for r in how.get(c) or []):      # the plan names the place itself
+                    rows.append(dict(k="Where to play", t=place))
+            rows += how.pop(c, [])
             if brk:
-                rows.append(dict(k="Key pawn break", t=_break_text(b, brk[0], c), arrows=[(brk[0]["frm"], brk[0]["to"])]))
+                t_, (k_, r_) = _break_text(b, brk[0], c), HOW._cost(mp, brk[0]["frm"], brk[0]["to"])
+                if k_ is not None and k_ > 5 and r_ and re.search(r"at once|in the next moves", t_):      # the costs of the moves are the last word
+                    t_ = re.sub(r"\. It can (be played at once|follow in the next moves).*$", f". Not yet: now {r_} is a good answer", t_)
+                rows.append(dict(k="Key pawn break", t=t_, arrows=[(brk[0]["frm"], brk[0]["to"])]))
             if posts:
                 rows.append(dict(k="Outposts", t="; ".join(t for _, t, _ in posts), arrows=[a for _, _, ar in posts for a in ar], marks=[s for s, _, _ in posts]))
+            sts = _best_first(b, d, mp, c, sts, brk)
+            tk = next((re.search(r"can be taken now: (.*)$", r["t"]) for r in rows if r["k"] == "Plan" and "can be taken now" in r["t"]), None)
+            if tk:                                             # the first move carries out the plan
+                a, t_ = next(r["arrows"][0] for r in rows if r["k"] == "Plan")
+                if not (sts and sts[0]["path"][:2] == [a, t_]):
+                    sts = [dict(castle=False, frm=a, to=t_, path=[a, t_], why="it takes the pawn", piece=b.piece_type_at(a), san=tk[1].replace(sn(a), ""))] + [x for x in sts if x["frm"] != a][:2]
             if sts:
                 now, late = [z for z in sts if not z.get("later")], [z for z in sts if z.get("later")]
                 t = "; ".join(f"{n}. {_step(z)}" for n, z in enumerate(now, 1))
                 more = "; ".join(_step(z) for z in late)
-                rows.append(dict(k="Wants to play", t=t + (f". Longer plan, when nothing urgent is going on: {more}" if t and more else f"first the tactics on the board; then {more}" if more else ""),
+                rows.append(dict(k="Next moves", t=t + (f". Later: {more}" if t and more else f"later, when nothing urgent is going on: {more}" if more else ""),
                                  arrows=[(a, z) for s in now or late for a, z in zip(s["path"], s["path"][1:])]))
             st = _strong(b, d, mp, c)
             wk = _weak(b, d, mp, c, sts, st[0] if st else None)
@@ -1016,16 +1048,173 @@ def write(g: dict) -> None:
             if gt and over < 700:
                 rows.append(dict(k="Good trade", t=gt[0], arrows=gt[1]))
             if abs(over) >= 700:                               # decided: how to go on is enough
-                rows = [r for r in rows if r["k"] in ("Where to play", "Wants to play")]
-            for r in rows:
-                r["t"] = (r["t"] if re.match(r"[a-h][1-8]|[a-h]x", r["t"]) else r["t"][0].upper() + r["t"][1:]) + "."
-                r["arrows"] = [[sn(a), sn(t)] for a, t in r.get("arrows") or []]
-                r["marks"] = [sn(s) for s in r.get("marks") or []]
-            card["sides"][KEY[c]] = rows
+                rows = [r for r in rows if r["k"] in ("Right now", "Material", "Where to play", "Plan", "Next moves", "Watch out")]
+            if "material is lost" in now_.get(c, "") or "material is won" in now_.get(c, ""):
+                rows = [r for r in rows if r["k"] in ("Right now", "Material", "Next moves")]      # first this, then a plan
+            card["sides"][KEY[c]] = _dress(rows)
         out.append(card)
     if out:
         g["briefing"] = out
     _turns(g)
+    if out:
+        g["briefing"] = sorted(out + _new_endings(g, [c["ply"] for c in out]), key=lambda c: c["ply"])
+
+
+def _now(b: chess.Board, d: dict, q: dict) -> dict:
+    """{colour: sentence}: what is about to happen, before any plan. Material that falls in every good line, or the threat."""
+    out, t = {}, b.turn
+    runs = []
+    for ln in [z for z in d["lines"] if z["fen"] == b.fen()][:3]:
+        x, sans, seen = b.copy(stack=False), [], []
+        for u in ln["pv"][:9]:
+            m = chess.Move.from_uci(u)
+            if m not in x.legal_moves:
+                break
+            sans.append(x.san(m))
+            cap = x.is_capture(m)
+            x.push(m)
+            seen.append((balance(x, t), cap))
+        ends = [k for k in range(len(seen)) if not (k + 1 < len(seen) and seen[k + 1][1]) and k >= 1]      # nothing is taken on the next move
+        if ends:
+            k = ends[-1]
+            runs.append((seen[k][0] - balance(b, t), sans[:next(j for j in range(k + 1) if seen[j][0] - balance(b, t) == seen[k][0] - balance(b, t)) + 1]))
+    if len(runs) >= 2 and max(r[0] for r in runs) <= -2:
+        line = " ".join(min(runs, key=lambda r: len(r[1]))[1][:5])
+        out[t] = f"material is lost whatever {SIDE[t]} plays ({line}). Lose as little as possible, then look for active play"
+        out[not t] = f"{SIDE[t]} cannot save everything: material is won ({line}). Take it first, plans come later"
+    elif runs and runs[0][0] >= 2 and ((lead := (d["lines"][0].get("cp") or 0) * (1 if t else -1)) >= 150
+                                       or len(runs) > 1 and lead - (d["lines"][1].get("cp") or 0) * (1 if t else -1) >= 150):      # or everything else is much worse
+        line = " ".join(runs[0][1][:5])
+        out[t] = f"{runs[0][1][0]} wins material ({line}). That comes before any plan"
+        out[not t] = f"{SIDE[t]} is about to win material with {runs[0][1][0]} ({line})"
+    elif d.get("null") and (z := d["null"])["pv"]:
+        e, sg = d["lines"][0], -1 if t else 1
+        val = lambda y: sg * (y["cp"] if y.get("mate") is None else 3000 if y["mate"] > 0 else -3000)      # noqa: E731
+        up = val(z) - val(e)
+        x, sans, start = chess.Board(z["fen"]), [], None
+        for u in z["pv"][:5]:
+            m = chess.Move.from_uci(u)
+            if m not in x.legal_moves:
+                break
+            sans.append(x.san(m))
+            x.push(m)
+        if up >= 150 and val(z) > -300 and sans:
+            what = f"mate in {abs(z['mate'])}" if z.get("mate") is not None else "and that wins material" if balance(x, not t) - balance(b, not t) >= 2 else "with a strong attack on the king" if "+" in "".join(sans[:3]) else ""
+            if what:
+                line = f" ({' '.join(sans)})" if len(sans) > 1 else ""
+                out[t] = f"{SIDE[not t]}'s threat is {sans[0]}{',' if what[0] == 'a' else ''} {what}{line}: answer that first"
+                out[not t] = f"the threat is {sans[0]}{',' if what[0] == 'a' else ''} {what}{line}: see how {SIDE[t]} answers it"
+    else:
+        z = next((x for x in q.get("lines") or [] if x.get("kind") == "threat"), None)
+        m = z and re.search(r"\((mate in \d+|([\d.]+) pawns)\)", z.get("name") or "")
+        if m and z.get("moves") and (m[2] is None or float(m[2]) >= 1.5):
+            y = z["moves"][0]["san"]
+            does = f"with {m[1]}" if m[2] is None else "and that wins material"
+            out[t] = f"{SIDE[not t]} threatens {y}, {does}: answer that first"
+            out[not t] = f"the threat is {y}, {does}: see how {SIDE[t]} answers it"
+    return out
+
+
+def _low(t: str) -> str:
+    return t[0].lower() + t[1:]
+
+
+def _best_first(b: chess.Board, d: dict, mp: dict | None, c: bool, sts: list, brk: list) -> list:
+    """The steps of side c, starting with its first move in the best line; steps that lose something now are left out."""
+    from .plan_windows import _reason
+    x, m, sts = b.copy(stack=False), None, list(sts)
+    pv = d["lines"][0]["pv"] if d["lines"] and d["lines"][0]["fen"] == b.fen() else []
+    for u in pv[:2]:
+        z = chess.Move.from_uci(u)
+        if x.turn == c:
+            m = z
+            break
+        x.push(z)
+    sts = [s for s in sts if s.get("later") or s["castle"] or (k := HOW._cost(mp, s["path"][0], s["path"][1])[0]) is None or k <= 5]
+    if m is None or m not in x.legal_moves:
+        return sts
+    same = next((s for s in sts if s["path"][0] == m.from_square and s["path"][1] == m.to_square), None)
+    if same:
+        return [{k: v for k, v in same.items() if k != "later"}] + [s for s in sts if s is not same]
+    if x.is_castling(m) or b.piece_at(m.from_square) != x.piece_at(m.from_square) or b.piece_at(m.to_square) != x.piece_at(m.to_square):      # an answer to a move that was not played yet
+        return sts
+    pt, tgt = x.piece_type_at(m.from_square), x.piece_at(m.to_square)
+    why = ""
+    if tgt:
+        why = f"it takes the {PN[tgt.piece_type]}"
+    elif x.gives_check(m):
+        why = "check"
+    elif brk and brk[0]["frm"] == m.from_square and brk[0]["to"] == m.to_square:
+        why = "the pawn break"
+    elif b.piece_at(m.to_square) is None:
+        why = _reason(b, m.from_square, m.to_square, c)[0] or next((f"there {y[1]}" for y in (SM.why(b, m.from_square, m.to_square, lasting=False) if pt != chess.PAWN else []) if "squares to go to" not in y[1]), "")
+    if not why:
+        y, run = x.copy(stack=False), []
+        for u in pv[pv.index(m.uci()):][:4]:
+            z = chess.Move.from_uci(u)
+            if z not in y.legal_moves:
+                break
+            run.append(y.san(z))
+            y.push(z)
+        why = f"the best line goes {' '.join(run)}"
+    first = dict(castle=False, frm=m.from_square, to=m.to_square, path=[m.from_square, m.to_square], why=why, piece=pt, san=x.san(m))
+    return [first] + [s for s in sts if s["frm"] != m.from_square][:2]
+
+
+def _ahead(b: chess.Board, c: bool, cp: int) -> str:
+    """The general rule for a side that is ahead or behind in material."""
+    m = balance(b, c)
+    if abs(m) < 1.5 or m * (cp if c else -cp) <= 0:
+        return ""
+    if m < 0 and abs(cp) >= 600:
+        return f"{SIDE[not c]} has {_low(_more(b, not c))}, and that is lost against good play: the only chance is active pieces and a mistake of the other side"
+    if m > 0:
+        return f"{_more(b, c)}: trade pieces, not pawns, and stop the other side's play first"
+    return f"{SIDE[not c]} has {_low(_more(b, not c))}: keep the pieces on, trade pawns, and look for activity"
+
+
+def _dress(rows: list) -> list:
+    """Card rows with full sentences and square names."""
+    for r in rows:
+        r["t"] = (r["t"] if re.match(r"[a-h][1-8]|[a-h]x", r["t"]) else r["t"][0].upper() + r["t"][1:]) + "."
+        r["arrows"] = [[sn(a), sn(t)] for a, t in r.get("arrows") or []]
+        r["marks"] = [sn(s) for s in r.get("marks") or []]
+    return rows
+
+
+def _new_endings(g: dict, at: list) -> list:
+    """After trades the endgame is another one (a rook ending, a pawn ending) with other plans: a short card there, at most two."""
+    plies, out = g["plies"], []
+    a = (g.get("phase_start") or {}).get("endgame")
+    if a is None:
+        return out
+    from .endgame_types import classify
+    sig = lambda b: tuple(len(b.pieces(t, c)) for t in (chess.QUEEN, chess.ROOK, chess.BISHOP, chess.KNIGHT) for c in (True, False))
+    B = [chess.Board(q["fen"]) for q in plies]
+    kinds = lambda b: (bool(b.pieces(chess.QUEEN, True) or b.pieces(chess.QUEEN, False)), bool(b.pieces(chess.ROOK, True) or b.pieces(chess.ROOK, False)),
+                       bool(b.pieces(chess.BISHOP, True) or b.pieces(chess.BISHOP, False) or b.pieces(chess.KNIGHT, True) or b.pieces(chess.KNIGHT, False)))
+    last = kinds(B[max(at)]) if at else None
+    for i in range(max([a] + at) + 4, len(B) - 5):
+        if len(out) == 2:
+            break
+        now, e = kinds(B[i]), plies[i].get("eval") or {}
+        if now == last or any(sig(B[j]) != sig(B[i]) for j in range(i, i + 6)) or B[i].is_check() or B[i].is_capture(chess.Move.from_uci(plies[i]["uci"])):
+            continue
+        last = now
+        if e.get("mate") is not None:
+            continue
+        b, t = B[i], classify(B[i])
+        who, stand = _stand(e.get("cp") or 0, None)
+        how = HOW.rows(b, plies[i].get("map"), True)
+        if not any(how.values()):
+            continue
+        name = "queens" if now[0] else "rooks" if now[1] and not now[2] else "rooks and minor pieces" if now[1] else "minor pieces" if now[2] else ""
+        card = dict(ply=i, phase="endgame", title="Now it is another endgame", start=f"only kings{', ' + name if name and ' and ' in name else ' and ' + name if name else ''}{' and pawns' if b.pawns else ''} are left" if name else "only kings and pawns are left",
+                    kings=_kings(b, "endgame"), stand=stand + ".", structure=structure(b, "endgame"), sides={KEY[c]: _dress(how[c]) for c in (True, False)})
+        if t:
+            card["type"] = dict(name=t["name"], result=t["result"], stronger=t["stronger"], attack=t["attack"], defend=t["defend"])
+        out.append(card)
+    return out
 
 
 def _new_passer(g: dict, first: int) -> None:
@@ -1082,6 +1271,8 @@ def _turns(g: dict) -> None:
 def _step(s: dict) -> str:
     if s["castle"]:
         return f"castle ({s['why']})"
+    if s.get("san"):
+        return f"{s['san']} ({s['why']})"
     nm = "-".join(sn(z) for z in s["path"]) if s["piece"] == chess.PAWN else f"{chess.piece_symbol(s['piece']).upper()}{'-'.join(sn(z) for z in s['path'])}"
     return nm + ("" if s["why"] == "to bring it into play" else f" ({s['why']})")
 

@@ -397,7 +397,8 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     if (Math.abs(d) < Math.max(0.5, 0.18 * n)) return "";
     const A = facts(b0, idx(p.sq)), B = facts(b1, idx(sq)), fresh = (x, y) => x.filter((z) => !y.some((q) => q.k === z.k)).map((z) => z.t);
     const why = d > 0 ? fresh(B.good, A.good) : fresh(B.bad, A.bad), gone = d > 0 ? fresh(A.bad, B.bad) : fresh(A.good, B.good);
-    const last = P[st.k - 1], text = why.length ? `now ${why[0]}` : gone.length ? `before this ${past(gone[0])}` : last.uci.slice(2, 4) === sq ? "it has moved to another square" : /x/.test(last.san) ? "after the trade the pieces that are left have other jobs" : "the rest of the board changed, not this piece";
+    const last = P[st.k - 1], text = why.length ? `now ${why[0]}` : gone.length ? `before this ${past(gone[0])}` : last.uci.slice(2, 4) === sq ? "it has moved to another square" : /x/.test(last.san) ? (mapNow()?.hang?.[sq] ? "after the trade everything depends on it" : "after the trade the pieces that are left have other jobs") : "the rest of the board changed, not this piece";
+    if (mapNow()?.hang?.[sq] && !P[st.k - 1].map?.hang?.[p.sq]) return ` <b>Up from ${p.v.toFixed(1)}</b> with ${esc(last.san)}: from here on the result hangs on it.`;
     return ` <b>${d > 0 ? "Up" : "Down"} from ${p.v.toFixed(1)}</b> with ${esc(last.san)}${text ? `: ${esc(text)}` : ""}.`;
   }
   // the best move of a side, and whether everything else loses something: one urgent thing
@@ -490,7 +491,8 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
       const duel = duels(b).find((d) => d.keep === st.sel || d.other === st.sel);
       const gift = (turnNow() === "w") === w ? offer(b, st.sel) : null;
       const place = t === "p" || own.length < 3 ? "" : own[0].q === st.sel && own[0].r >= 1.1 ? ` It does the most of ${side(w)}'s pieces.` : own[own.length - 1].q === st.sel && own[own.length - 1].r <= 0.9 ? ` It does the least of ${side(w)}'s pieces.` : "";
-      head = `A ${NAME[t]} usually counts for ${n}. This one does ${v >= n * 1.4 ? "much more" : v >= n * 1.15 ? "more" : v <= n * 0.45 ? "far less" : v <= n * 0.85 ? "less" : "about that"}${v <= 0.1 * n ? ": it is lost, or the game no longer depends on it" : ""}.${duel ? ` ${side(w)} ${duel.keep === st.sel ? "does not want" : "wants"} to trade it for the ${NAME[t]} on ${duel.keep === st.sel ? duel.other : duel.keep}: that trade is good for ${side(isWhite(b[idx(duel.other)]))}.` : ""}${gift ? ` Its best job now is to give itself up: ${sanOf(s, gift)} takes the ${NAME[b[gift.i].toLowerCase()]}, and that costs nothing. So it counts for at least what it takes with it.` : ""}${place}${changed(st.sel, v)}`;
+      const hang = map?.hang?.[st.sel], R = { won: "wins", lost: "loses", drawn: "only draws" }, [h1, h2] = (hang || "").split("-");
+      head = `A ${NAME[t]} usually counts for ${n}. ${hang ? `<b>This one decides the game:</b> with it ${side(w)} ${h1 === "drawn" ? "holds the draw" : R[h1]}, without it ${side(w)} ${R[h2]}.` : ""}${hang ? "" : `This one does ${v >= n * 1.4 ? "much more" : v >= n * 1.15 ? "more" : v <= n * 0.45 ? "far less" : v <= n * 0.85 ? "less" : "about that"}${v <= 0.1 * n ? ": it is lost, or the game no longer depends on it" : ""}.`}${duel ? ` ${side(w)} ${duel.keep === st.sel ? "does not want" : "wants"} to trade it for the ${NAME[t]} on ${duel.keep === st.sel ? duel.other : duel.keep}: that trade is good for ${side(isWhite(b[idx(duel.other)]))}.` : ""}${gift ? ` Its best job now is to give itself up: ${sanOf(s, gift)} takes the ${NAME[b[gift.i].toLowerCase()]}, and that costs nothing. So it counts for at least what it takes with it.` : ""}${place}${changed(st.sel, v)}`;
     }
     const big = Object.keys(map.v || {}).filter((q) => b[idx(q)] && isWhite(b[idx(q)]) === w && b[idx(q)].toLowerCase() !== "p").length;
     if (t !== "k" && t !== "p" && v >= n * 1.15 && !F.good.length && big <= 3) F.good.push({ t: `it is one of only ${big} piece${big === 1 ? "" : "s"} that ${side(w)} has left` });
@@ -538,14 +540,14 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
   // ---------- the big lines at the start of a phase
   function briefCard(c) {
     if (!c) return "";
-    const MORE = ["Strongest piece", "Good trade", "Wants to play"], rows = (sd, more) => (c.sides?.[sd] || []).map((r, i) => MORE.includes(r.k) !== !!more ? "" : `<li><button class="rv-step${st.row === r ? " on" : ""}" data-row="${c.ply}:${sd}:${i}"><b>${esc(r.k)}.</b> ${esc(r.t)}</button></li>`).join("");
-    return `<div class="rv-card rv-brief"><h3>The ${c.phase} starts here</h3>
+    const MORE = ["Second target", "Outposts", "Strongest piece", "Weakest piece", "Good trade", "Wants to play"], rows = (sd, more) => (c.sides?.[sd] || []).map((r, i) => MORE.includes(r.k) !== !!more ? "" : `<li><button class="rv-step${st.row === r ? " on" : ""}" data-row="${c.ply}:${sd}:${i}"><b>${esc(r.k)}.</b> ${esc(r.t)}</button></li>`).join("");
+    return `<div class="rv-card rv-brief"><h3>${c.title ? esc(c.title) : `The ${c.phase} starts here`}</h3>
       <p class="small muted">${esc(c.start ? c.start[0].toUpperCase() + c.start.slice(1) + "." : "")}</p>
       <p class="rv-text">${esc(c.stand)}</p>
+      ${c.sides?.white ? `<div class="rv-two">${SIDES.map(([sd, n]) => `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${n}</b></div><ul class="rv-steps">${rows(sd)}</ul>${rows(sd, true) ? `<details class="rv-part"><summary>More</summary><ul class="rv-steps">${rows(sd, true)}</ul></details>` : ""}</div>`).join("")}</div><p class="small muted">Tap a line to see it on the board, or tap a piece to see its best squares.</p>` : ""}
       ${c.kings ? `<p class="rv-text"><b>The kings.</b> ${esc(c.kings)}</p>` : ""}
       ${c.structure?.text ? `<p class="rv-text"><b>Pawn structure${c.structure.name ? `: ${esc(c.structure.name)}` : ""}.</b> ${esc(c.structure.text)}</p>` : ""}
-      ${c.type ? `<p class="rv-text"><b>Type of ending: ${esc(c.type.name)}</b> ${/depends/.test(c.type.result) ? "" : ` (usually: ${esc(String(c.type.result).replace(/^usually /, ""))})`}. ${c.type.stronger === "both sides" ? "For both sides" : `For ${esc(c.type.stronger)}`}: ${esc(c.type.attack)}${c.type.defend ? ` For the defender: ${esc(c.type.defend)}` : ""}</p>` : ""}
-      ${c.sides?.white ? `<div class="rv-two">${SIDES.map(([sd, n]) => `<div><div class="rv-sidehead"><i class="rv-dot ${sd}"></i><b>${n}</b></div><ul class="rv-steps">${rows(sd)}</ul>${rows(sd, true) ? `<details class="rv-part"><summary>More</summary><ul class="rv-steps">${rows(sd, true)}</ul></details>` : ""}</div>`).join("")}</div><p class="small muted">Tap a line to see it on the board, or tap a piece to see its best squares.</p>` : ""}</div>`;
+      ${c.type ? `<p class="rv-text"><b>Type of ending: ${esc(c.type.name)}</b> ${/depends/.test(c.type.result) ? "" : ` (usually: ${esc(String(c.type.result).replace(/^usually /, ""))})`}. ${c.type.stronger === "both sides" ? "For both sides" : `For ${esc(c.type.stronger)}`}: ${esc(c.type.attack)}${c.type.defend ? ` For the defender: ${esc(c.type.defend)}` : ""}</p>` : ""}</div>`;
   }
 
   // ---------- the coach view: the game phase by phase, good and bad, key moments (with puzzles), lessons

@@ -2,7 +2,8 @@
 
 Worth: the position is searched with and without the piece, the same side to move. So a knight that wins a rook next move, or that
 helps a pawn to queen, is worth a lot at once, and a piece that will be lost is worth little. The scale is the usual 1, 3, 3, 5, 9:
-a man that does as much as most of its kind has that number. Pawns get a number too. A number that jumps up and down for one single
+a man that does as much as most of its kind has that number. But the last pawn that wins an ending is worth nearly a queen: without it
+the game is a draw (`decides`). Pawns get a number too. A number that jumps up and down for one single
 half-move while nothing happened is noise of a short search: then the neighbours decide (`steady`).
 
 Moves: for every legal move the evaluation after it, compared with the best move of that side. A square that looks nice but where the
@@ -48,6 +49,36 @@ def points(pt: int, r: float) -> float:
     return NOMINAL[pt] * max(0.0, r) ** 0.85
 
 
+def _win(cp: float) -> float:
+    return 100 / (1 + math.exp(-0.00368208 * cp))
+
+
+def decides(w0: float, w1: float) -> tuple:
+    """(points, words) of a man on which the result hangs: with it w0, without it w1 (hundredths of a pawn, its own side's view).
+    Going from a win to a draw is as much as losing the queen; an ordinary pawn up or down stays below the bar."""
+    d = _win(w0) - _win(w1)
+    if d <= 15:
+        return 0.0, ""
+    res = [("won" if x >= 220 else "lost" if x <= -220 else "drawn" if abs(x) <= 90 else "") for x in (w0, w1)]
+    return min(9.0, 9 * (d - 15) / 25), f"{res[0]}-{res[1]}" if all(res) and res[0] != res[1] else ""
+
+
+def _shown(q: dict) -> int | None:
+    e = q.get("eval") or {}
+    return (CAP if e["mate"] > 0 else -CAP) if e.get("mate") is not None else e.get("cp")
+
+
+def shields(b: chess.Board, s: int) -> bool:
+    """Does the man on s only stand in a line or guard a man that is attacked? Then the number says something about that man, not about this one."""
+    c = b.color_at(s)
+    if b.attackers(not c, s) and not b.attackers(c, s) or any(b.piece_type_at(q) not in (P, K) for q in b.attacks(s) & chess.SquareSet(b.occupied_co[not c])):
+        return True                                            # it falls next move, or it takes something: a matter of one move, not of the pawn
+    x = b.copy(stack=False)
+    x.remove_piece_at(s)
+    own = chess.SquareSet(x.occupied_co[c])
+    return any(len(x.attackers(not c, q)) > len(b.attackers(not c, q)) for q in own) or any(q != s and b.piece_type_at(q) not in (P, K) and b.attackers(not c, q) for q in b.attacks(s) & own)
+
+
 def raw_jobs(boards: list) -> tuple:
     """The positions that raw() needs (with and without every man) and what belongs to which."""
     fens, index, jobs = [], {}, []
@@ -83,13 +114,17 @@ def raw_jobs(boards: list) -> tuple:
     return fens, jobs
 
 
-def raw(pool, boards: list, nodes: int) -> list:
-    """[{square: (share of the usual worth)}] for every board."""
+def raw(pool, boards: list, nodes: int, fate: list | None = None) -> list:
+    """[{square: (share of the usual worth)}] for every board. fate gets [{square: decides()}] for pawns and for the last piece of a side."""
     fens, jobs = raw_jobs(boards)
-    e = [_cp(r) for r in pool.analyse(fens, nodes=nodes)] if fens else []
+    ask = [f for f in fens if not chess.Board(f).is_insufficient_material()]      # two bare kings are a draw: the engine gives no line for them
+    got = dict(zip(ask, pool.analyse(ask, nodes=nodes))) if ask else {}
+    e = [_cp(got[f]) if f in got else 0 for f in fens]
     out = []
     for b, job in zip(boards, jobs):
-        row = {}
+        row, ft = {}, {}
+        if fate is not None:
+            fate.append(ft)
         for s, z in job.items():
             if z is None:
                 row[s] = 1.0
@@ -102,6 +137,8 @@ def raw(pool, boards: list, nodes: int) -> list:
             w0 = e[i] * (1 if chess.Board(fens[i]).turn == c else -1)
             w1 = e[j] * (1 if chess.Board(fens[j]).turn == c else -1)
             r = (w0 - w1) / 100 / TYPICAL[pt]
+            if t is not None and (pt == P or chess.popcount(b.occupied_co[c]) == 2) and not shields(b, s):
+                ft[s] = decides(w0, w1)
             if w0 * w1 > 0:                                     # decided with and without it: the evaluation hardly moves any more
                 k = max(0.0, min(1.0, (min(abs(w0), abs(w1)) - 700) / 800))
                 r = (1 - k) * r + k
@@ -127,9 +164,15 @@ def steady(boards: list, moves: list, rows: list) -> list:
     for i, row in enumerate(out):                               # pawns change slowly: the middle of five, as long as they stand still
         for s in row:
             if boards[i].piece_type_at(s) == P:
-                w = [out[j][s] for j in range(max(0, i - 2), min(len(out), i + 3)) if s in out[j] and boards[j].piece_at(s) == boards[i].piece_at(s)]
+                w = [out[j][s] for j in _near(boards, i, s)]
                 row[s] = max(sorted(w)[len(w) // 2], _runner(boards[i], s))
     return out
+
+
+def _near(boards: list, i: int, s: int) -> list:
+    """The positions up to two half-moves away in which the pawn on s stood there too and nothing was taken in between."""
+    n = chess.popcount(boards[i].occupied)
+    return [j for j in range(max(0, i - 2), min(len(boards), i + 3)) if boards[j].piece_at(s) == boards[i].piece_at(s) and chess.popcount(boards[j].occupied) == n]
 
 
 def _runner(b: chess.Board, s: int) -> float:
@@ -317,9 +360,10 @@ def values(plies: list, end_fen: str, pool, nodes_v: int) -> list:
     """[{v: worth of every man, x: square of a trade that is going on}] for every position."""
     boards = _boards(plies, end_fen)
     moves = [chess.Move.from_uci(q["uci"]) for q in plies]
-    rows = steady(boards, moves, raw(pool, boards, nodes_v))
+    fate = []
+    rows = steady(boards, moves, raw(pool, boards, nodes_v, fate))
     out = []
-    for b, row in zip(boards, rows):
+    for i, (b, row) in enumerate(zip(boards, rows)):
         big = [min(2.0, max(0.0, r)) for s, r in row.items() if b.piece_type_at(s) != P]
         if len(big) >= 6:                                       # in some positions every piece counts for more: compare within the position
             k = max(0.8, min(1.3, sum(big) / len(big))) ** 0.8
@@ -329,7 +373,21 @@ def values(plies: list, end_fen: str, pool, nodes_v: int) -> list:
             if len(xs) >= 3:
                 k = max(0.75, min(1.4, sum(xs) / len(xs))) ** 0.6
                 row = {s: r / k if b.piece_type_at(s) == pt else r for s, r in row.items()}
-        out.append(dict(v={sn(s): round(points(b.piece_type_at(s), r), 1) for s, r in row.items()}))
+        v, hang = {sn(s): round(points(b.piece_type_at(s), r), 1) for s, r in row.items()}, {}
+        for s in fate[i]:                                       # the middle one of the neighbours, so that one short search does not decide
+            z = sorted(fate[j][s] for j in _near(boards, i, s) if s in fate[j])
+            x, w = z[len(z) // 2] if len(z) % 2 else z[len(z) // 2 - 1]
+            men = sum(len(b.pieces(q, c)) for q in (N, B, R, Q) for c in (True, False))
+            x *= max(0.0, min(1.0, (8 - men) / 4))             # with many pieces on the board no pawn decides the game
+            cp = _shown(plies[i]) if i < len(plies) else None
+            if cp is not None and w:                            # the words agree with the evaluation that the page shows
+                cp = cp if b.color_at(s) else -cp
+                w = w if {"won": cp > 150, "lost": cp < -150, "drawn": abs(cp) < 180}[w.split("-")[0]] else ""
+            if x > v[sn(s)]:
+                v[sn(s)] = round(x, 1)
+                if x >= 4 and w:
+                    hang[sn(s)] = w
+        out.append(dict(v=v, hang=hang) if hang else dict(v=v))
     for i in range(1, len(out)):                                # in the middle of a trade the numbers mean nothing: keep those of before
         m = moves[i - 1]
         a = ((plies[i].get("alternatives") or [{}])[0].get("uci") or "") if i < len(plies) else ""
@@ -350,6 +408,7 @@ def add(plies: list, end_fen: str, pool, nodes_v: int, nodes_m: int) -> dict:
         z["mv"] = mv[k]
     for q, z in zip(plies, out):
         m = q.setdefault("map", {}) or {}
+        m.pop("hang", None)
         m.update(z)
         q["map"] = m
     return out[-1]

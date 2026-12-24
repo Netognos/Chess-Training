@@ -207,23 +207,52 @@ def passed_pawns(b: chess.Board, color: chess.Color) -> list[dict]:
     return out
 
 
+def wing_of(sq: int) -> str:
+    return "queenside" if chess.square_file(sq) <= 3 else "kingside"
+
+
 def majorities(b: chess.Board, color: chess.Color) -> list[dict]:
-    out = []
-    own, opp = files_of(b, color), files_of(b, not color)
-    for wing, rng in (("queenside", QUEENSIDE), ("kingside", KINGSIDE)):
-        n_own = sum(len(own.get(f, [])) for f in rng)
-        n_opp = sum(len(opp.get(f, [])) for f in rng)
-        if n_own > n_opp and n_opp >= 0 and n_own >= 2:
-            # candidate: own pawn on a file with no enemy pawn in front of it, most advanced first
-            cands = []
-            for f in rng:
-                for sq in own.get(f, []):
-                    r = chess.square_rank(sq)
-                    if not any(chess.square_file(p) == f and ahead(color, r, chess.square_rank(p)) for p in pawns(b, not color)):
-                        cands.append(sq)
-            cands.sort(key=lambda s: -rel_rank(s, color))
-            out.append(dict(wing=wing, own=n_own, opp=n_opp, candidate=cands[0] if cands else None))
+    """Groups of pawns that can make a passed pawn by themselves: more of them than there are enemy pawns that can stop or take them.
+    An enemy pawn on the file next to the group counts too: against e-f-g-h a white d-pawn helps f, g and h, so 4 against 3 is really
+    4 against 4. Doubled pawns count once, and an enemy pawn that has already been passed does not count."""
+    own, out = sorted(files_of(b, color)), []
+    groups = []
+    for f in own:
+        if groups and f - groups[-1][-1] <= 2:                 # one empty file in between: they still work together
+            groups[-1].append(f)
+        else:
+            groups.append([f])
+    parts = []
+    for g in groups:                                           # a chain over the whole board: each wing by itself
+        parts += [g] if g[-1] - g[0] <= 3 else [[f for f in g if f in QUEENSIDE], [f for f in g if f in KINGSIDE]]
+    mine, foes = files_of(b, color), pawns(b, not color)
+    for g in parts:
+        if len(g) < 2:
+            continue
+        ps = [p for f in g for p in mine[f]]
+        stop = [e for e in foes if g[0] - 1 <= chess.square_file(e) <= g[-1] + 1
+                and any(abs(chess.square_file(e) - chess.square_file(p)) <= 1 and ahead(color, chess.square_rank(p), chess.square_rank(e)) for p in ps)]
+        if len(g) <= len(stop):
+            continue
+        # the candidate: no enemy pawn in front of it; with as few enemy pawns beside its way as possible, then the most advanced one
+        free = [p for p in ps if not any(chess.square_file(e) == chess.square_file(p) and ahead(color, chess.square_rank(p), chess.square_rank(e)) for e in foes)]
+        free.sort(key=lambda p: (-rel_rank(p, color), sum(abs(chess.square_file(e) - chess.square_file(p)) == 1 for e in stop)))
+        mid = sum(g) / len(g)
+        out.append(dict(wing="queenside" if mid < 3 else "kingside" if mid > 4 else "centre", own=len(ps), opp=len(stop), candidate=free[0] if free else None, files=(g[0], g[-1])))
     return out
+
+
+def held(b: chess.Board, color: chess.Color) -> dict | None:
+    """A wing with more pawns that is no real majority, because an enemy pawn beside it helps: {wing, own, opp, by}."""
+    real = {m["wing"] for m in majorities(b, color)}
+    for wing, rng in (("queenside", QUEENSIDE), ("kingside", KINGSIDE)):
+        x, y = ([p for p in pawns(b, c) if chess.square_file(p) in rng] for c in (color, not color))
+        by = [e for e in pawns(b, not color) if chess.square_file(e) == (4 if rng is QUEENSIDE else 3)]
+        if any(p["square"] in x for p in passed_pawns(b, color)):
+            continue
+        if wing not in real and len(x) > len(y) >= 1 and by and len({chess.square_file(p) for p in x}) > len(y):
+            return dict(wing=wing, own=len(x), opp=len(y), by=by[0])
+    return None
 
 
 def chains(b: chess.Board, color: chess.Color) -> list[dict]:

@@ -541,7 +541,7 @@ def aims(g: dict) -> dict:
                 head = "nothing to attack yet: bring the last pieces to good squares and keep the centre protected"
         card = next((x for x in g.get("briefing") or [] if x.get("phase") == "middlegame"), None)
         rows = {x["k"]: x["t"] for x in ((card or {}).get("sides") or {}).get("white" if us else "black") or []}
-        where = (rows.get("Where to play") or "").rstrip(".")
+        where = (((card or {}).get("place") or {}).get("white" if us else "black") or rows.get("Where to play") or "").rstrip(".")
         brk = (rows.get("Key pawn break") or "").split(". ")[0].rstrip(".")
         words = [f"play {where[0].lower() + where[1:]}"] if where else []
         if brk and brk.split(":")[0] not in where:

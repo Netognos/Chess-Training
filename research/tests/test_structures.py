@@ -95,8 +95,17 @@ def test_outpost():
 def test_majority_only_when_simplified():
     b = chess.Board("rnbqkbnr/pp3ppp/2p1p3/8/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 1")
     assert not any(p["kind"] == "majority" for c in (True, False) for p in S.analyse(b)["plans"][c])
-    e = chess.Board("6k1/pp3ppp/2p1p3/8/3P4/8/PPP2PPP/6K1 w - - 0 1")
+    e = chess.Board("6k1/pp3ppp/4p3/8/8/8/PPP2PPP/6K1 w - - 0 1")
     assert any(p["kind"] == "majority" for c in (True, False) for p in S.analyse(e)["plans"][c])
+
+
+def test_a_pawn_beside_the_wing_helps_to_hold_a_majority():
+    b = chess.Board("6k1/pp4pp/4p3/5p2/8/3P4/P4PPP/6K1 b - - 0 1")      # e-f-g-h against f-g-h, but the d-pawn holds the e-pawn
+    assert [(m["wing"], m["own"], m["opp"], m["candidate"]) for m in S.majorities(b, chess.BLACK)] == [("queenside", 2, 1, chess.B7)]
+    assert S.majorities(b, chess.WHITE) == []
+    assert S.held(b, chess.BLACK) == dict(wing="kingside", own=4, opp=3, by=chess.D3)
+    b.remove_piece_at(chess.D3)
+    assert ("kingside", 4, 3) in [(m["wing"], m["own"], m["opp"]) for m in S.majorities(b, chess.BLACK)]
 
 
 def test_no_piece_plans_without_the_pieces():

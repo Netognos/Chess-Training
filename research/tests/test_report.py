@@ -36,7 +36,7 @@ def test_big_lines_for_both_sides(game):
     assert c["ply"] >= game["phase_start"]["middlegame"] and c["structure"]["text"] and c["stand"]
     for sd in ("white", "black"):
         ks = [r["k"] for r in c["sides"][sd]]
-        assert "Where to play" in ks and "Wants to play" in ks
+        assert ("Where to play" in ks or "Plan" in ks) and "Next moves" in ks
 
 
 def test_every_fact_is_on_the_board(game, tmp_path):
