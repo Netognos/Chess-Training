@@ -76,8 +76,11 @@ export function subPage(title, onBack) {
 // what each training theme is about, in a few words
 export const THEME_ABOUT = { "Attack & mate": "Finish an attack", Defence: "See the threat in time", Calculation: "See a few moves further", Sacrifice: "Give something to win more", "Quiet moves": "Calm moves, no capture or check", Endgame: "Win what is winning", initiative: "Keep your opponent busy", prophylaxis: "Block ideas before they happen", coordination: "Get your pieces working together", space: "Take room in the centre", structure: "Aim at weak pawns and squares", technique: "Trade the right pieces", kingsafety: "Keep your king out of trouble", style: "Which moves do you like?", "Deep calculation": "Long lines, one good move each time" };
 
+globalThis.ccKing = "king/";      // where the pictures of the king are (king.js)
 // the king says one thing at the top of a page
 export const kingSays = (html, mood = "calm", side = "white") => `<section class="kingsays"><div class="ks-king">${kingSvg(side, mood)}</div><div class="ks-bub">${html}</div></section>`;
 
 // a small portrait next to a task
-export const kingFace = (side = "white", mood = "happy") => `<span class="kface" aria-hidden="true">${kingSvg(side, mood)}</span>`;
+export const kingFace = () => `<span class="kface" aria-hidden="true"><img src="king/face.webp" alt="" width="50" height="50"></span>`;
+// have the faces of the review ready, so he changes without a flicker
+setTimeout(() => { if (globalThis.Image) for (const k of ["explain", "thumb", "wonder", "warning", "shocked", "wink", "idea", "stern", "sad", "trophy", "clap", "think"]) new Image().src = `king/${k}.webp`; }, 4000).unref?.();

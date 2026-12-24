@@ -12,7 +12,7 @@ import { attackers, attacks, facts, compare, pawnFacts, kingState, pawnWeak, swi
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const CLS_TEXT = { best: "Best", good: "Good", inaccuracy: "Inaccuracy", mistake: "Mistake", blunder: "Blunder", book: "Theory" };
-const LAYERS = [["best", "Better move"], ["threat", "Threat"], ["plan", "Plan (explained below)"], ["values", "Piece values"], ["ready", "Who can move"]];
+const LAYERS = [["best", "Better move"], ["threat", "Threat"], ["plan", "Plan"], ["values", "Piece values"], ["ready", "Who can move"]];
 const LINE_NAMES = { best: "Better move", refutation: "Why it fails", threat: "The threat", alt: "Alternative", tactic: "The tactic", end: "What would follow", order: "The order of the moves" };
 const LINE_COLORS = { refutation: "#c0392b", threat: "#e67e22", tactic: "#8e44ad" };
 const PHASES = { opening: "Opening", middlegame: "Middlegame", endgame: "Endgame" };
@@ -45,6 +45,7 @@ export function mount(el, data, opts = {}) {
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
   const st = { view: "summary", tour: null, peek: null, sheet: null, retry: null, k: 0, line: null, j: 0, row: null, sel: null, at: null, layers: new Set(["best", "threat", "plan"]), orient: opts.orientation || data.orientation || "w", full: store.get("rvFull") === "1", puzzle: null, shown: false };
   if (opts.resume) for (const k of ["k", "sel", "at", "orient", "full", "layers", "view", "sheet", "tour", "hum"]) st[k] = opts.resume[k];      // the same page with better content
+  if (!opts.resume) for (const k of ["best", "threat", "plan"]) if (store.get(`rvLayer.${k}`) === "0") st.layers.delete(k);
   if (!opts.resume && store.get("rvValues") === "1") st.layers.add("values");
   
   const CV0 = data.coach_view || null;
@@ -91,32 +92,35 @@ export function mount(el, data, opts = {}) {
     return mate > 0 && m === "calm" ? "happy" : m;
   }
   function mood0() {
-    if (st.view === "summary") { const r = data.result || H.Result, w = r === "1-0" ? "white" : r === "0-1" ? "black" : ""; return !YOU || !w ? "calm" : w === mySide ? "proud" : "lost"; }
-    if (st.retry) return st.retry.done ? "proud" : "thinking";
-    if (st.puzzle && !st.shown) return "thinking";
+    if (st.view === "summary") { const r = data.result || H.Result, w = r === "1-0" ? "white" : r === "0-1" ? "black" : ""; return !YOU || !w ? "calm" : w === mySide ? "trophy" : "lost"; }
+    if (st.retry) return st.retry.done ? "clap" : "think";
+    if (st.puzzle && !st.shown) return "think";
     if (st.line || st.sel || !st.k) return "calm";
-    if (st.k === N) { const r = data.result || H.Result; if (YOU && (r === "1-0" || r === "0-1")) return (r === "1-0") === (mySide === "white") ? "proud" : "lost"; }
+    if (st.k === N) { const r = data.result || H.Result; if (YOU && (r === "1-0" || r === "0-1")) return (r === "1-0") === (mySide === "white") ? "trophy" : "lost"; }
     const p = P[st.k - 1], k = kindOf(p), bad = k === "blunder" ? "shocked" : k === "mistake" || k === "missed" ? "worried" : k === "inaccuracy" ? "thinking" : "";
     if (!YOU || isMine(p)) return bad || (k === "best" ? "happy" : "calm");
-    return k === "blunder" ? "proud" : ["mistake", "missed", "inaccuracy"].includes(k) ? "sly" : "calm";
+    return k === "blunder" ? "idea" : ["mistake", "missed", "inaccuracy"].includes(k) ? "sly" : "calm";
   }
   // one short sentence in the coach's own voice before the explanation, only where something happened
   const SAYS = { mine: { blunder: ["Ouch, this one hurts.", "Stop here for a moment."], mistake: ["Careful here.", "Let's look at this one together."], inaccuracy: ["You had a bit more.", "Not bad, but there was better."], missed: ["You had a chance here."] },
     theirs: { blunder: ["This is your chance!", "Look closely: a gift."], mistake: ["Your opponent slips.", "Here you can profit."], inaccuracy: ["Your opponent gives you a little."], missed: ["You got away with one."] } };
   const lead = (p) => { const l = YOU && SAYS[isMine(p) ? "mine" : "theirs"][kindOf(p)]; return l ? l[p.ply % l.length] : ""; };
   const face = (sel, m) => { const c = $(sel); if (c && c.dataset.mood !== m) { c.dataset.mood = m; c.innerHTML = kingSvg(mySide, m); } };
+  const HELP = { best: "The green arrow", threat: "The orange dashed arrow", plan: "The blue arrows 1, 2, 3", values: "What every piece is worth here", ready: "A dot on every piece with a good move" };
+  const switches = () => `<div class="rv-layers">${LAYERS.map(([k, l]) => `<label class="rv-chip" title="${HELP[k]}"><input type="checkbox" data-layer="${k}" ${st.layers.has(k) ? "checked" : ""}> <span class="rv-sw rv-sw-${k}"></span>${l}</label>`).join("")}</div>`;
   const icon = (kind) => `<span class="rv-sign b-${kind}">${SIGN[kind] || ""}</span>`;
   el.innerHTML = `
     <div class="rv-app" data-view="summary">
       <header class="rv-top">
         <button class="rv-ic" data-a="back" aria-label="Back">←</button><b>Game review</b>
-        <span><button class="rv-ic rv-onplay" data-a="flip" title="Flip the board (f)">⇅<small>Flip</small></button><button class="rv-ic" data-a="tour" title="The story of the game, page by page">☰<small>Story</small></button></span>
+        <span><button class="rv-ic rv-onplay rv-showbtn" data-a="show" title="Choose what is shown on the board">◉<small>Show</small></button><button class="rv-ic rv-onplay" data-a="flip" title="Flip the board (f)">⇅<small>Flip</small></button><button class="rv-ic" data-a="tour" title="The story of the game, page by page">☰<small>Story</small></button></span>
       </header>
       <div class="rv-note"></div>
       <section class="rv-summary"><div class="rv-sumscroll"></div><div class="rv-foot"><button class="rv-go" data-a="start">Start review</button></div></section>
       <section class="rv-play">
         <div class="rv-talk"><div class="rv-coach"></div><div class="rv-bubble" aria-live="polite"></div></div>
         <div class="rv-boardwrap"><div class="rv-evalbar"><div class="rv-evalfill"></div></div><div class="rv-board"></div></div>
+        <aside class="rv-show"><div class="rv-showhead"><b>Show on the board</b><button class="rv-link" data-a="show">What do the signs mean?</button></div>${switches()}</aside>
         <div class="rv-cover"></div>
         <div class="rv-strip"><div class="rv-moves"></div><div class="rv-prog"><i></i></div><div class="rv-tabs"></div></div>
         <nav class="rv-acts"></nav><div class="rv-tip" role="status" hidden></div>
@@ -745,10 +749,11 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
         <p class="rv-text">${esc(p.text)}</p>${p.why ? `<p class="rv-why">${esc(p.why)}</p>` : ""}${p.idea ? `<p class="rv-why rv-idea">${esc(p.idea)}</p>` : ""}
         ${p.alternatives?.length ? `<p class="small"><b>What the engine considered instead of ${esc(p.san)}</b></p><table class="rv-alt">${p.alternatives.map((a, i) => `<tr data-alt="${i}"><td><b>${esc(a.san)}</b></td><td class="rv-ev">${esc(evalStr(a.eval))}</td><td class="small muted">${esc(a.line)}</td></tr>`).join("")}</table>` : ""}</div>`;
   }
+  const legendHtml = () => `<details class="rv-part rv-legend" open><summary>What do the signs on the board mean?</summary><ul class="rv-list"><li><b>Green arrow:</b> the better move.</li><li><b>Orange dashed arrow:</b> what the opponent threatens.</li><li><b>In a line:</b> the arrow is the move just played, grey for the other side's reply. Red shows what goes wrong or what is attacked.</li><li><b>Blue arrows:</b> the plan, in order 1, 2, 3.</li><li><b>Green dot on a piece:</b> it has a move that costs nothing.</li><li><b>Gold dot:</b> the only piece with a good move.</li><li><b>Numbers on the pieces:</b> what each piece is worth in this position. Green is more than usual, red is less.</li><li><b>Number next to the move:</b> who stands better, in pawns. Plus is for White, minus for Black. Tap it to see it in words.</li></ul></details>`;
   // everything about the move just played (the "Explain" sheet)
   function explainHtml() {
     const now = P[st.k], p = P[st.k - 1];
-    const chips = `<div class="rv-card"><b>Show on the board</b><div class="rv-layers">${LAYERS.map(([k, l]) => `<label class="rv-chip"><input type="checkbox" data-layer="${k}" ${st.layers.has(k) ? "checked" : ""}> <span class="rv-sw rv-sw-${k}"></span>${l}</label>`).join("")}</div></div>`, legend = `<details class="rv-part rv-legend" open><summary>What do the signs on the board mean?</summary><ul class="rv-list"><li><b>Green arrow:</b> the better move.</li><li><b>Orange dashed arrow:</b> what the opponent threatens.</li><li><b>In a line:</b> the arrow is the move just played, grey for the other side's reply. Red shows what goes wrong or what is attacked.</li><li><b>Blue arrows:</b> the plan, in order 1, 2, 3.</li><li><b>Green dot on a piece:</b> it has a move that costs nothing.</li><li><b>Gold dot:</b> the only piece with a good move.</li><li><b>Number next to the move:</b> who stands better, in pawns. Plus is for White, minus for Black. Tap it to see it in words.</li></ul></details>`;
+    const chips = `<div class="rv-card"><b>Show on the board</b>${switches()}</div>`, legend = legendHtml();
     if (!p) return `<div class="rv-card"><p class="rv-text">Each move is played on the board first and explained after it. Blue arrows show what that player wants next. Tap any piece for its story: what it is worth, why, and where it would be worth more or less.</p></div>${openingCard()}${legend}${chips}`;
     const hum = opts.human?.at(st.k - 1, st.level, st.lv) || null, mom = MOM.find((m) => +m.ply === +p.ply), brief = BRIEF[st.k];
     return `
@@ -767,8 +772,8 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     const box = $(".rv-sheet"), was = box.dataset.kind || "";
     box.hidden = !st.sheet; box.dataset.kind = st.sheet || "";
     if (!st.sheet) { $(".rv-panel").innerHTML = ""; return; }
-    $(".rv-sheethead b").textContent = st.sheet === "report" ? "Everything in one text" : st.sheet === "piece" ? "This piece" : "More about this move";
-    $(".rv-panel").innerHTML = st.sheet === "report" ? (CV ? coachViewCard() : "") + openingCard() : st.sheet === "piece" ? pieceCard() : explainHtml();
+    $(".rv-sheethead b").textContent = st.sheet === "report" ? "Everything in one text" : st.sheet === "piece" ? "This piece" : st.sheet === "show" ? "Show on the board" : "More about this move";
+    $(".rv-panel").innerHTML = st.sheet === "report" ? (CV ? coachViewCard() : "") + openingCard() : st.sheet === "piece" ? pieceCard() : st.sheet === "show" ? `<div class="rv-card rv-showcard">${switches()}</div>${legendHtml()}` : explainHtml();
     if (st.sheet === "report") { const w = document.createTreeWalker($(".rv-panel"), 4); while (w.nextNode()) { const t = w.currentNode; if (t.textContent.trim() && !t.parentElement.closest("button.btn")) t.textContent = st.level === "beginner" ? words(toYou(t.textContent)) : toYou(t.textContent); } }
     if (was !== st.sheet) $(".rv-panel").scrollTop = 0;
   }
@@ -988,7 +993,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     const l = walk().filter((x) => x.tab === b.tab), n = l.indexOf(b), p = st.peek !== null && st.peek !== undefined ? P[st.peek] : b.i !== null && b.i !== undefined ? P[b.i] : null;
     const say = b.cover ? esc(coverSay()) : b.html;
     return `<div class="rv-say">${b.icon ? icon(b.icon) : p && !b.cover ? icon(kindOf(p)) : ""}<b class="rv-verdict">${esc(b.title)}</b>${l.length > 1 ? `<span class="rv-count">${n + 1}/${l.length}</span>` : ""}</div>
-      ${p ? `<p class="rv-cap">${esc(inWords(p))}${b.note && st.peek === null ? ` · ${esc(b.note)}` : ""}</p>` : !b.cover && !b.end && b.k ? `<p class="rv-cap pos">${b.k < N ? `After ${YOU && isMine(P[b.k - 1]) ? "your" : P[b.k - 1].color === "w" ? "White's" : "Black's"} move ${parseInt(P[b.k - 1].num, 10)}` : "The final position"}</p>` : ""}<p class="rv-text rv-walk">${say}</p>${b.list?.length ? `<ol class="rv-takes"${b.start ? ` start="${b.start}"` : ""}>${b.list.map((x) => `<li>${esc(x)}.</li>`).join("")}</ol>` : ""}${b.line && st.peek === null ? `<button class="btn small secondary rv-show" data-a="tourline">▶ Show me</button>` : ""}${b.end && opts.addPuzzles && CV?.exercises?.length ? `<p><button class="btn small" data-a="addpz">Practise: add ${CV.exercises.length} positions to my puzzles</button> <span class="small muted" id="rvAdded"></span></p>` : ""}`;
+      ${p ? `<p class="rv-cap">${esc(inWords(p))}${b.note && st.peek === null ? ` · ${esc(b.note)}` : ""}</p>` : !b.cover && !b.end && b.k ? `<p class="rv-cap pos">${b.k < N ? `After ${YOU && isMine(P[b.k - 1]) ? "your" : P[b.k - 1].color === "w" ? "White's" : "Black's"} move ${parseInt(P[b.k - 1].num, 10)}` : "The final position"}</p>` : ""}<p class="rv-text rv-walk">${say}</p>${b.list?.length ? `<ol class="rv-takes"${b.start ? ` start="${b.start}"` : ""}>${b.list.map((x) => `<li>${esc(x)}.</li>`).join("")}</ol>` : ""}${b.line && st.peek === null ? `<button class="btn small secondary rv-showme" data-a="tourline">▶ Show me</button>` : ""}${b.end && opts.addPuzzles && CV?.exercises?.length ? `<p><button class="btn small" data-a="addpz">Practise: add ${CV.exercises.length} positions to my puzzles</button> <span class="small muted" id="rvAdded"></span></p>` : ""}`;
   }
   function coverSay() { const F = phaseMarks(), c = mySide === "white" ? "w" : "b", l = F.filter((x) => x[c] !== null); if (!YOU || l.length < 2) return "Let me take you through the game, step by step. Tap a phase to go straight there."; const best = l.reduce((a, x) => (x[c] > a[c] ? x : a)), low = l.reduce((a, x) => (x[c] < a[c] ? x : a)); return low[c] > 95 ? "You played all phases well. Let me take you through the game, step by step." : best[c] - low[c] < 2 ? "You played every phase about equally well. Let me take you through the game." : `Your best part was the ${best.ph}; the ${low.ph} cost you the most. Let me show you why.`; }
   function coverCard() {
@@ -1078,7 +1083,11 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     if (st.tour !== null && !b.querySelector(".rv-main-say")) { const x = b.querySelector(".rv-walk"); if (beat().list) { const l = [...b.querySelectorAll(".rv-takes li")]; for (const y of l.slice(0, -1)) if (over() && l.length > 2) y.textContent = y.textContent.replace(/[:,] (?!pawn|[a-z]+ (?:takes|to|from)\b).*$/, "."); while (over() && l.length > 1) l.pop().remove(); const g = b.querySelector(".rv-walk"), shown = l.length + (beat().start || 1) - 1; if (g && l.length === 1) g.innerHTML = g.innerHTML.replace("In this order:", "First of all:"); if (over() && g) { const h = g.querySelector("b"); if (h) g.replaceChildren(h); } if (over() && g) { g.textContent = `${g.textContent.split(/[:.,] /)[0].replace(/[.:]$/, "")}.`; } const x = beat(); if (x.arrows?.some((y) => +y.label > shown)) { x.arrows = x.arrows.filter((y) => !(+y.label > shown)); draw(); } return; }
       if (x) { more.dataset.a = "report"; const c = b.querySelector(".rv-cap"); if (c && b.querySelector(".rv-mchip")) { c.remove(); if (!over()) return; } x.append(" ", more); while (over() && x.childNodes.length > 2) { const l = more.previousSibling.previousSibling || x.firstChild; if (l === more) break; const w = l.nodeType === 3 ? l.textContent.trimEnd().split(" ") : []; if (w.length > 1) { w.pop(); l.textContent = `${w.join(" ").replace(/[…,;:.]+$/, "")}…`; } else l.remove(); } } return; }
     if (!say) {                                    // a piece: the first parts, the rest in a sheet
-      const c = b.querySelector(".rv-card"); if (!c) return;
+      const c = b.querySelector(".rv-card");
+      if (!c) {      // before the first move: as many whole sentences as fit, the rest is in the story
+        const t = b.querySelector(".rv-text"); if (!t) return; const l = sentences(t.textContent); more.dataset.a = "report"; t.after(more);
+        while (over() && l.length > 1) { l.pop(); t.textContent = l.join(" "); } return;
+      }
       more.dataset.a = "more"; c.append(more);
       while (over() && c.children.length > 3) c.children[c.children.length - 2].remove();
       const x = c.children[1], w = x.textContent.split(" ");
@@ -1161,6 +1170,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     else if (a === "start") go(0);
     else if (a === "back") { if (st.sheet) act("close"); else if (st.view === "move") { st.line = st.retry = st.sel = st.tour = null; view("summary"); summary(); } else opts.onClose?.(); }
     else if (a === "explain") { st.sheet = "explain"; sheet(); }
+    else if (a === "show") { st.sheet = "show"; sheet(); }
     else if (a === "report") { st.sheet = "report"; sheet(); }
     else if (a === "close") { st.sheet = null; sheet(); }
     else if (a === "best") { const L = bestLine(); if (L) { openLine(L); st.j = Math.max(1, st.j); render(); } }
@@ -1225,7 +1235,7 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
       openLine({ name: `${a.san}: ${a.line}`, kind: "alt", start: p.fen, moves: a.moves || altMoves(p.fen, a.line) });
     }
   });
-  el.addEventListener("change", (e) => { const c = e.target.closest("[data-layer]"); if (!c) return; c.checked ? st.layers.add(c.dataset.layer) : st.layers.delete(c.dataset.layer); if (c.dataset.layer === "values") store.set("rvValues", c.checked ? "1" : "0"); if (c.dataset.layer === "ready") store.set("rvReady", c.checked ? "1" : "0"); draw(); bubble(); });
+  el.addEventListener("change", (e) => { const c = e.target.closest("[data-layer]"); if (!c) return; c.checked ? st.layers.add(c.dataset.layer) : st.layers.delete(c.dataset.layer); el.querySelectorAll(`[data-layer="${c.dataset.layer}"]`).forEach((x) => (x.checked = c.checked)); if (["best", "threat", "plan"].includes(c.dataset.layer)) store.set(`rvLayer.${c.dataset.layer}`, c.checked ? "1" : "0"); if (c.dataset.layer === "values") store.set("rvValues", c.checked ? "1" : "0"); if (c.dataset.layer === "ready") store.set("rvReady", c.checked ? "1" : "0"); draw(); bubble(); });
   const key = (e) => {
     if (!document.body.contains(el)) { document.removeEventListener("keydown", key); return; }
     if (e.target.closest && e.target.closest("input,textarea,select")) return;

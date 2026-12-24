@@ -286,7 +286,7 @@ function lessonView(v, id, C) {
     <div class="tstrip"><span class="muted">Lesson ${idx + 1} of ${LESSONS.length}</span><span class="pill" id="lxn"></span></div>
     ${(() => { const d = document.createElement("div"); d.innerHTML = L.text; const out = [d.firstElementChild]; if (/:\s*$/.test(out[0]?.textContent || "") && d.children[1]) out.push(d.children[1]); const more = [...d.children].filter((x) => !out.includes(x));
       // the king keeps it short: two sentences, the rest behind "Tell me more"
-      if (out.length === 1 && out[0] && out[0].textContent.length > 120) { const s = out[0].innerHTML.split(/(?<=\.) (?=[A-Z])/), a = s.slice(0, 2).join(" "), b = s.slice(2).join(" "); if (b && (a.match(/<b>/g) || []).length === (a.match(/<\/b>/g) || []).length) { const r = document.createElement("p"); r.innerHTML = b; out[0].innerHTML = a; more.unshift(r); } } return kingSays(out.map((x) => x.outerHTML).join("") + (more.length ? `<details class="more"><summary>Tell me more</summary>${more.map((x) => x.outerHTML).join("")}</details>` : ""), "happy"); })()}
+      if (out.length === 1 && out[0] && out[0].textContent.length > 120) { const s = out[0].innerHTML.split(/(?<=\.) (?=[A-Z])/), a = s.slice(0, 2).join(" "), b = s.slice(2).join(" "); if (b && (a.match(/<b>/g) || []).length === (a.match(/<\/b>/g) || []).length) { const r = document.createElement("p"); r.innerHTML = b; out[0].innerHTML = a; more.unshift(r); } } return kingSays(out.map((x) => x.outerHTML).join("") + (more.length ? `<details class="more"><summary>Tell me more</summary>${more.map((x) => x.outerHTML).join("")}</details>` : ""), "teach"); })()}
     <div id="lmsg" class="ltask"></div><div id="lb"></div>
     <div id="lfb"></div><div class="row" style="gap:8px;margin-top:8px" id="lbtns"></div>
     <div class="row" style="gap:8px;margin-top:14px"><button class="btn secondary small" id="lback">All lessons</button></div></div>`;
@@ -536,7 +536,7 @@ function miniView(v, id, C) {
 function playView(v, C) {
   const p = C.P(); p.learn ||= {};
   // first game: start at about your own level (a 1100 player shouldn't start against a ≈400 computer)
-  const startLevel = (() => { const r = +p.rating || (p.level === "new" ? 400 : p.level === "rules" ? 600 : 900); const els = [400, 600, 800, 1000, 1300, 1600]; let n = 1; els.forEach((e, i) => { if (r >= e + 50) n = i + 1; }); return Math.min(n, 6); })();
+  const startLevel = (() => { const r = p.level === "new" ? 400 : p.level === "rules" ? 600 : C.elo ? C.elo() : 900; const els = [400, 600, 800, 1000, 1300, 1600]; let n = 1; els.forEach((e, i) => { if (r >= e + 50) n = i + 1; }); return Math.min(n, 6); })();
   const st = (p.learn.play ||= { level: startLevel, color: "w" });
   // two wins at a level: the next game is one level up
   let upMsg = "";

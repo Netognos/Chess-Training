@@ -280,8 +280,8 @@ button.rv-evchip { border: 0; font-size: 14px; cursor: pointer; min-height: 28px
 .rv-phases { width: 100%; border-collapse: collapse; } .rv-phases th { font-size: 14px; padding: 4px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rv-phases tr[data-tab] { cursor: pointer; } .rv-phases td { text-align: center; padding: 8px 4px 2px; font-size: 18px; } .rv-phases td:first-child { text-align: left; font-size: 16.5px; } .rv-phases small { display: block; color: var(--muted); font-size: 12.5px; } .rv-phases td .rv-sign { margin-right: 7px; }
 .rv-phases .rv-pend td { font-size: 13.5px; color: var(--muted); padding: 0 4px 8px; border-bottom: 1px solid var(--line); }
 @media (min-width: 900px) and (min-height: 480px), (orientation: landscape) and (max-height: 500px) { .rv-oncover .rv-cover { grid-area: board; width: calc(var(--bw) + 18px); } .rv-oncover .rv-play { grid-template-columns: auto minmax(0, 440px); } }
-.rv-show { margin-top: 8px; } .rv-text .rv-mchip { white-space: nowrap; }
-@media (max-height: 700px) and (max-width: 899px) { .rv-show { margin-top: 3px; padding: 3px 9px !important; } .rv-cap { font-size: 12.5px; margin-top: 1px; } .rv-phases td { padding: 4px 4px 1px; font-size: 16px; } .rv-phases .rv-pend td { padding-bottom: 4px; font-size: 12.5px; } }
+.rv-showme { margin-top: 8px; } .rv-text .rv-mchip { white-space: nowrap; }
+@media (max-height: 700px) and (max-width: 899px) { .rv-showme { margin-top: 3px; padding: 3px 9px !important; } .rv-cap { font-size: 12.5px; margin-top: 1px; } .rv-phases td { padding: 4px 4px 1px; font-size: 16px; } .rv-phases .rv-pend td { padding-bottom: 4px; font-size: 12.5px; } }
 .b-lesson { background: #1f6fd1; } .rv-takes { margin: 6px 0 4px; padding-left: 20px; } .rv-takes li { margin: 4px 0; font-weight: 650; }
 .rv-cap.pos { color: var(--muted); font-weight: 600; }
 @media (min-width: 900px) and (min-height: 480px) { .rv-walking .rv-tabs { flex-wrap: wrap; height: auto; overflow: visible; } .rv-oncover .rv-graph { height: 150px; } .rv-phases td { padding: 16px 4px 4px; font-size: 21px; } .rv-phases td:first-child { font-size: 19px; } .rv-phases .rv-pend td { font-size: 15px; padding-bottom: 14px; } }
@@ -297,3 +297,15 @@ button.rv-evchip { border: 0; font-size: 14px; cursor: pointer; min-height: 28px
 .rv-humtext { color: var(--muted, #5d6b65); margin-top: 6px; } .rv-humbox { border-left: 4px solid #8a9791; padding: 2px 0 2px 12px; margin: 6px 0 10px; } .rv-humbox .rv-row { flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
 .rv-humnum { width: 9.5em; padding: 6px 8px; font: inherit; } .rv-humsys { padding: 6px 4px; font: inherit; max-width: 100%; } .rv-human { margin: 0 0 12px; }
 .rv-takes li { font-weight: 500; } .rv-takes li::marker { font-weight: 700; color: var(--accent, #1f6fd1); }
+/* the drawn pictures: square, standing on the same ground line */
+img.rv-king { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; object-position: bottom; } .rv-coach img.rv-king { width: calc(var(--kw) * 1.12); max-width: none; margin-left: calc(var(--kw) * -.06); }
+
+/* what is shown on the board: next to it on a laptop, behind "Show" on a phone */
+.rv-show { display: none; }
+.rv-showhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; } .rv-showhead b { font-size: 15.5px; } .rv-showhead .rv-link { font-size: 14px; }
+.rv-showcard .rv-layers { flex-direction: column; gap: 4px; margin: 0; } .rv-showcard .rv-chip { min-height: 44px; font-size: 17px; } .rv-chip { cursor: pointer; }
+.rv-walking .rv-showbtn { display: none; }
+@media (min-width: 900px) and (min-height: 600px) {
+  .rv-play { grid-template-rows: minmax(0, 1fr) auto auto auto; grid-template-areas: "board talk" "board show" "board strip" "board acts"; }
+  .rv-show { display: block; grid-area: show; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px 14px; } .rv-show .rv-layers { margin: 0; gap: 10px 20px; font-size: 15px; } .rv-showbtn { display: none; } .rv-walking .rv-show { display: none; }
+}
