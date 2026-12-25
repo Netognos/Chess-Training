@@ -1006,11 +1006,11 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
     eg_f = [f for f, x, ph in zip(fens, boards, phases) if ph == "endgame" and res.get(f) and res[f].lines]
     if eg_f and not first:
         extend_lines(pool, [res[f].lines[0] for f in eg_f], eg_f, D["extend"] or nodes, target=16)
-    # opening theory: a move is theory while masters played it often (or it is a named line), up to the first deviation
+    # opening theory: the named openings and their sidelines, up to the first move that leaves them
     theo, opening = [], (None, None)
     in_book = boards[0].fen() == chess.STARTING_FEN
     for i, mv in enumerate(moves):
-        t = BK.theory(boards[i], mv) if in_book and i < 30 else dict(book=False, games=0, total=0, alternatives=[])
+        t = BK.theory(boards[i], mv) if in_book and i < 40 else dict(book=False, games=0, total=0, alternatives=[])
         if not t["book"]:
             in_book = False
         theo.append(t)
@@ -1060,15 +1060,15 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
         th = theo[i]
         san = b.san(mv)
         arrows, lines = [], []
-        if th["book"] and loss >= 15 and (th.get("games") or 0) < 100:
-            th = theo[i] = dict(th, book=False)                # a blunder with a name is still a blunder
         if th["book"]:
-            cls, loss = "book", 0.0
+            doubtful, cls, loss = loss >= 10, "book", 0.0       # named theory keeps its name; the doubt is said in words
             nm = BK.opening_name(boards[i + 1])
             text = (f"Theory{': ' + nm[0] + ' ' + nm[1] if nm[1] else ''}. "
                     + ((f"{san} is one of the most played moves here" if th.get('capped') else f"Masters played {san} {th['games']} times here")   # capped count: no number that the compare table contradicts
                        + (f" (the side that played it scored {th['score']}%)" if th.get("score") is not None else "") + "."
                        if th["games"] else f"{san} is a known opening line."))
+            if doubtful and best_uci and best_uci != mv.uci():
+                text += f" It is a named line, but the engine does not trust it and prefers {b.san(chess.Move.from_uci(best_uci))}."
             best_line = refute = None
         else:
             cls = CLS[next(i_ for i_, lim_ in enumerate((2, 6.5, 10, 15, 999)) if loss <= lim_)]

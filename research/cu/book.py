@@ -6,7 +6,8 @@ Two sources, both offline:
   to move << 16 | draws);
 * the Lichess opening list in book.js (named lines with ECO codes), as used by the app.
 
-A move is theory when masters played it at least THEORY_MIN times, or when it is on a named line.
+A move is theory when it belongs to an opening that has a name: a named line or one of its named sidelines, also when the
+engine dislikes it and also by transposition. How often masters played it says nothing about that.
 """
 from __future__ import annotations
 
@@ -19,7 +20,6 @@ import chess.polyglot
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MASTERS = os.path.join(ROOT, "knowledge", "openings", "masters.bin")
 NAMED = os.path.join(ROOT, "book.js")
-THEORY_MIN = 5
 _named = None
 _reader = None
 
@@ -101,8 +101,10 @@ def theory(b: chess.Board, mv: chess.Move) -> dict:
     ms = counted(b)
     total = sum(x["games"] for x in ms)
     hit = next((x for x in ms if x["uci"] == mv.uci()), None)
-    in_named = mv.uci() in named_moves(b)
+    a = b.copy(stack=False)
+    a.push(mv)
+    in_named = mv.uci() in named_moves(b) or _key(a) in named()     # on a named line, or transposing into one
     games = hit["games"] if hit else 0
-    return dict(book=games >= THEORY_MIN or in_named, games=games, score=hit["score"] if hit else None, total=total,
+    return dict(book=in_named, games=games, score=hit["score"] if hit else None, total=total,
                 capped=bool(hit and hit["capped"]),
                 named=in_named, alternatives=[x for x in ms if x["uci"] != mv.uci()][:3])
