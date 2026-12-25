@@ -1397,6 +1397,16 @@ def review_game(game: chess.pgn.Game, pool: EnginePool, nodes: int = 150_000, pr
     except Exception:    # noqa: BLE001
         pass
     second_pass(res_, pool, D, grid)
+    try:                                                      # each move against the other choice, a few moves deep
+        from . import compare_lines as CL
+        CL.add(res_["plies"])
+    except Exception as e:    # noqa: BLE001
+        res_["variation_error"] = repr(e)
+    try:                                                      # what masters did from here, for both sides
+        from . import master_plans as MPL
+        res_["master_plan"] = MPL.build(res_["plies"], (res_.get("opening") or {}).get("theory_until") or 0)
+    except Exception as e:    # noqa: BLE001
+        res_["master_plan_error"] = repr(e)
     try:
         from . import coach_view as CV
         res_["coach_view"] = CV.build_levels(res_)

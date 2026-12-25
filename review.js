@@ -881,7 +881,16 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     for (const x of (O?.lines || []).filter((x) => !/^At the end|^When the opening ended/.test(x)).slice(0, 1)) add("Opening", "The opening", x, refs(x).length ? { max: 2 } : { k: openEnd, max: 2 });
     const ur = refs((O?.lines || [])[0] || ""), os = sentences((T.opening || "").replace(/ \d+\.+\S+ takes the pawn\.(?=\s|$)/g, "")).filter((x) => !refs(x).some((q) => ur.includes(q) || q > openEnd)).map((x) => (/first unusual move/.test(x) ? x.replace(/; (?:\d+\.+)?((?:[KQRBN][a-h]?x?)?[a-h]?x?[a-h][1-8][+#]?|O-O-O|O-O) (\w+s)\b/, (_, m, v) => `; the usual move is ${/^[a-h][1-8]/.test(m) ? `pawn to ${m}` : m}, which ${v}`).replace(/, which brings no piece out and does nothing in the centre/, "") : x)), group = (x) => (new RegExp(`^${ME}'s first unusual|mistake to remember|^Better was|^${ME}'s usual plan`).test(x) ? 2 : /^\S+ first unusual/.test(x) ? 3 : /in the centre/.test(x) ? 0 : /first squares?|had not castled/.test(x) ? 1 : 3), pick = [0, 1, 2].map((n) => os.filter((x) => group(x) === n));
     for (const l of pick.flatMap((q) => q.flatMap((x) => (/; the usual move is [^;]*which/.test(x) ? [[x.split("; the usual move is")[0] + "."], ["The usual move is" + x.split("; the usual move is")[1], refs(x)[0]]] : null)).some((z) => !z) || !q.length ? [q] : q.flatMap((x) => [[x.split("; the usual move is")[0] + "."], ["The usual move is" + x.split("; the usual move is")[1], refs(x)[0]]]))) if (l.length) { if (typeof l[1] === "number") { add("Opening", "The opening", l[0], { k: l[1], max: 1 }); continue; } const x = l.join(" "); add("Opening", "The opening", x, refs(x).length ? { max: 2 } : { k: openEnd, max: 1 }); }
-    const pl = data.opening_summary?.plans, plans = Array.isArray(pl) ? (pl.length ? [[data.opening_summary.plans_for || "both sides", pl]] : []) : Object.entries(pl || {});
+    const MPL = data.master_plan;                  // what masters did from this position: a page for each side, with their arrows
+    if (MPL) {
+      const at = Math.min(N - 1, MPL.ply), mine = mySide, who = (sd) => (sd === mine ? (YOU ? "Your plan" : `${ME}'s plan`) : `${sd === "white" ? "White" : "Black"}'s plan`);
+      add("Opening", "What masters do here", `${MPL.exact ? "This position" : "This pawn structure"} came up in ${MPL.games.toLocaleString("en")} master games. White scored ${MPL.score}%, so ${MPL.score >= 53 ? "White is the side pressing for more" : MPL.score <= 47 ? "Black is doing the pressing" : "neither side has had much more of it"}.`, { k: at, whole: true });
+      for (const sd of mine === "black" ? ["black", "white"] : ["white", "black"]) {
+        const rows = MPL[sd] || []; if (!rows.length) continue;
+        for (let i = 0; i < rows.length; i += 3) { const part = rows.slice(i, i + 3); add("Opening", who(sd), part.map((r) => r.t).join(" "), { k: at, whole: true, arrows: part.flatMap((r) => r.arrows.map(([a, b]) => ({ from: a, to: b, color: "#1f6fd1", opacity: 0.85 }))), marks: Object.fromEntries(part.flatMap((r) => (r.marks || []).map((q) => [q, "hl"]))) }); }
+      }
+    }
+    const pl = MPL ? null : data.opening_summary?.plans, plans = Array.isArray(pl) ? (pl.length ? [[data.opening_summary.plans_for || "both sides", pl]] : []) : Object.entries(pl || {});
     for (const [who, l] of plans.slice(0, 2)) if (/[a-h][1-8]/.test(l.slice(0, 2).join(" "))) add("Opening", "The usual plan", `${l.slice(0, 2).map((x) => (/^(?![KQRBN][a-h1-8x]*\d|Traxler|Hedgehog|Maroczy|Greek|King's|Queen's)[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x)).join(", or ")}.`, { k: Math.min(openEnd, Math.max(4, data.opening?.theory_until || 6)), max: 1, lead: `What ${who} usually ${/both/.test(who) ? "do" : "does"} in this opening:` });
     const firstPart = story.map((z) => z.x).slice(0, 2).join(" "); for (const x of oe) { const st0 = /the position was about equal|(?:White|Black) was [a-z ]+/.exec(x)?.[0]; if (!st0 || !firstPart.includes(st0)) add("Opening", "After the opening", x, { k: openEnd }); }
     { const f = B.findIndex((x) => x.tab === "Opening"); if (f >= 0) { B.push(...B.splice(f + 1).map((x, n) => [x, n]).sort((x, y) => (x[0].k ?? 0) - (y[0].k ?? 0) || x[1] - y[1]).map((x) => x[0]));
@@ -1005,7 +1014,14 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
   }
 
   // ---------- what the coach says under its picture
-  const comment = (p) => toYou(say(shortText(p)));
+  // what the move gives over the other choice, a few moves deep (cu/compare_lines.py); a tactic the old sentence names stays
+  const comment = (p) => {
+    const old = shortText(p), v = st.level === "beginner" ? null : p.variation;
+    if (!v) return toYou(say(old));
+    const bad = ["inaccuracy", "mistake", "blunder"].includes(p.cls);
+    const t = bad ? (!v.material && /\b(loses|wins|allows|mate|fork|pin|trap|hang)/i.test(old) ? old : v.text) : v.found ? v.text : old.length < 150 ? `${old} The line: ${v.line}.` : old;
+    return toYou(say(t));
+  };
   // who is better, followed through the game: 0 equal, 1 better, 2 winning (White +, Black -); a small swing around a border is no change
   let course = null;
   function stage(k) {

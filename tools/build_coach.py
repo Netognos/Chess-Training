@@ -23,7 +23,7 @@ def main():
         d = os.path.dirname(pkg.__file__)
         put += [(os.path.join(d, f), f"{pkg.__name__}/{f}") for f in sorted(os.listdir(d)) if f.endswith(".py")]
     for base, _, fs in os.walk(os.path.join(ROOT, "knowledge")):
-        put += [(os.path.join(base, f), os.path.relpath(os.path.join(base, f), ROOT)) for f in sorted(fs) if f.endswith((".yaml", ".json"))]
+        put += [(os.path.join(base, f), os.path.relpath(os.path.join(base, f), ROOT)) for f in sorted(fs) if f.endswith((".yaml", ".json", ".json.gz"))]
     put.append((os.path.join(ROOT, "book.js"), "book.js"))
     with zipfile.ZipFile(os.path.join(OUT, "coach.zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for src, dst in put:
