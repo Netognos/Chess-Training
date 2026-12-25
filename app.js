@@ -596,11 +596,11 @@ async function processQueue(q) {
       inflight.add(it);
       let r;
       try { r = await analyseGame(eng, it.pgn, it.name, { movetime: q.movetime, depth: q.depth || null, cache: evalCache, book }, (k, m) => { progress[wi] = k / m; show(); }); }
-      catch (e) { console.warn("Game failed", e); r = { skipped: "parse error" }; }
+      catch (e) { console.warn("Game failed", e); r = { skipped: "unreadable" }; }
       progress[wi] = 0;
       if (R.cancelled) return;
       q.items.splice(q.items.indexOf(it), 1); inflight.delete(it); q.done++;
-      if (r.skipped) { q.skipped++; p.skipGames = [...(p.skipGames || []), gameKey(it.pgn)].slice(-300); }
+      if (r.skipped) { q.skipped++; q.why = { ...q.why, [r.skipped]: (q.why?.[r.skipped] || 0) + 1 }; p.skipGames = [...(p.skipGames || []), gameKey(it.pgn)].slice(-300); }
       else { const link = (/\[Link "([^"]+)"/.exec(it.pgn) || [])[1]; if (link) { r.site = link; r.id = link; } if (q.src === "computer game") r.vsComputer = true; /* practice game: replay + puzzles, but kept out of the stats */ p.games[r.id] = r; q.added++; if (r.depth) depths.push(r.depth); save(); }
       saveQueue(q); show();
     }
@@ -632,7 +632,7 @@ async function processQueue(q) {
     }
     for (const e of pool) e.terminate(); pool.length = 0; // free the extra workers
     const secs = Math.round((Date.now() - t0) / 1000 + (q.secs || 0));
-    jobDone(`Done: ${q.added} game${q.added === 1 ? "" : "s"} analysed in ${secs < 60 ? secs + " s" : "~" + Math.round(secs / 60) + " min"}${q.skipped ? `, ${q.skipped} skipped (too short or the name didn't match)` : ""}.${lastSkipNote ? " " + lastSkipNote : ""}`); lastSkipNote = "";
+    jobDone(`Done: ${q.added} game${q.added === 1 ? "" : "s"} analysed in ${secs < 60 ? secs + " s" : "~" + Math.round(secs / 60) + " min"}${q.skipped ? `, ${q.skipped} skipped (${Object.entries(q.why || {}).map(([k, n]) => `${n} ${{ "too short": "under 5 moves", "player not in game": "where your name isn't a player", variant: "a chess variant", unreadable: "that could not be read" }[k] || k}`).join(", ") || "see the list"})` : ""}.${lastSkipNote ? " " + lastSkipNote : ""}`); lastSkipNote = "";
     if (q.added) { buildReport(p); logEvent("analysis", `${q.added} game${q.added === 1 ? "" : "s"} analysed (${q.src}). Total ${Object.keys(p.games).length}.`); toast("Analysis done. See Report."); if (S.current === p.id && tab === "games") setTimeout(() => go("report"), 900); }
   } finally { running = null; keepAwake(false); }
 }
@@ -645,6 +645,8 @@ async function autoLoad(force = false) {
   if (!p || !linked(p) || p.autoLoad === false || running || autoBusy || loadQueue() || navigator.onLine === false || document.visibilityState === "hidden") return;
   if (!force && Date.now() - autoAt < AUTO_EVERY) return;
   if (p.auto?.hold === today() && !force) return;      // cancelled today: not again today
+  // v1.2: analysed Lichess games could not be read and were put aside for good: fetch them once more
+  if (p.skipFix !== 1) { p.skipFix = 1; if (p.skipGames?.length) { p.skipGames = []; p.auto = null; } save(); }
   autoAt = Date.now(); autoBusy = true;
   const work = async () => {
     const IO = importOpts(), key = accountsOf(p), full = p.auto?.key === key && p.auto.full, now = Date.now();

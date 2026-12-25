@@ -120,7 +120,8 @@ export function pvToSan(fen, pv, n = 8) {
 // Parse one PGN game into positions, moves, clocks, PGN evals (white POV) and headers.
 export function parseGame(pgn) {
   const c = new Chess();
-  c.loadPgn(pgn);
+  // Lichess writes two notes in a row on an analysed game ({eval} {Inaccuracy...}); chess.js only reads one
+  c.loadPgn(pgn.replace(/\}(\s*)\{/g, "$1"));
   const headers = c.getHeaders ? c.getHeaders() : c.header();
   const hist = c.history({ verbose: true });
   const comments = new Map((c.getComments ? c.getComments() : []).map((x) => [x.fen, x.comment]));

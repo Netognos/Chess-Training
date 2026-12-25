@@ -1324,7 +1324,9 @@ export async function reviewPage(root, { names = [], addPuzzles = null, onPatter
   };
   off = device?.follow?.(live) || null; const unwatch = device?.watch?.(() => { if (document.body.contains(view)) note(); else unwatch?.(); });
   // a review fills the screen; "back" (also the phone's own back button) goes sheet -> move -> summary -> list
-  const close = () => { api = null; key0 = box = null; view.replaceChildren(); window.removeEventListener("popstate", pop); if (history.state?.rv) history.back(); };
+  // opened straight from a game ({key} in the history): leaving must step past that entry, or it opens again
+  let direct = !!device?.open;
+  const close = () => { api = null; key0 = box = null; view.replaceChildren(); window.removeEventListener("popstate", pop); const d = direct; direct = false; if (history.state?.rv) history.go(d ? -2 : -1); else if (d) history.back(); };
   const pop = () => { if (!api || !document.body.contains(view)) { window.removeEventListener("popstate", pop); return; } if (api.state.sheet || api.state.view === "move") { history.pushState({ rv: 1 }, ""); api.act("back"); } else close(); };
   const show = (data, key = null) => { key0 = key; box = null; place(data); window.removeEventListener("popstate", pop); if (!history.state?.rv) history.pushState({ rv: 1 }, ""); window.addEventListener("popstate", pop); };
   const toG = root.querySelector("#rvGames"); if (toG) toG.onclick = (e) => { e.preventDefault(); toGames?.(); };
