@@ -503,7 +503,9 @@ const chance = last && ["inaccuracy", "mistake", "blunder"].includes(last.cls), 
     // one best piece, but another is close behind: that one gets a dot too, with what it costs
     if (men.size === 1 && !only) for (const q of Object.keys(mapNow()?.mv || {})) { const i = idx(q), z = b[i] && isWhite(b[i]) === w && !men.has(i) ? movesOf(q)[0] : null; if (z && z.c <= 5 && near.size < 3) near.add(i); }
     for (const i of near) men.set(i, [movesOf(name(i))[0]]);
-    return { w, men, only, near, show: men.size > 0 && men.size <= 6 };
+    // a quiet position has many such men: the six that matter most (pieces before pawns, then what the move gives up)
+    if (men.size > 6) { const rank = ([i, l]) => (b[i].toLowerCase() === "p" ? 100 : 0) + Math.min(...l.map((z) => z.c)); for (const [i] of [...men].sort((x, y) => rank(x) - rank(y)).slice(6)) men.delete(i); }
+    return { w, men, only, near, show: men.size > 0 };
   }
   // how a move meets the threat: by check first, by taking the attacker, by guarding the square or by leaving it
   function meets(b, i, z) {
