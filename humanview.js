@@ -3,11 +3,11 @@
 import { need, needMore, items, key, labels, chip, sentence, overview, explain } from "./human.js";
 import { levelsOf, toMaia } from "./rating.js";
 
-export const MB = 26;                                        // what the first use downloads, compressed as the server sends it
-const CACHE = "cc-maia-1", OFF = "chesscoach.human";
+export const MB = 45;                                        // what the first use downloads, compressed as the server sends it
+const CACHE = "cc-maia-3", OFF = "chesscoach.human";
 let worker = null, load = 0, id = 0, rest = 0; const wait = new Map(), hear = new Set();
 export const wanted = { get: () => { try { return localStorage.getItem(OFF) || ""; } catch { return ""; } }, set: (v) => { try { localStorage.setItem(OFF, v); } catch { /* private mode */ } } };      // "" not asked, "1" yes, "0" no
-export async function here() { try { return !!(await (await caches.open(CACHE)).match(new URL("maia/maia2.onnx", import.meta.url).href)); } catch { return false; } }
+export async function here() { try { return !!(await (await caches.open(CACHE)).match(new URL("maia/maia3.onnx", import.meta.url).href)); } catch { return false; } }
 function ask(list) {
   if (!worker) {
     worker = new Worker(new URL("humanworker.js", import.meta.url), { type: "module" });

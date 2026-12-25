@@ -25,17 +25,17 @@ def node(tmp_path, code, data):
 
 
 def test_the_worker_asks_and_reads_like_python(tmp_path):
-    index = json.load(open(os.path.join(ROOT, "maia", "moves.json")))
+    index = json.load(open(os.path.join(ROOT, "maia", "moves3.json")))
     logits = [random.Random(1).uniform(-5, 5) for _ in index]
-    got = node(tmp_path, """import fs from "fs"; import { planes, legal, share, bucket } from "ROOT/humanworker.js"; const d = JSON.parse(fs.readFileSync(0));
-      console.log(JSON.stringify({ b: [600, 1099, 1100, 1999, 2000, 2900, null].map(bucket), r: d.fens.map((f) => ({ t: [...planes(f, new Float32Array(1152))], p: share(legal(f, d.index), d.logits) })) }));""",
+    got = node(tmp_path, """import fs from "fs"; import { planes, legal, share, rating } from "ROOT/humanworker.js"; const d = JSON.parse(fs.readFileSync(0));
+      console.log(JSON.stringify({ b: [500, 1099, 1100, 1999, 2000, 2900, null].map(rating), r: d.fens.map((f) => ({ t: [...planes(f, new Float32Array(768))], p: share(legal(f, d.index), d.logits) })) }));""",
                dict(fens=FENS, index=index, logits=logits))
-    assert got["b"] == [maia._bucket(e) for e in (600, 1099, 1100, 1999, 2000, 2900, 1500)]      # no rating = 1500
+    assert got["b"] == [maia._rating(e) for e in (500, 1099, 1100, 1999, 2000, 2900, None)]      # no rating = 1500
 
     class Net:
         def run(self, _, x):
             import numpy as np
-            self.boards = x["boards"]
+            self.boards = x["tokens"]
             return [np.array([logits] * len(FENS))]
     net, old = Net(), dict(maia._M)
     maia._M.update(model=net, moves=index)
@@ -51,10 +51,11 @@ def test_the_worker_asks_and_reads_like_python(tmp_path):
 def test_the_model_file_fits():
     ort = pytest.importorskip("onnxruntime")
     import numpy as np
-    s = ort.InferenceSession(os.path.join(ROOT, "maia", "maia2.onnx"), providers=["CPUExecutionProvider"])
-    index = json.load(open(os.path.join(ROOT, "maia", "moves.json")))
+    s = ort.InferenceSession(os.path.join(ROOT, "maia", "maia3.onnx"), providers=["CPUExecutionProvider"])
+    index = json.load(open(os.path.join(ROOT, "maia", "moves3.json")))
     b = chess.Board("rnb1kbnr/ppp1pppp/8/3q4/8/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 4")      # the queen on d5 is free
-    row = s.run(["moves"], dict(boards=maia._planes(b)[None], own=np.array([5]), opp=np.array([5])))[0][0]
+    r = np.array([1500], dtype=np.float32)
+    row = s.run(["logits_move"], dict(tokens=maia._planes(b)[None], elo_self=r, elo_oppo=r))[0][0]
     assert len(row) == len(index) and max(b.legal_moves, key=lambda m: row[index[m.uci()]]).uci() == "c3d5"
 
 

@@ -60,7 +60,7 @@ game, *Coach review*): the same Python code runs there on the phone, see *In the
 * **Opening theory**: a move is theory when masters played it at least five times (`knowledge/openings/masters.bin`,
   over-the-board games of players rated 2200+; looked up for the first 30 half-moves), or when it is a named line. The first move out of theory says how often
   it was played and what strong players choose.
-* **Human moves** (optional): the Maia-2 model says how many players of that rating would play the move.
+* **Human moves** (optional): the Maia-3 model (ratings 600 to 2600) says how many players of that rating would play the move.
 
 ## The main reason
 
@@ -121,7 +121,7 @@ Before that `review.py` looks for the most stubborn defence in every punishing l
 | `research/cu/playout.py` | does a plan hold against the best replies? |
 | `research/cu/briefing.py`, `structures.py` | the big lines at the start of a phase; pawn structures and their plans |
 | `research/cu/how.py` | how a plan is carried out: target, what is needed, first moves, how the other side holds it; key squares in pawn endings |
-| `rating.js`, `humanworker.js`, `human.js`, `humanview.js`, `maia/` | what players of this level find (Maia-2, MIT, 21 MB, asked once and then kept): ratings of every site to the Lichess rapid scale, the labels "You could find this", "Normal to miss", "Hard to punish", and the order of the training |
+| `rating.js`, `humanworker.js`, `human.js`, `humanview.js`, `maia/` | what players of this level find (Maia-3, GPL-3.0, 46 MB, asked once and then kept): ratings of every site to the Lichess rapid scale, the labels "You could find this", "Normal to miss", "Hard to punish", and the order of the training |
 | `research/cu/plan_windows.py`, `follow.py` | plans several engine lines share; the plan after each move (blue arrows) |
 | `research/cu/coach_view.py`, `line_notes.py`, `long_view.py`, `consequence.py` | key moments, the words for a move, long-term effects |
 | `research/cu/story.py`, `aspects.py` | the game by phase; summary, good and bad per part |

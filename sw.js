@@ -11,7 +11,7 @@ const CORE = [
 const HEAVY = ["vendor/stockfish/stockfish-19-lite-single.js", "vendor/stockfish/stockfish-19-lite-single.wasm", "testbank.js", "extrabank.js", "book.js"];
 
 // the coach review: 26 MB, only when somebody makes a review. It has a cache of its own, so a new version of the app keeps it.
-const COACH = "cc-coach-1", HUMAN = "cc-maia-1", BIG = /\/coach\/pyodide\/|\/knowledge\/openings\/masters\.bin$|\/maia\/|\/vendor\/onnx\//;
+const COACH = "cc-coach-1", HUMAN = "cc-maia-3", BIG = /\/coach\/pyodide\/|\/knowledge\/openings\/masters\.bin$|\/maia\/|\/vendor\/onnx\//;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

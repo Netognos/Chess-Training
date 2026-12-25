@@ -10,9 +10,9 @@ const cpOf = (e) => e.cp ?? ((e.mate || (e.wp ?? 0) - 50) > 0 ? 1500 : -1500);
 const isBad = (p) => p?.cls === "mistake" || p?.cls === "blunder";
 const other = (c) => (c === "w" ? "b" : "w"), full = (c) => (c === "w" ? "white" : "black"), Name = (c) => (c === "w" ? "White" : "Black");
 const elo = (levels, c) => Math.round(levels[full(c)].elo);
-// the model knows 11 levels: below 1100, 1100 to 1999 in steps of 100, and 2000 and higher
-export const level = (e) => (e < 1100 ? 1050 : e >= TOP ? TOP : Math.floor(e / 100) * 100);
-export const key = (fen, own, opp) => `${fen}|${level(own)}|${level(opp)}`;
+// the model takes any rating from 600 to 2600, here in steps of 50; TOP stands for "a strong club player" in the second question
+export const level = (e) => Math.min(2600, Math.max(600, Math.round(e / 50) * 50));
+export const key = (fen, own, opp) => `${fen}|${level(own)}|${level(opp)}|m3`;
 
 // { "e2e4": cost in tenths of a pawn } (200 = mate); null when the squares have not arrived
 function costs(map) {
@@ -112,7 +112,7 @@ export function labels(review, probs, levels) {
 }
 
 // ---------- the words
-const around = (e) => { const r = Math.round(e / 100) * 100; return r <= 1000 ? "rated 1000 or lower" : r >= TOP ? "rated 2000+" : `around ${r}`; };
+const around = (e) => { const r = level(e); return r <= 600 ? "rated 600 or lower" : r >= 2600 ? "rated 2600+" : `around ${r}`; };
 const rough = (p) => { const n = Math.round(p * 10); return n < 1 ? "fewer than 1 in 10" : n > 9 ? "almost all" : `about ${n} in 10`; };
 const same = (a, b) => a.replace(/[+#]/g, "") === b.replace(/[+#]/g, "");
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
