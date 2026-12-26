@@ -1,6 +1,7 @@
 // TEST & PROFILE: adaptive position test (move + why), calculation depth, time, style,
 // player type (Lars Bo Hansen model) and a combined player profile.
 import { performance } from "./myrating.js";
+import { forRating } from "./form.js";
 import { THEME_ABOUT } from "./shell.js";
 import { Chess } from "./vendor/chess.js";
 import { LineBuilder, sideReport, sideReportHtml, stripHtml, bindStrip, LB_HELP } from "./lines.js";
@@ -77,7 +78,7 @@ export function perfRating(items, prior = 1500) {
 // player chose their own number; with no games: the stated rating, or a beginner level from the profile.
 // rating: from the last 30 rapid and classical games (myrating.js); until there are enough of them, the starting rating of the profile.
 export function ratingInfo(p) {
-  const gs = Object.values(p.games || {}), slow = performance(gs, "slow"), blitz = performance(gs, "blitz");
+  const gs = forRating(p), slow = performance(gs, "slow"), blitz = performance(gs, "blitz");
   const stated = +p.rating || (p.level === "new" ? 500 : p.level === "rules" ? 800 : null);
   // somebody who is learning the rules stays a beginner when games are imported: they may not even be theirs
   const games = p.level === "new" && p.ratingPref !== "games" ? null : slow?.rating ?? null;

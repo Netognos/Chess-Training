@@ -1,4 +1,4 @@
-import { fetchForm, fromAccount, linked, accountsOf } from "./form.js";
+import { fetchForm, fromAccount, accountsOf, linked, recentOf, notLoaded, finder, gameTail, lichess, SHOWN } from "./form.js";
 import { performance, listOf } from "./myrating.js";
 import { reviewPage } from "./review.js";
 import { kingSvg } from "./king.js";
@@ -10,7 +10,7 @@ import { answer as firstLook, nullFen, inCheck } from "./firstlook.js";
 import { Chess } from "./vendor/chess.js";
 import { Engine, lineToCp, winPct, fmtScore } from "./engine.js";
 import { Board } from "./board.js";
-import { splitPgn, analyseGame, aggregate, pvToSan, parseGame, gameKey, openingFamily, parseTcList, tcMatches, TC_CATS, fmtTc, ERR_CAUSES, gameTime, punishText, plainMistake, plainConcrete, materialSwings, materialWins } from "./analysis.js";
+import { splitPgn, analyseGame, aggregate, pvToSan, parseGame, gameKey, openingFamily, parseTcList, tcMatches, TC_CATS, fmtTc, ERR_CAUSES, gameTime, playedAt, punishText, plainMistake, plainConcrete, materialSwings, materialWins } from "./analysis.js";
 import { diagnose, nextStepsFrom } from "./coach.js";
 import { ENDGAMES, REPERTOIRES, TAG_ADVICE } from "./data.js";
 import { readPosition } from "./reader.js";
@@ -177,15 +177,27 @@ function renderPicker() {
 
 // ------------------------------------------------------------------ HOME
 // the last results, oldest first: from the accounts (refreshed in the background), else from the games in the app
+let asking = null;
+// asks the accounts for the last results, at most once a minute; everything that shows them is drawn again when something changed
+function refreshRecent(p) {
+  const key = accountsOf(p); if (asking?.key === key) return asking.job;
+  if (!linked(p) || navigator.onLine === false) return Promise.resolve(false);
+  if (p.recent?.v === 2 && p.recent.key === key && Date.now() - p.recent.at < 60000) return Promise.resolve(true);
+  if (formTry[p.id + key] > Date.now() - 30000) return Promise.resolve(false);
+  formTry[p.id + key] = Date.now();
+  const job = fetchForm(p).then((list) => {
+    if (!list || accountsOf(p) !== key || !S.players[p.id]) return false;
+    const was = JSON.stringify(p.recent?.list); p.recent = { v: 2, key, at: Date.now(), list };
+    const f = finder(Object.values(p.games)); for (const x of list) { const g = f(x); if (g) g.at = x.t; }      // the exact moment, for the order in the lists
+    save(); if (JSON.stringify(list) !== was) redraw(p); return true;
+  }).catch(() => false).finally(() => { asking = null; });
+  asking = { key, job }; return job;
+}
 const formTry = {};
+function redraw(p) { if (P() === p && !document.querySelector(".rv-app") && (tab === "home" || (tab === "mygames" && !curNav?.arg?.id && document.activeElement?.id !== "gfQ"))) { const y = scrollY; go(tab, curNav?.arg); scrollTo(0, y); } }
 function formOf(p, own) {
-  const key = accountsOf(p), R = p.recent?.key === key && Array.isArray(p.recent.list) ? p.recent : null;
-  if (linked(p) && navigator.onLine !== false && Date.now() - (R?.at || 0) > 600000 && Date.now() - (formTry[p.id + key] || 0) > 60000) {
-    formTry[p.id + key] = Date.now();
-    fetchForm(p).then((list) => { if (!list || accountsOf(p) !== key) return; const was = JSON.stringify(R?.list); p.recent = { key, at: Date.now(), list }; save(); if (tab === "home" && P() === p && JSON.stringify(list) !== was) { const y = scrollY; go("home"); scrollTo(0, y); } }).catch(() => {});
-  }
-  const list = R?.list.length ? R.list.map((x) => x.s) : own.filter((g) => g.tc !== "bullet").slice(0, 10).map((g) => g.score);
-  return list.slice().reverse();
+  refreshRecent(p); const R = recentOf(p).slice(0, SHOWN);
+  return (R.length ? R.map((x) => x.s) : own.filter((g) => g.tc !== "bullet").slice(0, SHOWN).map((g) => g.score)).reverse();
 }
 function home(v) {
   const p = P();
@@ -223,7 +235,7 @@ function home(v) {
   const nDone = stepsDef.filter((x) => x[1]).length;
   const R = ratingInfo(p), T = todayTasks(p), next = T.find((t) => !t.done), nextStep = stepsDef.find((x) => !x[1]);
   const hour = new Date().getHours(), hi = hour >= 5 && hour < 12 ? "Good morning" : hour >= 12 && hour < 18 ? "Good afternoon" : "Good evening";
-  const gs = realGames(p).sort((a, b) => (gameTime(b) ?? 0) - (gameTime(a) ?? 0)), mine = linked(p) ? gs.filter((g) => fromAccount(g, p)) : [], own = mine.length ? mine : gs, F10 = formOf(p, own), l10 = own.filter((g) => g.tc !== "bullet").slice(0, 10), acc = l10.map((g) => g.accuracy).filter((x) => x != null);
+  const gs = realGames(p).sort((a, b) => playedAt(b) - playedAt(a)), mine = linked(p) ? gs.filter((g) => fromAccount(g, p)) : [], own = mine.length ? mine : gs, F10 = formOf(p, own), l10 = own.filter((g) => g.tc !== "bullet").slice(0, 10), acc = l10.map((g) => g.accuracy).filter((x) => x != null);
   const say = !nG && p.level !== "new" ? "Show me your games first. I look for the mistakes that cost you the most, and we train exactly those." : !next ? "You are done for today. Play a game, and I'll look at it with you." : pfRow && next.go === "daily" ? `Your most expensive habit is <b>${esc(PATTERN_NAMES[pfRow.k][0].toLowerCase())}</b>. Let's work on it: ${next.left} short position${next.left === 1 ? "" : "s"}.` : `Next up: <b>${esc(next.title.toLowerCase())}</b>.`;
   const main = !nG && p.level !== "new" ? ["games", "Add my games"] : next ? [next.go, T.some((t) => t.done || t.did) ? "Continue training" : "Start today's training"] : nG ? ["mygames", "Look at my games"] : ["learn:play", "Play the computer"];
   v.innerHTML = `<section class="hero"><div class="hero-king">${kingSvg("white", !nG && p.level !== "new" ? "wave" : !next ? "relax" : T.some((t) => t.done || t.did) ? "fist" : hour >= 5 && hour < 11 ? "coffee" : "explain")}</div><div class="hero-say"><p class="hero-hi">${hi}, ${esc(p.name)}</p><p>${say}</p><button class="btn big" data-go="${main[0]}">${main[1]}</button></div></section>
@@ -231,9 +243,9 @@ function home(v) {
     ${F10.length ? `<section class="card form-card"><div class="card-head"><h2>Your form</h2><button class="linkbtn" data-go="report">Insights ›</button></div>
       <div class="kpis"><div><b>${R.used}</b><span>rating</span></div>${R.blitz ? `<div><b>${R.blitz}</b><span>blitz</span></div>` : ""}<div><b>${acc.length ? Math.round(acc.reduce((a, b) => a + b, 0) / acc.length) : "–"}</b><span>accuracy</span></div><div><b>${Math.round((100 * F10.reduce((a, s) => a + s, 0)) / F10.length)}%</b><span>score</span></div></div>
       <div class="wdots" role="img" aria-label="Your last ${F10.length} games, oldest first: ${F10.map((s) => (s === 1 ? "won" : s === 0 ? "lost" : "draw")).join(", ")}">${F10.map((s) => `<i class="${s === 1 ? "w" : s === 0 ? "l" : "d"}">${s === 1 ? "W" : s === 0 ? "L" : "D"}</i>`).join("")}</div><div class="wends"><span>oldest</span><span>latest</span></div>${accLine(l10)}</section>` : ""}
-    ${nG ? `<section class="card"><div class="card-head"><h2>Latest games</h2><button class="linkbtn" data-go="mygames">All games ›</button></div><div class="glist">${gs.slice(0, 3).map((g) => gameRow(g, p)).join("")}</div></section>` : ""}
+    ${nG || waiting(p).length ? `<section class="card"><div class="card-head"><h2>Latest games</h2><button class="linkbtn" data-go="mygames">All games ›</button></div><div class="glist">${withWaiting(gs, waiting(p)).slice(0, 3).map((g) => gameRow(g, p)).join("")}</div></section>` : ""}
     ${nextStep && nG + (p.level === "new" ? 1 : 0) >= 0 ? `<section class="card setup"><div class="card-head"><h2>Set up your coach</h2><span class="muted">${nDone} of ${stepsDef.length}</span></div><div class="bar"><div style="width:${(100 * nDone) / stepsDef.length}%"></div></div><button class="rowlink" data-go="${nextStep[2]}"><span><b>${{ Accounts: "Connect Lichess or Chess.com", "Load games": "Add your games", Report: "Look at your insights", Training: "Do your first training", Test: "Take the thinking test" }[nextStep[0]] || nextStep[0]}</b><small>Next step</small></span><i>›</i></button>${stepsDef.length > nDone + 1 ? `<p class="small muted later">After that: ${stepsDef.filter((s) => !s[1] && s !== nextStep).map((s) => ({ Accounts: "connect your accounts", "Load games": "add games", Report: "insights", Training: "first training", Test: "thinking test" }[s[0]] || String(s[0]).toLowerCase())).join(", ")}</p>` : ""}</section>` : ""}`;
-  bindGo(v); v.querySelectorAll("[data-gid]").forEach((b) => (b.onclick = () => go("mygames", { id: b.dataset.gid })));
+  bindWaiting(v); bindGo(v); v.querySelectorAll("[data-gid]").forEach((b) => (b.onclick = () => go("mygames", { id: b.dataset.gid })));
 }
 // the work of today, the same on Home and in Train: {title, sub, left, did, done, go, ic}
 function todayTasks(p) {
@@ -262,7 +274,20 @@ function accLine(l10) {
   return `<div class="accline"><div><span>Accuracy, last ${v.length} analysed games</span></div><div class="axy"><span>${Math.round(hi)}</span><span>${Math.round(lo)}</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Accuracy of your last ${v.length} games, oldest first: ${v.map((a) => Math.round(a)).join(", ")}"><polyline points="${v.map((a, i) => `${x(i).toFixed(1)},${y(a).toFixed(1)}`).join(" ")}"/>${v.map((a, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(a).toFixed(1)}" r="${i === v.length - 1 ? 5 : 3}"${i === v.length - 1 ? ' class="now"' : ""}><title>${Math.round(a)}</title></circle>`).join("")}</svg></div>`;
 }
 // one game in a list: result, opponent, what was played, accuracy
+// results from the accounts whose game is not in the app yet: they stand in the list at their own place, so it always matches "Your form"
+const putAside = (p, x) => (p.skipGames || []).some((k) => gameTail(k) === gameTail(x.site));
+const waiting = (p) => { const top = new Set(recentOf(p).slice(0, SHOWN)); return notLoaded(p).filter((x) => x.t >= (p.auto?.from || 0) && (top.has(x) || x.t > Date.now() - 91 * 86400000)); };
+const withWaiting = (gs, w) => (w.length ? gs.concat(w.map((x) => ({ wait: x, at: x.t }))).sort((a, b) => playedAt(b) - playedAt(a)) : gs);
+const nofilter = (F) => ![F.op, F.tc, F.color, F.res, F.q].some(Boolean);
+function waitRow(x, p) {
+  const res = x.s === 1 ? "won" : x.s === 0 ? "lost" : "draw", off = putAside(p, x), why = off ? "too short to analyse" : p.autoLoad === false ? "not loaded: tap to analyse" : running ? "being analysed…" : "new: tap to analyse";
+  return `<button class="grow" data-wait="${esc(x.site)}"><span class="gres ${res}">${{ won: "Won", lost: "Lost", draw: "Draw" }[res]}</span><span class="gmain"><b><i class="pc ${x.c}"></i>${esc(x.opp)}</b> <span class="muted">${esc(x.o || "")}</span><small>${esc(TC_LABEL[x.tc] || "")}</small><small class="muted">${new Date(x.t).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · ${why}</small></span><span class="gnum"><b>–</b><small>accuracy</small></span></button>`;
+}
+function bindWaiting(v) {
+  v.querySelectorAll("[data-wait]").forEach((b) => (b.onclick = () => { const p = P(), x = recentOf(p).find((y) => y.site === b.dataset.wait); if (x && putAside(p, x)) return toast("This game has too few moves to analyse"); if (running) return toast("The coach is looking at your new games"); if (navigator.onLine === false) return toast("You are offline"); if (loadQueue()) return toast("Finish or cancel the paused analysis first"); toast("Loading this game…"); autoLoad(true, true); }));
+}
 function gameRow(g, p, on) {
+  if (g.wait) return waitRow(g.wait, p);
   const opp = g.color === "w" ? g.black : g.white, n = (l) => g.errors.filter((x) => x.label === l).length, res = g.score === 1 ? "won" : g.score === 0 ? "lost" : "draw", t = gameTime(g);
   const err = [[n("blunder"), "blunder"], [n("mistake"), "mistake"]].filter(([k]) => k).map(([k, w]) => `${k} ${w}${k === 1 ? "" : "s"}`).join(", ") || "no big mistakes";
   return `<button class="grow ${on ? "on" : ""}" data-gid="${esc(g.id)}"><span class="gres ${res}">${{ won: "Won", lost: "Lost", draw: "Draw" }[res]}</span><span class="gmain"><b><i class="pc ${g.color}"></i>${esc(opp || "?")}</b> <span class="muted">${esc(g.opponentElo || "")}</span><small>${esc((g.opening || "Unknown opening").split(":")[0])}</small><small class="muted">${t === null ? "" : new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" }) + " · "}${g.vsComputer ? "practice · " : ""}${err}</small></span><span class="gnum"><b>${p.level === "new" ? begErrs(g).length : g.accuracy == null ? "–" : Math.round(g.accuracy)}</b><small>${p.level === "new" ? "to learn" : "accuracy"}</small></span></button>`;
@@ -373,7 +398,7 @@ function readTcFilter(v) {
 function games(v) {
   const p = P();
   const IO = importOpts();
-  const list = Object.values(p.games).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const list = Object.values(p.games).sort((a, b) => playedAt(b) - playedAt(a));
   v.innerHTML = `<div class="card"><h2>Where are your games?</h2>
     <div class="form">
       <div class="srcs">${[["srcL", "Lichess", p.lichess], ["srcC", "Chess.com", p.chesscom]].map(([id, n, u]) => `<label class="src ${u ? "" : "off"}"><input type="checkbox" id="${id}" ${u ? "checked" : "disabled"}><span><b>${n}</b><small>${u ? esc(u) : "Not connected yet"}</small></span>${u ? "" : `<button class="btn small secondary" type="button" data-conn>Connect</button>`}</label>`).join("")}<label class="src"><input type="checkbox" id="srcP"><span><b>A game file</b><small>From any site or club</small></span></label></div>
@@ -429,9 +454,9 @@ async function fetchGames(p, opts, status) {
     const cats = opts.tf.specific.length ? lichessCatsFor(opts.tf.specific) : opts.tf.cats;
     const perf = [...new Set(cats.flatMap((c) => c === "bullet" ? ["ultraBullet", "bullet"] : [c]))].join(",");
     const q = new URLSearchParams({ ...(isFinite(opts.num) ? { max: opts.num * (opts.tf.specific.length ? 4 : 2) } : {}), since: Math.floor(since), clocks: "true", evals: "true", opening: "true", perfType: perf });
-    const r = await fetch(`https://lichess.org/api/games/user/${encodeURIComponent(p.lichess)}?${q}`, { headers: { Accept: "application/x-chess-pgn" } });
+    const r = await lichess(`https://lichess.org/api/games/user/${encodeURIComponent(p.lichess)}?${q}`, "application/x-chess-pgn");
     if (!r.ok) throw new Error(`Lichess answered ${r.status}. Is the username correct?`);
-    for (const pgn of splitPgn(await r.text())) {
+    for (const pgn of splitPgn(r.text)) {
       const tc = (/\[TimeControl "([^"]+)"/.exec(pgn) || [])[1] || "-";
       if (!tcMatches(tc, "lichess", opts.tf)) continue;
       out.push({ pgn, name: p.lichess, src: "lichess" });
@@ -600,8 +625,8 @@ async function processQueue(q) {
       progress[wi] = 0;
       if (R.cancelled) return;
       q.items.splice(q.items.indexOf(it), 1); inflight.delete(it); q.done++;
-      if (r.skipped) { q.skipped++; q.why = { ...q.why, [r.skipped]: (q.why?.[r.skipped] || 0) + 1 }; p.skipGames = [...(p.skipGames || []), gameKey(it.pgn)].slice(-300); }
-      else { const link = (/\[Link "([^"]+)"/.exec(it.pgn) || [])[1]; if (link) { r.site = link; r.id = link; } if (q.src === "computer game") r.vsComputer = true; /* practice game: replay + puzzles, but kept out of the stats */ p.games[r.id] = r; q.added++; if (r.depth) depths.push(r.depth); save(); }
+      if (r.skipped) { q.skipped++; q.why = { ...q.why, [r.skipped]: (q.why?.[r.skipped] || 0) + 1 }; const k = gameKey(it.pgn), n = ((p.tries ||= {})[k] || 0) + 1; if (r.skipped === "unreadable" && n < 3) p.tries[k] = n; else { delete p.tries[k]; p.skipGames = [...(p.skipGames || []), k].slice(-300); } save(); }
+      else { const link = (/\[Link "([^"]+)"/.exec(it.pgn) || [])[1]; if (link) { r.site = link; r.id = link; } if (q.src === "computer game") r.vsComputer = true; /* practice game: replay + puzzles, but kept out of the stats */ const x = recentOf(p).find((y) => gameTail(y.site) === gameTail(r.id)); if (x) r.at = x.t; if (p.tries) delete p.tries[r.id]; p.games[r.id] = r; q.added++; if (r.depth) depths.push(r.depth); save(); }
       saveQueue(q); show();
     }
   };
@@ -627,7 +652,7 @@ async function processQueue(q) {
     if (q.auto) {
       for (const e of pool) e.terminate(); pool.length = 0;
       jobDone(q.added ? `${q.added} new game${q.added === 1 ? "" : "s"} analysed.` : "No new games to analyse.");
-      if (q.added) { buildReport(p); logEvent("analysis", `${q.added} new game${q.added === 1 ? "" : "s"} loaded by itself. Total ${Object.keys(p.games).length}.`); if (P() === p && (tab === "home" || (tab === "mygames" && !curNav?.arg?.id))) { const y = scrollY; go(tab); scrollTo(0, y); } }
+      if (q.added) { buildReport(p); logEvent("analysis", `${q.added} new game${q.added === 1 ? "" : "s"} loaded by itself. Total ${Object.keys(p.games).length}.`); redraw(p); }
       return;
     }
     for (const e of pool) e.terminate(); pool.length = 0; // free the extra workers
@@ -638,27 +663,30 @@ async function processQueue(q) {
 }
 // New games come in by themselves: when the app opens or comes back to the front, it asks the linked accounts what is new
 // and analyses it in the background. The first time the last 3 months, newest first, at most AUTO_MAX at a time; the next visit goes on.
-const AUTO_MAX = 40, AUTO_EVERY = 5 * 60000;
+const AUTO_MAX = 40, AUTO_EVERY = 60000;
 let autoAt = 0, autoBusy = false;
-async function autoLoad(force = false) {
+async function autoLoad(force = false, asked = false) {
   const p = P();
-  if (!p || !linked(p) || p.autoLoad === false || running || autoBusy || loadQueue() || navigator.onLine === false || document.visibilityState === "hidden") return;
+  if (!p || !linked(p) || (p.autoLoad === false && !asked) || running || autoBusy || loadQueue() || navigator.onLine === false || document.visibilityState === "hidden") return;
   if (!force && Date.now() - autoAt < AUTO_EVERY) return;
   if (p.auto?.hold === today() && !force) return;      // cancelled today: not again today
-  // v1.2: analysed Lichess games could not be read and were put aside for good: fetch them once more
-  if (p.skipFix !== 1) { p.skipFix = 1; if (p.skipGames?.length) { p.skipGames = []; p.auto = null; } save(); }
+  // games that could not be read were put aside for good before v1.2: fetch them once more
+  if (p.skipFix !== 2) { p.skipFix = 2; if (p.skipGames?.length) { p.skipGames = []; p.auto = null; } save(); }
   autoAt = Date.now(); autoBusy = true;
   const work = async () => {
     const IO = importOpts(), key = accountsOf(p), full = p.auto?.key === key && p.auto.full, now = Date.now();
-    const since = full ? p.auto.at - 7 * 86400000 : now - 91 * 86400000, from = p.auto?.from || 0;
-    const opts = { quiet: true, lichess: !!p.lichess, chesscom: !!p.chesscom, pgn: false, months: (now - Math.max(since, from)) / (30.4 * 86400000), tf: { cats: IO.cats, exact: IO.exact || "", specific: parseTcList(IO.exact || "") || [] }, num: Infinity };
+    // the last results say which games are missing; when none is, there is nothing to fetch
+    const sure = await refreshRecent(p), miss = waiting(p).filter((x) => !putAside(p, x)), bullet = IO.cats.includes("bullet");
+    if (sure && full && !miss.length && !(bullet && now - p.auto.at > 300000)) { p.auto.at = now; save(); return; }
+    const since = Math.min(full ? p.auto.at - 7 * 86400000 : now - 91 * 86400000, ...miss.map((x) => x.t - 2 * 86400000)), from = p.auto?.from || 0;
+    const opts = { quiet: true, lichess: !!p.lichess, chesscom: !!p.chesscom, pgn: false, months: (now - Math.max(since, from)) / (30.4 * 86400000), tf: { cats: [...new Set([...IO.cats, "blitz", "rapid", "classical"])], exact: "", specific: [] }, num: Infinity };      // the same speeds as "Your form", whatever was ticked for the last import
     const list = await fetchGames(p, opts, () => {}), skip = new Set(p.skipGames || []);
     // a game pasted from a file earlier has another key: same players, same moves
     const tag = (pgn, k) => (new RegExp(`\\[${k} "([^"]*)"`).exec(pgn) || [])[1] || "", who = (w, b) => `${w}|${b}`.toLowerCase(), have = {};
     for (const g of Object.values(p.games)) if (g.san) (have[who(g.white, g.black)] ||= []).push(g.san.join(" "));
     const known = (pgn) => { const L = have[who(tag(pgn, "White"), tag(pgn, "Black"))]; if (!L) return false; try { return L.includes(parseGame(pgn).moves.map((m) => m.san).join(" ")); } catch { return false; } };
     const fresh = list.filter((x) => { const k = gameKey(x.pgn); return !p.games[k] && !skip.has(k) && !known(x.pgn); });
-    if (running || !S.players[p.id] || p.autoLoad === false || accountsOf(p) !== key) return;
+    if (running || !S.players[p.id] || (p.autoLoad === false && !asked) || accountsOf(p) !== key) return;
     // "full": everything up to now is in; only then the next visit may look at the last days alone
     if (!opts.failed) p.auto = { key, at: full || fresh.length <= AUTO_MAX ? now : p.auto?.at || 0, full: fresh.length <= AUTO_MAX, from }; save();
     if (!fresh.length) return;
@@ -1541,7 +1569,8 @@ function mygames(v, arg) {
   const ops = {}; for (const g of list) { const o = openingFamily(g.opening); ops[o] = (ops[o] || 0) + 1; }
   if (F.op) { ops[F.op] ||= 0; list = list.filter((g) => openingFamily(g.opening) === F.op); }
   if (F.q) { const q = F.q.toLowerCase(); list = list.filter((g) => [g.white, g.black, g.opening, g.date].join(" ").toLowerCase().includes(q)); }
-  list.sort((a, b) => (gameTime(b) ?? 0) - (gameTime(a) ?? 0));
+  list.sort((a, b) => playedAt(b) - playedAt(a));
+  const wait = nofilter(F) && !(arg && arg.id) ? waiting(p).filter((x) => inPeriod({ date: new Date(x.t).toISOString().slice(0, 10) }, per)) : [], rows = withWaiting(list, wait);
   const sel = arg && arg.id && p.games[arg.id];
   const tcs = [...new Set(realGames(p).map((g) => g.tc).filter(Boolean))];
   const dt = (g) => (gameTime(g) === null ? "date unknown" : new Date(gameTime(g)).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }));
@@ -1555,11 +1584,11 @@ function mygames(v, arg) {
       <label class="f">Colour<select id="gfCol"><option value="">Both</option><option value="w" ${F.color === "w" ? "selected" : ""}>White</option><option value="b" ${F.color === "b" ? "selected" : ""}>Black</option></select></label>
       <label class="f">Result<select id="gfRes"><option value="">All</option><option value="win" ${F.res === "win" ? "selected" : ""}>Won</option><option value="draw" ${F.res === "draw" ? "selected" : ""}>Draw</option><option value="loss" ${F.res === "loss" ? "selected" : ""}>Lost</option></select></label>
       <label class="f wide">Search<input id="gfQ" value="${esc(F.q)}" placeholder="Opponent or opening"></label>${nf ? `<button class="btn secondary wide" id="gfClear">Clear filters</button>` : ""}</div></details>
-    ${list.length ? `<section class="card glist">${list.map((g) => gameRow(g, p)).join("")}</section>` : `<section class="card empty"><h2>${realGames(p).length ? "No games match" : "No games yet"}</h2><p>${realGames(p).length ? "Choose a longer period or fewer filters." : "Add your games from Lichess, Chess.com or a file. The coach goes through every move."}</p></section>`}
+    ${rows.length ? `<section class="card glist">${rows.map((g) => gameRow(g, p)).join("")}</section>` : `<section class="card empty"><h2>${realGames(p).length ? "No games match" : "No games yet"}</h2><p>${realGames(p).length ? "Choose a longer period or fewer filters." : "Add your games from Lichess, Chess.com or a file. The coach goes through every move."}</p></section>`}
     <button class="rowlink card" id="toReviews"><span><b>Saved coach reviews</b><small>Open a review again</small></span><i>›</i></button>`;
   if (sel) { subPage("Game", () => go(["home", "report"].includes(prevNav?.t) ? prevNav.t : "mygames")); bindGameDetail(v, sel, arg?.ply ?? (p.level === "new" ? begErrs(sel).sort((a, b) => (a.ply ?? 0) - (b.ply ?? 0))[0]?.ply : undefined)); return; }
   $("#addGames", v).onclick = () => go("games"); $("#toReviews", v).onclick = () => go("review");
-  bindPeriodBar(v, p, "mygames");
+  bindPeriodBar(v, p, "mygames"); bindWaiting(v);
   const setF = (k, val) => { F[k] = val; save(); go("mygames"); };
   $("#gfOp", v).onchange = (e) => setF("op", e.target.value); if ($("#gfClear", v)) $("#gfClear", v).onclick = () => { p.settings.gf = { op: "", tc: "", color: "", res: "", q: "" }; save(); go("mygames"); };
   $("#gfTc", v).onchange = (e) => setF("tc", e.target.value); $("#gfCol", v).onchange = (e) => setF("color", e.target.value); $("#gfRes", v).onchange = (e) => setF("res", e.target.value);

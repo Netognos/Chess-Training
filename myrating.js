@@ -33,8 +33,9 @@ export function solve(opps, points) {
   for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (opps.reduce((a, o) => a + 1 / (1 + 10 ** ((o - m) / 400)), 0) < s) lo = m; else hi = m; }
   return Math.max(100, Math.round((lo + hi) / 2));
 }
+const when = (g) => g.at || Date.parse(String(g.date || "").replace(/\./g, "-")) || 0;
 export function performance(games, list = "slow", min = MIN) {
-  const xs = [...games].filter((g) => typeof g.score === "number" && listOf(g) === list).sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  const xs = [...games].filter((g) => typeof g.score === "number" && listOf(g) === list).sort((a, b) => when(b) - when(a));
   const use = []; for (const g of xs) { const o = universal(g.opponentElo, g); if (o != null) use.push([o, g.score]); if (use.length === LAST) break; }
   return use.length < min ? null : { rating: solve(use.map((x) => x[0]), use.reduce((a, x) => a + x[1], 0)), n: use.length };
 }

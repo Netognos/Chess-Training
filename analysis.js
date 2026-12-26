@@ -117,11 +117,28 @@ export function pvToSan(fen, pv, n = 8) {
   return out.join(" ");
 }
 
+// a file that chess.js does not accept as a whole: the main line move by move, with its notes. null when a move is not legal
+function readPlain(pgn) {
+  const H = {}, body = String(pgn).replace(/^\s*\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]\s*$/gm, (_, k, v) => { H[k] = v; return ""; });
+  const c = H.FEN ? new Chess(H.FEN) : new Chess(); let depth = 0, note = "";
+  try {
+    for (const [t] of body.matchAll(/\{[^}]*\}|;[^\n]*|[()]|[^\s(){};]+/g)) {
+      if (t === "(") depth++; else if (t === ")") depth = Math.max(0, depth - 1); else if (depth) continue;
+      else if (t[0] === "{") { note += t.slice(1, -1) + " "; if (c.history().length) c.setComment(note.trim()); }
+      else if (t[0] === ";" || t[0] === "$" || /^(1-0|0-1|1\/2-1\/2|½-½|\*)$/.test(t)) continue;
+      else { const m = t.replace(/^\d+(\.+|$)/, "").replace(/^\.+/, "").replace(/[?!]+$/, "").replace(/^0-0-0/, "O-O-O").replace(/^0-0/, "O-O"); if (!m || /^(e\.?p\.?|[+#=]|\+-|-\+)$/.test(m)) continue; c.move(m); note = ""; }
+    }
+  } catch { return null; }
+  if (!c.history().length) return null;
+  for (const [k, v] of Object.entries(H)) (c.setHeader || c.header).call(c, k, v);
+  return c;
+}
+
 // Parse one PGN game into positions, moves, clocks, PGN evals (white POV) and headers.
 export function parseGame(pgn) {
-  const c = new Chess();
+  let c = new Chess();
   // Lichess writes two notes in a row on an analysed game ({eval} {Inaccuracy...}); chess.js only reads one
-  c.loadPgn(pgn.replace(/\}(\s*)\{/g, "$1"));
+  try { c.loadPgn(pgn.replace(/\}(\s*)\{/g, "$1")); } catch (e) { c = readPlain(pgn); if (!c) throw e; }
   const headers = c.getHeaders ? c.getHeaders() : c.header();
   const hist = c.history({ verbose: true });
   const comments = new Map((c.getComments ? c.getComments() : []).map((x) => [x.fen, x.comment]));
@@ -202,12 +219,12 @@ async function evaluate(engine, g, color, opts, onPos) {
 }
 
 export async function analyseGame(engine, pgn, player, opts = {}, onPos) {
+  const kind = (/\[Variant "([^"]*)"/.exec(pgn) || [])[1]; if (kind && !/^(standard|chess|from position)$/i.test(kind)) return { skipped: "variant" };
   const g = parseGame(pgn);
   const H = g.headers;
   const name = (player || "").toLowerCase();
   const color = (H.White || "").toLowerCase() === name ? "w" : (H.Black || "").toLowerCase() === name ? "b" : null;
   if (!color) return { skipped: "player not in game" };
-  if (H.Variant && !/^(standard|chess)$/i.test(H.Variant)) return { skipped: "variant" };
   if (g.moves.length < 10) return { skipped: "too short" };
   const { evals, usedPgnEvals, depth } = await evaluate(engine, g, color, { movetime: opts.movetime || 150, depth: opts.depth || null, cache: opts.cache, book: opts.book }, onPos);
 
@@ -340,7 +357,7 @@ export async function analyseGame(engine, pgn, player, opts = {}, onPos) {
   const avg = (a) => (a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : null);
   return {
     id: gameKey(pgn),
-    site: H.Site || "", date: H.UTCDate || H.Date || "", white: H.White, black: H.Black, color, result: res, score,
+    site: H.Site || "", date: H.UTCDate || H.Date || "", at: Date.parse(`${String(H.UTCDate || "").replace(/\./g, "-")}T${H.UTCTime || ""}Z`) || null, white: H.White, black: H.Black, color, result: res, score,
     playerElo: color === "w" ? H.WhiteElo : H.BlackElo, opponentElo: color === "w" ? H.BlackElo : H.WhiteElo,
     timeControl: H.TimeControl || "", tc: tcCategory(H.TimeControl, H.Site), termination: H.Termination || "", opening, eco: H.ECO || "",
     ph: score === undefined ? null : { mid: div.mid, end: div.end, mMid: div.mid !== null ? +g.fens[div.mid].split(" ")[5] : null, mEnd: div.end !== null ? +g.fens[div.end].split(" ")[5] : null, w0: wpAt(0), wMid: div.mid !== null ? wpAt(div.mid) : null, cMid: div.mid !== null ? cpAt(div.mid) : null, wEnd: div.end !== null ? wpAt(div.end) : null, cEnd: div.end !== null ? cpAt(div.end) : null, res: score * 100 },
@@ -448,6 +465,8 @@ export function errorMatrix(serious, nGames) {
 }
 
 // game date → ms (PGN "2026.03.04", ISO, or unknown "????.??.??" → null)
+// for the order of games: the moment when it is known, else the day
+export const playedAt = (g) => g?.at || gameTime(g) || 0;
 export function gameTime(g) {
   const m = /(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/.exec(g?.date || "");
   if (!m) return null;

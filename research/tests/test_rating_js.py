@@ -27,14 +27,18 @@ def test_rating(tmp_path):
     assert r["up"] == sorted(r["up"]) and len(set(r["up"])) == 5
 
 
-FORM = """import { readLichess, readChesscom, fromAccount, fetchForm } from %s;
+FORM = """import { readLichess, readChesscom, fromAccount, fetchForm, forRating, notLoaded, accountsOf, lichess } from %s;
 const li = (w, b, winner, x = {}) => JSON.stringify({ speed: "rapid", status: "mate", variant: "standard", lastMoveAt: 1, players: { white: { user: { name: w } }, black: { user: { name: b } } }, winner, ...x });
 const cc = (w, wr, b, br, x = {}) => ({ rules: "chess", time_class: "rapid", end_time: 1, white: { username: w, result: wr }, black: { username: b, result: br }, ...x });
 const text = [li("Me", "x", "white", { lastMoveAt: 3 }), li("x", "ME", "white", { lastMoveAt: 5 }), li("Me", "x", undefined, { status: "draw", lastMoveAt: 1 }), li("Me", "x", "white", { speed: "bullet" }), li("Me", "x", undefined, { status: "aborted" }), ""].join("\\n");
 const json = { games: [cc("me", "win", "y", "resigned", { end_time: 0.004 }), cc("y", "win", "Me", "timeout", { end_time: 0.002 }), cc("me", "stalemate", "y", "stalemate", { end_time: 0.006 }), cc("me", "win", "y", "resigned", { time_class: "bullet" })] };
-const get = async (u) => (u.includes("lichess") ? { ok: true, text: async () => text } : u.endsWith("archives") ? { ok: true, json: async () => ({ archives: ["m1"] }) } : { ok: true, json: async () => json });
+const get = async (u) => (u.includes("lichess") ? { ok: true, text: async () => (u.includes("perfType=blitz") ? "" : text) } : u.endsWith("archives") ? { ok: true, json: async () => ({ archives: ["m1"] }) } : { ok: true, json: async () => json });
 const both = await fetchForm({ lichess: "Me", chesscom: "Me" }, get), bad = await fetchForm({ lichess: "Me", chesscom: "Me" }, async (u) => (u.includes("lichess") ? get(u) : { ok: false, status: 404 }));
-console.log(JSON.stringify({ li: readLichess(text, "me").map((x) => x.s), cc: readChesscom(json, "me").map((x) => x.s), both: both.map((x) => x.t), bad,
+// thirty results on the account, one of them in the app under the link of a downloaded file, one from a file without a link
+const R = Array.from({ length: 30 }, (_, i) => ({ t: Date.UTC(2026, 0, 1 + i), s: i %% 2, site: `https://lichess.org/g${i}`, tc: "rapid", clock: "600+0", o: 2000, opp: "o" + i, c: "w" }));
+const p = { lichess: "Me", games: { a: { id: "https://lichess.org/game/g3", site: "https://lichess.org/game/g3" }, b: { id: "Me-o4-x", site: "?", color: "w", score: 0, white: "Me", black: "O4", date: "2026.01.05" } } }; p.recent = { v: 2, key: accountsOf(p), list: R };
+let hits = 0; const busy = await lichess("u", "a", async () => (++hits === 1 ? { ok: false, status: 429 } : { ok: true, status: 200, text: async () => "ok" }), 5);
+console.log(JSON.stringify({ busy: busy.text, miss: notLoaded(p).length, rate: forRating(p).length, li: readLichess(text, "me").map((x) => x.s), cc: readChesscom(json, "me").map((x) => x.s), both: both.map((x) => x.t), bad,
   own: [["https://lichess.org/a", "Me"], ["https://lichess.org/a", "Other"], ["Chess.com", "ME"], ["Gent", "Me"]].map(([site, white]) => fromAccount({ site, white, black: "z", color: "w" }, { lichess: "me", chesscom: "me" })) }));"""
 
 
@@ -45,4 +49,5 @@ def test_form(tmp_path):
     r = json.loads(subprocess.run(["node", str(f)], capture_output=True, text=True, check=True).stdout)
     assert r["li"] == [1, 0, 0.5] and r["cc"] == [1, 0, 0.5]
     assert r["both"] == [6, 5, 4, 3, 2, 1] and r["bad"] is None      # newest first over both sites
+    assert r["busy"] == "ok" and r["miss"] == 28 and r["rate"] == 30
     assert r["own"] == [True, False, True, False]
